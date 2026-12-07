@@ -1,0 +1,2427 @@
+---
+title: "Twitch webhooks"
+sidebarTitle: "Webhooks"
+description: "Twitch incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Twitch plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/twitch/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `eventSub`
+  - `automodMessageHoldV1` (`eventSub.automodMessageHoldV1`)
+  - `automodMessageHoldV2` (`eventSub.automodMessageHoldV2`)
+  - `automodMessageUpdateV1` (`eventSub.automodMessageUpdateV1`)
+  - `automodMessageUpdateV2` (`eventSub.automodMessageUpdateV2`)
+  - `automodSettingsUpdateV1` (`eventSub.automodSettingsUpdateV1`)
+  - `automodTermsUpdateV1` (`eventSub.automodTermsUpdateV1`)
+  - `challenge` (`eventSub.challenge`)
+  - `channelAdBreakBeginV1` (`eventSub.channelAdBreakBeginV1`)
+  - `channelBanV1` (`eventSub.channelBanV1`)
+  - `channelBitsUseV1` (`eventSub.channelBitsUseV1`)
+  - `channelChannelPointsAutomaticRewardRedemptionAddV1` (`eventSub.channelChannelPointsAutomaticRewardRedemptionAddV1`)
+  - `channelChannelPointsAutomaticRewardRedemptionAddV2` (`eventSub.channelChannelPointsAutomaticRewardRedemptionAddV2`)
+  - `channelChannelPointsCustomRewardAddV1` (`eventSub.channelChannelPointsCustomRewardAddV1`)
+  - `channelChannelPointsCustomRewardRedemptionAddV1` (`eventSub.channelChannelPointsCustomRewardRedemptionAddV1`)
+  - `channelChannelPointsCustomRewardRedemptionUpdateV1` (`eventSub.channelChannelPointsCustomRewardRedemptionUpdateV1`)
+  - `channelChannelPointsCustomRewardRemoveV1` (`eventSub.channelChannelPointsCustomRewardRemoveV1`)
+  - `channelChannelPointsCustomRewardUpdateV1` (`eventSub.channelChannelPointsCustomRewardUpdateV1`)
+  - `channelCharityCampaignDonateV1` (`eventSub.channelCharityCampaignDonateV1`)
+  - `channelCharityCampaignProgressV1` (`eventSub.channelCharityCampaignProgressV1`)
+  - `channelCharityCampaignStartV1` (`eventSub.channelCharityCampaignStartV1`)
+  - `channelCharityCampaignStopV1` (`eventSub.channelCharityCampaignStopV1`)
+  - `channelChatClearUserMessagesV1` (`eventSub.channelChatClearUserMessagesV1`)
+  - `channelChatClearV1` (`eventSub.channelChatClearV1`)
+  - `channelChatMessageDeleteV1` (`eventSub.channelChatMessageDeleteV1`)
+  - `channelChatMessageV1` (`eventSub.channelChatMessageV1`)
+  - `channelChatNotificationV1` (`eventSub.channelChatNotificationV1`)
+  - `channelChatSettingsUpdateV1` (`eventSub.channelChatSettingsUpdateV1`)
+  - `channelChatUserMessageHoldV1` (`eventSub.channelChatUserMessageHoldV1`)
+  - `channelChatUserMessageUpdateV1` (`eventSub.channelChatUserMessageUpdateV1`)
+  - `channelCheerV1` (`eventSub.channelCheerV1`)
+  - `channelCustomPowerUpRedemptionAddV1` (`eventSub.channelCustomPowerUpRedemptionAddV1`)
+  - `channelFollowV2` (`eventSub.channelFollowV2`)
+  - `channelGoalBeginV1` (`eventSub.channelGoalBeginV1`)
+  - `channelGoalEndV1` (`eventSub.channelGoalEndV1`)
+  - `channelGoalProgressV1` (`eventSub.channelGoalProgressV1`)
+  - `channelGuestStarGuestUpdateVbeta` (`eventSub.channelGuestStarGuestUpdateVbeta`)
+  - `channelGuestStarSessionBeginVbeta` (`eventSub.channelGuestStarSessionBeginVbeta`)
+  - `channelGuestStarSessionEndVbeta` (`eventSub.channelGuestStarSessionEndVbeta`)
+  - `channelGuestStarSettingsUpdateVbeta` (`eventSub.channelGuestStarSettingsUpdateVbeta`)
+  - `channelHypeTrainBeginV2` (`eventSub.channelHypeTrainBeginV2`)
+  - `channelHypeTrainEndV2` (`eventSub.channelHypeTrainEndV2`)
+  - `channelHypeTrainProgressV2` (`eventSub.channelHypeTrainProgressV2`)
+  - `channelModerateV1` (`eventSub.channelModerateV1`)
+  - `channelModerateV2` (`eventSub.channelModerateV2`)
+  - `channelModeratorAddV1` (`eventSub.channelModeratorAddV1`)
+  - `channelModeratorRemoveV1` (`eventSub.channelModeratorRemoveV1`)
+  - `channelPollBeginV1` (`eventSub.channelPollBeginV1`)
+  - `channelPollEndV1` (`eventSub.channelPollEndV1`)
+  - `channelPollProgressV1` (`eventSub.channelPollProgressV1`)
+  - `channelPredictionBeginV1` (`eventSub.channelPredictionBeginV1`)
+  - `channelPredictionEndV1` (`eventSub.channelPredictionEndV1`)
+  - `channelPredictionLockV1` (`eventSub.channelPredictionLockV1`)
+  - `channelPredictionProgressV1` (`eventSub.channelPredictionProgressV1`)
+  - `channelRaidV1` (`eventSub.channelRaidV1`)
+  - `channelSharedChatBeginV1` (`eventSub.channelSharedChatBeginV1`)
+  - `channelSharedChatEndV1` (`eventSub.channelSharedChatEndV1`)
+  - `channelSharedChatUpdateV1` (`eventSub.channelSharedChatUpdateV1`)
+  - `channelShieldModeBeginV1` (`eventSub.channelShieldModeBeginV1`)
+  - `channelShieldModeEndV1` (`eventSub.channelShieldModeEndV1`)
+  - `channelShoutoutCreateV1` (`eventSub.channelShoutoutCreateV1`)
+  - `channelShoutoutReceiveV1` (`eventSub.channelShoutoutReceiveV1`)
+  - `channelSubscribeV1` (`eventSub.channelSubscribeV1`)
+  - `channelSubscriptionEndV1` (`eventSub.channelSubscriptionEndV1`)
+  - `channelSubscriptionGiftV1` (`eventSub.channelSubscriptionGiftV1`)
+  - `channelSubscriptionMessageV1` (`eventSub.channelSubscriptionMessageV1`)
+  - `channelSuspiciousUserMessageV1` (`eventSub.channelSuspiciousUserMessageV1`)
+  - `channelSuspiciousUserUpdateV1` (`eventSub.channelSuspiciousUserUpdateV1`)
+  - `channelUnbanRequestCreateV1` (`eventSub.channelUnbanRequestCreateV1`)
+  - `channelUnbanRequestResolveV1` (`eventSub.channelUnbanRequestResolveV1`)
+  - `channelUnbanV1` (`eventSub.channelUnbanV1`)
+  - `channelUpdateV2` (`eventSub.channelUpdateV2`)
+  - `channelVipAddV1` (`eventSub.channelVipAddV1`)
+  - `channelVipRemoveV1` (`eventSub.channelVipRemoveV1`)
+  - `channelWarningAcknowledgeV1` (`eventSub.channelWarningAcknowledgeV1`)
+  - `channelWarningSendV1` (`eventSub.channelWarningSendV1`)
+  - `conduitShardDisabledV1` (`eventSub.conduitShardDisabledV1`)
+  - `dropEntitlementGrantV1` (`eventSub.dropEntitlementGrantV1`)
+  - `extensionBitsTransactionCreateV1` (`eventSub.extensionBitsTransactionCreateV1`)
+  - `revocation` (`eventSub.revocation`)
+  - `streamOfflineV1` (`eventSub.streamOfflineV1`)
+  - `streamOnlineV1` (`eventSub.streamOnlineV1`)
+  - `userAuthorizationGrantV1` (`eventSub.userAuthorizationGrantV1`)
+  - `userAuthorizationRevokeV1` (`eventSub.userAuthorizationRevokeV1`)
+  - `userUpdateV1` (`eventSub.userUpdateV1`)
+  - `userWhisperMessageV1` (`eventSub.userWhisperMessageV1`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Event Sub
+
+### Automod Message Hold V1
+
+`eventSub.automodMessageHoldV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            automodMessageHoldV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Automod Message Hold V2
+
+`eventSub.automodMessageHoldV2`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            automodMessageHoldV2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Automod Message Update V1
+
+`eventSub.automodMessageUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            automodMessageUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Automod Message Update V2
+
+`eventSub.automodMessageUpdateV2`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            automodMessageUpdateV2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Automod Settings Update V1
+
+`eventSub.automodSettingsUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            automodSettingsUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Automod Terms Update V1
+
+`eventSub.automodTermsUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            automodTermsUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Challenge
+
+`eventSub.challenge`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            challenge: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Ad Break Begin V1
+
+`eventSub.channelAdBreakBeginV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelAdBreakBeginV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Ban V1
+
+`eventSub.channelBanV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelBanV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Bits Use V1
+
+`eventSub.channelBitsUseV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelBitsUseV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Channel Points Automatic Reward Redemption Add V1
+
+`eventSub.channelChannelPointsAutomaticRewardRedemptionAddV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChannelPointsAutomaticRewardRedemptionAddV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Channel Points Automatic Reward Redemption Add V2
+
+`eventSub.channelChannelPointsAutomaticRewardRedemptionAddV2`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChannelPointsAutomaticRewardRedemptionAddV2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Channel Points Custom Reward Add V1
+
+`eventSub.channelChannelPointsCustomRewardAddV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChannelPointsCustomRewardAddV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Channel Points Custom Reward Redemption Add V1
+
+`eventSub.channelChannelPointsCustomRewardRedemptionAddV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChannelPointsCustomRewardRedemptionAddV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Channel Points Custom Reward Redemption Update V1
+
+`eventSub.channelChannelPointsCustomRewardRedemptionUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChannelPointsCustomRewardRedemptionUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Channel Points Custom Reward Remove V1
+
+`eventSub.channelChannelPointsCustomRewardRemoveV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChannelPointsCustomRewardRemoveV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Channel Points Custom Reward Update V1
+
+`eventSub.channelChannelPointsCustomRewardUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChannelPointsCustomRewardUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Charity Campaign Donate V1
+
+`eventSub.channelCharityCampaignDonateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelCharityCampaignDonateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Charity Campaign Progress V1
+
+`eventSub.channelCharityCampaignProgressV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelCharityCampaignProgressV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Charity Campaign Start V1
+
+`eventSub.channelCharityCampaignStartV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelCharityCampaignStartV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Charity Campaign Stop V1
+
+`eventSub.channelCharityCampaignStopV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelCharityCampaignStopV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Chat Clear User Messages V1
+
+`eventSub.channelChatClearUserMessagesV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChatClearUserMessagesV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Chat Clear V1
+
+`eventSub.channelChatClearV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChatClearV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Chat Message Delete V1
+
+`eventSub.channelChatMessageDeleteV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChatMessageDeleteV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Chat Message V1
+
+`eventSub.channelChatMessageV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChatMessageV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Chat Notification V1
+
+`eventSub.channelChatNotificationV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChatNotificationV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Chat Settings Update V1
+
+`eventSub.channelChatSettingsUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChatSettingsUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Chat User Message Hold V1
+
+`eventSub.channelChatUserMessageHoldV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChatUserMessageHoldV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Chat User Message Update V1
+
+`eventSub.channelChatUserMessageUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelChatUserMessageUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Cheer V1
+
+`eventSub.channelCheerV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelCheerV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Custom Power Up Redemption Add V1
+
+`eventSub.channelCustomPowerUpRedemptionAddV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelCustomPowerUpRedemptionAddV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Follow V2
+
+`eventSub.channelFollowV2`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelFollowV2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Goal Begin V1
+
+`eventSub.channelGoalBeginV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelGoalBeginV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Goal End V1
+
+`eventSub.channelGoalEndV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelGoalEndV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Goal Progress V1
+
+`eventSub.channelGoalProgressV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelGoalProgressV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Guest Star Guest Update Vbeta
+
+`eventSub.channelGuestStarGuestUpdateVbeta`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelGuestStarGuestUpdateVbeta: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Guest Star Session Begin Vbeta
+
+`eventSub.channelGuestStarSessionBeginVbeta`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelGuestStarSessionBeginVbeta: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Guest Star Session End Vbeta
+
+`eventSub.channelGuestStarSessionEndVbeta`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelGuestStarSessionEndVbeta: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Guest Star Settings Update Vbeta
+
+`eventSub.channelGuestStarSettingsUpdateVbeta`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelGuestStarSettingsUpdateVbeta: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Hype Train Begin V2
+
+`eventSub.channelHypeTrainBeginV2`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelHypeTrainBeginV2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Hype Train End V2
+
+`eventSub.channelHypeTrainEndV2`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelHypeTrainEndV2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Hype Train Progress V2
+
+`eventSub.channelHypeTrainProgressV2`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelHypeTrainProgressV2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Moderate V1
+
+`eventSub.channelModerateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelModerateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Moderate V2
+
+`eventSub.channelModerateV2`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelModerateV2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Moderator Add V1
+
+`eventSub.channelModeratorAddV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelModeratorAddV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Moderator Remove V1
+
+`eventSub.channelModeratorRemoveV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelModeratorRemoveV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Poll Begin V1
+
+`eventSub.channelPollBeginV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelPollBeginV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Poll End V1
+
+`eventSub.channelPollEndV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelPollEndV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Poll Progress V1
+
+`eventSub.channelPollProgressV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelPollProgressV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Prediction Begin V1
+
+`eventSub.channelPredictionBeginV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelPredictionBeginV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Prediction End V1
+
+`eventSub.channelPredictionEndV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelPredictionEndV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Prediction Lock V1
+
+`eventSub.channelPredictionLockV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelPredictionLockV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Prediction Progress V1
+
+`eventSub.channelPredictionProgressV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelPredictionProgressV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Raid V1
+
+`eventSub.channelRaidV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelRaidV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Shared Chat Begin V1
+
+`eventSub.channelSharedChatBeginV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelSharedChatBeginV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Shared Chat End V1
+
+`eventSub.channelSharedChatEndV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelSharedChatEndV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Shared Chat Update V1
+
+`eventSub.channelSharedChatUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelSharedChatUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Shield Mode Begin V1
+
+`eventSub.channelShieldModeBeginV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelShieldModeBeginV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Shield Mode End V1
+
+`eventSub.channelShieldModeEndV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelShieldModeEndV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Shoutout Create V1
+
+`eventSub.channelShoutoutCreateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelShoutoutCreateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Shoutout Receive V1
+
+`eventSub.channelShoutoutReceiveV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelShoutoutReceiveV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Subscribe V1
+
+`eventSub.channelSubscribeV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelSubscribeV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Subscription End V1
+
+`eventSub.channelSubscriptionEndV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelSubscriptionEndV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Subscription Gift V1
+
+`eventSub.channelSubscriptionGiftV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelSubscriptionGiftV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Subscription Message V1
+
+`eventSub.channelSubscriptionMessageV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelSubscriptionMessageV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Suspicious User Message V1
+
+`eventSub.channelSuspiciousUserMessageV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelSuspiciousUserMessageV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Suspicious User Update V1
+
+`eventSub.channelSuspiciousUserUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelSuspiciousUserUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Unban Request Create V1
+
+`eventSub.channelUnbanRequestCreateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelUnbanRequestCreateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Unban Request Resolve V1
+
+`eventSub.channelUnbanRequestResolveV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelUnbanRequestResolveV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Unban V1
+
+`eventSub.channelUnbanV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelUnbanV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Update V2
+
+`eventSub.channelUpdateV2`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelUpdateV2: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Vip Add V1
+
+`eventSub.channelVipAddV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelVipAddV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Vip Remove V1
+
+`eventSub.channelVipRemoveV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelVipRemoveV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Warning Acknowledge V1
+
+`eventSub.channelWarningAcknowledgeV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelWarningAcknowledgeV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Channel Warning Send V1
+
+`eventSub.channelWarningSendV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            channelWarningSendV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conduit Shard Disabled V1
+
+`eventSub.conduitShardDisabledV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            conduitShardDisabledV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Drop Entitlement Grant V1
+
+`eventSub.dropEntitlementGrantV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            dropEntitlementGrantV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Extension Bits Transaction Create V1
+
+`eventSub.extensionBitsTransactionCreateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            extensionBitsTransactionCreateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Revocation
+
+`eventSub.revocation`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            revocation: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stream Offline V1
+
+`eventSub.streamOfflineV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            streamOfflineV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stream Online V1
+
+`eventSub.streamOnlineV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            streamOnlineV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### User Authorization Grant V1
+
+`eventSub.userAuthorizationGrantV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            userAuthorizationGrantV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### User Authorization Revoke V1
+
+`eventSub.userAuthorizationRevokeV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            userAuthorizationRevokeV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### User Update V1
+
+`eventSub.userUpdateV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            userUpdateV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### User Whisper Message V1
+
+`eventSub.userWhisperMessageV1`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+twitch({
+    webhookHooks: {
+        eventSub: {
+            userWhisperMessageV1: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

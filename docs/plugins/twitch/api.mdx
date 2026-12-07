@@ -1,0 +1,7356 @@
+---
+title: "Twitch API reference"
+sidebarTitle: "API"
+description: "API reference for the Twitch plugin in Corsair: every `twitch.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Ads
+
+### getAdSchedule
+
+`ads.getAdSchedule`
+
+Get Ad Schedule through Twitch Helix. See Twitch's authorization rules for channel:read:ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.ads.getAdSchedule({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  snooze_count?: number | null,
+  snooze_refresh_at?: number | null,
+  next_ad_at?: number | null,
+  duration?: number | null,
+  last_ad_at?: number | null,
+  preroll_free_time?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### snoozeNextAd
+
+`ads.snoozeNextAd`
+
+Snooze Next Ad through Twitch Helix. See Twitch's authorization rules for channel:manage:ads.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.ads.snoozeNextAd({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  snooze_count?: number | null,
+  snooze_refresh_at?: number | null,
+  next_ad_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### startCommercial
+
+`ads.startCommercial`
+
+Start Commercial through Twitch Helix. See Twitch's authorization rules for channel:edit:commercial.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.ads.startCommercial({ broadcaster_id: '1000', length: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `length` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  length?: number | null,
+  message?: string | null,
+  retry_after?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Analytics
+
+### getExtension
+
+`analytics.getExtension`
+
+Get Extension Analytics through Twitch Helix. See Twitch's authorization rules for analytics:read:extensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.analytics.getExtension({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension_id` | `string` | No | — |
+| `type` | `overview_v2` | No | — |
+| `started_at` | `string` | No | — |
+| `ended_at` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  extension_id?: string | null,
+  URL?: string | null,
+  type?: string | null,
+  date_range?: {
+    started_at?: string | null,
+    ended_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGame
+
+`analytics.getGame`
+
+Get Game Analytics through Twitch Helix. See Twitch's authorization rules for analytics:read:games.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.analytics.getGame({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `game_id` | `string` | No | — |
+| `type` | `overview_v2` | No | — |
+| `started_at` | `string` | No | — |
+| `ended_at` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  game_id?: string | null,
+  URL?: string | null,
+  type?: string | null,
+  date_range?: {
+    started_at?: string | null,
+    ended_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Bits
+
+### getBitsLeaderboard
+
+`bits.getBitsLeaderboard`
+
+Get Bits Leaderboard through Twitch Helix. See Twitch's authorization rules for bits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.bits.getBitsLeaderboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `period` | `string` | No | — |
+| `started_at` | `string` | No | — |
+| `user_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `date_range` | `object \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  rank?: number | null,
+  score?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="date_range full type">
+
+```ts
+{
+  started_at?: string | null,
+  ended_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCheermotes
+
+`bits.getCheermotes`
+
+Get Cheermotes through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.bits.getCheermotes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  prefix?: string | null,
+  tiers?: {
+    min_bits?: number | null,
+    id?: string | null,
+    color?: string | null,
+    images?: {
+      dark?: {
+        animated?: {
+          1?: string | null,
+          2?: string | null,
+          3?: string | null,
+          4?: string | null
+        } | null,
+        static?: {
+          1?: string | null,
+          2?: string | null,
+          3?: string | null,
+          4?: string | null
+        } | null
+      } | null,
+      light?: {
+        animated?: {
+          1?: string | null,
+          2?: string | null,
+          3?: string | null,
+          4?: string | null
+        } | null,
+        static?: {
+          1?: string | null,
+          2?: string | null,
+          3?: string | null,
+          4?: string | null
+        } | null
+      } | null
+    } | null,
+    can_cheer?: boolean | null,
+    show_in_bits_card?: boolean | null
+  }[] | null,
+  type?: string | null,
+  order?: number | null,
+  last_updated?: string | null,
+  is_charitable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCustomPowerUp
+
+`bits.getCustomPowerUp`
+
+Get Custom Power-up through Twitch Helix. See Twitch's authorization rules for bits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.bits.getCustomPowerUp({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  id?: string | null,
+  title?: string | null,
+  prompt?: string | null,
+  bits?: number | null,
+  image?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null | null,
+  default_image?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  background_color?: string | null,
+  is_enabled?: boolean | null,
+  is_user_input_required?: boolean | null,
+  max_per_stream_setting?: {
+    is_enabled?: boolean | null,
+    max_per_stream?: number | null
+  } | null,
+  max_per_user_per_stream_setting?: {
+    is_enabled?: boolean | null,
+    max_per_user_per_stream?: number | null
+  } | null,
+  global_cooldown_setting?: {
+    is_enabled?: boolean | null,
+    global_cooldown_seconds?: number | null
+  } | null,
+  is_paused?: boolean | null,
+  is_in_stock?: boolean | null,
+  redemptions_redeemed_current_stream?: number | null | null,
+  cooldown_expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getExtensionTransactions
+
+`bits.getExtensionTransactions`
+
+Get Extension Transactions through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.bits.getExtensionTransactions({ extension_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension_id` | `string` | Yes | — |
+| `id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  timestamp?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  product_type?: string | null,
+  product_data?: {
+    sku?: string | null,
+    domain?: string | null,
+    cost?: {
+      amount?: number | null,
+      type?: string | null
+    } | null,
+    inDevelopment?: boolean | null,
+    displayName?: string | null,
+    expiration?: string | null,
+    broadcast?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Channel Points
+
+### createCustomRewards
+
+`channelPoints.createCustomRewards`
+
+Create Custom Rewards through Twitch Helix. See Twitch's authorization rules for channel:manage:redemptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.channelPoints.createCustomRewards({ broadcaster_id: '1000', title: 'Weekly stream', cost: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `cost` | `number` | Yes | — |
+| `prompt` | `string` | No | — |
+| `is_enabled` | `boolean` | No | — |
+| `background_color` | `string` | No | — |
+| `is_user_input_required` | `boolean` | No | — |
+| `is_max_per_stream_enabled` | `boolean` | No | — |
+| `max_per_stream` | `number` | No | — |
+| `is_max_per_user_per_stream_enabled` | `boolean` | No | — |
+| `max_per_user_per_stream` | `number` | No | — |
+| `is_global_cooldown_enabled` | `boolean` | No | — |
+| `global_cooldown_seconds` | `number` | No | — |
+| `should_redemptions_skip_request_queue` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  id?: string | null,
+  title?: string | null,
+  prompt?: string | null,
+  cost?: number | null,
+  image?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  default_image?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  background_color?: string | null,
+  is_enabled?: boolean | null,
+  is_user_input_required?: boolean | null,
+  max_per_stream_setting?: {
+    is_enabled?: boolean | null,
+    max_per_stream?: number | null
+  } | null,
+  max_per_user_per_stream_setting?: {
+    is_enabled?: boolean | null,
+    max_per_user_per_stream?: number | null
+  } | null,
+  global_cooldown_setting?: {
+    is_enabled?: boolean | null,
+    global_cooldown_seconds?: number | null
+  } | null,
+  is_paused?: boolean | null,
+  is_in_stock?: boolean | null,
+  should_redemptions_skip_request_queue?: boolean | null,
+  redemptions_redeemed_current_stream?: number | null,
+  cooldown_expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteCustomReward
+
+`channelPoints.deleteCustomReward`
+
+Delete Custom Reward through Twitch Helix. See Twitch's authorization rules for channel:manage:redemptions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.channelPoints.deleteCustomReward({ broadcaster_id: '1000', id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### getCustomReward
+
+`channelPoints.getCustomReward`
+
+Get Custom Reward through Twitch Helix. See Twitch's authorization rules for channel:read:redemptions, channel:manage:redemptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channelPoints.getCustomReward({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string[]` | No | — |
+| `only_manageable_rewards` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  id?: string | null,
+  title?: string | null,
+  prompt?: string | null,
+  cost?: number | null,
+  image?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  default_image?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  background_color?: string | null,
+  is_enabled?: boolean | null,
+  is_user_input_required?: boolean | null,
+  max_per_stream_setting?: {
+    is_enabled?: boolean | null,
+    max_per_stream?: number | null
+  } | null,
+  max_per_user_per_stream_setting?: {
+    is_enabled?: boolean | null,
+    max_per_user_per_stream?: number | null
+  } | null,
+  global_cooldown_setting?: {
+    is_enabled?: boolean | null,
+    global_cooldown_seconds?: number | null
+  } | null,
+  is_paused?: boolean | null,
+  is_in_stock?: boolean | null,
+  should_redemptions_skip_request_queue?: boolean | null,
+  redemptions_redeemed_current_stream?: number | null,
+  cooldown_expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCustomRewardRedemption
+
+`channelPoints.getCustomRewardRedemption`
+
+Get Custom Reward Redemption through Twitch Helix. See Twitch's authorization rules for channel:read:redemptions, channel:manage:redemptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channelPoints.getCustomRewardRedemption({ broadcaster_id: '1000', reward_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `reward_id` | `string` | Yes | — |
+| `status` | `CANCELED \| FULFILLED \| UNFULFILLED` | No | — |
+| `id` | `string[]` | No | — |
+| `sort` | `OLDEST \| NEWEST` | No | — |
+| `after` | `string` | No | — |
+| `first` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  id?: string | null,
+  user_login?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_input?: string | null,
+  status?: string | null,
+  redeemed_at?: string | null,
+  reward?: {
+    id?: string | null,
+    title?: string | null,
+    prompt?: string | null,
+    cost?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateCustomReward
+
+`channelPoints.updateCustomReward`
+
+Update Custom Reward through Twitch Helix. See Twitch's authorization rules for channel:manage:redemptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.channelPoints.updateCustomReward({ broadcaster_id: '1000', id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `prompt` | `string` | No | — |
+| `cost` | `number` | No | — |
+| `background_color` | `string` | No | — |
+| `is_enabled` | `boolean` | No | — |
+| `is_user_input_required` | `boolean` | No | — |
+| `is_max_per_stream_enabled` | `boolean` | No | — |
+| `max_per_stream` | `number` | No | — |
+| `is_max_per_user_per_stream_enabled` | `boolean` | No | — |
+| `max_per_user_per_stream` | `number` | No | — |
+| `is_global_cooldown_enabled` | `boolean` | No | — |
+| `global_cooldown_seconds` | `number` | No | — |
+| `is_paused` | `boolean` | No | — |
+| `should_redemptions_skip_request_queue` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  id?: string | null,
+  title?: string | null,
+  prompt?: string | null,
+  cost?: number | null,
+  image?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  default_image?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  background_color?: string | null,
+  is_enabled?: boolean | null,
+  is_user_input_required?: boolean | null,
+  max_per_stream_setting?: {
+    is_enabled?: boolean | null,
+    max_per_stream?: number | null
+  } | null,
+  max_per_user_per_stream_setting?: {
+    is_enabled?: boolean | null,
+    max_per_user_per_stream?: number | null
+  } | null,
+  global_cooldown_setting?: {
+    is_enabled?: boolean | null,
+    global_cooldown_seconds?: number | null
+  } | null,
+  is_paused?: boolean | null,
+  is_in_stock?: boolean | null,
+  should_redemptions_skip_request_queue?: boolean | null,
+  redemptions_redeemed_current_stream?: number | null,
+  cooldown_expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateRedemptionStatus
+
+`channelPoints.updateRedemptionStatus`
+
+Update Redemption Status through Twitch Helix. See Twitch's authorization rules for channel:manage:redemptions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.channelPoints.updateRedemptionStatus({
+	id: ['1000'],
+	broadcaster_id: '1000',
+	reward_id: 'example',
+	status: 'CANCELED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | Yes | — |
+| `broadcaster_id` | `string` | Yes | — |
+| `reward_id` | `string` | Yes | — |
+| `status` | `CANCELED \| FULFILLED` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  id?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_login?: string | null,
+  reward?: {
+    id?: string | null,
+    title?: string | null,
+    prompt?: string | null,
+    cost?: number | null
+  } | null,
+  user_input?: string | null,
+  status?: string | null,
+  redeemed_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Channels
+
+### getChannelEditors
+
+`channels.getChannelEditors`
+
+Get Channel Editors through Twitch Helix. See Twitch's authorization rules for channel:read:editors.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channels.getChannelEditors({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getChannelFollowers
+
+`channels.getChannelFollowers`
+
+Get Channel Followers through Twitch Helix. See Twitch's authorization rules for moderator:read:followers.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channels.getChannelFollowers({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | — |
+| `broadcaster_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  followed_at?: string | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getChannelInformation
+
+`channels.getChannelInformation`
+
+Get Channel Information through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channels.getChannelInformation({
+	broadcaster_id: ['1000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_language?: string | null,
+  game_name?: string | null,
+  game_id?: string | null,
+  title?: string | null,
+  delay?: number | null,
+  tags?: string[] | null,
+  content_classification_labels?: string[] | null,
+  is_branded_content?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFollowed
+
+`channels.getFollowed`
+
+Get Followed Channels through Twitch Helix. See Twitch's authorization rules for user:read:follows.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.channels.getFollowed({ user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  followed_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateChannelInformation
+
+`channels.updateChannelInformation`
+
+Modify Channel Information through Twitch Helix. See Twitch's authorization rules for channel:manage:broadcast, user:edit:broadcast.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.channels.updateChannelInformation({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `game_id` | `string` | No | — |
+| `broadcaster_language` | `string` | No | — |
+| `title` | `string` | No | — |
+| `delay` | `number` | No | — |
+| `tags` | `string[]` | No | — |
+| `content_classification_labels` | `object[]` | No | — |
+| `is_branded_content` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_classification_labels full type">
+
+```ts
+{
+  id: DebatedSocialIssuesAndPolitics | DrugsIntoxication | SexualThemes | ViolentGraphic | Gambling | ProfanityVulgarity,
+  is_enabled: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## Charity
+
+### getCharityCampaign
+
+`charity.getCharityCampaign`
+
+Get Charity Campaign through Twitch Helix. See Twitch's authorization rules for channel:read:charity.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.charity.getCharityCampaign({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  charity_name?: string | null,
+  charity_description?: string | null,
+  charity_logo?: string | null,
+  charity_website?: string | null,
+  current_amount?: {
+    value?: number | null,
+    decimal_places?: number | null,
+    currency?: string | null
+  } | null,
+  target_amount?: {
+    value?: number | null,
+    decimal_places?: number | null,
+    currency?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCharityCampaignDonations
+
+`charity.getCharityCampaignDonations`
+
+Get Charity Campaign Donations through Twitch Helix. See Twitch's authorization rules for channel:read:charity.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.charity.getCharityCampaignDonations({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  campaign_id?: string | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  amount?: {
+    value?: number | null,
+    decimal_places?: number | null,
+    currency?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Chat
+
+### getChannelChatBadges
+
+`chat.getChannelChatBadges`
+
+Get Channel Chat Badges through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getChannelChatBadges({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  set_id?: string | null,
+  versions?: {
+    id?: string | null,
+    image_url_1x?: string | null,
+    image_url_2x?: string | null,
+    image_url_4x?: string | null,
+    title?: string | null,
+    description?: string | null,
+    click_action?: string | null | null,
+    click_url?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getChannelEmotes
+
+`chat.getChannelEmotes`
+
+Get Channel Emotes through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getChannelEmotes({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `template` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  images?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  tier?: string | null,
+  emote_type?: string | null,
+  emote_set_id?: string | null,
+  format?: string[] | null,
+  scale?: string[] | null,
+  theme_mode?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getChatSettings
+
+`chat.getChatSettings`
+
+Get Chat Settings through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getChatSettings({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  emote_mode?: boolean | null,
+  follower_mode?: boolean | null,
+  follower_mode_duration?: number | null | null,
+  moderator_id?: string | null,
+  non_moderator_chat_delay?: boolean | null,
+  non_moderator_chat_delay_duration?: number | null | null,
+  slow_mode?: boolean | null,
+  slow_mode_wait_time?: number | null | null,
+  subscriber_mode?: boolean | null,
+  unique_chat_mode?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getChatters
+
+`chat.getChatters`
+
+Get Chatters through Twitch Helix. See Twitch's authorization rules for moderator:read:chatters.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getChatters({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getEmoteSets
+
+`chat.getEmoteSets`
+
+Get Emote Sets through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getEmoteSets({
+	emote_set_id: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emote_set_id` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `template` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  images?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  emote_type?: string | null,
+  emote_set_id?: string | null,
+  owner_id?: string | null,
+  format?: string[] | null,
+  scale?: string[] | null,
+  theme_mode?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGlobalChatBadges
+
+`chat.getGlobalChatBadges`
+
+Get Global Chat Badges through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getGlobalChatBadges({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  set_id?: string | null,
+  versions?: {
+    id?: string | null,
+    image_url_1x?: string | null,
+    image_url_2x?: string | null,
+    image_url_4x?: string | null,
+    title?: string | null,
+    description?: string | null,
+    click_action?: string | null | null,
+    click_url?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGlobalEmotes
+
+`chat.getGlobalEmotes`
+
+Get Global Emotes through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getGlobalEmotes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `template` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  images?: {
+    url_1x?: string | null,
+    url_2x?: string | null,
+    url_4x?: string | null
+  } | null,
+  format?: string[] | null,
+  scale?: string[] | null,
+  theme_mode?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPinnedChatMessage
+
+`chat.getPinnedChatMessage`
+
+Get Pinned Chat Message through Twitch Helix. See Twitch's authorization rules for moderator:manage:chat_messages, moderator:read:chat_messages, user:bot, channel:bot.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getPinnedChatMessage({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  message_id?: string | null,
+  broadcaster_id?: string | null,
+  sender_user_id?: string | null,
+  sender_user_login?: string | null,
+  sender_user_name?: string | null,
+  pinned_by_user_id?: string | null,
+  pinned_by_user_login?: string | null,
+  pinned_by_user_name?: string | null,
+  message?: {
+    text?: string | null,
+    fragments?: {
+      type?: string | null,
+      text?: string | null,
+      cheermote?: {
+        prefix?: string | null,
+        bits?: number | null,
+        tier?: number | null
+      } | null | null,
+      emote?: {
+        id?: string | null,
+        emote_set_id?: string | null,
+        owner_id?: string | null,
+        format?: string[] | null
+      } | null | null,
+      mention?: {
+        user_id?: string | null,
+        user_login?: string | null,
+        user_name?: string | null
+      } | null | null
+    }[] | null
+  } | null | null,
+  starts_at?: string | null,
+  ends_at?: string | null | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSharedChatSession
+
+`chat.getSharedChatSession`
+
+Get Shared Chat Session through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getSharedChatSession({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  session_id?: string | null,
+  host_broadcaster_id?: string | null,
+  participants?: {
+    broadcaster_id?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUserChatColor
+
+`chat.getUserChatColor`
+
+Get User Chat Color through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getUserChatColor({
+	user_id: ['1001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  color?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUserEmotes
+
+`chat.getUserEmotes`
+
+Get User Emotes through Twitch Helix. See Twitch's authorization rules for user:read:emotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.chat.getUserEmotes({ user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `broadcaster_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  emote_type?: string | null,
+  emote_set_id?: string | null,
+  owner_id?: string | null,
+  format?: string[] | null,
+  scale?: string[] | null,
+  theme_mode?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### pinChatMessage
+
+`chat.pinChatMessage`
+
+Pin Chat Message through Twitch Helix. See Twitch's authorization rules for moderator:manage:chat_messages, user:bot, channel:bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.chat.pinChatMessage({ broadcaster_id: '1000', moderator_id: '1002', message_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `duration_seconds` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### sendChatAnnouncement
+
+`chat.sendChatAnnouncement`
+
+Send Chat Announcement through Twitch Helix. See Twitch's authorization rules for moderator:manage:announcements, user:bot, channel:bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.chat.sendChatAnnouncement({ broadcaster_id: '1000', moderator_id: '1002', message: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `color` | `blue \| green \| orange \| purple` | No | — |
+| `for_source_only` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### sendChatMessage
+
+`chat.sendChatMessage`
+
+Send Chat Message through Twitch Helix. See Twitch's authorization rules for user:write:chat, user:bot, channel:bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.chat.sendChatMessage({ broadcaster_id: '1000', sender_id: '1001', message: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `sender_id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `reply_parent_message_id` | `string` | No | — |
+| `for_source_only` | `boolean` | No | — |
+| `pin` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  message_id?: string | null,
+  is_sent?: boolean | null,
+  drop_reason?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendShoutout
+
+`chat.sendShoutout`
+
+Send a Shoutout through Twitch Helix. See Twitch's authorization rules for moderator:manage:shoutouts, user:bot, channel:bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.chat.sendShoutout({ from_broadcaster_id: 'example', to_broadcaster_id: 'example', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_broadcaster_id` | `string` | Yes | — |
+| `to_broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### unpinChatMessage
+
+`chat.unpinChatMessage`
+
+Unpin Chat Message through Twitch Helix. See Twitch's authorization rules for moderator:manage:chat_messages, user:bot, channel:bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.chat.unpinChatMessage({ broadcaster_id: '1000', moderator_id: '1002', message_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateChatSettings
+
+`chat.updateChatSettings`
+
+Update Chat Settings through Twitch Helix. See Twitch's authorization rules for moderator:manage:chat_settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.chat.updateChatSettings({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `emote_mode` | `boolean` | No | — |
+| `follower_mode` | `boolean` | No | — |
+| `follower_mode_duration` | `number` | No | — |
+| `non_moderator_chat_delay` | `boolean` | No | — |
+| `non_moderator_chat_delay_duration` | `number` | No | — |
+| `slow_mode` | `boolean` | No | — |
+| `slow_mode_wait_time` | `number` | No | — |
+| `subscriber_mode` | `boolean` | No | — |
+| `unique_chat_mode` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  emote_mode?: boolean | null,
+  follower_mode?: boolean | null,
+  follower_mode_duration?: number | null,
+  moderator_id?: string | null,
+  non_moderator_chat_delay?: boolean | null,
+  non_moderator_chat_delay_duration?: number | null,
+  slow_mode?: boolean | null,
+  slow_mode_wait_time?: number | null,
+  subscriber_mode?: boolean | null,
+  unique_chat_mode?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updatePinnedChatMessage
+
+`chat.updatePinnedChatMessage`
+
+Update Pinned Chat Message through Twitch Helix. See Twitch's authorization rules for moderator:manage:chat_messages, user:bot, channel:bot.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.chat.updatePinnedChatMessage({ broadcaster_id: '1000', moderator_id: '1002', message_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `duration_seconds` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateUserChatColor
+
+`chat.updateUserChatColor`
+
+Update User Chat Color through Twitch Helix. See Twitch's authorization rules for user:manage:chat_color.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.chat.updateUserChatColor({ user_id: '1001', color: 'blue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `color` | `blue \| blue_violet \| cadet_blue \| chocolate \| coral \| dodger_blue \| firebrick \| golden_rod \| green \| hot_pink \| orange_red \| red \| sea_green \| spring_green \| yellow_green` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## Classification Labels
+
+### getContentClassificationLabels
+
+`classificationLabels.getContentClassificationLabels`
+
+Get Content Classification Labels through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.classificationLabels.getContentClassificationLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  description?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Clips
+
+### create
+
+`clips.create`
+
+Create Clip through Twitch Helix. See Twitch's authorization rules for clips:edit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.clips.create({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `duration` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  edit_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createFromVod
+
+`clips.createFromVod`
+
+Create Clip From VOD through Twitch Helix. See Twitch's authorization rules for editor:manage:clips, channel:manage:clips.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.clips.createFromVod({
+	editor_id: 'example',
+	broadcaster_id: '1000',
+	vod_id: 'example',
+	vod_offset: 1,
+	title: 'Weekly stream',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | Yes | — |
+| `vod_id` | `string` | Yes | — |
+| `vod_offset` | `number` | Yes | — |
+| `duration` | `number` | No | — |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  edit_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getClipsDownload
+
+`clips.getClipsDownload`
+
+Get Clips Download through Twitch Helix. See Twitch's authorization rules for editor:manage:clips, channel:manage:clips.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.clips.getClipsDownload({
+	editor_id: 'example',
+	broadcaster_id: '1000',
+	clip_id: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | Yes | — |
+| `clip_id` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  clip_id?: string | null,
+  landscape_download_url?: string | null | null,
+  portrait_download_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`clips.list`
+
+Get Clips through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.clips.list({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | No | — |
+| `game_id` | `string` | No | — |
+| `id` | `string[]` | No | — |
+| `started_at` | `string` | No | — |
+| `ended_at` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `is_featured` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  url?: string | null,
+  embed_url?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  creator_id?: string | null,
+  creator_name?: string | null,
+  video_id?: string | null,
+  game_id?: string | null,
+  language?: string | null,
+  title?: string | null,
+  view_count?: number | null,
+  created_at?: string | null,
+  thumbnail_url?: string | null,
+  duration?: number | null,
+  vod_offset?: number | null | null,
+  is_featured?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Conduits
+
+### createConduits
+
+`conduits.createConduits`
+
+Create Conduits through Twitch Helix.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.conduits.createConduits({ shard_count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shard_count` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  shard_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteConduit
+
+`conduits.deleteConduit`
+
+Delete Conduit through Twitch Helix.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.conduits.deleteConduit({ id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### getConduits
+
+`conduits.getConduits`
+
+Get Conduits through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.conduits.getConduits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  shard_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getConduitShards
+
+`conduits.getConduitShards`
+
+Get Conduit Shards through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.conduits.getConduitShards({ conduit_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conduit_id` | `string` | Yes | — |
+| `status` | `string` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  status?: string | null,
+  transport?: {
+    method?: string | null,
+    callback?: string | null,
+    session_id?: string | null,
+    connected_at?: string | null,
+    disconnected_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateConduits
+
+`conduits.updateConduits`
+
+Update Conduits through Twitch Helix.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.conduits.updateConduits({ id: '1000', shard_count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `shard_count` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  shard_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateConduitShards
+
+`conduits.updateConduitShards`
+
+Update Conduit Shards through Twitch Helix.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.conduits.updateConduitShards({
+	conduit_id: 'example',
+	shards: [{
+		id: '1000',
+		transport: { method: 'webhook' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conduit_id` | `string` | Yes | — |
+| `shards` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shards full type">
+
+```ts
+{
+  id: string,
+  transport: {
+    method: webhook | websocket,
+    callback?: string,
+    secret?: string,
+    session_id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  status?: string | null,
+  transport?: {
+    method?: string | null,
+    callback?: string | null,
+    session_id?: string | null,
+    connected_at?: string | null,
+    disconnected_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```ts
+{
+  id?: string | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Entitlements
+
+### getDrops
+
+`entitlements.getDrops`
+
+Get Drops Entitlements through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.entitlements.getDrops({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `user_id` | `string` | No | — |
+| `game_id` | `string` | No | — |
+| `fulfillment_status` | `CLAIMED \| FULFILLED` | No | — |
+| `after` | `string` | No | — |
+| `first` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  benefit_id?: string | null,
+  timestamp?: string | null,
+  user_id?: string | null,
+  game_id?: string | null,
+  fulfillment_status?: string | null,
+  last_updated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateDrops
+
+`entitlements.updateDrops`
+
+Update Drops Entitlements through Twitch Helix.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.entitlements.updateDrops({
+	entitlement_ids: ['example'],
+	fulfillment_status: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_ids` | `string[]` | Yes | — |
+| `fulfillment_status` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  status?: string | null,
+  ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Event Sub
+
+### create
+
+`eventSub.create`
+
+Create EventSub Subscription through Twitch Helix. See Twitch's authorization rules for channel:read:subscriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.eventSub.create({
+	type: 'stream.online',
+	version: '1',
+	condition: { broadcaster_user_id: '1000' },
+	transport: { method: 'webhook', callback: 'https://example.com/twitch', secret: 'example-signing-secret' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `condition` | `Record<string, string>` | Yes | — |
+| `transport` | `object` | Yes | — |
+| `is_batching_enabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="transport full type">
+
+```ts
+{
+  method: webhook,
+  callback: string,
+  secret: string
+} | {
+  method: websocket,
+  session_id: string
+} | {
+  method: conduit,
+  conduit_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `total_cost` | `number \| null` | No | — |
+| `max_total_cost` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  version?: string | null,
+  condition?: {
+    user_id?: string | null
+  } | null,
+  created_at?: string | null,
+  transport?: {
+    method?: string | null,
+    callback?: string | null,
+    session_id?: string | null,
+    connected_at?: string | null,
+    conduit_id?: string | null
+  } | null,
+  cost?: number | null,
+  is_batching_enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`eventSub.delete`
+
+Delete EventSub Subscription through Twitch Helix.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.eventSub.delete({ id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`eventSub.list`
+
+Get EventSub Subscriptions through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.eventSub.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `type` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `conduit_id` | `string` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `total_cost` | `number \| null` | No | — |
+| `max_total_cost` | `number \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  version?: string | null,
+  condition?: {
+    broadcaster_user_id?: string | null
+  } | null,
+  created_at?: string | null,
+  transport?: {
+    method?: string | null,
+    callback?: string | null,
+    session_id?: string | null,
+    connected_at?: string | null,
+    disconnected_at?: string | null,
+    conduit_id?: string | null
+  } | null,
+  cost?: number | null,
+  is_batching_enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Extensions
+
+### getExtensionLiveChannels
+
+`extensions.getExtensionLiveChannels`
+
+Get Extension Live Channels through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.extensions.getExtensionLiveChannels({ extension_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  game_name?: string | null,
+  game_id?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getReleased
+
+`extensions.getReleased`
+
+Get Released Extensions through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.extensions.getReleased({ extension_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension_id` | `string` | Yes | — |
+| `extension_version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  author_name?: string | null,
+  bits_enabled?: boolean | null,
+  can_install?: boolean | null,
+  configuration_location?: string | null,
+  description?: string | null,
+  eula_tos_url?: string | null,
+  has_chat_support?: boolean | null,
+  icon_url?: string | null,
+  icon_urls?: any | null,
+  id?: string | null,
+  name?: string | null,
+  privacy_policy_url?: string | null,
+  request_identity_link?: boolean | null,
+  screenshot_urls?: string[] | null,
+  state?: string | null,
+  subscriptions_support_level?: string | null,
+  summary?: string | null,
+  support_email?: string | null,
+  version?: string | null,
+  viewer_summary?: string | null,
+  views?: {
+    mobile?: {
+      viewer_url?: string | null
+    } | null,
+    panel?: {
+      viewer_url?: string | null,
+      height?: number | null,
+      can_link_external_content?: boolean | null
+    } | null,
+    video_overlay?: {
+      viewer_url?: string | null,
+      can_link_external_content?: boolean | null
+    } | null,
+    component?: {
+      viewer_url?: string | null,
+      aspect_width?: number | null,
+      aspect_height?: number | null,
+      aspect_ratio_x?: number | null,
+      aspect_ratio_y?: number | null,
+      autoscale?: boolean | null,
+      scale_pixels?: number | null,
+      target_height?: number | null,
+      size?: number | null,
+      zoom?: boolean | null,
+      zoom_pixels?: number | null,
+      can_link_external_content?: boolean | null
+    } | null,
+    config?: {
+      viewer_url?: string | null,
+      can_link_external_content?: boolean | null
+    } | null,
+    live_config?: {
+      viewer_url?: string | null,
+      can_link_external_content?: boolean | null
+    } | null
+  } | null,
+  allowlisted_config_urls?: string[] | null,
+  allowlisted_panel_urls?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Games
+
+### getTop
+
+`games.getTop`
+
+Get Top Games through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.games.getTop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  box_art_url?: string | null,
+  igdb_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`games.list`
+
+Get Games through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.games.list({
+	name: ['Just Chatting'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `name` | `string[]` | No | — |
+| `igdb_id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  box_art_url?: string | null,
+  igdb_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Goals
+
+### getCreator
+
+`goals.getCreator`
+
+Get Creator Goals through Twitch Helix. See Twitch's authorization rules for channel:read:goals.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.goals.getCreator({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  type?: string | null,
+  description?: string | null,
+  current_amount?: number | null,
+  target_amount?: number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Guest Star
+
+### assignGuestStarSlot
+
+`guestStar.assignGuestStarSlot`
+
+Assign Guest Star Slot through Twitch Helix. See Twitch's authorization rules for channel:manage:guest_star, moderator:manage:guest_star.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.guestStar.assignGuestStarSlot({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	session_id: 'example',
+	guest_id: 'example',
+	slot_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | — |
+| `guest_id` | `string` | Yes | — |
+| `slot_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### createGuestStarSession
+
+`guestStar.createGuestStarSession`
+
+Create Guest Star Session through Twitch Helix. See Twitch's authorization rules for channel:manage:guest_star.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.guestStar.createGuestStarSession({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  guests?: {
+    slot_id?: string | null,
+    is_live?: boolean | null,
+    user_id?: string | null,
+    volume?: number | null,
+    assigned_at?: string | null,
+    audio?: {
+      is_host_enabled?: boolean | null,
+      is_guest_enabled?: boolean | null,
+      is_available?: boolean | null
+    } | null,
+    video?: {
+      is_host_enabled?: boolean | null,
+      is_guest_enabled?: boolean | null,
+      is_available?: boolean | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteGuestStarInvite
+
+`guestStar.deleteGuestStarInvite`
+
+Delete Guest Star Invite through Twitch Helix. See Twitch's authorization rules for channel:manage:guest_star, moderator:manage:guest_star.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.guestStar.deleteGuestStarInvite({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	session_id: 'example',
+	guest_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | — |
+| `guest_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### deleteGuestStarSlot
+
+`guestStar.deleteGuestStarSlot`
+
+Delete Guest Star Slot through Twitch Helix. See Twitch's authorization rules for channel:manage:guest_star, moderator:manage:guest_star.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.guestStar.deleteGuestStarSlot({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	session_id: 'example',
+	guest_id: 'example',
+	slot_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | — |
+| `guest_id` | `string` | Yes | — |
+| `slot_id` | `string` | Yes | — |
+| `should_reinvite_guest` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### endGuestStarSession
+
+`guestStar.endGuestStarSession`
+
+End Guest Star Session through Twitch Helix. See Twitch's authorization rules for channel:manage:guest_star.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.guestStar.endGuestStarSession({ broadcaster_id: '1000', session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  guests?: {
+    slot_id?: string | null,
+    is_live?: boolean | null,
+    user_id?: string | null,
+    volume?: number | null,
+    assigned_at?: string | null,
+    audio?: {
+      is_host_enabled?: boolean | null,
+      is_guest_enabled?: boolean | null,
+      is_available?: boolean | null
+    } | null,
+    video?: {
+      is_host_enabled?: boolean | null,
+      is_guest_enabled?: boolean | null,
+      is_available?: boolean | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getChannelGuestStarSettings
+
+`guestStar.getChannelGuestStarSettings`
+
+Get Channel Guest Star Settings through Twitch Helix. See Twitch's authorization rules for channel:read:guest_star, channel:manage:guest_star, moderator:read:guest_star, moderator:manage:guest_star.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.guestStar.getChannelGuestStarSettings({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  is_moderator_send_live_enabled?: boolean | null,
+  slot_count?: number | null,
+  is_browser_source_audio_enabled?: boolean | null,
+  group_layout?: string | null,
+  browser_source_token?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGuestStarInvites
+
+`guestStar.getGuestStarInvites`
+
+Get Guest Star Invites through Twitch Helix. See Twitch's authorization rules for channel:read:guest_star, channel:manage:guest_star, moderator:read:guest_star, moderator:manage:guest_star.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.guestStar.getGuestStarInvites({ broadcaster_id: '1000', moderator_id: '1002', session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  invited_at?: string | null,
+  status?: string | null,
+  is_video_enabled?: boolean | null,
+  is_audio_enabled?: boolean | null,
+  is_video_available?: boolean | null,
+  is_audio_available?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGuestStarSession
+
+`guestStar.getGuestStarSession`
+
+Get Guest Star Session through Twitch Helix. See Twitch's authorization rules for channel:read:guest_star, channel:manage:guest_star, moderator:read:guest_star, moderator:manage:guest_star.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.guestStar.getGuestStarSession({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  guests?: {
+    slot_id?: string | null,
+    is_live?: boolean | null,
+    user_id?: string | null,
+    volume?: number | null,
+    assigned_at?: string | null,
+    audio?: {
+      is_host_enabled?: boolean | null,
+      is_guest_enabled?: boolean | null,
+      is_available?: boolean | null
+    } | null,
+    video?: {
+      is_host_enabled?: boolean | null,
+      is_guest_enabled?: boolean | null,
+      is_available?: boolean | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendGuestStarInvite
+
+`guestStar.sendGuestStarInvite`
+
+Send Guest Star Invite through Twitch Helix. See Twitch's authorization rules for channel:manage:guest_star, moderator:manage:guest_star.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.guestStar.sendGuestStarInvite({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	session_id: 'example',
+	guest_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | — |
+| `guest_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateChannelGuestStarSettings
+
+`guestStar.updateChannelGuestStarSettings`
+
+Update Channel Guest Star Settings through Twitch Helix. See Twitch's authorization rules for channel:manage:guest_star.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.guestStar.updateChannelGuestStarSettings({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `is_moderator_send_live_enabled` | `boolean` | No | — |
+| `slot_count` | `number` | No | — |
+| `is_browser_source_audio_enabled` | `boolean` | No | — |
+| `group_layout` | `string` | No | — |
+| `regenerate_browser_sources` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateGuestStarSlot
+
+`guestStar.updateGuestStarSlot`
+
+Update Guest Star Slot through Twitch Helix. See Twitch's authorization rules for channel:manage:guest_star, moderator:manage:guest_star.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.guestStar.updateGuestStarSlot({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	session_id: 'example',
+	source_slot_id: 'example',
+	destination_slot_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | — |
+| `source_slot_id` | `string` | Yes | — |
+| `destination_slot_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateGuestStarSlotSettings
+
+`guestStar.updateGuestStarSlotSettings`
+
+Update Guest Star Slot Settings through Twitch Helix. See Twitch's authorization rules for channel:manage:guest_star, moderator:manage:guest_star.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.guestStar.updateGuestStarSlotSettings({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	session_id: 'example',
+	slot_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | — |
+| `slot_id` | `string` | Yes | — |
+| `is_audio_enabled` | `boolean` | No | — |
+| `is_video_enabled` | `boolean` | No | — |
+| `is_live` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## Hype Train
+
+### getHypeTrainStatus
+
+`hypeTrain.getHypeTrainStatus`
+
+Get Hype Train Status through Twitch Helix. See Twitch's authorization rules for channel:read:hype_train.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.hypeTrain.getHypeTrainStatus({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  current?: {
+    id?: string | null,
+    broadcaster_user_id?: string | null,
+    broadcaster_user_login?: string | null,
+    broadcaster_user_name?: string | null,
+    level?: number | null,
+    total?: number | null,
+    progress?: number | null,
+    goal?: number | null,
+    top_contributions?: {
+      user_id?: string | null,
+      user_login?: string | null,
+      user_name?: string | null,
+      type?: string | null,
+      total?: number | null
+    }[] | null,
+    shared_train_participants?: {
+      broadcaster_user_id?: string | null,
+      broadcaster_user_login?: string | null,
+      broadcaster_user_name?: string | null
+    }[] | null,
+    started_at?: string | null,
+    expires_at?: string | null,
+    type?: string | null,
+    is_shared_train?: boolean | null
+  } | null,
+  all_time_high?: {
+    level?: number | null,
+    total?: number | null,
+    achieved_at?: string | null
+  } | null,
+  shared_all_time_high?: {
+    level?: number | null,
+    total?: number | null,
+    achieved_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Moderation
+
+### addBlockedTerm
+
+`moderation.addBlockedTerm`
+
+Add Blocked Term through Twitch Helix. See Twitch's authorization rules for moderator:manage:blocked_terms.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.addBlockedTerm({ broadcaster_id: '1000', moderator_id: '1002', text: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  id?: string | null,
+  text?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### addChannelModerator
+
+`moderation.addChannelModerator`
+
+Add Channel Moderator through Twitch Helix. See Twitch's authorization rules for channel:manage:moderators.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.addChannelModerator({ broadcaster_id: '1000', user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### addChannelVip
+
+`moderation.addChannelVip`
+
+Add Channel VIP through Twitch Helix. See Twitch's authorization rules for channel:manage:vips.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.addChannelVip({ user_id: '1001', broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### addSuspiciousStatusToChatUser
+
+`moderation.addSuspiciousStatusToChatUser`
+
+Add Suspicious Status to Chat User through Twitch Helix. See Twitch's authorization rules for moderator:manage:suspicious_users.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.addSuspiciousStatusToChatUser({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	user_id: '1001',
+	status: 'ACTIVE_MONITORING',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `status` | `ACTIVE_MONITORING \| RESTRICTED` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  types?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### banUser
+
+`moderation.banUser`
+
+Ban User through Twitch Helix. See Twitch's authorization rules for moderator:manage:banned_users, user:bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.banUser({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	data: { user_id: '1001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id: string,
+  duration?: number,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  user_id?: string | null,
+  created_at?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### checkAutomodStatus
+
+`moderation.checkAutomodStatus`
+
+Check AutoMod Status through Twitch Helix. See Twitch's authorization rules for moderation:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.checkAutomodStatus({
+	broadcaster_id: '1000',
+	data: [{ msg_id: 'example', msg_text: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  msg_id: string,
+  msg_text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  msg_id?: string | null,
+  is_permitted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteChatMessages
+
+`moderation.deleteChatMessages`
+
+Delete Chat Messages through Twitch Helix. See Twitch's authorization rules for moderator:manage:chat_messages.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.deleteChatMessages({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `message_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### getAutomodSettings
+
+`moderation.getAutomodSettings`
+
+Get AutoMod Settings through Twitch Helix. See Twitch's authorization rules for moderator:read:automod_settings, moderator:manage:automod_settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.getAutomodSettings({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  overall_level?: number | null | null,
+  disability?: number | null,
+  aggression?: number | null,
+  sexuality_sex_or_gender?: number | null,
+  misogyny?: number | null,
+  bullying?: number | null,
+  swearing?: number | null,
+  race_ethnicity_or_religion?: number | null,
+  sex_based_terms?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBannedUsers
+
+`moderation.getBannedUsers`
+
+Get Banned Users through Twitch Helix. See Twitch's authorization rules for moderation:read, moderator:manage:banned_users.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.getBannedUsers({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  expires_at?: string | null,
+  created_at?: string | null,
+  reason?: string | null,
+  moderator_id?: string | null,
+  moderator_login?: string | null,
+  moderator_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBlockedTerms
+
+`moderation.getBlockedTerms`
+
+Get Blocked Terms through Twitch Helix. See Twitch's authorization rules for moderator:read:blocked_terms, moderator:manage:blocked_terms.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.getBlockedTerms({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  id?: string | null,
+  text?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getModeratedChannels
+
+`moderation.getModeratedChannels`
+
+Get Moderated Channels through Twitch Helix. See Twitch's authorization rules for user:read:moderated_channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.getModeratedChannels({ user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `first` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getModerators
+
+`moderation.getModerators`
+
+Get Moderators through Twitch Helix. See Twitch's authorization rules for moderation:read, channel:manage:moderators.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.getModerators({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getShieldModeStatus
+
+`moderation.getShieldModeStatus`
+
+Get Shield Mode Status through Twitch Helix. See Twitch's authorization rules for moderator:read:shield_mode, moderator:manage:shield_mode.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.getShieldModeStatus({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  is_active?: boolean | null,
+  moderator_id?: string | null,
+  moderator_login?: string | null,
+  moderator_name?: string | null,
+  last_activated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUnbanRequests
+
+`moderation.getUnbanRequests`
+
+Get Unban Requests through Twitch Helix. See Twitch's authorization rules for moderator:read:unban_requests, moderator:manage:unban_requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.getUnbanRequests({ broadcaster_id: '1000', moderator_id: '1002', status: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `user_id` | `string` | No | — |
+| `after` | `string` | No | — |
+| `first` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  moderator_id?: string | null | null,
+  moderator_login?: string | null | null,
+  moderator_name?: string | null | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  text?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  resolved_at?: string | null | null,
+  resolution_text?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getVips
+
+`moderation.getVips`
+
+Get VIPs through Twitch Helix. See Twitch's authorization rules for channel:read:vips, channel:manage:vips.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.moderation.getVips({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string[]` | No | — |
+| `broadcaster_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  user_login?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### manageHeldAutomodMessages
+
+`moderation.manageHeldAutomodMessages`
+
+Manage Held AutoMod Messages through Twitch Helix. See Twitch's authorization rules for moderator:manage:automod.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.manageHeldAutomodMessages({ user_id: '1001', msg_id: 'example', action: 'ALLOW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `msg_id` | `string` | Yes | — |
+| `action` | `ALLOW \| DENY` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### removeBlockedTerm
+
+`moderation.removeBlockedTerm`
+
+Remove Blocked Term through Twitch Helix. See Twitch's authorization rules for moderator:manage:blocked_terms.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.removeBlockedTerm({ broadcaster_id: '1000', moderator_id: '1002', id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### removeChannelModerator
+
+`moderation.removeChannelModerator`
+
+Remove Channel Moderator through Twitch Helix. See Twitch's authorization rules for channel:manage:moderators.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.removeChannelModerator({ broadcaster_id: '1000', user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### removeChannelVip
+
+`moderation.removeChannelVip`
+
+Remove Channel VIP through Twitch Helix. See Twitch's authorization rules for channel:manage:vips.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.removeChannelVip({ user_id: '1001', broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### removeSuspiciousStatusFromChatUser
+
+`moderation.removeSuspiciousStatusFromChatUser`
+
+Remove Suspicious Status From Chat User through Twitch Helix. See Twitch's authorization rules for moderator:manage:suspicious_users.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.removeSuspiciousStatusFromChatUser({ broadcaster_id: '1000', moderator_id: '1002', user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  types?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resolveUnbanRequests
+
+`moderation.resolveUnbanRequests`
+
+Resolve Unban Requests through Twitch Helix. See Twitch's authorization rules for moderator:manage:unban_requests.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.resolveUnbanRequests({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	unban_request_id: 'example',
+	status: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `unban_request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `resolution_text` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  moderator_id?: string | null | null,
+  moderator_login?: string | null | null,
+  moderator_name?: string | null | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  text?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  resolved_at?: string | null | null,
+  resolution_text?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unbanUser
+
+`moderation.unbanUser`
+
+Unban User through Twitch Helix. See Twitch's authorization rules for moderator:manage:banned_users, user:bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.unbanUser({ broadcaster_id: '1000', moderator_id: '1002', user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateAutomodSettings
+
+`moderation.updateAutomodSettings`
+
+Update AutoMod Settings through Twitch Helix. See Twitch's authorization rules for moderator:manage:automod_settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.updateAutomodSettings({ broadcaster_id: '1000', moderator_id: '1002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `aggression` | `number` | No | — |
+| `bullying` | `number` | No | — |
+| `disability` | `number` | No | — |
+| `misogyny` | `number` | No | — |
+| `overall_level` | `number` | No | — |
+| `race_ethnicity_or_religion` | `number` | No | — |
+| `sex_based_terms` | `number` | No | — |
+| `sexuality_sex_or_gender` | `number` | No | — |
+| `swearing` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  moderator_id?: string | null,
+  overall_level?: number | null | null,
+  disability?: number | null,
+  aggression?: number | null,
+  sexuality_sex_or_gender?: number | null,
+  misogyny?: number | null,
+  bullying?: number | null,
+  swearing?: number | null,
+  race_ethnicity_or_religion?: number | null,
+  sex_based_terms?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateShieldModeStatus
+
+`moderation.updateShieldModeStatus`
+
+Update Shield Mode Status through Twitch Helix. See Twitch's authorization rules for moderator:manage:shield_mode.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.moderation.updateShieldModeStatus({ broadcaster_id: '1000', moderator_id: '1002', is_active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `is_active` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  is_active?: boolean | null,
+  moderator_id?: string | null,
+  moderator_login?: string | null,
+  moderator_name?: string | null,
+  last_activated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### warnChatUser
+
+`moderation.warnChatUser`
+
+Warn Chat User through Twitch Helix. See Twitch's authorization rules for moderator:manage:warnings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.moderation.warnChatUser({
+	broadcaster_id: '1000',
+	moderator_id: '1002',
+	data: { user_id: '1001', reason: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `moderator_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id: string,
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  user_id?: string | null,
+  moderator_id?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Polls
+
+### createPoll
+
+`polls.createPoll`
+
+Create Poll through Twitch Helix. See Twitch's authorization rules for channel:manage:polls.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.polls.createPoll({
+	broadcaster_id: '1000',
+	title: 'Weekly stream',
+	choices: [{ title: 'Weekly stream' }],
+	duration: 15,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `choices` | `object[]` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `channel_points_voting_enabled` | `boolean` | No | — |
+| `channel_points_per_vote` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```ts
+{
+  title: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  title?: string | null,
+  choices?: {
+    id?: string | null,
+    title?: string | null,
+    votes?: number | null,
+    channel_points_votes?: number | null
+  }[] | null,
+  channel_points_voting_enabled?: boolean | null,
+  channel_points_per_vote?: number | null,
+  status?: string | null,
+  duration?: number | null,
+  started_at?: string | null,
+  ended_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### endPoll
+
+`polls.endPoll`
+
+End Poll through Twitch Helix. See Twitch's authorization rules for channel:manage:polls.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.polls.endPoll({ broadcaster_id: '1000', id: '1000', status: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  title?: string | null,
+  choices?: {
+    id?: string | null,
+    title?: string | null,
+    votes?: number | null,
+    channel_points_votes?: number | null
+  }[] | null,
+  channel_points_voting_enabled?: boolean | null,
+  channel_points_per_vote?: number | null,
+  status?: string | null,
+  duration?: number | null,
+  started_at?: string | null,
+  ended_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPolls
+
+`polls.getPolls`
+
+Get Polls through Twitch Helix. See Twitch's authorization rules for channel:read:polls, channel:manage:polls.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.polls.getPolls({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  title?: string | null,
+  choices?: {
+    id?: string | null,
+    title?: string | null,
+    votes?: number | null,
+    channel_points_votes?: number | null
+  }[] | null,
+  channel_points_voting_enabled?: boolean | null,
+  channel_points_per_vote?: number | null,
+  status?: string | null,
+  duration?: number | null,
+  started_at?: string | null,
+  ended_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Predictions
+
+### createPrediction
+
+`predictions.createPrediction`
+
+Create Prediction through Twitch Helix. See Twitch's authorization rules for channel:manage:predictions.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.predictions.createPrediction({
+	broadcaster_id: '1000',
+	title: 'Weekly stream',
+	outcomes: [{ title: 'Weekly stream' }],
+	prediction_window: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `outcomes` | `object[]` | Yes | — |
+| `prediction_window` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="outcomes full type">
+
+```ts
+{
+  title: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  title?: string | null,
+  winning_outcome_id?: string | null,
+  outcomes?: {
+    id?: string | null,
+    title?: string | null,
+    users?: number | null,
+    channel_points?: number | null,
+    top_predictors?: {
+      user_id?: string | null,
+      user_name?: string | null,
+      user_login?: string | null,
+      channel_points_used?: number | null,
+      channel_points_won?: number | null
+    }[] | null,
+    color?: string | null
+  }[] | null,
+  prediction_window?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  ended_at?: string | null,
+  locked_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### endPrediction
+
+`predictions.endPrediction`
+
+End Prediction through Twitch Helix. See Twitch's authorization rules for channel:manage:predictions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.predictions.endPrediction({ broadcaster_id: '1000', id: '1000', status: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `winning_outcome_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  title?: string | null,
+  winning_outcome_id?: string | null,
+  outcomes?: {
+    id?: string | null,
+    title?: string | null,
+    users?: number | null,
+    channel_points?: number | null,
+    top_predictors?: {
+      user_id?: string | null,
+      user_name?: string | null,
+      user_login?: string | null,
+      channel_points_used?: number | null,
+      channel_points_won?: number | null
+    }[] | null,
+    color?: string | null
+  }[] | null,
+  prediction_window?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  ended_at?: string | null,
+  locked_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPredictions
+
+`predictions.getPredictions`
+
+Get Predictions through Twitch Helix. See Twitch's authorization rules for channel:read:predictions, channel:manage:predictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.predictions.getPredictions({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  title?: string | null,
+  winning_outcome_id?: string | null,
+  outcomes?: {
+    id?: string | null,
+    title?: string | null,
+    users?: number | null,
+    channel_points?: number | null,
+    top_predictors?: {
+      user_id?: string | null,
+      user_name?: string | null,
+      user_login?: string | null,
+      channel_points_used?: number | null,
+      channel_points_won?: number | null
+    }[] | null,
+    color?: string | null
+  }[] | null,
+  prediction_window?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  ended_at?: string | null,
+  locked_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Raids
+
+### cancelRaid
+
+`raids.cancelRaid`
+
+Cancel a raid through Twitch Helix. See Twitch's authorization rules for channel:manage:raids.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.raids.cancelRaid({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### startRaid
+
+`raids.startRaid`
+
+Start a raid through Twitch Helix. See Twitch's authorization rules for channel:manage:raids.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.raids.startRaid({ from_broadcaster_id: 'example', to_broadcaster_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_broadcaster_id` | `string` | Yes | — |
+| `to_broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  created_at?: string | null,
+  is_mature?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Schedule
+
+### createChannelStreamScheduleSegment
+
+`schedule.createChannelStreamScheduleSegment`
+
+Create Channel Stream Schedule Segment through Twitch Helix. See Twitch's authorization rules for channel:manage:schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.schedule.createChannelStreamScheduleSegment({
+	broadcaster_id: '1000',
+	start_time: 'example',
+	timezone: 'example',
+	duration: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `timezone` | `string` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `is_recurring` | `boolean` | No | — |
+| `category_id` | `string` | No | — |
+| `title` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  segments?: {
+    id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    title?: string | null,
+    canceled_until?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    is_recurring?: boolean | null
+  }[] | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  vacation?: {
+    start_time?: string | null,
+    end_time?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteChannelStreamScheduleSegment
+
+`schedule.deleteChannelStreamScheduleSegment`
+
+Delete Channel Stream Schedule Segment through Twitch Helix. See Twitch's authorization rules for channel:manage:schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.schedule.deleteChannelStreamScheduleSegment({ broadcaster_id: '1000', id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### getChannelIcalendar
+
+`schedule.getChannelIcalendar`
+
+Get Channel iCalendar through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.schedule.getChannelIcalendar({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Twitch answered with. |
+
+
+
+---
+
+### getChannelStream
+
+`schedule.getChannelStream`
+
+Get Channel Stream Schedule through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.schedule.getChannelStream({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string[]` | No | — |
+| `start_time` | `string` | No | — |
+| `utc_offset` | `number` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  segments?: {
+    id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null | null,
+    title?: string | null,
+    canceled_until?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    is_recurring?: boolean | null
+  }[] | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  vacation?: {
+    start_time?: string | null,
+    end_time?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateChannelStream
+
+`schedule.updateChannelStream`
+
+Update Channel Stream Schedule through Twitch Helix. See Twitch's authorization rules for channel:manage:schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.schedule.updateChannelStream({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `is_vacation_enabled` | `boolean` | No | — |
+| `vacation_start_time` | `string` | No | — |
+| `vacation_end_time` | `string` | No | — |
+| `timezone` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateChannelStreamScheduleSegment
+
+`schedule.updateChannelStreamScheduleSegment`
+
+Update Channel Stream Schedule Segment through Twitch Helix. See Twitch's authorization rules for channel:manage:schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.schedule.updateChannelStreamScheduleSegment({ broadcaster_id: '1000', id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `start_time` | `string` | No | — |
+| `duration` | `number` | No | — |
+| `category_id` | `string` | No | — |
+| `title` | `string` | No | — |
+| `is_canceled` | `boolean` | No | — |
+| `timezone` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  segments?: {
+    id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    title?: string | null,
+    canceled_until?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    is_recurring?: boolean | null
+  }[] | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  vacation?: {
+    start_time?: string | null,
+    end_time?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Search
+
+### searchCategories
+
+`search.searchCategories`
+
+Search Categories through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.search.searchCategories({ query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  box_art_url?: string | null,
+  name?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchChannels
+
+`search.searchChannels`
+
+Search Channels through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.search.searchChannels({ query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `live_only` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_language?: string | null,
+  broadcaster_login?: string | null,
+  display_name?: string | null,
+  game_id?: string | null,
+  game_name?: string | null,
+  id?: string | null,
+  is_live?: boolean | null,
+  tag_ids?: string[] | null,
+  tags?: string[] | null,
+  thumbnail_url?: string | null,
+  title?: string | null,
+  started_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Streams
+
+### createStreamMarker
+
+`streams.createStreamMarker`
+
+Create Stream Marker through Twitch Helix. See Twitch's authorization rules for channel:manage:broadcast, user:edit:broadcast.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.streams.createStreamMarker({ user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  created_at?: string | null,
+  position_seconds?: number | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFollowed
+
+`streams.getFollowed`
+
+Get Followed Streams through Twitch Helix. See Twitch's authorization rules for user:read:follows.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.streams.getFollowed({ user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  game_id?: string | null,
+  game_name?: string | null,
+  type?: string | null,
+  title?: string | null,
+  viewer_count?: number | null,
+  started_at?: string | null,
+  language?: string | null,
+  thumbnail_url?: string | null,
+  tag_ids?: string[] | null,
+  tags?: string[] | null | null,
+  is_mature?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStreamKey
+
+`streams.getStreamKey`
+
+Get Stream Key through Twitch Helix. See Twitch's authorization rules for channel:read:stream_key.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.streams.getStreamKey({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  stream_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStreamMarkers
+
+`streams.getStreamMarkers`
+
+Get Stream Markers through Twitch Helix. See Twitch's authorization rules for user:read:broadcast, channel:manage:broadcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.streams.getStreamMarkers({ user_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | — |
+| `video_id` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  user_login?: string | null,
+  videos?: {
+    video_id?: string | null,
+    markers?: {
+      id?: string | null,
+      created_at?: string | null,
+      description?: string | null,
+      position_seconds?: number | null,
+      URL?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`streams.list`
+
+Get Streams through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.streams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string[]` | No | — |
+| `user_login` | `string[]` | No | — |
+| `game_id` | `string[]` | No | — |
+| `type` | `all \| live` | No | — |
+| `language` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  game_id?: string | null,
+  game_name?: string | null,
+  type?: string | null,
+  title?: string | null,
+  tags?: string[] | null | null,
+  viewer_count?: number | null,
+  started_at?: string | null,
+  language?: string | null,
+  thumbnail_url?: string | null,
+  tag_ids?: string[] | null,
+  is_mature?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### checkUserSubscription
+
+`subscriptions.checkUserSubscription`
+
+Check User Subscription through Twitch Helix. See Twitch's authorization rules for user:read:subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.subscriptions.checkUserSubscription({ broadcaster_id: '1000', user_id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  gifter_id?: string | null,
+  gifter_login?: string | null,
+  gifter_name?: string | null,
+  is_gift?: boolean | null,
+  tier?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBroadcaster
+
+`subscriptions.getBroadcaster`
+
+Get Broadcaster Subscriptions through Twitch Helix. See Twitch's authorization rules for channel:read:subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.subscriptions.getBroadcaster({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `points` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  gifter_id?: string | null,
+  gifter_login?: string | null,
+  gifter_name?: string | null,
+  is_gift?: boolean | null,
+  plan_name?: string | null,
+  tier?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_login?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### getChannel
+
+`teams.getChannel`
+
+Get Channel Teams through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.teams.getChannel({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_id?: string | null,
+  broadcaster_login?: string | null,
+  broadcaster_name?: string | null,
+  background_image_url?: string | null | null,
+  banner?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  info?: string | null,
+  thumbnail_url?: string | null | null,
+  team_name?: string | null,
+  team_display_name?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getTeams
+
+`teams.getTeams`
+
+Get Teams through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.teams.getTeams({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  users?: {
+    user_id?: string | null,
+    user_login?: string | null,
+    user_name?: string | null
+  }[] | null,
+  background_image_url?: string | null | null,
+  banner?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  info?: string | null,
+  thumbnail_url?: string | null | null,
+  team_name?: string | null,
+  team_display_name?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### blockUser
+
+`users.blockUser`
+
+Block User through Twitch Helix. See Twitch's authorization rules for user:manage:blocked_users.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.users.blockUser({ target_user_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_user_id` | `string` | Yes | — |
+| `source_context` | `chat \| whisper` | No | — |
+| `reason` | `harassment \| spam \| other` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### getAuthorizationByUser
+
+`users.getAuthorizationByUser`
+
+Get Authorization By User through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.getAuthorizationByUser({
+	user_id: ['1001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_name?: string | null,
+  user_login?: string | null,
+  scopes?: string[] | null,
+  has_authorized?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUserActiveExtensions
+
+`users.getUserActiveExtensions`
+
+Get User Active Extensions through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.getUserActiveExtensions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  panel?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null
+  } | null,
+  overlay?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null
+  } | null,
+  component?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null,
+    x?: number | null,
+    y?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUserBlockList
+
+`users.getUserBlockList`
+
+Get User Block List through Twitch Helix. See Twitch's authorization rules for user:read:blocked_users, user:manage:blocked_users.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.getUserBlockList({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `user_id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  user_id?: string | null,
+  user_login?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUserExtensions
+
+`users.getUserExtensions`
+
+Get User Extensions through Twitch Helix. See Twitch's authorization rules for user:read:broadcast, user:edit:broadcast, channel:manage:extensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.getUserExtensions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  version?: string | null,
+  name?: string | null,
+  can_activate?: boolean | null,
+  type?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`users.list`
+
+Get Users through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `login` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  login?: string | null,
+  display_name?: string | null,
+  type?: string | null,
+  broadcaster_type?: string | null,
+  description?: string | null,
+  profile_image_url?: string | null,
+  offline_image_url?: string | null,
+  view_count?: number | null,
+  email?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unblockUser
+
+`users.unblockUser`
+
+Unblock User through Twitch Helix. See Twitch's authorization rules for user:manage:blocked_users.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.users.unblockUser({ target_user_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateUser
+
+`users.updateUser`
+
+Update User through Twitch Helix. See Twitch's authorization rules for user:edit.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.users.updateUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  login?: string | null,
+  display_name?: string | null,
+  type?: string | null,
+  broadcaster_type?: string | null,
+  description?: string | null,
+  profile_image_url?: string | null,
+  offline_image_url?: string | null,
+  view_count?: number | null,
+  email?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateUserExtensions
+
+`users.updateUserExtensions`
+
+Update User Extensions through Twitch Helix. See Twitch's authorization rules for user:edit:broadcast, channel:manage:extensions.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.users.updateUserExtensions({
+	data: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  panel?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null
+  } | null,
+  overlay?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null
+  } | null,
+  component?: {
+    active?: boolean | null,
+    id?: string | null,
+    version?: string | null,
+    name?: string | null,
+    x?: number | null,
+    y?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Videos
+
+### delete
+
+`videos.delete`
+
+Delete Videos through Twitch Helix. See Twitch's authorization rules for channel:manage:videos.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.videos.delete({
+	id: ['1000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`videos.list`
+
+Get Videos through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.videos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `user_id` | `string` | No | — |
+| `game_id` | `string` | No | — |
+| `language` | `string` | No | — |
+| `period` | `all \| day \| month \| week` | No | — |
+| `sort` | `string` | No | — |
+| `type` | `all` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  stream_id?: string | null,
+  user_id?: string | null,
+  user_login?: string | null,
+  user_name?: string | null,
+  title?: string | null,
+  description?: string | null,
+  created_at?: string | null,
+  published_at?: string | null | null,
+  url?: string | null,
+  thumbnail_url?: string | null,
+  viewable?: string | null,
+  view_count?: number | null,
+  language?: string | null,
+  type?: string | null,
+  duration?: string | null,
+  muted_segments?: {
+    duration?: number | null,
+    offset?: number | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Whispers
+
+### sendWhisper
+
+`whispers.sendWhisper`
+
+Send Whisper through Twitch Helix. See Twitch's authorization rules for user:manage:whispers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.whispers.sendWhisper({ from_user_id: 'example', to_user_id: 'example', message: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_user_id` | `string` | Yes | — |
+| `to_user_id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
