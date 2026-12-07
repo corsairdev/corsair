@@ -1,0 +1,472 @@
+{
+  "specs": {
+    "datastudio": {
+      "url": "https://developers.google.com/data-studio/integrate/api/reference",
+      "revision": "20261208 reference snapshot",
+      "version": "v1"
+    }
+  },
+  "scopes": ["https://www.googleapis.com/auth/datastudio"],
+  "operations": {
+    "assets.delete": {
+      "specId": "datastudio.assets.delete",
+      "method": "DELETE",
+      "base": "https://datastudio.googleapis.com/",
+      "path": "v1/assets/{assetName}",
+      "params": {
+        "assetName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetName": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["assetName"]
+      },
+      "output": {
+        "ref": "datastudio.Asset"
+      },
+      "risk": "destructive",
+      "description": "Move the requested asset to the trash.",
+      "scopes": ["https://www.googleapis.com/auth/datastudio"]
+    },
+    "assets.previewPurge": {
+      "specId": "datastudio.assets.previewPurge",
+      "method": "POST",
+      "base": "https://datastudio.googleapis.com/",
+      "path": "v1/assets:purge",
+      "params": {},
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "filter": {
+                "type": "string"
+              }
+            },
+            "required": ["filter"]
+          }
+        },
+        "required": ["body"]
+      },
+      "output": {
+        "ref": "datastudio.PurgeOperation"
+      },
+      "risk": "read",
+      "description": "Preview which asset the purge would delete.",
+      "scopes": ["https://www.googleapis.com/auth/datastudio"],
+      "errorField": "error"
+    },
+    "assets.purge": {
+      "specId": "datastudio.assets.purge",
+      "method": "POST",
+      "base": "https://datastudio.googleapis.com/",
+      "path": "v1/assets:purge",
+      "params": {},
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "filter": {
+                "type": "string"
+              },
+              "force": {
+                "type": "boolean"
+              }
+            },
+            "required": ["filter", "force"]
+          }
+        },
+        "required": ["body"]
+      },
+      "output": {
+        "ref": "datastudio.PurgeOperation"
+      },
+      "risk": "destructive",
+      "description": "Permanently delete a single asset when force is true.",
+      "scopes": ["https://www.googleapis.com/auth/datastudio"],
+      "errorField": "error"
+    },
+    "assets.search": {
+      "specId": "datastudio.assets.search",
+      "method": "GET",
+      "base": "https://datastudio.googleapis.com/",
+      "path": "v1/assets:search",
+      "params": {
+        "assetTypes": "query",
+        "title": "query",
+        "includeTrashed": "query",
+        "owner": "query",
+        "orderBy": "query",
+        "pageSize": "query",
+        "pageToken": "query"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["REPORT", "DATA_SOURCE"]
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "includeTrashed": {
+            "type": "boolean"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "orderBy": {
+            "type": "string"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageToken": {
+            "type": "string"
+          }
+        },
+        "required": ["assetTypes"]
+      },
+      "output": {
+        "ref": "datastudio.AssetSearch"
+      },
+      "risk": "read",
+      "description": "Search the authorized user’s Data Studio assets and return one page.",
+      "scopes": [
+        "https://www.googleapis.com/auth/datastudio.readonly",
+        "https://www.googleapis.com/auth/datastudio"
+      ]
+    },
+    "assets.undelete": {
+      "specId": "datastudio.assets.undelete",
+      "method": "POST",
+      "base": "https://datastudio.googleapis.com/",
+      "path": "v1/assets/{assetName}:undelete",
+      "params": {
+        "assetName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetName": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["assetName"]
+      },
+      "output": {
+        "ref": "datastudio.Asset"
+      },
+      "risk": "write",
+      "description": "Restore an asset from the trash.",
+      "scopes": ["https://www.googleapis.com/auth/datastudio"]
+    },
+    "permissions.addMembers": {
+      "specId": "datastudio.permissions.addMembers",
+      "method": "POST",
+      "base": "https://datastudio.googleapis.com/",
+      "path": "v1/assets/{assetName}/permissions:addMembers",
+      "params": {
+        "assetName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": ["VIEWER", "EDITOR", "LINK_VIEWER", "LINK_EDITOR"]
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["role", "members"]
+          }
+        },
+        "required": ["assetName", "body"]
+      },
+      "output": {
+        "ref": "datastudio.Permissions"
+      },
+      "risk": "destructive",
+      "description": "Grant access to one or more members.",
+      "scopes": ["https://www.googleapis.com/auth/datastudio"]
+    },
+    "permissions.get": {
+      "specId": "datastudio.permissions.get",
+      "method": "GET",
+      "base": "https://datastudio.googleapis.com/",
+      "path": "v1/assets/{assetName}/permissions",
+      "params": {
+        "assetName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetName": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["assetName"]
+      },
+      "output": {
+        "ref": "datastudio.Permissions"
+      },
+      "risk": "read",
+      "description": "Get the permissions for an asset.",
+      "scopes": [
+        "https://www.googleapis.com/auth/datastudio.readonly",
+        "https://www.googleapis.com/auth/datastudio"
+      ]
+    },
+    "permissions.patch": {
+      "specId": "datastudio.permissions.patch",
+      "method": "PATCH",
+      "base": "https://datastudio.googleapis.com/",
+      "path": "v1/assets/{assetName}/permissions",
+      "params": {
+        "assetName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "permissions": {
+                "ref": "datastudio.Permissions"
+              }
+            },
+            "required": ["permissions"]
+          }
+        },
+        "required": ["assetName", "body"]
+      },
+      "output": {
+        "ref": "datastudio.Permissions"
+      },
+      "risk": "destructive",
+      "description": "Update the permissions for an asset.",
+      "scopes": ["https://www.googleapis.com/auth/datastudio"]
+    },
+    "permissions.revokeMembers": {
+      "specId": "datastudio.permissions.revokeAllPermissions",
+      "method": "POST",
+      "base": "https://datastudio.googleapis.com/",
+      "path": "v1/assets/{assetName}/permissions:revokeAllPermissions",
+      "params": {
+        "assetName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "members": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["members"]
+          }
+        },
+        "required": ["assetName", "body"]
+      },
+      "output": {
+        "ref": "datastudio.Permissions"
+      },
+      "risk": "destructive",
+      "description": "Remove the specified members from an asset.",
+      "scopes": ["https://www.googleapis.com/auth/datastudio"]
+    }
+  },
+  "inputDefinitions": {
+    "datastudio.MemberSet": {
+      "type": "object",
+      "properties": {
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["members"]
+    },
+    "datastudio.Permissions": {
+      "type": "object",
+      "properties": {
+        "permissions": {
+          "type": "object",
+          "additionalProperties": {
+            "ref": "datastudio.MemberSet"
+          }
+        }
+      },
+      "required": ["permissions"]
+    }
+  },
+  "outputDefinitions": {
+    "datastudio.Asset": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "creator": {
+          "type": "string"
+        },
+        "updateTime": {
+          "type": "string"
+        },
+        "updateByMeTime": {
+          "type": "string"
+        },
+        "createTime": {
+          "type": "string"
+        },
+        "lastViewByMeTime": {
+          "type": "string"
+        },
+        "lastAccessTime": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "workspace": {
+          "type": "string"
+        },
+        "assetType": {
+          "type": "string"
+        },
+        "trashed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "datastudio.AssetSearch": {
+      "type": "object",
+      "properties": {
+        "assets": {
+          "type": "array",
+          "items": {
+            "ref": "datastudio.Asset"
+          }
+        },
+        "nextPageToken": {
+          "type": "string"
+        },
+        "previousPageToken": {
+          "type": "string"
+        }
+      }
+    },
+    "datastudio.MemberSet": {
+      "type": "object",
+      "properties": {
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "datastudio.Permissions": {
+      "type": "object",
+      "properties": {
+        "permissions": {
+          "type": "object",
+          "additionalProperties": {
+            "ref": "datastudio.MemberSet"
+          }
+        }
+      }
+    },
+    "datastudio.PurgeOperation": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "error": {
+          "type": "object"
+        },
+        "response": {
+          "ref": "datastudio.PurgeResult"
+        }
+      }
+    },
+    "datastudio.PurgeResult": {
+      "type": "object",
+      "properties": {
+        "purgeCount": {
+          "type": "integer"
+        },
+        "purgeSample": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "@type": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
