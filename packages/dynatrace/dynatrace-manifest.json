@@ -557,6 +557,7 @@
         "properties": {
           "content-type": {
             "type": "string",
+            "enum": ["application/json"],
             "description": "(Optional) Allows to provide content type with query parameter. Has priority over value provided in Content-Type header.",
             "x-corsair-in": "query"
           },
@@ -599,10 +600,20 @@
                 },
                 "loglevel": {
                   "type": "string"
+                },
+                "message": {
+                  "type": "string"
                 }
               },
-              "required": ["content"],
-              "additionalProperties": true
+              "additionalProperties": true,
+              "anyOf": [
+                {
+                  "required": ["content"]
+                },
+                {
+                  "required": ["message"]
+                }
+              ]
             },
             "x-corsair-in": "rawBody"
           }
@@ -701,6 +712,8 @@
           },
           "minUnusedDays": {
             "type": "integer",
+            "minimum": 30,
+            "maximum": 1825,
             "description": "The number of days since the metric was last used. Must be between 30 and 1825 (5 years).",
             "x-corsair-in": "query"
           }
@@ -1157,7 +1170,7 @@
           },
           "nextPageKey": {
             "type": "string",
-            "description": "The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters except the optional fields parameter.",
+            "description": "Cursor returned in nextPageKey from the preceding response. Pass it without first-page filters.",
             "x-corsair-in": "query"
           },
           "pageSize": {
@@ -3312,7 +3325,8 @@
         "dimensions": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "description": "Deprecated, refer to dimensionMap instead. The ordered list of dimensions to which the data point list belongs. Each metric can have a certain number of dimensions. Dimensions exceeding this number are aggregated into one, which is shown as null here."
         },
@@ -3326,7 +3340,8 @@
         "values": {
           "type": "array",
           "items": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "description": "A list of values of data points. The timestamp of data point for each value from this array is located in timestamps array at the same index."
         }

@@ -41,7 +41,7 @@ pnpm add @corsair-dev/dynatrace
 | `networkZones.replace` | `dynatrace.api.networkZones.replace` | `write` | A network zone (PUT /api/v2/networkZones/{id}). |
 | `networkZones.updateSettings` | `dynatrace.api.networkZones.updateSettings` | `write` | Global configuration. |
 | `problems.close` | `dynatrace.api.problems.close` | `destructive` | Close a problem (POST /api/v2/problems/{problemId}/close). |
-| `problems.comments.create` | `dynatrace.api.problems.comments.create` | `write` | A comment (POST /api/v2/problems/{problemId}/comments). |
+| `problems.comments.create` | `dynatrace.api.problems.comments.create` | `destructive` | A comment (POST /api/v2/problems/{problemId}/comments). |
 | `problems.comments.delete` | `dynatrace.api.problems.comments.delete` | `destructive` | A comment (DELETE /api/v2/problems/{problemId}/comments/{commentId}). |
 | `problems.comments.get` | `dynatrace.api.problems.comments.get` | `read` | A comment (GET /api/v2/problems/{problemId}/comments/{commentId}). |
 | `problems.comments.list` | `dynatrace.api.problems.comments.list` | `read` | All comments (GET /api/v2/problems/{problemId}/comments). |

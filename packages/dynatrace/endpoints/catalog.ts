@@ -264,7 +264,7 @@ export const dynatraceEndpointMeta = {
 		description: 'Close a problem (POST /api/v2/problems/{problemId}/close).',
 	},
 	'problems.comments.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'A comment (POST /api/v2/problems/{problemId}/comments).',
 	},
 	'problems.comments.delete': {

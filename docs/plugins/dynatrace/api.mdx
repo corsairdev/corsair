@@ -910,7 +910,7 @@ await corsair.dynatrace.api.logs.ingest({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `content-type` | `string` | No | (Optional) Allows to provide content type with query parameter. Has priority over value provided in Content-Type header. |
+| `content-type` | `application/json` | No | (Optional) Allows to provide content type with query parameter. Has priority over value provided in Content-Type header. |
 | `structure` | `string` | No | (Optional) Data model used for structuring the input into log records. Allowed values: raw, flattened. For more details, refer to the documentation﻿.The element can hold these valuesrawflattened |
 | `dynatraceAttributes` | `string` | No | (Optional) Contains ampersand‑separated key–value pairs representing additional log attributes to be added to each ingested log record. If the same key appears multiple times, all values are captured as a multi‑value attribute. Query parameters take precedence over values provided in this header. For more details, refer to the documentation﻿. |
 | `dynatraceOptions` | `string` | No | (Optional) Contains ampersand-separated Dynatrace-specific parameters. Supported options: (SaaS only) structure (values: raw, flattened) defines how input data is structured into log records. Query parameters take precedence over header values. For more details, refer to the documentation﻿. |
@@ -921,9 +921,10 @@ await corsair.dynatrace.api.logs.ingest({
 
 ```ts
 {
-  content: string,
+  content?: string,
   timestamp?: number | string,
-  loglevel?: string
+  loglevel?: string,
+  message?: string
 }[]
 ```
 </Accordion>
@@ -1047,7 +1048,7 @@ Ingested metrics (DELETE /api/v2/metrics).
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dynatrace.api.metrics.deleteMany({ metricSelector: 'builtin:host.cpu.usage', minUnusedDays: 1 });
+await corsair.dynatrace.api.metrics.deleteMany({ metricSelector: 'custom.checkout.*', minUnusedDays: 90 });
 ```
 
 **Input**
@@ -1399,9 +1400,9 @@ await corsair.dynatrace.api.metrics.query({});
   data?: {
     dimensionMap?: {
     } | null,
-    dimensions?: string[] | null,
+    dimensions?: (string | null)[] | null,
     timestamps?: number[] | null,
-    values?: number[] | null
+    values?: (number | null)[] | null
   }[] | null,
   dataPointCountRatio?: number | null,
   dimensionCountRatio?: number | null,
@@ -1697,7 +1698,7 @@ await corsair.dynatrace.api.problems.close({ problemId: '8300055566410775116_169
 
 A comment (POST /api/v2/problems/&#123;problemId&#125;/comments).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.dynatrace.api.problems.comments.create({ problemId: '8300055566410775116_1693057854000V2', message: 'Investigating elevated response times.', context: 'Incident triage' });
@@ -1806,7 +1807,7 @@ await corsair.dynatrace.api.problems.comments.list({ problemId: '830005556641077
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `problemId` | `string` | Yes | The ID of the required problem. |
-| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters except the optional fields parameter. |
+| `nextPageKey` | `string` | No | Cursor returned in nextPageKey from the preceding response. Pass it without first-page filters. |
 | `pageSize` | `number` | No | The amount of comments in a single response payload. The maximal allowed page size is 500. If not set, 10 is used. |
 
 

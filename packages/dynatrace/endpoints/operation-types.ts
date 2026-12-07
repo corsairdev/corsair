@@ -831,11 +831,11 @@ export type DynatraceMetricV2GetDataPointsMetricQueryDQLTranslation = {
 export type DynatraceMetricV2GetDataPointsMetricSeries = {
 	dimensionMap?: Record<string, DynatraceJsonValue> | null;
 	/** Deprecated, refer to dimensionMap instead. The ordered list of dimensions to which the data point list belongs. Each metric can have a certain number of dimensions. Dimensions exceeding this number are aggregated into one, which is shown as null here. */
-	dimensions?: Array<string> | null;
+	dimensions?: Array<string | null> | null;
 	/** A list of timestamps of data points. The value of data point for each time from this array is located in values array at the same index. */
 	timestamps?: Array<number> | null;
 	/** A list of values of data points. The timestamp of data point for each value from this array is located in timestamps array at the same index. */
-	values?: Array<number> | null;
+	values?: Array<number | null> | null;
 };
 
 export type DynatraceMetricV2GetDataPointsMetricSeriesCollection = {
@@ -2030,7 +2030,7 @@ export type DynatraceOperationInputs = {
 	};
 	'logs.ingest': {
 		/** (Optional) Allows to provide content type with query parameter. Has priority over value provided in Content-Type header. */
-		'content-type'?: string;
+		'content-type'?: 'application/json';
 		/** (Optional) Data model used for structuring the input into log records. Allowed values: raw, flattened. For more details, refer to the documentation﻿.The element can hold these valuesrawflattened */
 		structure?: string;
 		/** (Optional) Contains ampersand‑separated key–value pairs representing additional log attributes to be added to each ingested log record. If the same key appears multiple times, all values are captured as a multi‑value attribute. Query parameters take precedence over values provided in this… */
@@ -2038,9 +2038,11 @@ export type DynatraceOperationInputs = {
 		/** (Optional) Contains ampersand-separated Dynatrace-specific parameters. Supported options: (SaaS only) structure (values: raw, flattened) defines how input data is structured into log records. Query parameters take precedence over header values. For more details, refer to the documentation﻿. */
 		dynatraceOptions?: string;
 		body: Array<{
-			content: string;
+			content?: string;
 			timestamp?: number | string;
 			loglevel?: string;
+			message?: string;
+			[key: string]: DynatraceJsonValue | undefined;
 		}>;
 	};
 	'logs.search': {
@@ -2171,7 +2173,7 @@ export type DynatraceOperationInputs = {
 	'problems.comments.list': {
 		/** The ID of the required problem. */
 		problemId: string;
-		/** The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters… */
+		/** Cursor returned in nextPageKey from the preceding response. Pass it without first-page filters. */
 		nextPageKey?: string;
 		/** The amount of comments in a single response payload. The maximal allowed page size is 500. If not set, 10 is used. */
 		pageSize?: number;

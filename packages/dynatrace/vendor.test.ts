@@ -148,3 +148,70 @@ it('combines a stored ActiveGate environment and scoped token on the wire', asyn
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('Authorization'),
 	).toBe('Api-Token bound-test-token');
 });
+
+it('requires a fixed destination for the operator’s option key', async () => {
+	const plugin = dynatrace<DynatracePluginOptions>({
+		key: 'operator-fixture-token',
+	});
+	await expect(
+		plugin.keyBuilder!(
+			{
+				tenantId: 'tenant',
+				keys: {
+					get_instance_url: async () => 'https://tenant.example.com/e/ab12345',
+				},
+			} as DynatraceKeyBuilderContext,
+			'endpoint',
+		),
+	).rejects.toMatchObject({
+		message: expect.stringContaining('Set instanceUrl'),
+	});
+});
+
+it('preserves empty sample values and rolled-up dimensions in a metric series', async () => {
+	const payload = {
+		totalCount: 1,
+		result: [
+			{
+				metricId: 'builtin:host.cpu.usage',
+				data: [
+					{
+						dimensions: ['HOST-FIXTURE', null],
+						timestamps: [1700000000000, 1700000060000],
+						values: [4.5, null],
+					},
+				],
+			},
+		],
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json(payload));
+	await expect(
+		createDynatraceOperation('metrics.query')(ctx, {
+			metricSelector: 'builtin:host.cpu.usage',
+		}),
+	).resolves.toEqual(payload);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://ab12345.live.dynatrace.com/api/v2/metrics/query?metricSelector=builtin%3Ahost.cpu.usage',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
+it('sends a documented message-style log record as JSON', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(new Response(null, { status: 204 }));
+	await expect(
+		createDynatraceOperation('logs.ingest')(ctx, {
+			body: [{ message: 'Checkout worker started', service: 'checkout' }],
+		}),
+	).resolves.toMatchObject({ success: true });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://ab12345.live.dynatrace.com/api/v2/logs/ingest',
+		expect.objectContaining({
+			method: 'POST',
+			body: '[{"message":"Checkout worker started","service":"checkout"}]',
+		}),
+	);
+});
