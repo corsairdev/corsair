@@ -1,0 +1,46 @@
+displayName: LogBrew
+description: Error tracking, logs and tracing - read projects, grouped issues and their occurrences, structured logs, traces with span summaries, and release health.
+domain: logbrew.co
+docsUrl: https://docs.logbrew.co/reference/telemetry-api
+recommendedAuth: api_key
+overviewNote: |
+  Create a token in LogBrew under **Settings > API Tokens** with the `projects:read` and `telemetry:read` scopes. You can limit it to some projects and set an expiry of 1 to 365 days. The plugin sends it as `Authorization: Bearer <token>` to `https://api.logbrew.co`. Things to know before you call:
+
+  - **Every operation reads.** Nothing in the plugin changes data, so a `5xx` or a network error is retried twice. A `429` is already retried by Corsair with the `Retry-After` wait; LogBrew allows 8 reads at once per account.
+  - **Project scope.** Send `project_id` for 1 project or `project_ids` for an exact set of 2 to 50. Leave both out to read every project the token can read. Sending both is rejected before the request.
+  - **Pages.** Every list returns a page and `next_cursor`. Pass `next_cursor` back as `cursor` with the same filters for the next page; `null` means the last page. Lists are newest first.
+  - **Time.** `since` takes a duration such as `24h` or `7d`, or an RFC3339 time. `until` is an RFC3339 time and is exclusive. Keep both fixed across pages.
+  - **Issues** come back in LogBrew's response version 4: `status` is `unresolved`, `resolved` or `archived`, and `assignee` is a user, a team, or `null`. `severity` is the captured value; `triage.effective_severity` includes any severity rule.
+  - **Errors** carry the HTTP status and LogBrew's reason, such as `Forbidden: Insufficient permissions` for a token without the scope. An unknown ID and an ID the token cannot read both return `404`.
+examples:
+  read:
+    path: issues.list
+    title: List unresolved errors in production
+    args:
+      status: unresolved
+      severity: error
+      environment: production
+      since: 24h
+apiExamples:
+  projects.list: {}
+  issues.list:
+    call: "{ status: 'unresolved', severity: 'error', since: '24h', limit: 50 }"
+  issues.get:
+    call: "{ issue_id: '9b2b4b3a-bd4e-4f85-a0f6-48118f037c17' }"
+  issues.listEvents:
+    call: "{ issue_id: '9b2b4b3a-bd4e-4f85-a0f6-48118f037c17', limit: 10 }"
+  logs.list:
+    call: "{ severity: 'error', search: 'timeout', since: '1h' }"
+  traces.list:
+    call: "{ status: 'error', min_duration_ms: 500, since: '7d' }"
+  traces.get:
+    call: "{ trace_id: '4bf92f3577b34da6a3ce929d0e0e4736' }"
+  traces.getSummary:
+    call: "{ trace_id: '4bf92f3577b34da6a3ce929d0e0e4736' }"
+  releases.list:
+    call: "{ project_id: '123e4567-e89b-12d3-a456-426614174000' }"
+apiNotes:
+  'issues.listEvents': 'Accepts only `limit` (1 to 100) and `cursor`; project, time and release filters do not apply to occurrences.'
+  'traces.get': 'Returns `[]` when no span matches the trace ID and the scope.'
+  'traces.getSummary': 'Returns `404` when no span matches the trace ID and the scope. Do not drop the filters to make a result appear.'
+  'logs.list': '`status: active` (the default) hides logs that a log rule ignores; send `all` to include them.'
