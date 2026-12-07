@@ -609,3 +609,38 @@ it('keeps decoded form values out of the API error', async () => {
 		body: { message: 'Rejected [REDACTED]' },
 	});
 });
+
+describe('Viva Engage redacted diagnostics', () => {
+	it('matches complete search text and redacts addresses in distinct error keys', async () => {
+		const search = 'Confidential draft for ada@example.test';
+		reply(400, {
+			message: `Rejected ${search}`,
+			details: {
+				'alice@example.test': 'First diagnostic',
+				'bob@example.test': 'Second diagnostic',
+			},
+		});
+		await expect(
+			endpointFor('search.query')(ctx(), { search }),
+		).rejects.toMatchObject({
+			status: 400,
+			body: {
+				message: 'Rejected [REDACTED]',
+				details: {
+					'[REDACTED]#0': 'First diagnostic',
+					'[REDACTED]#1': 'Second diagnostic',
+				},
+			},
+		});
+	});
+
+	it('omits oversized provider diagnostics and preserves the HTTP status', async () => {
+		reply(400, { message: 'x'.repeat(96_000) });
+		await expect(
+			endpointFor('search.query')(ctx(), { search: 'example' }),
+		).rejects.toMatchObject({
+			status: 400,
+			body: { message: '[REDACTED]' },
+		});
+	});
+});

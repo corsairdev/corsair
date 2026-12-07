@@ -481,23 +481,8 @@ function escapeRegExp(text: string): string {
 /** Replaces every sent string inside an error body with [REDACTED]. */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
-	if (typeof value === 'string') {
-		let text = value;
-		for (const item of sent) {
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
-		}
-		return text;
-	}
+	if (typeof value === 'string') return scrubText(value, sent);
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
@@ -513,6 +498,48 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return result;
 	}
 	return value;
+}
+
+const MAX_ERROR_TEXT_LENGTH = 4096;
+
+const EMAIL_ADDRESS =
+	/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi;
+
+function scrubText(value: string, sent: SentString[]): string {
+	if (value.length > MAX_ERROR_TEXT_LENGTH) return REDACTED;
+	// Match against the original string so redacting a sent domain or name
+	// cannot break an overlapping email-address match.
+	const spans: Array<{ start: number; end: number }> = [];
+	const collect = (pattern: RegExp) => {
+		for (const match of value.matchAll(pattern)) {
+			const start = match.index;
+			spans.push({ start, end: start + match[0].length });
+		}
+	};
+	if (value.includes('@')) collect(EMAIL_ADDRESS);
+	for (const item of sent) {
+		if (item.text.length > value.length) continue;
+		const literal = escapeRegExp(item.text);
+		try {
+			collect(
+				item.wholeWord
+					? new RegExp(`(?<![A-Za-z0-9])${literal}(?![A-Za-z0-9])`, 'g')
+					: new RegExp(literal, 'gi'),
+			);
+		} catch {
+			// A caller string can exceed the regex engine's pattern limit.
+			return REDACTED;
+		}
+	}
+	spans.sort((a, b) => a.start - b.start);
+	let output = '';
+	let cursor = 0;
+	for (const span of spans) {
+		if (span.start >= cursor)
+			output += value.slice(cursor, span.start) + REDACTED;
+		cursor = Math.max(cursor, span.end);
+	}
+	return output + value.slice(cursor);
 }
 
 function redactedValues(
@@ -550,12 +577,6 @@ const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
 function withoutEchoedValues(body: unknown, depth = 0): unknown {
-	if (typeof body === 'string') {
-		return body.replace(
-			/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi,
-			REDACTED,
-		);
-	}
 	if (typeof body !== 'object' || body === null) return body;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(body)) {
