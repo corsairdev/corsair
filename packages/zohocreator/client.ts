@@ -770,8 +770,14 @@ function escapeRegExp(text: string): string {
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
+		const addresses =
+			value.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi) ?? [];
+		const candidates = [
+			...sent,
+			...addresses.map((text) => ({ text, wholeWord: false })),
+		].sort((left, right) => right.text.length - left.text.length);
 		let text = value;
-		for (const item of sent) {
+		for (const item of candidates) {
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(
@@ -782,10 +788,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text.replace(
-			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
-			REDACTED,
-		);
+		return text;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));

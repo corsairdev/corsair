@@ -225,3 +225,26 @@ test('rejects non-finite nested record values before calling Zoho', async () => 
 	).rejects.toThrow(/invalid input/i);
 	expect(fetch).not.toHaveBeenCalled();
 });
+
+test('redacts a provider email even when a submitted value overlaps its domain', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{
+				code: 3100,
+				message: 'Owner alice.smith@example.test is unavailable',
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await api()
+		.records.update({
+			...report,
+			recordId: '3888833000000114027',
+			data: { Domain: 'example.test' },
+		})
+		.catch((error: Error) => error);
+	expect(error).toMatchObject({
+		message: expect.stringContaining('Owner [REDACTED] is unavailable'),
+	});
+	expect(JSON.stringify(error)).not.toContain('alice.smith');
+});
