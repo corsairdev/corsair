@@ -122,3 +122,16 @@ it('refreshes a rejected token and uses the Drive Activity read-only scope', asy
 		'https://www.googleapis.com/auth/drive.activity.readonly',
 	]);
 });
+
+it('rejects null input and extra consolidation marker fields before dispatch', async () => {
+	const http = mockHttp();
+	await expect(execute('activity.query', ctx, null as never)).rejects.toThrow(
+		'Invalid input',
+	);
+	await expect(
+		execute('activity.query', ctx, {
+			body: { consolidationStrategy: { none: { extra: true } } },
+		} as never),
+	).rejects.toThrow('Invalid input');
+	expect(http).not.toHaveBeenCalled();
+});

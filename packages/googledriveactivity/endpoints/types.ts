@@ -1,16 +1,13 @@
 // Generated from Google Discovery documents.
-export type In_driveactivity_ConsolidationStrategy = {
-	none?: In_driveactivity_NoConsolidation;
-	legacy?: In_driveactivity_Legacy;
-};
-export type In_driveactivity_Legacy = {};
-export type In_driveactivity_NoConsolidation = {};
 
 export type GoogleDriveActivityEndpointInputs = {
 	'activity.query': {
 		body?: {
 			pageSize?: number;
-			consolidationStrategy?: In_driveactivity_ConsolidationStrategy;
+			consolidationStrategy?: {
+				none?: Record<string, never>;
+				legacy?: Record<string, never>;
+			};
 			ancestorName?: string;
 			filter?: string;
 			itemName?: string;

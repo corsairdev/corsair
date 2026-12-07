@@ -27,7 +27,24 @@
                 "description": "The minimum number of activities desired in the response; the server attempts to return at least this quantity. The server may also return fewer activities if it has a partial response ready before the request times out. If not set, a default value is used."
               },
               "consolidationStrategy": {
-                "ref": "driveactivity.ConsolidationStrategy"
+                "type": "object",
+                "description": "How the individual activities are consolidated. If a set of activities is related they can be consolidated into one combined activity, such as one actor performing the same action on multiple targets, or multiple actors performing the same action on a single target. The strategy defines the rules for which activities are related.",
+                "properties": {
+                  "none": {
+                    "type": "object",
+                    "description": "A strategy that does no consolidation of individual activities.",
+                    "properties": {},
+                    "required": []
+                  },
+                  "legacy": {
+                    "type": "object",
+                    "description": "A strategy that consolidates activities using the grouping rules from the legacy V1 Activity API. Similar actions occurring within a window of time can be grouped across multiple targets (such as moving a set of files at once) or multiple actors (such as several users editing the same item). Grouping rules for this strategy are specific to each type of action.",
+                    "properties": {},
+                    "required": []
+                  }
+                },
+                "required": [],
+                "oneOf": [["none", "legacy"]]
               },
               "ancestorName": {
                 "type": "string",
@@ -66,33 +83,7 @@
       ]
     }
   },
-  "inputDefinitions": {
-    "driveactivity.ConsolidationStrategy": {
-      "type": "object",
-      "description": "How the individual activities are consolidated. If a set of activities is related they can be consolidated into one combined activity, such as one actor performing the same action on multiple targets, or multiple actors performing the same action on a single target. The strategy defines the rules for which activities are related.",
-      "properties": {
-        "none": {
-          "ref": "driveactivity.NoConsolidation"
-        },
-        "legacy": {
-          "ref": "driveactivity.Legacy"
-        }
-      },
-      "required": []
-    },
-    "driveactivity.Legacy": {
-      "type": "object",
-      "description": "A strategy that consolidates activities using the grouping rules from the legacy V1 Activity API. Similar actions occurring within a window of time can be grouped across multiple targets (such as moving a set of files at once) or multiple actors (such as several users editing the same item). Grouping rules for this strategy are specific to each type of action.",
-      "properties": {},
-      "required": []
-    },
-    "driveactivity.NoConsolidation": {
-      "type": "object",
-      "description": "A strategy that does no consolidation of individual activities.",
-      "properties": {},
-      "required": []
-    }
-  },
+  "inputDefinitions": {},
   "outputDefinitions": {
     "driveactivity.Action": {
       "type": "object",
