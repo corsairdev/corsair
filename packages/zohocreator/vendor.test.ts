@@ -2,6 +2,11 @@ import { createCorsair } from 'corsair';
 import { errorHandlers } from './error-handlers';
 import { zohocreator } from './index';
 
+jest.mock('corsair/core', () => ({
+	...jest.requireActual('corsair/core'),
+	logEventFromContext: jest.fn().mockResolvedValue(null),
+}));
+
 const account = { accountOwnerName: 'jason18', appLinkName: 'zylker-store' };
 const report = { ...account, reportLinkName: 'All_Orders' };
 const api = () =>

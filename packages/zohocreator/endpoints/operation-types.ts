@@ -508,7 +508,7 @@ export type ZohoCreatorOperationOutputs = {
 	'records.delete': {
 		code?: number | null;
 		data?: {
-			ID?: number | null;
+			ID?: (string | number) | null;
 		} | null;
 		message?: string | null;
 	};
