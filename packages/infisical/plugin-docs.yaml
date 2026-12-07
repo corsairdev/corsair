@@ -1,0 +1,49 @@
+displayName: Infisical
+domain: infisical.com
+description: Read and manage secrets, folders and secret imports in Infisical projects.
+recommendedAuth: api_key
+overviewNote: |
+  For read and write access, configure Token Auth on a machine identity, assign it a project role, and store its bearer token as the Corsair API key. For delegated read access, register an OAuth application in your Infisical organization, select Authorization code, register your Corsair callback URI, and enable S256 PKCE. Corsair requests `secrets:read`.
+  The default site is Infisical US Cloud. Pass `siteUrl` in the plugin options for EU Cloud or a self-hosted instance. Secret listings hide values by default. Fetch an individual secret or pass `viewSecretValue: true` to list values.
+examples:
+  read:
+    path: secrets.list
+    title: List secret names in a development folder
+    args: { projectId: project-id, environment: dev, secretPath: /billing }
+  write:
+    path: folders.create
+    title: Create a folder for the billing service
+    args: { projectId: project-id, environment: dev, name: billing }
+apiExamples:
+  secrets.list:
+    args: { projectId: project-id, environment: dev, secretPath: /billing }
+  secrets.get:
+    args: { projectId: project-id, environment: dev, secretPath: /billing, secretName: API_URL }
+  secrets.getById:
+    args: { secretId: secret-id, viewSecretValue: false }
+  secrets.create:
+    args: { projectId: project-id, environment: dev, secretPath: /billing, secretName: API_URL, secretValue: "https://api.example.org" }
+  secrets.update:
+    args: { projectId: project-id, environment: dev, secretPath: /billing, secretName: API_URL, secretComment: "Development endpoint" }
+  secrets.delete:
+    args: { projectId: project-id, environment: dev, secretPath: /billing, secretName: OLD_API_URL }
+  folders.list:
+    args: { projectId: project-id, environment: dev, path: / }
+  folders.get:
+    args: { folderId: folder-id }
+  folders.create:
+    args: { projectId: project-id, environment: dev, name: billing }
+  folders.update:
+    args: { projectId: project-id, environment: dev, folderId: folder-id, name: billing, description: "Billing service" }
+  folders.delete:
+    args: { projectId: project-id, environment: dev, folderIdOrName: old-billing }
+  imports.list:
+    args: { projectId: project-id, environment: dev, path: /billing }
+  imports.get:
+    args: { secretImportId: import-id }
+  imports.create:
+    args: { projectId: project-id, environment: dev, path: /billing, import: { environment: dev, path: /shared } }
+  imports.update:
+    args: { projectId: project-id, environment: dev, path: /billing, secretImportId: import-id, import: { position: 1 } }
+  imports.delete:
+    args: { projectId: project-id, environment: dev, path: /billing, secretImportId: import-id }

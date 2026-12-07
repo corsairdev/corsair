@@ -1,0 +1,919 @@
+---
+title: "Infisical API reference"
+sidebarTitle: "API"
+description: "API reference for the Infisical plugin in Corsair: every `infisical.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Folders
+
+### create
+
+`folders.create`
+
+Create a folder in an environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.infisical.api.folders.create({ projectId: 'project-id', environment: 'dev', name: 'billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`folders.delete`
+
+Delete a folder. Force deletion can remove its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infisical.api.folders.delete({ projectId: 'project-id', environment: 'dev', folderIdOrName: 'old-billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `folderIdOrName` | `string` | Yes | — |
+| `forceDelete` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`folders.get`
+
+Get a folder and its environment by folder ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.folders.get({ folderId: 'folder-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`folders.list`
+
+List folders below a path in a project environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.folders.list({ projectId: 'project-id', environment: 'dev', path: '/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | Defaults to "/". |
+| `recursive` | `boolean` | No | — |
+| `lastSecretModified` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  path?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`folders.update`
+
+Rename a folder or update its description.
+
+**Risk:** `write`
+
+```ts
+await corsair.infisical.api.folders.update({
+	projectId: 'project-id',
+	environment: 'dev',
+	folderId: 'folder-id',
+	name: 'billing',
+	description: 'Billing service',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `folderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Imports
+
+### create
+
+`imports.create`
+
+Import secrets from a source folder into a destination folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.infisical.api.imports.create({
+	projectId: 'project-id',
+	environment: 'dev',
+	path: '/billing',
+	import: { environment: 'dev', path: '/shared' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `import` | `object` | Yes | — |
+| `isReplication` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="import full type">
+
+```ts
+{
+  environment: string,
+  path: string,
+  sourceProjectId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretImport` | `object` | Yes | — |
+| `message` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="secretImport full type">
+
+```ts
+{
+  id: string,
+  importPath: string,
+  position: number,
+  importEnv: {
+    id: string,
+    slug: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`imports.delete`
+
+Remove a secret import from its destination folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infisical.api.imports.delete({
+	projectId: 'project-id',
+	environment: 'dev',
+	path: '/billing',
+	secretImportId: 'import-id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `secretImportId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretImport` | `object` | Yes | — |
+| `message` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="secretImport full type">
+
+```ts
+{
+  id: string,
+  importPath: string,
+  position: number,
+  importEnv: {
+    id: string,
+    slug: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`imports.get`
+
+Get a secret import by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.imports.get({ secretImportId: 'import-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretImportId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretImport` | `object` | Yes | — |
+| `message` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="secretImport full type">
+
+```ts
+{
+  id: string,
+  importPath: string,
+  position: number,
+  importEnv: {
+    id: string,
+    slug: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`imports.list`
+
+List secret imports attached to a folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.imports.list({ projectId: 'project-id', environment: 'dev', path: '/billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretImports` | `object[]` | Yes | — |
+| `message` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="secretImports full type">
+
+```ts
+{
+  id: string,
+  importPath: string,
+  position: number,
+  importEnv: {
+    id: string,
+    slug: string,
+    name: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`imports.update`
+
+Change the source or position of a secret import.
+
+**Risk:** `write`
+
+```ts
+await corsair.infisical.api.imports.update({
+	projectId: 'project-id',
+	environment: 'dev',
+	path: '/billing',
+	secretImportId: 'import-id',
+	import: { position: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `secretImportId` | `string` | Yes | — |
+| `import` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="import full type">
+
+```ts
+{
+  environment?: string,
+  path?: string,
+  position?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretImport` | `object` | Yes | — |
+| `message` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="secretImport full type">
+
+```ts
+{
+  id: string,
+  importPath: string,
+  position: number,
+  importEnv: {
+    id: string,
+    slug: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Secrets
+
+### create
+
+`secrets.create`
+
+Create a secret or submit it for approval.
+
+**Risk:** `write`
+
+```ts
+await corsair.infisical.api.secrets.create({
+	projectId: 'project-id',
+	environment: 'dev',
+	secretPath: '/billing',
+	secretName: 'API_URL',
+	secretValue: 'https://api.example.org',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `secretPath` | `string` | No | — |
+| `secretName` | `string` | Yes | — |
+| `type` | `shared \| personal` | No | — |
+| `secretComment` | `string` | No | — |
+| `tagIds` | `string[]` | No | — |
+| `skipMultilineEncoding` | `boolean` | No | — |
+| `secretValue` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  secret: {
+    id: string,
+    secretKey: string,
+    secretValue: string,
+    version: number,
+    environment: string,
+    secretPath?: string,
+    secretValueHidden?: boolean
+  }
+} | {
+  approval: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`secrets.delete`
+
+Delete a named secret or request approval for deletion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infisical.api.secrets.delete({
+	projectId: 'project-id',
+	environment: 'dev',
+	secretPath: '/billing',
+	secretName: 'OLD_API_URL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `secretPath` | `string` | No | — |
+| `secretName` | `string` | Yes | — |
+| `type` | `shared \| personal` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  secret: {
+    id: string,
+    secretKey: string,
+    secretValue: string,
+    version: number,
+    environment: string,
+    secretPath?: string,
+    secretValueHidden?: boolean
+  }
+} | {
+  approval: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`secrets.get`
+
+Retrieve a named secret and optionally a specific version.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.secrets.get({
+	projectId: 'project-id',
+	environment: 'dev',
+	secretPath: '/billing',
+	secretName: 'API_URL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `secretPath` | `string` | No | — |
+| `secretName` | `string` | Yes | — |
+| `viewSecretValue` | `boolean` | No | — |
+| `expandSecretReferences` | `boolean` | No | — |
+| `includeImports` | `boolean` | No | — |
+| `type` | `shared \| personal` | No | — |
+| `version` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="secret full type">
+
+```ts
+{
+  id: string,
+  secretKey: string,
+  secretValue: string,
+  version: number,
+  environment: string,
+  secretPath?: string,
+  secretValueHidden?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getById
+
+`secrets.getById`
+
+Retrieve a secret by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.secrets.getById({ secretId: 'secret-id', viewSecretValue: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretId` | `string` | Yes | — |
+| `viewSecretValue` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="secret full type">
+
+```ts
+{
+  id: string,
+  secretKey: string,
+  secretValue: string,
+  version: number,
+  environment: string,
+  secretPath?: string,
+  secretValueHidden?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`secrets.list`
+
+List secrets in an environment and folder. Set viewSecretValue to retrieve plaintext values.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.secrets.list({ projectId: 'project-id', environment: 'dev', secretPath: '/billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `secretPath` | `string` | No | — |
+| `viewSecretValue` | `boolean` | No | Defaults to false. |
+| `expandSecretReferences` | `boolean` | No | — |
+| `includeImports` | `boolean` | No | — |
+| `recursive` | `boolean` | No | — |
+| `includePersonalOverrides` | `boolean` | No | — |
+| `tagSlugs` | `string` | No | — |
+| `metadataFilter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secrets` | `object[]` | Yes | — |
+| `imports` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```ts
+{
+  id: string,
+  secretKey: string,
+  secretValue: string,
+  version: number,
+  environment: string,
+  secretPath?: string,
+  secretValueHidden?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="imports full type">
+
+```ts
+{
+  secretPath: string,
+  environment: string,
+  secrets: {
+    id: string,
+    secretKey: string,
+    secretValue: string,
+    version: number,
+    environment: string,
+    secretPath?: string,
+    secretValueHidden?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`secrets.update`
+
+Change a secret or submit the change for approval.
+
+**Risk:** `write`
+
+```ts
+await corsair.infisical.api.secrets.update({
+	projectId: 'project-id',
+	environment: 'dev',
+	secretPath: '/billing',
+	secretName: 'API_URL',
+	secretComment: 'Development endpoint',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `secretPath` | `string` | No | — |
+| `secretName` | `string` | Yes | — |
+| `type` | `shared \| personal` | No | — |
+| `secretComment` | `string` | No | — |
+| `tagIds` | `string[]` | No | — |
+| `skipMultilineEncoding` | `boolean` | No | — |
+| `secretValue` | `string` | No | — |
+| `newSecretName` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  secret: {
+    id: string,
+    secretKey: string,
+    secretValue: string,
+    version: number,
+    environment: string,
+    secretPath?: string,
+    secretValueHidden?: boolean
+  }
+} | {
+  approval: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
