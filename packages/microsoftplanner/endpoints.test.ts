@@ -287,7 +287,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = microsoftplannerOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.response === 'json',
 		);
 		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -605,5 +605,71 @@ describe('Microsoft Learn Planner requests', () => {
 			}),
 		).rejects.toThrow('nextLink must point to this Microsoft collection');
 		expect(calls).toHaveLength(0);
+	});
+});
+
+describe('Planner route safety and write validation', () => {
+	it('follows an upstream Graph continuation through the configured proxy', async () => {
+		const nextLink =
+			'https://graph.microsoft.com/v1.0/me/planner/tasks?$skiptoken=x';
+		reply(200, { value: [] });
+		await expect(
+			endpointFor('tasks.listMine')(
+				ctx({ baseUrl: 'https://proxy.contoso.com/graph/v1.0' }),
+				{ nextLink },
+			),
+		).resolves.toEqual({ value: [] });
+		expect(calls[0]?.url).toBe(
+			'https://proxy.contoso.com/graph/v1.0/me/planner/tasks?$skiptoken=x',
+		);
+	});
+
+	it.each([
+		'https://proxy.contoso.com/graph?',
+		'https://proxy.contoso.com/graph#intake',
+	])('rejects a query or fragment in the base URL: %s', async (baseUrl) => {
+		await expect(
+			endpointFor('tasks.listMine')(ctx({ baseUrl }), {}),
+		).rejects.toThrow('baseUrl cannot contain a query or fragment');
+		expect(calls).toHaveLength(0);
+	});
+
+	it('rejects a missing plan container identifier and invalid task numbers', async () => {
+		await expect(
+			endpointFor('plans.create')(ctx(), { title: 'Sprint', container: {} }),
+		).rejects.toThrow('container');
+		await expect(
+			endpointFor('tasks.create')(ctx(), {
+				title: 'Sprint',
+				planId: 'plan-id',
+				priority: 11,
+			}),
+		).rejects.toThrow('priority');
+		await expect(
+			endpointFor('tasks.update')(ctx(), {
+				plannerTaskId: 'task-id',
+				ifMatch: 'W/"abcd"',
+				percentComplete: 10.5,
+			}),
+		).rejects.toThrow('percentComplete');
+		expect(calls).toHaveLength(0);
+	});
+
+	it('scrubs an echoed If-Match value and keeps the provider reason', async () => {
+		reply(412, {
+			error: {
+				code: 'preconditionFailed',
+				message: 'ETag W/"private-etag" is stale.',
+			},
+		});
+		await expect(
+			endpointFor('tasks.delete')(ctx(), {
+				plannerTaskId: 'task-id',
+				ifMatch: 'W/"private-etag"',
+			}),
+		).rejects.toMatchObject({
+			status: 412,
+			message: expect.stringContaining('ETag [REDACTED] is stale.'),
+		});
 	});
 });

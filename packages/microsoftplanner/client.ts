@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'node:http';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -105,6 +106,10 @@ export function baseUrlOf(ctx: MicrosoftPlannerCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return MICROSOFTPLANNER_API_BASE;
 	const url = new URL(configured);
+	if (/[?#]/.test(configured))
+		throw new Error(
+			'MicrosoftPlanner baseUrl cannot contain a query or fragment',
+		);
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -218,34 +223,50 @@ export async function makeMicrosoftPlannerRequest(
 	}
 }
 
+function sameCollectionPath(actual: string, expected: string): boolean {
+	const actualSegments = actual.split('/');
+	const expectedSegments = expected.split('/');
+	return (
+		actualSegments.length === expectedSegments.length &&
+		actualSegments.every(
+			(segment, i) =>
+				decodeURIComponent(segment) ===
+				decodeURIComponent(expectedSegments[i] ?? ''),
+		)
+	);
+}
+
 function validateNextLink(
 	base: string,
 	route: string,
 	parameters: Record<string, string>,
 	link: string,
 ): string {
-	const target = URL.parse(link);
-	const expected = new URL(
-		base +
-			route.replace(/\{([^{}]+)\}/g, (_, key: string) =>
-				encodeMicrosoftPlannerPathValue(parameters[key] ?? ''),
-			),
-	);
-	if (
-		!target ||
-		target.origin !== expected.origin ||
-		target.username ||
-		target.password ||
-		target.hash ||
-		target.pathname.replace(/%[0-9a-f]{2}/gi, (value) =>
-			value.toUpperCase(),
-		) !== expected.pathname ||
-		!target.search ||
-		/[{}]/.test(target.search)
-	) {
-		throw new Error('nextLink must point to this Microsoft collection');
+	try {
+		const target = new URL(link);
+		const path = route.replace(/\{([^{}]+)\}/g, (_, key: string) =>
+			encodeMicrosoftPlannerPathValue(parameters[key] ?? ''),
+		);
+		if (
+			!target.username &&
+			!target.password &&
+			!target.hash &&
+			target.search &&
+			!/[{}]/.test(target.search) &&
+			[base, MICROSOFTPLANNER_API_BASE].some((originBase) => {
+				const expected = new URL(originBase + path);
+				return (
+					target.origin === expected.origin &&
+					sameCollectionPath(target.pathname, expected.pathname)
+				);
+			})
+		) {
+			return target.search;
+		}
+	} catch {
+		// Invalid URL or percent escaping.
 	}
-	return target.search;
+	throw new Error('nextLink must point to this Microsoft collection');
 }
 
 const REDACTED = '[REDACTED]';
@@ -278,11 +299,8 @@ export function withoutRequestData(
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const route = error.request.url.split('?')[0] ?? '';
-	const message = microsoftplannerErrorMessage(
-		error.status,
-		error.statusText,
-		body,
-	);
+	const statusText = STATUS_CODES[error.status] ?? '';
+	const message = microsoftplannerErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -297,7 +315,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, route, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -432,6 +450,16 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
+	const continuationQuery = request.url.split('?', 2)[1];
+	if (continuationQuery) {
+		for (const part of continuationQuery.split('&')) {
+			const equals = part.indexOf('=');
+			if (equals !== -1) visit(part.slice(equals + 1), 0, true);
+		}
+		for (const value of new URLSearchParams(continuationQuery).values())
+			visit(value, 0, true);
+	}
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);

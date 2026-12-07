@@ -147,6 +147,7 @@ export type MicrosoftPlannerMicrosoftGraphEntity = {
 	/** The unique identifier for an entity. Read-only. */
 	id?: string | null;
 	'@odata.type'?: string | null;
+	'@odata.etag'?: string | null;
 };
 
 export type MicrosoftPlannerMicrosoftGraphIdentity = {
@@ -159,29 +160,11 @@ export type MicrosoftPlannerMicrosoftGraphIdentity = {
 
 export type MicrosoftPlannerMicrosoftGraphIdentitySet = {
 	/** Optional. The application associated with this action. */
-	application?:
-		| (
-				| MicrosoftPlannerMicrosoftGraphIdentity
-				| Record<string, MicrosoftPlannerJsonValue>
-				| null
-		  )
-		| null;
+	application?: MicrosoftPlannerMicrosoftGraphIdentity | null;
 	/** Optional. The device associated with this action. */
-	device?:
-		| (
-				| MicrosoftPlannerMicrosoftGraphIdentity
-				| Record<string, MicrosoftPlannerJsonValue>
-				| null
-		  )
-		| null;
+	device?: MicrosoftPlannerMicrosoftGraphIdentity | null;
 	/** Optional. The user associated with this action. */
-	user?:
-		| (
-				| MicrosoftPlannerMicrosoftGraphIdentity
-				| Record<string, MicrosoftPlannerJsonValue>
-				| null
-		  )
-		| null;
+	user?: MicrosoftPlannerMicrosoftGraphIdentity | null;
 	'@odata.type'?: string | null;
 };
 
@@ -192,13 +175,7 @@ export type MicrosoftPlannerMicrosoftGraphPlannerAppliedCategories = {
 export type MicrosoftPlannerMicrosoftGraphPlannerAssignedToTaskBoardTaskFormat =
 	MicrosoftPlannerMicrosoftGraphEntity & {
 		/** Dictionary of hints used to order tasks on the AssignedTo view of the Task Board. The key of each entry is one of the users the task is assigned to and the value is the order hint. The format of each value is defined as outlined here. */
-		orderHintsByAssignee?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerOrderHintsByAssignee
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		orderHintsByAssignee?: MicrosoftPlannerMicrosoftGraphPlannerOrderHintsByAssignee | null;
 		/** Hint value used to order the task on the AssignedTo view of the Task Board when the task isn't assigned to anyone, or if the orderHintsByAssignee dictionary doesn't provide an order hint for the user the task is assigned to. The format is defined as outlined here. */
 		unassignedOrderHint?: string | null;
 		'@odata.type'?: string | null;
@@ -304,21 +281,9 @@ export type MicrosoftPlannerMicrosoftGraphPlannerOrderHintsByAssignee = {
 export type MicrosoftPlannerMicrosoftGraphPlannerPlan =
 	MicrosoftPlannerMicrosoftGraphEntity & {
 		/** Identifies the container of the plan. Specify only the url, the containerId and type, or all properties. After it's set, this property can’t be updated. Required. */
-		container?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerPlanContainer
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		container?: MicrosoftPlannerMicrosoftGraphPlannerPlanContainer | null;
 		/** Read-only. The user who created the plan. */
-		createdBy?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphIdentitySet
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		createdBy?: MicrosoftPlannerMicrosoftGraphIdentitySet | null;
 		/** Read-only. Date and time at which the plan is created. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z */
 		createdDateTime?: string | null;
 		/** Use the container property instead. ID of the group that owns the plan. After it's set, this property can’t be updated. This property won't return a valid group ID if the container of the plan isn't a group. */
@@ -328,13 +293,7 @@ export type MicrosoftPlannerMicrosoftGraphPlannerPlan =
 		/** Read-only. Nullable. Collection of buckets in the plan. */
 		buckets?: Array<MicrosoftPlannerMicrosoftGraphPlannerBucket> | null;
 		/** Read-only. Nullable. Extra details about the plan. */
-		details?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerPlanDetails
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		details?: MicrosoftPlannerMicrosoftGraphPlannerPlanDetails | null;
 		/** Read-only. Nullable. Collection of tasks in the plan. */
 		tasks?: Array<MicrosoftPlannerMicrosoftGraphPlannerTask> | null;
 		'@odata.type'?: string | null;
@@ -349,13 +308,7 @@ export type MicrosoftPlannerMicrosoftGraphPlannerPlanContainer = {
 	/** The identifier of the resource that contains the plan. Optional. */
 	containerId?: string | null;
 	/** The type of the resource that contains the plan. For supported types, see the previous table. The possible values are: group, unknownFutureValue, roster. Use the Prefer: include-unknown-enum-members request header to get the following members in this evolvable enum: roster. Optional. */
-	type?:
-		| (
-				| MicrosoftPlannerMicrosoftGraphPlannerContainerType
-				| Record<string, MicrosoftPlannerJsonValue>
-				| null
-		  )
-		| null;
+	type?: MicrosoftPlannerMicrosoftGraphPlannerContainerType | null;
 	/** The full canonical URL of the container. Optional. */
 	url?: string | null;
 	'@odata.type'?: string | null;
@@ -364,21 +317,9 @@ export type MicrosoftPlannerMicrosoftGraphPlannerPlanContainer = {
 export type MicrosoftPlannerMicrosoftGraphPlannerPlanDetails =
 	MicrosoftPlannerMicrosoftGraphEntity & {
 		/** An object that specifies the descriptions of the 25 categories that can be associated with tasks in the plan. */
-		categoryDescriptions?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerCategoryDescriptions
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		categoryDescriptions?: MicrosoftPlannerMicrosoftGraphPlannerCategoryDescriptions | null;
 		/** Set of user IDs that this plan is shared with. If you're using Microsoft 365 groups, use the Groups API to manage group membership to share the group's plan. You can also add existing members of the group to this collection, although it isn't required for them to access the plan owned by the group. */
-		sharedWith?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerUserIds
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		sharedWith?: MicrosoftPlannerMicrosoftGraphPlannerUserIds | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -396,47 +337,23 @@ export type MicrosoftPlannerMicrosoftGraphPlannerTask =
 		/** Number of checklist items with value set to false, representing incomplete items. */
 		activeChecklistItemCount?: number | null;
 		/** The categories to which the task has been applied. See applied Categories for possible values. */
-		appliedCategories?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerAppliedCategories
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		appliedCategories?: MicrosoftPlannerMicrosoftGraphPlannerAppliedCategories | null;
 		/** Hint used to order items of this type in a list view. The format is defined as outlined here. */
 		assigneePriority?: string | null;
 		/** The set of assignees the task is assigned to. */
-		assignments?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerAssignments
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		assignments?: MicrosoftPlannerMicrosoftGraphPlannerAssignments | null;
 		/** Bucket ID to which the task belongs. The bucket needs to be in the plan that the task is in. It's 28 characters long and case-sensitive. Format validation is done on the service. */
 		bucketId?: string | null;
 		/** Number of checklist items that are present on the task. */
 		checklistItemCount?: number | null;
 		/** Identity of the user that completed the task. */
-		completedBy?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphIdentitySet
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		completedBy?: MicrosoftPlannerMicrosoftGraphIdentitySet | null;
 		/** Read-only. Date and time at which the 'percentComplete' of the task is set to '100'. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z */
 		completedDateTime?: string | null;
 		/** Thread ID of the conversation on the task. This is the ID of the conversation thread object created in the group. */
 		conversationThreadId?: string | null;
 		/** Identity of the user that created the task. */
-		createdBy?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphIdentitySet
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		createdBy?: MicrosoftPlannerMicrosoftGraphIdentitySet | null;
 		/** Read-only. Date and time at which the task is created. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z */
 		createdDateTime?: string | null;
 		/** Date and time at which the task is due. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z */
@@ -450,13 +367,7 @@ export type MicrosoftPlannerMicrosoftGraphPlannerTask =
 		/** Plan ID to which the task belongs. */
 		planId?: string | null;
 		/** This sets the type of preview that shows up on the task. The possible values are: automatic, noPreview, checklist, description, reference. */
-		previewType?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerPreviewType
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		previewType?: MicrosoftPlannerMicrosoftGraphPlannerPreviewType | null;
 		/** Priority of the task. The valid range of values is between 0 and 10, with the increasing value being lower priority (0 has the highest priority and 10 has the lowest priority). Currently, Planner interprets values 0 and 1 as 'urgent', 2, 3 and 4 as 'important', 5, 6, and 7 as 'medium', and 8, 9,… */
 		priority?: number | null;
 		/** Number of external references that exist on the task. */
@@ -466,37 +377,13 @@ export type MicrosoftPlannerMicrosoftGraphPlannerTask =
 		/** Title of the task. */
 		title?: string | null;
 		/** Read-only. Nullable. Used to render the task correctly in the task board view when grouped by assignedTo. */
-		assignedToTaskBoardFormat?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerAssignedToTaskBoardTaskFormat
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		assignedToTaskBoardFormat?: MicrosoftPlannerMicrosoftGraphPlannerAssignedToTaskBoardTaskFormat | null;
 		/** Read-only. Nullable. Used to render the task correctly in the task board view when grouped by bucket. */
-		bucketTaskBoardFormat?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerBucketTaskBoardTaskFormat
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		bucketTaskBoardFormat?: MicrosoftPlannerMicrosoftGraphPlannerBucketTaskBoardTaskFormat | null;
 		/** Read-only. Nullable. More details about the task. */
-		details?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerTaskDetails
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		details?: MicrosoftPlannerMicrosoftGraphPlannerTaskDetails | null;
 		/** Read-only. Nullable. Used to render the task correctly in the task board view when grouped by progress. */
-		progressTaskBoardFormat?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerProgressTaskBoardTaskFormat
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		progressTaskBoardFormat?: MicrosoftPlannerMicrosoftGraphPlannerProgressTaskBoardTaskFormat | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -508,31 +395,13 @@ export type MicrosoftPlannerMicrosoftGraphPlannerTaskCollectionResponse =
 export type MicrosoftPlannerMicrosoftGraphPlannerTaskDetails =
 	MicrosoftPlannerMicrosoftGraphEntity & {
 		/** The collection of checklist items on the task. */
-		checklist?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerChecklistItems
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		checklist?: MicrosoftPlannerMicrosoftGraphPlannerChecklistItems | null;
 		/** Description of the task. */
 		description?: string | null;
 		/** This sets the type of preview that shows up on the task. The possible values are: automatic, noPreview, checklist, description, reference. When set to automatic the displayed preview is chosen by the app viewing the task. */
-		previewType?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerPreviewType
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		previewType?: MicrosoftPlannerMicrosoftGraphPlannerPreviewType | null;
 		/** The collection of references on the task. */
-		references?:
-			| (
-					| MicrosoftPlannerMicrosoftGraphPlannerExternalReferences
-					| Record<string, MicrosoftPlannerJsonValue>
-					| null
-			  )
-			| null;
+		references?: MicrosoftPlannerMicrosoftGraphPlannerExternalReferences | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -552,10 +421,7 @@ export type MicrosoftPlannerOperationInputs = {
 		ifMatch: string;
 		prefer?: 'return=representation';
 		/** Dictionary of hints used to order tasks on the AssignedTo view of the Task Board. The key of each entry is one of the users the task is assigned to and the value is the order hint. The format of each value is defined as outlined here. */
-		orderHintsByAssignee?:
-			| MicrosoftPlannerMicrosoftGraphPlannerOrderHintsByAssigneeInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		orderHintsByAssignee?: MicrosoftPlannerMicrosoftGraphPlannerOrderHintsByAssigneeInput | null;
 		/** Hint value used to order the task on the AssignedTo view of the Task Board when the task isn't assigned to anyone, or if the orderHintsByAssignee dictionary doesn't provide an order hint for the user the task is assigned to. The format is defined as outlined here. */
 		unassignedOrderHint?: string | null;
 	};
@@ -618,25 +484,26 @@ export type MicrosoftPlannerOperationInputs = {
 		ifMatch: string;
 		prefer?: 'return=representation';
 		/** An object that specifies the descriptions of the 25 categories that can be associated with tasks in the plan. */
-		categoryDescriptions?:
-			| MicrosoftPlannerMicrosoftGraphPlannerCategoryDescriptionsInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		categoryDescriptions?: MicrosoftPlannerMicrosoftGraphPlannerCategoryDescriptionsInput | null;
 		/** Set of user IDs that this plan is shared with. If you're using Microsoft 365 groups, use the Groups API to manage group membership to share the group's plan. You can also add existing members of the group to this collection, although it isn't required for them to access the plan owned by the group. */
-		sharedWith?:
-			| MicrosoftPlannerMicrosoftGraphPlannerUserIdsInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		sharedWith?: MicrosoftPlannerMicrosoftGraphPlannerUserIdsInput | null;
 	};
 	'plans.create': {
 		/** Required. Title of the plan. */
 		title: string;
-		container: {
-			/** Graph URL of the containing Microsoft 365 group. */
-			url?: string;
-			containerId?: string;
-			type?: MicrosoftPlannerMicrosoftGraphPlannerContainerTypeInput;
-		};
+		container:
+			| {
+					/** Graph URL of the containing Microsoft 365 group. */
+					url: string;
+					containerId?: string;
+					type?: MicrosoftPlannerMicrosoftGraphPlannerContainerTypeInput;
+			  }
+			| {
+					/** Graph URL of the containing Microsoft 365 group. */
+					url?: string;
+					containerId: string;
+					type: MicrosoftPlannerMicrosoftGraphPlannerContainerTypeInput;
+			  };
 	};
 	'plans.delete': {
 		/** The unique identifier of plannerPlan */
@@ -699,20 +566,11 @@ export type MicrosoftPlannerOperationInputs = {
 		/** Description of the task. */
 		description?: string | null;
 		/** The collection of checklist items on the task. */
-		checklist?:
-			| MicrosoftPlannerMicrosoftGraphPlannerChecklistItemsInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		checklist?: MicrosoftPlannerMicrosoftGraphPlannerChecklistItemsInput | null;
 		/** This sets the type of preview that shows up on the task. The possible values are: automatic, noPreview, checklist, description, reference. When set to automatic the displayed preview is chosen by the app viewing the task. */
-		previewType?:
-			| MicrosoftPlannerMicrosoftGraphPlannerPreviewTypeInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		previewType?: MicrosoftPlannerMicrosoftGraphPlannerPreviewTypeInput | null;
 		/** The collection of references on the task. */
-		references?:
-			| MicrosoftPlannerMicrosoftGraphPlannerExternalReferencesInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		references?: MicrosoftPlannerMicrosoftGraphPlannerExternalReferencesInput | null;
 	};
 	'tasks.create': {
 		/** Title of the task. */
@@ -726,15 +584,9 @@ export type MicrosoftPlannerOperationInputs = {
 		/** Date and time at which the task starts. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z */
 		startDateTime?: string | null;
 		/** The set of assignees the task is assigned to. */
-		assignments?:
-			| MicrosoftPlannerMicrosoftGraphPlannerAssignmentsInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		assignments?: MicrosoftPlannerMicrosoftGraphPlannerAssignmentsInput | null;
 		/** The categories to which the task has been applied. See applied Categories for possible values. */
-		appliedCategories?:
-			| MicrosoftPlannerMicrosoftGraphPlannerAppliedCategoriesInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		appliedCategories?: MicrosoftPlannerMicrosoftGraphPlannerAppliedCategoriesInput | null;
 		/** Hint used to order items of this type in a list view. The format is defined as outlined here. */
 		orderHint?: string | null;
 		/** Percentage of task completion. When set to 100, the task is considered completed. */
@@ -789,15 +641,9 @@ export type MicrosoftPlannerOperationInputs = {
 		/** Date and time at which the task starts. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z */
 		startDateTime?: string | null;
 		/** The set of assignees the task is assigned to. */
-		assignments?:
-			| MicrosoftPlannerMicrosoftGraphPlannerAssignmentsInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		assignments?: MicrosoftPlannerMicrosoftGraphPlannerAssignmentsInput | null;
 		/** The categories to which the task has been applied. See applied Categories for possible values. */
-		appliedCategories?:
-			| MicrosoftPlannerMicrosoftGraphPlannerAppliedCategoriesInput
-			| Record<string, MicrosoftPlannerJsonValue>
-			| null;
+		appliedCategories?: MicrosoftPlannerMicrosoftGraphPlannerAppliedCategoriesInput | null;
 		/** Hint used to order items of this type in a list view. The format is defined as outlined here. */
 		orderHint?: string | null;
 		/** Percentage of task completion. When set to 100, the task is considered completed. */
