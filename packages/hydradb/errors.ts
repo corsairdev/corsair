@@ -31,7 +31,7 @@ export class HydraDbApiError extends ApiError {
 	) {
 		// The query string can carry caller content (acl principals are email
 		// addresses), so errors keep only the origin and path of the URL.
-		const url = (options.url ?? '').split('?')[0];
+		const url = (options.url ?? '').split('?')[0] ?? '';
 		super(
 			// Request stub: method and URL only, so the key in the Authorization
 			// header, the query and the body never reach the error.
