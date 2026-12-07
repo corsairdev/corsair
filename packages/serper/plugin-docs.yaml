@@ -9,7 +9,7 @@ overviewNote: |
 
   Each call posts `{ "q": "..." }` to one Serper search type. The result is one list of rows with a title, link and snippet, plus what each search type adds: price and rating for shopping, address, rating and coordinates for places and maps, date and source for news, the image URL for images, year and citation count for scholar. `credits` is what Serper charged: most searches cost 1, maps 3 and shopping 2 in live runs.
 
-  The plugin keeps no copy of queries or results. With managed pricing and a database configured, core tries to save each successful call's arguments and result in the `managed_result` entity, as it does for every managed-pricing plugin. The save is best effort: a failed write only logs a warning, and a result over 256 KiB is kept as a `truncated` marker without the result.
+  With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments can include search queries and any location supplied. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
 examples:
   read:
     path: web.search
