@@ -114,38 +114,66 @@ export function isIpinfoPlanAccessMessage(text: string): boolean {
 	return PLAN_ACCESS_RE.test(text);
 }
 
-export class IpinfoAPIError extends Error {
-	readonly status?: number;
+type ApiErrorMethod = ApiRequestOptions['method'];
+
+/**
+ * An HTTP failure from IPinfo. It is a core `ApiError` (same `name`, `status`,
+ * `retryAfter` and rate-limit fields), rebuilt only to drop the token IPinfo
+ * echoes back in some error bodies, so core and callers that match on
+ * `ApiError` still see it. A batch call that IPinfo answers with HTTP 200 and
+ * an error envelope is reported the same way, with the status IPinfo put in
+ * the envelope.
+ */
+export class IpinfoAPIError extends ApiError {
 	readonly title?: string;
 	readonly detail?: string;
-	/** Milliseconds from a Retry-After header when present. */
-	readonly retryAfter?: number;
-	readonly method?: string;
+	readonly method?: ApiErrorMethod;
+	/** True when retrying on 5xx is safe (read-only). */
 	readonly readOnly: boolean;
 
 	constructor(
 		message: string,
 		options: {
-			cause?: unknown;
-			status?: number;
+			status: number;
+			statusText?: string;
 			title?: string;
 			detail?: string;
+			// unknown: IPinfo's error body is whatever JSON or text it sent,
+			// already scrubbed of the token.
+			body?: unknown;
+			url?: string;
+			/** Milliseconds from a Retry-After header when present. */
 			retryAfter?: number;
-			method?: string;
+			rateLimitReset?: number;
+			rateLimitRemaining?: number;
+			rateLimitLimit?: number;
+			method?: ApiErrorMethod;
 			readOnly?: boolean;
-		} = {},
+		},
 	) {
+		const method = options.method ?? 'GET';
+		const url = options.url ?? '';
 		super(
+			{ method, url },
+			{
+				url,
+				ok: false,
+				status: options.status,
+				statusText: options.statusText ?? '',
+				body: options.body,
+			},
 			message,
-			options.cause !== undefined ? { cause: options.cause } : undefined,
+			{
+				retryAfter: options.retryAfter,
+				rateLimitReset: options.rateLimitReset,
+				rateLimitRemaining: options.rateLimitRemaining,
+				rateLimitLimit: options.rateLimitLimit,
+			},
 		);
-		this.name = 'IpinfoAPIError';
-		this.status = options.status;
 		this.title = options.title;
 		this.detail = options.detail;
-		this.retryAfter = options.retryAfter;
 		this.method = options.method;
-		this.readOnly = options.readOnly ?? options.method === 'GET';
+		this.readOnly = options.readOnly ?? method === 'GET';
 	}
 
 	private get combinedText(): string {
@@ -180,6 +208,56 @@ export class IpinfoAPIError extends Error {
 	get isRateLimit(): boolean {
 		return this.status === 429 && !this.isQuotaExceeded;
 	}
+}
+
+/**
+ * A request that never got an HTTP answer (DNS, connection reset, timeout).
+ * It carries whether the call is safe to retry.
+ */
+export class IpinfoNetworkError extends Error {
+	readonly method?: ApiErrorMethod;
+	readonly readOnly: boolean;
+
+	constructor(
+		message: string,
+		options: {
+			// unknown: whatever the transport threw.
+			cause?: unknown;
+			method?: ApiErrorMethod;
+			readOnly?: boolean;
+		} = {},
+	) {
+		super(
+			message,
+			options.cause !== undefined ? { cause: options.cause } : undefined,
+		);
+		this.name = 'IpinfoNetworkError';
+		this.method = options.method;
+		this.readOnly = options.readOnly ?? options.method === 'GET';
+	}
+}
+
+/**
+ * The error body without the token: `/me` and 401 plan-restriction bodies
+ * echo it as `token`, and a message can quote it.
+ */
+// unknown: an error body is whatever JSON or text IPinfo sent.
+export function withoutToken(body: unknown, secret: string): unknown {
+	if (typeof body === 'string') return scrubSecret(body, secret);
+	if (Array.isArray(body))
+		return body.map((item) => withoutToken(item, secret));
+	if (typeof body !== 'object' || body === null) return body;
+	return Object.fromEntries(
+		Object.entries(body)
+			.filter(([key]) => key !== 'token')
+			.map(([key, value]) => [key, withoutToken(value, secret)]),
+	);
+}
+
+/** The URL without its query string. */
+function withoutQuery(url: string): string {
+	const cut = url.search(/[?#]/);
+	return cut === -1 ? url : url.slice(0, cut);
 }
 
 export type IpinfoQuery = Record<string, string | number | boolean | undefined>;
@@ -237,32 +315,39 @@ export async function makeIpinfoRequest(
 			rateLimitConfig: IPINFO_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
-		if (error instanceof IpinfoAPIError) {
+		if (
+			error instanceof IpinfoAPIError ||
+			error instanceof IpinfoNetworkError
+		) {
 			throw error;
 		}
 		if (error instanceof ApiError) {
 			const details = extractIpinfoErrorDetails(error.body, apiKey);
-			// Omit `cause` and `body` on HTTP errors because `/me` and 401
-			// plan-restriction responses on custom routes echo the API token.
 			throw new IpinfoAPIError(
 				describeIpinfoError(error.status, error.body, error.message, apiKey),
 				{
 					status: error.status,
+					statusText: error.statusText,
 					title: details.title,
 					detail: details.detail,
+					body: withoutToken(error.body, apiKey),
+					url: withoutQuery(error.url),
 					retryAfter: error.retryAfter,
+					rateLimitReset: error.rateLimitReset,
+					rateLimitRemaining: error.rateLimitRemaining,
+					rateLimitLimit: error.rateLimitLimit,
 					method,
 					readOnly,
 				},
 			);
 		}
 		if (error instanceof Error || error instanceof DOMException) {
-			throw new IpinfoAPIError(scrubSecret(error.message, apiKey), {
+			throw new IpinfoNetworkError(scrubSecret(error.message, apiKey), {
 				cause: error,
 				method,
 				readOnly,
 			});
 		}
-		throw new IpinfoAPIError('Unknown IPinfo error', { method, readOnly });
+		throw new IpinfoNetworkError('Unknown IPinfo error', { method, readOnly });
 	}
 }

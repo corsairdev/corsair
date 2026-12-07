@@ -217,7 +217,7 @@ export function ipinfo<const T extends IpinfoPluginOptions>(
 }
 
 export type { IpinfoHost } from './client';
-export { IPINFO_HOSTS, IpinfoAPIError } from './client';
+export { IPINFO_HOSTS, IpinfoAPIError, IpinfoNetworkError } from './client';
 
 export type {
 	AccountGetQuotaInput,

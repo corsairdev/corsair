@@ -1,5 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
-import { IpinfoAPIError } from './client';
+import { IpinfoAPIError, IpinfoNetworkError } from './client';
 
 function statusOf(error: Error): number | undefined {
 	return error instanceof IpinfoAPIError ? error.status : undefined;
@@ -66,9 +66,7 @@ export const errorHandlers = {
 	// Network / transport errors (including fetch TimeoutError) on read-only calls.
 	NETWORK_ERROR: {
 		match: (error: Error) =>
-			error instanceof IpinfoAPIError &&
-			error.readOnly &&
-			error.status === undefined,
+			error instanceof IpinfoNetworkError && error.readOnly,
 		handler: async () => ({
 			maxRetries: 2,
 			retryStrategy: 'exponential_backoff' as const,

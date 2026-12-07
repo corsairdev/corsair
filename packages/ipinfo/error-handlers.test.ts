@@ -1,5 +1,6 @@
+import { ApiError } from 'corsair/http';
 import { ZodError } from 'zod';
-import { IpinfoAPIError } from './client';
+import { IpinfoAPIError, IpinfoNetworkError } from './client';
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 
 type HandlerName = keyof typeof errorHandlers;
@@ -144,7 +145,7 @@ describe('IPinfo error handlers', () => {
 	);
 
 	it('retries read-only network errors and timeouts with backoff', async () => {
-		const netError = new IpinfoAPIError('fetch failed', {
+		const netError = new IpinfoNetworkError('fetch failed', {
 			cause: new TypeError('fetch failed'),
 			method: 'GET',
 			readOnly: true,
@@ -165,12 +166,23 @@ describe('IPinfo error handlers', () => {
 		expect(classify(write500)).toBe('DEFAULT');
 		expect(await strategy(write500)).toEqual({ maxRetries: 0 });
 
-		const writeNet = new IpinfoAPIError('fetch failed', {
+		const writeNet = new IpinfoNetworkError('fetch failed', {
 			method: 'POST',
 			readOnly: false,
 		});
 		expect(classify(writeNet)).toBe('DEFAULT');
 		expect(await strategy(writeNet)).toEqual({ maxRetries: 0 });
+	});
+
+	it('keeps HTTP failures a core ApiError', () => {
+		const error = new IpinfoAPIError('IPinfo 429: Too many requests', {
+			status: 429,
+			retryAfter: 1000,
+		});
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.name).toBe('ApiError');
+		expect(error.isRateLimitError()).toBe(true);
+		expect(error.retryAfter).toBe(1000);
 	});
 
 	it('falls back to DEFAULT for unrecognized errors', async () => {

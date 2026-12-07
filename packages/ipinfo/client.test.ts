@@ -1,8 +1,10 @@
 import util from 'node:util';
+import { ApiError } from 'corsair/http';
 import {
 	describeIpinfoError,
 	extractIpinfoErrorDetails,
 	IpinfoAPIError,
+	IpinfoNetworkError,
 	makeIpinfoRequest,
 	segment,
 } from './client';
@@ -42,6 +44,16 @@ async function failure(promise: Promise<unknown>): Promise<IpinfoAPIError> {
 	const error = await promise.catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(IpinfoAPIError);
 	if (!(error instanceof IpinfoAPIError)) throw error;
+	return error;
+}
+
+async function networkFailure(
+	promise: Promise<unknown>,
+): Promise<IpinfoNetworkError> {
+	// unknown: a rejection can be any value until it is checked.
+	const error = await promise.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(IpinfoNetworkError);
+	if (!(error instanceof IpinfoNetworkError)) throw error;
 	return error;
 }
 
@@ -250,10 +262,9 @@ describe('makeIpinfoRequest', () => {
 	it('preserves cause on network errors and timeouts', async () => {
 		fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
 
-		const netError = await failure(
+		const netError = await networkFailure(
 			makeIpinfoRequest(API_KEY, { method: 'GET', path: '/8.8.8.8' }),
 		);
-		expect(netError.status).toBeUndefined();
 		expect(netError.readOnly).toBe(true);
 		expect(netError.cause).toBeInstanceOf(TypeError);
 
@@ -261,10 +272,9 @@ describe('makeIpinfoRequest', () => {
 			new DOMException('The operation timed out', 'TimeoutError'),
 		);
 
-		const timeoutError = await failure(
+		const timeoutError = await networkFailure(
 			makeIpinfoRequest(API_KEY, { method: 'GET', path: '/8.8.8.8' }),
 		);
-		expect(timeoutError.status).toBeUndefined();
 		expect(timeoutError.message).toContain('timed out');
 		expect(timeoutError.cause).toBeInstanceOf(DOMException);
 	});
@@ -283,6 +293,8 @@ describe('makeIpinfoRequest', () => {
 		);
 
 		expect(error.message).not.toContain(API_KEY);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.body).toEqual({ error: 'Invalid API token [REDACTED]' });
 		expect(util.inspect(error, { depth: 10 })).not.toContain(API_KEY);
 		expect(JSON.stringify(error)).not.toContain(API_KEY);
 	});
