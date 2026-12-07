@@ -61,6 +61,8 @@ const PLUGIN_DOMAIN_OVERRIDES: Record<string, string> = {
 	jigsawstack: 'jigsawstack.com',
 	merriamwebsterdict: 'merriam-webster.com',
 	openrouter: 'openrouter.ai',
+	// <id>.com is another company's site; OpenSEO is openseo.so.
+	openseo: 'openseo.so',
 	perplexityai: 'perplexity.ai',
 	posthog: 'posthog.com',
 	reducto: 'reducto.ai',

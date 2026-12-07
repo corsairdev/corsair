@@ -1,0 +1,673 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Baseten's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Baseten
+domain: baseten.co
+description: "Deploy and run models on Baseten: models, deployments, environments and promotions, autoscaling, replicas, chains, Model APIs inference, deployed model calls, secrets, API keys, teams, access control, training, Loops, sandboxes, volumes, Grid and Frontier Gateway (324 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Create an API key in Baseten under **Settings > API keys** and connect it. A workspace key reaches every team; a team key only its own team. Things to know before you write:
+
+  - **Models and deployments.** `models.list` gives model IDs; `deployments.list` the deployments of one model. `deployments.production.*` and `deployments.development.*` act on a model's production or development deployment without its ID. Environments (`environments.*`) hold a deployment each; `environments.promote` rolls a deployment into one.
+  - **What bills.** Activating, promoting, retrying or creating a deployment starts replicas that bill while they run, so those are `destructive`, like every delete and deactivation. `deployments.updateAutoscaling` with `min_replica` above 0 keeps replicas warm.
+  - **Inference.** `inference.chatCompletions`, `inference.responses` and `inference.messages` call Model APIs on `inference.baseten.co` (OpenAI and Anthropic compatible) and are billed per token. `inference.predict`, `inference.asyncPredict`, `inference.runRemote` and the other deployed-model operations call your own model or chain at `model-<id>.api.baseten.co`; pick the production environment (default), another environment, the development deployment or one deployment by ID. The plugin returns one JSON reply: streaming is not supported.
+  - **Secrets and keys.** `secrets.list` and `apiKeys.list` return names and metadata only. `apiKeys.create` returns the new key once.
+  - **Paging.** List routes that page return a `cursor` or `next_cursor`; pass it back to get the next page.
+examples:
+  read:
+    path: models.list
+    title: List models
+    args: {}
+  write:
+    path: secrets.upsert
+    title: Create or update a secret
+    args: {"name": "corsair_example_secret", "value": "example-value"}
+apiExamples:
+  access.assignments.create:
+    args: {"role_id": "example", "subject_type": "USER", "subject_id": "example"}
+  access.assignments.delete:
+    args: {"assignment_id": "example"}
+  access.assignments.get:
+    args: {"assignment_id": "example"}
+  access.assignments.list:
+    args: {}
+  access.check:
+    args: {"checks": [{"permission": "example"}]}
+  access.identityProviders.create:
+    args: {}
+  access.identityProviders.delete:
+    args: {"identity_provider_id": "example"}
+  access.identityProviders.get:
+    args: {"identity_provider_id": "example"}
+  access.identityProviders.list:
+    args: {}
+  access.identityProviders.listPredefined:
+    args: {}
+  access.identityProviders.update:
+    args: {"identity_provider_id": "example"}
+  access.identityProviders.verify:
+    args: {}
+  access.permissions.list:
+    args: {}
+  access.roles.create:
+    args: {"name": "example", "kind": "ORGANIZATION"}
+  access.roles.delete:
+    args: {"role_id": "example"}
+  access.roles.get:
+    args: {"role_id": "example"}
+  access.roles.list:
+    args: {}
+  access.roles.update:
+    args: {"role_id": "example"}
+  access.trustRules.create:
+    args: {"name": "example", "identity_provider_id": "example", "service_account_id": "example", "condition": "example", "audience": "example"}
+  access.trustRules.delete:
+    args: {"trust_rule_id": "example"}
+  access.trustRules.get:
+    args: {"trust_rule_id": "example"}
+  access.trustRules.list:
+    args: {}
+  access.trustRules.update:
+    args: {"trust_rule_id": "example"}
+  access.trustRules.verify:
+    args: {"identity_provider_id": "example", "condition": "example", "audience": "example"}
+  apiKeys.create:
+    args: {"type": "PERSONAL"}
+  apiKeys.delete:
+    args: {"api_key_prefix": "abcd1234"}
+  apiKeys.list:
+    args: {}
+  auditLogs.list:
+    args: {}
+  billing.getModelApiCosts:
+    args: {}
+  billing.getToolCallUsage:
+    args: {"start_date": "example"}
+  billing.getUsageSummary:
+    args: {"start_date": "example", "end_date": "example"}
+  blobs.getModelCredentials:
+    args: {}
+  blobs.getTrainingCredentials:
+    args: {}
+  chains.delete:
+    args: {"chain_id": "chn12345"}
+  chains.deployments.deactivate:
+    args: {"chain_id": "chn12345", "chain_deployment_id": "cdp12345"}
+  chains.deployments.delete:
+    args: {"chain_id": "chn12345", "chain_deployment_id": "cdp12345"}
+  chains.deployments.get:
+    args: {"chain_id": "chn12345", "chain_deployment_id": "cdp12345"}
+  chains.deployments.getChainletLogs:
+    args: {"chain_id": "chn12345", "chain_deployment_id": "cdp12345", "chainlet_id": "clt12345"}
+  chains.deployments.list:
+    args: {"chain_id": "chn12345"}
+  chains.environments.create:
+    args: {"chain_id": "chn12345", "name": "example"}
+  chains.environments.get:
+    args: {"chain_id": "chn12345", "env_name": "staging"}
+  chains.environments.list:
+    args: {"chain_id": "chn12345"}
+  chains.environments.promote:
+    args: {"chain_id": "chn12345", "env_name": "staging", "deployment_id": "wxyz5678"}
+  chains.environments.update:
+    args: {"chain_id": "chn12345", "env_name": "staging"}
+  chains.environments.updateChainletAutoscaling:
+    args: {"chain_id": "chn12345", "env_name": "staging", "updates": [{"chainlet_name": "example", "autoscaling_settings": {}}]}
+  chains.environments.updateChainletInstanceTypes:
+    args: {"chain_id": "chn12345", "env_name": "staging", "updates": [{"chainlet_name": "example", "instance_type_id": "example"}]}
+  chains.get:
+    args: {"chain_id": "chn12345"}
+  chains.getAuditLogs:
+    args: {"chain_id": "chn12345"}
+  chains.list:
+    args: {}
+  deployments.activate:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.create:
+    args: {"model_id": "abcd1234", "source": {"deployment": {"config": {}}}}
+  deployments.deactivate:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.delete:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.development.activate:
+    args: {"model_id": "abcd1234"}
+  deployments.development.deactivate:
+    args: {"model_id": "abcd1234"}
+  deployments.development.get:
+    args: {"model_id": "abcd1234"}
+  deployments.development.promote:
+    args: {"model_id": "abcd1234"}
+  deployments.development.retry:
+    args: {"model_id": "abcd1234"}
+  deployments.development.updateAutoscaling:
+    args: {"model_id": "abcd1234"}
+  deployments.get:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.getConfig:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.getDownloadUrl:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.getHotLoad:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.getLogs:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.getMetrics:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.getPatchState:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.list:
+    args: {"model_id": "abcd1234"}
+  deployments.production.activate:
+    args: {"model_id": "abcd1234"}
+  deployments.production.deactivate:
+    args: {"model_id": "abcd1234"}
+  deployments.production.get:
+    args: {"model_id": "abcd1234"}
+  deployments.production.retry:
+    args: {"model_id": "abcd1234"}
+  deployments.production.updateAutoscaling:
+    args: {"model_id": "abcd1234"}
+  deployments.promote:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.replicas.get:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678", "replica_id": "rep12345"}
+  deployments.replicas.list:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.replicas.terminate:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678", "replica_id": "rep12345"}
+  deployments.retry:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.setHotLoad:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678", "identity": "example"}
+  deployments.signSshCertificate:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678", "public_key": "example"}
+  deployments.stagePatch:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678", "prev_patch_hash": "example", "next_patch_point": {"content_hashes": {}, "config": "example"}, "patch_ops": [{"action": "ADD", "path": "example"}]}
+  deployments.startups.getSummary:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678", "start_epoch_millis": 1, "end_epoch_millis": 1}
+  deployments.startups.list:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678", "start_epoch_millis": 1, "end_epoch_millis": 1}
+  deployments.syncPatches:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.update:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  deployments.updateAutoscaling:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678", "min_replica": 0, "max_replica": 2}
+  deployments.updateBackpressure:
+    args: {"model_id": "abcd1234", "deployment_id": "wxyz5678"}
+  environmentGroups.get:
+    args: {"env_name": "staging"}
+  environmentGroups.list:
+    args: {}
+  environmentGroups.update:
+    args: {"env_name": "staging"}
+  environments.activate:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.cancelPromotion:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.create:
+    args: {"model_id": "abcd1234", "name": "example"}
+  environments.deactivate:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.delete:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.forceCancelPromotion:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.forceRollForwardPromotion:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.get:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.getLogs:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.getMetrics:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.list:
+    args: {"model_id": "abcd1234"}
+  environments.pausePromotion:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.promote:
+    args: {"model_id": "abcd1234", "env_name": "staging", "deployment_id": "wxyz5678"}
+  environments.replicas.get:
+    args: {"model_id": "abcd1234", "env_name": "staging", "replica_id": "rep12345"}
+  environments.replicas.list:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.replicas.terminate:
+    args: {"model_id": "abcd1234", "env_name": "staging", "replica_id": "rep12345"}
+  environments.resumePromotion:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  environments.startups.getSummary:
+    args: {"model_id": "abcd1234", "env_name": "staging", "start_epoch_millis": 1, "end_epoch_millis": 1}
+  environments.startups.list:
+    args: {"model_id": "abcd1234", "env_name": "staging", "start_epoch_millis": 1, "end_epoch_millis": 1}
+  environments.update:
+    args: {"model_id": "abcd1234", "env_name": "staging"}
+  explore.listModelMetadata:
+    args: {}
+  gateway.endpoints.create:
+    args: {"slug": "example", "targets": [{"provider": "ANTHROPIC"}]}
+  gateway.endpoints.delete:
+    args: {"endpoint_id": "example"}
+  gateway.endpoints.get:
+    args: {"endpoint_id": "example"}
+  gateway.endpoints.list:
+    args: {}
+  gateway.endpoints.update:
+    args: {"endpoint_id": "example"}
+  gateway.events.list:
+    args: {}
+  gateway.groups.apiKeys.create:
+    args: {"group_id": "example"}
+  gateway.groups.apiKeys.get:
+    args: {"group_id": "example", "api_key_prefix": "abcd1234"}
+  gateway.groups.apiKeys.list:
+    args: {"group_id": "example"}
+  gateway.groups.apiKeys.register:
+    args: {"group_id": "example", "key": "example"}
+  gateway.groups.create:
+    args: {"metadata": {"external_entity_id": "example"}, "models": [{"slug": "example"}], "hierarchy": {}}
+  gateway.groups.get:
+    args: {"group_id": "example"}
+  gateway.groups.list:
+    args: {}
+  gateway.groups.update:
+    args: {"group_id": "example"}
+  grid.connections.create:
+    args: {"config": {"provider": "ANTHROPIC", "secret_name": "corsair_example_secret"}}
+  grid.connections.delete:
+    args: {"connection_id": "example"}
+  grid.connections.get:
+    args: {"connection_id": "example"}
+  grid.connections.list:
+    args: {}
+  grid.connections.update:
+    args: {"connection_id": "example", "config": {"provider": "ANTHROPIC", "secret_name": "corsair_example_secret"}}
+  grid.createToken:
+    args: {}
+  grid.machineUsers.apiKeys.create:
+    args: {"machine_user_id": "example"}
+  grid.machineUsers.apiKeys.list:
+    args: {"machine_user_id": "example"}
+  grid.machineUsers.apiKeys.revoke:
+    args: {"machine_user_id": "example", "api_key_prefix": "abcd1234"}
+  grid.machineUsers.create:
+    args: {"name": "example"}
+  grid.machineUsers.delete:
+    args: {"machine_user_id": "example"}
+  grid.machineUsers.get:
+    args: {"machine_user_id": "example"}
+  grid.machineUsers.list:
+    args: {}
+  grid.machineUsers.update:
+    args: {"machine_user_id": "example"}
+  grid.routeClassifiers.get:
+    args: {"route_classifier_id": "example"}
+  grid.routeClassifiers.list:
+    args: {}
+  grid.routes.create:
+    args: {"target": {"type": "BASETEN_MODEL_API", "model": "deepseek-ai/DeepSeek-V4.1-Flash"}}
+  grid.routes.delete:
+    args: {"route_id": "example"}
+  grid.routes.get:
+    args: {"route_id": "example"}
+  grid.routes.getUsage:
+    args: {}
+  grid.routes.list:
+    args: {}
+  grid.routes.update:
+    args: {"route_id": "example"}
+  grid.teamSettings.get:
+    args: {}
+  grid.teamSettings.update:
+    args: {}
+  grid.teamSettings.users.get:
+    args: {"user_id": "example"}
+  grid.teamSettings.users.list:
+    args: {}
+  grid.teamSettings.users.update:
+    args: {"user_id": "example"}
+  inference.asyncPredict:
+    args: {"modelId": "abcd1234", "environment": "staging", "input": {"prompt": "Hello"}, "webhookEndpoint": "https://example.com/hooks/baseten"}
+  inference.asyncRunRemote:
+    args: {"chainId": "chn12345", "input": {"names": ["Ada", "Grace"]}, "priority": 1}
+  inference.cancelAsyncRequest:
+    args: {"modelId": "abcd1234", "requestId": "req1234567890"}
+  inference.chatCompletions:
+    args: {"model": "deepseek-ai/DeepSeek-V4.1-Flash", "messages": [{"role": "user", "content": "Say hello in five words."}], "max_tokens": 32}
+  inference.getAsyncQueueStatus:
+    args: {"modelId": "abcd1234", "deploymentId": "wxyz5678"}
+  inference.getAsyncRequest:
+    args: {"modelId": "abcd1234", "requestId": "req1234567890"}
+  inference.messages:
+    args: {"model": "deepseek-ai/DeepSeek-V4.1-Flash", "max_tokens": 32, "messages": [{"role": "user", "content": "Say hello in five words."}]}
+  inference.predict:
+    args: {"modelId": "abcd1234", "input": {"prompt": "Hello"}}
+  inference.responses:
+    args: {"model": "deepseek-ai/DeepSeek-V4.1-Flash", "input": "Say hello in five words.", "max_output_tokens": 32}
+  inference.runRemote:
+    args: {"chainId": "chn12345", "input": {"names": ["Ada", "Grace"]}}
+  inference.wake:
+    args: {"modelId": "abcd1234", "development": true}
+  instanceTypes.list:
+    args: {}
+  instanceTypes.listPrices:
+    args: {}
+  libraryListings.create:
+    args: {"display_name": "example", "user_defined_id": "example"}
+  libraryListings.delete:
+    args: {"user_defined_listing_id": "example"}
+  libraryListings.get:
+    args: {"user_defined_listing_id": "example"}
+  libraryListings.list:
+    args: {}
+  libraryListings.update:
+    args: {"user_defined_listing_id": "example"}
+  libraryListings.versions.create:
+    args: {"user_defined_listing_id": "example", "oracle_version_id": "example", "version_tag": "example"}
+  libraryListings.versions.delete:
+    args: {"user_defined_listing_id": "example", "version_tag": "example"}
+  libraryListings.versions.get:
+    args: {"user_defined_listing_id": "example", "version_tag": "example"}
+  libraryListings.versions.list:
+    args: {"user_defined_listing_id": "example"}
+  libraryListings.versions.update:
+    args: {"user_defined_listing_id": "example", "version_tag": "example"}
+  llmModels.create:
+    args: {"resources": {}, "name": "example"}
+  llmModels.createDeployment:
+    args: {"model_id": "abcd1234", "resources": {}}
+  loops.checkpoints.delete:
+    args: {"checkpoint_id": "example"}
+  loops.checkpoints.deploy:
+    args: {"checkpoint_ids": ["example"], "model_name": "example", "instance_type_id": "example", "hf_secret_name": "example"}
+  loops.checkpoints.getFiles:
+    args: {"checkpoint_id": "example"}
+  loops.checkpoints.getSource:
+    args: {"checkpoint_id": "example"}
+  loops.checkpoints.list:
+    args: {}
+  loops.checkpoints.setTtl:
+    args: {"checkpoint_id": "example", "ttl_seconds": 3600}
+  loops.checkpoints.validate:
+    args: {"checkpoint_path": "example"}
+  loops.deployments.deactivate:
+    args: {"deployment_id": "wxyz5678"}
+  loops.deployments.get:
+    args: {"deployment_id": "wxyz5678"}
+  loops.deployments.getDebugArchiveFiles:
+    args: {"deployment_id": "wxyz5678"}
+  loops.deployments.getLogs:
+    args: {"deployment_id": "wxyz5678"}
+  loops.deployments.getMetrics:
+    args: {"deployment_id": "wxyz5678"}
+  loops.deployments.list:
+    args: {}
+  loops.getCapabilities:
+    args: {}
+  loops.runs.create:
+    args: {"session_id": "example", "base_model": "example"}
+  loops.runs.deactivate:
+    args: {"run_id": "example"}
+  loops.runs.delete:
+    args: {"run_id": "example"}
+  loops.runs.get:
+    args: {"run_id": "example"}
+  loops.runs.list:
+    args: {}
+  loops.samplers.create:
+    args: {"session_id": "example"}
+  loops.samplers.deactivate:
+    args: {"sampler_id": "example"}
+  loops.samplers.get:
+    args: {"sampler_id": "example"}
+  loops.samplers.list:
+    args: {}
+  loops.sessions.create:
+    args: {}
+  loops.sessions.get:
+    args: {"session_id": "example"}
+  loops.trainers.create:
+    args: {"session_id": "example", "base_model": "example"}
+  loops.userConfig.get:
+    args: {}
+  loops.userConfig.update:
+    args: {}
+  modelApis.get:
+    args: {"model_api_name": "deepseek-ai/DeepSeek-V4.1-Flash"}
+  modelApis.getMetrics:
+    args: {"model_api_name": "deepseek-ai/DeepSeek-V4.1-Flash"}
+  modelApis.getUsage:
+    args: {}
+  modelApis.list:
+    args: {}
+  models.create:
+    args: {"source": {"lab_display_name": "example", "user_defined_listing_id": "example"}}
+  models.delete:
+    args: {"model_id": "abcd1234"}
+  models.get:
+    args: {"model_id": "abcd1234"}
+  models.getAuditLogs:
+    args: {"model_id": "abcd1234"}
+  models.list:
+    args: {}
+  models.prepareUpload:
+    args: {"deployment": {"config": {}}}
+  models.update:
+    args: {"model_id": "abcd1234"}
+  organization.get:
+    args: {}
+  organization.update:
+    args: {}
+  regions.list:
+    args: {}
+  sandboxes.create:
+    args: {}
+  sandboxes.createAccessToken:
+    args: {"scopes": ["sandboxes"]}
+  sandboxes.delete:
+    args: {"sandbox_name": "example"}
+  sandboxes.get:
+    args: {"sandbox_name": "example"}
+  sandboxes.getConfiguration:
+    args: {}
+  sandboxes.getLogs:
+    args: {"sandbox_name": "example", "start_time": "example", "end_time": "example"}
+  sandboxes.getMetrics:
+    args: {"sandbox_name": "example"}
+  sandboxes.images.cleanup:
+    args: {}
+  sandboxes.images.delete:
+    args: {"image_name": "example"}
+  sandboxes.images.get:
+    args: {"image_name": "example"}
+  sandboxes.images.getBuildLogs:
+    args: {"image_name": "example"}
+  sandboxes.images.list:
+    args: {}
+  sandboxes.images.listLibrary:
+    args: {}
+  sandboxes.images.push:
+    args: {"name": "example"}
+  sandboxes.images.tags.delete:
+    args: {"image_name": "example", "tag_name": "example"}
+  sandboxes.images.tags.list:
+    args: {"image_name": "example"}
+  sandboxes.list:
+    args: {}
+  sandboxes.previews.create:
+    args: {"sandbox_name": "example", "port": 1}
+  sandboxes.previews.delete:
+    args: {"sandbox_name": "example", "preview_name": "example"}
+  sandboxes.previews.get:
+    args: {"sandbox_name": "example", "preview_name": "example"}
+  sandboxes.previews.list:
+    args: {"sandbox_name": "example"}
+  sandboxes.previews.tokens.create:
+    args: {"sandbox_name": "example", "preview_name": "example", "expires_at": "2026-04-09T10:00:00Z"}
+  sandboxes.previews.tokens.delete:
+    args: {"sandbox_name": "example", "preview_name": "example", "token_name": "example"}
+  sandboxes.previews.tokens.list:
+    args: {"sandbox_name": "example", "preview_name": "example"}
+  sandboxes.previews.update:
+    args: {"sandbox_name": "example", "preview_name": "example"}
+  sandboxes.update:
+    args: {"sandbox_name": "example"}
+  sandboxes.volumes.create:
+    args: {"size": "example"}
+  sandboxes.volumes.delete:
+    args: {"volume_name": "example"}
+  sandboxes.volumes.get:
+    args: {"volume_name": "example"}
+  sandboxes.volumes.list:
+    args: {}
+  sandboxes.volumes.update:
+    args: {"volume_name": "example"}
+  secrets.delete:
+    args: {"secret_name": "corsair_example_secret"}
+  secrets.list:
+    args: {}
+  secrets.upsert:
+    args: {"name": "corsair_example_secret", "value": "example-value"}
+  serviceAccounts.create:
+    args: {"name": "example", "preset_permissions": {"type": "WORKSPACE_MANAGE_ALL"}}
+  serviceAccounts.delete:
+    args: {"service_account_id": "example"}
+  serviceAccounts.get:
+    args: {"service_account_id": "example"}
+  serviceAccounts.getAccess:
+    args: {"service_account_id": "example"}
+  serviceAccounts.list:
+    args: {}
+  serviceAccounts.update:
+    args: {"service_account_id": "example"}
+  teams.createApiKey:
+    args: {"team_id": "team1234", "type": "PERSONAL"}
+  teams.environmentGroups.get:
+    args: {"team_id": "team1234", "env_name": "staging"}
+  teams.environmentGroups.list:
+    args: {"team_id": "team1234"}
+  teams.environmentGroups.update:
+    args: {"team_id": "team1234", "env_name": "staging"}
+  teams.get:
+    args: {"team_id": "team1234"}
+  teams.list:
+    args: {}
+  teams.llmModels.create:
+    args: {"team_id": "team1234", "resources": {}, "name": "example"}
+  teams.loops.runs.create:
+    args: {"team_id": "team1234", "session_id": "example", "base_model": "example"}
+  teams.loops.runs.list:
+    args: {"team_id": "team1234"}
+  teams.loops.samplers.create:
+    args: {"team_id": "team1234", "session_id": "example"}
+  teams.loops.samplers.list:
+    args: {"team_id": "team1234"}
+  teams.loops.sessions.create:
+    args: {"team_id": "team1234"}
+  teams.loops.trainers.create:
+    args: {"team_id": "team1234", "session_id": "example", "base_model": "example"}
+  teams.models.create:
+    args: {"team_id": "team1234", "source": {"lab_display_name": "example", "user_defined_listing_id": "example"}}
+  teams.models.list:
+    args: {"team_id": "team1234"}
+  teams.regions.list:
+    args: {"team_id": "team1234"}
+  teams.secrets.delete:
+    args: {"team_id": "team1234", "secret_name": "corsair_example_secret"}
+  teams.secrets.list:
+    args: {"team_id": "team1234"}
+  teams.secrets.upsert:
+    args: {"team_id": "team1234", "name": "example", "value": "example"}
+  teams.trainingProjects.upsert:
+    args: {"team_id": "team1234", "training_project": {"name": "example"}}
+  training.getCapacity:
+    args: {}
+  training.jobs.create:
+    args: {"training_project_id": "example", "training_job": {"image": {"base_image": "example"}}}
+  training.jobs.delete:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.get:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.getAuthCodes:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.getCheckpointFiles:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.getDownloadUrls:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.getLogs:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.getMetrics:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.getQueueContext:
+    args: {"training_job_id": "example"}
+  training.jobs.list:
+    args: {"training_project_id": "example"}
+  training.jobs.listCheckpoints:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.recreate:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.search:
+    args: {}
+  training.jobs.setCheckpointTtl:
+    args: {"training_project_id": "example", "training_job_id": "example", "checkpoint_id": "example", "ttl_seconds": 3600}
+  training.jobs.signSshCertificate:
+    args: {"training_project_id": "example", "training_job_id": "example", "public_key": "example"}
+  training.jobs.stop:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.update:
+    args: {"training_project_id": "example", "training_job_id": "example"}
+  training.jobs.updateInteractiveSession:
+    args: {"training_project_id": "example", "training_job_id": "example", "session_id": "example"}
+  training.projects.delete:
+    args: {"training_project_id": "example"}
+  training.projects.get:
+    args: {"training_project_id": "example"}
+  training.projects.getCacheSummary:
+    args: {"training_project_id": "example"}
+  training.projects.list:
+    args: {}
+  training.projects.upsert:
+    args: {"training_project": {"name": "example"}}
+  training.setCapacity:
+    args: {"team_id": "team1234", "gpu_type": "example", "max_gpus": 1}
+  users.get:
+    args: {"user_id": "example"}
+  users.getAccess:
+    args: {"user_id": "example"}
+  users.getMe:
+    args: {}
+  users.getMyAccess:
+    args: {}
+  users.list:
+    args: {}
+  volumes.createAccessToken:
+    args: {"scopes": ["PULL"], "namespaces": ["example"], "volumes": ["example"]}
+  volumes.delete:
+    args: {"volume_namespace": "example", "volume_name": "example"}
+  volumes.get:
+    args: {"volume_namespace": "example", "volume_name": "example"}
+  volumes.list:
+    args: {"namespace": "example"}
+  volumes.listNamespaces:
+    args: {}
+  volumes.syncs.cancel:
+    args: {"volume_sync_id": "example"}
+  volumes.syncs.get:
+    args: {"volume_sync_id": "example"}
+  volumes.syncs.list:
+    args: {}
+  volumes.syncs.start:
+    args: {"source": {"uri": "https://example.com/callback", "type": "HUGGING_FACE"}, "destination": {"ref": "example"}}
+  volumes.tags.delete:
+    args: {"volume_namespace": "example", "volume_name": "example", "volume_tag": "example"}
+  volumes.tags.set:
+    args: {"volume_namespace": "example", "volume_name": "example", "tag": "example", "version": "example"}
+  volumes.update:
+    args: {"volume_namespace": "example", "volume_name": "example"}
+  volumes.versions.delete:
+    args: {"volume_namespace": "example", "volume_name": "example", "volume_version": "example"}
+  volumes.versions.get:
+    args: {"volume_namespace": "example", "volume_name": "example", "volume_version": "example"}
+  volumes.versions.list:
+    args: {"volume_namespace": "example", "volume_name": "example"}
+  volumes.versions.restore:
+    args: {"volume_namespace": "example", "volume_name": "example", "volume_version": "example"}

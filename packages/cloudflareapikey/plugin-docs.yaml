@@ -1,5 +1,42 @@
-displayName: Cloudflare API Token
-description: Cloudflare API access with an API token. Manage zones, DNS records, DNSSEC, rulesets, lockdowns, and cache settings.
+displayName: Cloudflare API Token (deprecated)
+description: "Deprecated: use the Cloudflare plugin (cloudflare), which has every operation of this one and the rest of the Cloudflare API. Existing connections keep working."
+# The catalog carries these two keys, Hub leaves the plugin out of its lists and search, the docs
+# generator opens the overview with a deprecation warning, and the deploy job marks the npm package
+# deprecated (.github/PLUGIN_PR_RULES.md, R10). Existing connections keep working.
+deprecated: true
+replacedBy: cloudflare
+overviewNote: |
+  The Cloudflare plugin takes the same API token. Each operation here maps to one there:
+
+  | This plugin | Cloudflare plugin |
+  |-------------|-------------------|
+  | `zones.list` | `zones.list` |
+  | `zones.get` | `zones.get` |
+  | `zones.update` | `zones.edit` |
+  | `zones.delete` | `zones.delete` |
+  | `zones.rerunActivationCheck` | `zones.rerunActivationCheck` |
+  | `dns.list` | `dns.list` |
+  | `dns.create` | `dns.create` |
+  | `dns.overwrite` | `dns.update` |
+  | `dns.delete` | `dns.delete` |
+  | `dnssec.update` | `dnssec.edit` |
+  | `dnssec.delete` | `dnssec.delete` |
+  | `lockdowns.create` | `firewall.lockdowns.create` |
+  | `lockdowns.get` | `firewall.lockdowns.get` |
+  | `lockdowns.update` | `firewall.lockdowns.update` |
+  | `rulesets.get` | `rulesets.get` |
+  | `rulesets.create` | `rulesets.create` |
+  | `rulesets.update` | `rulesets.update` |
+  | `rulesets.delete` | `rulesets.delete` |
+  | `rulesets.createRule` | `rulesets.rules.create` |
+  | `rulesets.updateRule` | `rulesets.rules.edit` |
+  | `rulesets.deleteRule` | `rulesets.rules.delete` |
+  | `rulesets.getEntrypointVersion` | `rulesets.phases.entrypoint.versions.get` |
+  | `cache.getRegionalTieredCache` | `cache.regionalTieredCache.get` |
+  | `ips.get` | `ips.get` |
+  | `s3.upload` | `r2.buckets.objects.upload` |
+
+  What changes on the way over: lists return `{ result, result_info }` (the page info stays); `lockdowns.get` / `lockdowns.update` take `lock_downs_id` (Cloudflare's name) instead of `lockdown_id`; `s3.upload`'s `content` and `content_type` become `file: { base64, filename, contentType }` on `r2.buckets.objects.upload`. Routes that take `account_id` fall back to the connected account.
 domain: cloudflare.com
 examples:
   read:

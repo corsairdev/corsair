@@ -1,0 +1,2482 @@
+{
+  "id": "heypocket",
+  "displayName": "Pocket",
+  "description": "Read and search your Pocket AI recorder's recordings, transcripts and summaries, upload audio, list tags and folders, receive signed recording webhooks, and administer a Pocket organization: members, invites, API keys, shared templates, recordings, analytics and webhooks (35 operations).",
+  "npmPackageName": "@corsair-dev/heypocket",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 35,
+    "webhooks": 14,
+    "db": 0
+  },
+  "docsUrl": "https://docs.heypocketai.com",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "heypocket.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List your folders and spaces as a tree, with recording counts per folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, kind?: string | null, parent_folder_id?: string | null, space_id?: string | null, color?: string | null, recording_count?: number | null, total_recording_count?: number | null, created_at?: string | null, updated_at?: string | null, children?: (recursive)[] | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.apiKeys.create",
+      "shortPath": "organization.apiKeys.create",
+      "description": "Create an organization API key; the key is returned only in this reply. Without scopes it gets every scope. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Label for the key."
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "(recordings:read | recordings:write | templates:read | templates:write | users:read | users:write)[]",
+            "description": "Default: every scope."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601; leave out for a key that never expires."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_used_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "The key itself, shown only in this reply."
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.apiKeys.delete",
+      "shortPath": "organization.apiKeys.delete",
+      "description": "Revoke an organization API key at once. Cannot be undone. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.apiKeys.get",
+      "shortPath": "organization.apiKeys.get",
+      "description": "Get one organization API key's name, scopes and dates. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "keyId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_used_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.apiKeys.list",
+      "shortPath": "organization.apiKeys.list",
+      "description": "List the organization's API keys (names, scopes, dates; never the key). Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keys",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, scopes?: string[] | null, created_at?: string | null, expires_at?: string | null, last_used_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.getAnalytics",
+      "shortPath": "organization.getAnalytics",
+      "description": "Recording counts, durations and summarizations per member for a date range (default the last 30 days). Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Default 30 days ago."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Default today."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": false,
+            "type": "{ start_date?: string | null, end_date?: string | null }"
+          },
+          {
+            "key": "totals",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "members",
+            "optional": false,
+            "type": "{ user_id: string, email?: string | null, name?: string | null, recordings?: number | null, total_duration_seconds?: number | null, summarizations?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.invites.accept",
+      "shortPath": "organization.invites.accept",
+      "description": "Accept an invitation with the token from its email; the caller joins with the invited role.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "The token from the invitation email."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.invites.resend",
+      "shortPath": "organization.invites.resend",
+      "description": "Email a pending invitation again. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "inviteId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.invites.revoke",
+      "shortPath": "organization.invites.revoke",
+      "description": "Revoke a pending invitation; its link stops working. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "inviteId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.invites.send",
+      "shortPath": "organization.invites.send",
+      "description": "Email an invitation to join the organization. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Who to invite."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "owner | admin | member | viewer",
+            "description": "Role on accepting (default member)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.members.update",
+      "shortPath": "organization.members.update",
+      "description": "Change a member's role (owner, admin, member, viewer) or status (active, pending, removed). Removing a member revokes their access. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "owner | admin | member | viewer"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | pending | removed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.recordings.delete",
+      "shortPath": "organization.recordings.delete",
+      "description": "Delete a recording: a soft delete, or with permanent: true the recording and all its data for good. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "recordingId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "permanent",
+            "optional": true,
+            "type": "boolean",
+            "description": "true deletes the recording and all its data for good; default is a soft delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.recordings.get",
+      "shortPath": "organization.recordings.get",
+      "description": "Get one organization recording; include adds transcript, summary or action items. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "recordingId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related data to include, such as transcript, summary, action_items."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recorded_by",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.recordings.list",
+      "shortPath": "organization.recordings.list",
+      "description": "List the organization's recordings by date, tags or recorder (page or cursor). Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "One day."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tagIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Sent comma-separated."
+          },
+          {
+            "key": "tagMode",
+            "optional": true,
+            "type": "any | all"
+          },
+          {
+            "key": "recordedBy",
+            "optional": true,
+            "type": "string",
+            "description": "Recorder user ID."
+          },
+          {
+            "key": "recordedByEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordings",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recorded_by?: JsonValue, tags?: JsonValue[] | null, created_at?: string | null, updated_at?: string | null, transcript?: JsonValue, summary?: JsonValue }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.recordings.update",
+      "shortPath": "organization.recordings.update",
+      "description": "Change a recording's title, description or tags (tags are replaced). Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "recordingId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Replacement tag IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recorded_by",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.templates.create",
+      "shortPath": "organization.templates.create",
+      "description": "Create a shared summary template (name and ordered sections, each a title and a prompt); it shows up for every member. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sections",
+            "optional": false,
+            "type": "{ title: string, prompt: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sections",
+            "optional": true,
+            "type": "{ title?: string | null, prompt?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.templates.delete",
+      "shortPath": "organization.templates.delete",
+      "description": "Delete a shared template; summaries made with it stay. Cannot be undone. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.templates.get",
+      "shortPath": "organization.templates.get",
+      "description": "Get one shared summary template with its sections. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sections",
+            "optional": true,
+            "type": "{ title?: string | null, prompt?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.templates.list",
+      "shortPath": "organization.templates.list",
+      "description": "List the organization's shared summary templates. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, description?: string | null, sections?: { title?: string | null, prompt?: string | null }[] | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.templates.update",
+      "shortPath": "organization.templates.update",
+      "description": "Change a shared template; sections, when given, replace all sections. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sections",
+            "optional": true,
+            "type": "{ title: string, prompt: string }[]",
+            "description": "Replaces every section."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sections",
+            "optional": true,
+            "type": "{ title?: string | null, prompt?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.organization.webhooks.create",
+      "shortPath": "organization.webhooks.create",
+      "description": "Add an organization webhook: Pocket posts recording events of every member to the URL. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ url?: string, events?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "heypocket.api.organization.webhooks.delete",
+      "shortPath": "organization.webhooks.delete",
+      "description": "Remove an organization webhook integration. Cannot be undone. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "heypocket.api.organization.webhooks.get",
+      "shortPath": "organization.webhooks.get",
+      "description": "Get one organization webhook integration. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "heypocket.api.organization.webhooks.list",
+      "shortPath": "organization.webhooks.list",
+      "description": "List the organization's webhook integrations. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "heypocket.api.organization.webhooks.test",
+      "shortPath": "organization.webhooks.test",
+      "description": "Send a sample event to an organization webhook's URL. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "heypocket.api.organization.webhooks.update",
+      "shortPath": "organization.webhooks.update",
+      "description": "Change an organization webhook integration. Needs an organization API key (Pocket Enterprise); a personal key is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": false,
+            "type": "string",
+            "description": "Organization (workspace) ID: Settings > Developers > Workspace ID in the Pocket app."
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ url?: string, events?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "heypocket.api.recordings.createUploadUrl",
+      "shortPath": "recordings.createUploadUrl",
+      "description": "Create a recording and a pre-signed URL to PUT its audio file to (valid for expires_in seconds). Pocket transcribes and summarizes it after the upload. Needs a personal key with recordings:write; organization keys are refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string",
+            "description": "File name, such as standup.mp3."
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string",
+            "description": "MIME type of the audio, such as audio/mpeg."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Recording title."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Length in seconds."
+          },
+          {
+            "key": "recording_at",
+            "optional": true,
+            "type": "string",
+            "description": "When it was recorded (ISO 8601)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ recording_id: string, upload_url: string, s3_key?: string | null, expires_in?: number | null }"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.recordings.get",
+      "shortPath": "recordings.get",
+      "description": "Get one recording with its transcript segments (speaker, text, start, end) and summarizations (summary, action items, mind maps), keyed by summarization ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Recording ID."
+          },
+          {
+            "key": "include_transcript",
+            "optional": true,
+            "type": "boolean",
+            "description": "Default true."
+          },
+          {
+            "key": "include_summarizations",
+            "optional": true,
+            "type": "boolean",
+            "description": "Default true."
+          },
+          {
+            "key": "summarization_id",
+            "optional": true,
+            "type": "string",
+            "description": "Return only this summarization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, folder_id?: string | null, duration?: number | null, state?: string | null, language?: string | null, recording_at?: string | null, created_at?: string | null, updated_at?: string | null, recorded_by?: { user_id?: string | null, email?: string | null, display_name?: string | null } | null, tags?: { id: string, name?: string | null, color?: string | null, usage_count?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null, transcript?: { metadata?: Record<string, JsonValue> | null, segments?: { start?: number | null, end?: number | null, speaker?: string | null, speakerName?: string | null, text?: string | null, originalText?: string | null }[] | null } | null, transcript_error?: string | null, summarizations?: Record<string, JsonValue> | null, summarizations_errors?: string[] | null, translation?: Record<string, JsonValue> | null, translation_error?: string | null }"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.recordings.getAudioUrl",
+      "shortPath": "recordings.getAudioUrl",
+      "description": "Get a pre-signed download URL for a recording's audio (60 s to 24 h). The URL carries its own access: keep it out of logs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Recording ID."
+          },
+          {
+            "key": "expires_in",
+            "optional": true,
+            "type": "number",
+            "description": "Link lifetime in seconds (default 3600)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ signed_url: string, expires_in?: number | null, expires_at?: string | null }"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.recordings.list",
+      "shortPath": "recordings.list",
+      "description": "List your recordings, newest first, by UTC date range or tags (page and limit, up to 100). Transcripts and summaries come with recordings.get.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "From this date (UTC midnight)."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Until this date (UTC 23:59:59)."
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only recordings with these tags (sent comma-separated)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page (default 20, up to 100)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, folder_id?: string | null, duration?: number | null, state?: string | null, language?: string | null, recording_at?: string | null, created_at?: string | null, updated_at?: string | null, recorded_by?: { user_id?: string | null, email?: string | null, display_name?: string | null } | null, tags?: { id: string, name?: string | null, color?: string | null, usage_count?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null, transcript?: { metadata?: Record<string, JsonValue> | null, segments?: { start?: number | null, end?: number | null, speaker?: string | null, speakerName?: string | null, text?: string | null, originalText?: string | null }[] | null } | null, transcript_error?: string | null, summarizations?: Record<string, JsonValue> | null, summarizations_errors?: string[] | null, translation?: Record<string, JsonValue> | null, translation_error?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.recordings.search",
+      "shortPath": "recordings.search",
+      "description": "Semantic search across your transcripts, summaries and action items; returns the relevant passages (relevantMemories).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to look for in transcripts, summaries and action items."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results (1-20, default 8)."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Optional filters to narrow the results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ relevantMemories?: JsonValue[] | null, total?: number | null, timing?: number | null }"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List your tags with their usage counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, color?: string | null, usage_count?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.users.getSettings",
+      "shortPath": "users.getSettings",
+      "description": "Get a member's settings and notifications, and on request their profile, learned preferences and tags. Needs an organization API key with the users scope; a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Member user ID."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(profile | preferences | tags | none)[]",
+            "description": "Optional sections; `none` leaves out notifications."
+          },
+          {
+            "key": "preferences_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "preferences_limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user?: { user_id?: string, email?: string | null, display_name?: string | null, role?: string | null, status?: string | null, is_active?: boolean | null, created_at?: string | null, updated_at?: string | null, member_since?: string | null, recording_count?: number | null, latest_recording_at?: string | null } | null, settings?: Record<string, JsonValue> | null, notifications?: Record<string, JsonValue> | null, profile?: Record<string, JsonValue> | null, preferences?: JsonValue, tags?: JsonValue[] | null }"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.users.list",
+      "shortPath": "users.list",
+      "description": "List active members of the organization the key belongs to, sorted by email; q matches email or name. Needs an organization API key with the users scope; a personal key is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Match on email or display name."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Default 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id: string, email?: string | null, display_name?: string | null, role?: string | null, status?: string | null, is_active?: boolean | null, created_at?: string | null, updated_at?: string | null, member_since?: string | null, recording_count?: number | null, latest_recording_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number | null, limit?: number | null, total?: number | null, total_pages?: number | null, has_more?: boolean | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heypocket.api.users.updateSettings",
+      "shortPath": "users.updateSettings",
+      "description": "Change a member's settings, notifications, profile or learned preferences; a preference with delete: true is removed for good. Needs an organization API key with the users scope; a personal key is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Member user ID."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Allow-listed settings: selected_theme, selected_model, conversation_language, auto_transcription..."
+          },
+          {
+            "key": "notifications",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Notification settings: highlight_time, reminder_notifications_enabled..."
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ profile: string }",
+            "description": "Markdown profile, stored encrypted under the member (a new version)."
+          },
+          {
+            "key": "preferences",
+            "optional": true,
+            "type": "{ id?: string, command?: string, command_type?: string, preference_content?: string, delete?: true }[]",
+            "description": "Create (no id), update (id + fields) or delete (id + delete: true) learned preferences."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "applied",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "profile_version",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "heypocket.webhooks.actionItems.regenerated",
+      "shortPath": "actionItems.regenerated",
+      "description": "Action items were regenerated (action_items.regenerated).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "action_items.regenerated"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: action_items.regenerated, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        actionItems: {\n            regenerated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.actionItems.updated",
+      "shortPath": "actionItems.updated",
+      "description": "Someone edited or completed an action item (action_items.updated).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "action_items.updated"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: action_items.updated, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        actionItems: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.mindMap.completed",
+      "shortPath": "mindMap.completed",
+      "description": "The mind map is ready (mind_map.completed).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "mind_map.completed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: mind_map.completed, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        mindMap: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.recording.created",
+      "shortPath": "recording.created",
+      "description": "A recording was created or uploaded (recording.created).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "recording.created"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: recording.created, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        recording: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.recording.deleted",
+      "shortPath": "recording.deleted",
+      "description": "A recording was deleted (recording.deleted).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "recording.deleted"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: recording.deleted, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        recording: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.recording.merged",
+      "shortPath": "recording.merged",
+      "description": "Two or more recordings were merged (recording.merged).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "recording.merged"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: recording.merged, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        recording: {\n            merged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.speakers.labeled",
+      "shortPath": "speakers.labeled",
+      "description": "Pocket named at least one speaker automatically (speakers.labeled).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "speakers.labeled"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: speakers.labeled, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        speakers: {\n            labeled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.summary.completed",
+      "shortPath": "summary.completed",
+      "description": "All post-processing is done: summary, action items, tags and mind maps (summary.completed).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "summary.completed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: summary.completed, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        summary: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.summary.regenerated",
+      "shortPath": "summary.regenerated",
+      "description": "The full summary package was regenerated (summary.regenerated).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "summary.regenerated"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: summary.regenerated, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        summary: {\n            regenerated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.summary.updated",
+      "shortPath": "summary.updated",
+      "description": "The summary text was regenerated (summary.updated).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "summary.updated"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: summary.updated, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        summary: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.test.sample",
+      "shortPath": "test.sample",
+      "description": "A sample event from the webhook's Test button (test).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "test"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: test, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        test: {\n            sample: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.transcript.edited",
+      "shortPath": "transcript.edited",
+      "description": "Someone edited transcript text or speaker names (transcript.edited).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "transcript.edited"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: transcript.edited, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        transcript: {\n            edited: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.transcription.completed",
+      "shortPath": "transcription.completed",
+      "description": "The transcript of a recording is ready; the payload carries it (transcription.completed).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "transcription.completed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: transcription.completed, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        transcription: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "heypocket.webhooks.translation.completed",
+      "shortPath": "translation.completed",
+      "description": "A transcript translation is ready (translation.completed).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "translation.completed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string",
+            "description": "When Pocket sent this delivery (ISO 8601)."
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null }",
+            "description": "The recording owner."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id: string } | null",
+            "description": "Set on deliveries to an organization webhook."
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "summarizations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | JsonValue[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, speakerId?: string | null }> | null"
+          }
+        ]
+      },
+      "responseType": "{ event: translation.completed, timestamp: string, user: { id: string, email?: string | null }, organization?: { id: string } | null, recording?: { id: string, title?: string | null, description?: string | null, duration?: number | null, language?: string | null, recordingAt?: string | null, createdAt?: string | null } | null, summarizations?: Record<string, JsonValue> | JsonValue[] | null, transcript?: { speaker?: string | null, speakerName?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null, speakers?: Record<string, { name?: string | null, speakerId?: string | null }> | null }",
+      "usageExample": "heypocket({\n    webhookHooks: {\n        translation: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

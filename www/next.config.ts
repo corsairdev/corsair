@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { REDIRECTED_INTEGRATIONS } from './src/lib/redirected-integrations';
 
 const nextConfig: NextConfig = {
 	// The icon route reads these by a computed path, which the build can't trace.
@@ -6,6 +7,12 @@ const nextConfig: NextConfig = {
 		'/plugin-icons/[id]': [
 			'../explorer/icons/**/*',
 			'../explorer/data/icon-manifest.json',
+		],
+		// The vendor links in each page's header: the icon manifest's domains and
+		// the catalog's docsUrl.
+		'/integrations/[slug]': [
+			'../explorer/data/icon-manifest.json',
+			'../explorer/data/catalog.json',
 		],
 		// /start's app list when there's no database (previews, local runs).
 		'/start': ['../explorer/data/catalog.json'],
@@ -24,8 +31,36 @@ const nextConfig: NextConfig = {
 			},
 		],
 	},
+	// Discovery files that registries (integrations.sh, agents) fetch: JSON, cacheable for an hour.
+	async headers() {
+		return [
+			'/.well-known/integrations.json',
+			'/.well-known/mcp/server-card.json',
+		].map((source) => ({
+			source,
+			headers: [
+				{ key: 'Content-Type', value: 'application/json; charset=utf-8' },
+				{ key: 'Cache-Control', value: 'public, max-age=3600' },
+				{ key: 'Access-Control-Allow-Origin', value: '*' },
+			],
+		}));
+	},
 	async redirects() {
 		return [
+			// Deprecated plugins whose page now points at the replacement
+			// (src/lib/redirected-integrations.ts).
+			...Object.entries(REDIRECTED_INTEGRATIONS).flatMap(([from, to]) => [
+				{
+					source: `/integrations/${from}`,
+					destination: `/integrations/${to}`,
+					permanent: true,
+				},
+				{
+					source: `/integrations/${from}/:path*`,
+					destination: `/integrations/${to}`,
+					permanent: true,
+				},
+			]),
 			{
 				source: '/oss/waitlist',
 				destination: '/oss',

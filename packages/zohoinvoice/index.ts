@@ -15,8 +15,13 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoInvoiceRegion } from './client';
-import { zohoInvoiceOAuthAuthUrl, zohoInvoiceOAuthTokenUrl } from './client';
+import {
+	resolveZohoInvoiceRegion,
+	zohoInvoiceOAuthAuthUrl,
+	zohoInvoiceOAuthTokenUrl,
+} from './client';
 import {
 	Customers,
 	Estimates,
@@ -38,7 +43,8 @@ import { ZohoInvoiceSchema } from './schema';
 import { resolveZohoInvoiceOAuthWebhookTenantLink } from './webhooks/oauth-tenant-link';
 
 export type ZohoInvoicePluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
+	/** Zoho data center. Default 'us'. API calls use the account's stored `api_domain` first. */
 	region?: ZohoInvoiceRegion;
 	key?: string;
 	hooks?: InternalZohoInvoicePlugin['hooks'];
@@ -48,11 +54,15 @@ export type ZohoInvoicePluginOptions = {
 
 export type ZohoInvoiceContext = CorsairPluginContext<
 	typeof ZohoInvoiceSchema,
-	ZohoInvoicePluginOptions
+	ZohoInvoicePluginOptions,
+	undefined,
+	typeof zohoInvoiceAuthConfig
 >;
 
-export type ZohoInvoiceKeyBuilderContext =
-	KeyBuilderContext<ZohoInvoicePluginOptions>;
+export type ZohoInvoiceKeyBuilderContext = KeyBuilderContext<
+	ZohoInvoicePluginOptions,
+	typeof zohoInvoiceAuthConfig
+>;
 
 export type ZohoInvoiceBoundEndpoints = BindEndpoints<
 	typeof zohoInvoiceEndpointsNested
@@ -468,9 +478,16 @@ const zohoInvoiceEndpointMeta = {
 	typeof zohoInvoiceEndpointsNested
 >;
 
+/**
+ * `api_domain` is the API host Zoho returns with the account's token (e.g.
+ * https://www.zohoapis.in): the account's data center.
+ */
 export const zohoInvoiceAuthConfig = {
 	oauth_2: {
-		account: ['organization_id'] as const,
+		account: ['organization_id', 'api_domain'] as const,
+	},
+	managed: {
+		account: ['organization_id', 'api_domain'] as const,
 	},
 } as const satisfies PluginAuthConfig;
 
@@ -481,7 +498,8 @@ export type BaseZohoInvoicePlugin<T extends ZohoInvoicePluginOptions> =
 		typeof zohoInvoiceEndpointsNested,
 		typeof zohoInvoiceWebhooksNested,
 		T,
-		typeof defaultAuthType
+		typeof defaultAuthType,
+		typeof zohoInvoiceAuthConfig
 	>;
 
 export type InternalZohoInvoicePlugin =
@@ -531,10 +549,29 @@ export function zohoinvoice<const T extends ZohoInvoicePluginOptions>(
 		keyBuilder: async (ctx: ZohoInvoiceKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			if (options.key) return options.key;
+			if (ctx.authType === 'managed') {
+				if (!ctx.hub) {
+					throw new Error(
+						'[auth-missing:zohoinvoice:managed]: Hub config is required for managed auth. Pass hub: { ... } to createCorsair().',
+					);
+				}
+				const managedContext = {
+					keys: ctx.keys,
+					hub: ctx.hub,
+					plugin: 'zohoinvoice',
+					tenantId: ctx.tenantId,
+				};
+				const result = await getManagedAccessToken(managedContext);
+				await attachManagedRefreshAuth(ctx, managedContext);
+				return result.accessToken;
+			}
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'zohoinvoice',
-					tokenUrl: zohoInvoiceOAuthTokenUrl(ctx.options.region),
+					// Refresh at the accounts host of the data center the calls go to.
+					tokenUrl: zohoInvoiceOAuthTokenUrl(
+						await resolveZohoInvoiceRegion(ctx),
+					),
 					tokenAuthMethod: 'body',
 				});
 			}

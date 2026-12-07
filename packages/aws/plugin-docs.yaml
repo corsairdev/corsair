@@ -1,0 +1,82 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub. Operation
+# descriptions come from AWS's own API models (endpoints/meta.ts).
+displayName: AWS
+domain: aws.amazon.com
+docsUrl: https://docs.aws.amazon.com/
+description: "Amazon Web Services: S3, EC2, Lambda, CloudWatch and CloudWatch Logs, IAM, STS, DynamoDB, SQS, SNS, SES, CloudFormation, ECS, ECR, Route 53, Cost Explorer, Secrets Manager, Systems Manager, RDS, CloudFront and KMS (2,649 operations), plus signed calls to any other AWS API."
+recommendedAuth: api_key
+factory:
+  note: "AWS needs **two credentials**, stored on the account: the access key ID as `api_key` and the secret access key as `secret_access_key`, plus an optional default `region`. From the CLI: `pnpm corsair setup --plugin=aws api_key=AKIA… secret_access_key=… region=us-east-1`. Without a store, pass `credentials: { accessKeyId, secretAccessKey, sessionToken? }` and `region` to `aws()`."
+overviewNote: |
+  Connect an IAM user's access key: in the AWS console open IAM > Users > your user > Security credentials > Create access key, then enter the access key ID (AKIA…), the secret access key and, if you like, a default region (us-east-1 when left empty). Give the user only the permissions your agent needs; AWS refuses everything else with a 403 that names the missing action. The plugin signs every call with these credentials and never with the machine's own AWS credentials, environment variables or role.
+
+  - **Names.** Operations are `<service>.<operation>` with AWS's operation name in lower camel case (`s3.listObjectsV2`, `ec2.describeInstances`, `costExplorer.getCostAndUsage`). Inputs and outputs use AWS's member names exactly (`Bucket`, `MaxKeys`, `InstanceIds`), so the AWS API reference applies as written. A misspelled member is refused with the right name.
+  - **Region.** Every operation takes `region`; without it a call goes to the connection's default region. IAM, Route 53, CloudFront and Cost Explorer are global and answer from any region.
+  - **Values.** Timestamps go in as ISO 8601 strings or epoch seconds and come back as ISO 8601 strings. Binary members take a string (sent as UTF-8) or `{ base64 }` and come back as `{ base64 }`, so a value read back (a DynamoDB `LastEvaluatedKey`) goes in again as it is. An S3 upload's `Body` takes a string, `{ text }`, `{ base64 }` or `{ url }`; a download comes back as a file. A Lambda function's answer (`lambda.invoke`) comes back as text.
+  - **Required members.** AWS's required members are required here; one with a default (Route 53 `EvaluateTargetHealth`) is sent with it when left out. Rules AWS's model doesn't state (exactly one of two members) are left to AWS, which refuses the call with its own message.
+  - **Paging.** List operations return AWS's own token (`NextToken`, `ContinuationToken`, `Marker`): pass it back to read the next page.
+  - **Other services.** `call` runs any operation by service and name: JSON APIs (Step Functions, EventBridge, Cognito, Organizations) and Query APIs (Auto Scaling, Elastic Load Balancing, ElastiCache). `request` sends a signed HTTP request to any AWS REST API (Bedrock, API Gateway). Both only go to AWS hosts.
+  - **Risk.** Deletes, terminations, sends (SES, SNS, SQS), running code (Lambda invoke, SSM commands, ECS tasks), launching paid resources (EC2 instances, RDS databases, NAT gateways), policy and permission changes, and `call` and `request` are `destructive`. With a permission mode such as `cautious` or `strict`, Corsair asks before running them.
+examples:
+  read:
+    path: s3.listObjectsV2
+    title: List the objects in a bucket
+    args: {"Bucket": "my-bucket", "Prefix": "reports/", "MaxKeys": 50}
+  write:
+    path: s3.putObject
+    title: Upload a text file to S3
+    args: {"Bucket": "my-bucket", "Key": "notes/hello.txt", "Body": {"text": "hello", "contentType": "text/plain"}}
+apiNotes:
+  call: "`service` takes the CLI or SDK name (`stepfunctions`, `events`, `cognito-idp`, `autoscaling`, `elbv2`). Services this plugin has typed operations for run through them, with their input checked. REST APIs answer that they need `request`."
+  request: "The host defaults to `<service>.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions, `.amazonaws.eu` in the European Sovereign Cloud) and must end in amazonaws.com, amazonaws.com.cn, amazonaws.eu, api.aws or on.aws: a signed request is never sent anywhere else. Signing headers are set by the plugin; any `Authorization` header passed in is dropped."
+apiExamples:
+  call:
+    args: {"service": "stepfunctions", "operation": "ListStateMachines", "input": {"maxResults": 10}}
+  request:
+    args: {"service": "bedrock", "method": "GET", "path": "/foundation-models", "query": {"byOutputModality": "TEXT"}}
+  sts.getCallerIdentity:
+    args: {}
+  s3.listBuckets:
+    args: {}
+  s3.getObject:
+    args: {"Bucket": "my-bucket", "Key": "reports/q4.csv"}
+  s3.putObject:
+    args: {"Bucket": "my-bucket", "Key": "notes/hello.txt", "Body": {"text": "hello", "contentType": "text/plain"}}
+  s3.deleteObject:
+    args: {"Bucket": "my-bucket", "Key": "notes/hello.txt"}
+  ec2.describeInstances:
+    args: {"Filters": [{"Name": "instance-state-name", "Values": ["running"]}], "MaxResults": 50}
+  ec2.stopInstances:
+    args: {"InstanceIds": ["i-0123456789abcdef0"]}
+  lambda.listFunctions:
+    args: {"MaxItems": 50}
+  lambda.invoke:
+    args: {"FunctionName": "my-function", "Payload": "{\"name\":\"world\"}"}
+  logs.filterLogEvents:
+    args: {"logGroupName": "/aws/lambda/my-function", "filterPattern": "ERROR", "startTime": 1767225600000}
+  logs.startQuery:
+    args: {"logGroupName": "/aws/lambda/my-function", "startTime": 1767225600, "endTime": 1767312000, "queryString": "fields @timestamp, @message | filter @message like /ERROR/ | limit 20"}
+  cloudwatch.getMetricData:
+    args: {"StartTime": "2026-12-01T00:00:00Z", "EndTime": "2026-12-02T00:00:00Z", "MetricDataQueries": [{"Id": "cpu", "MetricStat": {"Metric": {"Namespace": "AWS/EC2", "MetricName": "CPUUtilization", "Dimensions": [{"Name": "InstanceId", "Value": "i-0123456789abcdef0"}]}, "Period": 3600, "Stat": "Average"}}]}
+  dynamodb.query:
+    args: {"TableName": "orders", "KeyConditionExpression": "pk = :pk", "ExpressionAttributeValues": {":pk": {"S": "customer#42"}}}
+  dynamodb.putItem:
+    args: {"TableName": "orders", "Item": {"pk": {"S": "customer#42"}, "sk": {"S": "order#1"}, "total": {"N": "42.50"}}}
+  sqs.sendMessage:
+    args: {"QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/my-queue", "MessageBody": "{\"job\":\"resize\"}"}
+  iam.listUsers:
+    args: {"MaxItems": 100}
+  costExplorer.getCostAndUsage:
+    args: {"TimePeriod": {"Start": "2026-11-01", "End": "2026-12-01"}, "Granularity": "MONTHLY", "Metrics": ["UnblendedCost"], "GroupBy": [{"Type": "DIMENSION", "Key": "SERVICE"}]}
+  secretsManager.getSecretValue:
+    args: {"SecretId": "prod/db"}
+  cloudformation.describeStacks:
+    args: {"StackName": "my-stack"}
+  route53.listResourceRecordSets:
+    args: {"HostedZoneId": "Z0123456789ABCDEFGHIJ"}
+  ecs.listServices:
+    args: {"cluster": "my-cluster"}
+  rds.describeDBInstances:
+    args: {"MaxRecords": 20}
+  cloudfront.createInvalidation:
+    args: {"DistributionId": "E0123456789ABC", "InvalidationBatch": {"CallerReference": "deploy-2026-12-02", "Paths": {"Quantity": 1, "Items": ["/*"]}}}

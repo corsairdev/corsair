@@ -321,16 +321,17 @@ async function handleWebhookTunnel(
 		};
 	}
 
-	const returnToSender = result.response?.returnToSender;
+	// processWebhook spreads the handler's returnToSender into `response`, so
+	// read it from its own field: a bare { validationToken } goes back as the
+	// plain-text token (Microsoft Graph, Instagram, PassSlot), not as JSON.
+	// Anything else keeps `response`, whose `success: true` Hub reads as the ack.
+	const returnToSender = result.returnToSender;
 	const responseBody =
 		returnToSender &&
-		typeof returnToSender === 'object' &&
 		typeof returnToSender.validationToken === 'string' &&
 		Object.keys(returnToSender).length === 1
 			? returnToSender.validationToken
-			: returnToSender
-				? returnToSender
-				: (result.response?.data ?? result.response);
+			: (result.response?.data ?? result.response);
 
 	return {
 		status: 'ok',

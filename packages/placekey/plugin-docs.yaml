@@ -1,0 +1,36 @@
+displayName: Placekey
+description: Placekey ids for places, addresses and coordinates, with address/building keys, match confidence, normalized address, geocode and parcel ids.
+domain: placekey.io
+recommendedAuth: api_key
+overviewNote: |
+  Get a free API key at dev.placekey.io. It goes in the apikey header (not Bearer). A Free key has 10,000 lookups per rolling 24 hours and a burst limit of 5,000 per 5 seconds; each query is one lookup and asking for geocode adds one. A 429 is not retried, since it can mean the daily quota is used up; the error carries retryAfter from RateLimit-Reset. A query Placekey cannot match still returns HTTP 200, with error ("Invalid address", "Not enough fields provided") in place of placekey. Every answer is returned in full. The local database keeps only the Placekeys, the address/building Placekeys and the confidence score; addresses, coordinates, phone numbers and websites are not stored.
+examples:
+  read:
+    path: placekey.fromAddress
+    title: Placekey for an address
+    args:
+      streetAddress: "1543 Mission Street, Floor 3"
+      city: San Francisco
+      region: CA
+      postalCode: "94105"
+      isoCountryCode: US
+apiNotes:
+  placekey.get: |
+    POST /v1/placekey. Minimum input is a street address with region and country (plus city or postal code), or latitude and longitude. A place name (locationName) gives the point-of-interest Placekey (What@Where); placeMetadata (phone, website, NAICS/MCC code, store id) improves the match.
+  placekey.fromAddress: |
+    POST /v1/placekey with an address query.
+  placekey.fromCoordinates: |
+    POST /v1/placekey with latitude and longitude only. Returns just the Where part, e.g. @5vg-82n-kzz.
+  geocode.fromAddress: |
+    POST /v1/placekey with options.fields including geocode. geocode.location has lat and lng (not longitude); location_type is ROOFTOP, PARCEL, APPROXIMATE or RANGE_INTERPOLATED. Costs two lookups.
+  placekeys.bulk: |
+    POST /v1/placekeys with up to 100 queries and one fields list for all of them. Placekey's docs ask that the queries share one country code. Unnamed queries get query_id "0", "1", ... by position.
+apiExamples:
+  placekey.get:
+    call: "{ locationName: 'Twin Peaks Petroleum', streetAddress: '598 Portola Dr', city: 'San Francisco', region: 'CA', postalCode: '94131', isoCountryCode: 'US', fields: ['address_placekey', 'confidence_score', 'normalized_address'] }"
+  placekey.fromCoordinates:
+    call: "{ latitude: 37.7371, longitude: -122.44283 }"
+  geocode.fromAddress:
+    call: "{ streetAddress: '598 Portola Dr', city: 'San Francisco', region: 'CA', isoCountryCode: 'US' }"
+  placekeys.bulk:
+    call: "{ queries: [{ queryId: 'a', streetAddress: '598 Portola Dr', city: 'San Francisco', region: 'CA', isoCountryCode: 'US' }, { latitude: 37.7371, longitude: -122.44283 }], fields: ['confidence_score'] }"
