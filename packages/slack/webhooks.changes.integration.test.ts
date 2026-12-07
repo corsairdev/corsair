@@ -93,7 +93,7 @@ const deleted = {
 	previous_message: posted,
 };
 
-describe('slack webhooks save through applyEvents', () => {
+describe('slack webhooks save through applyChanges', () => {
 	let corsair: Corsair;
 	let testDb: Awaited<ReturnType<typeof buildCorsair>>['testDb'];
 	beforeEach(async () => {

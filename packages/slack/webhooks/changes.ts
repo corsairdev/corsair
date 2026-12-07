@@ -1,4 +1,4 @@
-import type { CorsairEvent } from 'corsair/core';
+import type { EntityChange } from 'corsair/core';
 import type {
 	ChannelCreatedEvent,
 	FileCreatedEvent,
@@ -12,37 +12,26 @@ import type {
 
 const fromTs = (ts: string) => new Date(parseFloat(ts) * 1000);
 
-function callback<T>(
-	payload: SlackWebhookPayload<T>,
-): { key: string; event: T } | null {
+function callback<T>(payload: SlackWebhookPayload<T>): T | null {
 	return payload.type === 'event_callback' && payload.event
-		? { key: payload.event_id, event: payload.event }
+		? payload.event
 		: null;
 }
 
-export function toMessageEvents(
+export function toMessageChanges(
 	payload: SlackWebhookPayload<MessageEvent>,
-): CorsairEvent[] {
-	const cb = callback(payload);
-	if (cb?.event.type !== 'message') return [];
-	const { key, event } = cb;
-	const wrap = (changes: CorsairEvent['changes']): CorsairEvent[] => [
-		{
-			key,
-			kind: 'slack.message',
-			happenedAt: fromTs(event.event_ts).toISOString(),
-			changes,
-		},
-	];
+): EntityChange[] {
+	const event = callback(payload);
+	if (event?.type !== 'message') return [];
 
 	if ('subtype' in event && event.subtype === 'message_deleted') {
 		const id = event.deleted_ts ?? event.previous_message?.ts;
-		return id ? wrap([{ type: 'messages', id, deleted: true }]) : [];
+		return id ? [{ type: 'messages', id, deleted: true }] : [];
 	}
 
 	if ('subtype' in event && event.subtype === 'message_changed') {
 		const m = event.message;
-		return wrap([
+		return [
 			{
 				type: 'messages',
 				id: m.ts,
@@ -66,11 +55,11 @@ export function toMessageEvents(
 				},
 				newerBy: 'updatedAt',
 			},
-		]);
+		];
 	}
 
 	if (!event.ts) return [];
-	return wrap([
+	return [
 		{
 			type: 'messages',
 			id: event.ts,
@@ -92,75 +81,58 @@ export function toMessageEvents(
 			},
 			newerBy: 'updatedAt',
 		},
-	]);
+	];
 }
 
-export function toChannelEvents(
+export function toChannelChanges(
 	payload: SlackWebhookPayload<ChannelCreatedEvent>,
-): CorsairEvent[] {
-	const cb = callback(payload);
-	if (cb?.event.type !== 'channel_created' || !cb.event.channel.id) return [];
-	const { key, event } = cb;
+): EntityChange[] {
+	const event = callback(payload);
+	if (event?.type !== 'channel_created' || !event.channel.id) return [];
 	return [
 		{
-			key,
-			kind: 'slack.channel_created',
-			happenedAt: fromTs(event.event_ts).toISOString(),
-			changes: [
-				{
-					type: 'channels',
-					id: event.channel.id,
-					data: {
-						...event.channel,
-						createdAt: event.channel.created
-							? new Date(event.channel.created * 1000)
-							: fromTs(event.event_ts),
-					},
-				},
-			],
+			type: 'channels',
+			id: event.channel.id,
+			data: {
+				...event.channel,
+				createdAt: event.channel.created
+					? new Date(event.channel.created * 1000)
+					: fromTs(event.event_ts),
+			},
 		},
 	];
 }
 
-export function toUserEvents(
+export function toUserChanges(
 	payload: SlackWebhookPayload<TeamJoinEvent | UserChangeEvent>,
-): CorsairEvent[] {
-	const cb = callback(payload);
+): EntityChange[] {
+	const event = callback(payload);
 	if (
-		(cb?.event.type !== 'team_join' && cb?.event.type !== 'user_change') ||
-		!cb.event.user.id
+		(event?.type !== 'team_join' && event?.type !== 'user_change') ||
+		!event.user.id
 	) {
 		return [];
 	}
-	const { key, event } = cb;
 	return [
 		{
-			key,
-			kind: `slack.${event.type}`,
-			happenedAt: fromTs(event.event_ts).toISOString(),
-			changes: [
-				{
-					type: 'users',
-					id: event.user.id,
-					data: {
-						...event.user,
-						display_name: event.user.profile?.display_name,
-						email: event.user.profile?.email,
-					},
-				},
-			],
+			type: 'users',
+			id: event.user.id,
+			data: {
+				...event.user,
+				display_name: event.user.profile?.display_name,
+				email: event.user.profile?.email,
+			},
 		},
 	];
 }
 
-export function toFileEvents(
+export function toFileChanges(
 	payload: SlackWebhookPayload<
 		FileCreatedEvent | FilePublicEvent | FileSharedEvent
 	>,
-): CorsairEvent[] {
-	const cb = callback(payload);
-	if (!cb || !('file_id' in cb.event) || !cb.event.file_id) return [];
-	const { key, event } = cb;
+): EntityChange[] {
+	const event = callback(payload);
+	if (!event || !('file_id' in event) || !event.file_id) return [];
 	const data =
 		event.type === 'file_created'
 			? {
@@ -170,12 +142,5 @@ export function toFileEvents(
 					timestamp: parseFloat(event.event_ts),
 				}
 			: { ...event, id: event.file_id, user: event.user_id };
-	return [
-		{
-			key,
-			kind: `slack.${event.type}`,
-			happenedAt: fromTs(event.event_ts).toISOString(),
-			changes: [{ type: 'files', id: event.file_id, data }],
-		},
-	];
+	return [{ type: 'files', id: event.file_id, data }];
 }

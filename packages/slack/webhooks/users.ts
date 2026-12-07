@@ -1,7 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { SlackWebhooks } from '../index';
-import { toUserEvents } from './events';
-import { saveEvents } from './save';
+import { toUserChanges } from './changes';
+import { saveChanges } from './save';
 import { createSlackEventMatch, verifySlackWebhookSignature } from './types';
 
 export const teamJoin: SlackWebhooks['teamJoin'] = {
@@ -34,7 +34,7 @@ export const teamJoin: SlackWebhooks['teamJoin'] = {
 			real_name: event.user.real_name,
 		});
 
-		const saved = await saveEvents(ctx, toUserEvents(request.payload));
+		const saved = await saveChanges(ctx, toUserChanges(request.payload));
 		if ('error' in saved) return saved;
 
 		await logEventFromContext(
@@ -82,7 +82,7 @@ export const userChange: SlackWebhooks['userChange'] = {
 			real_name: event.user.real_name,
 		});
 
-		const saved = await saveEvents(ctx, toUserEvents(request.payload));
+		const saved = await saveChanges(ctx, toUserChanges(request.payload));
 		if ('error' in saved) return saved;
 
 		await logEventFromContext(

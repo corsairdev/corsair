@@ -1,8 +1,8 @@
 import { logEventFromContext } from 'corsair/core';
 import type { SlackWebhooks } from '../index';
 
-import { toFileEvents } from './events';
-import { saveEvents } from './save';
+import { toFileChanges } from './changes';
+import { saveChanges } from './save';
 import { createSlackEventMatch, verifySlackWebhookSignature } from './types';
 
 export const created: SlackWebhooks['fileCreated'] = {
@@ -34,7 +34,7 @@ export const created: SlackWebhooks['fileCreated'] = {
 			userId: event.user_id,
 		});
 
-		const saved = await saveEvents(ctx, toFileEvents(request.payload));
+		const saved = await saveChanges(ctx, toFileChanges(request.payload));
 		if ('error' in saved) return saved;
 
 		await logEventFromContext(
@@ -81,7 +81,7 @@ export const publicFile: SlackWebhooks['filePublic'] = {
 			userId: event.user_id,
 		});
 
-		const saved = await saveEvents(ctx, toFileEvents(request.payload));
+		const saved = await saveChanges(ctx, toFileChanges(request.payload));
 		if ('error' in saved) return saved;
 
 		await logEventFromContext(
@@ -129,7 +129,7 @@ export const shared: SlackWebhooks['fileShared'] = {
 			channelId: event.channel_id,
 		});
 
-		const saved = await saveEvents(ctx, toFileEvents(request.payload));
+		const saved = await saveChanges(ctx, toFileChanges(request.payload));
 		if ('error' in saved) return saved;
 
 		await logEventFromContext(
