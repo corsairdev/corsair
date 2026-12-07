@@ -285,7 +285,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = microsofttodoOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.response === 'json',
 		);
 		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -605,6 +605,48 @@ describe('Microsoft Learn To Do requests', () => {
 			method: 'GET',
 			url: 'https://graph.microsoft.com/v1.0/me/todo/lists',
 			headers: { authorization: 'Bearer microsoft-test-token' },
+		});
+	});
+});
+
+describe('To Do delta and upload session contracts', () => {
+	it.each(['gDbc8U7HGwADDZocJgAAAA==', 'gDbc8U7HGwADDZocJgAAAA%3D%3D'])(
+		'accepts the Graph delta continuation spelling %s',
+		async (pathId) => {
+			const todoTaskListId = 'gDbc8U7HGwADDZocJgAAAA==';
+			const nextLink = `https://graph.microsoft.com/v1.0/me/todo/lists/${pathId}/tasks/delta?$deltatoken=opaque%2Btoken`;
+			reply(200, {
+				value: [{ id: 'task-id', '@removed': { reason: 'deleted' } }],
+			});
+			await expect(
+				endpointFor('tasks.delta')(ctx(), { todoTaskListId, nextLink }),
+			).resolves.toEqual({
+				value: [{ id: 'task-id', '@removed': { reason: 'deleted' } }],
+			});
+			expect(calls[0]?.url).toBe(
+				'https://graph.microsoft.com/v1.0/me/todo/lists/gDbc8U7HGwADDZocJgAAAA%3D%3D/tasks/delta?$deltatoken=opaque%2Btoken',
+			);
+			await expect(
+				endpointFor('tasks.delta')(ctx(), {
+					todoTaskListId: 'different-list',
+					nextLink,
+				}),
+			).rejects.toThrow('nextLink must point to this Microsoft collection');
+			expect(calls).toHaveLength(1);
+		},
+	);
+
+	it('redacts a continuation token echoed in a provider error', async () => {
+		const nextLink =
+			'https://graph.microsoft.com/v1.0/me/todo/lists?$skiptoken=private%2Bcursor';
+		reply(400, {
+			error: { code: 'badRequest', message: 'Invalid cursor private+cursor.' },
+		});
+		await expect(
+			endpointFor('lists.list')(ctx(), { nextLink }),
+		).rejects.toMatchObject({
+			status: 400,
+			message: expect.stringContaining('Invalid cursor [REDACTED].'),
 		});
 	});
 });

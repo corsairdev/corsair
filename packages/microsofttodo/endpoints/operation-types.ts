@@ -76,26 +76,6 @@ export const MICROSOFTTODO_OPERATION_IDS = [
 export type MicrosoftTodoOperationId =
 	(typeof MICROSOFTTODO_OPERATION_IDS)[number];
 
-export type MicrosoftTodoMicrosoftGraphAttachmentInfoInput = {
-	/** The type of the attachment. The possible values are: file, item, reference. Required. */
-	attachmentType?:
-		| MicrosoftTodoMicrosoftGraphAttachmentTypeInput
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
-	/** The nature of the data in the attachment. Optional. */
-	contentType?: string | null;
-	/** The display name of the attachment. This can be a descriptive string and doesn't have to be the actual file name. Required. */
-	name?: string | null;
-	/** The length of the attachment in bytes. Required. */
-	size?: number | null;
-	'@odata.type'?: string;
-};
-
-export type MicrosoftTodoMicrosoftGraphAttachmentTypeInput =
-	| 'file'
-	| 'item'
-	| 'reference';
-
 export type MicrosoftTodoMicrosoftGraphBodyTypeInput = 'text' | 'html';
 
 export type MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput = {
@@ -124,24 +104,15 @@ export type MicrosoftTodoMicrosoftGraphItemBodyInput = {
 	/** The content of the item. */
 	content?: string | null;
 	/** The type of the content. Possible values are text and html. */
-	contentType?:
-		| MicrosoftTodoMicrosoftGraphBodyTypeInput
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
+	contentType?: MicrosoftTodoMicrosoftGraphBodyTypeInput | null;
 	'@odata.type'?: string;
 };
 
 export type MicrosoftTodoMicrosoftGraphPatternedRecurrenceInput = {
 	/** The frequency of an event. For access reviews: Do not specify this property for a one-time access review. Only interval, dayOfMonth, and type (weekly, absoluteMonthly) properties of recurrencePattern are supported. */
-	pattern?:
-		| MicrosoftTodoMicrosoftGraphRecurrencePatternInput
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
+	pattern?: MicrosoftTodoMicrosoftGraphRecurrencePatternInput | null;
 	/** The duration of an event. */
-	range?:
-		| MicrosoftTodoMicrosoftGraphRecurrenceRangeInput
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
+	range?: MicrosoftTodoMicrosoftGraphRecurrenceRangeInput | null;
 	'@odata.type'?: string;
 };
 
@@ -149,30 +120,17 @@ export type MicrosoftTodoMicrosoftGraphRecurrencePatternInput = {
 	/** The day of the month on which the event occurs. Required if type is absoluteMonthly or absoluteYearly. */
 	dayOfMonth?: number;
 	/** A collection of the days of the week on which the event occurs. The possible values are: sunday, monday, tuesday, wednesday, thursday, friday, saturday. If type is relativeMonthly or relativeYearly, and daysOfWeek specifies more than one day, the event falls on the first day that satisfies the… */
-	daysOfWeek?: Array<
-		| MicrosoftTodoMicrosoftGraphDayOfWeekInput
-		| Record<string, MicrosoftTodoJsonValue>
-		| null
-	>;
+	daysOfWeek?: Array<MicrosoftTodoMicrosoftGraphDayOfWeekInput | null>;
 	/** The first day of the week. The possible values are: sunday, monday, tuesday, wednesday, thursday, friday, saturday. Default is sunday. Required if type is weekly. */
-	firstDayOfWeek?:
-		| MicrosoftTodoMicrosoftGraphDayOfWeekInput
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
+	firstDayOfWeek?: MicrosoftTodoMicrosoftGraphDayOfWeekInput | null;
 	/** Specifies on which instance of the allowed days specified in daysOfWeek the event occurs, counted from the first instance in the month. The possible values are: first, second, third, fourth, last. Default is first. Optional and used if type is relativeMonthly or relativeYearly. */
-	index?:
-		| MicrosoftTodoMicrosoftGraphWeekIndexInput
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
+	index?: MicrosoftTodoMicrosoftGraphWeekIndexInput | null;
 	/** The number of units between occurrences, where units can be in days, weeks, months, or years, depending on the type. Required. */
 	interval?: number;
 	/** The month in which the event occurs. This is a number from 1 to 12. */
 	month?: number;
 	/** The recurrence pattern type: daily, weekly, absoluteMonthly, relativeMonthly, absoluteYearly, relativeYearly. Required. For more information, see values of type property. */
-	type?:
-		| MicrosoftTodoMicrosoftGraphRecurrencePatternTypeInput
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
+	type?: MicrosoftTodoMicrosoftGraphRecurrencePatternTypeInput | null;
 	'@odata.type'?: string;
 };
 
@@ -194,10 +152,7 @@ export type MicrosoftTodoMicrosoftGraphRecurrenceRangeInput = {
 	/** The date to start applying the recurrence pattern. The first occurrence of the meeting may be this date or later, depending on the recurrence pattern of the event. Must be the same value as the start property of the recurring event. Required. */
 	startDate?: string | null;
 	/** The recurrence range. The possible values are: endDate, noEnd, numbered. Required. */
-	type?:
-		| MicrosoftTodoMicrosoftGraphRecurrenceRangeTypeInput
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
+	type?: MicrosoftTodoMicrosoftGraphRecurrenceRangeTypeInput | null;
 	'@odata.type'?: string;
 };
 
@@ -306,13 +261,7 @@ export type MicrosoftTodoMicrosoftGraphItemBody = {
 	/** The content of the item. */
 	content?: string | null;
 	/** The type of the content. Possible values are text and html. */
-	contentType?:
-		| (
-				| MicrosoftTodoMicrosoftGraphBodyType
-				| Record<string, MicrosoftTodoJsonValue>
-				| null
-		  )
-		| null;
+	contentType?: MicrosoftTodoMicrosoftGraphBodyType | null;
 	'@odata.type'?: string | null;
 };
 
@@ -336,21 +285,9 @@ export type MicrosoftTodoMicrosoftGraphLinkedResourceCollectionResponse =
 
 export type MicrosoftTodoMicrosoftGraphPatternedRecurrence = {
 	/** The frequency of an event. For access reviews: Do not specify this property for a one-time access review. Only interval, dayOfMonth, and type (weekly, absoluteMonthly) properties of recurrencePattern are supported. */
-	pattern?:
-		| (
-				| MicrosoftTodoMicrosoftGraphRecurrencePattern
-				| Record<string, MicrosoftTodoJsonValue>
-				| null
-		  )
-		| null;
+	pattern?: MicrosoftTodoMicrosoftGraphRecurrencePattern | null;
 	/** The duration of an event. */
-	range?:
-		| (
-				| MicrosoftTodoMicrosoftGraphRecurrenceRange
-				| Record<string, MicrosoftTodoJsonValue>
-				| null
-		  )
-		| null;
+	range?: MicrosoftTodoMicrosoftGraphRecurrenceRange | null;
 	'@odata.type'?: string | null;
 };
 
@@ -358,39 +295,17 @@ export type MicrosoftTodoMicrosoftGraphRecurrencePattern = {
 	/** The day of the month on which the event occurs. Required if type is absoluteMonthly or absoluteYearly. */
 	dayOfMonth?: number | null;
 	/** A collection of the days of the week on which the event occurs. The possible values are: sunday, monday, tuesday, wednesday, thursday, friday, saturday. If type is relativeMonthly or relativeYearly, and daysOfWeek specifies more than one day, the event falls on the first day that satisfies the… */
-	daysOfWeek?: Array<
-		| MicrosoftTodoMicrosoftGraphDayOfWeek
-		| Record<string, MicrosoftTodoJsonValue>
-		| null
-	> | null;
+	daysOfWeek?: Array<MicrosoftTodoMicrosoftGraphDayOfWeek | null> | null;
 	/** The first day of the week. The possible values are: sunday, monday, tuesday, wednesday, thursday, friday, saturday. Default is sunday. Required if type is weekly. */
-	firstDayOfWeek?:
-		| (
-				| MicrosoftTodoMicrosoftGraphDayOfWeek
-				| Record<string, MicrosoftTodoJsonValue>
-				| null
-		  )
-		| null;
+	firstDayOfWeek?: MicrosoftTodoMicrosoftGraphDayOfWeek | null;
 	/** Specifies on which instance of the allowed days specified in daysOfWeek the event occurs, counted from the first instance in the month. The possible values are: first, second, third, fourth, last. Default is first. Optional and used if type is relativeMonthly or relativeYearly. */
-	index?:
-		| (
-				| MicrosoftTodoMicrosoftGraphWeekIndex
-				| Record<string, MicrosoftTodoJsonValue>
-				| null
-		  )
-		| null;
+	index?: MicrosoftTodoMicrosoftGraphWeekIndex | null;
 	/** The number of units between occurrences, where units can be in days, weeks, months, or years, depending on the type. Required. */
 	interval?: number | null;
 	/** The month in which the event occurs. This is a number from 1 to 12. */
 	month?: number | null;
 	/** The recurrence pattern type: daily, weekly, absoluteMonthly, relativeMonthly, absoluteYearly, relativeYearly. Required. For more information, see values of type property. */
-	type?:
-		| (
-				| MicrosoftTodoMicrosoftGraphRecurrencePatternType
-				| Record<string, MicrosoftTodoJsonValue>
-				| null
-		  )
-		| null;
+	type?: MicrosoftTodoMicrosoftGraphRecurrencePatternType | null;
 	'@odata.type'?: string | null;
 };
 
@@ -406,13 +321,7 @@ export type MicrosoftTodoMicrosoftGraphRecurrenceRange = {
 	/** The date to start applying the recurrence pattern. The first occurrence of the meeting may be this date or later, depending on the recurrence pattern of the event. Must be the same value as the start property of the recurring event. Required. */
 	startDate?: string | null;
 	/** The recurrence range. The possible values are: endDate, noEnd, numbered. Required. */
-	type?:
-		| (
-				| MicrosoftTodoMicrosoftGraphRecurrenceRangeType
-				| Record<string, MicrosoftTodoJsonValue>
-				| null
-		  )
-		| null;
+	type?: MicrosoftTodoMicrosoftGraphRecurrenceRangeType | null;
 	'@odata.type'?: string | null;
 };
 
@@ -430,35 +339,17 @@ export type MicrosoftTodoMicrosoftGraphTaskStatus = string;
 export type MicrosoftTodoMicrosoftGraphTodoTask =
 	MicrosoftTodoMicrosoftGraphEntity & {
 		/** The task body that typically contains information about the task. */
-		body?:
-			| (
-					| MicrosoftTodoMicrosoftGraphItemBody
-					| Record<string, MicrosoftTodoJsonValue>
-					| null
-			  )
-			| null;
+		body?: MicrosoftTodoMicrosoftGraphItemBody | null;
 		/** The date and time when the task body was last modified. By default, it is in UTC. You can provide a custom time zone in the request header. The property value uses ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2020 would look like this: '2020-01-01T00:00:00Z'. */
 		bodyLastModifiedDateTime?: string | null;
 		/** The categories associated with the task. Each category corresponds to the displayName property of an outlookCategory that the user has defined. */
 		categories?: Array<string | null> | null;
 		/** The date and time in the specified time zone that the task was finished. */
-		completedDateTime?:
-			| (
-					| MicrosoftTodoMicrosoftGraphDateTimeTimeZone
-					| Record<string, MicrosoftTodoJsonValue>
-					| null
-			  )
-			| null;
+		completedDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZone | null;
 		/** The date and time when the task was created. By default, it is in UTC. You can provide a custom time zone in the request header. The property value uses ISO 8601 format. For example, midnight UTC on Jan 1, 2020 would look like this: '2020-01-01T00:00:00Z'. */
 		createdDateTime?: string | null;
 		/** The date and time in the specified time zone that the task is to be finished. */
-		dueDateTime?:
-			| (
-					| MicrosoftTodoMicrosoftGraphDateTimeTimeZone
-					| Record<string, MicrosoftTodoJsonValue>
-					| null
-			  )
-			| null;
+		dueDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZone | null;
 		/** Indicates whether the task has attachments. */
 		hasAttachments?: boolean | null;
 		importance?: MicrosoftTodoMicrosoftGraphImportance | null;
@@ -467,29 +358,11 @@ export type MicrosoftTodoMicrosoftGraphTodoTask =
 		/** The date and time when the task was last modified. By default, it is in UTC. You can provide a custom time zone in the request header. The property value uses ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2020 would look like this: '2020-01-01T00:00:00Z'. */
 		lastModifiedDateTime?: string | null;
 		/** The recurrence pattern for the task. */
-		recurrence?:
-			| (
-					| MicrosoftTodoMicrosoftGraphPatternedRecurrence
-					| Record<string, MicrosoftTodoJsonValue>
-					| null
-			  )
-			| null;
+		recurrence?: MicrosoftTodoMicrosoftGraphPatternedRecurrence | null;
 		/** The date and time in the specified time zone for a reminder alert of the task to occur. */
-		reminderDateTime?:
-			| (
-					| MicrosoftTodoMicrosoftGraphDateTimeTimeZone
-					| Record<string, MicrosoftTodoJsonValue>
-					| null
-			  )
-			| null;
+		reminderDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZone | null;
 		/** The date and time in the specified time zone at which the task is scheduled to start. */
-		startDateTime?:
-			| (
-					| MicrosoftTodoMicrosoftGraphDateTimeTimeZone
-					| Record<string, MicrosoftTodoJsonValue>
-					| null
-			  )
-			| null;
+		startDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZone | null;
 		status?: MicrosoftTodoMicrosoftGraphTaskStatus | null;
 		/** A brief description of the task. */
 		title?: string | null;
@@ -505,6 +378,9 @@ export type MicrosoftTodoMicrosoftGraphTodoTask =
 		/** A collection of custom fields linked to the task. */
 		singleValueExtendedProperties?: Array<MicrosoftTodoMicrosoftGraphSingleValueExtendedProperty> | null;
 		'@odata.type'?: string | null;
+		'@removed'?: {
+			reason?: string | null;
+		} | null;
 	};
 
 export type MicrosoftTodoMicrosoftGraphTodoTaskCollectionResponse =
@@ -528,6 +404,9 @@ export type MicrosoftTodoMicrosoftGraphTodoTaskList =
 		/** The tasks in this task list. Read-only. Nullable. */
 		tasks?: Array<MicrosoftTodoMicrosoftGraphTodoTask> | null;
 		'@odata.type'?: string | null;
+		'@removed'?: {
+			reason?: string | null;
+		} | null;
 	};
 
 export type MicrosoftTodoMicrosoftGraphTodoTaskListCollectionResponse =
@@ -579,7 +458,12 @@ export type MicrosoftTodoOperationInputs = {
 		todoTaskListId: string;
 		/** The unique identifier of todoTask */
 		todoTaskId: string;
-		attachmentInfo?: MicrosoftTodoMicrosoftGraphAttachmentInfoInput;
+		attachmentInfo: {
+			attachmentType: 'file';
+			name: string;
+			size: number;
+			contentType?: string;
+		};
 	};
 	'attachments.createUploadSessionForUser': {
 		/** The unique identifier of user */
@@ -588,7 +472,12 @@ export type MicrosoftTodoOperationInputs = {
 		todoTaskListId: string;
 		/** The unique identifier of todoTask */
 		todoTaskId: string;
-		attachmentInfo?: MicrosoftTodoMicrosoftGraphAttachmentInfoInput;
+		attachmentInfo: {
+			attachmentType: 'file';
+			name: string;
+			size: number;
+			contentType?: string;
+		};
 	};
 	'attachments.delete': {
 		/** The unique identifier of todoTaskList */
@@ -1043,8 +932,6 @@ export type MicrosoftTodoOperationInputs = {
 		top?: number;
 		/** Skip the first n items */
 		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
 		/** Filter items by property values */
 		filter?: string;
 		/** Include count of items */
@@ -1065,8 +952,6 @@ export type MicrosoftTodoOperationInputs = {
 		top?: number;
 		/** Skip the first n items */
 		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
 		/** Filter items by property values */
 		filter?: string;
 		/** Include count of items */
@@ -1160,40 +1045,22 @@ export type MicrosoftTodoOperationInputs = {
 		/** A brief description of the task. */
 		title: string;
 		/** The task body that typically contains information about the task. */
-		body?:
-			| MicrosoftTodoMicrosoftGraphItemBodyInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		body?: MicrosoftTodoMicrosoftGraphItemBodyInput | null;
 		/** The categories associated with the task. Each category corresponds to the displayName property of an outlookCategory that the user has defined. */
 		categories?: Array<string | null>;
 		/** The date and time in the specified time zone that the task was finished. */
-		completedDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		completedDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		/** The date and time in the specified time zone that the task is to be finished. */
-		dueDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		dueDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		importance?: MicrosoftTodoMicrosoftGraphImportanceInput;
 		/** Set to true if an alert is set to remind the user of the task. */
 		isReminderOn?: boolean;
 		/** The recurrence pattern for the task. */
-		recurrence?:
-			| MicrosoftTodoMicrosoftGraphPatternedRecurrenceInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		recurrence?: MicrosoftTodoMicrosoftGraphPatternedRecurrenceInput | null;
 		/** The date and time in the specified time zone for a reminder alert of the task to occur. */
-		reminderDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		reminderDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		/** The date and time in the specified time zone at which the task is scheduled to start. */
-		startDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		startDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		status?: MicrosoftTodoMicrosoftGraphTaskStatusInput;
 		linkedResources?: Array<{
 			applicationName: string;
@@ -1210,40 +1077,22 @@ export type MicrosoftTodoOperationInputs = {
 		/** A brief description of the task. */
 		title: string;
 		/** The task body that typically contains information about the task. */
-		body?:
-			| MicrosoftTodoMicrosoftGraphItemBodyInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		body?: MicrosoftTodoMicrosoftGraphItemBodyInput | null;
 		/** The categories associated with the task. Each category corresponds to the displayName property of an outlookCategory that the user has defined. */
 		categories?: Array<string | null>;
 		/** The date and time in the specified time zone that the task was finished. */
-		completedDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		completedDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		/** The date and time in the specified time zone that the task is to be finished. */
-		dueDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		dueDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		importance?: MicrosoftTodoMicrosoftGraphImportanceInput;
 		/** Set to true if an alert is set to remind the user of the task. */
 		isReminderOn?: boolean;
 		/** The recurrence pattern for the task. */
-		recurrence?:
-			| MicrosoftTodoMicrosoftGraphPatternedRecurrenceInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		recurrence?: MicrosoftTodoMicrosoftGraphPatternedRecurrenceInput | null;
 		/** The date and time in the specified time zone for a reminder alert of the task to occur. */
-		reminderDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		reminderDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		/** The date and time in the specified time zone at which the task is scheduled to start. */
-		startDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		startDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		status?: MicrosoftTodoMicrosoftGraphTaskStatusInput;
 		linkedResources?: Array<{
 			applicationName: string;
@@ -1277,8 +1126,6 @@ export type MicrosoftTodoOperationInputs = {
 		top?: number;
 		/** Skip the first n items */
 		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
 		/** Filter items by property values */
 		filter?: string;
 		/** Include count of items */
@@ -1301,8 +1148,6 @@ export type MicrosoftTodoOperationInputs = {
 		top?: number;
 		/** Skip the first n items */
 		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
 		/** Filter items by property values */
 		filter?: string;
 		/** Include count of items */
@@ -1392,40 +1237,22 @@ export type MicrosoftTodoOperationInputs = {
 		/** A brief description of the task. */
 		title?: string | null;
 		/** The task body that typically contains information about the task. */
-		body?:
-			| MicrosoftTodoMicrosoftGraphItemBodyInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		body?: MicrosoftTodoMicrosoftGraphItemBodyInput | null;
 		/** The categories associated with the task. Each category corresponds to the displayName property of an outlookCategory that the user has defined. */
 		categories?: Array<string | null>;
 		/** The date and time in the specified time zone that the task was finished. */
-		completedDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		completedDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		/** The date and time in the specified time zone that the task is to be finished. */
-		dueDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		dueDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		importance?: MicrosoftTodoMicrosoftGraphImportanceInput;
 		/** Set to true if an alert is set to remind the user of the task. */
 		isReminderOn?: boolean;
 		/** The recurrence pattern for the task. */
-		recurrence?:
-			| MicrosoftTodoMicrosoftGraphPatternedRecurrenceInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		recurrence?: MicrosoftTodoMicrosoftGraphPatternedRecurrenceInput | null;
 		/** The date and time in the specified time zone for a reminder alert of the task to occur. */
-		reminderDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		reminderDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		/** The date and time in the specified time zone at which the task is scheduled to start. */
-		startDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		startDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		status?: MicrosoftTodoMicrosoftGraphTaskStatusInput;
 	};
 	'tasks.updateForUser': {
@@ -1438,40 +1265,22 @@ export type MicrosoftTodoOperationInputs = {
 		/** A brief description of the task. */
 		title?: string | null;
 		/** The task body that typically contains information about the task. */
-		body?:
-			| MicrosoftTodoMicrosoftGraphItemBodyInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		body?: MicrosoftTodoMicrosoftGraphItemBodyInput | null;
 		/** The categories associated with the task. Each category corresponds to the displayName property of an outlookCategory that the user has defined. */
 		categories?: Array<string | null>;
 		/** The date and time in the specified time zone that the task was finished. */
-		completedDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		completedDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		/** The date and time in the specified time zone that the task is to be finished. */
-		dueDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		dueDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		importance?: MicrosoftTodoMicrosoftGraphImportanceInput;
 		/** Set to true if an alert is set to remind the user of the task. */
 		isReminderOn?: boolean;
 		/** The recurrence pattern for the task. */
-		recurrence?:
-			| MicrosoftTodoMicrosoftGraphPatternedRecurrenceInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		recurrence?: MicrosoftTodoMicrosoftGraphPatternedRecurrenceInput | null;
 		/** The date and time in the specified time zone for a reminder alert of the task to occur. */
-		reminderDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		reminderDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		/** The date and time in the specified time zone at which the task is scheduled to start. */
-		startDateTime?:
-			| MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput
-			| Record<string, MicrosoftTodoJsonValue>
-			| null;
+		startDateTime?: MicrosoftTodoMicrosoftGraphDateTimeTimeZoneInput | null;
 		status?: MicrosoftTodoMicrosoftGraphTaskStatusInput;
 	};
 };

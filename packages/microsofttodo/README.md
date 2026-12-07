@@ -18,8 +18,8 @@ pnpm add @corsair-dev/microsofttodo
 | `attachments.createUploadSessionForUser` | `microsofttodo.api.attachments.createUploadSessionForUser` | `write` | Invoke action createUploadSession. |
 | `attachments.delete` | `microsofttodo.api.attachments.delete` | `destructive` | Delete taskFileAttachment. |
 | `attachments.deleteForUser` | `microsofttodo.api.attachments.deleteForUser` | `destructive` | Delete navigation property attachments for users. |
-| `attachments.download` | `microsofttodo.api.attachments.download` | `read` | List taskFileAttachments. |
-| `attachments.downloadForUser` | `microsofttodo.api.attachments.downloadForUser` | `read` | Get media content for the navigation property attachments from users. |
+| `attachments.download` | `microsofttodo.api.attachments.download` | `read` | Download the file content of a task attachment. |
+| `attachments.downloadForUser` | `microsofttodo.api.attachments.downloadForUser` | `read` | Download the file content of a task attachment. |
 | `attachments.get` | `microsofttodo.api.attachments.get` | `read` | Get taskFileAttachment. |
 | `attachments.getForUser` | `microsofttodo.api.attachments.getForUser` | `read` | Get attachments from users. |
 | `attachments.list` | `microsofttodo.api.attachments.list` | `read` | List taskFileAttachments. |

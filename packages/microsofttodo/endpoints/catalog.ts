@@ -197,12 +197,11 @@ export const microsofttodoEndpointMeta = {
 	},
 	'attachments.download': {
 		riskLevel: 'read',
-		description: 'List taskFileAttachments.',
+		description: 'Download the file content of a task attachment.',
 	},
 	'attachments.downloadForUser': {
 		riskLevel: 'read',
-		description:
-			'Get media content for the navigation property attachments from users.',
+		description: 'Download the file content of a task attachment.',
 	},
 	'attachments.get': {
 		riskLevel: 'read',

@@ -6,7 +6,7 @@ domain: to-do.office.com
 description: "Manage task lists, checklists, and linked resources, and sync changes with delta queries."
 recommendedAuth: oauth_2
 overviewNote: |
-  Register a Microsoft Entra app and grant the delegated scopes used by the operations you need. Managed OAuth requires a configured provider in Corsair Hub. List responses preserve Graph pagination. Pass `@odata.nextLink` back as `nextLink` with the same resource IDs and headers. For delta queries, pass either Graph continuation link back as nextLink on the same delta operation. Attachment upload sessions return the provider URL for byte-range uploads. Register a basic Graph change notification subscription for this resource. Add corsairPlugin=microsofttodo to the notification URL and use the same client state as webhookSecret or the account webhook signature. Use your tenant-scoped callback URL or link the subscription ID to the account.
+  Register a Microsoft Entra app and grant the delegated scopes used by the operations you need. Managed OAuth requires a configured provider in Corsair Hub. List responses preserve Graph pagination. Pass `@odata.nextLink` back as `nextLink` with the same resource IDs and headers. For delta queries, pass either Graph continuation link back as nextLink on the same delta operation. Attachment upload sessions return the provider URL for byte-range uploads. Register a basic Graph change notification subscription for this resource. Use a unique callback URL for each subscription and include corsairPlugin=microsofttodo in its query string. Set the same client state as webhookSecret or the account webhook signature, and link the subscription ID to the account.
 examples:
   read:
     path: lists.list
@@ -22,9 +22,9 @@ apiExamples:
   attachments.createForUser:
     args: {"userId": "sample-user-id", "todoTaskListId": "sample-todo-task-list-id", "todoTaskId": "sample-todo-task-id", "@odata.type": "#microsoft.graph.taskFileAttachment", "name": "Launch checklist", "contentBytes": "AQID"}
   attachments.createUploadSession:
-    args: {"todoTaskListId": "sample-todo-task-list-id", "todoTaskId": "sample-todo-task-id"}
+    args: {"todoTaskListId": "sample-todo-task-list-id", "todoTaskId": "sample-todo-task-id", "attachmentInfo": {"attachmentType": "file", "name": "Launch checklist", "size": 4194304}}
   attachments.createUploadSessionForUser:
-    args: {"userId": "sample-user-id", "todoTaskListId": "sample-todo-task-list-id", "todoTaskId": "sample-todo-task-id"}
+    args: {"userId": "sample-user-id", "todoTaskListId": "sample-todo-task-list-id", "todoTaskId": "sample-todo-task-id", "attachmentInfo": {"attachmentType": "file", "name": "Launch checklist", "size": 4194304}}
   attachments.delete:
     args: {"todoTaskListId": "sample-todo-task-list-id", "todoTaskId": "sample-todo-task-id", "attachmentBaseId": "sample-attachment-base-id"}
   attachments.deleteForUser:
