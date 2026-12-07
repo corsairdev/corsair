@@ -184,11 +184,14 @@ export const BaseProviders = [
 	'codeinterpreter',
 	'codereadr',
 	'cody',
+	'cohere',
 	'coinbase',
+	'coingecko',
 	'coinmarketcal',
 	'coinmarketcap',
 	'collegefootballdata',
 	'commcare',
+	'companieshouse',
 	'companyenrich',
 	'composio',
 	'confluence',
@@ -409,6 +412,7 @@ export const BaseProviders = [
 	'imgbb',
 	'imgix',
 	'inboxkit',
+	'infisical',
 	'inkbox',
 	'insightoai',
 	'instabox',
@@ -418,7 +422,9 @@ export const BaseProviders = [
 	'interzoid',
 	'ip2proxy',
 	'ip2whois',
+	'ipinfo',
 	'jigsawstack',
+	'jina',
 	'jira',
 	'jobnimbus',
 	'jotform',
@@ -693,6 +699,7 @@ export const BaseProviders = [
 	'sensibo',
 	'sentry',
 	'serpapi',
+	'serper',
 	'serply',
 	'servicem8',
 	'servicenow',
@@ -823,6 +830,7 @@ export const BaseProviders = [
 	'uniswapapi',
 	'updownio',
 	'uploadcare',
+	'upstash',
 	'uptimerobot',
 	'userflow',
 	'userlist',
@@ -833,6 +841,7 @@ export const BaseProviders = [
 	'veriphone',
 	'vestaboard',
 	'virustotal',
+	'voyage',
 	'vpndetection',
 	'waboxapp',
 	'wachete',
@@ -872,6 +881,7 @@ export const BaseProviders = [
 	'zenrows',
 	'zenserp',
 	'zep',
+	'zernio',
 	'zohobigin',
 	'zohobooks',
 	'zohocrm',
@@ -1055,11 +1065,14 @@ export const ProviderDisplayNames = {
 	codeinterpreter: 'CodeInterpreter',
 	codereadr: 'CodeREADr',
 	cody: 'Cody',
+	cohere: 'Cohere',
 	coinbase: 'Coinbase',
+	coingecko: 'CoinGecko',
 	coinmarketcal: 'Coinmarketcal',
 	coinmarketcap: 'CoinMarketCap',
 	collegefootballdata: 'College Football Data',
 	commcare: 'CommCare',
+	companieshouse: 'Companies House',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
 	confluence: 'Confluence',
@@ -1280,6 +1293,7 @@ export const ProviderDisplayNames = {
 	imgbb: 'ImgBB',
 	imgix: 'Imgix',
 	inboxkit: 'InboxKit',
+	infisical: 'Infisical',
 	inkbox: 'Inkbox',
 	insightoai: 'Insighto.ai',
 	instabox: 'InstaBox',
@@ -1289,7 +1303,9 @@ export const ProviderDisplayNames = {
 	interzoid: 'Interzoid',
 	ip2proxy: 'IP2Proxy',
 	ip2whois: 'IP2WHOIS',
+	ipinfo: 'IPinfo',
 	jigsawstack: 'JigsawStack',
+	jina: 'Jina',
 	jira: 'Jira',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
@@ -1564,6 +1580,7 @@ export const ProviderDisplayNames = {
 	sensibo: 'Sensibo',
 	sentry: 'Sentry',
 	serpapi: 'Serpapi',
+	serper: 'Serper',
 	serply: 'Serply',
 	servicem8: 'ServiceM8',
 	servicenow: 'ServiceNow',
@@ -1694,6 +1711,7 @@ export const ProviderDisplayNames = {
 	uniswapapi: 'Uniswap',
 	updownio: 'Updown.io',
 	uploadcare: 'Uploadcare',
+	upstash: 'Upstash',
 	uptimerobot: 'UptimeRobot',
 	userflow: 'Userflow',
 	userlist: 'Userlist',
@@ -1704,6 +1722,7 @@ export const ProviderDisplayNames = {
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
 	virustotal: 'VirusTotal',
+	voyage: 'Voyage',
 	vpndetection: 'VPNDetection',
 	waboxapp: 'Waboxapp',
 	wachete: 'Wachete',
@@ -1743,6 +1762,7 @@ export const ProviderDisplayNames = {
 	zenrows: 'ZenRows',
 	zenserp: 'Zenserp',
 	zep: 'Zep',
+	zernio: 'Zernio',
 	zohobigin: 'Zoho Bigin',
 	zohobooks: 'Zoho Books',
 	zohocrm: 'Zoho CRM',
@@ -1933,11 +1953,14 @@ export type AllProviders =
 	| 'codeinterpreter'
 	| 'codereadr'
 	| 'cody'
+	| 'cohere'
 	| 'coinbase'
+	| 'coingecko'
 	| 'coinmarketcal'
 	| 'coinmarketcap'
 	| 'collegefootballdata'
 	| 'commcare'
+	| 'companieshouse'
 	| 'companyenrich'
 	| 'composio'
 	| 'confluence'
@@ -2158,6 +2181,7 @@ export type AllProviders =
 	| 'imgbb'
 	| 'imgix'
 	| 'inboxkit'
+	| 'infisical'
 	| 'inkbox'
 	| 'insightoai'
 	| 'instabox'
@@ -2167,7 +2191,9 @@ export type AllProviders =
 	| 'interzoid'
 	| 'ip2proxy'
 	| 'ip2whois'
+	| 'ipinfo'
 	| 'jigsawstack'
+	| 'jina'
 	| 'jira'
 	| 'jobnimbus'
 	| 'jotform'
@@ -2442,6 +2468,7 @@ export type AllProviders =
 	| 'sensibo'
 	| 'sentry'
 	| 'serpapi'
+	| 'serper'
 	| 'serply'
 	| 'servicem8'
 	| 'servicenow'
@@ -2572,6 +2599,7 @@ export type AllProviders =
 	| 'uniswapapi'
 	| 'updownio'
 	| 'uploadcare'
+	| 'upstash'
 	| 'uptimerobot'
 	| 'userflow'
 	| 'userlist'
@@ -2582,6 +2610,7 @@ export type AllProviders =
 	| 'veriphone'
 	| 'vestaboard'
 	| 'virustotal'
+	| 'voyage'
 	| 'vpndetection'
 	| 'waboxapp'
 	| 'wachete'
@@ -2621,6 +2650,7 @@ export type AllProviders =
 	| 'zenrows'
 	| 'zenserp'
 	| 'zep'
+	| 'zernio'
 	| 'zohobigin'
 	| 'zohobooks'
 	| 'zohocrm'

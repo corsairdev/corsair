@@ -247,8 +247,9 @@ export async function processWebhook(
 	},
 ): Promise<WebhookFilterResult> {
 	const normalizedHeaders = normalizeHeaders(headers);
-	let parsedBody =
-		typeof body === 'string' ? (JSON.parse(body) satisfies WebhookBody) : body;
+	// Google channel pushes carry their data in x-goog-* headers and arrive with an empty body.
+	let parsedBody: WebhookBody =
+		typeof body !== 'string' ? body : body.trim() ? JSON.parse(body) : {};
 
 	const isEmptyBody =
 		!parsedBody ||
