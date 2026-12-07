@@ -472,6 +472,108 @@ describe('errors', () => {
 	});
 });
 
+describe('Microsoft Learn OneNote requests', () => {
+	it('follows the next page of notes with the provider query intact', async () => {
+		// onenote-list-pages documents the response and @odata.nextLink.
+		const nextLink =
+			'https://graph.microsoft.com/v1.0/me/onenote/pages?$skiptoken=pages%2Bnext';
+		const page = {
+			title: 'title-value',
+			createdByAppId: 'createdByAppId-value',
+			links: {
+				oneNoteClientUrl: { href: 'href-value' },
+				oneNoteWebUrl: { href: 'href-value' },
+			},
+			contentUrl: 'contentUrl-value',
+			lastModifiedDateTime: '2016-10-19T10:37:00Z',
+		};
+		reply(200, { value: [page], '@odata.nextLink': nextLink });
+		const list = endpointFor('pages.list');
+		await expect(list(ctx(), { top: 20 })).resolves.toEqual({
+			value: [page],
+			'@odata.nextLink': nextLink,
+		});
+		reply(200, { value: [] });
+		await expect(list(ctx(), { nextLink })).resolves.toEqual({ value: [] });
+		expect(calls.map(({ method, url }) => [method, url])).toEqual([
+			['GET', 'https://graph.microsoft.com/v1.0/me/onenote/pages?%24top=20'],
+			['GET', nextLink],
+		]);
+	});
+
+	it('keeps the documented Graph error reason and HTTP status', async () => {
+		reply(400, {
+			error: {
+				code: 'badRequest',
+				message: 'Uploaded fragment overlaps with existing data.',
+				innerError: {
+					code: 'invalidRange',
+					'request-id': 'request-id',
+					date: '2019-08-09T17:57:54',
+				},
+			},
+		});
+		await expect(endpointFor('pages.list')(ctx(), {})).rejects.toMatchObject({
+			name: 'ApiError',
+			status: 400,
+			message: expect.stringContaining(
+				'Uploaded fragment overlaps with existing data.',
+			),
+		});
+		expect(calls[0]).toMatchObject({
+			method: 'GET',
+			url: 'https://graph.microsoft.com/v1.0/me/onenote/pages',
+		});
+	});
+
+	it('creates a notebook with the documented display name field', async () => {
+		// onenote-post-notebooks
+		const notebook = {
+			id: '1-10143016-70dc-4449-b92a-3015225f800d',
+			displayName: 'My Private notebook',
+			userRole: 'Owner',
+			isShared: false,
+		};
+		reply(201, notebook);
+		await expect(
+			endpointFor('notebooks.create')(ctx(), {
+				displayName: 'My Private notebook',
+			}),
+		).resolves.toEqual(notebook);
+		expect(calls[0]).toMatchObject({
+			method: 'POST',
+			url: 'https://graph.microsoft.com/v1.0/me/onenote/notebooks',
+			body: '{"displayName":"My Private notebook"}',
+			headers: { 'content-type': 'application/json' },
+		});
+	});
+
+	it('deletes a page without a request body', async () => {
+		// page-delete
+		reply(204, undefined);
+		await expect(
+			endpointFor('pages.delete')(ctx(), { onenotePageId: 'page-id' }),
+		).resolves.toEqual({ success: true });
+		expect(calls[0]).toMatchObject({
+			method: 'DELETE',
+			url: 'https://graph.microsoft.com/v1.0/me/onenote/pages/page-id',
+			body: undefined,
+		});
+	});
+
+	it('uses a delegated bearer token to read notebooks', async () => {
+		reply(200, { value: [] });
+		await expect(endpointFor('notebooks.list')(ctx(), {})).resolves.toEqual({
+			value: [],
+		});
+		expect(calls[0]).toMatchObject({
+			method: 'GET',
+			url: 'https://graph.microsoft.com/v1.0/me/onenote/notebooks',
+			headers: { authorization: 'Bearer microsoft-test-token' },
+		});
+	});
+});
+
 describe('OneNote HTML and attachments', () => {
 	it('uploads attachment bytes in a named multipart part', async () => {
 		reply(201, { id: 'demo-page', title: null });

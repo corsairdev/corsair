@@ -3,8 +3,8 @@ import { onenote } from './index';
 
 const key = process.env.ONENOTE_ACCESS_TOKEN;
 if (!key)
-	console.warn(
-		'Skipping Microsoft API tests: set ONENOTE_ACCESS_TOKEN to enable them.',
+	process.stderr.write(
+		'Skipping Microsoft API tests: set ONENOTE_ACCESS_TOKEN to enable them.\n',
 	);
 
 const live = key ? describe : describe.skip;
