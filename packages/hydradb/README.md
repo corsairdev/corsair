@@ -60,9 +60,9 @@ pnpm add @corsair-dev/hydradb
 | `webhooks.getDelivery` | `hydradb.api.webhooks.getDelivery` | `read` | Return one webhook delivery attempt with its status, attempt count and error details |
 | `webhooks.listDeliveries` | `hydradb.api.webhooks.listDeliveries` | `read` | List recent webhook delivery attempts with their status and error details, paged by cursor and filterable by delivery status |
 | `webhooks.register` | `hydradb.api.webhooks.register` | `write` | Register the organization webhook URL, its event types and an optional signing secret; one webhook per organization, and a generated secret is returned once |
-| `webhooks.retryDelivery` | `hydradb.api.webhooks.retryDelivery` | `write` | Re-queue a failed or permanently failed webhook delivery |
-| `webhooks.setSigningSecret` | `hydradb.api.webhooks.setSigningSecret` | `write` | Set the webhook signing secret, or have one generated; the secret comes back once and is never logged |
-| `webhooks.test` | `hydradb.api.webhooks.test` | `write` | Send a test webhook delivery to the registered URL and report whether it was accepted |
+| `webhooks.retryDelivery` | `hydradb.api.webhooks.retryDelivery` | `destructive` | Re-queue a failed or permanently failed webhook delivery |
+| `webhooks.setSigningSecret` | `hydradb.api.webhooks.setSigningSecret` | `write` | Set the webhook signing secret, or omit the secret to have one generated; the secret comes back once and is never logged |
+| `webhooks.test` | `hydradb.api.webhooks.test` | `destructive` | Send a test webhook delivery to the registered URL and report whether it was accepted |
 
 ## Auth
 
