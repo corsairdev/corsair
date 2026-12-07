@@ -496,6 +496,7 @@ export const BaseProviders = [
 	'merriamwebsterdict',
 	'metaads',
 	'metabase',
+	'microsoftbookings',
 	'microsoftclarity',
 	'minerstat',
 	'minimax',
@@ -1376,6 +1377,7 @@ export const ProviderDisplayNames = {
 	merriamwebsterdict: 'Merriam-Webster Dictionary',
 	metaads: 'Meta Ads',
 	metabase: 'Metabase',
+	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
@@ -2263,6 +2265,7 @@ export type AllProviders =
 	| 'merriamwebsterdict'
 	| 'metaads'
 	| 'metabase'
+	| 'microsoftbookings'
 	| 'microsoftclarity'
 	| 'minerstat'
 	| 'minimax'

@@ -1,0 +1,3599 @@
+{
+  "source": "https://github.com/microsoftgraph/msgraph-metadata/blob/060cc9c14be4c609042c96681794009353d936a6/openapi/v1.0/openapi.yaml",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "appointments.cancel",
+      "method": "POST",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}/cancel",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Invoke action cancel",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingAppointmentId": {
+            "type": "string",
+            "description": "The unique identifier of bookingAppointment",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingAppointment-id"
+          },
+          "cancellationMessage": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["bookingBusinessId", "bookingAppointmentId"]
+      }
+    },
+    {
+      "id": "appointments.create",
+      "method": "POST",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/appointments",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Create bookingAppointment",
+      "request": "json",
+      "response": "json",
+      "serverSetFields": ["duration"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "additionalInformation": {
+            "type": "string",
+            "description": "Additional information that is sent to the customer when an appointment is confirmed.",
+            "nullable": true
+          },
+          "appointmentLabel": {
+            "type": "string",
+            "description": "The custom label that can be stamped on this appointment by users.",
+            "nullable": true
+          },
+          "customerEmailAddress": {
+            "type": "string",
+            "description": "The SMTP address of the bookingCustomer who books the appointment.",
+            "nullable": true
+          },
+          "customerName": {
+            "type": "string",
+            "description": "The customer's name.",
+            "nullable": true
+          },
+          "customerNotes": {
+            "type": "string",
+            "description": "Notes from the customer associated with this appointment. You can get the value only when you read this bookingAppointment by its ID. You can set this property only when you initially create an appointment with a new customer.",
+            "nullable": true
+          },
+          "customerPhone": {
+            "type": "string",
+            "description": "The customer's phone number.",
+            "nullable": true
+          },
+          "customerTimeZone": {
+            "type": "string",
+            "description": "The time zone of the customer. For a list of possible values, see dateTimeTimeZone.",
+            "nullable": true
+          },
+          "customers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "customerId": {
+                  "type": "string",
+                  "description": "The ID of the bookingCustomer for this appointment. If no ID is specified when an appointment is created, then a new bookingCustomer object is created. Once set, you should consider the customerId immutable.",
+                  "nullable": true
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The customer's name.",
+                  "nullable": true
+                },
+                "emailAddress": {
+                  "type": "string",
+                  "description": "The SMTP address of the bookingCustomer who is booking the appointment",
+                  "nullable": true
+                },
+                "phone": {
+                  "type": "string",
+                  "description": "The customer's phone number.",
+                  "nullable": true
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Notes from the customer associated with this appointment. You can get the value only when reading this bookingAppointment by its ID. You can set this property only when initially creating an appointment with a new customer. After that point, the value is computed from the customer represented by the customerId.",
+                  "nullable": true
+                },
+                "location": {
+                  "anyOf": [
+                    {
+                      "$ref": "microsoft.graph.location"
+                    },
+                    {
+                      "type": "object",
+                      "nullable": true
+                    }
+                  ],
+                  "description": "Represents location information for the bookingCustomer who is booking the appointment."
+                },
+                "timeZone": {
+                  "type": "string",
+                  "description": "The time zone of the customer. For a list of possible values, see dateTimeTimeZone.",
+                  "nullable": true
+                },
+                "customQuestionAnswers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "microsoft.graph.bookingQuestionAnswer"
+                  },
+                  "description": "It consists of the list of custom questions and answers given by the customer as part of the appointment"
+                },
+                "@odata.type": {
+                  "type": "string",
+                  "enum": ["#microsoft.graph.bookingCustomerInformation"]
+                }
+              }
+            }
+          },
+          "endDateTime": {
+            "$ref": "microsoft.graph.dateTimeTimeZone"
+          },
+          "isCustomerAllowedToManageBooking": {
+            "type": "boolean",
+            "description": "Indicates that the customer can manage bookings created by the staff. The default value is false.",
+            "nullable": true
+          },
+          "isLocationOnline": {
+            "type": "boolean",
+            "description": "Indicates that the appointment is held online. The default value is false."
+          },
+          "maximumAttendeesCount": {
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "number",
+            "description": "The maximum number of customers allowed in an appointment. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation."
+          },
+          "optOutOfCustomerEmail": {
+            "type": "boolean",
+            "description": "If true indicates that the bookingCustomer for this appointment doesn't wish to receive a confirmation for this appointment."
+          },
+          "postBuffer": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The amount of time to reserve after the appointment ends, for cleaning up, as an example. The value is expressed in ISO8601 format."
+          },
+          "preBuffer": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The amount of time to reserve before the appointment begins, for preparation, as an example. The value is expressed in ISO8601 format."
+          },
+          "price": {
+            "oneOf": [
+              {
+                "type": "number",
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "$ref": "ReferenceNumeric"
+              }
+            ],
+            "description": "The regular price for an appointment for the specified bookingService."
+          },
+          "priceType": {
+            "$ref": "microsoft.graph.bookingPriceType"
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingReminder"
+            },
+            "description": "The collection of customer reminders sent for this appointment. The value of this property is available only when reading this bookingAppointment by its ID."
+          },
+          "serviceId": {
+            "type": "string",
+            "description": "The ID of the bookingService associated with this appointment.",
+            "nullable": true
+          },
+          "serviceLocation": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.location"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The location where the service is delivered."
+          },
+          "serviceNotes": {
+            "type": "string",
+            "description": "Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID.",
+            "nullable": true
+          },
+          "smsNotificationsEnabled": {
+            "type": "boolean",
+            "description": "If true, indicates SMS notifications will be sent to the customers for the appointment. Default value is false."
+          },
+          "staffMemberIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": "The ID of each bookingStaffMember who is scheduled in this appointment."
+          },
+          "startDateTime": {
+            "$ref": "microsoft.graph.dateTimeTimeZone"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "bookingBusinessId",
+          "endDateTime",
+          "serviceId",
+          "startDateTime"
+        ]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingAppointment"
+      }
+    },
+    {
+      "id": "appointments.delete",
+      "method": "DELETE",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Delete bookingAppointment",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingAppointmentId": {
+            "type": "string",
+            "description": "The unique identifier of bookingAppointment",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingAppointment-id"
+          },
+          "ifMatch": {
+            "type": "string",
+            "description": "ETag",
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-Match",
+            "x-corsair-name": "If-Match"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingAppointmentId"]
+      }
+    },
+    {
+      "id": "appointments.get",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Get bookingAppointment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingAppointmentId": {
+            "type": "string",
+            "description": "The unique identifier of bookingAppointment",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingAppointment-id"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Select properties to be returned",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$select"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingAppointmentId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingAppointment"
+      }
+    },
+    {
+      "id": "appointments.list",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/appointments",
+      "tag": "solutions.bookingBusiness",
+      "summary": "List appointments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include count of items",
+            "x-corsair-in": "query",
+            "x-corsair-name": "$count"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          },
+          "nextLink": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["bookingBusinessId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingAppointmentCollectionResponse"
+      }
+    },
+    {
+      "id": "appointments.listCalendarView",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/calendarView",
+      "tag": "solutions.bookingBusiness",
+      "summary": "List business calendarView",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "start": {
+            "type": "string",
+            "description": "The start date and time of the time range, represented in ISO 8601 format. For example, 2019-11-08T19:00:00-08:00",
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "description": "The end date and time of the time range, represented in ISO 8601 format. For example, 2019-11-08T20:00:00-08:00",
+            "x-corsair-in": "query"
+          },
+          "nextLink": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["bookingBusinessId", "start", "end"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingAppointmentCollectionResponse"
+      }
+    },
+    {
+      "id": "appointments.update",
+      "method": "PATCH",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Update bookingAppointment",
+      "request": "json",
+      "response": "json",
+      "serverSetFields": ["duration"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingAppointmentId": {
+            "type": "string",
+            "description": "The unique identifier of bookingAppointment",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingAppointment-id"
+          },
+          "additionalInformation": {
+            "type": "string",
+            "description": "Additional information that is sent to the customer when an appointment is confirmed.",
+            "nullable": true
+          },
+          "appointmentLabel": {
+            "type": "string",
+            "description": "The custom label that can be stamped on this appointment by users.",
+            "nullable": true
+          },
+          "customerEmailAddress": {
+            "type": "string",
+            "description": "The SMTP address of the bookingCustomer who books the appointment.",
+            "nullable": true
+          },
+          "customerName": {
+            "type": "string",
+            "description": "The customer's name.",
+            "nullable": true
+          },
+          "customerNotes": {
+            "type": "string",
+            "description": "Notes from the customer associated with this appointment. You can get the value only when you read this bookingAppointment by its ID. You can set this property only when you initially create an appointment with a new customer.",
+            "nullable": true
+          },
+          "customerPhone": {
+            "type": "string",
+            "description": "The customer's phone number.",
+            "nullable": true
+          },
+          "customerTimeZone": {
+            "type": "string",
+            "description": "The time zone of the customer. For a list of possible values, see dateTimeTimeZone.",
+            "nullable": true
+          },
+          "customers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "customerId": {
+                  "type": "string",
+                  "description": "The ID of the bookingCustomer for this appointment. If no ID is specified when an appointment is created, then a new bookingCustomer object is created. Once set, you should consider the customerId immutable.",
+                  "nullable": true
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The customer's name.",
+                  "nullable": true
+                },
+                "emailAddress": {
+                  "type": "string",
+                  "description": "The SMTP address of the bookingCustomer who is booking the appointment",
+                  "nullable": true
+                },
+                "phone": {
+                  "type": "string",
+                  "description": "The customer's phone number.",
+                  "nullable": true
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Notes from the customer associated with this appointment. You can get the value only when reading this bookingAppointment by its ID. You can set this property only when initially creating an appointment with a new customer. After that point, the value is computed from the customer represented by the customerId.",
+                  "nullable": true
+                },
+                "location": {
+                  "anyOf": [
+                    {
+                      "$ref": "microsoft.graph.location"
+                    },
+                    {
+                      "type": "object",
+                      "nullable": true
+                    }
+                  ],
+                  "description": "Represents location information for the bookingCustomer who is booking the appointment."
+                },
+                "timeZone": {
+                  "type": "string",
+                  "description": "The time zone of the customer. For a list of possible values, see dateTimeTimeZone.",
+                  "nullable": true
+                },
+                "customQuestionAnswers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "microsoft.graph.bookingQuestionAnswer"
+                  },
+                  "description": "It consists of the list of custom questions and answers given by the customer as part of the appointment"
+                },
+                "@odata.type": {
+                  "type": "string",
+                  "enum": ["#microsoft.graph.bookingCustomerInformation"]
+                }
+              }
+            }
+          },
+          "endDateTime": {
+            "$ref": "microsoft.graph.dateTimeTimeZone"
+          },
+          "isCustomerAllowedToManageBooking": {
+            "type": "boolean",
+            "description": "Indicates that the customer can manage bookings created by the staff. The default value is false.",
+            "nullable": true
+          },
+          "isLocationOnline": {
+            "type": "boolean",
+            "description": "Indicates that the appointment is held online. The default value is false."
+          },
+          "maximumAttendeesCount": {
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "number",
+            "description": "The maximum number of customers allowed in an appointment. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation."
+          },
+          "optOutOfCustomerEmail": {
+            "type": "boolean",
+            "description": "If true indicates that the bookingCustomer for this appointment doesn't wish to receive a confirmation for this appointment."
+          },
+          "postBuffer": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The amount of time to reserve after the appointment ends, for cleaning up, as an example. The value is expressed in ISO8601 format."
+          },
+          "preBuffer": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The amount of time to reserve before the appointment begins, for preparation, as an example. The value is expressed in ISO8601 format."
+          },
+          "price": {
+            "oneOf": [
+              {
+                "type": "number",
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "$ref": "ReferenceNumeric"
+              }
+            ],
+            "description": "The regular price for an appointment for the specified bookingService."
+          },
+          "priceType": {
+            "$ref": "microsoft.graph.bookingPriceType"
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingReminder"
+            },
+            "description": "The collection of customer reminders sent for this appointment. The value of this property is available only when reading this bookingAppointment by its ID."
+          },
+          "serviceId": {
+            "type": "string",
+            "description": "The ID of the bookingService associated with this appointment.",
+            "nullable": true
+          },
+          "serviceLocation": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.location"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The location where the service is delivered."
+          },
+          "serviceNotes": {
+            "type": "string",
+            "description": "Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID.",
+            "nullable": true
+          },
+          "smsNotificationsEnabled": {
+            "type": "boolean",
+            "description": "If true, indicates SMS notifications will be sent to the customers for the appointment. Default value is false."
+          },
+          "staffMemberIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": "The ID of each bookingStaffMember who is scheduled in this appointment."
+          },
+          "startDateTime": {
+            "$ref": "microsoft.graph.dateTimeTimeZone"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["bookingBusinessId", "bookingAppointmentId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingAppointment"
+      }
+    },
+    {
+      "id": "bookingBusinesses.create",
+      "method": "POST",
+      "path": "/solutions/bookingBusinesses",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Create bookingBusiness",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.physicalAddress"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The street address of the business. The address property, together with phone and webSiteUrl, appear in the footer of a business scheduling page. The attribute type of physicalAddress is not supported in v1.0. Internally we map the addresses to the type others."
+          },
+          "bookingPageSettings": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.bookingPageSettings"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "Settings for the published booking page."
+          },
+          "businessHours": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingWorkHours"
+            },
+            "description": "The hours of operation for the business."
+          },
+          "businessType": {
+            "type": "string",
+            "description": "The type of business.",
+            "nullable": true
+          },
+          "defaultCurrencyIso": {
+            "type": "string",
+            "description": "The code for the currency that the business operates in on Microsoft Bookings.",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The name of the business, which interfaces with customers. This name appears at the top of the business scheduling page."
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address for the business.",
+            "nullable": true
+          },
+          "languageTag": {
+            "type": "string",
+            "description": "The language of the self-service booking page.",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "description": "The telephone number for the business. The phone property, together with address and webSiteUrl, appear in the footer of a business scheduling page.",
+            "nullable": true
+          },
+          "schedulingPolicy": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.bookingSchedulingPolicy"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "Specifies how bookings can be created for this business."
+          },
+          "webSiteUrl": {
+            "type": "string",
+            "description": "The URL of the business web site. The webSiteUrl property, together with address, phone, appear in the footer of a business scheduling page.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["displayName"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingBusiness"
+      }
+    },
+    {
+      "id": "bookingBusinesses.delete",
+      "method": "DELETE",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Delete bookingBusiness",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "ifMatch": {
+            "type": "string",
+            "description": "ETag",
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-Match",
+            "x-corsair-name": "If-Match"
+          }
+        },
+        "required": ["bookingBusinessId"]
+      }
+    },
+    {
+      "id": "bookingBusinesses.get",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Get bookingBusiness",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Select properties to be returned",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$select"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          }
+        },
+        "required": ["bookingBusinessId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingBusiness"
+      }
+    },
+    {
+      "id": "bookingBusinesses.list",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses",
+      "tag": "solutions.bookingBusiness",
+      "summary": "List bookingBusinesses",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "boolean",
+            "description": "Include count of items",
+            "x-corsair-in": "query",
+            "x-corsair-name": "$count"
+          },
+          "query": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "nextLink": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingBusinessCollectionResponse"
+      }
+    },
+    {
+      "id": "bookingBusinesses.publish",
+      "method": "POST",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/publish",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Invoke action publish",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          }
+        },
+        "required": ["bookingBusinessId"]
+      }
+    },
+    {
+      "id": "bookingBusinesses.unpublish",
+      "method": "POST",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/unpublish",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Invoke action unpublish",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          }
+        },
+        "required": ["bookingBusinessId"]
+      }
+    },
+    {
+      "id": "bookingBusinesses.update",
+      "method": "PATCH",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Update bookingbusiness",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.physicalAddress"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The street address of the business. The address property, together with phone and webSiteUrl, appear in the footer of a business scheduling page. The attribute type of physicalAddress is not supported in v1.0. Internally we map the addresses to the type others."
+          },
+          "bookingPageSettings": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.bookingPageSettings"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "Settings for the published booking page."
+          },
+          "businessHours": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingWorkHours"
+            },
+            "description": "The hours of operation for the business."
+          },
+          "businessType": {
+            "type": "string",
+            "description": "The type of business.",
+            "nullable": true
+          },
+          "defaultCurrencyIso": {
+            "type": "string",
+            "description": "The code for the currency that the business operates in on Microsoft Bookings.",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The name of the business, which interfaces with customers. This name appears at the top of the business scheduling page."
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address for the business.",
+            "nullable": true
+          },
+          "languageTag": {
+            "type": "string",
+            "description": "The language of the self-service booking page.",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "description": "The telephone number for the business. The phone property, together with address and webSiteUrl, appear in the footer of a business scheduling page.",
+            "nullable": true
+          },
+          "schedulingPolicy": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.bookingSchedulingPolicy"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "Specifies how bookings can be created for this business."
+          },
+          "webSiteUrl": {
+            "type": "string",
+            "description": "The URL of the business web site. The webSiteUrl property, together with address, phone, appear in the footer of a business scheduling page.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["bookingBusinessId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingBusiness"
+      }
+    },
+    {
+      "id": "customQuestions.create",
+      "method": "POST",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customQuestions",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Create bookingCustomQuestion",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "answerInputType": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.answerInputType"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The expected answer type. The possible values are: text, radioButton, unknownFutureValue."
+          },
+          "answerOptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": "List of possible answer values."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The question."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["bookingBusinessId", "displayName"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingCustomQuestion"
+      }
+    },
+    {
+      "id": "customQuestions.delete",
+      "method": "DELETE",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customQuestions/{bookingCustomQuestion-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Delete bookingCustomQuestion",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingCustomQuestionId": {
+            "type": "string",
+            "description": "The unique identifier of bookingCustomQuestion",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingCustomQuestion-id"
+          },
+          "ifMatch": {
+            "type": "string",
+            "description": "ETag",
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-Match",
+            "x-corsair-name": "If-Match"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingCustomQuestionId"]
+      }
+    },
+    {
+      "id": "customQuestions.get",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customQuestions/{bookingCustomQuestion-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Get bookingCustomQuestion",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingCustomQuestionId": {
+            "type": "string",
+            "description": "The unique identifier of bookingCustomQuestion",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingCustomQuestion-id"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Select properties to be returned",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$select"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingCustomQuestionId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingCustomQuestion"
+      }
+    },
+    {
+      "id": "customQuestions.list",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customQuestions",
+      "tag": "solutions.bookingBusiness",
+      "summary": "List customQuestions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include count of items",
+            "x-corsair-in": "query",
+            "x-corsair-name": "$count"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          },
+          "nextLink": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["bookingBusinessId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingCustomQuestionCollectionResponse"
+      }
+    },
+    {
+      "id": "customQuestions.update",
+      "method": "PATCH",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customQuestions/{bookingCustomQuestion-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Update bookingCustomQuestion",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingCustomQuestionId": {
+            "type": "string",
+            "description": "The unique identifier of bookingCustomQuestion",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingCustomQuestion-id"
+          },
+          "answerInputType": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.answerInputType"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The expected answer type. The possible values are: text, radioButton, unknownFutureValue."
+          },
+          "answerOptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": "List of possible answer values."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The question."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["bookingBusinessId", "bookingCustomQuestionId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingCustomQuestion"
+      }
+    },
+    {
+      "id": "customers.create",
+      "method": "POST",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customers",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Create bookingCustomer",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "@odata.type": {
+            "type": "string",
+            "enum": ["#microsoft.graph.bookingCustomer"]
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.physicalAddress"
+            },
+            "description": "Addresses associated with the customer. The attribute type of physicalAddress isn't supported in v1.0. Internally we map the addresses to the type others."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The name of the customer."
+          },
+          "emailAddress": {
+            "type": "string",
+            "description": "The SMTP address of the customer.",
+            "nullable": true
+          },
+          "phones": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.phone"
+            },
+            "description": "Phone numbers associated with the customer, including home, business, and mobile numbers."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["bookingBusinessId", "@odata.type", "displayName"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingCustomerBase"
+      }
+    },
+    {
+      "id": "customers.delete",
+      "method": "DELETE",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customers/{bookingCustomerBase-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Delete bookingCustomer",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingCustomerBaseId": {
+            "type": "string",
+            "description": "The unique identifier of bookingCustomerBase",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingCustomerBase-id"
+          },
+          "ifMatch": {
+            "type": "string",
+            "description": "ETag",
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-Match",
+            "x-corsair-name": "If-Match"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingCustomerBaseId"]
+      }
+    },
+    {
+      "id": "customers.get",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customers/{bookingCustomerBase-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Get bookingCustomer",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingCustomerBaseId": {
+            "type": "string",
+            "description": "The unique identifier of bookingCustomerBase",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingCustomerBase-id"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Select properties to be returned",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$select"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingCustomerBaseId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingCustomerBase"
+      }
+    },
+    {
+      "id": "customers.list",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customers",
+      "tag": "solutions.bookingBusiness",
+      "summary": "List customers",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include count of items",
+            "x-corsair-in": "query",
+            "x-corsair-name": "$count"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          },
+          "nextLink": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["bookingBusinessId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingCustomerBaseCollectionResponse"
+      }
+    },
+    {
+      "id": "customers.update",
+      "method": "PATCH",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/customers/{bookingCustomerBase-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Update bookingCustomer",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingCustomerBaseId": {
+            "type": "string",
+            "description": "The unique identifier of bookingCustomerBase",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingCustomerBase-id"
+          },
+          "@odata.type": {
+            "type": "string",
+            "enum": ["#microsoft.graph.bookingCustomer"]
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.physicalAddress"
+            },
+            "description": "Addresses associated with the customer. The attribute type of physicalAddress isn't supported in v1.0. Internally we map the addresses to the type others."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The name of the customer."
+          },
+          "emailAddress": {
+            "type": "string",
+            "description": "The SMTP address of the customer.",
+            "nullable": true
+          },
+          "phones": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.phone"
+            },
+            "description": "Phone numbers associated with the customer, including home, business, and mobile numbers."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["bookingBusinessId", "bookingCustomerBaseId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingCustomerBase"
+      }
+    },
+    {
+      "id": "services.create",
+      "method": "POST",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/services",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Create bookingService",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "additionalInformation": {
+            "type": "string",
+            "description": "Additional information that is sent to the customer when an appointment is confirmed.",
+            "nullable": true
+          },
+          "customQuestions": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingQuestionAssignment"
+            },
+            "description": "Contains the set of custom questions associated with a particular service."
+          },
+          "defaultDuration": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The default length of the service, represented in numbers of days, hours, minutes, and seconds. For example, P11D23H59M59.999999999999S."
+          },
+          "defaultLocation": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.location"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The default physical location for the service."
+          },
+          "defaultPrice": {
+            "oneOf": [
+              {
+                "type": "number",
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "$ref": "ReferenceNumeric"
+              }
+            ],
+            "description": "The default monetary price for the service."
+          },
+          "defaultPriceType": {
+            "$ref": "microsoft.graph.bookingPriceType"
+          },
+          "defaultReminders": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingReminder"
+            },
+            "description": "The default set of reminders for an appointment of this service. The value of this property is available only when reading this bookingService by its ID."
+          },
+          "description": {
+            "type": "string",
+            "description": "A text description for the service.",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "description": "A service name."
+          },
+          "isAnonymousJoinEnabled": {
+            "type": "boolean",
+            "description": "Indicates if an anonymousJoinWebUrl(webrtcUrl) is generated for the appointment booked for this service. The default value is false."
+          },
+          "isCustomerAllowedToManageBooking": {
+            "type": "boolean",
+            "description": "Indicates that the customer can manage bookings created by the staff. The default value is false.",
+            "nullable": true
+          },
+          "isHiddenFromCustomers": {
+            "type": "boolean",
+            "description": "True indicates that this service isn't available to customers for booking."
+          },
+          "isLocationOnline": {
+            "type": "boolean",
+            "description": "Indicates that the appointments for the service are held online. The default value is false."
+          },
+          "languageTag": {
+            "type": "string",
+            "description": "The language of the self-service booking page."
+          },
+          "maximumAttendeesCount": {
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "number",
+            "description": "The maximum number of customers allowed in a service. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Additional information about this service.",
+            "nullable": true
+          },
+          "postBuffer": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The time to buffer after an appointment for this service ends, and before the next customer appointment can be booked."
+          },
+          "preBuffer": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The time to buffer before an appointment for this service can start."
+          },
+          "schedulingPolicy": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.bookingSchedulingPolicy"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The set of policies that determine how appointments for this type of service should be created and managed."
+          },
+          "smsNotificationsEnabled": {
+            "type": "boolean",
+            "description": "True indicates SMS notifications can be sent to the customers for the appointment of the service. Default value is false."
+          },
+          "staffMemberIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Represents those staff members who provide this service."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["bookingBusinessId", "displayName"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingService"
+      }
+    },
+    {
+      "id": "services.delete",
+      "method": "DELETE",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/services/{bookingService-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Delete bookingService",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingServiceId": {
+            "type": "string",
+            "description": "The unique identifier of bookingService",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingService-id"
+          },
+          "ifMatch": {
+            "type": "string",
+            "description": "ETag",
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-Match",
+            "x-corsair-name": "If-Match"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingServiceId"]
+      }
+    },
+    {
+      "id": "services.get",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/services/{bookingService-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Get bookingService",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingServiceId": {
+            "type": "string",
+            "description": "The unique identifier of bookingService",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingService-id"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Select properties to be returned",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$select"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingServiceId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingService"
+      }
+    },
+    {
+      "id": "services.list",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/services",
+      "tag": "solutions.bookingBusiness",
+      "summary": "List services",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include count of items",
+            "x-corsair-in": "query",
+            "x-corsair-name": "$count"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          },
+          "nextLink": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["bookingBusinessId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingServiceCollectionResponse"
+      }
+    },
+    {
+      "id": "services.update",
+      "method": "PATCH",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/services/{bookingService-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Update bookingservice",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingServiceId": {
+            "type": "string",
+            "description": "The unique identifier of bookingService",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingService-id"
+          },
+          "additionalInformation": {
+            "type": "string",
+            "description": "Additional information that is sent to the customer when an appointment is confirmed.",
+            "nullable": true
+          },
+          "customQuestions": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingQuestionAssignment"
+            },
+            "description": "Contains the set of custom questions associated with a particular service."
+          },
+          "defaultDuration": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The default length of the service, represented in numbers of days, hours, minutes, and seconds. For example, P11D23H59M59.999999999999S."
+          },
+          "defaultLocation": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.location"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The default physical location for the service."
+          },
+          "defaultPrice": {
+            "oneOf": [
+              {
+                "type": "number",
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "$ref": "ReferenceNumeric"
+              }
+            ],
+            "description": "The default monetary price for the service."
+          },
+          "defaultPriceType": {
+            "$ref": "microsoft.graph.bookingPriceType"
+          },
+          "defaultReminders": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingReminder"
+            },
+            "description": "The default set of reminders for an appointment of this service. The value of this property is available only when reading this bookingService by its ID."
+          },
+          "description": {
+            "type": "string",
+            "description": "A text description for the service.",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "description": "A service name."
+          },
+          "isAnonymousJoinEnabled": {
+            "type": "boolean",
+            "description": "Indicates if an anonymousJoinWebUrl(webrtcUrl) is generated for the appointment booked for this service. The default value is false."
+          },
+          "isCustomerAllowedToManageBooking": {
+            "type": "boolean",
+            "description": "Indicates that the customer can manage bookings created by the staff. The default value is false.",
+            "nullable": true
+          },
+          "isHiddenFromCustomers": {
+            "type": "boolean",
+            "description": "True indicates that this service isn't available to customers for booking."
+          },
+          "isLocationOnline": {
+            "type": "boolean",
+            "description": "Indicates that the appointments for the service are held online. The default value is false."
+          },
+          "languageTag": {
+            "type": "string",
+            "description": "The language of the self-service booking page."
+          },
+          "maximumAttendeesCount": {
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "type": "number",
+            "description": "The maximum number of customers allowed in a service. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Additional information about this service.",
+            "nullable": true
+          },
+          "postBuffer": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The time to buffer after an appointment for this service ends, and before the next customer appointment can be booked."
+          },
+          "preBuffer": {
+            "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+            "type": "string",
+            "description": "The time to buffer before an appointment for this service can start."
+          },
+          "schedulingPolicy": {
+            "anyOf": [
+              {
+                "$ref": "microsoft.graph.bookingSchedulingPolicy"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ],
+            "description": "The set of policies that determine how appointments for this type of service should be created and managed."
+          },
+          "smsNotificationsEnabled": {
+            "type": "boolean",
+            "description": "True indicates SMS notifications can be sent to the customers for the appointment of the service. Default value is false."
+          },
+          "staffMemberIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Represents those staff members who provide this service."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["bookingBusinessId", "bookingServiceId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingService"
+      }
+    },
+    {
+      "id": "staffMembers.create",
+      "method": "POST",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/staffMembers",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Create bookingStaffMember",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "@odata.type": {
+            "type": "string",
+            "enum": ["#microsoft.graph.bookingStaffMember"]
+          },
+          "availabilityIsAffectedByPersonalCalendar": {
+            "type": "boolean",
+            "description": "True means that if the staff member is a Microsoft 365 user, the Bookings API would verify the staff member's availability in their personal calendar in Microsoft 365, before making a booking."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The name of the staff member, as displayed to customers. Required."
+          },
+          "emailAddress": {
+            "type": "string",
+            "description": "The email address of the staff member. This email address can be in the same Microsoft 365 tenant as the business, or in a different email domain. This email address can be used if the sendConfirmationsToOwner property is set to true in the scheduling policy of the business. Required.",
+            "nullable": true
+          },
+          "isEmailNotificationEnabled": {
+            "type": "boolean",
+            "description": "Indicates that a staff member is notified via email when a booking assigned to them is created or changed. The default value is true."
+          },
+          "role": {
+            "$ref": "microsoft.graph.bookingStaffRole"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The time zone of the staff member. For a list of possible values, see dateTimeTimeZone.",
+            "nullable": true
+          },
+          "useBusinessHours": {
+            "type": "boolean",
+            "description": "True means the staff member's availability is as specified in the businessHours property of the business. False means the availability is determined by the staff member's workingHours property setting."
+          },
+          "workingHours": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingWorkHours"
+            },
+            "description": "The range of hours each day of the week that the staff member is available for booking. By default, they're initialized to be the same as the businessHours property of the business."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "bookingBusinessId",
+          "@odata.type",
+          "displayName",
+          "emailAddress",
+          "role"
+        ]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingStaffMemberBase"
+      }
+    },
+    {
+      "id": "staffMembers.delete",
+      "method": "DELETE",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/staffMembers/{bookingStaffMemberBase-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Delete bookingStaffMember",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingStaffMemberBaseId": {
+            "type": "string",
+            "description": "The unique identifier of bookingStaffMemberBase",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingStaffMemberBase-id"
+          },
+          "ifMatch": {
+            "type": "string",
+            "description": "ETag",
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-Match",
+            "x-corsair-name": "If-Match"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingStaffMemberBaseId"]
+      }
+    },
+    {
+      "id": "staffMembers.get",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/staffMembers/{bookingStaffMemberBase-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Get bookingStaffMember",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingStaffMemberBaseId": {
+            "type": "string",
+            "description": "The unique identifier of bookingStaffMemberBase",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingStaffMemberBase-id"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Select properties to be returned",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$select"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          }
+        },
+        "required": ["bookingBusinessId", "bookingStaffMemberBaseId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingStaffMemberBase"
+      }
+    },
+    {
+      "id": "staffMembers.list",
+      "method": "GET",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/staffMembers",
+      "tag": "solutions.bookingBusiness",
+      "summary": "List staffMembers",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include count of items",
+            "x-corsair-in": "query",
+            "x-corsair-name": "$count"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expand related entities",
+            "x-corsair-in": "query",
+            "x-corsair-join": ",",
+            "x-corsair-name": "$expand"
+          },
+          "nextLink": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["bookingBusinessId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingStaffMemberBaseCollectionResponse"
+      }
+    },
+    {
+      "id": "staffMembers.update",
+      "method": "PATCH",
+      "path": "/solutions/bookingBusinesses/{bookingBusiness-id}/staffMembers/{bookingStaffMemberBase-id}",
+      "tag": "solutions.bookingBusiness",
+      "summary": "Update bookingstaffmember",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bookingBusinessId": {
+            "type": "string",
+            "description": "The unique identifier of bookingBusiness",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingBusiness-id"
+          },
+          "bookingStaffMemberBaseId": {
+            "type": "string",
+            "description": "The unique identifier of bookingStaffMemberBase",
+            "x-corsair-in": "path",
+            "x-corsair-name": "bookingStaffMemberBase-id"
+          },
+          "@odata.type": {
+            "type": "string",
+            "enum": ["#microsoft.graph.bookingStaffMember"]
+          },
+          "availabilityIsAffectedByPersonalCalendar": {
+            "type": "boolean",
+            "description": "True means that if the staff member is a Microsoft 365 user, the Bookings API would verify the staff member's availability in their personal calendar in Microsoft 365, before making a booking."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The name of the staff member, as displayed to customers. Required."
+          },
+          "emailAddress": {
+            "type": "string",
+            "description": "The email address of the staff member. This email address can be in the same Microsoft 365 tenant as the business, or in a different email domain. This email address can be used if the sendConfirmationsToOwner property is set to true in the scheduling policy of the business. Required.",
+            "nullable": true
+          },
+          "isEmailNotificationEnabled": {
+            "type": "boolean",
+            "description": "Indicates that a staff member is notified via email when a booking assigned to them is created or changed. The default value is true."
+          },
+          "role": {
+            "$ref": "microsoft.graph.bookingStaffRole"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The time zone of the staff member. For a list of possible values, see dateTimeTimeZone.",
+            "nullable": true
+          },
+          "useBusinessHours": {
+            "type": "boolean",
+            "description": "True means the staff member's availability is as specified in the businessHours property of the business. False means the availability is determined by the staff member's workingHours property setting."
+          },
+          "workingHours": {
+            "type": "array",
+            "items": {
+              "$ref": "microsoft.graph.bookingWorkHours"
+            },
+            "description": "The range of hours each day of the week that the staff member is available for booking. By default, they're initialized to be the same as the businessHours property of the business."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["bookingBusinessId", "bookingStaffMemberBaseId"]
+      },
+      "output": {
+        "$ref": "microsoft.graph.bookingStaffMemberBase"
+      }
+    }
+  ],
+  "definitions": {
+    "BaseCollectionPaginationCountResponse": {
+      "type": "object",
+      "properties": {
+        "@odata.count": {
+          "type": "integer",
+          "nullable": true
+        },
+        "@odata.nextLink": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "ReferenceNumeric": {
+      "enum": ["-INF", "INF", "NaN"],
+      "type": "string",
+      "nullable": true
+    },
+    "microsoft.graph.answerInputType": {
+      "enum": ["text", "radioButton", "unknownFutureValue"],
+      "type": "string"
+    },
+    "microsoft.graph.bookingAppointment": {
+      "allOf": [
+        {
+          "$ref": "microsoft.graph.entity"
+        },
+        {
+          "required": [],
+          "type": "object",
+          "properties": {
+            "additionalInformation": {
+              "type": "string",
+              "description": "Additional information that is sent to the customer when an appointment is confirmed.",
+              "nullable": true
+            },
+            "anonymousJoinWebUrl": {
+              "type": "string",
+              "description": "The URL of the meeting to join anonymously.",
+              "nullable": true
+            },
+            "appointmentLabel": {
+              "type": "string",
+              "description": "The custom label that can be stamped on this appointment by users.",
+              "nullable": true
+            },
+            "createdDateTime": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
+              "type": "string",
+              "description": "The date, time, and time zone when the appointment was created. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.",
+              "nullable": true
+            },
+            "customerEmailAddress": {
+              "type": "string",
+              "description": "The SMTP address of the bookingCustomer who books the appointment.",
+              "nullable": true
+            },
+            "customerName": {
+              "type": "string",
+              "description": "The customer's name.",
+              "nullable": true
+            },
+            "customerNotes": {
+              "type": "string",
+              "description": "Notes from the customer associated with this appointment. You can get the value only when you read this bookingAppointment by its ID. You can set this property only when you initially create an appointment with a new customer.",
+              "nullable": true
+            },
+            "customerPhone": {
+              "type": "string",
+              "description": "The customer's phone number.",
+              "nullable": true
+            },
+            "customers": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingCustomerInformationBase"
+              },
+              "description": "A collection of customer properties for an appointment. An appointment contains a list of customer information and each unit will indicate the properties of a customer who is part of that appointment. Optional."
+            },
+            "customerTimeZone": {
+              "type": "string",
+              "description": "The time zone of the customer. For a list of possible values, see dateTimeTimeZone.",
+              "nullable": true
+            },
+            "duration": {
+              "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+              "type": "string",
+              "description": "The length of the appointment, denoted in ISO8601 format.",
+              "readOnly": true
+            },
+            "endDateTime": {
+              "$ref": "microsoft.graph.dateTimeTimeZone"
+            },
+            "filledAttendeesCount": {
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "number",
+              "description": "The current number of customers in the appointment.",
+              "readOnly": true
+            },
+            "isCustomerAllowedToManageBooking": {
+              "type": "boolean",
+              "description": "Indicates that the customer can manage bookings created by the staff. The default value is false.",
+              "nullable": true
+            },
+            "isLocationOnline": {
+              "type": "boolean",
+              "description": "Indicates that the appointment is held online. The default value is false."
+            },
+            "joinWebUrl": {
+              "type": "string",
+              "description": "The URL of the online meeting for the appointment.",
+              "nullable": true
+            },
+            "lastUpdatedDateTime": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
+              "type": "string",
+              "description": "The date, time, and time zone when the booking business was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.",
+              "nullable": true
+            },
+            "maximumAttendeesCount": {
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "number",
+              "description": "The maximum number of customers allowed in an appointment. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation."
+            },
+            "optOutOfCustomerEmail": {
+              "type": "boolean",
+              "description": "If true indicates that the bookingCustomer for this appointment doesn't wish to receive a confirmation for this appointment."
+            },
+            "postBuffer": {
+              "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+              "type": "string",
+              "description": "The amount of time to reserve after the appointment ends, for cleaning up, as an example. The value is expressed in ISO8601 format."
+            },
+            "preBuffer": {
+              "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+              "type": "string",
+              "description": "The amount of time to reserve before the appointment begins, for preparation, as an example. The value is expressed in ISO8601 format."
+            },
+            "price": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "nullable": true
+                },
+                {
+                  "type": "string",
+                  "nullable": true
+                },
+                {
+                  "$ref": "ReferenceNumeric"
+                }
+              ],
+              "description": "The regular price for an appointment for the specified bookingService."
+            },
+            "priceType": {
+              "$ref": "microsoft.graph.bookingPriceType"
+            },
+            "reminders": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingReminder"
+              },
+              "description": "The collection of customer reminders sent for this appointment. The value of this property is available only when reading this bookingAppointment by its ID."
+            },
+            "selfServiceAppointmentId": {
+              "type": "string",
+              "description": "Another tracking ID for the appointment, if the appointment was created directly by the customer on the scheduling page, as opposed to by a staff member on behalf of the customer.",
+              "nullable": true
+            },
+            "serviceId": {
+              "type": "string",
+              "description": "The ID of the bookingService associated with this appointment.",
+              "nullable": true
+            },
+            "serviceLocation": {
+              "anyOf": [
+                {
+                  "$ref": "microsoft.graph.location"
+                },
+                {
+                  "type": "object",
+                  "nullable": true
+                }
+              ],
+              "description": "The location where the service is delivered."
+            },
+            "serviceName": {
+              "type": "string",
+              "description": "The name of the bookingService associated with this appointment.This property is optional when creating a new appointment. If not specified, it's computed from the service associated with the appointment by the serviceId property."
+            },
+            "serviceNotes": {
+              "type": "string",
+              "description": "Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID.",
+              "nullable": true
+            },
+            "smsNotificationsEnabled": {
+              "type": "boolean",
+              "description": "If true, indicates SMS notifications will be sent to the customers for the appointment. Default value is false."
+            },
+            "staffMemberIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "nullable": true
+              },
+              "description": "The ID of each bookingStaffMember who is scheduled in this appointment."
+            },
+            "startDateTime": {
+              "$ref": "microsoft.graph.dateTimeTimeZone"
+            },
+            "@odata.type": {
+              "type": "string"
+            }
+          },
+          "description": "Represents a booked appointment of a service by a customer in a business."
+        }
+      ]
+    },
+    "microsoft.graph.bookingAppointmentCollectionResponse": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "BaseCollectionPaginationCountResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingAppointment"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "microsoft.graph.bookingBusiness": {
+      "allOf": [
+        {
+          "$ref": "microsoft.graph.entity"
+        },
+        {
+          "required": [],
+          "type": "object",
+          "properties": {
+            "address": {
+              "anyOf": [
+                {
+                  "$ref": "microsoft.graph.physicalAddress"
+                },
+                {
+                  "type": "object",
+                  "nullable": true
+                }
+              ],
+              "description": "The street address of the business. The address property, together with phone and webSiteUrl, appear in the footer of a business scheduling page. The attribute type of physicalAddress is not supported in v1.0. Internally we map the addresses to the type others."
+            },
+            "bookingPageSettings": {
+              "anyOf": [
+                {
+                  "$ref": "microsoft.graph.bookingPageSettings"
+                },
+                {
+                  "type": "object",
+                  "nullable": true
+                }
+              ],
+              "description": "Settings for the published booking page."
+            },
+            "businessHours": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingWorkHours"
+              },
+              "description": "The hours of operation for the business."
+            },
+            "businessType": {
+              "type": "string",
+              "description": "The type of business.",
+              "nullable": true
+            },
+            "createdDateTime": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
+              "type": "string",
+              "description": "The date, time, and time zone when the booking business was created. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.",
+              "nullable": true
+            },
+            "defaultCurrencyIso": {
+              "type": "string",
+              "description": "The code for the currency that the business operates in on Microsoft Bookings.",
+              "nullable": true
+            },
+            "displayName": {
+              "type": "string",
+              "description": "The name of the business, which interfaces with customers. This name appears at the top of the business scheduling page."
+            },
+            "email": {
+              "type": "string",
+              "description": "The email address for the business.",
+              "nullable": true
+            },
+            "isPublished": {
+              "type": "boolean",
+              "description": "The scheduling page has been made available to external customers. Use the publish and unpublish actions to set this property. Read-only.",
+              "nullable": true,
+              "readOnly": true
+            },
+            "languageTag": {
+              "type": "string",
+              "description": "The language of the self-service booking page.",
+              "nullable": true
+            },
+            "lastUpdatedDateTime": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
+              "type": "string",
+              "description": "The date, time, and time zone when the booking business was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.",
+              "nullable": true
+            },
+            "phone": {
+              "type": "string",
+              "description": "The telephone number for the business. The phone property, together with address and webSiteUrl, appear in the footer of a business scheduling page.",
+              "nullable": true
+            },
+            "publicUrl": {
+              "type": "string",
+              "description": "The URL for the scheduling page, which is set after you publish or unpublish the page. Read-only.",
+              "nullable": true,
+              "readOnly": true
+            },
+            "schedulingPolicy": {
+              "anyOf": [
+                {
+                  "$ref": "microsoft.graph.bookingSchedulingPolicy"
+                },
+                {
+                  "type": "object",
+                  "nullable": true
+                }
+              ],
+              "description": "Specifies how bookings can be created for this business."
+            },
+            "webSiteUrl": {
+              "type": "string",
+              "description": "The URL of the business web site. The webSiteUrl property, together with address, phone, appear in the footer of a business scheduling page.",
+              "nullable": true
+            },
+            "appointments": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingAppointment"
+              },
+              "description": "All the appointments of this business. Read-only. Nullable."
+            },
+            "calendarView": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingAppointment"
+              },
+              "description": "The set of appointments of this business in a specified date range. Read-only. Nullable."
+            },
+            "customers": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingCustomerBase"
+              },
+              "description": "All the customers of this business. Read-only. Nullable."
+            },
+            "customQuestions": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingCustomQuestion"
+              },
+              "description": "All the custom questions of this business. Read-only. Nullable."
+            },
+            "services": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingService"
+              },
+              "description": "All the services offered by this business. Read-only. Nullable."
+            },
+            "staffMembers": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingStaffMemberBase"
+              },
+              "description": "All the staff members that provide services in this business. Read-only. Nullable."
+            },
+            "@odata.type": {
+              "type": "string"
+            }
+          },
+          "description": "Represents a Microsoft Bookings Business."
+        }
+      ]
+    },
+    "microsoft.graph.bookingBusinessCollectionResponse": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "BaseCollectionPaginationCountResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingBusiness"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "microsoft.graph.bookingCustomQuestion": {
+      "allOf": [
+        {
+          "$ref": "microsoft.graph.entity"
+        },
+        {
+          "required": [],
+          "type": "object",
+          "properties": {
+            "answerInputType": {
+              "anyOf": [
+                {
+                  "$ref": "microsoft.graph.answerInputType"
+                },
+                {
+                  "type": "object",
+                  "nullable": true
+                }
+              ],
+              "description": "The expected answer type. The possible values are: text, radioButton, unknownFutureValue."
+            },
+            "answerOptions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "nullable": true
+              },
+              "description": "List of possible answer values."
+            },
+            "createdDateTime": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
+              "type": "string",
+              "description": "The date, time, and time zone when the custom question was created. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.",
+              "nullable": true
+            },
+            "displayName": {
+              "type": "string",
+              "description": "The question."
+            },
+            "lastUpdatedDateTime": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
+              "type": "string",
+              "description": "The date, time, and time zone when the custom question was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.",
+              "nullable": true
+            },
+            "@odata.type": {
+              "type": "string"
+            }
+          },
+          "description": "Represents a custom question of the business."
+        }
+      ]
+    },
+    "microsoft.graph.bookingCustomQuestionCollectionResponse": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "BaseCollectionPaginationCountResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingCustomQuestion"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "microsoft.graph.bookingCustomerBase": {
+      "allOf": [
+        {
+          "$ref": "microsoft.graph.entity"
+        },
+        {
+          "required": [],
+          "type": "object",
+          "properties": {
+            "@odata.type": {
+              "type": "string"
+            }
+          },
+          "description": "Booking entities that provide a display name."
+        }
+      ]
+    },
+    "microsoft.graph.bookingCustomerBaseCollectionResponse": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "BaseCollectionPaginationCountResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingCustomerBase"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "microsoft.graph.bookingCustomerInformationBase": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.bookingPageAccessControl": {
+      "enum": [
+        "unrestricted",
+        "restrictedToOrganization",
+        "unknownFutureValue"
+      ],
+      "type": "string"
+    },
+    "microsoft.graph.bookingPageSettings": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "accessControl": {
+          "$ref": "microsoft.graph.bookingPageAccessControl"
+        },
+        "bookingPageColorCode": {
+          "type": "string",
+          "description": "Custom color for the booking page. The value should be in Hex format. For example, #123456."
+        },
+        "businessTimeZone": {
+          "type": "string",
+          "description": "The time zone of the customer. For a list of possible values, see dateTimeTimeZone."
+        },
+        "customerConsentMessage": {
+          "type": "string",
+          "description": "The personal data collection and usage consent message in the booking page."
+        },
+        "enforceOneTimePassword": {
+          "type": "boolean",
+          "description": "Determines whether the one-time password is required to create an appointment. The default value is false."
+        },
+        "isBusinessLogoDisplayEnabled": {
+          "type": "boolean",
+          "description": "Indicates whether the business logo is displayed on the booking page. The default value is false."
+        },
+        "isCustomerConsentEnabled": {
+          "type": "boolean",
+          "description": "Enables personal data collection and the usage consent toggle on the booking page. The default value is false."
+        },
+        "isSearchEngineIndexabilityDisabled": {
+          "type": "boolean",
+          "description": "Indicates whether web crawlers index this page. The defaults value is false."
+        },
+        "isTimeSlotTimeZoneSetToBusinessTimeZone": {
+          "type": "boolean",
+          "description": "Indicates whether the time zone of the time slot is set to the time zone of the business. The default value is false."
+        },
+        "privacyPolicyWebUrl": {
+          "type": "string",
+          "description": "URL of a webpage that provides the terms and conditions of the business. If a privacy policy isn't included, the following text appears on the booking page as default: 'The policies and practices of {bookingbusinessname} apply to the use of your data.'"
+        },
+        "termsAndConditionsWebUrl": {
+          "type": "string",
+          "description": "URL of a webpage that provides the terms and conditions of the business."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.bookingPriceType": {
+      "enum": [
+        "undefined",
+        "fixedPrice",
+        "startingAt",
+        "hourly",
+        "free",
+        "priceVaries",
+        "callUs",
+        "notSet",
+        "unknownFutureValue"
+      ],
+      "type": "string",
+      "description": "Represents the type of pricing of a booking service."
+    },
+    "microsoft.graph.bookingQuestionAnswer": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": "string",
+          "description": "The answer given by the user in case the answerInputType is text.",
+          "nullable": true
+        },
+        "answerInputType": {
+          "anyOf": [
+            {
+              "$ref": "microsoft.graph.answerInputType"
+            },
+            {
+              "type": "object",
+              "nullable": true
+            }
+          ],
+          "description": "The expected answer type. The possible values are: text, radioButton, unknownFutureValue."
+        },
+        "answerOptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": "In case the answerInputType is radioButton, this will consists of a list of possible answer values."
+        },
+        "isRequired": {
+          "type": "boolean",
+          "description": "Indicates whether it is mandatory to answer the custom question.",
+          "nullable": true
+        },
+        "question": {
+          "type": "string",
+          "description": "The question.",
+          "nullable": true
+        },
+        "questionId": {
+          "type": "string",
+          "description": "The ID of the custom question.",
+          "nullable": true
+        },
+        "selectedOptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": "The answers selected by the user."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.bookingQuestionAssignment": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "isRequired": {
+          "type": "boolean",
+          "description": "Indicates whether it's mandatory to answer the custom question."
+        },
+        "questionId": {
+          "type": "string",
+          "description": "The ID of the custom question."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.bookingReminder": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "The message in the reminder."
+        },
+        "offset": {
+          "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+          "type": "string",
+          "description": "The amount of time before the start of an appointment that the reminder should be sent. It's denoted in ISO 8601 format."
+        },
+        "recipients": {
+          "$ref": "microsoft.graph.bookingReminderRecipients"
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      },
+      "description": "This type represents when and to whom to send an e-mail reminder."
+    },
+    "microsoft.graph.bookingReminderRecipients": {
+      "enum": ["allAttendees", "staff", "customer", "unknownFutureValue"],
+      "type": "string"
+    },
+    "microsoft.graph.bookingSchedulingPolicy": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "allowStaffSelection": {
+          "type": "boolean",
+          "description": "True to allow customers to choose a specific person for the booking."
+        },
+        "customAvailabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "microsoft.graph.bookingsAvailabilityWindow"
+          },
+          "description": "Custom availability of the service in a given time frame."
+        },
+        "generalAvailability": {
+          "anyOf": [
+            {
+              "$ref": "microsoft.graph.bookingsAvailability"
+            },
+            {
+              "type": "object",
+              "nullable": true
+            }
+          ],
+          "description": "General availability of the service defined by the scheduling policy."
+        },
+        "isMeetingInviteToCustomersEnabled": {
+          "type": "boolean",
+          "description": "Indicates whether the meeting invite is sent to the customers. The default value is false.",
+          "nullable": true
+        },
+        "maximumAdvance": {
+          "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+          "type": "string",
+          "description": "Maximum number of days in advance that a booking can be made. It follows the ISO 8601 format."
+        },
+        "minimumLeadTime": {
+          "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+          "type": "string",
+          "description": "The minimum amount of time before which bookings and cancellations must be made. It follows the ISO 8601 format."
+        },
+        "sendConfirmationsToOwner": {
+          "type": "boolean",
+          "description": "True to notify the business via email when a booking is created or changed. Use the email address specified in the email property of the bookingBusiness entity for the business."
+        },
+        "timeSlotInterval": {
+          "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+          "type": "string",
+          "description": "Duration of each time slot, denoted in ISO 8601 format."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      },
+      "description": "This type represents the set of policies that dictate how bookings can be created in a Booking Calendar."
+    },
+    "microsoft.graph.bookingService": {
+      "allOf": [
+        {
+          "$ref": "microsoft.graph.entity"
+        },
+        {
+          "required": [],
+          "type": "object",
+          "properties": {
+            "additionalInformation": {
+              "type": "string",
+              "description": "Additional information that is sent to the customer when an appointment is confirmed.",
+              "nullable": true
+            },
+            "createdDateTime": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
+              "type": "string",
+              "description": "The date, time, and time zone when the service was created. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.",
+              "nullable": true
+            },
+            "customQuestions": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingQuestionAssignment"
+              },
+              "description": "Contains the set of custom questions associated with a particular service."
+            },
+            "defaultDuration": {
+              "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+              "type": "string",
+              "description": "The default length of the service, represented in numbers of days, hours, minutes, and seconds. For example, P11D23H59M59.999999999999S."
+            },
+            "defaultLocation": {
+              "anyOf": [
+                {
+                  "$ref": "microsoft.graph.location"
+                },
+                {
+                  "type": "object",
+                  "nullable": true
+                }
+              ],
+              "description": "The default physical location for the service."
+            },
+            "defaultPrice": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "nullable": true
+                },
+                {
+                  "type": "string",
+                  "nullable": true
+                },
+                {
+                  "$ref": "ReferenceNumeric"
+                }
+              ],
+              "description": "The default monetary price for the service."
+            },
+            "defaultPriceType": {
+              "$ref": "microsoft.graph.bookingPriceType"
+            },
+            "defaultReminders": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingReminder"
+              },
+              "description": "The default set of reminders for an appointment of this service. The value of this property is available only when reading this bookingService by its ID."
+            },
+            "description": {
+              "type": "string",
+              "description": "A text description for the service.",
+              "nullable": true
+            },
+            "displayName": {
+              "type": "string",
+              "description": "A service name."
+            },
+            "isAnonymousJoinEnabled": {
+              "type": "boolean",
+              "description": "Indicates if an anonymousJoinWebUrl(webrtcUrl) is generated for the appointment booked for this service. The default value is false."
+            },
+            "isCustomerAllowedToManageBooking": {
+              "type": "boolean",
+              "description": "Indicates that the customer can manage bookings created by the staff. The default value is false.",
+              "nullable": true
+            },
+            "isHiddenFromCustomers": {
+              "type": "boolean",
+              "description": "True indicates that this service isn't available to customers for booking."
+            },
+            "isLocationOnline": {
+              "type": "boolean",
+              "description": "Indicates that the appointments for the service are held online. The default value is false."
+            },
+            "languageTag": {
+              "type": "string",
+              "description": "The language of the self-service booking page."
+            },
+            "lastUpdatedDateTime": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
+              "type": "string",
+              "description": "The date, time, and time zone when the service was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.",
+              "nullable": true
+            },
+            "maximumAttendeesCount": {
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "number",
+              "description": "The maximum number of customers allowed in a service. If maximumAttendeesCount of the service is greater than 1, pass valid customer IDs while creating or updating an appointment. To create a customer, use the Create bookingCustomer operation."
+            },
+            "notes": {
+              "type": "string",
+              "description": "Additional information about this service.",
+              "nullable": true
+            },
+            "postBuffer": {
+              "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+              "type": "string",
+              "description": "The time to buffer after an appointment for this service ends, and before the next customer appointment can be booked."
+            },
+            "preBuffer": {
+              "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$",
+              "type": "string",
+              "description": "The time to buffer before an appointment for this service can start."
+            },
+            "schedulingPolicy": {
+              "anyOf": [
+                {
+                  "$ref": "microsoft.graph.bookingSchedulingPolicy"
+                },
+                {
+                  "type": "object",
+                  "nullable": true
+                }
+              ],
+              "description": "The set of policies that determine how appointments for this type of service should be created and managed."
+            },
+            "smsNotificationsEnabled": {
+              "type": "boolean",
+              "description": "True indicates SMS notifications can be sent to the customers for the appointment of the service. Default value is false."
+            },
+            "staffMemberIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "nullable": true
+              },
+              "description": "Represents those staff members who provide this service."
+            },
+            "webUrl": {
+              "type": "string",
+              "description": "The URL a customer uses to access the service.",
+              "nullable": true,
+              "readOnly": true
+            },
+            "@odata.type": {
+              "type": "string"
+            }
+          },
+          "description": "Represents a particular service offered by a booking business."
+        }
+      ]
+    },
+    "microsoft.graph.bookingServiceCollectionResponse": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "BaseCollectionPaginationCountResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingService"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "microsoft.graph.bookingStaffMemberBase": {
+      "allOf": [
+        {
+          "$ref": "microsoft.graph.entity"
+        },
+        {
+          "required": [],
+          "type": "object",
+          "properties": {
+            "@odata.type": {
+              "type": "string"
+            }
+          },
+          "description": "Booking entities that provide a display name."
+        }
+      ]
+    },
+    "microsoft.graph.bookingStaffMemberBaseCollectionResponse": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "BaseCollectionPaginationCountResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "microsoft.graph.bookingStaffMemberBase"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "microsoft.graph.bookingStaffRole": {
+      "enum": [
+        "guest",
+        "administrator",
+        "viewer",
+        "externalGuest",
+        "unknownFutureValue",
+        "scheduler",
+        "teamMember"
+      ],
+      "type": "string"
+    },
+    "microsoft.graph.bookingWorkHours": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "day": {
+          "$ref": "microsoft.graph.dayOfWeek"
+        },
+        "timeSlots": {
+          "type": "array",
+          "items": {
+            "$ref": "microsoft.graph.bookingWorkTimeSlot"
+          },
+          "description": "A list of start/end times during a day."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      },
+      "description": "This type represents the set of working hours in a single day of the week."
+    },
+    "microsoft.graph.bookingWorkTimeSlot": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "endTime": {
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?$",
+          "type": "string",
+          "description": "The time of the day when work stops. For example, 17:00:00.0000000."
+        },
+        "startTime": {
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?$",
+          "type": "string",
+          "description": "The time of the day when work starts. For example, 08:00:00.0000000."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.bookingsAvailability": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "availabilityType": {
+          "$ref": "microsoft.graph.bookingsServiceAvailabilityType"
+        },
+        "businessHours": {
+          "type": "array",
+          "items": {
+            "$ref": "microsoft.graph.bookingWorkHours"
+          },
+          "description": "The hours of operation in a week. The business hours value is set to null if the availability type isn't customWeeklyHours."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.bookingsAvailabilityWindow": {
+      "allOf": [
+        {
+          "$ref": "microsoft.graph.bookingsAvailability"
+        },
+        {
+          "required": [],
+          "type": "object",
+          "properties": {
+            "endDate": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$",
+              "type": "string",
+              "description": "End date of the availability window.",
+              "nullable": true
+            },
+            "startDate": {
+              "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$",
+              "type": "string",
+              "description": "Start date of the availability window.",
+              "nullable": true
+            },
+            "@odata.type": {
+              "type": "string",
+              "default": "#microsoft.graph.bookingsAvailabilityWindow"
+            }
+          }
+        }
+      ]
+    },
+    "microsoft.graph.bookingsServiceAvailabilityType": {
+      "enum": [
+        "bookWhenStaffAreFree",
+        "notBookable",
+        "customWeeklyHours",
+        "unknownFutureValue"
+      ],
+      "type": "string"
+    },
+    "microsoft.graph.dateTimeTimeZone": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "dateTime": {
+          "type": "string",
+          "description": "A single point of time in a combined date and time representation ({date}T{time}; for example, 2017-08-29T04:00:00.0000000)."
+        },
+        "timeZone": {
+          "type": "string",
+          "description": "Represents a time zone, for example, 'Pacific Standard Time'. See below for more possible values.",
+          "nullable": true
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.dayOfWeek": {
+      "enum": [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday"
+      ],
+      "type": "string"
+    },
+    "microsoft.graph.entity": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier for an entity. Read-only."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.location": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "address": {
+          "anyOf": [
+            {
+              "$ref": "microsoft.graph.physicalAddress"
+            },
+            {
+              "type": "object",
+              "nullable": true
+            }
+          ],
+          "description": "The street address of the location."
+        },
+        "coordinates": {
+          "anyOf": [
+            {
+              "$ref": "microsoft.graph.outlookGeoCoordinates"
+            },
+            {
+              "type": "object",
+              "nullable": true
+            }
+          ],
+          "description": "The geographic coordinates and elevation of the location."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name associated with the location.",
+          "nullable": true
+        },
+        "locationEmailAddress": {
+          "type": "string",
+          "description": "Optional email address of the location.",
+          "nullable": true
+        },
+        "locationType": {
+          "anyOf": [
+            {
+              "$ref": "microsoft.graph.locationType"
+            },
+            {
+              "type": "object",
+              "nullable": true
+            }
+          ],
+          "description": "The type of location. The possible values are: default, conferenceRoom, homeAddress, businessAddress,geoCoordinates, streetAddress, hotel, restaurant, localBusiness, postalAddress. Read-only."
+        },
+        "locationUri": {
+          "type": "string",
+          "description": "Optional URI representing the location.",
+          "nullable": true
+        },
+        "uniqueId": {
+          "type": "string",
+          "description": "For internal use only.",
+          "nullable": true
+        },
+        "uniqueIdType": {
+          "anyOf": [
+            {
+              "$ref": "microsoft.graph.locationUniqueIdType"
+            },
+            {
+              "type": "object",
+              "nullable": true
+            }
+          ],
+          "description": "For internal use only."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.locationType": {
+      "enum": [
+        "default",
+        "conferenceRoom",
+        "homeAddress",
+        "businessAddress",
+        "geoCoordinates",
+        "streetAddress",
+        "hotel",
+        "restaurant",
+        "localBusiness",
+        "postalAddress"
+      ],
+      "type": "string"
+    },
+    "microsoft.graph.locationUniqueIdType": {
+      "enum": ["unknown", "locationStore", "directory", "private", "bing"],
+      "type": "string"
+    },
+    "microsoft.graph.outlookGeoCoordinates": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "accuracy": {
+          "oneOf": [
+            {
+              "type": "number",
+              "nullable": true
+            },
+            {
+              "type": "string",
+              "nullable": true
+            },
+            {
+              "$ref": "ReferenceNumeric"
+            }
+          ],
+          "description": "The accuracy of the latitude and longitude. As an example, the accuracy can be measured in meters, such as the latitude and longitude are accurate to within 50 meters."
+        },
+        "altitude": {
+          "oneOf": [
+            {
+              "type": "number",
+              "nullable": true
+            },
+            {
+              "type": "string",
+              "nullable": true
+            },
+            {
+              "$ref": "ReferenceNumeric"
+            }
+          ],
+          "description": "The altitude of the location."
+        },
+        "altitudeAccuracy": {
+          "oneOf": [
+            {
+              "type": "number",
+              "nullable": true
+            },
+            {
+              "type": "string",
+              "nullable": true
+            },
+            {
+              "$ref": "ReferenceNumeric"
+            }
+          ],
+          "description": "The accuracy of the altitude."
+        },
+        "latitude": {
+          "oneOf": [
+            {
+              "type": "number",
+              "nullable": true
+            },
+            {
+              "type": "string",
+              "nullable": true
+            },
+            {
+              "$ref": "ReferenceNumeric"
+            }
+          ],
+          "description": "The latitude of the location."
+        },
+        "longitude": {
+          "oneOf": [
+            {
+              "type": "number",
+              "nullable": true
+            },
+            {
+              "type": "string",
+              "nullable": true
+            },
+            {
+              "$ref": "ReferenceNumeric"
+            }
+          ],
+          "description": "The longitude of the location."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.phone": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "nullable": true
+        },
+        "number": {
+          "type": "string",
+          "description": "The phone number.",
+          "nullable": true
+        },
+        "region": {
+          "type": "string",
+          "nullable": true
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "microsoft.graph.phoneType"
+            },
+            {
+              "type": "object",
+              "nullable": true
+            }
+          ],
+          "description": "The type of phone number. The possible values are: home, business, mobile, other, assistant, homeFax, businessFax, otherFax, pager, radio."
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    },
+    "microsoft.graph.phoneType": {
+      "enum": [
+        "home",
+        "business",
+        "mobile",
+        "other",
+        "assistant",
+        "homeFax",
+        "businessFax",
+        "otherFax",
+        "pager",
+        "radio"
+      ],
+      "type": "string"
+    },
+    "microsoft.graph.physicalAddress": {
+      "required": [],
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "description": "The city.",
+          "nullable": true
+        },
+        "countryOrRegion": {
+          "type": "string",
+          "description": "The country or region. It's a free-format string value, for example, 'United States'.",
+          "nullable": true
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "The postal code.",
+          "nullable": true
+        },
+        "state": {
+          "type": "string",
+          "description": "The state.",
+          "nullable": true
+        },
+        "street": {
+          "type": "string",
+          "description": "The street.",
+          "nullable": true
+        },
+        "@odata.type": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
