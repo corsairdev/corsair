@@ -3,31 +3,17 @@ import { readFileSync } from 'node:fs';
 import { getStructuredSchema } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { infisical } from '../dist/index.js';
+import { assertFixtureCoverage } from './fixture-coverage.cjs';
 
-const sdk = createCorsair({
-	plugins: [infisical({ key: 'fixture', permissions: { mode: 'open' } })],
-});
+const plugin = infisical({ key: 'fixture', permissions: { mode: 'open' } });
+const sdk = createCorsair({ plugins: [plugin] });
 const api = sdk.infisical.api;
 const fixtures = JSON.parse(readFileSync(0, 'utf8'));
-for (const [group, selector] of [
-	['rotations', 'rotationType'],
-	['syncs', 'destination'],
-]) {
-	const choices = fixtures
-		.filter((f) => f.name === group + '.create')
-		.map((f) => f.input[selector]);
-	for (const method of ['create', 'update']) {
-		const form = getStructuredSchema(
-			sdk,
-			'infisical.api.' + group + '.' + method,
-		);
-		assert.deepEqual(
-			new Set(form?.input?.fields?.[selector]?.enum),
-			new Set(choices),
-			group + '.' + method + ' provider discovery',
-		);
-	}
-}
+assertFixtureCoverage(
+	plugin.endpoints,
+	fixtures,
+	(name) => getStructuredSchema(sdk, 'infisical.api.' + name)?.input?.fields,
+);
 let passes = 0;
 const failures = new Map();
 for (const f of fixtures) {
@@ -67,7 +53,6 @@ for (const f of fixtures) {
 		]);
 	}
 }
-if (!fixtures.length) throw new Error('No Infisical routes found');
 console.log(
 	`Verified ${passes} of ${fixtures.length} Infisical REST contracts`,
 );

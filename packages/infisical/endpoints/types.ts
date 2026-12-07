@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { expandedContracts } from './generated';
+import { expandedContracts, singleSecretWriteBodies } from './generated';
 import { pathSegment as segment } from './path-segment';
 
 const text = z.string().trim().min(1);
@@ -21,11 +21,9 @@ const creatableSecretName = mutableSecretName.refine(
 	'This name resolves to a reserved Infisical endpoint',
 );
 const secretType = z.enum(['shared', 'personal']).optional();
-const secretOptions = {
-	type: secretType,
-	secretComment: z.string().optional(),
-	tagIds: z.array(z.string().uuid()).optional(),
-	skipMultilineEncoding: z.boolean().optional(),
+const secretWriteLocation = {
+	...location.shape,
+	tagIds: z.array(z.uuid()).optional(),
 };
 const readOptions = {
 	viewSecretValue: z.boolean().optional(),
@@ -114,18 +112,18 @@ const existingSchemas = {
 		output: singleSecret,
 	},
 	'secrets.create': {
-		input: namedSecret.extend({
-			...secretOptions,
+		input: z.object({
+			...singleSecretWriteBodies.create.shape,
+			...secretWriteLocation,
 			secretName: creatableSecretName,
-			secretValue: z.string(),
 		}),
 		output: changedSecret,
 	},
 	'secrets.update': {
-		input: namedSecret.extend({
-			...secretOptions,
+		input: z.object({
+			...singleSecretWriteBodies.update.shape,
+			...secretWriteLocation,
 			secretName: mutableSecretName,
-			secretValue: z.string().optional(),
 			newSecretName: segment.optional(),
 		}),
 		output: changedSecret,

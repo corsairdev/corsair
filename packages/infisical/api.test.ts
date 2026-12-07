@@ -117,6 +117,7 @@ if (!enabled)
 				const created = await api.secrets.create({
 					...namedSecret,
 					secretValue: 'first-test-value',
+					secretMetadata: [{ key: 'service', value: 'create-test' }],
 				});
 				if (!('secret' in created))
 					throw new Error(
@@ -126,6 +127,13 @@ if (!enabled)
 					(await api.secrets.getById({ secretId: created.secret.id })).secret
 						.secretKey,
 				).toBe('SDK_TEST');
+				expect(
+					(await api.secrets.get(namedSecret)).secret.secretMetadata,
+				).toEqual(
+					expect.arrayContaining([
+						expect.objectContaining({ key: 'service', value: 'create-test' }),
+					]),
+				);
 				const listed = await api.secrets.list({
 					...location,
 					includeImports: false,
@@ -140,9 +148,14 @@ if (!enabled)
 				await api.secrets.update({
 					...namedSecret,
 					secretValue: 'second-test-value',
+					secretMetadata: [{ key: 'service', value: 'update-test' }],
 				});
-				expect((await api.secrets.get(namedSecret)).secret.secretValue).toBe(
-					'second-test-value',
+				const updated = (await api.secrets.get(namedSecret)).secret;
+				expect(updated.secretValue).toBe('second-test-value');
+				expect(updated.secretMetadata).toEqual(
+					expect.arrayContaining([
+						expect.objectContaining({ key: 'service', value: 'update-test' }),
+					]),
 				);
 
 				const target = await api.folders.create({

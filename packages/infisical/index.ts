@@ -206,6 +206,10 @@ export function infisical<const T extends InfisicalPluginOptions>(
 		authType: incomingOptions.authType ?? ('api_key' as const),
 	};
 	const origin = infisicalOrigin(options.siteUrl);
+	const supportsOAuth = origin.startsWith('https://');
+	if (options.authType === 'oauth_2' && !supportsOAuth) {
+		throw new Error('Infisical OAuth requires an HTTPS siteUrl.');
+	}
 	const tokenUrl = origin + '/api/v1/oauth/token';
 	const { DEFAULT, ...specificHandlers } = errorHandlers;
 	const { DEFAULT: customDefault, ...customHandlers } =
@@ -216,14 +220,16 @@ export function infisical<const T extends InfisicalPluginOptions>(
 		hooks: options.hooks,
 		schema: InfisicalSchema,
 		authConfig: infisicalAuthConfig,
-		oauthConfig: {
-			providerName: 'Infisical',
-			authUrl: origin + '/api/v1/oauth/authorize',
-			tokenUrl,
-			scopes: ['secrets:read'],
-			pkce: true,
-			requiresRegisteredRedirect: true,
-		},
+		oauthConfig: supportsOAuth
+			? {
+					providerName: 'Infisical',
+					authUrl: origin + '/api/v1/oauth/authorize',
+					tokenUrl,
+					scopes: ['secrets:read'],
+					pkce: true,
+					requiresRegisteredRedirect: true,
+				}
+			: undefined,
 		endpoints,
 		endpointSchemas:
 			infisicalEndpointSchemas satisfies RequiredPluginEndpointSchemas<

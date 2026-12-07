@@ -11616,6 +11616,46 @@ const tagsUpdateInput = z.strictObject({
 	slug: z.string().min(1).max(64),
 	color: z.string(),
 });
+const singleSecretCreateBody = z.strictObject({
+	projectId: z.string(),
+	environment: z.string(),
+	secretPath: z.string().optional(),
+	secretValue: z.string(),
+	secretComment: z.string().max(10000).optional(),
+	secretMetadata: z
+		.array(secretsCreateManyInputSecretsItemSecretMetadataItem)
+		.max(50)
+		.optional(),
+	tagIds: z.array(z.string()).optional(),
+	skipMultilineEncoding: z.boolean().nullable().optional(),
+	type: z.enum(['shared', 'personal']).optional(),
+	secretReminderRepeatDays: z.number().nullable().optional(),
+	secretReminderNote: z.string().max(1024).nullable().optional(),
+});
+const singleSecretUpdateBody = z.strictObject({
+	projectId: z.string(),
+	environment: z.string(),
+	secretValue: z.string().optional(),
+	secretPath: z.string().optional(),
+	skipMultilineEncoding: z.boolean().optional(),
+	type: z.enum(['shared', 'personal']).optional(),
+	tagIds: z.array(z.string()).optional(),
+	metadata: z.record(z.string(), z.string()).optional(),
+	secretMetadata: z
+		.array(secretsCreateManyInputSecretsItemSecretMetadataItem)
+		.max(50)
+		.optional(),
+	secretReminderNote: z.string().max(1024).nullable().optional(),
+	secretReminderRepeatDays: z.number().nullable().optional(),
+	secretReminderRecipients: z.array(z.uuid()).optional(),
+	newSecretName: z.string().min(1).optional(),
+	secretComment: z.string().max(10000).optional(),
+});
+
+export const singleSecretWriteBodies = {
+	create: singleSecretCreateBody,
+	update: singleSecretUpdateBody,
+};
 
 export const expandedContracts: {
 	[K in keyof ExpandedInputs]: WireContract<

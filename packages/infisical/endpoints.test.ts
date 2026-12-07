@@ -192,6 +192,68 @@ it.each(cases)(
 	},
 );
 
+it.each(['create', 'update'] as const)(
+	'preserves metadata and reminders in secrets.%s requests',
+	async (method) => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json({ secret }));
+		const shared = {
+			secretMetadata: [
+				{ key: 'owner', value: 'billing', isEncrypted: false },
+				{ key: 'empty' },
+			],
+			secretReminderNote: 'Check this secret',
+			secretReminderRepeatDays: 30,
+		};
+		const update = {
+			...shared,
+			secretReminderRecipients: [],
+			metadata: { service: 'billing' },
+			secretReminderNote: null,
+			secretReminderRepeatDays: null,
+		};
+		if (method === 'create') {
+			await endpoints.secrets.create(ctx, {
+				...named,
+				secretValue: '',
+				...shared,
+			});
+		} else {
+			await endpoints.secrets.update(ctx, { ...named, ...update });
+		}
+		const expected =
+			method === 'create' ? { secretValue: '', ...shared } : update;
+		expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+			...scope,
+			...expected,
+		});
+	},
+);
+
+it('validates single-secret metadata with the same constraints as bulk writes', () => {
+	const invalid = [{ key: '', value: 'billing' }];
+	expect(
+		infisicalEndpointSchemas['secrets.create'].input.safeParse({
+			...named,
+			secretValue: '',
+			secretMetadata: invalid,
+		}).success,
+	).toBe(false);
+	expect(
+		infisicalEndpointSchemas['secrets.update'].input.safeParse({
+			...named,
+			secretMetadata: Array(51).fill({ key: 'service' }),
+		}).success,
+	).toBe(false);
+	expect(
+		infisicalEndpointSchemas['secrets.update'].input.safeParse({
+			...named,
+			secretMetadata: [],
+		}).success,
+	).toBe(true);
+});
+
 it('keeps plaintext out of errors, even when the provider echoes it back', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
@@ -235,3 +297,32 @@ it('uses the same origin for PKCE authorization, token exchange and API requests
 		Object.keys(infisicalEndpointSchemas).sort(),
 	);
 });
+
+it.each([
+	'http://localhost:8080',
+	'http://127.0.0.1:8080',
+	'http://[::1]:8080',
+])(
+	'limits loopback HTTP to bearer-token connections at %s',
+	async (siteUrl) => {
+		expect(() => infisical({ authType: 'oauth_2', siteUrl })).toThrow(
+			'OAuth requires an HTTPS siteUrl',
+		);
+		const plugin = infisical({ siteUrl });
+		expect(plugin.oauthConfig).toBeUndefined();
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json({ folders: [] }));
+		await endpoints.folders.list(
+			{ key: 'fixture', options: { siteUrl } },
+			scope,
+		);
+		expect(new URL(String(fetch.mock.calls[0]?.[0])).origin).toBe(siteUrl);
+		expect(
+			infisical({
+				authType: 'oauth_2',
+				siteUrl: siteUrl.replace('http:', 'https:'),
+			}).oauthConfig?.tokenUrl,
+		).toBe(siteUrl.replace('http:', 'https:') + '/api/v1/oauth/token');
+	},
+);

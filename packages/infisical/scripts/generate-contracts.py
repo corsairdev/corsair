@@ -514,6 +514,15 @@ def generate(spec):
                 " | ".join(dict.fromkeys(output_types)),
             )
         )
+    single_writes = spec["paths"]["/api/v4/secrets/{secretName}"]
+    write_bodies = {}
+    for action, method in (("create", "post"), ("update", "patch")):
+        body = single_writes[method]["requestBody"]["content"]["application/json"][
+            "schema"
+        ]
+        write_bodies[action] = schemas.emit(
+            body, "SingleSecret" + ident(action) + "Body", "input"
+        )
     header = "// Generated from Infisical's published OpenAPI document by scripts/generate-contracts.py.\n"
     type_lines = [
         header,
@@ -537,6 +546,10 @@ def generate(spec):
         "import { pathSegment } from './path-segment';",
         "",
         *schemas.lines,
+        "",
+        "export const singleSecretWriteBodies = { "
+        + ", ".join(f"{action}: {schema}" for action, schema in write_bodies.items())
+        + " };",
         "",
         "export const expandedContracts: { [K in keyof ExpandedInputs]: WireContract<ExpandedInputs[K], ExpandedOutputs[K]> } = {",
     ]
