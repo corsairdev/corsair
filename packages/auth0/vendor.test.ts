@@ -12,6 +12,7 @@ const instanceUrl = 'https://demo.us.auth0.com';
 const ctx = {
 	key: 'management-token-fixture',
 	options: { instanceUrl },
+	$getAccountId: async () => 'test-account',
 } as Auth0Context;
 const fetchMock = () => jest.spyOn(globalThis, 'fetch');
 const role = {

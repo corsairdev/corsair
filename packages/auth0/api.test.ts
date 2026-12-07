@@ -9,8 +9,8 @@ const key = process.env.AUTH0_MANAGEMENT_TOKEN;
 const live = Boolean(instanceUrl && (key || (clientId && clientSecret)));
 
 if (!live) {
-	console.warn(
-		'Skipping Auth0 live test. Set AUTH0_TENANT_URL and client credentials.',
+	process.stderr.write(
+		'Skipping Auth0 live test. Set AUTH0_TENANT_URL and client credentials.\n',
 	);
 }
 
