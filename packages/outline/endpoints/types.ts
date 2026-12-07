@@ -541,7 +541,7 @@ export const OutlineUserOutputSchema: z.ZodType<
 	z.object({
 		id: z.uuid().optional(),
 		name: z.string().optional(),
-		avatarUrl: z.url().nullable().optional(),
+		avatarUrl: z.union([z.url(), z.string().regex(/^\/(?!\/)/)]).nullish(),
 		color: z.string().optional(),
 		email: z.email().optional(),
 		role: OutlineUserRoleOutputSchema.optional(),
@@ -610,6 +610,7 @@ export const OutlinePlanOutputSchema = z.enum([
 export type OutlinePlanOutput = z.infer<typeof OutlinePlanOutputSchema>;
 
 export const OutlinePlanFeatureOutputSchema = z.enum([
+	'documentOwners',
 	'auditLog',
 	'advancedSecurity',
 	'guests',
@@ -629,9 +630,9 @@ export const OutlineTeamOutputSchema = z.object({
 	id: z.uuid().optional(),
 	name: z.string().optional(),
 	description: z.string().nullable().optional(),
-	avatarUrl: z.url().optional(),
+	avatarUrl: z.union([z.url(), z.string().regex(/^\/(?!\/)/)]).nullish(),
 	sharing: z.boolean().optional(),
-	defaultCollectionId: z.uuid().optional(),
+	defaultCollectionId: z.uuid().nullish(),
 	defaultUserRole: OutlineUserRoleOutputSchema.optional(),
 	memberCollectionCreate: z.boolean().optional(),
 	memberTeamCreate: z.boolean().optional(),

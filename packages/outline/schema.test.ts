@@ -278,7 +278,19 @@ const outputExamples = {
 	attachmentsCreateFromUrl: {
 		data: { contentType: 'example', url: 'https://example.com/resource' },
 	},
-	authInfo: { data: { user: { id: '00000000-0000-4000-8000-000000000001' } } },
+	authInfo: {
+		data: {
+			user: {
+				id: '00000000-0000-4000-8000-000000000001',
+				avatarUrl: '/avatars/sample',
+			},
+			team: {
+				avatarUrl: null,
+				defaultCollectionId: null,
+				entitlements: ['documentOwners'],
+			},
+		},
+	},
 	authConfig: { data: { name: 'example' } },
 	collectionsInfo: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	collectionsDocuments: {
