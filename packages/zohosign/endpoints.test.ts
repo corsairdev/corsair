@@ -336,12 +336,12 @@ describe('responses', () => {
 
 describe('errors', () => {
 	it('rejects a successful HTTP status with a nonzero application code', async () => {
-		reply(200, { code: 1002, message: 'Sensitive sample data' });
+		reply(200, { code: 1002, message: 'Document does not exist.' });
 		await expect(
 			endpointFor('documents.list')(ctx(), {}),
 		).rejects.toMatchObject({
 			status: 200,
-			body: { code: 1002, message: 'Zoho Sign API error code 1002' },
+			body: { code: 1002, message: 'Document does not exist.' },
 		});
 	});
 

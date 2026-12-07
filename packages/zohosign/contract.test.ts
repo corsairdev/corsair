@@ -67,8 +67,15 @@ it('follows page_context to the next document page', async () => {
 		expect(url.origin + url.pathname).toBe(
 			'https://sign.zoho.com/api/v1/requests',
 		);
-		expect(Object.fromEntries(url.searchParams)).toEqual({
-			data: `{"page_context":{"row_count":10,"start_index":${start},"search_columns":{},"sort_column":"created_time","sort_order":"DESC"}}`,
+		expect([...url.searchParams.keys()]).toEqual(['data']);
+		expect(JSON.parse(url.searchParams.get('data') ?? '')).toEqual({
+			page_context: {
+				row_count: 10,
+				start_index: start,
+				search_columns: {},
+				sort_column: 'created_time',
+				sort_order: 'DESC',
+			},
 		});
 		expect(request?.method).toBe('GET');
 		expect(request?.body).toBeUndefined();

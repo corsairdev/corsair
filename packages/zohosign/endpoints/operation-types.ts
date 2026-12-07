@@ -490,18 +490,18 @@ export type ZohoSignOperationOutputs = {
 		request_types?: {
 			request_type_description?: string | null;
 			request_type_name?: string | null;
-			request__type_id?: number | null;
+			request__type_id?: (number | string) | null;
 		} | null;
 		message?: string | null;
 		status?: string | null;
 	};
 	'documentTypes.list': {
 		code?: number | null;
-		request_types?: {
+		request_types?: Array<{
 			request_type_description?: string | null;
 			request_type_name?: string | null;
-			request__type_id?: number | null;
-		} | null;
+			request__type_id?: (number | string) | null;
+		}> | null;
 		message?: string | null;
 		status?: string | null;
 	};
@@ -510,7 +510,7 @@ export type ZohoSignOperationOutputs = {
 		request_types?: {
 			request_type_description?: string | null;
 			request_type_name?: string | null;
-			request__type_id?: number | null;
+			request__type_id?: (number | string) | null;
 		} | null;
 		message?: string | null;
 		status?: string | null;
@@ -713,6 +713,14 @@ export type ZohoSignOperationOutputs = {
 		}> | null;
 		message?: string | null;
 		status?: string | null;
+		page_context?: {
+			has_more_rows?: boolean | null;
+			row_count?: number | null;
+			start_index?: number | null;
+			total_count?: number | null;
+			sort_column?: string | null;
+			sort_order?: string | null;
+		} | null;
 	};
 	'documents.markForCorrection': {
 		code?: number | null;
@@ -870,7 +878,7 @@ export type ZohoSignOperationOutputs = {
 	};
 	'fieldTypes.list': {
 		field_types?: Array<{
-			field_type_id?: number | null;
+			field_type_id?: (number | string) | null;
 			field_category?: string | null;
 			is_mandatory?: boolean | null;
 			field_type_name?: string | null;
@@ -883,17 +891,17 @@ export type ZohoSignOperationOutputs = {
 		code?: number | null;
 		folders?: {
 			folder_name?: string | null;
-			folder_id?: number | null;
+			folder_id?: (number | string) | null;
 		} | null;
 		message?: string | null;
 		status?: string | null;
 	};
 	'folders.list': {
 		code?: number | null;
-		folders?: {
+		folders?: Array<{
 			folder_name?: string | null;
-			folder_id?: number | null;
-		} | null;
+			folder_id?: (number | string) | null;
+		}> | null;
 		message?: string | null;
 		status?: string | null;
 	};
@@ -1158,6 +1166,14 @@ export type ZohoSignOperationOutputs = {
 		}> | null;
 		message?: string | null;
 		status?: string | null;
+		page_context?: {
+			has_more_rows?: boolean | null;
+			row_count?: number | null;
+			start_index?: number | null;
+			total_count?: number | null;
+			sort_column?: string | null;
+			sort_order?: string | null;
+		} | null;
 	};
 	'templates.send': {
 		code?: number | null;
