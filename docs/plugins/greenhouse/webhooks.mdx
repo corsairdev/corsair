@@ -1,0 +1,1127 @@
+---
+title: "Greenhouse webhooks"
+sidebarTitle: "Webhooks"
+description: "Greenhouse incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Greenhouse plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/greenhouse/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `recruiting`
+  - `applicationCreated` (`recruiting.applicationCreated`)
+  - `applicationDeleted` (`recruiting.applicationDeleted`)
+  - `applicationUpdated` (`recruiting.applicationUpdated`)
+  - `candidateAnonymized` (`recruiting.candidateAnonymized`)
+  - `candidateDeleted` (`recruiting.candidateDeleted`)
+  - `candidateHired` (`recruiting.candidateHired`)
+  - `candidateMerged` (`recruiting.candidateMerged`)
+  - `candidateRejected` (`recruiting.candidateRejected`)
+  - `candidateStageChanged` (`recruiting.candidateStageChanged`)
+  - `candidateUnhired` (`recruiting.candidateUnhired`)
+  - `candidateUnrejected` (`recruiting.candidateUnrejected`)
+  - `candidateUpdated` (`recruiting.candidateUpdated`)
+  - `departmentDeleted` (`recruiting.departmentDeleted`)
+  - `interviewDeleted` (`recruiting.interviewDeleted`)
+  - `interviewScheduled` (`recruiting.interviewScheduled`)
+  - `jobApproved` (`recruiting.jobApproved`)
+  - `jobCreated` (`recruiting.jobCreated`)
+  - `jobDeleted` (`recruiting.jobDeleted`)
+  - `jobPostCreated` (`recruiting.jobPostCreated`)
+  - `jobPostDeleted` (`recruiting.jobPostDeleted`)
+  - `jobPostUpdated` (`recruiting.jobPostUpdated`)
+  - `jobStageDeleted` (`recruiting.jobStageDeleted`)
+  - `jobUpdated` (`recruiting.jobUpdated`)
+  - `offerApproved` (`recruiting.offerApproved`)
+  - `offerCreated` (`recruiting.offerCreated`)
+  - `offerDeleted` (`recruiting.offerDeleted`)
+  - `offerUpdated` (`recruiting.offerUpdated`)
+  - `officeDeleted` (`recruiting.officeDeleted`)
+  - `prospectCreated` (`recruiting.prospectCreated`)
+  - `scorecardDeleted` (`recruiting.scorecardDeleted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Recruiting
+
+### Application Created
+
+`recruiting.applicationCreated`
+
+Greenhouse Recruiting event new_candidate_application.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `new_candidate_application` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            applicationCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Application Deleted
+
+`recruiting.applicationDeleted`
+
+Greenhouse Recruiting event delete_application.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `delete_application` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            applicationDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Application Updated
+
+`recruiting.applicationUpdated`
+
+Greenhouse Recruiting event application_updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `application_updated` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            applicationUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Anonymized
+
+`recruiting.candidateAnonymized`
+
+Greenhouse Recruiting event candidate_anonymized.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `candidate_anonymized` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            candidateAnonymized: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Deleted
+
+`recruiting.candidateDeleted`
+
+Greenhouse Recruiting event delete_candidate.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `delete_candidate` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            candidateDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Hired
+
+`recruiting.candidateHired`
+
+Greenhouse Recruiting event hire_candidate.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `hire_candidate` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            candidateHired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Merged
+
+`recruiting.candidateMerged`
+
+Greenhouse Recruiting event merge_candidate.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `merge_candidate` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            candidateMerged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Rejected
+
+`recruiting.candidateRejected`
+
+Greenhouse Recruiting event reject_candidate.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `reject_candidate` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            candidateRejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Stage Changed
+
+`recruiting.candidateStageChanged`
+
+Greenhouse Recruiting event candidate_stage_change.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `candidate_stage_change` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            candidateStageChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Unhired
+
+`recruiting.candidateUnhired`
+
+Greenhouse Recruiting event unhire_candidate.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `unhire_candidate` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            candidateUnhired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Unrejected
+
+`recruiting.candidateUnrejected`
+
+Greenhouse Recruiting event unreject_candidate.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `unreject_candidate` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            candidateUnrejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Updated
+
+`recruiting.candidateUpdated`
+
+Greenhouse Recruiting event update_candidate.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `update_candidate` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            candidateUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Department Deleted
+
+`recruiting.departmentDeleted`
+
+Greenhouse Recruiting event department_deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `department_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            departmentDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Interview Deleted
+
+`recruiting.interviewDeleted`
+
+Greenhouse Recruiting event interview_deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `interview_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            interviewDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Interview Scheduled
+
+`recruiting.interviewScheduled`
+
+Greenhouse Recruiting event interview_scheduled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `interview_scheduled` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            interviewScheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Approved
+
+`recruiting.jobApproved`
+
+Greenhouse Recruiting event job_approved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `job_approved` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            jobApproved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Created
+
+`recruiting.jobCreated`
+
+Greenhouse Recruiting event job_created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `job_created` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            jobCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Deleted
+
+`recruiting.jobDeleted`
+
+Greenhouse Recruiting event job_deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `job_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            jobDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Post Created
+
+`recruiting.jobPostCreated`
+
+Greenhouse Recruiting event job_post_created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `job_post_created` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            jobPostCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Post Deleted
+
+`recruiting.jobPostDeleted`
+
+Greenhouse Recruiting event job_post_deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `job_post_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            jobPostDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Post Updated
+
+`recruiting.jobPostUpdated`
+
+Greenhouse Recruiting event job_post_updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `job_post_updated` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            jobPostUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Stage Deleted
+
+`recruiting.jobStageDeleted`
+
+Greenhouse Recruiting event job_interview_stage_deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `job_interview_stage_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            jobStageDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Updated
+
+`recruiting.jobUpdated`
+
+Greenhouse Recruiting event job_updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `job_updated` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            jobUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Offer Approved
+
+`recruiting.offerApproved`
+
+Greenhouse Recruiting event offer_approved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `offer_approved` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            offerApproved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Offer Created
+
+`recruiting.offerCreated`
+
+Greenhouse Recruiting event offer_created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `offer_created` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            offerCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Offer Deleted
+
+`recruiting.offerDeleted`
+
+Greenhouse Recruiting event offer_deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `offer_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            offerDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Offer Updated
+
+`recruiting.offerUpdated`
+
+Greenhouse Recruiting event offer_updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `offer_updated` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            offerUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Office Deleted
+
+`recruiting.officeDeleted`
+
+Greenhouse Recruiting event office_deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `office_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            officeDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Prospect Created
+
+`recruiting.prospectCreated`
+
+Greenhouse Recruiting event new_prospect_application.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `new_prospect_application` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            prospectCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Scorecard Deleted
+
+`recruiting.scorecardDeleted`
+
+Greenhouse Recruiting event scorecard_deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `scorecard_deleted` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+greenhouse({
+    webhookHooks: {
+        recruiting: {
+            scorecardDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
