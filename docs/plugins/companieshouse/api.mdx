@@ -38,7 +38,7 @@ await corsair.companieshouse.api.charges.get({ company_number: '00000006', charg
 | `etag` | `string \| null` | No | — |
 | `id` | `string \| null` | No | The id of the charge |
 | `charge_code` | `string \| null` | No | The charge code is a replacement of the mortgage description |
-| `classification` | `object[] \| null` | No | Classification information |
+| `classification` | `object \| object[] \| null` | No | Classification information |
 | `charge_number` | `number \| null` | No | The charge number is used to reference an individual charge |
 | `status` | `string \| null` | No | The status of the charge. For enumeration descriptions see `status` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) |
 | `assests_ceased_released` | `string \| null` | No | Cease/release information about the charge. For enumeration descriptions see `assets-ceased-released` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) |
@@ -48,20 +48,23 @@ await corsair.companieshouse.api.charges.get({ company_number: '00000006', charg
 | `covering_instrument_date` | `string \| null` | No | The date by which the series of debentures were created |
 | `created_on` | `string \| null` | No | The date the charge was created |
 | `satisfied_on` | `string \| null` | No | The date the charge was satisfied |
-| `particulars` | `object[] \| null` | No | Details of charge or undertaking |
-| `secured_details` | `object[] \| null` | No | Information about what is secured against this charge |
+| `particulars` | `object \| object[] \| null` | No | Details of charge or undertaking |
+| `secured_details` | `object \| object[] \| null` | No | Information about what is secured against this charge |
 | `scottish_alterations` | `object[] \| null` | No | Information about alterations for Scottish companies |
 | `more_than_four_persons_entitled` | `boolean \| null` | No | Charge has more than four person entitled |
 | `persons_entitled` | `object[] \| null` | No | People that are entitled to the charge |
 | `transactions` | `object[] \| null` | No | Transactions that have been filed for the charge. |
 | `insolvency_cases` | `object[] \| null` | No | Transactions that have been filed for the charge. |
-| `links` | `object[] \| null` | No | The resources related to this charge |
+| `links` | `object \| object[] \| null` | No | The resources related to this charge |
 
 <AccordionGroup>
 <Accordion title="classification full type">
 
 ```ts
 {
+  type?: string | null,
+  description?: string | null
+} | {
   type?: string | null,
   description?: string | null
 }[] | null
@@ -79,6 +82,14 @@ await corsair.companieshouse.api.charges.get({ company_number: '00000006', charg
   floating_charge_covers_all?: boolean | null,
   contains_negative_pledge?: boolean | null,
   chargor_acting_as_bare_trustee?: boolean | null
+} | {
+  type?: string | null,
+  description?: string | null,
+  contains_floating_charge?: boolean | null,
+  contains_fixed_charge?: boolean | null,
+  floating_charge_covers_all?: boolean | null,
+  contains_negative_pledge?: boolean | null,
+  chargor_acting_as_bare_trustee?: boolean | null
 }[] | null
 ```
 </Accordion>
@@ -87,6 +98,9 @@ await corsair.companieshouse.api.charges.get({ company_number: '00000006', charg
 
 ```ts
 {
+  type?: string | null,
+  description?: string | null
+} | {
   type?: string | null,
   description?: string | null
 }[] | null
@@ -123,6 +137,9 @@ await corsair.companieshouse.api.charges.get({ company_number: '00000006', charg
   links?: {
     filing?: string | null,
     insolvency_case?: string | null
+  } | {
+    filing?: string | null,
+    insolvency_case?: string | null
   }[] | null
 }[] | null
 ```
@@ -135,6 +152,8 @@ await corsair.companieshouse.api.charges.get({ company_number: '00000006', charg
   case_number?: string | null,
   links?: {
     case?: string | null
+  } | {
+    case?: string | null
   }[] | null
 }[] | null
 ```
@@ -144,6 +163,8 @@ await corsair.companieshouse.api.charges.get({ company_number: '00000006', charg
 
 ```ts
 {
+  self?: string | null
+} | {
   self?: string | null
 }[] | null
 ```
@@ -182,7 +203,7 @@ await corsair.companieshouse.api.charges.list({ company_number: '00000006' });
 |------|------|----------|-------------|
 | `etag` | `string \| null` | No | The ETag of the resource. |
 | `total_count` | `number \| null` | No | Total number of charges returned by the API (filtering applies). |
-| `unfiletered_count` | `number \| null` | No | Number of satisfied charges |
+| `unfiltered_count` | `number \| null` | No | Total number of charges before filtering. |
 | `satisfied_count` | `number \| null` | No | Number of satisfied charges |
 | `part_satisfied_count` | `number \| null` | No | Number of satisfied charges |
 | `items` | `object[] \| null` | No | List of charges |
@@ -196,6 +217,9 @@ await corsair.companieshouse.api.charges.list({ company_number: '00000006' });
   id?: string | null,
   charge_code?: string | null,
   classification?: {
+    type?: string | null,
+    description?: string | null
+  } | {
     type?: string | null,
     description?: string | null
   }[] | null,
@@ -216,8 +240,19 @@ await corsair.companieshouse.api.charges.list({ company_number: '00000006' });
     floating_charge_covers_all?: boolean | null,
     contains_negative_pledge?: boolean | null,
     chargor_acting_as_bare_trustee?: boolean | null
+  } | {
+    type?: string | null,
+    description?: string | null,
+    contains_floating_charge?: boolean | null,
+    contains_fixed_charge?: boolean | null,
+    floating_charge_covers_all?: boolean | null,
+    contains_negative_pledge?: boolean | null,
+    chargor_acting_as_bare_trustee?: boolean | null
   }[] | null,
   secured_details?: {
+    type?: string | null,
+    description?: string | null
+  } | {
     type?: string | null,
     description?: string | null
   }[] | null,
@@ -237,15 +272,22 @@ await corsair.companieshouse.api.charges.list({ company_number: '00000006' });
     links?: {
       filing?: string | null,
       insolvency_case?: string | null
+    } | {
+      filing?: string | null,
+      insolvency_case?: string | null
     }[] | null
   }[] | null,
   insolvency_cases?: {
     case_number?: string | null,
     links?: {
       case?: string | null
+    } | {
+      case?: string | null
     }[] | null
   }[] | null,
   links?: {
+    self?: string | null
+  } | {
     self?: string | null
   }[] | null
 }[] | null
@@ -365,6 +407,25 @@ await corsair.companieshouse.api.companies.get({ company_number: '00000006' });
 
 ```ts
 {
+  accounting_reference_date?: {
+    day?: number | string | null,
+    month?: number | string | null
+  } | null,
+  last_accounts?: {
+    made_up_to?: string | null,
+    period_end_on?: string | null,
+    period_start_on?: string | null,
+    type?: string | null
+  } | null,
+  next_due?: string | null,
+  next_made_up_to?: string | null,
+  overdue?: boolean | null,
+  next_accounts?: {
+    due_on?: string | null,
+    overdue?: boolean | null,
+    period_end_on?: string | null,
+    period_start_on?: string | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -373,6 +434,10 @@ await corsair.companieshouse.api.companies.get({ company_number: '00000006' });
 
 ```ts
 {
+  last_made_up_to?: string | null,
+  next_due?: string | null,
+  next_made_up_to?: string | null,
+  overdue?: boolean | null
 } | null
 ```
 </Accordion>
@@ -381,6 +446,10 @@ await corsair.companieshouse.api.companies.get({ company_number: '00000006' });
 
 ```ts
 {
+  last_made_up_to?: string | null,
+  next_due?: string | null,
+  next_made_up_to?: string | null,
+  overdue?: boolean | null
 } | null
 ```
 </Accordion>
@@ -389,6 +458,32 @@ await corsair.companieshouse.api.companies.get({ company_number: '00000006' });
 
 ```ts
 {
+  originating_registry?: {
+    country?: string | null,
+    name?: string | null
+  } | null,
+  registration_number?: string | null,
+  governed_by?: string | null,
+  company_type?: string | null,
+  is_a_credit_finance_institution?: boolean | null,
+  accounts?: {
+    account_period_from:?: {
+      day?: number | null,
+      month?: number | null
+    } | null,
+    account_period_to?: {
+      day?: number | null,
+      month?: number | null
+    } | null,
+    must_file_within?: {
+      months?: number | null
+    } | null
+  } | null,
+  business_activity?: string | null,
+  accounting_requirement?: {
+    foreign_account_type?: string | null,
+    terms_of_account_publication?: string | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -397,6 +492,15 @@ await corsair.companieshouse.api.companies.get({ company_number: '00000006' });
 
 ```ts
 {
+  care_of?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -405,6 +509,14 @@ await corsair.companieshouse.api.companies.get({ company_number: '00000006' });
 
 ```ts
 {
+  care_of?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -435,6 +547,17 @@ await corsair.companieshouse.api.companies.get({ company_number: '00000006' });
 
 ```ts
 {
+  self?: string | null,
+  persons_with_significant_control?: string | null,
+  persons_with_significant_control_statements?: string | null,
+  registers?: string | null,
+  uk-establishments?: string | null,
+  overseas?: string | null,
+  officers?: string | null,
+  insolvency?: string | null,
+  filing_history?: string | null,
+  charges?: string | null,
+  exemptions?: string | null
 } | null
 ```
 </Accordion>
@@ -470,7 +593,7 @@ await corsair.companieshouse.api.companies.insolvency({ company_number: '0000000
 |------|------|----------|-------------|
 | `etag` | `string \| null` | No | The ETag of the resource. |
 | `cases` | `object[] \| null` | No | List of insolvency cases. |
-| `status` | `string \| null` | No | Company insolvency status details |
+| `status` | `string \| string[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="cases full type">
@@ -492,12 +615,20 @@ await corsair.companieshouse.api.companies.insolvency({ company_number: '0000000
       region?: string | null,
       postal_code?: string | null,
       country?: string | null
+    } | {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      locality?: string | null,
+      region?: string | null,
+      postal_code?: string | null,
+      country?: string | null
     }[] | null,
     appointed_on?: string | null,
     ceased_to_act_on?: string | null,
     role?: string | null
   }[] | null,
   links?: {
+    charge?: string | null
   } | null,
   number?: string | null
 }[] | null
@@ -550,6 +681,7 @@ await corsair.companieshouse.api.companies.registeredOffice({ company_number: '0
 
 ```ts
 {
+  self?: string | null
 } | null
 ```
 </Accordion>
@@ -594,6 +726,7 @@ await corsair.companieshouse.api.companies.registers({ company_number: '00000006
 
 ```ts
 {
+  self?: string | null
 } | null
 ```
 </Accordion>
@@ -637,6 +770,7 @@ await corsair.companieshouse.api.companies.ukEstablishments({ company_number: '0
 
 ```ts
 {
+  self?: string | null
 } | null
 ```
 </Accordion>
@@ -650,6 +784,7 @@ await corsair.companieshouse.api.companies.ukEstablishments({ company_number: '0
   company_status?: string | null,
   locality?: string | null,
   links?: {
+    company?: string | null
   } | null
 }[] | null
 ```
@@ -702,6 +837,11 @@ await corsair.companieshouse.api.controllers.corporate({ company_number: '000000
 
 ```ts
 {
+  self?: string | null,
+  statement?: string | null,
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -710,6 +850,15 @@ await corsair.companieshouse.api.controllers.corporate({ company_number: '000000
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -718,6 +867,11 @@ await corsair.companieshouse.api.controllers.corporate({ company_number: '000000
 
 ```ts
 {
+  legal_authority?: string | null,
+  legal_form?: string | null,
+  place_registered?: string | null,
+  registration_number?: string | null,
+  country_registered?: string | null
 } | null
 ```
 </Accordion>
@@ -769,6 +923,11 @@ await corsair.companieshouse.api.controllers.corporateBeneficialOwner({ company_
 
 ```ts
 {
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null,
+  self?: string | null,
+  statement?: string | null
 } | null
 ```
 </Accordion>
@@ -777,6 +936,15 @@ await corsair.companieshouse.api.controllers.corporateBeneficialOwner({ company_
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -785,6 +953,15 @@ await corsair.companieshouse.api.controllers.corporateBeneficialOwner({ company_
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -793,6 +970,11 @@ await corsair.companieshouse.api.controllers.corporateBeneficialOwner({ company_
 
 ```ts
 {
+  legal_authority?: string | null,
+  legal_form?: string | null,
+  place_registered?: string | null,
+  registration_number?: string | null,
+  country_registered?: string | null
 } | null
 ```
 </Accordion>
@@ -841,6 +1023,8 @@ await corsair.companieshouse.api.controllers.getStatement({ company_number: '000
 
 ```ts
 {
+  self?: string | null,
+  person_with_significant_control?: string | null
 } | null
 ```
 </Accordion>
@@ -894,6 +1078,9 @@ await corsair.companieshouse.api.controllers.individual({ company_number: '00000
 
 ```ts
 {
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
 } | null
 ```
 </Accordion>
@@ -902,6 +1089,10 @@ await corsair.companieshouse.api.controllers.individual({ company_number: '00000
 
 ```ts
 {
+  forename?: string | null,
+  title?: string | null,
+  middle_name?: string | null,
+  surname?: string | null
 } | null
 ```
 </Accordion>
@@ -910,6 +1101,11 @@ await corsair.companieshouse.api.controllers.individual({ company_number: '00000
 
 ```ts
 {
+  self?: string | null,
+  statement?: string | null,
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -918,6 +1114,15 @@ await corsair.companieshouse.api.controllers.individual({ company_number: '00000
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -926,6 +1131,14 @@ await corsair.companieshouse.api.controllers.individual({ company_number: '00000
 
 ```ts
 {
+  anti_money_laundering_supervisory_bodies?: string[] | null,
+  appointment_verification_end_on?: string | null,
+  appointment_verification_statement_date?: string | null,
+  appointment_verification_statement_due_on?: string | null,
+  appointment_verification_start_on?: string | null,
+  authorised_corporate_service_provider_name?: string | null,
+  identity_verified_on?: string | null,
+  preferred_name?: string | null
 } | null
 ```
 </Accordion>
@@ -978,6 +1191,9 @@ await corsair.companieshouse.api.controllers.individualBeneficialOwner({ company
 
 ```ts
 {
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
 } | null
 ```
 </Accordion>
@@ -986,6 +1202,10 @@ await corsair.companieshouse.api.controllers.individualBeneficialOwner({ company
 
 ```ts
 {
+  forename?: string | null,
+  title?: string | null,
+  middle_name?: string | null,
+  surname?: string | null
 } | null
 ```
 </Accordion>
@@ -994,6 +1214,11 @@ await corsair.companieshouse.api.controllers.individualBeneficialOwner({ company
 
 ```ts
 {
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null,
+  self?: string | null,
+  statement?: string | null
 } | null
 ```
 </Accordion>
@@ -1002,6 +1227,15 @@ await corsair.companieshouse.api.controllers.individualBeneficialOwner({ company
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -1051,6 +1285,11 @@ await corsair.companieshouse.api.controllers.legalPerson({ company_number: '0000
 
 ```ts
 {
+  self?: string | null,
+  statement?: string | null,
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -1059,6 +1298,15 @@ await corsair.companieshouse.api.controllers.legalPerson({ company_number: '0000
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -1067,6 +1315,8 @@ await corsair.companieshouse.api.controllers.legalPerson({ company_number: '0000
 
 ```ts
 {
+  legal_authority?: string | null,
+  legal_form?: string | null
 } | null
 ```
 </Accordion>
@@ -1118,6 +1368,11 @@ await corsair.companieshouse.api.controllers.legalPersonBeneficialOwner({ compan
 
 ```ts
 {
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null,
+  self?: string | null,
+  statement?: string | null
 } | null
 ```
 </Accordion>
@@ -1126,6 +1381,15 @@ await corsair.companieshouse.api.controllers.legalPersonBeneficialOwner({ compan
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -1134,6 +1398,15 @@ await corsair.companieshouse.api.controllers.legalPersonBeneficialOwner({ compan
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -1142,6 +1415,8 @@ await corsair.companieshouse.api.controllers.legalPersonBeneficialOwner({ compan
 
 ```ts
 {
+  legal_authority?: string | null,
+  legal_form?: string | null
 } | null
 ```
 </Accordion>
@@ -1201,25 +1476,67 @@ await corsair.companieshouse.api.controllers.list({
   ceased_on?: string | null,
   country_of_residence?: string | null,
   date_of_birth?: {
+    month?: number | null,
+    year?: number | null
   } | null,
   name?: string | null,
   name_elements?: {
+    forename?: string | null,
+    title?: string | null,
+    middle_name?: string | null,
+    surname?: string | null
   } | null,
   links?: {
+    self?: string | null,
+    statement?: string | null,
+    persons_with_significant_control?: {
+      notifications?: string | null
+    } | null
   } | null,
   nationality?: string | null,
   identification?: {
+    legal_authority?: string | null,
+    legal_form?: string | null,
+    place_registered?: string | null,
+    registration_number?: string | null,
+    country_registered?: string | null
   } | null,
   identity_verification_details?: {
+    anti_money_laundering_supervisory_bodies?: string[] | null,
+    appointment_verification_end_on?: string | null,
+    appointment_verification_statement_date?: string | null,
+    appointment_verification_statement_due_on?: string | null,
+    appointment_verification_start_on?: string | null,
+    authorised_corporate_service_provider_name?: string | null,
+    identity_verified_on?: string | null,
+    preferred_name?: string | null
   } | null,
   ceased?: boolean | null,
   description?: string | null,
   kind?: string | null,
   address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null,
   natures_of_control?: string[] | null,
   is_sanctioned?: boolean | null,
   principal_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null
 }[] | null
 ```
@@ -1229,6 +1546,8 @@ await corsair.companieshouse.api.controllers.list({
 
 ```ts
 {
+  self?: string | null,
+  persons_with_significant_control_list?: string | null
 } | null
 ```
 </Accordion>
@@ -1419,6 +1738,7 @@ await corsair.companieshouse.api.controllers.protected({ company_number: '000000
 
 ```ts
 {
+  self?: string | null
 } | null
 ```
 </Accordion>
@@ -1464,6 +1784,7 @@ await corsair.companieshouse.api.controllers.protectedBeneficialOwner({ company_
 
 ```ts
 {
+  self?: string | null
 } | null
 ```
 </Accordion>
@@ -1495,7 +1816,7 @@ await corsair.companieshouse.api.controllers.statements({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `company_number` | `string` | Yes | The company number of the persons with significant control statements list being requested. |
-| `items_per_page` | `number` | Yes | The id of the legal person with significant control details being requested. |
+| `items_per_page` | `number` | Yes | Number of statements to return per page. |
 | `start_index` | `number` | Yes | The offset into the entire result set that this page starts. |
 | `register_view` | `string` | Yes | Display register specific information. If register is held at Companies House and register_view is set to true, only statements which are active or were withdrawn during election period are shown. Accepted values are: -`true` -`false` Defaults to false. |
 
@@ -1506,7 +1827,7 @@ await corsair.companieshouse.api.controllers.statements({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items_per_page` | `number \| null` | No | The number of persons with significant control statements to return per page. |
-| `items` | `object \| null` | No | The list of persons with significant control statements. |
+| `items` | `object[] \| null` | No | The list of persons with significant control statements. |
 | `start_index` | `number \| null` | No | The offset into the entire result set that this page starts. |
 | `total_results` | `number \| null` | No | The total number of persons with significant control statements in this result set. |
 | `active_count` | `number \| null` | No | The number of active persons with significant control statements in this result set. |
@@ -1518,7 +1839,18 @@ await corsair.companieshouse.api.controllers.statements({
 
 ```ts
 {
-} | null
+  etag?: string | null,
+  kind?: string | null,
+  notified_on?: string | null,
+  ceased_on?: string | null,
+  restrictions_notice_withdrawal_reason?: string | null,
+  statement?: string | null,
+  linked_psc_name?: string | null,
+  links?: {
+    self?: string | null,
+    person_with_significant_control?: string | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -1526,6 +1858,8 @@ await corsair.companieshouse.api.controllers.statements({
 
 ```ts
 {
+  self?: string | null,
+  persons_with_significant_control_statements_list?: string | null
 } | null
 ```
 </Accordion>
@@ -1576,6 +1910,7 @@ await corsair.companieshouse.api.disqualifications.corporate({ officer_id: 'exam
 
 ```ts
 {
+  self?: string | null
 } | null
 ```
 </Accordion>
@@ -1586,6 +1921,13 @@ await corsair.companieshouse.api.disqualifications.corporate({ officer_id: 'exam
 {
   case_identifier?: string | null,
   address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null,
   company_names?: string[] | null,
   court_name?: string | null,
@@ -1600,6 +1942,10 @@ await corsair.companieshouse.api.disqualifications.corporate({ officer_id: 'exam
     court_name?: string | null
   }[] | null,
   reason?: {
+    description_identifier?: string | null,
+    act?: string | null,
+    article?: string | null,
+    section?: string | null
   } | null
 }[] | null
 ```
@@ -1665,6 +2011,7 @@ await corsair.companieshouse.api.disqualifications.individual({ officer_id: 'exa
 
 ```ts
 {
+  self?: string | null
 } | null
 ```
 </Accordion>
@@ -1675,6 +2022,13 @@ await corsair.companieshouse.api.disqualifications.individual({ officer_id: 'exa
 {
   case_identifier?: string | null,
   address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null,
   company_names?: string[] | null,
   court_name?: string | null,
@@ -1689,6 +2043,10 @@ await corsair.companieshouse.api.disqualifications.individual({ officer_id: 'exa
     court_name?: string | null
   }[] | null,
   reason?: {
+    description_identifier?: string | null,
+    act?: string | null,
+    article?: string | null,
+    section?: string | null
   } | null
 }[] | null
 ```
@@ -1779,6 +2137,8 @@ await corsair.companieshouse.api.filings.get({ company_number: '00000006', trans
 
 ```ts
 {
+  self?: string | null,
+  document_metadata?: string | null
 } | null
 ```
 </Accordion>
@@ -1858,6 +2218,8 @@ await corsair.companieshouse.api.filings.list({ company_number: '00000006' });
   date?: string | null,
   description?: string | null,
   links?: {
+    self?: string | null,
+    document_metadata?: string | null
   } | null,
   pages?: number | null,
   paper_filed?: boolean | null,
@@ -1925,6 +2287,8 @@ await corsair.companieshouse.api.officers.appointments({ officer_id: 'example' }
 
 ```ts
 {
+  month?: number | null,
+  year?: number | null
 } | null
 ```
 </Accordion>
@@ -1934,12 +2298,25 @@ await corsair.companieshouse.api.officers.appointments({ officer_id: 'example' }
 ```ts
 {
   address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null,
   appointed_before?: string | null,
   appointed_on?: string | null,
   appointed_to?: {
+    company_name?: string | null,
+    company_number?: string | null,
+    company_status?: string | null
   } | null,
   contact_details?: {
+    contact_name?: string | null
   } | null,
   name?: string | null,
   country_of_residence?: string | null,
@@ -1948,18 +2325,45 @@ await corsair.companieshouse.api.officers.appointments({ officer_id: 'example' }
     surname?: string | null
   }[] | null,
   identification?: {
+    identification_type?: string | null,
+    legal_authority?: string | null,
+    legal_form?: string | null,
+    place_registered?: string | null,
+    registration_number?: string | null
   } | null,
   identity_verification_details?: {
+    anti_money_laundering_supervisory_bodies?: string[] | null,
+    appointment_verification_end_on?: string | null,
+    appointment_verification_statement_due_on?: string | null,
+    appointment_verification_start_on?: string | null,
+    authorised_corporate_service_provider_name?: string | null,
+    identity_verified_on?: string | null,
+    preferred_name?: string | null
   } | null,
   is_pre_1992_appointment?: boolean | null,
   links?: {
+    company?: string | null
   } | null,
   name_elements?: {
+    forename?: string | null,
+    title?: string | null,
+    other_forenames?: string | null,
+    surname?: string | null,
+    honours?: string | null
   } | null,
   nationality?: string | null,
   occupation?: string | null,
   officer_role?: string | null,
   principal_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null,
   resigned_on?: string | null,
   responsibilities?: string | null
@@ -1971,6 +2375,7 @@ await corsair.companieshouse.api.officers.appointments({ officer_id: 'example' }
 
 ```ts
 {
+  self?: string | null
 } | null
 ```
 </Accordion>
@@ -2031,6 +2436,15 @@ await corsair.companieshouse.api.officers.get({ company_number: '00000006', appo
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -2039,6 +2453,7 @@ await corsair.companieshouse.api.officers.get({ company_number: '00000006', appo
 
 ```ts
 {
+  contact_name?: string | null
 } | null
 ```
 </Accordion>
@@ -2047,6 +2462,8 @@ await corsair.companieshouse.api.officers.get({ company_number: '00000006', appo
 
 ```ts
 {
+  month?: number | null,
+  year?: number | null
 } | null
 ```
 </Accordion>
@@ -2055,6 +2472,10 @@ await corsair.companieshouse.api.officers.get({ company_number: '00000006', appo
 
 ```ts
 {
+  self?: string | null,
+  officer?: {
+    appointments?: string | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -2063,6 +2484,15 @@ await corsair.companieshouse.api.officers.get({ company_number: '00000006', appo
 
 ```ts
 {
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
 } | null
 ```
 </Accordion>
@@ -2081,6 +2511,11 @@ await corsair.companieshouse.api.officers.get({ company_number: '00000006', appo
 
 ```ts
 {
+  identification_type?: string | null,
+  legal_authority?: string | null,
+  legal_form?: string | null,
+  place_registered?: string | null,
+  registration_number?: string | null
 } | null
 ```
 </Accordion>
@@ -2089,6 +2524,13 @@ await corsair.companieshouse.api.officers.get({ company_number: '00000006', appo
 
 ```ts
 {
+  anti_money_laundering_supervisory_bodies?: string[] | null,
+  appointment_verification_end_on?: string | null,
+  appointment_verification_statement_due_on?: string | null,
+  appointment_verification_start_on?: string | null,
+  authorised_corporate_service_provider_name?: string | null,
+  identity_verified_on?: string | null,
+  preferred_name?: string | null
 } | null
 ```
 </Accordion>
@@ -2143,14 +2585,30 @@ await corsair.companieshouse.api.officers.list({ company_number: '00000006' });
 ```ts
 {
   address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null,
   appointed_on?: string | null,
   contact_details?: {
+    contact_name?: string | null
   } | null,
   country_of_residence?: string | null,
   date_of_birth?: {
+    month?: number | null,
+    year?: number | null
   } | null,
   links?: {
+    self?: string | null,
+    officer?: {
+      appointments?: string | null
+    } | null
   } | null,
   name?: string | null,
   nationality?: string | null,
@@ -2158,6 +2616,15 @@ await corsair.companieshouse.api.officers.list({ company_number: '00000006' });
   officer_role?: string | null,
   person_number?: string | null,
   principal_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null,
   resigned_on?: string | null,
   responsibilities?: string | null,
@@ -2166,8 +2633,20 @@ await corsair.companieshouse.api.officers.list({ company_number: '00000006' });
     surname?: string | null
   }[] | null,
   identification?: {
+    identification_type?: string | null,
+    legal_authority?: string | null,
+    legal_form?: string | null,
+    place_registered?: string | null,
+    registration_number?: string | null
   } | null,
   identity_verification_details?: {
+    anti_money_laundering_supervisory_bodies?: string[] | null,
+    appointment_verification_end_on?: string | null,
+    appointment_verification_statement_due_on?: string | null,
+    appointment_verification_start_on?: string | null,
+    authorised_corporate_service_provider_name?: string | null,
+    identity_verified_on?: string | null,
+    preferred_name?: string | null
   } | null,
   appointed_before?: string | null,
   etag?: string | null,
@@ -2180,6 +2659,7 @@ await corsair.companieshouse.api.officers.list({ company_number: '00000006' });
 
 ```ts
 {
+  self?: string | null
 } | null
 ```
 </Accordion>
@@ -2336,14 +2816,26 @@ await corsair.companieshouse.api.search.all({ q: 'Marshalls' });
   title?: string | null,
   address_snippet?: string | null,
   links?: {
+    self?: string | null
   } | null,
   description?: string | null,
   snippet?: string | null,
   matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
   } | null,
   kind?: string | null,
   description_identifier?: string[] | null,
   address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    care_of?: string | null,
+    region?: string | null
   } | null
 }[] | null
 ```
@@ -2467,10 +2959,14 @@ await corsair.companieshouse.api.search.companies({ q: 'Marshalls' });
   title?: string | null,
   address_snippet?: string | null,
   links?: {
+    self?: string | null
   } | null,
   description?: string | null,
   snippet?: string | null,
   matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
   } | null,
   kind?: string | null,
   description_identifier?: string[] | null,
@@ -2480,6 +2976,14 @@ await corsair.companieshouse.api.search.companies({ q: 'Marshalls' });
   company_type?: string | null,
   company_status?: string | null,
   address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    care_of?: string | null,
+    region?: string | null
   } | null
 }[] | null
 ```
@@ -2531,15 +3035,26 @@ await corsair.companieshouse.api.search.disqualifiedOfficers({ q: 'Marshalls' })
   title?: string | null,
   address_snippet?: string | null,
   links?: {
+    self?: string | null
   } | null,
   description?: string | null,
   snippet?: string | null,
   matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
   } | null,
   kind?: string | null,
   date_of_birth?: string | null,
   description_identifiers?: string[] | null,
   address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null
 }[] | null
 ```
@@ -2698,16 +3213,29 @@ await corsair.companieshouse.api.search.officers({ q: 'Marshalls' });
   title?: string | null,
   address_snippet?: string | null,
   links?: {
+    self?: string | null
   } | null,
   description?: string | null,
   snippet?: string | null,
   matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
   } | null,
   kind?: string | null,
   date_of_birth?: any | null,
   appointment_count?: number | null,
   description_identifiers?: string[] | null,
   address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
   } | null
 }[] | null
 ```

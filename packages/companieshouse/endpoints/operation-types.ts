@@ -1,8 +1,4 @@
-// Generated from CompaniesHouse's OpenAPI spec (https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/swagger.json,
-// fetched 2026-12-07); companieshouse-manifest.json is the same contract as JSON.
-// Inputs are the published parameters and request bodies in one object. Outputs
-// make every field optional and nullable and keep unknown fields, matching how
-// the zod output schemas parse. Regenerate rather than edit.
+// Generated from companieshouse-manifest.json. Edit the manifest, then run pnpm generate:types.
 
 export type CompaniesHouseJsonValue =
 	| null
@@ -168,7 +164,7 @@ export type CompaniesHouseOperationInputs = {
 	'controllers.statements': {
 		/** The company number of the persons with significant control statements list being requested. */
 		company_number: string;
-		/** The id of the legal person with significant control details being requested. */
+		/** Number of statements to return per page. */
 		items_per_page: number;
 		/** The offset into the entire result set that this page starts. */
 		start_index: number;
@@ -325,12 +321,22 @@ export type CompaniesHouseOperationOutputs = {
 		/** The charge code is a replacement of the mortgage description */
 		charge_code?: string | null;
 		/** Classification information */
-		classification?: Array<{
-			/** The type of charge classication. For enumeration descriptions see `classificationDesc` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
-			type?: string | null;
-			/** Details of the charge classification */
-			description?: string | null;
-		}> | null;
+		classification?:
+			| (
+					| {
+							/** The type of charge classication. For enumeration descriptions see `classificationDesc` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+							type?: string | null;
+							/** Details of the charge classification */
+							description?: string | null;
+					  }
+					| Array<{
+							/** The type of charge classication. For enumeration descriptions see `classificationDesc` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+							type?: string | null;
+							/** Details of the charge classification */
+							description?: string | null;
+					  }>
+			  )
+			| null;
 		/** The charge number is used to reference an individual charge */
 		charge_number?: number | null;
 		/** The status of the charge. For enumeration descriptions see `status` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
@@ -350,29 +356,59 @@ export type CompaniesHouseOperationOutputs = {
 		/** The date the charge was satisfied */
 		satisfied_on?: string | null;
 		/** Details of charge or undertaking */
-		particulars?: Array<{
-			/** The type of charge particulars. For enumeration descriptions see `particular-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
-			type?: string | null;
-			/** Details of charge particulars */
-			description?: string | null;
-			/** The charge contains a floating charge */
-			contains_floating_charge?: boolean | null;
-			/** The charge contains a fixed charge */
-			contains_fixed_charge?: boolean | null;
-			/** The floating charge covers all the property or undertaking or the company */
-			floating_charge_covers_all?: boolean | null;
-			/** The charge contains a negative pledge */
-			contains_negative_pledge?: boolean | null;
-			/** The chargor is acting as a bare trustee for the property */
-			chargor_acting_as_bare_trustee?: boolean | null;
-		}> | null;
+		particulars?:
+			| (
+					| {
+							/** The type of charge particulars. For enumeration descriptions see `particular-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+							type?: string | null;
+							/** Details of charge particulars */
+							description?: string | null;
+							/** The charge contains a floating charge */
+							contains_floating_charge?: boolean | null;
+							/** The charge contains a fixed charge */
+							contains_fixed_charge?: boolean | null;
+							/** The floating charge covers all the property or undertaking or the company */
+							floating_charge_covers_all?: boolean | null;
+							/** The charge contains a negative pledge */
+							contains_negative_pledge?: boolean | null;
+							/** The chargor is acting as a bare trustee for the property */
+							chargor_acting_as_bare_trustee?: boolean | null;
+					  }
+					| Array<{
+							/** The type of charge particulars. For enumeration descriptions see `particular-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+							type?: string | null;
+							/** Details of charge particulars */
+							description?: string | null;
+							/** The charge contains a floating charge */
+							contains_floating_charge?: boolean | null;
+							/** The charge contains a fixed charge */
+							contains_fixed_charge?: boolean | null;
+							/** The floating charge covers all the property or undertaking or the company */
+							floating_charge_covers_all?: boolean | null;
+							/** The charge contains a negative pledge */
+							contains_negative_pledge?: boolean | null;
+							/** The chargor is acting as a bare trustee for the property */
+							chargor_acting_as_bare_trustee?: boolean | null;
+					  }>
+			  )
+			| null;
 		/** Information about what is secured against this charge */
-		secured_details?: Array<{
-			/** The type of secured details. For enumeration descriptions see `secured-details-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
-			type?: string | null;
-			/** Details of the amount or obligation secured by the charge */
-			description?: string | null;
-		}> | null;
+		secured_details?:
+			| (
+					| {
+							/** The type of secured details. For enumeration descriptions see `secured-details-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+							type?: string | null;
+							/** Details of the amount or obligation secured by the charge */
+							description?: string | null;
+					  }
+					| Array<{
+							/** The type of secured details. For enumeration descriptions see `secured-details-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+							type?: string | null;
+							/** Details of the amount or obligation secured by the charge */
+							description?: string | null;
+					  }>
+			  )
+			| null;
 		/** Information about alterations for Scottish companies */
 		scottish_alterations?: Array<{
 			/** The charge has alterations to order */
@@ -398,36 +434,62 @@ export type CompaniesHouseOperationOutputs = {
 			/** The insolvency case related to this filing */
 			insolvency_case_number?: string | null;
 			/** The resources related to this filing */
-			links?: Array<{
-				/** Link to the charge filing data */
-				filing?: string | null;
-				/** Link to the insolvency case related to this filing */
-				insolvency_case?: string | null;
-			}> | null;
+			links?:
+				| (
+						| {
+								/** Link to the charge filing data */
+								filing?: string | null;
+								/** Link to the insolvency case related to this filing */
+								insolvency_case?: string | null;
+						  }
+						| Array<{
+								/** Link to the charge filing data */
+								filing?: string | null;
+								/** Link to the insolvency case related to this filing */
+								insolvency_case?: string | null;
+						  }>
+				  )
+				| null;
 		}> | null;
 		/** Transactions that have been filed for the charge. */
 		insolvency_cases?: Array<{
 			/** The number of this insolvency case */
 			case_number?: string | null;
 			/** The resources related to this insolvency case */
-			links?: Array<{
-				/** Link to the insolvency case data */
-				case?: string | null;
-			}> | null;
+			links?:
+				| (
+						| {
+								/** Link to the insolvency case data */
+								case?: string | null;
+						  }
+						| Array<{
+								/** Link to the insolvency case data */
+								case?: string | null;
+						  }>
+				  )
+				| null;
 		}> | null;
 		/** The resources related to this charge */
-		links?: Array<{
-			/** Link to the this charge data */
-			self?: string | null;
-		}> | null;
+		links?:
+			| (
+					| {
+							/** Link to the this charge data */
+							self?: string | null;
+					  }
+					| Array<{
+							/** Link to the this charge data */
+							self?: string | null;
+					  }>
+			  )
+			| null;
 	};
 	'charges.list': {
 		/** The ETag of the resource. */
 		etag?: string | null;
 		/** Total number of charges returned by the API (filtering applies). */
 		total_count?: number | null;
-		/** Number of satisfied charges */
-		unfiletered_count?: number | null;
+		/** Total number of charges before filtering. */
+		unfiltered_count?: number | null;
 		/** Number of satisfied charges */
 		satisfied_count?: number | null;
 		/** Number of satisfied charges */
@@ -440,12 +502,22 @@ export type CompaniesHouseOperationOutputs = {
 			/** The charge code is a replacement of the mortgage description */
 			charge_code?: string | null;
 			/** Classification information */
-			classification?: Array<{
-				/** The type of charge classication. For enumeration descriptions see `classificationDesc` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
-				type?: string | null;
-				/** Details of the charge classification */
-				description?: string | null;
-			}> | null;
+			classification?:
+				| (
+						| {
+								/** The type of charge classication. For enumeration descriptions see `classificationDesc` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+								type?: string | null;
+								/** Details of the charge classification */
+								description?: string | null;
+						  }
+						| Array<{
+								/** The type of charge classication. For enumeration descriptions see `classificationDesc` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+								type?: string | null;
+								/** Details of the charge classification */
+								description?: string | null;
+						  }>
+				  )
+				| null;
 			/** The charge number is used to reference an individual charge */
 			charge_number?: number | null;
 			/** The status of the charge. For enumeration descriptions see `status` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
@@ -465,29 +537,59 @@ export type CompaniesHouseOperationOutputs = {
 			/** The date the charge was satisfied */
 			satisfied_on?: string | null;
 			/** Details of charge or undertaking */
-			particulars?: Array<{
-				/** The type of charge particulars. For enumeration descriptions see `particular-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
-				type?: string | null;
-				/** Details of charge particulars */
-				description?: string | null;
-				/** The charge contains a floating charge */
-				contains_floating_charge?: boolean | null;
-				/** The charge contains a fixed charge */
-				contains_fixed_charge?: boolean | null;
-				/** The floating charge covers all the property or undertaking or the company */
-				floating_charge_covers_all?: boolean | null;
-				/** The charge contains a negative pledge */
-				contains_negative_pledge?: boolean | null;
-				/** The chargor is acting as a bare trustee for the property */
-				chargor_acting_as_bare_trustee?: boolean | null;
-			}> | null;
+			particulars?:
+				| (
+						| {
+								/** The type of charge particulars. For enumeration descriptions see `particular-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+								type?: string | null;
+								/** Details of charge particulars */
+								description?: string | null;
+								/** The charge contains a floating charge */
+								contains_floating_charge?: boolean | null;
+								/** The charge contains a fixed charge */
+								contains_fixed_charge?: boolean | null;
+								/** The floating charge covers all the property or undertaking or the company */
+								floating_charge_covers_all?: boolean | null;
+								/** The charge contains a negative pledge */
+								contains_negative_pledge?: boolean | null;
+								/** The chargor is acting as a bare trustee for the property */
+								chargor_acting_as_bare_trustee?: boolean | null;
+						  }
+						| Array<{
+								/** The type of charge particulars. For enumeration descriptions see `particular-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+								type?: string | null;
+								/** Details of charge particulars */
+								description?: string | null;
+								/** The charge contains a floating charge */
+								contains_floating_charge?: boolean | null;
+								/** The charge contains a fixed charge */
+								contains_fixed_charge?: boolean | null;
+								/** The floating charge covers all the property or undertaking or the company */
+								floating_charge_covers_all?: boolean | null;
+								/** The charge contains a negative pledge */
+								contains_negative_pledge?: boolean | null;
+								/** The chargor is acting as a bare trustee for the property */
+								chargor_acting_as_bare_trustee?: boolean | null;
+						  }>
+				  )
+				| null;
 			/** Information about what is secured against this charge */
-			secured_details?: Array<{
-				/** The type of secured details. For enumeration descriptions see `secured-details-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
-				type?: string | null;
-				/** Details of the amount or obligation secured by the charge */
-				description?: string | null;
-			}> | null;
+			secured_details?:
+				| (
+						| {
+								/** The type of secured details. For enumeration descriptions see `secured-details-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+								type?: string | null;
+								/** Details of the amount or obligation secured by the charge */
+								description?: string | null;
+						  }
+						| Array<{
+								/** The type of secured details. For enumeration descriptions see `secured-details-description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) */
+								type?: string | null;
+								/** Details of the amount or obligation secured by the charge */
+								description?: string | null;
+						  }>
+				  )
+				| null;
 			/** Information about alterations for Scottish companies */
 			scottish_alterations?: Array<{
 				/** The charge has alterations to order */
@@ -513,28 +615,54 @@ export type CompaniesHouseOperationOutputs = {
 				/** The insolvency case related to this filing */
 				insolvency_case_number?: string | null;
 				/** The resources related to this filing */
-				links?: Array<{
-					/** Link to the charge filing data */
-					filing?: string | null;
-					/** Link to the insolvency case related to this filing */
-					insolvency_case?: string | null;
-				}> | null;
+				links?:
+					| (
+							| {
+									/** Link to the charge filing data */
+									filing?: string | null;
+									/** Link to the insolvency case related to this filing */
+									insolvency_case?: string | null;
+							  }
+							| Array<{
+									/** Link to the charge filing data */
+									filing?: string | null;
+									/** Link to the insolvency case related to this filing */
+									insolvency_case?: string | null;
+							  }>
+					  )
+					| null;
 			}> | null;
 			/** Transactions that have been filed for the charge. */
 			insolvency_cases?: Array<{
 				/** The number of this insolvency case */
 				case_number?: string | null;
 				/** The resources related to this insolvency case */
-				links?: Array<{
-					/** Link to the insolvency case data */
-					case?: string | null;
-				}> | null;
+				links?:
+					| (
+							| {
+									/** Link to the insolvency case data */
+									case?: string | null;
+							  }
+							| Array<{
+									/** Link to the insolvency case data */
+									case?: string | null;
+							  }>
+					  )
+					| null;
 			}> | null;
 			/** The resources related to this charge */
-			links?: Array<{
-				/** Link to the this charge data */
-				self?: string | null;
-			}> | null;
+			links?:
+				| (
+						| {
+								/** Link to the this charge data */
+								self?: string | null;
+						  }
+						| Array<{
+								/** Link to the this charge data */
+								self?: string | null;
+						  }>
+				  )
+				| null;
 		}> | null;
 	};
 	'companies.exemptions': {
@@ -551,13 +679,67 @@ export type CompaniesHouseOperationOutputs = {
 	};
 	'companies.get': {
 		/** Company accounts information. */
-		accounts?: Record<string, CompaniesHouseJsonValue> | null;
+		accounts?: {
+			/** The Accounting Reference Date (ARD) of the company. */
+			accounting_reference_date?: {
+				/** The Accounting Reference Date (ARD) day. */
+				day?: (number | string) | null;
+				/** The Accounting Reference Date (ARD) month. */
+				month?: (number | string) | null;
+			} | null;
+			/** The last company accounts filed. */
+			last_accounts?: {
+				/** Deprecated. Please use accounts.last_accounts.period_end_on */
+				made_up_to?: string | null;
+				/** The last day of the most recently filed accounting period. */
+				period_end_on?: string | null;
+				/** The first day of the most recently filed accounting period. */
+				period_start_on?: string | null;
+				/** The type of the last company accounts filed. For enumeration descriptions see `account_type` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/constants.yml). */
+				type?: string | null;
+			} | null;
+			/** Deprecated. Please use accounts.next_accounts.due_on */
+			next_due?: string | null;
+			/** Deprecated. Please use accounts.next_accounts.period_end_on */
+			next_made_up_to?: string | null;
+			/** Deprecated. Please use accounts.next_accounts.overdue */
+			overdue?: boolean | null;
+			/** The next company accounts filed. */
+			next_accounts?: {
+				/** The date the next company accounts are due */
+				due_on?: string | null;
+				/** Flag indicating if the company accounts are overdue. */
+				overdue?: boolean | null;
+				/** The last day of the next accounting period to be filed. */
+				period_end_on?: string | null;
+				/** The first day of the next accounting period to be filed. */
+				period_start_on?: string | null;
+			} | null;
+		} | null;
 		/** Annual return information. This member is only returned if a confirmation statement has not be filed. */
-		annual_return?: Record<string, CompaniesHouseJsonValue> | null;
+		annual_return?: {
+			/** The date the last annual return was made up to. */
+			last_made_up_to?: string | null;
+			/** The date the next annual return is due. This member will only be returned if a confirmation statement has not been filed and the date is before 28th July 2016, otherwise refer to `confirmation_statement.next_due` */
+			next_due?: string | null;
+			/** The date the next annual return should be made up to. This member will only be returned if a confirmation statement has not been filed and the date is before 30th July 2016, otherwise refer to `confirmation_statement.next_made_up_to` */
+			next_made_up_to?: string | null;
+			/** Flag indicating if the annual return is overdue. */
+			overdue?: boolean | null;
+		} | null;
 		/** Flag indicating whether this company can file. */
 		can_file?: boolean | null;
 		/** Confirmation statement information (N.B. refers to the Annual Statement where type is registered-overseas-entity) */
-		confirmation_statement?: Record<string, CompaniesHouseJsonValue> | null;
+		confirmation_statement?: {
+			/** The date to which the company last made a confirmation statement. */
+			last_made_up_to?: string | null;
+			/** The date by which the next confimation statement must be received. */
+			next_due?: string | null;
+			/** The date to which the company must next make a confirmation statement. */
+			next_made_up_to?: string | null;
+			/** Flag indicating if the confirmation statement is overdue */
+			overdue?: boolean | null;
+		} | null;
 		/** The name of the company. */
 		company_name?: string | null;
 		/** The jurisdiction specifies the political body responsible for the company. */
@@ -583,13 +765,96 @@ export type CompaniesHouseOperationOutputs = {
 		/** The number given by an external registration body. */
 		external_registration_number?: string | null;
 		/** Foreign company details. */
-		foreign_company_details?: Record<string, CompaniesHouseJsonValue> | null;
+		foreign_company_details?: {
+			/** Company origin informations */
+			originating_registry?: {
+				/** Country in which company was incorporated. */
+				country?: string | null;
+				/** Identity of register in country of incorporation. */
+				name?: string | null;
+			} | null;
+			/** Registration number in company of incorporation. */
+			registration_number?: string | null;
+			/** Law governing the company in country of incorporation. */
+			governed_by?: string | null;
+			/** Legal form of the company in the country of incorporation. */
+			company_type?: string | null;
+			/** Is it a financial or credit institution. */
+			is_a_credit_finance_institution?: boolean | null;
+			/** Foreign company account information. */
+			accounts?: {
+				/** Date account period starts under parent law. */
+				'account_period_from:'?: {
+					/** Day on which accounting period starts under parent law. */
+					day?: number | null;
+					/** Month in which accounting period starts under parent law. */
+					month?: number | null;
+				} | null;
+				/** Date account period ends under parent law. */
+				account_period_to?: {
+					/** Day on which accounting period ends under parent law. */
+					day?: number | null;
+					/** Month in which accounting period ends under parent law. */
+					month?: number | null;
+				} | null;
+				/** Time allowed from period end for disclosure of accounts under parent law. */
+				must_file_within?: {
+					/** Number of months within which to file. */
+					months?: number | null;
+				} | null;
+			} | null;
+			/** Type of business undertaken by the company. */
+			business_activity?: string | null;
+			/** Accounts requirement. */
+			accounting_requirement?: {
+				/** Type of accounting requirement that applies. For enumeration descriptions see `foreign_account_type` section in the [enumeration mappings] (https://github.com/companieshouse/api-enumerations/blob/master/constants.yml). */
+				foreign_account_type?: string | null;
+				/** Describes how the publication date is derived. For enumeration descriptions see `terms_of_account_publication` section in the [enumeration mappings] (https://github.com/companieshouse/api-enumerations/blob/master/constants.yml). */
+				terms_of_account_publication?: string | null;
+			} | null;
+		} | null;
 		/** The date of last full members list update. */
 		last_full_members_list_date?: string | null;
 		/** The address of the company's registered office. */
-		registered_office_address?: Record<string, CompaniesHouseJsonValue> | null;
+		registered_office_address?: {
+			/** The care of name. */
+			care_of?: string | null;
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** The country. */
+			country?: string | null;
+			/** The locality e.g London. */
+			locality?: string | null;
+			/** The post-office box number. */
+			po_box?: string | null;
+			/** The postal code e.g CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region e.g Surrey. */
+			region?: string | null;
+		} | null;
 		/** The correspondence address of a Registered overseas entity */
-		service_address?: Record<string, CompaniesHouseJsonValue> | null;
+		service_address?: {
+			/** The care of name. */
+			care_of?: string | null;
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** The country e.g. United Kingdom. */
+			country?: string | null;
+			/** The locality e.g London. */
+			locality?: string | null;
+			/** The post-office box number. */
+			po_box?: string | null;
+			/** The postal code e.g CF14 3UZ. */
+			postal_code?: string | null;
+			/** The region e.g Surrey. */
+			region?: string | null;
+		} | null;
 		/** The total count of super secure managing officers for a `registered-overseas-entity`. */
 		super_secure_managing_officer_count?: number | null;
 		/** SIC codes for this company. */
@@ -627,7 +892,30 @@ export type CompaniesHouseOperationOutputs = {
 		/** UK branch of a foreign company. */
 		branch_company_details?: CompaniesHouseJsonValue | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the persons with significant control list resource. */
+			persons_with_significant_control?: string | null;
+			/** The URL of the persons with significant control statements list resource. */
+			persons_with_significant_control_statements?: string | null;
+			/** The URL of the registers resource for this company */
+			registers?: string | null;
+			/** The URL of the uk establishments list resource for this company. */
+			'uk-establishments'?: string | null;
+			/** The URL of the overseas details resource for this company. */
+			overseas?: string | null;
+			/** The URL of the company's officer list resource. */
+			officers?: string | null;
+			/** The URL of the company's insolvency list resource. */
+			insolvency?: string | null;
+			/** The URL of the company's filing history list resource. */
+			filing_history?: string | null;
+			/** The URL of the company's charges list resource. */
+			charges?: string | null;
+			/** The URL of the company's exemptions list resource. */
+			exemptions?: string | null;
+		} | null;
 	};
 	'companies.insolvency': {
 		/** The ETag of the resource. */
@@ -650,20 +938,38 @@ export type CompaniesHouseOperationOutputs = {
 				/** The name of the practitioner. */
 				name?: string | null;
 				/** The practitioners' address. */
-				address?: Array<{
-					/** The first line of the address. */
-					address_line_1?: string | null;
-					/** The second line of the address. */
-					address_line_2?: string | null;
-					/** The locality. For example London. */
-					locality?: string | null;
-					/** The region. For example Surrey. */
-					region?: string | null;
-					/** The postal code. For example CF14 3UZ. */
-					postal_code?: string | null;
-					/** The country. */
-					country?: string | null;
-				}> | null;
+				address?:
+					| (
+							| {
+									/** The first line of the address. */
+									address_line_1?: string | null;
+									/** The second line of the address. */
+									address_line_2?: string | null;
+									/** The locality. For example London. */
+									locality?: string | null;
+									/** The region. For example Surrey. */
+									region?: string | null;
+									/** The postal code. For example CF14 3UZ. */
+									postal_code?: string | null;
+									/** The country. */
+									country?: string | null;
+							  }
+							| Array<{
+									/** The first line of the address. */
+									address_line_1?: string | null;
+									/** The second line of the address. */
+									address_line_2?: string | null;
+									/** The locality. For example London. */
+									locality?: string | null;
+									/** The region. For example Surrey. */
+									region?: string | null;
+									/** The postal code. For example CF14 3UZ. */
+									postal_code?: string | null;
+									/** The country. */
+									country?: string | null;
+							  }>
+					  )
+					| null;
 				/** The date the practitioner was appointed on. */
 				appointed_on?: string | null;
 				/** The date the practitioner ceased to act for the case. */
@@ -672,12 +978,14 @@ export type CompaniesHouseOperationOutputs = {
 				role?: string | null;
 			}> | null;
 			/** The practitioners for the case. */
-			links?: Record<string, CompaniesHouseJsonValue> | null;
+			links?: {
+				/** The link to the charge this case is lodged against. */
+				charge?: string | null;
+			} | null;
 			/** The case number. */
 			number?: string | null;
 		}> | null;
-		/** Company insolvency status details */
-		status?: string | null;
+		status?: (string | Array<string>) | null;
 	};
 	'companies.registeredOffice': {
 		/** The ETag of the resource. */
@@ -685,7 +993,10 @@ export type CompaniesHouseOperationOutputs = {
 		/** The type of resource. */
 		kind?: string | null;
 		/** Links to the related resources */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** URL to this resource. */
+			self?: string | null;
+		} | null;
 		/** The property name or number. */
 		premises?: string | null;
 		/** The first line of the address. */
@@ -705,7 +1016,10 @@ export type CompaniesHouseOperationOutputs = {
 	};
 	'companies.registers': {
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+		} | null;
 		/** The number of the company. */
 		company_number?: string | null;
 		kind?: string | null;
@@ -720,7 +1034,10 @@ export type CompaniesHouseOperationOutputs = {
 		/** UK Establishment companies. */
 		kind?: string | null;
 		/** UK Establishment Resources related to this company. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Link to this company. */
+			self?: string | null;
+		} | null;
 		/** List of UK Establishment companies. */
 		items?: Array<{
 			/** The number of the company. */
@@ -732,7 +1049,10 @@ export type CompaniesHouseOperationOutputs = {
 			/** The locality e.g London. */
 			locality?: string | null;
 			/** Resources related to this company. */
-			links?: Record<string, CompaniesHouseJsonValue> | null;
+			links?: {
+				/** The link to the company. */
+				company?: string | null;
+			} | null;
 		}> | null;
 	};
 	'controllers.corporate': {
@@ -746,10 +1066,50 @@ export type CompaniesHouseOperationOutputs = {
 		/** Name of the person with significant control. */
 		name?: string | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the statement linked to this person with significant control. */
+			statement?: string | null;
+			/** Links to other persons with significant control resources associated with this person with significant control. */
+			persons_with_significant_control?: {
+				/** Link to the persons with significant control notification resource that this notification is associated with. */
+				notifications?: string | null;
+			} | null;
+		} | null;
 		/** The address of the person with significant control. */
-		address?: Record<string, CompaniesHouseJsonValue> | null;
-		identification?: Record<string, CompaniesHouseJsonValue> | null;
+		address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** Care of name. */
+			care_of?: string | null;
+			/** The country. For example, UK. */
+			country?: string | null;
+			/** The locality. For example London. */
+			locality?: string | null;
+			/** The post-officer box number. */
+			po_box?: string | null;
+			/** The postal code. For example CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region. For example Surrey. */
+			region?: string | null;
+		} | null;
+		identification?: {
+			/** The legal authority supervising the corporate entity with significant control. */
+			legal_authority?: string | null;
+			/** The legal form of the corporate entity with significant control as defined by its country of registration. */
+			legal_form?: string | null;
+			/** The place the corporate entity with significant control is registered. */
+			place_registered?: string | null;
+			/** The registration number of the corporate entity with significant control. */
+			registration_number?: string | null;
+			/** The country or state the corporate entity with significant control is registered in. */
+			country_registered?: string | null;
+		} | null;
 		/** Indicates the nature of control the person with significant control holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. */
 		natures_of_control?: Array<CompaniesHouseJsonValue> | null;
 	};
@@ -764,12 +1124,71 @@ export type CompaniesHouseOperationOutputs = {
 		/** Name of the beneficial owner. */
 		name?: string | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Links to other persons with significant control resources associated with this person with significant control. */
+			persons_with_significant_control?: {
+				/** Link to the persons with significant control notification resource that this notification is associated with. */
+				notifications?: string | null;
+			} | null;
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the statement linked to this beneficial owner. */
+			statement?: string | null;
+		} | null;
 		/** The address of the beneficial owner. */
-		address?: Record<string, CompaniesHouseJsonValue> | null;
+		address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** The care of name. */
+			care_of?: string | null;
+			/** The country. For example, United Kingdom. */
+			country?: string | null;
+			/** The locality. For example London. */
+			locality?: string | null;
+			/** The post-officer box number. */
+			po_box?: string | null;
+			/** The postal code. For example CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region. For example Surrey. */
+			region?: string | null;
+		} | null;
 		/** The principal/registered office address of a corporate-entity-beneficial-owner of a registered-overseas-entity. */
-		principal_office_address?: Record<string, CompaniesHouseJsonValue> | null;
-		identification?: Record<string, CompaniesHouseJsonValue> | null;
+		principal_office_address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** The care of name. */
+			care_of?: string | null;
+			/** The country. For example, United Kingdom. */
+			country?: string | null;
+			/** The locality. For example London. */
+			locality?: string | null;
+			/** The post-officer box number. */
+			po_box?: string | null;
+			/** The postal code. For example CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region. For example Surrey. */
+			region?: string | null;
+		} | null;
+		identification?: {
+			/** The legal authority supervising the corporate entity beneficial owner. */
+			legal_authority?: string | null;
+			/** The legal form of the corporate entity beneficial owner as defined by its country of registration. */
+			legal_form?: string | null;
+			/** The place the corporate entity beneficial owner is registered. */
+			place_registered?: string | null;
+			/** The registration number of the corporate entity beneficial owner. */
+			registration_number?: string | null;
+			/** The country or state the corporate entity beneficial owner is registered in. */
+			country_registered?: string | null;
+		} | null;
 		/** Indicates the nature of control the beneficial owner holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. */
 		natures_of_control?: Array<CompaniesHouseJsonValue> | null;
 		/** Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity */
@@ -790,7 +1209,12 @@ export type CompaniesHouseOperationOutputs = {
 		/** The name of the psc linked to this statement. */
 		linked_psc_name?: string | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the person with significant control linked to this statement. */
+			person_with_significant_control?: string | null;
+		} | null;
 	};
 	'controllers.individual': {
 		/** The ETag of the resource. */
@@ -803,24 +1227,83 @@ export type CompaniesHouseOperationOutputs = {
 		/** The place of residence of the person with significant control. */
 		country_of_residence?: string | null;
 		/** The date of birth of the person with significant control. */
-		date_of_birth?: Record<string, CompaniesHouseJsonValue> | null;
+		date_of_birth?: {
+			/** The day of the date of birth. */
+			day?: number | null;
+			/** The month of date of birth. */
+			month?: number | null;
+			/** The year of date of birth. */
+			year?: number | null;
+		} | null;
 		/** Name of the person with significant control. Generated by combining the name elements. */
 		name?: string | null;
 		/** A document encapsulating the separate elements of a person with significant control's name. */
-		name_elements?: Record<string, CompaniesHouseJsonValue> | null;
+		name_elements?: {
+			/** The forename of the person with significant control. */
+			forename?: string | null;
+			/** Title of the person with significant control. */
+			title?: string | null;
+			/** The middle name of the person with significant control. */
+			middle_name?: string | null;
+			/** The surname of the person with significant control. */
+			surname?: string | null;
+		} | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the statement linked to this person with significant control. */
+			statement?: string | null;
+			/** Links to other persons with significant control resources associated with this person with significant control. */
+			persons_with_significant_control?: {
+				/** Link to the persons with significant control notification resource that this notification is associated with. */
+				notifications?: string | null;
+			} | null;
+		} | null;
 		/** The nationality of the person with significant control. */
 		nationality?: string | null;
 		/** The service address of the person with significant control. If given, this address will be shown on the public record instead of the residential address. */
-		address?: Record<string, CompaniesHouseJsonValue> | null;
+		address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** Care of name. */
+			care_of?: string | null;
+			/** The country. For example, UK. */
+			country?: string | null;
+			/** The locality. For example London. */
+			locality?: string | null;
+			/** The post-officer box number. */
+			po_box?: string | null;
+			/** The postal code. For example CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region. For example Surrey. */
+			region?: string | null;
+		} | null;
 		/** Indicates the nature of control the person with significant control holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. */
 		natures_of_control?: Array<CompaniesHouseJsonValue> | null;
 		/** Information relating to the identity verification of the person with significant control */
-		identity_verification_details?: Record<
-			string,
-			CompaniesHouseJsonValue
-		> | null;
+		identity_verification_details?: {
+			/** The Anti-Money Laundering supervisory bodies that the authorised corporate service provider was registered with when verifying the person with significant control */
+			anti_money_laundering_supervisory_bodies?: Array<string> | null;
+			/** The date on which the identity verification statement was removed for the notification */
+			appointment_verification_end_on?: string | null;
+			/** The date from which an identity verification statement can be supplied for the notification */
+			appointment_verification_statement_date?: string | null;
+			/** The date by which an identity verification statement must be supplied for the notification */
+			appointment_verification_statement_due_on?: string | null;
+			/** The date on which the identity verification statement was supplied for the notification */
+			appointment_verification_start_on?: string | null;
+			/** The name of the authorised corporate service provider that verified the identity of the person with significant control */
+			authorised_corporate_service_provider_name?: string | null;
+			/** The date on which the authorised corporate service provider verified the identity of the person with significant control */
+			identity_verified_on?: string | null;
+			/** The name provided to the authorised corporate service provider by which the person with significant control prefers to be known */
+			preferred_name?: string | null;
+		} | null;
 	};
 	'controllers.individualBeneficialOwner': {
 		/** The ETag of the resource. */
@@ -831,17 +1314,62 @@ export type CompaniesHouseOperationOutputs = {
 		ceased_on?: string | null;
 		kind?: string | null;
 		/** The date of birth of the beneficial owner. */
-		date_of_birth?: Record<string, CompaniesHouseJsonValue> | null;
+		date_of_birth?: {
+			/** The day of the date of birth. */
+			day?: number | null;
+			/** The month of date of birth. */
+			month?: number | null;
+			/** The year of date of birth. */
+			year?: number | null;
+		} | null;
 		/** Name of the beneficial owner. Generated by combining the name elements. */
 		name?: string | null;
 		/** A document encapsulating the separate elements of a beneficial owner's name. */
-		name_elements?: Record<string, CompaniesHouseJsonValue> | null;
+		name_elements?: {
+			/** The forename of the beneficial owner. */
+			forename?: string | null;
+			/** Title of the beneficial owner. */
+			title?: string | null;
+			/** The middle name of the beneficial owner. */
+			middle_name?: string | null;
+			/** The surname of the beneficial owner. */
+			surname?: string | null;
+		} | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Links to other persons with significant control resources associated with this person with significant control. */
+			persons_with_significant_control?: {
+				/** Link to the persons with significant control notification resource that this notification is associated with. */
+				notifications?: string | null;
+			} | null;
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the statement linked to this beneficial owner. */
+			statement?: string | null;
+		} | null;
 		/** The nationality of the beneficial owner. */
 		nationality?: string | null;
 		/** The service address of the beneficial owner. If given, this address will be shown on the public record instead of the residential address. */
-		address?: Record<string, CompaniesHouseJsonValue> | null;
+		address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** The care of name. */
+			care_of?: string | null;
+			/** The country. For example, United Kingdom. */
+			country?: string | null;
+			/** The locality. For example London. */
+			locality?: string | null;
+			/** The post-officer box number. */
+			po_box?: string | null;
+			/** The postal code. For example CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region. For example Surrey. */
+			region?: string | null;
+		} | null;
 		/** Indicates the nature of control the beneficial owner holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. */
 		natures_of_control?: Array<CompaniesHouseJsonValue> | null;
 		/** Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity */
@@ -858,10 +1386,44 @@ export type CompaniesHouseOperationOutputs = {
 		/** Name of the person with significant control. */
 		name?: string | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the statement linked to this person with significant control. */
+			statement?: string | null;
+			/** Links to other persons with significant control resources associated with this person with significant control. */
+			persons_with_significant_control?: {
+				/** Link to the persons with significant control notification resource that this notification is associated with. */
+				notifications?: string | null;
+			} | null;
+		} | null;
 		/** The address of the person with significant control. */
-		address?: Record<string, CompaniesHouseJsonValue> | null;
-		identification?: Record<string, CompaniesHouseJsonValue> | null;
+		address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** Care of name. */
+			care_of?: string | null;
+			/** The country. For example, UK. */
+			country?: string | null;
+			/** The locality. For example London. */
+			locality?: string | null;
+			/** The post-officer box number. */
+			po_box?: string | null;
+			/** The postal code. For example CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region. For example Surrey. */
+			region?: string | null;
+		} | null;
+		identification?: {
+			/** The legal authority supervising the legal person with significant control. */
+			legal_authority?: string | null;
+			/** The legal form of the legal person with significant control as defined by its country of registration. */
+			legal_form?: string | null;
+		} | null;
 		/** Indicates the nature of control the person with significant control holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. */
 		natures_of_control?: Array<CompaniesHouseJsonValue> | null;
 	};
@@ -876,12 +1438,65 @@ export type CompaniesHouseOperationOutputs = {
 		/** Name of the beneficial owner. */
 		name?: string | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Links to other persons with significant control resources associated with this person with significant control. */
+			persons_with_significant_control?: {
+				/** Link to the persons with significant control notification resource that this notification is associated with. */
+				notifications?: string | null;
+			} | null;
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the statement linked to this beneficial owner. */
+			statement?: string | null;
+		} | null;
 		/** The address of the beneficial owner. */
-		address?: Record<string, CompaniesHouseJsonValue> | null;
+		address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** The care of name. */
+			care_of?: string | null;
+			/** The country. For example, United Kingdom. */
+			country?: string | null;
+			/** The locality. For example London. */
+			locality?: string | null;
+			/** The post-officer box number. */
+			po_box?: string | null;
+			/** The postal code. For example CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region. For example Surrey. */
+			region?: string | null;
+		} | null;
 		/** The principal/registered office address of a legal-person-beneficial-owner of a registered-overseas-entity. */
-		principal_office_address?: Record<string, CompaniesHouseJsonValue> | null;
-		identification?: Record<string, CompaniesHouseJsonValue> | null;
+		principal_office_address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** The care of name. */
+			care_of?: string | null;
+			/** The country. For example, United Kingdom. */
+			country?: string | null;
+			/** The locality. For example London. */
+			locality?: string | null;
+			/** The post-officer box number. */
+			po_box?: string | null;
+			/** The postal code. For example CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region. For example Surrey. */
+			region?: string | null;
+		} | null;
+		identification?: {
+			/** The legal authority supervising the legal person beneficial owner. */
+			legal_authority?: string | null;
+			/** The legal form of the legal person beneficial owner as defined by its country of registration. */
+			legal_form?: string | null;
+		} | null;
 		/** Indicates the nature of control the beneficial owner holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. */
 		natures_of_control?: Array<CompaniesHouseJsonValue> | null;
 		/** Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity */
@@ -901,34 +1516,121 @@ export type CompaniesHouseOperationOutputs = {
 			/** The place of residence of the person with significant control. */
 			country_of_residence?: string | null;
 			/** The date of birth of the person with significant control. */
-			date_of_birth?: Record<string, CompaniesHouseJsonValue> | null;
+			date_of_birth?: {
+				/** The month of date of birth. */
+				month?: number | null;
+				/** The year of date of birth. */
+				year?: number | null;
+			} | null;
 			/** Name of the person with significant control. */
 			name?: string | null;
 			/** A document encapsulating the separate elements of a person with significant control's name. */
-			name_elements?: Record<string, CompaniesHouseJsonValue> | null;
+			name_elements?: {
+				/** The forename of the person with significant control. */
+				forename?: string | null;
+				/** Title of the person with significant control. */
+				title?: string | null;
+				/** The middle name of the person with significant control. */
+				middle_name?: string | null;
+				/** The surname of the person with significant control. */
+				surname?: string | null;
+			} | null;
 			/** A set of URLs related to the resource, including self. */
-			links?: Record<string, CompaniesHouseJsonValue> | null;
+			links?: {
+				/** The URL of the resource. */
+				self?: string | null;
+				/** The URL of the statement linked to this person with significant control. */
+				statement?: string | null;
+				/** Links to other persons with significant control resources associated with this person with significant control list item. */
+				persons_with_significant_control?: {
+					/** Link to the persons with significant control notification resource that this notification is associated with. */
+					notifications?: string | null;
+				} | null;
+			} | null;
 			/** The nationality of the person with significant control. */
 			nationality?: string | null;
-			identification?: Record<string, CompaniesHouseJsonValue> | null;
+			identification?: {
+				/** The legal authority supervising the corporate entity or legal person with significant control. */
+				legal_authority?: string | null;
+				/** The legal form of the corporate entity or legal person with significant control as defined by its country of registration. */
+				legal_form?: string | null;
+				/** The place the corporate entity with significant control is registered. */
+				place_registered?: string | null;
+				/** The registration number of the corporate entity with significant control. */
+				registration_number?: string | null;
+				/** The country or state the corporate entity with significant control is registered in. */
+				country_registered?: string | null;
+			} | null;
 			/** Information relating to the identity verification of the person with significant control */
-			identity_verification_details?: Record<
-				string,
-				CompaniesHouseJsonValue
-			> | null;
+			identity_verification_details?: {
+				/** The Anti-Money Laundering supervisory bodies that the authorised corporate service provider was registered with when verifying the person with significant control */
+				anti_money_laundering_supervisory_bodies?: Array<string> | null;
+				/** The date on which the identity verification statement was removed for the notification */
+				appointment_verification_end_on?: string | null;
+				/** The date from which an identity verification statement can be supplied for the notification */
+				appointment_verification_statement_date?: string | null;
+				/** The date by which an identity verification statement must be supplied for the notification */
+				appointment_verification_statement_due_on?: string | null;
+				/** The date on which the identity verification statement was supplied for the notification */
+				appointment_verification_start_on?: string | null;
+				/** The name of the authorised corporate service provider that verified the identity of the person with significant control */
+				authorised_corporate_service_provider_name?: string | null;
+				/** The date on which the authorised corporate service provider verified the identity of the person with significant control */
+				identity_verified_on?: string | null;
+				/** The name provided to the authorised corporate service provider by which the person with significant control prefers to be known */
+				preferred_name?: string | null;
+			} | null;
 			/** Presence of that indicator means the super secure person status is ceased <br /> */
 			ceased?: boolean | null;
 			/** Description of the super secure legal statement <br /> */
 			description?: string | null;
 			kind?: string | null;
 			/** The service address of the person with significant control. If given, this address will be shown on the public record instead of the residential address. */
-			address?: Record<string, CompaniesHouseJsonValue> | null;
+			address?: {
+				/** The first line of the address. */
+				address_line_1?: string | null;
+				/** The second line of the address. */
+				address_line_2?: string | null;
+				/** Care of name. */
+				care_of?: string | null;
+				/** The country. For example, UK. */
+				country?: string | null;
+				/** The locality. For example London. */
+				locality?: string | null;
+				/** The post-officer box number. */
+				po_box?: string | null;
+				/** The postal code. For example CF14 3UZ. */
+				postal_code?: string | null;
+				/** The property name or number. */
+				premises?: string | null;
+				/** The region. For example Surrey. */
+				region?: string | null;
+			} | null;
 			/** Indicates the nature of control the person with significant control holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. */
 			natures_of_control?: Array<string> | null;
 			/** Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity */
 			is_sanctioned?: boolean | null;
 			/** The principal/registered office address of a corporate-entity-beneficial-owner or legal-person-beneficial-owner of a registered-overseas-entity. */
-			principal_office_address?: Record<string, CompaniesHouseJsonValue> | null;
+			principal_office_address?: {
+				/** The first line of the address. */
+				address_line_1?: string | null;
+				/** The second line of the address. */
+				address_line_2?: string | null;
+				/** The care of name. */
+				care_of?: string | null;
+				/** The country. For example, United Kingdom. */
+				country?: string | null;
+				/** The locality. For example London. */
+				locality?: string | null;
+				/** The post-officer box number. */
+				po_box?: string | null;
+				/** The postal code. For example CF14 3UZ. */
+				postal_code?: string | null;
+				/** The property name or number. */
+				premises?: string | null;
+				/** The region. For example Surrey. */
+				region?: string | null;
+			} | null;
 		}> | null;
 		/** The offset into the entire result set that this page starts. */
 		start_index?: number | null;
@@ -939,7 +1641,12 @@ export type CompaniesHouseOperationOutputs = {
 		/** The number of ceased persons with significant control in this result set. */
 		ceased_count?: number | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the person with significant control list resource. */
+			persons_with_significant_control_list?: string | null;
+		} | null;
 	};
 	'controllers.notifications': {
 		/** The number of active persons with significant control notifications in this result set. */
@@ -1107,7 +1814,10 @@ export type CompaniesHouseOperationOutputs = {
 		/** Presence of that indicator means the super secure person status is ceased */
 		ceased?: boolean | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+		} | null;
 	};
 	'controllers.protectedBeneficialOwner': {
 		/** The ETag of the resource. */
@@ -1118,13 +1828,37 @@ export type CompaniesHouseOperationOutputs = {
 		/** Presence of this indicator means the super secure beneficial owner status is ceased */
 		ceased?: boolean | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+		} | null;
 	};
 	'controllers.statements': {
 		/** The number of persons with significant control statements to return per page. */
 		items_per_page?: number | null;
 		/** The list of persons with significant control statements. */
-		items?: Record<string, CompaniesHouseJsonValue> | null;
+		items?: Array<{
+			/** The ETag of the resource. */
+			etag?: string | null;
+			kind?: string | null;
+			/** The date that the person with significant control statement was processed by Companies House. */
+			notified_on?: string | null;
+			/** The date that Companies House was notified about the cessation of this person with significant control. */
+			ceased_on?: string | null;
+			/** The reason for the company withdrawing a <code>restrictions-notice-issued-to-psc</code> statement */
+			restrictions_notice_withdrawal_reason?: string | null;
+			/** Indicates the type of statement filed. For enumeration descriptions see `statement_description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. */
+			statement?: string | null;
+			/** The name of the psc linked to this statement. */
+			linked_psc_name?: string | null;
+			/** A set of URLs related to the resource, including self. */
+			links?: {
+				/** The URL of the resource. */
+				self?: string | null;
+				/** The URL of the person with significant control linked to this statement. */
+				person_with_significant_control?: string | null;
+			} | null;
+		}> | null;
 		/** The offset into the entire result set that this page starts. */
 		start_index?: number | null;
 		/** The total number of persons with significant control statements in this result set. */
@@ -1134,7 +1868,12 @@ export type CompaniesHouseOperationOutputs = {
 		/** The number of ceased persons with significant control statements in this result set. */
 		ceased_count?: number | null;
 		/** A set of URLs related to the resource, including self. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** The URL of the resource. */
+			self?: string | null;
+			/** The URL of the persons with significant control statements list resource. */
+			persons_with_significant_control_statements_list?: string | null;
+		} | null;
 	};
 	'disqualifications.corporate': {
 		/** The registration number of the disqualified officer. */
@@ -1147,13 +1886,31 @@ export type CompaniesHouseOperationOutputs = {
 		/** The name of the disqualified officer. */
 		name?: string | null;
 		/** Links to other resources associated with this officer disqualification resource. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Link to this disqualification resource. */
+			self?: string | null;
+		} | null;
 		/** The officer's disqualifications. */
 		disqualifications?: Array<{
 			/** The case identifier of the disqualification. */
 			case_identifier?: string | null;
 			/** The address of the disqualified officer as provided by the disqualifying authority. */
-			address?: Record<string, CompaniesHouseJsonValue> | null;
+			address?: {
+				/** The first line of the address. */
+				address_line_1?: string | null;
+				/** The second line of the address. */
+				address_line_2?: string | null;
+				/** The country. For example, UK. */
+				country?: string | null;
+				/** The locality. For example London. */
+				locality?: string | null;
+				/** The postal code. For example CF14 3UZ. */
+				postal_code?: string | null;
+				/** The property name or number. */
+				premises?: string | null;
+				/** The region. For example Surrey. */
+				region?: string | null;
+			} | null;
 			/** The companies in which the misconduct took place. */
 			company_names?: Array<string> | null;
 			/** The name of the court that handled the disqualification case. */
@@ -1178,7 +1935,16 @@ export type CompaniesHouseOperationOutputs = {
 				court_name?: string | null;
 			}> | null;
 			/** The reason for the disqualification. */
-			reason?: Record<string, CompaniesHouseJsonValue> | null;
+			reason?: {
+				/** An enumeration type that provides the description for the reason of disqualification. For enumeration descriptions see `description_identifier` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/disqualified_officer_descriptions.yml) */
+				description_identifier?: string | null;
+				/** An enumeration type that provides the law under which the disqualification was made. For enumeration descriptions see `act` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/disqualified_officer_descriptions.yml) */
+				act?: string | null;
+				/** The article of the act under which the disqualification was made. Only applicable if `reason.act` is `company-directors-disqualification-northern-ireland-order-2002`. */
+				article?: string | null;
+				/** The section of the act under which the disqualification was made. Only applicable if `reason.act` is `company-directors-disqualification-act-1986` or `sanctions-anti-money-laundering-act-2018` or `sanctions-counter-terrorism-regulations-2019`. */
+				section?: string | null;
+			} | null;
 		}> | null;
 		/** Permissions that the disqualified officer has to act outside of their disqualification. */
 		permissions_to_act?: Array<{
@@ -1213,13 +1979,31 @@ export type CompaniesHouseOperationOutputs = {
 		/** The title of the disqualified officer. */
 		title?: string | null;
 		/** Links to other resources associated with this officer disqualification resource. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Link to this disqualification resource. */
+			self?: string | null;
+		} | null;
 		/** The officer's disqualifications. */
 		disqualifications?: Array<{
 			/** The case identifier of the disqualification. */
 			case_identifier?: string | null;
 			/** The address of the disqualified officer as provided by the disqualifying authority. */
-			address?: Record<string, CompaniesHouseJsonValue> | null;
+			address?: {
+				/** The first line of the address. */
+				address_line_1?: string | null;
+				/** The second line of the address. */
+				address_line_2?: string | null;
+				/** The country. For example, UK. */
+				country?: string | null;
+				/** The locality. For example London. */
+				locality?: string | null;
+				/** The postal code. For example CF14 3UZ. */
+				postal_code?: string | null;
+				/** The property name or number. */
+				premises?: string | null;
+				/** The region. For example Surrey. */
+				region?: string | null;
+			} | null;
 			/** The companies in which the misconduct took place. */
 			company_names?: Array<string> | null;
 			/** The name of the court that handled the disqualification case. */
@@ -1244,7 +2028,16 @@ export type CompaniesHouseOperationOutputs = {
 				court_name?: string | null;
 			}> | null;
 			/** The reason for the disqualification. */
-			reason?: Record<string, CompaniesHouseJsonValue> | null;
+			reason?: {
+				/** An enumeration type that provides the description for the reason of disqualification. For enumeration descriptions see `description_identifier` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/disqualified_officer_descriptions.yml) */
+				description_identifier?: string | null;
+				/** An enumeration type that provides the law under which the disqualification was made. For enumeration descriptions see `act` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/disqualified_officer_descriptions.yml) */
+				act?: string | null;
+				/** The article of the act under which the disqualification was made. Only applicable if `reason.act` is `company-directors-disqualification-northern-ireland-order-2002`. */
+				article?: string | null;
+				/** The section of the act under which the disqualification was made. Only applicable if `reason.act` is `company-directors-disqualification-act-1986` or `sanctions-anti-money-laundering-act-2018` or `sanctions-counter-terrorism-regulations-2019`. */
+				section?: string | null;
+			} | null;
 		}> | null;
 		/** Permissions to act that have been granted for the disqualified officer. */
 		permissions_to_act?: Array<{
@@ -1290,7 +2083,12 @@ export type CompaniesHouseOperationOutputs = {
 		/** A description of the filing. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/filing_history_descriptions.yml) file. */
 		description?: string | null;
 		/** Links to other resources associated with this filing history item. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Link to this filing history item. */
+			self?: string | null;
+			/** Link to the document metadata associated with this filing history item. See the Document API documentation for more details. */
+			document_metadata?: string | null;
+		} | null;
 		/** Number of pages within the PDF document (links.document_metadata) */
 		pages?: number | null;
 		/** If true, indicates this is a paper filing. */
@@ -1351,7 +2149,12 @@ export type CompaniesHouseOperationOutputs = {
 			/** A description of the filing. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/filing_history_descriptions.yml) file. */
 			description?: string | null;
 			/** Links to other resources associated with this filing history item. */
-			links?: Record<string, CompaniesHouseJsonValue> | null;
+			links?: {
+				/** Link to this filing history item. */
+				self?: string | null;
+				/** Link to the document metadata associated with this filing history item. See the Document API documentation for more details. */
+				document_metadata?: string | null;
+			} | null;
 			/** Number of pages within the PDF document (links.document_metadata) */
 			pages?: number | null;
 			/** If true, indicates this is a paper filing. */
@@ -1387,7 +2190,12 @@ export type CompaniesHouseOperationOutputs = {
 	};
 	'officers.appointments': {
 		/** The officer's date of birth details. */
-		date_of_birth?: Record<string, CompaniesHouseJsonValue> | null;
+		date_of_birth?: {
+			/** The month the officer was born in. */
+			month?: number | null;
+			/** The year the officer was born in. */
+			year?: number | null;
+		} | null;
 		/** The ETag of the resource. */
 		etag?: string | null;
 		/** Indicator representing if the officer is a corporate body. */
@@ -1395,15 +2203,44 @@ export type CompaniesHouseOperationOutputs = {
 		/** The list of officer appointments. */
 		items?: Array<{
 			/** The correspondence address of the officer. */
-			address?: Record<string, CompaniesHouseJsonValue> | null;
+			address?: {
+				/** The first line of the address. */
+				address_line_1?: string | null;
+				/** The second line of the address. */
+				address_line_2?: string | null;
+				/** The care of name. */
+				care_of?: string | null;
+				/** The country. For example, UK. */
+				country?: string | null;
+				/** The locality. For example London. */
+				locality?: string | null;
+				/** The post-office box number. */
+				po_box?: string | null;
+				/** The postal code. For example CF14 3UZ. */
+				postal_code?: string | null;
+				/** The property name or number. */
+				premises?: string | null;
+				/** The region. For example Surrey. */
+				region?: string | null;
+			} | null;
 			/** The date the officer was appointed before. Only present when the `is_pre_1992_appointment` attribute is `true`. */
 			appointed_before?: string | null;
 			/** The date on which the officer was appointed. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officer. */
 			appointed_on?: string | null;
 			/** The company information of the appointment. */
-			appointed_to?: Record<string, CompaniesHouseJsonValue> | null;
+			appointed_to?: {
+				/** The name of the company the officer is acting for. */
+				company_name?: string | null;
+				/** The number of the company the officer is acting for. */
+				company_number?: string | null;
+				/** The status of the company the officer is acting for. */
+				company_status?: string | null;
+			} | null;
 			/** The contact at the `corporate-managing-officer` of a `registered-overseas-entity`. */
-			contact_details?: Record<string, CompaniesHouseJsonValue> | null;
+			contact_details?: {
+				/** The name of the contact. */
+				contact_name?: string | null;
+			} | null;
 			/** The full name of the officer. */
 			name?: string | null;
 			/** The officer's place of residence. */
@@ -1416,25 +2253,81 @@ export type CompaniesHouseOperationOutputs = {
 				surname?: string | null;
 			}> | null;
 			/** Only one from `eea`, `non-eea`, `uk-limited-company`, `other-corporate-body-or-firm` or `registered-overseas-entity-corporate-managing-officer` can be supplied, not multiples of them. */
-			identification?: Record<string, CompaniesHouseJsonValue> | null;
+			identification?: {
+				/** The officer's identity type */
+				identification_type?: string | null;
+				/** The legal authority supervising the company. */
+				legal_authority?: string | null;
+				/** The legal form of the company as defined by its country of registration. */
+				legal_form?: string | null;
+				/** Place registered. */
+				place_registered?: string | null;
+				/** Company registration number. */
+				registration_number?: string | null;
+			} | null;
 			/** Information relating to the identity verification of the officer */
-			identity_verification_details?: Record<
-				string,
-				CompaniesHouseJsonValue
-			> | null;
+			identity_verification_details?: {
+				/** The Anti-Money Laundering supervisory bodies that the authorised corporate service provider was registered with when verifying the officer. */
+				anti_money_laundering_supervisory_bodies?: Array<string> | null;
+				/** The date on which the identity verification statement was removed for the appointment. */
+				appointment_verification_end_on?: string | null;
+				/** The date by which an identity verification statement must be supplied for the appointment. */
+				appointment_verification_statement_due_on?: string | null;
+				/** The date on which the identity verification statement was supplied for the appointment. */
+				appointment_verification_start_on?: string | null;
+				/** The name of the authorised corporate service provider that verified the identity of the officer. */
+				authorised_corporate_service_provider_name?: string | null;
+				/** The date on which the authorised corporate service provider verified the identity of the officer. */
+				identity_verified_on?: string | null;
+				/** The name provided to the authorised corporate service provider by which the officer prefers to be known. */
+				preferred_name?: string | null;
+			} | null;
 			/** Indicator representing if the officer was appointed before their appointment date. */
 			is_pre_1992_appointment?: boolean | null;
 			/** Links to other resources associated with this officer appointment item. */
-			links?: Record<string, CompaniesHouseJsonValue> | null;
+			links?: {
+				/** Link to the company profile resource that this appointment is associated with. */
+				company?: string | null;
+			} | null;
 			/** A document encapsulating the separate elements of a natural officer's name. */
-			name_elements?: Record<string, CompaniesHouseJsonValue> | null;
+			name_elements?: {
+				/** The forename of the officer. */
+				forename?: string | null;
+				/** Title of the officer. */
+				title?: string | null;
+				/** Other forenames of the officer. */
+				other_forenames?: string | null;
+				/** The surname of the officer. */
+				surname?: string | null;
+				/** Honours an officer might have. */
+				honours?: string | null;
+			} | null;
 			/** The officer's nationality. */
 			nationality?: string | null;
 			/** The officer's occupation. */
 			occupation?: string | null;
 			officer_role?: string | null;
 			/** The principal/registered office address of a `corporate-managing-officer` of a `registered-overseas-entity`. */
-			principal_office_address?: Record<string, CompaniesHouseJsonValue> | null;
+			principal_office_address?: {
+				/** The first line of the address. */
+				address_line_1?: string | null;
+				/** The second line of the address. */
+				address_line_2?: string | null;
+				/** The care of name. */
+				care_of?: string | null;
+				/** The country. For example, UK. */
+				country?: string | null;
+				/** The locality. For example London. */
+				locality?: string | null;
+				/** The post-office box number. */
+				po_box?: string | null;
+				/** The postal code. For example CF14 3UZ. */
+				postal_code?: string | null;
+				/** The property name or number. */
+				premises?: string | null;
+				/** The region. For example Surrey. */
+				region?: string | null;
+			} | null;
 			/** The date the officer was resigned. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officers cessation. */
 			resigned_on?: string | null;
 			/** The responsibilities of the managing officer of a `registered-overseas-entity`. */
@@ -1444,7 +2337,10 @@ export type CompaniesHouseOperationOutputs = {
 		items_per_page?: number | null;
 		kind?: string | null;
 		/** Links to other resources associated with this officer appointment resource. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Link to this officer appointment resource. */
+			self?: string | null;
+		} | null;
 		/** The corporate or natural officer name. */
 		name?: string | null;
 		/** The first row of data to retrieve, starting at 0. Use this parameter as a pagination mechanism along with the `items_per_page` parameter. */
@@ -1454,17 +2350,52 @@ export type CompaniesHouseOperationOutputs = {
 	};
 	'officers.get': {
 		/** The correspondence address of the officer. */
-		address?: Record<string, CompaniesHouseJsonValue> | null;
+		address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** The care of name. */
+			care_of?: string | null;
+			/** The country e.g. United Kingdom. */
+			country?: string | null;
+			/** The locality e.g. London. */
+			locality?: string | null;
+			/** The post-office box number. */
+			po_box?: string | null;
+			/** The postal code e.g. CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region e.g. Surrey. */
+			region?: string | null;
+		} | null;
 		/** The date on which the officer was appointed. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officer. */
 		appointed_on?: string | null;
 		/** The contact at the `corporate-managing-officer` of a `registered-overseas-entity`. */
-		contact_details?: Record<string, CompaniesHouseJsonValue> | null;
+		contact_details?: {
+			/** The name of the contact. */
+			contact_name?: string | null;
+		} | null;
 		/** The officer's place of residence. */
 		country_of_residence?: string | null;
 		/** Details of director date of birth. */
-		date_of_birth?: Record<string, CompaniesHouseJsonValue> | null;
+		date_of_birth?: {
+			/** The month of date of birth. */
+			month?: number | null;
+			/** The year of date of birth. */
+			year?: number | null;
+		} | null;
 		/** Links to other resources associated with this officer list item. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Link to this individual company officer appointment resource. */
+			self?: string | null;
+			/** Links to other officer resources associated with this officer list item. */
+			officer?: {
+				/** Link to the officer appointment resource that this appointment is associated with. */
+				appointments?: string | null;
+			} | null;
+		} | null;
 		/** Corporate or natural officer name. */
 		name?: string | null;
 		/** The officer's nationality. */
@@ -1475,7 +2406,26 @@ export type CompaniesHouseOperationOutputs = {
 		/** Unique person identifier as displayed in bulk products 195, 198, 208, 209 and 216. */
 		person_number?: string | null;
 		/** The principal/registered office address of a `corporate-managing-officer` of a `registered-overseas-entity`. */
-		principal_office_address?: Record<string, CompaniesHouseJsonValue> | null;
+		principal_office_address?: {
+			/** The first line of the address. */
+			address_line_1?: string | null;
+			/** The second line of the address. */
+			address_line_2?: string | null;
+			/** The care of name. */
+			care_of?: string | null;
+			/** The country e.g. United Kingdom. */
+			country?: string | null;
+			/** The locality e.g. London. */
+			locality?: string | null;
+			/** The post-office box number. */
+			po_box?: string | null;
+			/** The postal code e.g. CF14 3UZ. */
+			postal_code?: string | null;
+			/** The property name or number. */
+			premises?: string | null;
+			/** The region e.g. Surrey. */
+			region?: string | null;
+		} | null;
 		/** The date the officer was resigned. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officers cessation. */
 		resigned_on?: string | null;
 		/** The responsibilities of the managing officer of a `registered-overseas-entity`. */
@@ -1488,12 +2438,35 @@ export type CompaniesHouseOperationOutputs = {
 			surname?: string | null;
 		}> | null;
 		/** Only one from `eea`, `non-eea`, `uk-limited-company`, `other-corporate-body-or-firm` or `registered-overseas-entity-corporate-managing-officer` can be supplied, not multiples of them. */
-		identification?: Record<string, CompaniesHouseJsonValue> | null;
+		identification?: {
+			/** The officer's identity type */
+			identification_type?: string | null;
+			/** The legal authority supervising the company. */
+			legal_authority?: string | null;
+			/** The legal form of the company as defined by its country of registration. */
+			legal_form?: string | null;
+			/** Place registered. */
+			place_registered?: string | null;
+			/** Company registration number. */
+			registration_number?: string | null;
+		} | null;
 		/** Information relating to the identity verification of the officer */
-		identity_verification_details?: Record<
-			string,
-			CompaniesHouseJsonValue
-		> | null;
+		identity_verification_details?: {
+			/** The Anti-Money Laundering supervisory bodies that the authorised corporate service provider was registered with when verifying the officer. */
+			anti_money_laundering_supervisory_bodies?: Array<string> | null;
+			/** The date on which the identity verification statement was removed for the appointment. */
+			appointment_verification_end_on?: string | null;
+			/** The date by which an identity verification statement must be supplied for the appointment. */
+			appointment_verification_statement_due_on?: string | null;
+			/** The date on which the identity verification statement was supplied for the appointment. */
+			appointment_verification_start_on?: string | null;
+			/** The name of the authorised corporate service provider that verified the identity of the officer. */
+			authorised_corporate_service_provider_name?: string | null;
+			/** The date on which the authorised corporate service provider verified the identity of the officer. */
+			identity_verified_on?: string | null;
+			/** The name provided to the authorised corporate service provider by which the officer prefers to be known. */
+			preferred_name?: string | null;
+		} | null;
 		/** The date the officer was appointed before. Only present when the <code>is_pre_1992_appointment</code> attribute is <code>true</code>. */
 		appointed_before?: string | null;
 		/** The Etag of the resource */
@@ -1509,17 +2482,52 @@ export type CompaniesHouseOperationOutputs = {
 		/** The list of officers. */
 		items?: Array<{
 			/** The correspondence address of the officer. */
-			address?: Record<string, CompaniesHouseJsonValue> | null;
+			address?: {
+				/** The first line of the address. */
+				address_line_1?: string | null;
+				/** The second line of the address. */
+				address_line_2?: string | null;
+				/** The care of name. */
+				care_of?: string | null;
+				/** The country e.g. United Kingdom. */
+				country?: string | null;
+				/** The locality e.g. London. */
+				locality?: string | null;
+				/** The post-office box number. */
+				po_box?: string | null;
+				/** The postal code e.g. CF14 3UZ. */
+				postal_code?: string | null;
+				/** The property name or number. */
+				premises?: string | null;
+				/** The region e.g. Surrey. */
+				region?: string | null;
+			} | null;
 			/** The date on which the officer was appointed. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officer. */
 			appointed_on?: string | null;
 			/** The contact at the `corporate-managing-officer` of a `registered-overseas-entity`. */
-			contact_details?: Record<string, CompaniesHouseJsonValue> | null;
+			contact_details?: {
+				/** The name of the contact. */
+				contact_name?: string | null;
+			} | null;
 			/** The officer's place of residence. */
 			country_of_residence?: string | null;
 			/** Details of director date of birth. */
-			date_of_birth?: Record<string, CompaniesHouseJsonValue> | null;
+			date_of_birth?: {
+				/** The month of date of birth. */
+				month?: number | null;
+				/** The year of date of birth. */
+				year?: number | null;
+			} | null;
 			/** Links to other resources associated with this officer list item. */
-			links?: Record<string, CompaniesHouseJsonValue> | null;
+			links?: {
+				/** Link to this individual company officer appointment resource. */
+				self?: string | null;
+				/** Links to other officer resources associated with this officer list item. */
+				officer?: {
+					/** Link to the officer appointment resource that this appointment is associated with. */
+					appointments?: string | null;
+				} | null;
+			} | null;
 			/** Corporate or natural officer name. */
 			name?: string | null;
 			/** The officer's nationality. */
@@ -1530,7 +2538,26 @@ export type CompaniesHouseOperationOutputs = {
 			/** Unique person identifier as displayed in bulk products 195, 198, 208, 209 and 216. */
 			person_number?: string | null;
 			/** The principal/registered office address of a `corporate-managing-officer` of a `registered-overseas-entity`. */
-			principal_office_address?: Record<string, CompaniesHouseJsonValue> | null;
+			principal_office_address?: {
+				/** The first line of the address. */
+				address_line_1?: string | null;
+				/** The second line of the address. */
+				address_line_2?: string | null;
+				/** The care of name. */
+				care_of?: string | null;
+				/** The country e.g. United Kingdom. */
+				country?: string | null;
+				/** The locality e.g. London. */
+				locality?: string | null;
+				/** The post-office box number. */
+				po_box?: string | null;
+				/** The postal code e.g. CF14 3UZ. */
+				postal_code?: string | null;
+				/** The property name or number. */
+				premises?: string | null;
+				/** The region e.g. Surrey. */
+				region?: string | null;
+			} | null;
 			/** The date the officer was resigned. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officers cessation. */
 			resigned_on?: string | null;
 			/** The responsibilities of the managing officer of a `registered-overseas-entity`. */
@@ -1543,12 +2570,35 @@ export type CompaniesHouseOperationOutputs = {
 				surname?: string | null;
 			}> | null;
 			/** Only one from `eea`, `non-eea`, `uk-limited-company`, `other-corporate-body-or-firm` or `registered-overseas-entity-corporate-managing-officer` can be supplied, not multiples of them. */
-			identification?: Record<string, CompaniesHouseJsonValue> | null;
+			identification?: {
+				/** The officer's identity type */
+				identification_type?: string | null;
+				/** The legal authority supervising the company. */
+				legal_authority?: string | null;
+				/** The legal form of the company as defined by its country of registration. */
+				legal_form?: string | null;
+				/** Place registered. */
+				place_registered?: string | null;
+				/** Company registration number. */
+				registration_number?: string | null;
+			} | null;
 			/** Information relating to the identity verification of the officer */
-			identity_verification_details?: Record<
-				string,
-				CompaniesHouseJsonValue
-			> | null;
+			identity_verification_details?: {
+				/** The Anti-Money Laundering supervisory bodies that the authorised corporate service provider was registered with when verifying the officer. */
+				anti_money_laundering_supervisory_bodies?: Array<string> | null;
+				/** The date on which the identity verification statement was removed for the appointment. */
+				appointment_verification_end_on?: string | null;
+				/** The date by which an identity verification statement must be supplied for the appointment. */
+				appointment_verification_statement_due_on?: string | null;
+				/** The date on which the identity verification statement was supplied for the appointment. */
+				appointment_verification_start_on?: string | null;
+				/** The name of the authorised corporate service provider that verified the identity of the officer. */
+				authorised_corporate_service_provider_name?: string | null;
+				/** The date on which the authorised corporate service provider verified the identity of the officer. */
+				identity_verified_on?: string | null;
+				/** The name provided to the authorised corporate service provider by which the officer prefers to be known. */
+				preferred_name?: string | null;
+			} | null;
 			/** The date the officer was appointed before. Only present when the <code>is_pre_1992_appointment</code> attribute is <code>true</code>. */
 			appointed_before?: string | null;
 			/** The Etag of the resource */
@@ -1560,7 +2610,10 @@ export type CompaniesHouseOperationOutputs = {
 		items_per_page?: number | null;
 		kind?: string | null;
 		/** Links to other resources associated with this officer list resource. */
-		links?: Record<string, CompaniesHouseJsonValue> | null;
+		links?: {
+			/** Link to this officer list resource. */
+			self?: string | null;
+		} | null;
 		/** The number of resigned officers in this result set. */
 		resigned_count?: number | null;
 		/** The offset into the entire result set that this page starts. */
@@ -1676,20 +2729,47 @@ export type CompaniesHouseOperationOutputs = {
 				/** A single line address. This will be the address that matched within the indexed document or the primary address otherwise (as returned by the `address` member). */
 				address_snippet?: string | null;
 				/** The URL of the search result. */
-				links?: Record<string, CompaniesHouseJsonValue> | null;
+				links?: {
+					/** The URL of the resource being returned by the search item. */
+					self?: string | null;
+				} | null;
 				/** The result description. */
 				description?: string | null;
 				/** Summary information for the result showing additional details that have matched. */
 				snippet?: string | null;
 				/** A list of members and arrays of character offset defining substrings that matched the search terms. */
-				matches?: Record<string, CompaniesHouseJsonValue> | null;
+				matches?: {
+					/** An array of character offset into the `title` string. These always occur in pairs and define the start and end of substrings in the member `title` that matched the search terms. The first character of the string is index 1. */
+					title?: Array<number> | null;
+					/** An array of character offset into the `snippet` string. These always occur in pairs and define the start and end of substrings in the member `snippet` that matched the search terms. The first character of the string is index 1. */
+					snippet?: Array<number> | null;
+					/** An array of character offset into the `address_snippet` string. These always occur in pairs and define the start and end of substrings in the member `address_snippet` that matched the search terms. */
+					address_snippet?: Array<number> | null;
+				} | null;
 			} & {
 				/** The type of search result. Refer to the full resource descriptions [CompanySearch resource](api/docs/company/company_number/CompanySearch-resource.html) [OfficerSearch resource] (api/docs/company/company_number/OfficerSearch-resource.html) and [DisqualifiedOfficerSearch… */
 				kind?: string | null;
 				/** An array of enumeration types that make up the search description. See search_descriptions_raw.yaml in api-enumerations */
 				description_identifier?: Array<string> | null;
 				/** The address of the company's registered office. */
-				address?: Record<string, CompaniesHouseJsonValue> | null;
+				address?: {
+					/** The first line of the address. */
+					address_line_1?: string | null;
+					/** The second line of the address. */
+					address_line_2?: string | null;
+					/** The country. */
+					country?: string | null;
+					/** The locality e.g London. */
+					locality?: string | null;
+					/** The post-office box number. */
+					po_box?: string | null;
+					/** The postal code e.g CF14 3UZ. */
+					postal_code?: string | null;
+					/** The care of name. */
+					care_of?: string | null;
+					/** The region e.g Surrey. */
+					region?: string | null;
+				} | null;
 			}
 		> | null;
 	};
@@ -1756,13 +2836,23 @@ export type CompaniesHouseOperationOutputs = {
 				/** A single line address. This will be the address that matched within the indexed document or the primary address otherwise (as returned by the `address` member). */
 				address_snippet?: string | null;
 				/** The URL of the search result. */
-				links?: Record<string, CompaniesHouseJsonValue> | null;
+				links?: {
+					/** The URL of the resource being returned by the search item. */
+					self?: string | null;
+				} | null;
 				/** The result description. */
 				description?: string | null;
 				/** Summary information for the result showing additional details that have matched. */
 				snippet?: string | null;
 				/** A list of members and arrays of character offset defining substrings that matched the search terms. */
-				matches?: Record<string, CompaniesHouseJsonValue> | null;
+				matches?: {
+					/** An array of character offset into the `title` string. These always occur in pairs and define the start and end of substrings in the member `title` that matched the search terms. The first character of the string is index 1. */
+					title?: Array<number> | null;
+					/** An array of character offset into the `snippet` string. These always occur in pairs and define the start and end of substrings in the member `snippet` that matched the search terms. The first character of the string is index 1. */
+					snippet?: Array<number> | null;
+					/** An array of character offset into the `address_snippet` string. These always occur in pairs and define the start and end of substrings in the member `address_snippet` that matched the search terms. */
+					address_snippet?: Array<number> | null;
+				} | null;
 			} & {
 				/** The type of search result. */
 				kind?: string | null;
@@ -1779,7 +2869,24 @@ export type CompaniesHouseOperationOutputs = {
 				/** The company status. */
 				company_status?: string | null;
 				/** The address of the company's registered office. */
-				address?: Record<string, CompaniesHouseJsonValue> | null;
+				address?: {
+					/** The first line of the address. */
+					address_line_1?: string | null;
+					/** The second line of the address. */
+					address_line_2?: string | null;
+					/** The country. */
+					country?: string | null;
+					/** The locality e.g London. */
+					locality?: string | null;
+					/** The post-office box number. */
+					po_box?: string | null;
+					/** The postal code e.g CF14 3UZ. */
+					postal_code?: string | null;
+					/** The care of name. */
+					care_of?: string | null;
+					/** The region e.g Surrey. */
+					region?: string | null;
+				} | null;
 			}
 		> | null;
 	};
@@ -1803,13 +2910,23 @@ export type CompaniesHouseOperationOutputs = {
 				/** A single line address. This will be the address that matched within the indexed document or the primary address otherwise (as returned by the `address` member). */
 				address_snippet?: string | null;
 				/** The URL of the search result. */
-				links?: Record<string, CompaniesHouseJsonValue> | null;
+				links?: {
+					/** The URL of the resource being returned by the search item. */
+					self?: string | null;
+				} | null;
 				/** The result description. */
 				description?: string | null;
 				/** Summary information for the result showing additional details that have matched. */
 				snippet?: string | null;
 				/** A list of members and arrays of character offset defining substrings that matched the search terms. */
-				matches?: Record<string, CompaniesHouseJsonValue> | null;
+				matches?: {
+					/** An array of character offset into the `title` string. These always occur in pairs and define the start and end of substrings in the member `title` that matched the search terms. The first character of the string is index 1. */
+					title?: Array<number> | null;
+					/** An array of character offset into the `snippet` string. These always occur in pairs and define the start and end of substrings in the member `snippet` that matched the search terms. The first character of the string is index 1. */
+					snippet?: Array<number> | null;
+					/** An array of character offset into the `address_snippet` string. These always occur in pairs and define the start and end of substrings in the member `address_snippet` that matched the search terms. */
+					address_snippet?: Array<number> | null;
+				} | null;
 			} & {
 				/** Describes the type of result returned. */
 				kind?: string | null;
@@ -1818,7 +2935,22 @@ export type CompaniesHouseOperationOutputs = {
 				/** An array of enumeration types that make up the search description. See search_descriptions_raw.yaml in api-enumerations. */
 				description_identifiers?: Array<string> | null;
 				/** The address of the disqualified officer as provided by the disqualifying authority. */
-				address?: Record<string, CompaniesHouseJsonValue> | null;
+				address?: {
+					/** The first line of the address. */
+					address_line_1?: string | null;
+					/** The second line of the address. */
+					address_line_2?: string | null;
+					/** The country. For example UK. */
+					country?: string | null;
+					/** The locality. For example London. */
+					locality?: string | null;
+					/** The postal code. For example CF14 3UZ. */
+					postal_code?: string | null;
+					/** The property name or number. */
+					premises?: string | null;
+					/** The region. For example Surrey. */
+					region?: string | null;
+				} | null;
 			}
 		> | null;
 	};
@@ -1944,13 +3076,23 @@ export type CompaniesHouseOperationOutputs = {
 				/** A single line address. This will be the address that matched within the indexed document or the primary address otherwise (as returned by the `address` member). */
 				address_snippet?: string | null;
 				/** The URL of the search result. */
-				links?: Record<string, CompaniesHouseJsonValue> | null;
+				links?: {
+					/** The URL of the resource being returned by the search item. */
+					self?: string | null;
+				} | null;
 				/** The result description. */
 				description?: string | null;
 				/** Summary information for the result showing additional details that have matched. */
 				snippet?: string | null;
 				/** A list of members and arrays of character offset defining substrings that matched the search terms. */
-				matches?: Record<string, CompaniesHouseJsonValue> | null;
+				matches?: {
+					/** An array of character offset into the `title` string. These always occur in pairs and define the start and end of substrings in the member `title` that matched the search terms. The first character of the string is index 1. */
+					title?: Array<number> | null;
+					/** An array of character offset into the `snippet` string. These always occur in pairs and define the start and end of substrings in the member `snippet` that matched the search terms. The first character of the string is index 1. */
+					snippet?: Array<number> | null;
+					/** An array of character offset into the `address_snippet` string. These always occur in pairs and define the start and end of substrings in the member `address_snippet` that matched the search terms. */
+					address_snippet?: Array<number> | null;
+				} | null;
 			} & {
 				/** Describes the type of result returned. */
 				kind?: string | null;
@@ -1961,7 +3103,26 @@ export type CompaniesHouseOperationOutputs = {
 				/** An array of enumeration types that make up the search description. See search_descriptions_raw.yaml in api-enumerations. */
 				description_identifiers?: Array<string> | null;
 				/** The service address of the officer. */
-				address?: Record<string, CompaniesHouseJsonValue> | null;
+				address?: {
+					/** The first line of the address. */
+					address_line_1?: string | null;
+					/** The second line of the address. */
+					address_line_2?: string | null;
+					/** The care of name. */
+					care_of?: string | null;
+					/** The country. For example UK. */
+					country?: string | null;
+					/** The locality. For example London. */
+					locality?: string | null;
+					/** The post-office box number. */
+					po_box?: string | null;
+					/** The postal code. For example CF14 3UZ. */
+					postal_code?: string | null;
+					/** The property name or number. */
+					premises?: string | null;
+					/** The region. For example Surrey. */
+					region?: string | null;
+				} | null;
 			}
 		> | null;
 	};

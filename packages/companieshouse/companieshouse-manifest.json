@@ -41,7 +41,7 @@
             "description": "The charge code is a replacement of the mortgage description"
           },
           "classification": {
-            "type": "array",
+            "type": ["object", "array"],
             "description": "Classification information",
             "items": {
               "required": ["type", "description"],
@@ -110,7 +110,7 @@
             "description": "The date the charge was satisfied"
           },
           "particulars": {
-            "type": "array",
+            "type": ["object", "array"],
             "description": "Details of charge or undertaking",
             "items": {
               "required": ["type", "description"],
@@ -153,7 +153,7 @@
             }
           },
           "secured_details": {
-            "type": "array",
+            "type": ["object", "array"],
             "description": "Information about what is secured against this charge",
             "items": {
               "required": ["type", "description"],
@@ -226,7 +226,7 @@
                   "description": "The insolvency case related to this filing"
                 },
                 "links": {
-                  "type": "array",
+                  "type": ["object", "array"],
                   "description": "The resources related to this filing",
                   "items": {
                     "properties": {
@@ -254,7 +254,7 @@
                   "description": "The number of this insolvency case"
                 },
                 "links": {
-                  "type": "array",
+                  "type": ["object", "array"],
                   "description": "The resources related to this insolvency case",
                   "items": {
                     "properties": {
@@ -269,7 +269,7 @@
             }
           },
           "links": {
-            "type": "array",
+            "type": ["object", "array"],
             "description": "The resources related to this charge",
             "items": {
               "required": ["self"],
@@ -324,9 +324,9 @@
             "type": "integer",
             "description": "Total number of charges returned by the API (filtering applies)."
           },
-          "unfiletered_count": {
+          "unfiltered_count": {
             "type": "integer",
-            "description": "Number of satisfied charges"
+            "description": "Total number of charges before filtering."
           },
           "satisfied_count": {
             "type": "integer",
@@ -360,7 +360,7 @@
                   "description": "The charge code is a replacement of the mortgage description"
                 },
                 "classification": {
-                  "type": "array",
+                  "type": ["object", "array"],
                   "description": "Classification information",
                   "items": {
                     "required": ["type", "description"],
@@ -429,7 +429,7 @@
                   "description": "The date the charge was satisfied"
                 },
                 "particulars": {
-                  "type": "array",
+                  "type": ["object", "array"],
                   "description": "Details of charge or undertaking",
                   "items": {
                     "required": ["type", "description"],
@@ -472,7 +472,7 @@
                   }
                 },
                 "secured_details": {
-                  "type": "array",
+                  "type": ["object", "array"],
                   "description": "Information about what is secured against this charge",
                   "items": {
                     "required": ["type", "description"],
@@ -545,7 +545,7 @@
                         "description": "The insolvency case related to this filing"
                       },
                       "links": {
-                        "type": "array",
+                        "type": ["object", "array"],
                         "description": "The resources related to this filing",
                         "items": {
                           "properties": {
@@ -573,7 +573,7 @@
                         "description": "The number of this insolvency case"
                       },
                       "links": {
-                        "type": "array",
+                        "type": ["object", "array"],
                         "description": "The resources related to this insolvency case",
                         "items": {
                           "properties": {
@@ -588,7 +588,7 @@
                   }
                 },
                 "links": {
-                  "type": "array",
+                  "type": ["object", "array"],
                   "description": "The resources related to this charge",
                   "items": {
                     "required": ["self"],
@@ -862,11 +862,11 @@
                     "required": ["day", "month"],
                     "properties": {
                       "day": {
-                        "type": "integer",
+                        "type": ["integer", "string"],
                         "description": "The Accounting Reference Date (ARD) day."
                       },
                       "month": {
-                        "type": "integer",
+                        "type": ["integer", "string"],
                         "description": "The Accounting Reference Date (ARD) month."
                       }
                     }
@@ -1606,7 +1606,7 @@
                         "type": "string"
                       },
                       "address": {
-                        "type": "array",
+                        "type": ["object", "array"],
                         "description": "The practitioners' address.",
                         "items": {
                           "required": ["address_line_1"],
@@ -1683,18 +1683,28 @@
             }
           },
           "status": {
-            "type": "string",
-            "description": "Company insolvency status details",
-            "enum": [
-              "administration-order",
-              "administrative-receiver",
-              "in-administration",
-              "liquidation",
-              "live-receiver-manager-on-at-least-one-charge",
-              "receivership",
-              "receiver-manager",
-              "voluntary-arrangement",
-              "voluntary-arrangement-receivership"
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Company insolvency status details",
+                "enum": [
+                  "administration-order",
+                  "administrative-receiver",
+                  "in-administration",
+                  "liquidation",
+                  "live-receiver-manager-on-at-least-one-charge",
+                  "receivership",
+                  "receiver-manager",
+                  "voluntary-arrangement",
+                  "voluntary-arrangement-receivership"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
             ]
           }
         }
@@ -4524,7 +4534,7 @@
           },
           "items_per_page": {
             "type": "integer",
-            "description": "The id of the legal person with significant control details being requested.",
+            "description": "Number of statements to return per page.",
             "x-corsair-in": "query"
           },
           "start_index": {
@@ -4611,7 +4621,7 @@
                 }
               }
             },
-            "type": "object"
+            "type": "array"
           },
           "start_index": {
             "description": "The offset into the entire result set that this page starts.",

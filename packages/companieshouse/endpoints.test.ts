@@ -8,6 +8,7 @@ import {
 import type { CompaniesHouseContext } from './index';
 import { companieshouse } from './index';
 
+// Examples have different query types. Mirror the declared wire format when comparing them.
 function queryValue(value: unknown, join?: string) {
 	return Array.isArray(value) && join ? value.join(join) : value;
 }
@@ -208,4 +209,89 @@ it('preserves search results and zero-based pagination', async () => {
 		items_per_page: '5',
 		start_index: '0',
 	});
+});
+
+it('reads a charge page and a single charge using their register routes', async () => {
+	const api = createCorsair({ plugins: [companieshouse({ key: KEY })] })
+		.companieshouse.api;
+	const charge = {
+		id: 'charge-1',
+		charge_number: 1,
+		charge_code: '005195000001',
+		created_on: '2025-01-20',
+		delivered_on: '2025-01-21',
+		etag: 'etag-1',
+		status: 'outstanding',
+		classification: { type: 'charge-description', description: 'A charge' },
+		particulars: {
+			type: 'brief-description',
+			description: 'Property',
+			contains_fixed_charge: true,
+			contains_negative_pledge: true,
+		},
+		persons_entitled: [{ name: 'Example lender' }],
+		transactions: [
+			{
+				delivered_on: '2025-01-21',
+				filing_type: 'create-charge-with-deed',
+				links: { filing: '/filing-1' },
+			},
+		],
+		links: { self: '/company/00519500/charges/charge-1' },
+	};
+	const page = {
+		items: [charge],
+		total_count: 1,
+		unfiltered_count: 4,
+		satisfied_count: 3,
+		part_satisfied_count: 0,
+	};
+	reply(200, page);
+	const list = await api.charges.list({
+		company_number: '00519500',
+		items_per_page: 1,
+	});
+	expect(list).toEqual(page);
+	expect(list.unfiltered_count).toBe(4);
+	expect(new URL(calls[0]!.url).pathname).toBe('/company/00519500/charges');
+	reply(200, charge);
+	expect(
+		await api.charges.get({
+			company_number: '00519500',
+			charge_id: 'charge-1',
+		}),
+	).toEqual(charge);
+	expect(new URL(calls[1]!.url).pathname).toBe(charge.links.self);
+});
+
+it('reads an insolvency case and an empty page of controller statements', async () => {
+	const api = createCorsair({ plugins: [companieshouse({ key: KEY })] })
+		.companieshouse.api;
+	const record = {
+		status: ['liquidation'],
+		cases: [
+			{
+				type: 'members-voluntary-liquidation',
+				dates: [{ type: 'wound-up-on', date: '2025-02-10' }],
+				practitioners: [{ address: { locality: 'London' } }],
+			},
+		],
+	};
+	reply(200, record);
+	expect(
+		await api.companies.insolvency({ company_number: '00104206' }),
+	).toEqual(record);
+	expect(new URL(calls[0]!.url).pathname).toBe('/company/00104206/insolvency');
+	reply(200, { items: [] });
+	expect(
+		await api.controllers.statements({
+			company_number: '00519500',
+			start_index: 0,
+			items_per_page: 1,
+			register_view: 'false',
+		}),
+	).toEqual({ items: [] });
+	expect(new URL(calls[1]!.url).pathname).toBe(
+		'/company/00519500/persons-with-significant-control-statements',
+	);
 });

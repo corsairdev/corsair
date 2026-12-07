@@ -31,8 +31,9 @@ export function createCompaniesHouseOperation<
 			throw new Error(
 				`Invalid input for companieshouse ${id} (${parsed.error.issues[0]?.code})`,
 			);
-		const values: Record<string, unknown> = parsed.data;
+		const values = parsed.data;
 		const path: Record<string, string> = {};
+		// Each operation has its own parsed query fields. The transport serializes their values.
 		const query: Record<string, unknown> = {};
 
 		for (const field of companieshouseInputFields(id)) {

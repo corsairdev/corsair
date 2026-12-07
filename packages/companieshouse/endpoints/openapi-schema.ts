@@ -358,7 +358,12 @@ function schemaFromOpenApi(
 		isRecord(value.properties) ||
 		isRecord(value.additionalProperties)
 	) {
-		const properties = isRecord(value.properties) ? value.properties : {};
+		// Companies House puts several object definitions under items.properties.
+		const fields =
+			type === 'object' && isRecord(value.items) && !isRecord(value.properties)
+				? value.items
+				: value;
+		const properties = isRecord(fields.properties) ? fields.properties : {};
 		const required = Array.isArray(value.required)
 			? value.required.filter(
 					// `unknown` is necessary because JSON Schema required entries are parsed from provider JSON.

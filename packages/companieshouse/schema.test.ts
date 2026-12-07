@@ -103,6 +103,7 @@ describe('schemas', () => {
 			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
 			const properties = (o.input.properties ?? {}) as Record<
 				string,
+				// A manifest property can contain any JSON Schema keyword.
 				Record<string, unknown>
 			>;
 			return ((o.input.required ?? []) as string[]).every((name) => {
@@ -147,6 +148,8 @@ describe('schemas', () => {
 				__added_later__: { nested: true },
 			});
 			if (!parsed.success) failed.push(operation.id);
+			else
+				expect(parsed.data).toHaveProperty('__added_later__', { nested: true });
 		}
 		expect(failed).toEqual([]);
 	});
@@ -177,4 +180,18 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('validates nested company profile fields and keeps new address keys', () => {
+	const schema = getCompaniesHouseOutputSchema('companies.get');
+	const profile = {
+		accounts: { accounting_reference_date: { day: '05', month: '04' } },
+		links: { self: '/company/00000006' },
+		registered_office_address: { locality: 'Cardiff', new_field: true },
+	};
+	expect(schema.parse(profile)).toEqual(profile);
+	expect(schema.safeParse({ links: { self: 123 } }).success).toBe(false);
+	expect(
+		schema.safeParse({ registered_office_address: { locality: 42 } }).success,
+	).toBe(false);
 });
