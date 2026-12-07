@@ -1,10 +1,12 @@
 displayName: Infisical
 domain: infisical.com
-description: Read and manage secrets, folders and secret imports in Infisical projects.
+description: Manage Infisical secrets, environments, folders, imports, tags, credential rotations and secret syncs.
 recommendedAuth: api_key
 overviewNote: |
   For read and write access, configure Token Auth on a machine identity, assign it a project role, and store its bearer token as the Corsair API key. For delegated read access, register an OAuth application in your Infisical organization, select Authorization code, register your Corsair callback URI, and enable S256 PKCE. Corsair requests `secrets:read`.
   The default site is Infisical US Cloud. Pass `siteUrl` in the plugin options for EU Cloud or a self-hosted instance. Secret listings hide values by default. Fetch an individual secret or pass `viewSecretValue: true` to list values.
+  Provider-specific methods cover 33 rotation types and 56 sync destinations. Rotation and sync methods take a `rotationType` or `destination`. Use `rotations.listOptions` and `syncs.listOptions` to discover the supported values. Each create or update validates its provider-specific configuration. Rotations require an eligible Infisical plan. Sync and rotation actions use an existing app connection and can change credentials or secrets on the connected service.
+  Infisical requires user authentication for secret reference trees and folder moves. Its read-only REST OAuth grant can read the trees. Moving folders requires a user token with write permissions.
 examples:
   read:
     path: secrets.list
@@ -47,3 +49,95 @@ apiExamples:
     args: { projectId: project-id, environment: dev, path: /billing, secretImportId: import-id, import: { position: 1 } }
   imports.delete:
     args: { projectId: project-id, environment: dev, path: /billing, secretImportId: import-id }
+  environments.create:
+    args: {"name": "billing", "slug": "billing", "projectId": "00000000-0000-4000-8000-000000000001"}
+  environments.delete:
+    args: {"hardDelete": false, "projectId": "00000000-0000-4000-8000-000000000001", "id": "00000000-0000-4000-8000-000000000001"}
+  environments.get:
+    args: {"envId": "00000000-0000-4000-8000-000000000001", "projectId": "00000000-0000-4000-8000-000000000001"}
+  environments.getBySlug:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "envSlug": "dev"}
+  environments.restore:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "id": "00000000-0000-4000-8000-000000000001"}
+  environments.update:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "id": "00000000-0000-4000-8000-000000000001"}
+  folders.move:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "folderId": "00000000-0000-4000-8000-000000000001", "destinationEnvironment": "staging"}
+  folders.updateMany:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "folders": [{"id": "00000000-0000-4000-8000-000000000001", "environment": "dev", "name": "billing"}]}
+  imports.getSecrets:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "environment": "dev", "path": "/billing"}
+  rotations.checkCredentials:
+    args: {"rotationType": "postgres-credentials", "rotationId": "00000000-0000-4000-8000-000000000001"}
+  rotations.create:
+    args: {"rotationType": "postgres-credentials", "name": "billing", "projectId": "00000000-0000-4000-8000-000000000001", "connectionId": "00000000-0000-4000-8000-000000000001", "environment": "dev", "secretPath": "/billing", "rotationInterval": 1, "parameters": {"username1": "billing_username1", "username2": "billing_username2"}, "secretsMapping": {"username": "billing_username", "password": "samplex"}, "isAutoRotationEnabled": false}
+  rotations.delete:
+    args: {"rotationType": "postgres-credentials", "deleteSecrets": false, "revokeGeneratedCredentials": false, "rotationId": "00000000-0000-4000-8000-000000000001"}
+  rotations.get:
+    args: {"rotationType": "postgres-credentials", "rotationId": "00000000-0000-4000-8000-000000000001"}
+  rotations.getByName:
+    args: {"rotationType": "postgres-credentials", "projectId": "00000000-0000-4000-8000-000000000001", "secretPath": "/billing", "environment": "dev", "rotationName": "billing"}
+  rotations.getGeneratedCredentials:
+    args: {"rotationType": "postgres-credentials", "rotationId": "00000000-0000-4000-8000-000000000001"}
+  rotations.list:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001"}
+  rotations.listByProvider:
+    args: {"rotationType": "postgres-credentials", "projectId": "00000000-0000-4000-8000-000000000001"}
+  rotations.listOptions:
+    args: {}
+  rotations.move:
+    args: {"rotationType": "postgres-credentials", "destinationEnvironment": "staging", "destinationSecretPath": "/billing", "rotationId": "00000000-0000-4000-8000-000000000001"}
+  rotations.reconcile:
+    args: {"rotationType": "unix-linux-local-account", "rotationId": "00000000-0000-4000-8000-000000000001"}
+  rotations.rotate:
+    args: {"rotationType": "postgres-credentials", "rotationId": "00000000-0000-4000-8000-000000000001"}
+  rotations.update:
+    args: {"rotationType": "postgres-credentials", "rotationId": "00000000-0000-4000-8000-000000000001"}
+  secrets.createMany:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "environment": "dev", "secrets": [{"secretKey": "API_URL", "secretValue": "https://example.org"}]}
+  secrets.deleteMany:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "environment": "dev", "secrets": [{"secretKey": "API_URL"}]}
+  secrets.duplicate:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "sourceEnvironment": "dev", "destinationEnvironment": "staging", "secretIds": ["00000000-0000-4000-8000-000000000001"]}
+  secrets.getReferenceDependencies:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "environment": "dev", "secretPath": "/billing", "secretName": "API_URL"}
+  secrets.getReferenceTree:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "environment": "dev", "secretPath": "/billing", "secretName": "API_URL"}
+  secrets.move:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "sourceEnvironment": "dev", "destinationEnvironment": "staging", "secretIds": ["00000000-0000-4000-8000-000000000001"]}
+  secrets.updateMany:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "environment": "dev", "secrets": [{"secretKey": "API_URL"}]}
+  syncs.create:
+    args: {"destination": "aws-parameter-store", "name": "billing", "projectId": "00000000-0000-4000-8000-000000000001", "connectionId": "00000000-0000-4000-8000-000000000001", "environment": "dev", "secretPath": "/billing", "syncOptions": {"initialSyncBehavior": "import-prioritize-source", "disableSecretDeletion": true}, "destinationConfig": {"region": "us-east-1", "path": "/billing"}, "isAutoSyncEnabled": false}
+  syncs.delete:
+    args: {"destination": "aws-parameter-store", "removeSecrets": false, "syncId": "00000000-0000-4000-8000-000000000001"}
+  syncs.get:
+    args: {"destination": "aws-parameter-store", "syncId": "00000000-0000-4000-8000-000000000001"}
+  syncs.getByName:
+    args: {"destination": "aws-parameter-store", "projectId": "00000000-0000-4000-8000-000000000001", "syncName": "billing"}
+  syncs.importSecrets:
+    args: {"destination": "aws-parameter-store", "importBehavior": "prioritize-source", "syncId": "00000000-0000-4000-8000-000000000001"}
+  syncs.list:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001"}
+  syncs.listByProvider:
+    args: {"destination": "aws-parameter-store", "projectId": "00000000-0000-4000-8000-000000000001"}
+  syncs.listOptions:
+    args: {}
+  syncs.removeSecrets:
+    args: {"destination": "aws-parameter-store", "syncId": "00000000-0000-4000-8000-000000000001"}
+  syncs.sync:
+    args: {"destination": "aws-parameter-store", "syncId": "00000000-0000-4000-8000-000000000001"}
+  syncs.update:
+    args: {"destination": "aws-parameter-store", "syncId": "00000000-0000-4000-8000-000000000001"}
+  tags.create:
+    args: {"slug": "billing", "color": "#389879", "projectId": "00000000-0000-4000-8000-000000000001"}
+  tags.delete:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "tagId": "00000000-0000-4000-8000-000000000001"}
+  tags.get:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "tagId": "00000000-0000-4000-8000-000000000001"}
+  tags.getBySlug:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001", "tagSlug": "billing"}
+  tags.list:
+    args: {"projectId": "00000000-0000-4000-8000-000000000001"}
+  tags.update:
+    args: {"slug": "billing", "color": "#389879", "projectId": "00000000-0000-4000-8000-000000000001", "tagId": "00000000-0000-4000-8000-000000000001"}

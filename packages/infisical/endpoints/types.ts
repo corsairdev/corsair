@@ -1,10 +1,8 @@
 import { z } from 'zod';
+import { expandedContracts } from './generated';
+import { pathSegment as segment } from './path-segment';
 
 const text = z.string().trim().min(1);
-const segment = text.refine(
-	(value) => value !== '.' && value !== '..' && !value.includes('/'),
-	'Expected a single path segment',
-);
 const scope = z.object({ projectId: text, environment: text });
 const location = scope.extend({ secretPath: text.optional() });
 const folderLocation = scope.extend({ path: text.optional() });
@@ -77,7 +75,7 @@ const folderFields = {
 };
 const importLocation = folderLocation.extend({ secretImportId: segment });
 
-export const infisicalEndpointSchemas = {
+const existingSchemas = {
 	'secrets.list': {
 		input: location.extend({
 			...readOptions,
@@ -197,7 +195,28 @@ export const infisicalEndpointSchemas = {
 	'imports.delete': { input: importLocation, output: singleImport },
 } as const;
 
+type ExpandedSchemas = {
+	[K in keyof typeof expandedContracts]: Pick<
+		(typeof expandedContracts)[K],
+		'input' | 'output'
+	>;
+};
+const publicSchemas = Object.fromEntries(
+	Object.entries(expandedContracts).map(([name, { input, output }]) => [
+		name,
+		{ input, output },
+	]),
+) as ExpandedSchemas;
+export const infisicalEndpointSchemas: typeof existingSchemas &
+	ExpandedSchemas = {
+	...existingSchemas,
+	...publicSchemas,
+};
+
 type SchemaMap = typeof infisicalEndpointSchemas;
+type SchemaSide<S extends 'input' | 'output'> = {
+	[Id in keyof SchemaMap]: SchemaMap[Id][S];
+};
 function schemaMap<K extends 'input' | 'output'>(side: K) {
 	// Object.entries loses the association between the operation and its schema.
 	return Object.fromEntries(
@@ -210,8 +229,10 @@ function schemaMap<K extends 'input' | 'output'>(side: K) {
 	};
 }
 
-export const InfisicalEndpointInputSchemas = schemaMap('input');
-export const InfisicalEndpointOutputSchemas = schemaMap('output');
+export const InfisicalEndpointInputSchemas: SchemaSide<'input'> =
+	schemaMap('input');
+export const InfisicalEndpointOutputSchemas: SchemaSide<'output'> =
+	schemaMap('output');
 export type InfisicalEndpointInputs = {
 	[Id in keyof SchemaMap]: z.input<(typeof InfisicalEndpointInputSchemas)[Id]>;
 };

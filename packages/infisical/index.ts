@@ -12,6 +12,7 @@ import type {
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { infisicalOrigin } from './client';
 import { endpoints } from './endpoints';
+import { expandedContracts } from './endpoints/generated';
 import { infisicalEndpointSchemas } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { InfisicalSchema } from './schema';
@@ -43,7 +44,91 @@ export type ExternalInfisicalPlugin<T extends InfisicalPluginOptions> =
 export type InternalInfisicalPlugin =
 	ExternalInfisicalPlugin<InfisicalPluginOptions>;
 
+const expandedDescriptions = {
+	'environments.create': 'Create a project environment.',
+	'environments.delete':
+		'Delete an environment. Set hardDelete to permanently erase it.',
+	'environments.get': 'Get a project environment by ID.',
+	'environments.getBySlug': 'Get a project environment by slug.',
+	'environments.restore': 'Restore a soft-deleted environment.',
+	'environments.update':
+		'Change the name, slug or position of a project environment.',
+	'folders.move': 'Move a folder to another path or environment.',
+	'folders.updateMany': 'Update multiple folders in one request.',
+	'imports.getSecrets':
+		'Read secret values supplied by imports at a folder path.',
+	'rotations.checkCredentials':
+		'Check whether a rotation’s generated credentials still work.',
+	'rotations.create':
+		'Configure credential rotation for an existing app connection.',
+	'rotations.delete':
+		'Delete a rotation and optionally revoke its generated credentials.',
+	'rotations.get': 'Get a rotation by ID and type.',
+	'rotations.getByName':
+		'Find a rotation by name within a project, environment and path.',
+	'rotations.getGeneratedCredentials':
+		'Retrieve the credential sets and active index for a rotation.',
+	'rotations.list': 'List credential rotations across all types in a project.',
+	'rotations.listByProvider': 'List a project’s rotations of one type.',
+	'rotations.listOptions':
+		'List supported rotation types and their configuration options.',
+	'rotations.move': 'Move a rotation to another environment or secret path.',
+	'rotations.reconcile':
+		'Reconcile a supported rotation with its external account.',
+	'rotations.rotate': 'Rotate credentials on the connected service.',
+	'rotations.update':
+		'Update a rotation’s schedule, configuration or secret mapping.',
+	'secrets.createMany':
+		'Create multiple secrets in one folder or submit the batch for approval.',
+	'secrets.deleteMany':
+		'Delete multiple secrets or submit the batch for approval.',
+	'secrets.duplicate':
+		'Copy selected secrets to another folder or environment.',
+	'secrets.getReferenceDependencies':
+		'Find secrets that depend on a named secret.',
+	'secrets.getReferenceTree': 'Read a secret’s references and expanded value.',
+	'secrets.move': 'Move selected secrets to a destination path or environment.',
+	'secrets.updateMany':
+		'Update multiple secrets or submit the batch for approval.',
+	'syncs.create': 'Create a secret sync for an existing app connection.',
+	'syncs.delete':
+		'Delete a sync and optionally remove secrets at its destination.',
+	'syncs.get': 'Get a sync by destination and ID.',
+	'syncs.getByName': 'Find a named sync for a destination in a project.',
+	'syncs.importSecrets': 'Import secrets from a configured destination.',
+	'syncs.list': 'List secret syncs across destinations in a project.',
+	'syncs.listByProvider': 'List a project’s syncs for one destination.',
+	'syncs.listOptions':
+		'List supported secret sync destinations and their options.',
+	'syncs.removeSecrets':
+		'Remove synced secrets from the connected destination.',
+	'syncs.sync': 'Send secrets to the connected destination.',
+	'syncs.update':
+		'Update the destination settings or options for a secret sync.',
+	'tags.create': 'Create a project secret tag.',
+	'tags.delete': 'Delete a project secret tag.',
+	'tags.get': 'Get a secret tag by ID.',
+	'tags.getBySlug': 'Get a secret tag by slug.',
+	'tags.list': 'List secret tags in a project.',
+	'tags.update': 'Change a secret tag’s slug or color.',
+} satisfies Record<keyof typeof expandedContracts, string>;
+
+function expandedMeta() {
+	const entries = Object.entries(expandedContracts).map(([name, contract]) => [
+		name,
+		{
+			riskLevel: contract.riskLevel,
+			description: expandedDescriptions[name as keyof typeof expandedContracts],
+		},
+	]);
+	return Object.fromEntries(entries) as Record<
+		keyof typeof expandedContracts,
+		{ riskLevel: 'read' | 'write' | 'destructive'; description: string }
+	>;
+}
+
 const endpointMeta = {
+	...expandedMeta(),
 	'secrets.list': {
 		riskLevel: 'read',
 		description:
