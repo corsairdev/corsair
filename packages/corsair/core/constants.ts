@@ -882,6 +882,7 @@ export const BaseProviders = [
 	'zep',
 	'zernio',
 	'zohobigin',
+	'zohobilling',
 	'zohobooks',
 	'zohocrm',
 	'zohodesk',
@@ -1762,6 +1763,7 @@ export const ProviderDisplayNames = {
 	zep: 'Zep',
 	zernio: 'Zernio',
 	zohobigin: 'Zoho Bigin',
+	zohobilling: 'Zoho Billing',
 	zohobooks: 'Zoho Books',
 	zohocrm: 'Zoho CRM',
 	zohodesk: 'Zoho Desk',
@@ -2649,6 +2651,7 @@ export type AllProviders =
 	| 'zep'
 	| 'zernio'
 	| 'zohobigin'
+	| 'zohobilling'
 	| 'zohobooks'
 	| 'zohocrm'
 	| 'zohodesk'
