@@ -145,6 +145,14 @@ describe('MaintainX HTTP client', () => {
 		);
 	});
 
+	it('rejects two custom field labels that map to the same query key', async () => {
+		await expect(
+			MaintainxOperations['assets.list'](buildContext(), {
+				query: { customFields: { limit: ['first'], limit__c: ['second'] } },
+			}),
+		).rejects.toThrow('same query parameter');
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
 	it('matches media type tokens case-insensitively without discarding parameters', async () => {
 		const thumbnailFixture =
 			MaintainxOperationFixtures['assets.updateThumbnail'];

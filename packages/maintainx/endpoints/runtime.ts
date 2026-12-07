@@ -82,6 +82,11 @@ function queryValues(
 		}
 		if (valid) result.push([key, values]);
 	}
+	if (new Set(result.map(([key]) => key)).size !== result.length) {
+		throw new Error(
+			'MaintainX custom field labels map to the same query parameter',
+		);
+	}
 	return Object.fromEntries(result);
 }
 
