@@ -127,7 +127,10 @@ describe('hydradb plugin', () => {
 
 	it('marks all eight deletes destructive and irreversible', () => {
 		const deletes = Object.entries(meta)
-			.filter(([, entry]) => entry.riskLevel === 'destructive')
+			.filter(
+				([, entry]) =>
+					entry.riskLevel === 'destructive' && entry.irreversible === true,
+			)
 			.map(([name]) => name);
 
 		expect(deletes.sort()).toEqual(
@@ -145,6 +148,15 @@ describe('hydradb plugin', () => {
 		for (const name of deletes) {
 			expect(meta[name]?.irreversible).toBe(true);
 		}
+	});
+
+	it('classifies outbound webhook sends as destructive without data loss', () => {
+		// Re-sending a delivery or a test pings the caller's endpoint, so both
+		// need approval, but neither destroys stored data.
+		expect(meta['webhooks.retryDelivery']?.riskLevel).toBe('destructive');
+		expect(meta['webhooks.retryDelivery']?.irreversible).not.toBe(true);
+		expect(meta['webhooks.test']?.riskLevel).toBe('destructive');
+		expect(meta['webhooks.test']?.irreversible).not.toBe(true);
 	});
 
 	it('classifies query.search as a read', () => {

@@ -623,13 +623,13 @@ const hydraDbEndpointMeta = {
 			'Return one webhook delivery attempt with its status, attempt count and error details',
 	},
 	'webhooks.retryDelivery': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Re-queue a failed or permanently failed webhook delivery',
 	},
 	'webhooks.setSigningSecret': {
 		riskLevel: 'write',
 		description:
-			'Set the webhook signing secret, or have one generated; the secret comes back once and is never logged',
+			'Set the webhook signing secret; the secret comes back once and is never logged. Generation happens at registration time via generate_signing_secret',
 	},
 	'webhooks.disableSigningSecret': {
 		riskLevel: 'write',
@@ -637,7 +637,7 @@ const hydraDbEndpointMeta = {
 			'Remove the signing secret and disable webhook payload signing',
 	},
 	'webhooks.test': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Send a test webhook delivery to the registered URL and report whether it was accepted',
 	},

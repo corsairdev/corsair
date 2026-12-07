@@ -27,7 +27,6 @@ export const register: HydraDbEndpoints['webhooksRegister'] = (ctx, input) =>
 		{
 			log: (_input, result) => ({
 				registered: result.registered,
-				url: result.url ?? undefined,
 				secretConfigured: result.signing_secret_configured ?? undefined,
 			}),
 		},
