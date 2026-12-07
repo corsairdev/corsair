@@ -16,13 +16,14 @@ const KEY = 'sk-test-abc123';
 function lastCall(): [OpenAPIConfig, ApiRequestOptions] {
 	const call = mockRequest.mock.calls.at(-1);
 	if (!call) throw new Error('request() was never called');
-	return call as unknown as [OpenAPIConfig, ApiRequestOptions];
+	return call as unknown as [OpenAPIConfig, ApiRequestOptions]; // unknown: test-side cast; mock.calls' tuple is looser than the runtime args.
 }
 
 // The request half carries the key in the Authorization header, exactly as
 // corsair/http sends it; the client must not copy it onto the thrown error.
 function apiErrorWithKey(options: {
 	status: number;
+	// unknown: each test passes a different provider body shape.
 	body: unknown;
 	retryAfterMs?: number;
 	url?: string;
@@ -204,7 +205,7 @@ describe('envelope handling', () => {
 			method: 'GET',
 			path: '/databases',
 			replaySafe: true,
-		}).catch((e: unknown) => e);
+		}).catch((e: unknown) => e); // unknown: the rejection type is untyped at runtime.
 
 		expect(error).toBeInstanceOf(HydraDbApiError);
 		const hydraError = error as HydraDbApiError;
@@ -241,7 +242,7 @@ describe('error mapping', () => {
 		const error = await makeHydraDbRequest(KEY, {
 			method: 'GET',
 			path: '/databases',
-		}).catch((e: unknown) => e);
+		}).catch((e: unknown) => e); // unknown: the rejection type is untyped at runtime.
 
 		expect(error).toBeInstanceOf(HydraDbApiError);
 		expect(error).toBeInstanceOf(ApiError);
@@ -275,7 +276,7 @@ describe('error mapping', () => {
 		const error = await makeHydraDbRequest(KEY, {
 			method: 'GET',
 			path: '/databases',
-		}).catch((e: unknown) => e);
+		}).catch((e: unknown) => e); // unknown: the rejection type is untyped at runtime.
 
 		expect(error).toBeInstanceOf(HydraDbApiError);
 		const hydraError = error as HydraDbApiError;
@@ -311,7 +312,7 @@ describe('error mapping', () => {
 		const error = await makeHydraDbRequest(KEY, {
 			method: 'GET',
 			path: '/context/inspect',
-		}).catch((e: unknown) => e);
+		}).catch((e: unknown) => e); // unknown: the rejection type is untyped at runtime.
 
 		expect(error).toBeInstanceOf(HydraDbApiError);
 		const hydraError = error as HydraDbApiError;
@@ -329,7 +330,7 @@ describe('error mapping', () => {
 			method: 'GET',
 			path: '/databases',
 			replaySafe: true,
-		}).catch((e: unknown) => e);
+		}).catch((e: unknown) => e); // unknown: the rejection type is untyped at runtime.
 
 		expect(error).toBeInstanceOf(HydraDbTransportError);
 		const transportError = error as HydraDbTransportError;

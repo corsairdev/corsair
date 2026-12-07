@@ -11,6 +11,7 @@ import {
  * `meta.request_id` (snake_case on the wire) becomes `requestId`, which
  * feedback.create takes back.
  */
+// unknown: the untouched provider envelope; only the meta half is reshaped.
 function toQueryOutput(raw: unknown): unknown {
 	const shaped = asRecord(raw);
 	if (!shaped || !('data' in shaped)) return raw;

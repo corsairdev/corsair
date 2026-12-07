@@ -382,6 +382,7 @@ const ForcefulRelationsInputSchema = z.object({
 		.min(1)
 		.describe('Contexts this one is declared related to, by `context_id`.'),
 	properties: z
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		.record(z.string(), z.unknown())
 		.optional()
 		.describe('Optional properties stored on each link.'),
@@ -445,12 +446,14 @@ const IngestItemInputSchema = z
 				'Principals allowed to retrieve the context. Omit for unrestricted, `[]` for nobody.',
 			),
 		attributes: z
+			// unknown: free-form provider metadata; HydraDB does not type its fields.
 			.record(z.string(), z.unknown())
 			.optional()
 			.describe(
 				'Filterable fields declared in the database metadata schema. At most 16 KiB as compact JSON.',
 			),
 		custom_attributes: z
+			// unknown: free-form provider metadata; HydraDB does not type its fields.
 			.record(z.string(), z.unknown())
 			.optional()
 			.describe(
@@ -685,12 +688,14 @@ const SourceFieldFiltersSchema = z.object({
 
 const ContentFilterSchema = z.object({
 	metadata: z
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		.record(z.string(), z.unknown())
 		.optional()
 		.describe(
 			'Match context metadata with bare values, such as {"department":"finance"}.',
 		),
 	additional_metadata: z
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		.record(z.string(), z.unknown())
 		.optional()
 		.describe('Match additional metadata with bare values.'),
@@ -775,15 +780,19 @@ const SourceItemSchema = z
 		description: z.string().nullish(),
 		note: z.string().nullish(),
 		timestamp: z.string().nullish(),
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		metadata: z.record(z.string(), z.unknown()).nullish(),
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		additional_metadata: z.record(z.string(), z.unknown()).nullish(),
 		app_external_id: z.string().nullish(),
 		app_kind: z.string().nullish(),
 		app_parent_id: z.string().nullish(),
 		app_provider: z.string().nullish(),
 		app_thread_id: z.string().nullish(),
+		// unknown: provider comment objects; HydraDB does not type their fields.
 		comments: z.array(z.record(z.string(), z.unknown())).nullish(),
 		comments_truncated: z.boolean().nullish(),
+		// unknown: relation objects are provider-defined and vary by app kind.
 		relations: z.unknown().nullish(),
 	})
 	.loose();
@@ -798,13 +807,16 @@ const MemoryItemSchema = z
 		description: z.string().nullish(),
 		note: z.string().nullish(),
 		timestamp: z.string().nullish(),
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		metadata: z.record(z.string(), z.unknown()).nullish(),
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		additional_metadata: z.record(z.string(), z.unknown()).nullish(),
 		app_external_id: z.string().nullish(),
 		app_kind: z.string().nullish(),
 		app_parent_id: z.string().nullish(),
 		app_provider: z.string().nullish(),
 		app_thread_id: z.string().nullish(),
+		// unknown: relation objects are provider-defined and vary by app kind.
 		relations: z.unknown().nullish(),
 	})
 	.loose();
@@ -938,6 +950,7 @@ const RelationEvidenceSchema = z
 		timestamp: z.string().nullish(),
 		temporal_details: z.string().nullish(),
 		synthesized: z.boolean().nullish(),
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		properties: z.record(z.string(), z.unknown()).nullish(),
 		database: z.string().nullish(),
 		collection: z.string().nullish(),
@@ -1153,12 +1166,14 @@ const ContextUpdateMetadataInputSchema = z
 			'Collection that holds the context. Required; this endpoint does not default it.',
 		),
 		database_metadata: z
+			// unknown: free-form provider metadata; HydraDB does not type its fields.
 			.record(z.string(), z.unknown())
 			.optional()
 			.describe(
 				'Values merged into the context `metadata`. Keys must be declared in the schema when there is one. At most 16 KiB as compact JSON.',
 			),
 		additional_metadata: z
+			// unknown: free-form provider metadata; HydraDB does not type its fields.
 			.record(z.string(), z.unknown())
 			.optional()
 			.describe(
@@ -1243,6 +1258,7 @@ const QuerySearchInputSchema = z.object({
 			'Exact document titles to search within, ORed. Intersected with `ids` when both are sent.',
 		),
 	metadata_filters: z
+		// unknown: free-form filters, keyed by provider-defined field names.
 		.record(z.string(), z.unknown())
 		.optional()
 		.describe(
@@ -1347,7 +1363,9 @@ const QueryChunkSchema = z
 		source_type: z.string().nullish(),
 		collection: z.string().nullish(),
 		id: z.string().nullish(),
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		metadata: z.record(z.string(), z.unknown()).nullish(),
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		additional_metadata: z.record(z.string(), z.unknown()).nullish(),
 		// unknown: chunk row placement, passed through as HydraDB sends it.
 		chunk_metadata: z.unknown().nullish(),
@@ -1426,7 +1444,9 @@ const TabularDataSchema = z
 			.nullish(),
 		// unknown: the table error and citation shapes vary by answer type.
 		error: z.unknown().nullish(),
+		// unknown: citation payloads vary by answer type (text, table, web).
 		citations: z.unknown().nullish(),
+		// unknown: source payloads vary by provider and answer type.
 		sources: z.unknown().nullish(),
 	})
 	.loose();
@@ -1476,6 +1496,7 @@ const ByogCypherFieldsSchema = {
 		),
 	collection: CollectionNameSchema.optional(),
 	params: z
+		// unknown: free-form Cypher parameters bound by the query.
 		.record(z.string(), z.unknown())
 		.optional()
 		.describe(
@@ -1495,6 +1516,7 @@ export type ByogQueryManagedInput = z.input<typeof ByogQueryManagedInputSchema>;
 
 // data is the array of rows itself: one object per row, keyed by column name.
 const ByogQueryResponseSchema = z
+	// unknown: each row is keyed by the query's column names; values are untyped.
 	.array(z.record(z.string(), z.unknown()))
 	.describe('Rows selected by the Cypher query. Empty when none match.');
 
@@ -1678,6 +1700,7 @@ const ConnectorsListResponseSchema = z
 			})
 			.loose()
 			.nullish(),
+		// unknown: per-provider health payloads are provider-defined.
 		health: z.record(z.string(), z.unknown()).nullish(),
 		health_counts: z
 			.record(z.string(), HealthCountsSchema)
@@ -1721,6 +1744,7 @@ const ConnectorsCreateInputSchema = z.object({
 		.optional()
 		.describe('Saved credential to use instead of inline `credentials`.'),
 	credentials: z
+		// unknown: provider-specific credential keys; HydraDB publishes no schema.
 		.record(z.string(), z.unknown())
 		.optional()
 		.describe(
@@ -1818,6 +1842,7 @@ const ConnectorsProvidersResponseSchema = z
 		indexed_object_types: z.array(z.string()).nullish(),
 		searchable_fields: z.array(ProviderFieldSchema).nullish(),
 		filterable_fields: z.array(ProviderFieldSchema).nullish(),
+		// unknown: provider-specific credential keys; HydraDB publishes no schema.
 		credential_schema: z.record(z.string(), z.unknown()).nullish(),
 		setup_guide: z.array(z.string()).nullish(),
 		token_scopes: z.array(TokenScopeSchema).nullish(),
@@ -1851,6 +1876,7 @@ export type ConnectorsGetResponse = z.infer<typeof ConnectorsGetResponseSchema>;
 const ConnectorsUpdateInputSchema = z.object({
 	id: ConnectorIdInputSchema.shape.id,
 	credentials: z
+		// unknown: provider-specific credential keys; HydraDB publishes no schema.
 		.record(z.string(), z.unknown())
 		.optional()
 		.describe('Replacement provider credentials.'),
@@ -1924,7 +1950,9 @@ const ConfigureResourceInputSchema = z.object({
 		.string()
 		.optional()
 		.describe('Per-resource collection override.'),
+	// unknown: free-form provider metadata; HydraDB does not type its fields.
 	metadata: z.record(z.string(), z.unknown()).optional(),
+	// unknown: free-form provider metadata; HydraDB does not type its fields.
 	additional_metadata: z.record(z.string(), z.unknown()).optional(),
 	custom_instructions: z.string().optional(),
 	sync_mode: z
@@ -1999,6 +2027,7 @@ const DiscoveredResourceSchema = z
 		id: z.string().nullish(),
 		name: z.string().nullish(),
 		resource_type: z.string().nullish(),
+		// unknown: free-form provider metadata; HydraDB does not type its fields.
 		metadata: z.record(z.string(), z.unknown()).nullish(),
 	})
 	.loose();
@@ -2172,6 +2201,7 @@ const ConnectorResourceFieldsSchema = {
 	acl_warning_at: z.string().nullish(),
 	page_acl_warning: z.string().nullish(),
 	page_acl_warning_at: z.string().nullish(),
+	// unknown: free-form provider metadata; HydraDB does not type its fields.
 	additional_metadata: z.record(z.string(), z.unknown()).nullish(),
 	backfill_error: z.string().nullish(),
 	backfill_error_at: z.string().nullish(),
@@ -2179,9 +2209,12 @@ const ConnectorResourceFieldsSchema = {
 	collection_override: z.string().nullish(),
 	custom_instructions: z.string().nullish(),
 	database_override: z.string().nullish(),
+	// unknown: free-form filters, keyed by provider-defined field names.
 	filters: z.record(z.string(), z.unknown()).nullish(),
+	// unknown: free-form provider metadata; HydraDB does not type its fields.
 	metadata: z.record(z.string(), z.unknown()).nullish(),
 	provider_cursor: z.string().nullish(),
+	// unknown: provider sync state, shaped by the source connector.
 	provider_metadata: z.record(z.string(), z.unknown()).nullish(),
 	sync_blocked: z.boolean().nullish(),
 	sync_blocked_at: z.string().nullish(),
@@ -2219,10 +2252,14 @@ const ConnectorsCreateResourceInputSchema = z.object({
 	acl: z.array(z.string().min(1)).optional(),
 	database_override: z.string().optional(),
 	collection_override: z.string().optional(),
+	// unknown: free-form filters, keyed by provider-defined field names.
 	filters: z.record(z.string(), z.unknown()).optional(),
+	// unknown: free-form provider metadata; HydraDB does not type its fields.
 	metadata: z.record(z.string(), z.unknown()).optional(),
+	// unknown: free-form provider metadata; HydraDB does not type its fields.
 	additional_metadata: z.record(z.string(), z.unknown()).optional(),
 	custom_instructions: z.string().optional(),
+	// unknown: provider sync state, shaped by the source connector.
 	provider_metadata: z.record(z.string(), z.unknown()).optional(),
 });
 

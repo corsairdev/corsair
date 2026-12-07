@@ -71,7 +71,7 @@ describe('hydradb retries through createCorsair', () => {
 			);
 
 			const pending = corsair.hydradb.api.databases.list({});
-			const settled = pending.catch((error: unknown) => error);
+			const settled = pending.catch((error: unknown) => error); // unknown: the rejection type is untyped at runtime.
 			for (let i = 0; i < 10; i += 1) {
 				await jest.advanceTimersByTimeAsync(2_000);
 			}
@@ -120,7 +120,7 @@ describe('hydradb retries through createCorsair', () => {
 				query: 'roadmap',
 				database: 'acme_corp',
 			});
-			const settled = pending.catch((error: unknown) => error);
+			const settled = pending.catch((error: unknown) => error); // unknown: the rejection type is untyped at runtime.
 			// The handler backs off exponentially: the first retry waits 1s.
 			await jest.advanceTimersByTimeAsync(1_500);
 

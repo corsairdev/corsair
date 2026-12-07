@@ -25,7 +25,7 @@ function liveCtx() {
 	return {
 		key: process.env.HYDRADB_API_KEY!,
 		$getAccountId: async () => 'hydradb-live-test',
-	} as unknown as HydraDbContext;
+	} as unknown as HydraDbContext; // unknown: test-side cast; the stub only fakes the fields the endpoints read.
 }
 
 describeIfKey('HydraDB live smoke tests', () => {

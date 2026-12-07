@@ -34,22 +34,26 @@ const mockLog = jest.mocked(logEventFromContext);
 const KEY = 'test-key';
 
 // The endpoints only read ctx.key; logging is mocked above.
-const ctx = { key: KEY } as unknown as HydraDbContext;
+const ctx = { key: KEY } as unknown as HydraDbContext; // unknown: test-side cast; the stub only carries ctx.key.
 
 // Envelope routes answer { success, data }; every /connectors route and
 // PATCH /databases/{database}/metadata-schema answer bare bodies.
+// unknown: tests queue raw provider bodies of many shapes.
 const envelope = (data: unknown) => ({ success: true, data });
 
 // never parameters: every concrete endpoint is assignable to this because
 // parameters are contravariant. Each endpoint returns its own output type,
 // so the shared return is unknown.
+// unknown: the shared return across endpoints with different output types.
 type AnyEndpoint = (ctx: never, input: never) => Promise<unknown>;
 
+// unknown: each test passes a different payload shape; the schema narrows it.
 function invoke(endpoint: AnyEndpoint, input: unknown) {
 	return endpoint(ctx as never, input as never);
 }
 
 /** Rejects the input and proves the transport never saw it. */
+// unknown: each test passes a different payload shape.
 async function expectRejected(endpoint: AnyEndpoint, input: unknown) {
 	const calls = mockRequest.mock.calls.length;
 	await expect(invoke(endpoint, input)).rejects.toThrow();
@@ -59,7 +63,7 @@ async function expectRejected(endpoint: AnyEndpoint, input: unknown) {
 function lastOptions(): ApiRequestOptions {
 	const call = mockRequest.mock.calls.at(-1);
 	if (!call) throw new Error('request() was never called');
-	return (call as unknown as [OpenAPIConfig, ApiRequestOptions])[1];
+	return (call as unknown as [OpenAPIConfig, ApiRequestOptions])[1]; // unknown: test-side cast; mock.calls' tuple is looser than the runtime args.
 }
 
 beforeEach(() => {

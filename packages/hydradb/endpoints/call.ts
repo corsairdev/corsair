@@ -23,6 +23,7 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 		// Reshapes the raw transport result before output.parse, for routes
 		// that must map envelope halves into the declared output (query.search
 		// keeps meta.request_id next to its result).
+		// unknown: the raw transport result; the operation's output schema narrows it.
 		shapeResult?: (raw: unknown) => unknown;
 	} = {},
 ): Promise<z.output<Output>> {

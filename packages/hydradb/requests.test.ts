@@ -26,16 +26,17 @@ const mockRequest = request as jest.MockedFunction<typeof request>;
 const KEY = 'test-key';
 
 // The endpoints only read ctx.key; logging is mocked above.
-const ctx = { key: KEY } as unknown as HydraDbContext;
+const ctx = { key: KEY } as unknown as HydraDbContext; // unknown: test-side cast; the stub only carries ctx.key.
 
 // Envelope routes answer { success, data }; every /connectors route and
 // PATCH /databases/{database}/metadata-schema answer bare bodies.
+// unknown: tests queue raw provider bodies of many shapes.
 const envelope = (data: unknown) => ({ success: true, data });
 
 function lastCall(): [OpenAPIConfig, ApiRequestOptions] {
 	const call = mockRequest.mock.calls.at(-1);
 	if (!call) throw new Error('request() was never called');
-	return call as unknown as [OpenAPIConfig, ApiRequestOptions];
+	return call as unknown as [OpenAPIConfig, ApiRequestOptions]; // unknown: test-side cast; mock.calls' tuple is looser than the runtime args.
 }
 
 function expectAuth(config: OpenAPIConfig) {

@@ -22,6 +22,7 @@ export type HydraDbRequest = {
 	// Passed on every method: HydraDB takes query parameters on non-GET
 	// routes too (the database deletes, for example).
 	query?: HydraDbQuery;
+	// unknown: the body differs per route; each endpoint sends its parsed input.
 	body?: unknown;
 	// unknown: strings and Blobs; the multipart form for context.ingest.
 	formData?: Record<string, string | Blob | Array<string | Blob>>;
@@ -68,6 +69,7 @@ function readString(
  * body and passes through unchanged.
  */
 function shape(
+	// unknown: the raw provider body, enveloped or bare; unwrapped below.
 	raw: unknown,
 	{
 		bare,
@@ -80,6 +82,7 @@ function shape(
 		replaySafe?: boolean;
 		withMeta?: boolean;
 	},
+	// unknown: bare bodies pass through; envelopes yield data, or data with meta.
 ): unknown {
 	if (bare) return raw;
 	const record = asRecord(raw);
@@ -113,6 +116,7 @@ export async function makeHydraDbRequest(
 		replaySafe,
 		withMeta,
 	}: HydraDbRequest,
+	// unknown: the response shape is route-specific; the caller's schema narrows it.
 ): Promise<unknown> {
 	const config: OpenAPIConfig = {
 		BASE: HYDRADB_BASE_URL,
@@ -136,6 +140,7 @@ export async function makeHydraDbRequest(
 	};
 
 	try {
+		// unknown: the generic only satisfies request(); shape() does the narrowing.
 		return shape(await request<unknown>(config, requestOptions), {
 			bare,
 			method,

@@ -86,6 +86,7 @@ type KeyBuilder = (
 ) => Promise<string>;
 
 /** Reads a keyBuilder off the plugin without fighting the plugin type. */
+// unknown: only some plugin config variants define keyBuilder.
 const keyBuilderOf = (candidate: { keyBuilder?: unknown }): KeyBuilder =>
 	candidate.keyBuilder as KeyBuilder;
 
@@ -103,7 +104,7 @@ function flatten(endpoints: Record<string, Record<string, unknown>>): string[] {
 
 describe('hydradb plugin', () => {
 	const plugin = hydradb();
-	const meta = plugin.endpointMeta as unknown as Record<string, EndpointMeta>;
+	const meta = plugin.endpointMeta as unknown as Record<string, EndpointMeta>; // unknown: test-side cast; the plugin type is looser than this map.
 
 	it('registers as hydradb with api_key auth and no webhooks', () => {
 		expect(plugin.id).toBe('hydradb');
@@ -112,7 +113,7 @@ describe('hydradb plugin', () => {
 	});
 
 	it('registers exactly the 51 catalog operations across seven groups', () => {
-		const nested = plugin.endpoints as Record<string, Record<string, unknown>>;
+		const nested = plugin.endpoints as Record<string, Record<string, unknown>>; // unknown: test-side cast; the plugin's endpoint tree is untyped here.
 		const sizes = Object.fromEntries(
 			Object.entries(nested).map(([group, members]) => [
 				group,
@@ -159,6 +160,7 @@ describe('hydradb plugin', () => {
 		mockRequest.mockResolvedValueOnce({ resources: [] });
 		await Connectors.discover(ctx, { id: 'conn_1' });
 
+		// unknown: mock.calls is a loose tuple; the runtime args are config and options.
 		const call = mockRequest.mock.calls.at(-1) as unknown as [
 			unknown,
 			{ method?: string },
@@ -173,7 +175,7 @@ describe('hydradb plugin', () => {
 				authType: 'api_key',
 				keys,
 				tenantId: 'default',
-			} as unknown as HydraDbKeyBuilderContext;
+			} as unknown as HydraDbKeyBuilderContext; // unknown: test-side cast; the stub only fakes the fields keyBuilder reads.
 			return { ctx, keys };
 		}
 
