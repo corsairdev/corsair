@@ -6,8 +6,8 @@ const token = process.env.GOOGLETAGMANAGER_ACCESS_TOKEN;
 const variables = {};
 const enabled = Boolean(token && Object.values(variables).every(Boolean));
 if (!enabled)
-	console.warn(
-		'Set GOOGLETAGMANAGER_ACCESS_TOKEN to run the live Google Tag Manager smoke test.',
+	process.stderr.write(
+		'Skipping the live Google Tag Manager smoke test. Set GOOGLETAGMANAGER_ACCESS_TOKEN.\n',
 	);
 const liveTest = enabled ? it : it.skip;
 
