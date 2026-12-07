@@ -596,3 +596,16 @@ describe('Viva Engage attachments and pagination', () => {
 		});
 	});
 });
+
+it('keeps decoded form values out of the API error', async () => {
+	reply(400, { message: 'Rejected Confidential draft' });
+	await expect(
+		endpointFor('messages.send')(ctx(), {
+			body: 'Confidential draft',
+			group_id: 25,
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: { message: 'Rejected [REDACTED]' },
+	});
+});

@@ -2,7 +2,8 @@
 // fetched 2026-12-08); vivaengage-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how
-// the zod output schemas parse. Regenerate rather than edit.
+// the Zod output schemas parse. Update the manifest, types, and catalog together
+// when changing a contract. Run pnpm generate:docs -- --plugin=vivaengage.
 
 export type VivaEngageJsonValue =
 	| null
@@ -45,6 +46,18 @@ export const VIVAENGAGE_OPERATION_IDS = [
 ] as const;
 
 export type VivaEngageOperationId = (typeof VIVAENGAGE_OPERATION_IDS)[number];
+
+interface MessageDestinations {
+	replied_to_id: number | string;
+	direct_to_user_ids: Array<number | string>;
+	group_id: number | string;
+	network_id: number | string;
+}
+
+type MessageDestination = {
+	[Key in keyof MessageDestinations]: Pick<MessageDestinations, Key> &
+		Partial<Record<Exclude<keyof MessageDestinations, Key>, never>>;
+}[keyof MessageDestinations];
 
 export type VivaEngageOperationInputs = {
 	'groups.listForUser': {
@@ -128,10 +141,6 @@ export type VivaEngageOperationInputs = {
 	};
 	'messages.send': {
 		body: string;
-		replied_to_id?: number | string;
-		direct_to_user_ids?: Array<number | string>;
-		group_id?: number | string;
-		network_id?: number | string;
 		og_url?: string;
 		og_title?: string;
 		og_description?: string;
@@ -157,7 +166,7 @@ export type VivaEngageOperationInputs = {
 		topic_authorization_token18?: string;
 		topic_authorization_token19?: string;
 		topic_authorization_token20?: string;
-	};
+	} & MessageDestination;
 	'messages.unlike': {
 		message_id: number | string;
 	};

@@ -368,19 +368,6 @@ export function createVivaEngageOperation<Id extends VivaEngageOperationId>(
 			rawPathValues.add(pathParameters[field.wire] as string);
 		}
 
-		if (id === 'messages.send') {
-			const destinations = [
-				valid.group_id,
-				valid.network_id,
-				valid.direct_to_user_ids,
-				valid.replied_to_id,
-			];
-			if (destinations.filter((value) => value !== undefined).length !== 1) {
-				throw new Error(
-					'Viva Engage messages.send requires exactly one of group_id, network_id, direct_to_user_ids, or replied_to_id',
-				);
-			}
-		}
 		const { nextLink, ...requestQuery } = query;
 		const request: VivaEngageRequest = {
 			method: operation.method,

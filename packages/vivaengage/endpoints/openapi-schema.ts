@@ -117,7 +117,7 @@ function isConstraintOnly(value: unknown): boolean {
 	);
 }
 
-/** The field sets of an `anyOf` made only of `{ required: [...] }` members. */
+/** The field sets of a union made only of `{ required: [...] }` members. */
 // `unknown` because the anyOf list is raw provider JSON Schema.
 function requiredAlternatives(list: unknown): string[][] {
 	if (!Array.isArray(list) || list.length === 0) return [];
@@ -399,19 +399,22 @@ function schemaFromOpenApi(
 				strict && value.additionalProperties === false
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
-			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
-			// of those fields must be set.
-			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
+			const exclusive = strict ? requiredAlternatives(value.oneOf) : [];
+			const alternatives = exclusive.length
+				? exclusive
+				: strict
+					? requiredAlternatives(value.anyOf)
+					: [];
 			if (alternatives.length > 0) {
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
-					const met = alternatives.some((names) =>
+					const matches = alternatives.filter((names) =>
 						names.every((name) => given[name] !== undefined),
-					);
-					if (!met) {
+					).length;
+					if (exclusive.length ? matches !== 1 : matches === 0) {
 						ctx.addIssue({
 							code: 'custom',
-							message: `VivaEngage needs at least one of: ${alternatives
+							message: `Viva Engage requires ${exclusive.length ? 'exactly one' : 'at least one'} of: ${alternatives
 								.map((names) => names.join(' + '))
 								.join(', ')}`,
 						});

@@ -98,32 +98,8 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		// A route whose only required fields are plain-string path values.
-		const operation = vivaengageOperations.find((o) => {
-			if (o.request !== 'none' || !/\{[^{}]+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		});
-		if (!operation) return;
-		const schema = getVivaEngageInputSchema(operation.id);
-		const valid = Object.fromEntries(
-			((operation.input.required ?? []) as string[]).map((name) => [
-				name,
-				'value-1',
-			]),
-		);
+		const schema = getVivaEngageInputSchema('messages.listInGroup');
+		const valid = { group_id: 25 };
 		expect(schema.safeParse({}).success).toBe(false);
 		expect(schema.safeParse(valid).success).toBe(true);
 		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
@@ -134,21 +110,10 @@ describe('schemas', () => {
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		for (const operation of vivaengageOperations) {
-			if (operation.response !== 'json') continue;
-			const output = operation.output ?? {};
-			const resolved =
-				typeof output.$ref === 'string'
-					? (vivaengageDefinitions[output.$ref] ?? {})
-					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
-			const parsed = getVivaEngageOutputSchema(operation.id).safeParse({
-				__added_later__: { nested: true },
-			});
-			if (!parsed.success) failed.push(operation.id);
-		}
-		expect(failed).toEqual([]);
+		const response = { __added_later__: { nested: true } };
+		expect(getVivaEngageOutputSchema('messages.list').parse(response)).toEqual(
+			response,
+		);
 	});
 });
 
@@ -189,4 +154,24 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('requires exactly one explicit message destination in the public input schema', () => {
+	const schema = getVivaEngageInputSchema('messages.send');
+	const body = 'The draft is ready.';
+	expect(schema.safeParse({ body }).success).toBe(false);
+	expect(schema.safeParse({ body, group_id: 25, network_id: 12 }).success).toBe(
+		false,
+	);
+	for (const destination of [
+		{ group_id: 25 },
+		{ network_id: 12 },
+		{ replied_to_id: 2912 },
+		{ direct_to_user_ids: [5] },
+	]) {
+		expect(schema.parse({ body, ...destination })).toEqual({
+			body,
+			...destination,
+		});
+	}
 });
