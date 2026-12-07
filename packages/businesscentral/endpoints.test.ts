@@ -632,3 +632,20 @@ describe('Business Central safe diagnostics', () => {
 		});
 	});
 });
+
+it('redacts provider email addresses that overlap with a request value', async () => {
+	reply(400, {
+		message: 'Cannot use Ada.Lovelace@contoso.example for Contoso',
+	});
+	await expect(
+		endpointFor('companies.list')(ctx(), {
+			environment: 'Production',
+			nextLink:
+				'https://api.businesscentral.dynamics.com/v2.0/Production/api/v2.0/companies?token=Contoso',
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: { message: 'Cannot use [REDACTED] for [REDACTED]' },
+		message: 'BusinessCentral 400: Cannot use [REDACTED] for [REDACTED]',
+	});
+});
