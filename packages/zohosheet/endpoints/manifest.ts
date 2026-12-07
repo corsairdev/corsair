@@ -38,6 +38,7 @@ const OperationSchema = z
 		bodyField: z.string().optional(),
 		/** The content type a `binary` body is sent as. */
 		bodyMediaType: z.string().optional(),
+		variant: z.string().optional(),
 		fixedQuery: z.record(z.string(), z.string()).optional(),
 		fixedBody: z.record(z.string(), z.string()).optional(),
 		/** The content types a `file` route documents. */

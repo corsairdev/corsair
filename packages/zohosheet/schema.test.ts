@@ -28,7 +28,7 @@ describe('zohosheet-manifest.json', () => {
 		const routes = new Set(
 			zohosheetOperations.map(
 				(o) =>
-					`${o.method} ${o.path}:${o.request}:${o.fixedQuery?.method ?? o.fixedBody?.method ?? ''}`,
+					`${o.method} ${o.path}:${o.request}:${o.fixedQuery?.method ?? o.fixedBody?.method ?? o.variant ?? ''}`,
 			),
 		);
 		expect(routes.size).toBe(OPERATION_COUNT);

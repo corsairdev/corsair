@@ -9,6 +9,7 @@ import {
 	ZOHOSHEET_UPLOAD_MAX_BYTES,
 } from '../client';
 import type { ZohoSheetContext } from '../index';
+import { buildImageForm } from './image-form';
 import type { ZohoSheetOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -129,6 +130,11 @@ async function buildForm(
 	body: Record<string, unknown>,
 	wire: (name: string) => string,
 ): Promise<FormData> {
+	if (operation.id === 'workbooks.images.insert') {
+		return buildImageForm(body, (file) =>
+			bytesOf(file, operation.maxUploadBytes),
+		);
+	}
 	const files = fileFields(operation);
 	const form = new FormData();
 	for (const [name, value] of Object.entries(body)) {
@@ -231,7 +237,7 @@ export function isUsableFile(
 	// documents; an empty body without one is a proxy or a dropped answer.
 	if (bytes.byteLength === 0) {
 		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
+			(t) => (t === '*/*' || t.toLowerCase() === type) && type !== '',
 		);
 	}
 	const head = new TextDecoder()
@@ -459,7 +465,13 @@ export function createZohoSheetOperation<Id extends ZohoSheetOperationId>(
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than ZohoSheet (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeZohoSheetRequest(ctx, request));
+			const body = decodeMaybeEmpty(
+				id,
+				await makeZohoSheetRequest(ctx, request),
+			);
+			if (false && body !== undefined && body !== null && body !== EMPTY) {
+				throw new Error(`ZohoSheet ${id} returned an unexpected response body`);
+			}
 			response = { success: true };
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;

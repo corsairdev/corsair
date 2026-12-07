@@ -138,3 +138,74 @@ test('uses the EU token endpoint and the Sheet authorization header', async () =
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
 	).toBe('Zoho-oauthtoken fixture-access-token');
 });
+
+test('encodes pivot filters as one JSON parameter', async () => {
+	const pairs = [
+		{ field: 'Region', item: 'East' },
+		{ field: 'Product', item: 'Laptop' },
+	];
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ status: 'success' }));
+	await api().pivotTables.getPivotData({
+		resource_id: id,
+		pivot_name: 'PivotTable1',
+		data_field: 'Sum of Sales',
+		field_item_pairs: pairs,
+	});
+	const url = new URL(String(fetch.mock.calls[0]?.[0]));
+	expect(url.searchParams.getAll('field_item_pairs')).toEqual([
+		JSON.stringify(pairs),
+	]);
+});
+
+test('encodes PDF settings as one JSON parameter', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			new Response('%PDF', { headers: { 'content-type': 'application/pdf' } }),
+		);
+	await api().workbooks.download({
+		resource_id: id,
+		format: 'pdf',
+		page_settings: { orientation: 1 },
+	});
+	const url = new URL(String(fetch.mock.calls[0]?.[0]));
+	expect(url.searchParams.getAll('page_settings')).toEqual([
+		'{"orientation":1}',
+	]);
+});
+
+test('uploads images under their named multipart keys', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ status: 'success' }));
+	const image_json = [
+		{
+			row: 1,
+			column: 1,
+			worksheet_name: 'Expenses',
+			image_file_name: 'logo.png',
+		},
+		{
+			row: 2,
+			column: 1,
+			worksheet_name: 'Expenses',
+			image_id: 'saved-image-id',
+		},
+	];
+	await api().workbooks.images.insert({
+		resource_id: id,
+		image_json,
+		imagefiles: [
+			{ filename: 'local.png', contentType: 'image/png', base64: 'aW1hZ2U=' },
+		],
+	});
+	const request = fetch.mock.calls[0]?.[1];
+	expect(request?.method).toBe('POST');
+	const form = request?.body as FormData;
+	expect(JSON.parse(String(form.get('image_json')))).toEqual(image_json);
+	expect((form.get('logo.png') as File)?.name).toBe('logo.png');
+	expect(form.get('imagefiles')).toBeNull();
+	expect(form.get('saved-image-id')).toBeNull();
+});
