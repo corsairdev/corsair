@@ -367,6 +367,7 @@ export const BaseProviders = [
 	'googlemeet',
 	'googlesheets',
 	'googlesearchconsole',
+	'googlesiteverification',
 	'googleslides',
 	'googletasks',
 	'gorgias',
@@ -1247,6 +1248,7 @@ export const ProviderDisplayNames = {
 	googlemeet: 'Google Meet',
 	googlesheets: 'Google Sheets',
 	googlesearchconsole: 'Google Search Console',
+	googlesiteverification: 'Google Site Verification',
 	googleslides: 'Google Slides',
 	googletasks: 'Google Tasks',
 	gorgias: 'Gorgias',
@@ -2134,6 +2136,7 @@ export type AllProviders =
 	| 'googlemeet'
 	| 'googlesheets'
 	| 'googlesearchconsole'
+	| 'googlesiteverification'
 	| 'googleslides'
 	| 'googletasks'
 	| 'gorgias'
