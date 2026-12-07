@@ -1,0 +1,3757 @@
+---
+title: "Google Business Profile API reference"
+sidebarTitle: "API"
+description: "API reference for Google Business Profile: every `googlebusinessprofile.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### admins.create
+
+`accounts.admins.create`
+
+Invites the specified user to become an administrator for the specified account. The invitee must accept the invitation in order to be granted access to the account. See AcceptInvitation to programmatically accept an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.accounts.admins.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  account?: string,
+  admin?: string,
+  role: ADMIN_ROLE_UNSPECIFIED | PRIMARY_OWNER | OWNER | MANAGER | SITE_MANAGER,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | — |
+| `admin` | `string \| null` | No | — |
+| `pendingInvitation` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+### admins.delete
+
+`accounts.admins.delete`
+
+Removes the specified admin from the specified account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.accounts.admins.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### admins.list
+
+`accounts.admins.list`
+
+Lists the admins for the specified account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.accounts.admins.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountAdmins` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accountAdmins full type">
+
+```ts
+(
+  {
+    account?: string | null,
+    admin?: string | null,
+    pendingInvitation?: boolean | null,
+    role?: string | null,
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### admins.patch
+
+`accounts.admins.patch`
+
+Updates the Admin for the specified Account Admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.accounts.admins.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  account?: string,
+  admin?: string,
+  role: ADMIN_ROLE_UNSPECIFIED | PRIMARY_OWNER | OWNER | MANAGER | SITE_MANAGER,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | — |
+| `admin` | `string \| null` | No | — |
+| `pendingInvitation` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`accounts.create`
+
+Creates an account with the specified name and type under the given parent. - Personal accounts and Organizations cannot be created. - User Groups cannot be created with a Personal account as primary owner. - Location Groups cannot be created with a primary owner of a Personal account if the Personal account is in an Organization. - Location Groups cannot own Location Groups.
+
+**Risk:** `write`
+
+```ts
+await corsair.googlebusinessprofile.api.accounts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  type: ACCOUNT_TYPE_UNSPECIFIED | PERSONAL | LOCATION_GROUP | USER_GROUP | ORGANIZATION,
+  accountName: string,
+  primaryOwner: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionLevel` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `vettedState` | `string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `accountNumber` | `string \| null` | No | — |
+| `verificationState` | `string \| null` | No | — |
+| `primaryOwner` | `string \| null` | No | — |
+| `organizationInfo` | `object \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizationInfo full type">
+
+```ts
+{
+  address?: {
+    sublocality?: string | null,
+    regionCode?: string | null,
+    recipients?: (string | null)[] | null,
+    administrativeArea?: string | null,
+    addressLines?: (string | null)[] | null,
+    locality?: string | null,
+    sortingCode?: string | null,
+    languageCode?: string | null,
+    organization?: string | null,
+    revision?: number | null,
+    postalCode?: string | null
+  } | null,
+  registeredDomain?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`accounts.get`
+
+Gets the specified account. Returns `NOT_FOUND` if the account does not exist or if the caller does not have access rights to it.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.accounts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionLevel` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `vettedState` | `string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `accountNumber` | `string \| null` | No | — |
+| `verificationState` | `string \| null` | No | — |
+| `primaryOwner` | `string \| null` | No | — |
+| `organizationInfo` | `object \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizationInfo full type">
+
+```ts
+{
+  address?: {
+    sublocality?: string | null,
+    regionCode?: string | null,
+    recipients?: (string | null)[] | null,
+    administrativeArea?: string | null,
+    addressLines?: (string | null)[] | null,
+    locality?: string | null,
+    sortingCode?: string | null,
+    languageCode?: string | null,
+    organization?: string | null,
+    revision?: number | null,
+    postalCode?: string | null
+  } | null,
+  registeredDomain?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`accounts.list`
+
+Lists all of the accounts for the authenticated user. This includes all accounts that the user owns, as well as any accounts for which the user has management rights.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.accounts.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `parentAccount` | `string` | No | — |
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```ts
+(
+  {
+    permissionLevel?: string | null,
+    type?: string | null,
+    vettedState?: string | null,
+    accountName?: string | null,
+    accountNumber?: string | null,
+    verificationState?: string | null,
+    primaryOwner?: string | null,
+    organizationInfo?: {
+      address?: {
+        sublocality?: string | null,
+        regionCode?: string | null,
+        recipients?: (string | null)[] | null,
+        administrativeArea?: string | null,
+        addressLines?: (string | null)[] | null,
+        locality?: string | null,
+        sortingCode?: string | null,
+        languageCode?: string | null,
+        organization?: string | null,
+        revision?: number | null,
+        postalCode?: string | null
+      } | null,
+      registeredDomain?: string | null,
+      phoneNumber?: string | null
+    } | null,
+    role?: string | null,
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### patch
+
+`accounts.patch`
+
+Updates the specified business account. Personal accounts cannot be updated using this method.
+
+**Risk:** `write`
+
+```ts
+await corsair.googlebusinessprofile.api.accounts.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `validateOnly` | `boolean` | No | — |
+| `updateMask` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  type: ACCOUNT_TYPE_UNSPECIFIED | PERSONAL | LOCATION_GROUP | USER_GROUP | ORGANIZATION,
+  accountName: string,
+  primaryOwner: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionLevel` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `vettedState` | `string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `accountNumber` | `string \| null` | No | — |
+| `verificationState` | `string \| null` | No | — |
+| `primaryOwner` | `string \| null` | No | — |
+| `organizationInfo` | `object \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizationInfo full type">
+
+```ts
+{
+  address?: {
+    sublocality?: string | null,
+    regionCode?: string | null,
+    recipients?: (string | null)[] | null,
+    administrativeArea?: string | null,
+    addressLines?: (string | null)[] | null,
+    locality?: string | null,
+    sortingCode?: string | null,
+    languageCode?: string | null,
+    organization?: string | null,
+    revision?: number | null,
+    postalCode?: string | null
+  } | null,
+  registeredDomain?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Attributes
+
+### getGoogleUpdated
+
+`attributes.getGoogleUpdated`
+
+Retrieves attributes for a location as they appear live on Google Maps and Search. This consumer-facing view may have been updated by Google or user-generated content and may differ from the merchant's version.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.attributes.getGoogleUpdated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```ts
+(
+  {
+    valueType?: string | null,
+    uriValues?: (
+      {
+        uri?: string | null
+      } | null
+    )[] | null,
+    repeatedEnumValue?: {
+      setValues?: (string | null)[] | null,
+      unsetValues?: (string | null)[] | null
+    } | null,
+    name?: string | null,
+    values?: (any | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`attributes.list`
+
+Returns the list of attributes that would be available for a location with the given primary category and country.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.attributes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `categoryName` | `string` | No | — |
+| `regionCode` | `string` | No | — |
+| `parent` | `string` | No | — |
+| `showAll` | `boolean` | No | — |
+| `pageToken` | `string` | No | — |
+| `languageCode` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `attributeMetadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributeMetadata full type">
+
+```ts
+(
+  {
+    valueType?: string | null,
+    displayName?: string | null,
+    groupDisplayName?: string | null,
+    deprecated?: boolean | null,
+    parent?: string | null,
+    valueMetadata?: (
+      {
+        displayName?: string | null,
+        value?: any | null
+      } | null
+    )[] | null,
+    repeatable?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Categories
+
+### batchGet
+
+`categories.batchGet`
+
+Returns a list of business categories for the provided language and GConcept ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.categories.batchGet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageCode` | `string` | Yes | — |
+| `regionCode` | `string` | No | — |
+| `view` | `CATEGORY_VIEW_UNSPECIFIED \| BASIC \| FULL` | Yes | — |
+| `names` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```ts
+(
+  {
+    displayName?: string | null,
+    moreHoursTypes?: (
+      {
+        displayName?: string | null,
+        localizedDisplayName?: string | null,
+        hoursTypeId?: string | null
+      } | null
+    )[] | null,
+    name?: string | null,
+    serviceTypes?: (
+      {
+        serviceTypeId?: string | null,
+        displayName?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`categories.list`
+
+Returns a list of business categories. Search will match the category name but not the category ID. Search only matches the front of a category name (that is, 'food' may return 'Food Court' but not 'Fast Food Restaurant').
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.categories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `pageToken` | `string` | No | — |
+| `view` | `CATEGORY_VIEW_UNSPECIFIED \| BASIC \| FULL` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `languageCode` | `string` | Yes | — |
+| `regionCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```ts
+(
+  {
+    displayName?: string | null,
+    moreHoursTypes?: (
+      {
+        displayName?: string | null,
+        localizedDisplayName?: string | null,
+        hoursTypeId?: string | null
+      } | null
+    )[] | null,
+    name?: string | null,
+    serviceTypes?: (
+      {
+        serviceTypeId?: string | null,
+        displayName?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Chains
+
+### get
+
+`chains.get`
+
+Gets the specified chain. Returns `NOT_FOUND` if the chain does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.chains.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websites` | `object[] \| null` | No | — |
+| `chainNames` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `locationCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="websites full type">
+
+```ts
+(
+  {
+    uri?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="chainNames full type">
+
+```ts
+(
+  {
+    displayName?: string | null,
+    languageCode?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`chains.search`
+
+Searches the chain based on chain name.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.chains.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chainName` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chains full type">
+
+```ts
+(
+  {
+    websites?: (
+      {
+        uri?: string | null
+      } | null
+    )[] | null,
+    chainNames?: (
+      {
+        displayName?: string | null,
+        languageCode?: string | null
+      } | null
+    )[] | null,
+    name?: string | null,
+    locationCount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Google Locations
+
+### search
+
+`googleLocations.search`
+
+Search all of the possible locations that are a match to the specified request.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.googleLocations.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  pageSize?: number,
+  location?: {
+    storefrontAddress?: {
+      administrativeArea?: string,
+      recipients?: string[],
+      postalCode?: string,
+      sublocality?: string,
+      languageCode?: string,
+      organization?: string,
+      revision?: number,
+      locality?: string,
+      sortingCode?: string,
+      addressLines?: string[],
+      regionCode: string
+    },
+    relationshipData?: {
+      childrenLocations?: {
+        relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN,
+        placeId: string
+      }[],
+      parentLocation?: {
+        relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN,
+        placeId: string
+      },
+      parentChain?: string
+    },
+    storeCode?: string,
+    profile?: {
+      description: string
+    },
+    regularHours?: {
+      periods: {
+        openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+        closeTime: {
+          seconds?: number,
+          hours?: number,
+          nanos?: number,
+          minutes?: number
+        },
+        openTime: {
+          seconds?: number,
+          hours?: number,
+          nanos?: number,
+          minutes?: number
+        },
+        closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY
+      }[]
+    },
+    title: string,
+    adWordsLocationExtensions?: {
+      adPhone: string
+    },
+    categories?: {
+      additionalCategories?: {
+        name: string
+      }[],
+      primaryCategory: {
+        name: string
+      }
+    },
+    websiteUri?: string,
+    openInfo?: {
+      status: OPEN_FOR_BUSINESS_UNSPECIFIED | OPEN | CLOSED_PERMANENTLY | CLOSED_TEMPORARILY,
+      openingDate?: {
+        month?: number,
+        year?: number,
+        day?: number
+      }
+    },
+    latlng?: {
+      longitude?: number,
+      latitude?: number
+    },
+    serviceArea?: {
+      regionCode?: string,
+      places?: {
+        placeInfos?: {
+          placeName: string,
+          placeId: string
+        }[]
+      },
+      businessType: BUSINESS_TYPE_UNSPECIFIED | CUSTOMER_LOCATION_ONLY | CUSTOMER_AND_BUSINESS_LOCATION
+    },
+    phoneNumbers?: {
+      primaryPhone: string,
+      additionalPhones?: string[]
+    },
+    specialHours?: {
+      specialHourPeriods: {
+        endDate?: {
+          month?: number,
+          year?: number,
+          day?: number
+        },
+        startDate: {
+          month?: number,
+          year?: number,
+          day?: number
+        },
+        closeTime?: {
+          seconds?: number,
+          hours?: number,
+          nanos?: number,
+          minutes?: number
+        },
+        openTime?: {
+          seconds?: number,
+          hours?: number,
+          nanos?: number,
+          minutes?: number
+        },
+        closed?: boolean
+      }[]
+    },
+    moreHours?: {
+      periods: {
+        openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+        closeTime: {
+          seconds?: number,
+          hours?: number,
+          nanos?: number,
+          minutes?: number
+        },
+        openTime: {
+          seconds?: number,
+          hours?: number,
+          nanos?: number,
+          minutes?: number
+        },
+        closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY
+      }[],
+      hoursTypeId: string
+    }[],
+    languageCode?: string,
+    serviceItems?: {
+      price?: {
+        nanos?: number,
+        units?: string,
+        currencyCode?: string
+      },
+      structuredServiceItem?: {
+        serviceTypeId: string,
+        description?: string
+      },
+      freeFormServiceItem?: {
+        category: string,
+        label: {
+          languageCode?: string,
+          description?: string,
+          displayName: string
+        }
+      }
+    }[],
+    name?: string,
+    labels?: string[]
+  },
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `googleLocations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="googleLocations full type">
+
+```ts
+(
+  {
+    requestAdminRightsUri?: string | null,
+    name?: string | null,
+    location?: {
+      storefrontAddress?: {
+        administrativeArea?: string | null,
+        recipients?: (string | null)[] | null,
+        postalCode?: string | null,
+        sublocality?: string | null,
+        languageCode?: string | null,
+        organization?: string | null,
+        revision?: number | null,
+        locality?: string | null,
+        sortingCode?: string | null,
+        addressLines?: (string | null)[] | null,
+        regionCode?: string | null
+      } | null,
+      relationshipData?: {
+        childrenLocations?: (
+          {
+            relationType?: string | null,
+            placeId?: string | null
+          } | null
+        )[] | null,
+        parentLocation?: {
+          relationType?: string | null,
+          placeId?: string | null
+        } | null,
+        parentChain?: string | null
+      } | null,
+      storeCode?: string | null,
+      profile?: {
+        description?: string | null
+      } | null,
+      regularHours?: {
+        periods?: (
+          {
+            openDay?: string | null,
+            closeTime?: {
+              seconds?: number | null,
+              hours?: number | null,
+              nanos?: number | null,
+              minutes?: number | null
+            } | null,
+            openTime?: {
+              seconds?: number | null,
+              hours?: number | null,
+              nanos?: number | null,
+              minutes?: number | null
+            } | null,
+            closeDay?: string | null
+          } | null
+        )[] | null
+      } | null,
+      title?: string | null,
+      adWordsLocationExtensions?: {
+        adPhone?: string | null
+      } | null,
+      categories?: {
+        additionalCategories?: (
+          {
+            displayName?: string | null,
+            moreHoursTypes?: (
+              {
+                displayName?: string | null,
+                localizedDisplayName?: string | null,
+                hoursTypeId?: string | null
+              } | null
+            )[] | null,
+            name?: string | null,
+            serviceTypes?: (
+              {
+                serviceTypeId?: string | null,
+                displayName?: string | null
+              } | null
+            )[] | null
+          } | null
+        )[] | null,
+        primaryCategory?: {
+          displayName?: string | null,
+          moreHoursTypes?: (
+            {
+              displayName?: string | null,
+              localizedDisplayName?: string | null,
+              hoursTypeId?: string | null
+            } | null
+          )[] | null,
+          name?: string | null,
+          serviceTypes?: (
+            {
+              serviceTypeId?: string | null,
+              displayName?: string | null
+            } | null
+          )[] | null
+        } | null
+      } | null,
+      websiteUri?: string | null,
+      openInfo?: {
+        status?: string | null,
+        canReopen?: boolean | null,
+        openingDate?: {
+          month?: number | null,
+          year?: number | null,
+          day?: number | null
+        } | null
+      } | null,
+      latlng?: {
+        longitude?: number | null,
+        latitude?: number | null
+      } | null,
+      serviceArea?: {
+        regionCode?: string | null,
+        places?: {
+          placeInfos?: (
+            {
+              placeName?: string | null,
+              placeId?: string | null
+            } | null
+          )[] | null
+        } | null,
+        businessType?: string | null
+      } | null,
+      phoneNumbers?: {
+        primaryPhone?: string | null,
+        additionalPhones?: (string | null)[] | null
+      } | null,
+      specialHours?: {
+        specialHourPeriods?: (
+          {
+            endDate?: {
+              month?: number | null,
+              year?: number | null,
+              day?: number | null
+            } | null,
+            startDate?: {
+              month?: number | null,
+              year?: number | null,
+              day?: number | null
+            } | null,
+            closeTime?: {
+              seconds?: number | null,
+              hours?: number | null,
+              nanos?: number | null,
+              minutes?: number | null
+            } | null,
+            openTime?: {
+              seconds?: number | null,
+              hours?: number | null,
+              nanos?: number | null,
+              minutes?: number | null
+            } | null,
+            closed?: boolean | null
+          } | null
+        )[] | null
+      } | null,
+      moreHours?: (
+        {
+          periods?: (
+            {
+              openDay?: string | null,
+              closeTime?: {
+                seconds?: number | null,
+                hours?: number | null,
+                nanos?: number | null,
+                minutes?: number | null
+              } | null,
+              openTime?: {
+                seconds?: number | null,
+                hours?: number | null,
+                nanos?: number | null,
+                minutes?: number | null
+              } | null,
+              closeDay?: string | null
+            } | null
+          )[] | null,
+          hoursTypeId?: string | null
+        } | null
+      )[] | null,
+      languageCode?: string | null,
+      serviceItems?: (
+        {
+          price?: {
+            nanos?: number | null,
+            units?: string | null,
+            currencyCode?: string | null
+          } | null,
+          structuredServiceItem?: {
+            serviceTypeId?: string | null,
+            description?: string | null
+          } | null,
+          freeFormServiceItem?: {
+            category?: string | null,
+            label?: {
+              languageCode?: string | null,
+              description?: string | null,
+              displayName?: string | null
+            } | null
+          } | null
+        } | null
+      )[] | null,
+      name?: string | null,
+      metadata?: {
+        placeId?: string | null,
+        mapsUri?: string | null,
+        canHaveFoodMenus?: boolean | null,
+        hasPendingEdits?: boolean | null,
+        duplicateLocation?: string | null,
+        hasVoiceOfMerchant?: boolean | null,
+        isParticularlyPersonalPlace?: boolean | null,
+        hasGoogleUpdated?: boolean | null,
+        canOperateLocalPost?: boolean | null,
+        canHaveBusinessCalls?: boolean | null,
+        canModifyServiceList?: boolean | null,
+        canOperateLodgingData?: boolean | null,
+        newReviewUri?: string | null,
+        canDelete?: boolean | null,
+        canOperateHealthData?: boolean | null
+      } | null,
+      labels?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invitations
+
+### accept
+
+`invitations.accept`
+
+Accepts the specified invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.invitations.accept({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### decline
+
+`invitations.decline`
+
+Declines the specified invitation.
+
+**Risk:** `write`
+
+```ts
+await corsair.googlebusinessprofile.api.invitations.decline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`invitations.list`
+
+Lists pending invitations for the specified account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.invitations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invitations full type">
+
+```ts
+(
+  {
+    role?: string | null,
+    targetLocation?: {
+      placeId?: string | null,
+      locationName?: string | null,
+      address?: string | null
+    } | null,
+    name?: string | null,
+    targetAccount?: {
+      permissionLevel?: string | null,
+      type?: string | null,
+      vettedState?: string | null,
+      accountName?: string | null,
+      accountNumber?: string | null,
+      verificationState?: string | null,
+      primaryOwner?: string | null,
+      organizationInfo?: {
+        address?: {
+          sublocality?: string | null,
+          regionCode?: string | null,
+          recipients?: (string | null)[] | null,
+          administrativeArea?: string | null,
+          addressLines?: (string | null)[] | null,
+          locality?: string | null,
+          sortingCode?: string | null,
+          languageCode?: string | null,
+          organization?: string | null,
+          revision?: number | null,
+          postalCode?: string | null
+        } | null,
+        registeredDomain?: string | null,
+        phoneNumber?: string | null
+      } | null,
+      role?: string | null,
+      name?: string | null
+    } | null,
+    targetType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Locations
+
+### admins.create
+
+`locations.admins.create`
+
+Invites the specified user to become an administrator for the specified location. The invitee must accept the invitation in order to be granted access to the location. See AcceptInvitation to programmatically accept an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.admins.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  account?: string,
+  admin?: string,
+  role: ADMIN_ROLE_UNSPECIFIED | PRIMARY_OWNER | OWNER | MANAGER | SITE_MANAGER,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | — |
+| `admin` | `string \| null` | No | — |
+| `pendingInvitation` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+### admins.delete
+
+`locations.admins.delete`
+
+Removes the specified admin as a manager of the specified location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.admins.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### admins.list
+
+`locations.admins.list`
+
+Lists all of the admins for the specified location.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.admins.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admins` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="admins full type">
+
+```ts
+(
+  {
+    account?: string | null,
+    admin?: string | null,
+    pendingInvitation?: boolean | null,
+    role?: string | null,
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### admins.patch
+
+`locations.admins.patch`
+
+Updates the Admin for the specified location. Only the AdminRole of the Admin can be updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.admins.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  account?: string,
+  admin?: string,
+  role: ADMIN_ROLE_UNSPECIFIED | PRIMARY_OWNER | OWNER | MANAGER | SITE_MANAGER,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | — |
+| `admin` | `string \| null` | No | — |
+| `pendingInvitation` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`locations.create`
+
+Creates a new Location that will be owned by the logged in user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `parent` | `string` | Yes | — |
+| `validateOnly` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  storefrontAddress?: {
+    administrativeArea?: string,
+    recipients?: string[],
+    postalCode?: string,
+    sublocality?: string,
+    languageCode?: string,
+    organization?: string,
+    revision?: number,
+    locality?: string,
+    sortingCode?: string,
+    addressLines?: string[],
+    regionCode: string
+  },
+  relationshipData?: {
+    childrenLocations?: {
+      relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN,
+      placeId: string
+    }[],
+    parentLocation?: {
+      relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN,
+      placeId: string
+    },
+    parentChain?: string
+  },
+  storeCode?: string,
+  profile?: {
+    description: string
+  },
+  regularHours?: {
+    periods: {
+      openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+      closeTime: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      openTime: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY
+    }[]
+  },
+  title: string,
+  adWordsLocationExtensions?: {
+    adPhone: string
+  },
+  categories?: {
+    additionalCategories?: {
+      name: string
+    }[],
+    primaryCategory: {
+      name: string
+    }
+  },
+  websiteUri?: string,
+  openInfo?: {
+    status: OPEN_FOR_BUSINESS_UNSPECIFIED | OPEN | CLOSED_PERMANENTLY | CLOSED_TEMPORARILY,
+    openingDate?: {
+      month?: number,
+      year?: number,
+      day?: number
+    }
+  },
+  latlng?: {
+    longitude?: number,
+    latitude?: number
+  },
+  serviceArea?: {
+    regionCode?: string,
+    places?: {
+      placeInfos?: {
+        placeName: string,
+        placeId: string
+      }[]
+    },
+    businessType: BUSINESS_TYPE_UNSPECIFIED | CUSTOMER_LOCATION_ONLY | CUSTOMER_AND_BUSINESS_LOCATION
+  },
+  phoneNumbers?: {
+    primaryPhone: string,
+    additionalPhones?: string[]
+  },
+  specialHours?: {
+    specialHourPeriods: {
+      endDate?: {
+        month?: number,
+        year?: number,
+        day?: number
+      },
+      startDate: {
+        month?: number,
+        year?: number,
+        day?: number
+      },
+      closeTime?: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      openTime?: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      closed?: boolean
+    }[]
+  },
+  moreHours?: {
+    periods: {
+      openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+      closeTime: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      openTime: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY
+    }[],
+    hoursTypeId: string
+  }[],
+  languageCode?: string,
+  serviceItems?: {
+    price?: {
+      nanos?: number,
+      units?: string,
+      currencyCode?: string
+    },
+    structuredServiceItem?: {
+      serviceTypeId: string,
+      description?: string
+    },
+    freeFormServiceItem?: {
+      category: string,
+      label: {
+        languageCode?: string,
+        description?: string,
+        displayName: string
+      }
+    }
+  }[],
+  name?: string,
+  labels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storefrontAddress` | `object \| null` | No | — |
+| `relationshipData` | `object \| null` | No | — |
+| `storeCode` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `regularHours` | `object \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `adWordsLocationExtensions` | `object \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `websiteUri` | `string \| null` | No | — |
+| `openInfo` | `object \| null` | No | — |
+| `latlng` | `object \| null` | No | — |
+| `serviceArea` | `object \| null` | No | — |
+| `phoneNumbers` | `object \| null` | No | — |
+| `specialHours` | `object \| null` | No | — |
+| `moreHours` | `object[] \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+| `serviceItems` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `labels` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="storefrontAddress full type">
+
+```ts
+{
+  administrativeArea?: string | null,
+  recipients?: (string | null)[] | null,
+  postalCode?: string | null,
+  sublocality?: string | null,
+  languageCode?: string | null,
+  organization?: string | null,
+  revision?: number | null,
+  locality?: string | null,
+  sortingCode?: string | null,
+  addressLines?: (string | null)[] | null,
+  regionCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relationshipData full type">
+
+```ts
+{
+  childrenLocations?: (
+    {
+      relationType?: string | null,
+      placeId?: string | null
+    } | null
+  )[] | null,
+  parentLocation?: {
+    relationType?: string | null,
+    placeId?: string | null
+  } | null,
+  parentChain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```ts
+{
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regularHours full type">
+
+```ts
+{
+  periods?: (
+    {
+      openDay?: string | null,
+      closeTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      openTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      closeDay?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="adWordsLocationExtensions full type">
+
+```ts
+{
+  adPhone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```ts
+{
+  additionalCategories?: (
+    {
+      displayName?: string | null,
+      moreHoursTypes?: (
+        {
+          displayName?: string | null,
+          localizedDisplayName?: string | null,
+          hoursTypeId?: string | null
+        } | null
+      )[] | null,
+      name?: string | null,
+      serviceTypes?: (
+        {
+          serviceTypeId?: string | null,
+          displayName?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  primaryCategory?: {
+    displayName?: string | null,
+    moreHoursTypes?: (
+      {
+        displayName?: string | null,
+        localizedDisplayName?: string | null,
+        hoursTypeId?: string | null
+      } | null
+    )[] | null,
+    name?: string | null,
+    serviceTypes?: (
+      {
+        serviceTypeId?: string | null,
+        displayName?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="openInfo full type">
+
+```ts
+{
+  status?: string | null,
+  canReopen?: boolean | null,
+  openingDate?: {
+    month?: number | null,
+    year?: number | null,
+    day?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latlng full type">
+
+```ts
+{
+  longitude?: number | null,
+  latitude?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceArea full type">
+
+```ts
+{
+  regionCode?: string | null,
+  places?: {
+    placeInfos?: (
+      {
+        placeName?: string | null,
+        placeId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  businessType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```ts
+{
+  primaryPhone?: string | null,
+  additionalPhones?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specialHours full type">
+
+```ts
+{
+  specialHourPeriods?: (
+    {
+      endDate?: {
+        month?: number | null,
+        year?: number | null,
+        day?: number | null
+      } | null,
+      startDate?: {
+        month?: number | null,
+        year?: number | null,
+        day?: number | null
+      } | null,
+      closeTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      openTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      closed?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="moreHours full type">
+
+```ts
+(
+  {
+    periods?: (
+      {
+        openDay?: string | null,
+        closeTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        openTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        closeDay?: string | null
+      } | null
+    )[] | null,
+    hoursTypeId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="serviceItems full type">
+
+```ts
+(
+  {
+    price?: {
+      nanos?: number | null,
+      units?: string | null,
+      currencyCode?: string | null
+    } | null,
+    structuredServiceItem?: {
+      serviceTypeId?: string | null,
+      description?: string | null
+    } | null,
+    freeFormServiceItem?: {
+      category?: string | null,
+      label?: {
+        languageCode?: string | null,
+        description?: string | null,
+        displayName?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  placeId?: string | null,
+  mapsUri?: string | null,
+  canHaveFoodMenus?: boolean | null,
+  hasPendingEdits?: boolean | null,
+  duplicateLocation?: string | null,
+  hasVoiceOfMerchant?: boolean | null,
+  isParticularlyPersonalPlace?: boolean | null,
+  hasGoogleUpdated?: boolean | null,
+  canOperateLocalPost?: boolean | null,
+  canHaveBusinessCalls?: boolean | null,
+  canModifyServiceList?: boolean | null,
+  canOperateLodgingData?: boolean | null,
+  newReviewUri?: string | null,
+  canDelete?: boolean | null,
+  canOperateHealthData?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`locations.delete`
+
+Deletes a location. If this location cannot be deleted using the API and it is marked so in the `google.mybusiness.businessinformation.v1.LocationState`, use the [Google Business Profile](https://business.google.com/manage/) website.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`locations.get`
+
+Returns the specified location as last set by the merchant. It may not reflect updates from Google or user-generated content that are live on Google Maps.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `readMask` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storefrontAddress` | `object \| null` | No | — |
+| `relationshipData` | `object \| null` | No | — |
+| `storeCode` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `regularHours` | `object \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `adWordsLocationExtensions` | `object \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `websiteUri` | `string \| null` | No | — |
+| `openInfo` | `object \| null` | No | — |
+| `latlng` | `object \| null` | No | — |
+| `serviceArea` | `object \| null` | No | — |
+| `phoneNumbers` | `object \| null` | No | — |
+| `specialHours` | `object \| null` | No | — |
+| `moreHours` | `object[] \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+| `serviceItems` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `labels` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="storefrontAddress full type">
+
+```ts
+{
+  administrativeArea?: string | null,
+  recipients?: (string | null)[] | null,
+  postalCode?: string | null,
+  sublocality?: string | null,
+  languageCode?: string | null,
+  organization?: string | null,
+  revision?: number | null,
+  locality?: string | null,
+  sortingCode?: string | null,
+  addressLines?: (string | null)[] | null,
+  regionCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relationshipData full type">
+
+```ts
+{
+  childrenLocations?: (
+    {
+      relationType?: string | null,
+      placeId?: string | null
+    } | null
+  )[] | null,
+  parentLocation?: {
+    relationType?: string | null,
+    placeId?: string | null
+  } | null,
+  parentChain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```ts
+{
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regularHours full type">
+
+```ts
+{
+  periods?: (
+    {
+      openDay?: string | null,
+      closeTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      openTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      closeDay?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="adWordsLocationExtensions full type">
+
+```ts
+{
+  adPhone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```ts
+{
+  additionalCategories?: (
+    {
+      displayName?: string | null,
+      moreHoursTypes?: (
+        {
+          displayName?: string | null,
+          localizedDisplayName?: string | null,
+          hoursTypeId?: string | null
+        } | null
+      )[] | null,
+      name?: string | null,
+      serviceTypes?: (
+        {
+          serviceTypeId?: string | null,
+          displayName?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  primaryCategory?: {
+    displayName?: string | null,
+    moreHoursTypes?: (
+      {
+        displayName?: string | null,
+        localizedDisplayName?: string | null,
+        hoursTypeId?: string | null
+      } | null
+    )[] | null,
+    name?: string | null,
+    serviceTypes?: (
+      {
+        serviceTypeId?: string | null,
+        displayName?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="openInfo full type">
+
+```ts
+{
+  status?: string | null,
+  canReopen?: boolean | null,
+  openingDate?: {
+    month?: number | null,
+    year?: number | null,
+    day?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latlng full type">
+
+```ts
+{
+  longitude?: number | null,
+  latitude?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceArea full type">
+
+```ts
+{
+  regionCode?: string | null,
+  places?: {
+    placeInfos?: (
+      {
+        placeName?: string | null,
+        placeId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  businessType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```ts
+{
+  primaryPhone?: string | null,
+  additionalPhones?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specialHours full type">
+
+```ts
+{
+  specialHourPeriods?: (
+    {
+      endDate?: {
+        month?: number | null,
+        year?: number | null,
+        day?: number | null
+      } | null,
+      startDate?: {
+        month?: number | null,
+        year?: number | null,
+        day?: number | null
+      } | null,
+      closeTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      openTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      closed?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="moreHours full type">
+
+```ts
+(
+  {
+    periods?: (
+      {
+        openDay?: string | null,
+        closeTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        openTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        closeDay?: string | null
+      } | null
+    )[] | null,
+    hoursTypeId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="serviceItems full type">
+
+```ts
+(
+  {
+    price?: {
+      nanos?: number | null,
+      units?: string | null,
+      currencyCode?: string | null
+    } | null,
+    structuredServiceItem?: {
+      serviceTypeId?: string | null,
+      description?: string | null
+    } | null,
+    freeFormServiceItem?: {
+      category?: string | null,
+      label?: {
+        languageCode?: string | null,
+        description?: string | null,
+        displayName?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  placeId?: string | null,
+  mapsUri?: string | null,
+  canHaveFoodMenus?: boolean | null,
+  hasPendingEdits?: boolean | null,
+  duplicateLocation?: string | null,
+  hasVoiceOfMerchant?: boolean | null,
+  isParticularlyPersonalPlace?: boolean | null,
+  hasGoogleUpdated?: boolean | null,
+  canOperateLocalPost?: boolean | null,
+  canHaveBusinessCalls?: boolean | null,
+  canModifyServiceList?: boolean | null,
+  canOperateLodgingData?: boolean | null,
+  newReviewUri?: string | null,
+  canDelete?: boolean | null,
+  canOperateHealthData?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAttributes
+
+`locations.getAttributes`
+
+Retrieves attributes for a location as last set by the merchant. It may not reflect updates from Google or user-generated content that are live on Google Maps.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.getAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```ts
+(
+  {
+    valueType?: string | null,
+    uriValues?: (
+      {
+        uri?: string | null
+      } | null
+    )[] | null,
+    repeatedEnumValue?: {
+      setValues?: (string | null)[] | null,
+      unsetValues?: (string | null)[] | null
+    } | null,
+    name?: string | null,
+    values?: (any | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGoogleUpdated
+
+`locations.getGoogleUpdated`
+
+Returns the specified location as it appears live on Google Maps and Search. This consumer-facing view may have been updated by Google or user-generated content and may differ from the merchant's version. The returned GoogleUpdatedLocation contains masks that indicate which fields differ from the merchant's information.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.getGoogleUpdated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pendingMask` | `string \| null` | No | — |
+| `diffMask` | `string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```ts
+{
+  storefrontAddress?: {
+    administrativeArea?: string | null,
+    recipients?: (string | null)[] | null,
+    postalCode?: string | null,
+    sublocality?: string | null,
+    languageCode?: string | null,
+    organization?: string | null,
+    revision?: number | null,
+    locality?: string | null,
+    sortingCode?: string | null,
+    addressLines?: (string | null)[] | null,
+    regionCode?: string | null
+  } | null,
+  relationshipData?: {
+    childrenLocations?: (
+      {
+        relationType?: string | null,
+        placeId?: string | null
+      } | null
+    )[] | null,
+    parentLocation?: {
+      relationType?: string | null,
+      placeId?: string | null
+    } | null,
+    parentChain?: string | null
+  } | null,
+  storeCode?: string | null,
+  profile?: {
+    description?: string | null
+  } | null,
+  regularHours?: {
+    periods?: (
+      {
+        openDay?: string | null,
+        closeTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        openTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        closeDay?: string | null
+      } | null
+    )[] | null
+  } | null,
+  title?: string | null,
+  adWordsLocationExtensions?: {
+    adPhone?: string | null
+  } | null,
+  categories?: {
+    additionalCategories?: (
+      {
+        displayName?: string | null,
+        moreHoursTypes?: (
+          {
+            displayName?: string | null,
+            localizedDisplayName?: string | null,
+            hoursTypeId?: string | null
+          } | null
+        )[] | null,
+        name?: string | null,
+        serviceTypes?: (
+          {
+            serviceTypeId?: string | null,
+            displayName?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    primaryCategory?: {
+      displayName?: string | null,
+      moreHoursTypes?: (
+        {
+          displayName?: string | null,
+          localizedDisplayName?: string | null,
+          hoursTypeId?: string | null
+        } | null
+      )[] | null,
+      name?: string | null,
+      serviceTypes?: (
+        {
+          serviceTypeId?: string | null,
+          displayName?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null,
+  websiteUri?: string | null,
+  openInfo?: {
+    status?: string | null,
+    canReopen?: boolean | null,
+    openingDate?: {
+      month?: number | null,
+      year?: number | null,
+      day?: number | null
+    } | null
+  } | null,
+  latlng?: {
+    longitude?: number | null,
+    latitude?: number | null
+  } | null,
+  serviceArea?: {
+    regionCode?: string | null,
+    places?: {
+      placeInfos?: (
+        {
+          placeName?: string | null,
+          placeId?: string | null
+        } | null
+      )[] | null
+    } | null,
+    businessType?: string | null
+  } | null,
+  phoneNumbers?: {
+    primaryPhone?: string | null,
+    additionalPhones?: (string | null)[] | null
+  } | null,
+  specialHours?: {
+    specialHourPeriods?: (
+      {
+        endDate?: {
+          month?: number | null,
+          year?: number | null,
+          day?: number | null
+        } | null,
+        startDate?: {
+          month?: number | null,
+          year?: number | null,
+          day?: number | null
+        } | null,
+        closeTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        openTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        closed?: boolean | null
+      } | null
+    )[] | null
+  } | null,
+  moreHours?: (
+    {
+      periods?: (
+        {
+          openDay?: string | null,
+          closeTime?: {
+            seconds?: number | null,
+            hours?: number | null,
+            nanos?: number | null,
+            minutes?: number | null
+          } | null,
+          openTime?: {
+            seconds?: number | null,
+            hours?: number | null,
+            nanos?: number | null,
+            minutes?: number | null
+          } | null,
+          closeDay?: string | null
+        } | null
+      )[] | null,
+      hoursTypeId?: string | null
+    } | null
+  )[] | null,
+  languageCode?: string | null,
+  serviceItems?: (
+    {
+      price?: {
+        nanos?: number | null,
+        units?: string | null,
+        currencyCode?: string | null
+      } | null,
+      structuredServiceItem?: {
+        serviceTypeId?: string | null,
+        description?: string | null
+      } | null,
+      freeFormServiceItem?: {
+        category?: string | null,
+        label?: {
+          languageCode?: string | null,
+          description?: string | null,
+          displayName?: string | null
+        } | null
+      } | null
+    } | null
+  )[] | null,
+  name?: string | null,
+  metadata?: {
+    placeId?: string | null,
+    mapsUri?: string | null,
+    canHaveFoodMenus?: boolean | null,
+    hasPendingEdits?: boolean | null,
+    duplicateLocation?: string | null,
+    hasVoiceOfMerchant?: boolean | null,
+    isParticularlyPersonalPlace?: boolean | null,
+    hasGoogleUpdated?: boolean | null,
+    canOperateLocalPost?: boolean | null,
+    canHaveBusinessCalls?: boolean | null,
+    canModifyServiceList?: boolean | null,
+    canOperateLodgingData?: boolean | null,
+    newReviewUri?: string | null,
+    canDelete?: boolean | null,
+    canOperateHealthData?: boolean | null
+  } | null,
+  labels?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`locations.list`
+
+Lists the locations for the specified account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.list({ parent: 'accounts/123', readMask: 'name,title', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `readMask` | `string` | Yes | — |
+| `pageToken` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+| `parent` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `totalSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```ts
+(
+  {
+    storefrontAddress?: {
+      administrativeArea?: string | null,
+      recipients?: (string | null)[] | null,
+      postalCode?: string | null,
+      sublocality?: string | null,
+      languageCode?: string | null,
+      organization?: string | null,
+      revision?: number | null,
+      locality?: string | null,
+      sortingCode?: string | null,
+      addressLines?: (string | null)[] | null,
+      regionCode?: string | null
+    } | null,
+    relationshipData?: {
+      childrenLocations?: (
+        {
+          relationType?: string | null,
+          placeId?: string | null
+        } | null
+      )[] | null,
+      parentLocation?: {
+        relationType?: string | null,
+        placeId?: string | null
+      } | null,
+      parentChain?: string | null
+    } | null,
+    storeCode?: string | null,
+    profile?: {
+      description?: string | null
+    } | null,
+    regularHours?: {
+      periods?: (
+        {
+          openDay?: string | null,
+          closeTime?: {
+            seconds?: number | null,
+            hours?: number | null,
+            nanos?: number | null,
+            minutes?: number | null
+          } | null,
+          openTime?: {
+            seconds?: number | null,
+            hours?: number | null,
+            nanos?: number | null,
+            minutes?: number | null
+          } | null,
+          closeDay?: string | null
+        } | null
+      )[] | null
+    } | null,
+    title?: string | null,
+    adWordsLocationExtensions?: {
+      adPhone?: string | null
+    } | null,
+    categories?: {
+      additionalCategories?: (
+        {
+          displayName?: string | null,
+          moreHoursTypes?: (
+            {
+              displayName?: string | null,
+              localizedDisplayName?: string | null,
+              hoursTypeId?: string | null
+            } | null
+          )[] | null,
+          name?: string | null,
+          serviceTypes?: (
+            {
+              serviceTypeId?: string | null,
+              displayName?: string | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null,
+      primaryCategory?: {
+        displayName?: string | null,
+        moreHoursTypes?: (
+          {
+            displayName?: string | null,
+            localizedDisplayName?: string | null,
+            hoursTypeId?: string | null
+          } | null
+        )[] | null,
+        name?: string | null,
+        serviceTypes?: (
+          {
+            serviceTypeId?: string | null,
+            displayName?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null,
+    websiteUri?: string | null,
+    openInfo?: {
+      status?: string | null,
+      canReopen?: boolean | null,
+      openingDate?: {
+        month?: number | null,
+        year?: number | null,
+        day?: number | null
+      } | null
+    } | null,
+    latlng?: {
+      longitude?: number | null,
+      latitude?: number | null
+    } | null,
+    serviceArea?: {
+      regionCode?: string | null,
+      places?: {
+        placeInfos?: (
+          {
+            placeName?: string | null,
+            placeId?: string | null
+          } | null
+        )[] | null
+      } | null,
+      businessType?: string | null
+    } | null,
+    phoneNumbers?: {
+      primaryPhone?: string | null,
+      additionalPhones?: (string | null)[] | null
+    } | null,
+    specialHours?: {
+      specialHourPeriods?: (
+        {
+          endDate?: {
+            month?: number | null,
+            year?: number | null,
+            day?: number | null
+          } | null,
+          startDate?: {
+            month?: number | null,
+            year?: number | null,
+            day?: number | null
+          } | null,
+          closeTime?: {
+            seconds?: number | null,
+            hours?: number | null,
+            nanos?: number | null,
+            minutes?: number | null
+          } | null,
+          openTime?: {
+            seconds?: number | null,
+            hours?: number | null,
+            nanos?: number | null,
+            minutes?: number | null
+          } | null,
+          closed?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    moreHours?: (
+      {
+        periods?: (
+          {
+            openDay?: string | null,
+            closeTime?: {
+              seconds?: number | null,
+              hours?: number | null,
+              nanos?: number | null,
+              minutes?: number | null
+            } | null,
+            openTime?: {
+              seconds?: number | null,
+              hours?: number | null,
+              nanos?: number | null,
+              minutes?: number | null
+            } | null,
+            closeDay?: string | null
+          } | null
+        )[] | null,
+        hoursTypeId?: string | null
+      } | null
+    )[] | null,
+    languageCode?: string | null,
+    serviceItems?: (
+      {
+        price?: {
+          nanos?: number | null,
+          units?: string | null,
+          currencyCode?: string | null
+        } | null,
+        structuredServiceItem?: {
+          serviceTypeId?: string | null,
+          description?: string | null
+        } | null,
+        freeFormServiceItem?: {
+          category?: string | null,
+          label?: {
+            languageCode?: string | null,
+            description?: string | null,
+            displayName?: string | null
+          } | null
+        } | null
+      } | null
+    )[] | null,
+    name?: string | null,
+    metadata?: {
+      placeId?: string | null,
+      mapsUri?: string | null,
+      canHaveFoodMenus?: boolean | null,
+      hasPendingEdits?: boolean | null,
+      duplicateLocation?: string | null,
+      hasVoiceOfMerchant?: boolean | null,
+      isParticularlyPersonalPlace?: boolean | null,
+      hasGoogleUpdated?: boolean | null,
+      canOperateLocalPost?: boolean | null,
+      canHaveBusinessCalls?: boolean | null,
+      canModifyServiceList?: boolean | null,
+      canOperateLodgingData?: boolean | null,
+      newReviewUri?: string | null,
+      canDelete?: boolean | null,
+      canOperateHealthData?: boolean | null
+    } | null,
+    labels?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### patch
+
+`locations.patch`
+
+Updates the specified location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | Yes | — |
+| `validateOnly` | `boolean` | No | — |
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  storefrontAddress?: {
+    administrativeArea?: string,
+    recipients?: string[],
+    postalCode?: string,
+    sublocality?: string,
+    languageCode?: string,
+    organization?: string,
+    revision?: number,
+    locality?: string,
+    sortingCode?: string,
+    addressLines?: string[],
+    regionCode: string
+  },
+  relationshipData?: {
+    childrenLocations?: {
+      relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN,
+      placeId: string
+    }[],
+    parentLocation?: {
+      relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN,
+      placeId: string
+    },
+    parentChain?: string
+  },
+  storeCode?: string,
+  profile?: {
+    description: string
+  },
+  regularHours?: {
+    periods: {
+      openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+      closeTime: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      openTime: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY
+    }[]
+  },
+  title: string,
+  adWordsLocationExtensions?: {
+    adPhone: string
+  },
+  categories?: {
+    additionalCategories?: {
+      name: string
+    }[],
+    primaryCategory: {
+      name: string
+    }
+  },
+  websiteUri?: string,
+  openInfo?: {
+    status: OPEN_FOR_BUSINESS_UNSPECIFIED | OPEN | CLOSED_PERMANENTLY | CLOSED_TEMPORARILY,
+    openingDate?: {
+      month?: number,
+      year?: number,
+      day?: number
+    }
+  },
+  latlng?: {
+    longitude?: number,
+    latitude?: number
+  },
+  serviceArea?: {
+    regionCode?: string,
+    places?: {
+      placeInfos?: {
+        placeName: string,
+        placeId: string
+      }[]
+    },
+    businessType: BUSINESS_TYPE_UNSPECIFIED | CUSTOMER_LOCATION_ONLY | CUSTOMER_AND_BUSINESS_LOCATION
+  },
+  phoneNumbers?: {
+    primaryPhone: string,
+    additionalPhones?: string[]
+  },
+  specialHours?: {
+    specialHourPeriods: {
+      endDate?: {
+        month?: number,
+        year?: number,
+        day?: number
+      },
+      startDate: {
+        month?: number,
+        year?: number,
+        day?: number
+      },
+      closeTime?: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      openTime?: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      closed?: boolean
+    }[]
+  },
+  moreHours?: {
+    periods: {
+      openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+      closeTime: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      openTime: {
+        seconds?: number,
+        hours?: number,
+        nanos?: number,
+        minutes?: number
+      },
+      closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY
+    }[],
+    hoursTypeId: string
+  }[],
+  languageCode?: string,
+  serviceItems?: {
+    price?: {
+      nanos?: number,
+      units?: string,
+      currencyCode?: string
+    },
+    structuredServiceItem?: {
+      serviceTypeId: string,
+      description?: string
+    },
+    freeFormServiceItem?: {
+      category: string,
+      label: {
+        languageCode?: string,
+        description?: string,
+        displayName: string
+      }
+    }
+  }[],
+  name?: string,
+  labels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storefrontAddress` | `object \| null` | No | — |
+| `relationshipData` | `object \| null` | No | — |
+| `storeCode` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `regularHours` | `object \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `adWordsLocationExtensions` | `object \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `websiteUri` | `string \| null` | No | — |
+| `openInfo` | `object \| null` | No | — |
+| `latlng` | `object \| null` | No | — |
+| `serviceArea` | `object \| null` | No | — |
+| `phoneNumbers` | `object \| null` | No | — |
+| `specialHours` | `object \| null` | No | — |
+| `moreHours` | `object[] \| null` | No | — |
+| `languageCode` | `string \| null` | No | — |
+| `serviceItems` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `labels` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="storefrontAddress full type">
+
+```ts
+{
+  administrativeArea?: string | null,
+  recipients?: (string | null)[] | null,
+  postalCode?: string | null,
+  sublocality?: string | null,
+  languageCode?: string | null,
+  organization?: string | null,
+  revision?: number | null,
+  locality?: string | null,
+  sortingCode?: string | null,
+  addressLines?: (string | null)[] | null,
+  regionCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relationshipData full type">
+
+```ts
+{
+  childrenLocations?: (
+    {
+      relationType?: string | null,
+      placeId?: string | null
+    } | null
+  )[] | null,
+  parentLocation?: {
+    relationType?: string | null,
+    placeId?: string | null
+  } | null,
+  parentChain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```ts
+{
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regularHours full type">
+
+```ts
+{
+  periods?: (
+    {
+      openDay?: string | null,
+      closeTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      openTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      closeDay?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="adWordsLocationExtensions full type">
+
+```ts
+{
+  adPhone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```ts
+{
+  additionalCategories?: (
+    {
+      displayName?: string | null,
+      moreHoursTypes?: (
+        {
+          displayName?: string | null,
+          localizedDisplayName?: string | null,
+          hoursTypeId?: string | null
+        } | null
+      )[] | null,
+      name?: string | null,
+      serviceTypes?: (
+        {
+          serviceTypeId?: string | null,
+          displayName?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  primaryCategory?: {
+    displayName?: string | null,
+    moreHoursTypes?: (
+      {
+        displayName?: string | null,
+        localizedDisplayName?: string | null,
+        hoursTypeId?: string | null
+      } | null
+    )[] | null,
+    name?: string | null,
+    serviceTypes?: (
+      {
+        serviceTypeId?: string | null,
+        displayName?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="openInfo full type">
+
+```ts
+{
+  status?: string | null,
+  canReopen?: boolean | null,
+  openingDate?: {
+    month?: number | null,
+    year?: number | null,
+    day?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latlng full type">
+
+```ts
+{
+  longitude?: number | null,
+  latitude?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceArea full type">
+
+```ts
+{
+  regionCode?: string | null,
+  places?: {
+    placeInfos?: (
+      {
+        placeName?: string | null,
+        placeId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  businessType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```ts
+{
+  primaryPhone?: string | null,
+  additionalPhones?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specialHours full type">
+
+```ts
+{
+  specialHourPeriods?: (
+    {
+      endDate?: {
+        month?: number | null,
+        year?: number | null,
+        day?: number | null
+      } | null,
+      startDate?: {
+        month?: number | null,
+        year?: number | null,
+        day?: number | null
+      } | null,
+      closeTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      openTime?: {
+        seconds?: number | null,
+        hours?: number | null,
+        nanos?: number | null,
+        minutes?: number | null
+      } | null,
+      closed?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="moreHours full type">
+
+```ts
+(
+  {
+    periods?: (
+      {
+        openDay?: string | null,
+        closeTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        openTime?: {
+          seconds?: number | null,
+          hours?: number | null,
+          nanos?: number | null,
+          minutes?: number | null
+        } | null,
+        closeDay?: string | null
+      } | null
+    )[] | null,
+    hoursTypeId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="serviceItems full type">
+
+```ts
+(
+  {
+    price?: {
+      nanos?: number | null,
+      units?: string | null,
+      currencyCode?: string | null
+    } | null,
+    structuredServiceItem?: {
+      serviceTypeId?: string | null,
+      description?: string | null
+    } | null,
+    freeFormServiceItem?: {
+      category?: string | null,
+      label?: {
+        languageCode?: string | null,
+        description?: string | null,
+        displayName?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  placeId?: string | null,
+  mapsUri?: string | null,
+  canHaveFoodMenus?: boolean | null,
+  hasPendingEdits?: boolean | null,
+  duplicateLocation?: string | null,
+  hasVoiceOfMerchant?: boolean | null,
+  isParticularlyPersonalPlace?: boolean | null,
+  hasGoogleUpdated?: boolean | null,
+  canOperateLocalPost?: boolean | null,
+  canHaveBusinessCalls?: boolean | null,
+  canModifyServiceList?: boolean | null,
+  canOperateLodgingData?: boolean | null,
+  newReviewUri?: string | null,
+  canDelete?: boolean | null,
+  canOperateHealthData?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### transfer
+
+`locations.transfer`
+
+Moves a location from an account that the user owns to another account that the same user administers. The user must be an owner of the account the location is currently associated with and must also be at least a manager of the destination account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.transfer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  destinationAccount: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### updateAttributes
+
+`locations.updateAttributes`
+
+Update attributes for a given location.
+
+**Risk:** `write`
+
+```ts
+await corsair.googlebusinessprofile.api.locations.updateAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `attributeMask` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name: string,
+  attributes?: {
+    uriValues?: {
+      uri: string
+    }[],
+    repeatedEnumValue?: {
+      setValues?: string[],
+      unsetValues?: string[]
+    },
+    name: string,
+    values?: any[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```ts
+(
+  {
+    valueType?: string | null,
+    uriValues?: (
+      {
+        uri?: string | null
+      } | null
+    )[] | null,
+    repeatedEnumValue?: {
+      setValues?: (string | null)[] | null,
+      unsetValues?: (string | null)[] | null
+    } | null,
+    name?: string | null,
+    values?: (any | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notification Settings
+
+### get
+
+`notificationSettings.get`
+
+Returns the pubsub notification settings for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlebusinessprofile.api.notificationSettings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pubsubTopic` | `string \| null` | No | — |
+| `notificationTypes` | `(string \| null)[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`notificationSettings.update`
+
+Sets the pubsub notification setting for the account informing Google which topic to send pubsub notifications for. Use the notification_types field within notification_setting to manipulate the events an account wants to subscribe to. An account will only have one notification setting resource, and only one pubsub topic can be set. To delete the setting, update with an empty notification_types
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlebusinessprofile.api.notificationSettings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `updateMask` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  pubsubTopic?: string,
+  notificationTypes?: (NOTIFICATION_TYPE_UNSPECIFIED | GOOGLE_UPDATE | NEW_REVIEW | UPDATED_REVIEW | NEW_CUSTOMER_MEDIA | NEW_QUESTION | UPDATED_QUESTION | NEW_ANSWER | UPDATED_ANSWER | DUPLICATE_LOCATION | LOSS_OF_VOICE_OF_MERCHANT | VOICE_OF_MERCHANT_UPDATED)[],
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pubsubTopic` | `string \| null` | No | — |
+| `notificationTypes` | `(string \| null)[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+

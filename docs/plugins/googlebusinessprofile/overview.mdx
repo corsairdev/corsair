@@ -1,0 +1,152 @@
+---
+title: "Google Business Profile plugin"
+sidebarTitle: "Overview"
+description: "Manage Business Profile accounts, location information, access, and notification settings."
+---
+
+Use **Google Business Profile** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Google must approve the Cloud project for Business Profile API access. Configure a wrapped, authenticated Cloud Pub/Sub push subscription. Add its full name to pubsubSubscriptions, set the account pubsub_subscription field to the same name, and supply the expected audience and push service account through the pubsub callback for that tenant. Google requires the publisher topic to be verified against the Cloud project that owns the OAuth client.
+
+**What you get:**
+
+- 33 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/googlebusinessprofile better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/googlebusinessprofile better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/googlebusinessprofile better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/googlebusinessprofile better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { googlebusinessprofile } from '@corsair-dev/googlebusinessprofile';
+
+export const corsair = createCorsair({
+	plugins: [
+		googlebusinessprofile(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Google Business Profile OAuth app.
+
+```ts
+googlebusinessprofile()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Google Business Profile** — your tenants connect through Hub when they sign in.
+
+```ts
+googlebusinessprofile({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'googlebusinessprofile',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`accounts.admins.list`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.googlebusinessprofile.api.accounts.admins.list({});
+```
+
+
+**`accounts.admins.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.googlebusinessprofile.api.accounts.admins.create({});
+```
+
+
+See the full list on the [API](/plugins/googlebusinessprofile/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/googlebusinessprofile/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/googlebusinessprofile/api">
+    Every `googlebusinessprofile.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/googlebusinessprofile/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
