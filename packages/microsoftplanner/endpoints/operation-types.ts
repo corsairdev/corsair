@@ -49,10 +49,12 @@ export type MicrosoftPlannerOperationId =
 	(typeof MICROSOFTPLANNER_OPERATION_IDS)[number];
 
 export type MicrosoftPlannerMicrosoftGraphPlannerAppliedCategoriesInput = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string;
 };
 
 export type MicrosoftPlannerMicrosoftGraphPlannerAssignmentsInput = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string;
 };
 
@@ -111,6 +113,7 @@ export type MicrosoftPlannerMicrosoftGraphPlannerCategoryDescriptionsInput = {
 };
 
 export type MicrosoftPlannerMicrosoftGraphPlannerChecklistItemsInput = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string;
 };
 
@@ -120,10 +123,12 @@ export type MicrosoftPlannerMicrosoftGraphPlannerContainerTypeInput =
 	| 'roster';
 
 export type MicrosoftPlannerMicrosoftGraphPlannerExternalReferencesInput = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string;
 };
 
 export type MicrosoftPlannerMicrosoftGraphPlannerOrderHintsByAssigneeInput = {
+	[key: string]: string | null | undefined;
 	'@odata.type'?: string;
 };
 
@@ -135,6 +140,7 @@ export type MicrosoftPlannerMicrosoftGraphPlannerPreviewTypeInput =
 	| 'reference';
 
 export type MicrosoftPlannerMicrosoftGraphPlannerUserIdsInput = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string;
 };
 
@@ -169,6 +175,7 @@ export type MicrosoftPlannerMicrosoftGraphIdentitySet = {
 };
 
 export type MicrosoftPlannerMicrosoftGraphPlannerAppliedCategories = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string | null;
 };
 
@@ -182,6 +189,7 @@ export type MicrosoftPlannerMicrosoftGraphPlannerAssignedToTaskBoardTaskFormat =
 	};
 
 export type MicrosoftPlannerMicrosoftGraphPlannerAssignments = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string | null;
 };
 
@@ -265,16 +273,19 @@ export type MicrosoftPlannerMicrosoftGraphPlannerCategoryDescriptions = {
 };
 
 export type MicrosoftPlannerMicrosoftGraphPlannerChecklistItems = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string | null;
 };
 
 export type MicrosoftPlannerMicrosoftGraphPlannerContainerType = string;
 
 export type MicrosoftPlannerMicrosoftGraphPlannerExternalReferences = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string | null;
 };
 
 export type MicrosoftPlannerMicrosoftGraphPlannerOrderHintsByAssignee = {
+	[key: string]: string | null | undefined;
 	'@odata.type'?: string | null;
 };
 
@@ -406,6 +417,7 @@ export type MicrosoftPlannerMicrosoftGraphPlannerTaskDetails =
 	};
 
 export type MicrosoftPlannerMicrosoftGraphPlannerUserIds = {
+	[key: string]: MicrosoftPlannerJsonValue | undefined;
 	'@odata.type'?: string | null;
 };
 

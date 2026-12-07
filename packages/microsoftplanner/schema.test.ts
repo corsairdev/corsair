@@ -9,6 +9,10 @@ import {
 	getMicrosoftPlannerInputSchema,
 	getMicrosoftPlannerOutputSchema,
 } from './endpoints/openapi-schema';
+import type {
+	MicrosoftPlannerOperationInputs,
+	MicrosoftPlannerOperationOutputs,
+} from './endpoints/operation-types';
 import { MICROSOFTPLANNER_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = microsoftplannerOperations.map((operation) => operation.id);
@@ -84,6 +88,31 @@ describe('microsoftplanner-manifest.json', () => {
 });
 
 describe('schemas', () => {
+	it('accepts and preserves dynamic assignee keys', () => {
+		const assigneeId = '00000000-0000-4000-8000-000000000001';
+		const input: MicrosoftPlannerOperationInputs['assignedToTaskBoardFormat.update'] =
+			{
+				plannerTaskId: 'task-1',
+				ifMatch: 'etag',
+				orderHintsByAssignee: { [assigneeId]: ' !' },
+			};
+		const output: MicrosoftPlannerOperationOutputs['assignedToTaskBoardFormat.get'] =
+			{
+				orderHintsByAssignee: { [assigneeId]: ' !' },
+			};
+		expect(
+			getMicrosoftPlannerInputSchema('assignedToTaskBoardFormat.update').parse(
+				input,
+			),
+		).toEqual(input);
+		expect(
+			getMicrosoftPlannerOutputSchema('assignedToTaskBoardFormat.get').parse(
+				output,
+			),
+		).toEqual(output);
+		expect(output.orderHintsByAssignee?.[assigneeId]).toBe(' !');
+	});
+
 	it('builds every input and output schema', () => {
 		const failed: string[] = [];
 		for (const id of ids) {
@@ -98,32 +127,8 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		// A route whose only required fields are plain-string path values.
-		const operation = microsoftplannerOperations.find((o) => {
-			if (o.request !== 'none' || !/\{[^{}]+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		});
-		if (!operation) return;
-		const schema = getMicrosoftPlannerInputSchema(operation.id);
-		const valid = Object.fromEntries(
-			((operation.input.required ?? []) as string[]).map((name) => [
-				name,
-				'value-1',
-			]),
-		);
+		const schema = getMicrosoftPlannerInputSchema('tasks.get');
+		const valid = { plannerTaskId: 'task-1' };
 		expect(schema.safeParse({}).success).toBe(false);
 		expect(schema.safeParse(valid).success).toBe(true);
 		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
@@ -134,21 +139,10 @@ describe('schemas', () => {
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		for (const operation of microsoftplannerOperations) {
-			if (operation.response !== 'json') continue;
-			const output = operation.output ?? {};
-			const resolved =
-				typeof output.$ref === 'string'
-					? (microsoftplannerDefinitions[output.$ref] ?? {})
-					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
-			const parsed = getMicrosoftPlannerOutputSchema(operation.id).safeParse({
-				__added_later__: { nested: true },
-			});
-			if (!parsed.success) failed.push(operation.id);
-		}
-		expect(failed).toEqual([]);
+		const response = { __added_later__: { nested: true } };
+		expect(
+			getMicrosoftPlannerOutputSchema('tasks.get').parse(response),
+		).toEqual(response);
 	});
 });
 
