@@ -1,0 +1,3009 @@
+{
+  "id": "docuseal",
+  "displayName": "DocuSeal",
+  "description": "E-signature platform for fillable PDF forms - manage templates, create submissions from templates, PDFs, HTML or DOCX, track submitters, and read back signed documents.",
+  "npmPackageName": "@corsair-dev/docuseal",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 28,
+    "webhooks": 11,
+    "db": 0
+  },
+  "docsUrl": "https://www.docuseal.com/docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "docuseal.api.events.listFormCompleted",
+      "shortPath": "events.listFormCompleted",
+      "description": "List form.completed events (one per signer who finished), oldest first by completion time in Unix seconds; a polling alternative to webhooks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, 1-100. DocuSeal defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Unix seconds: only events completed after this time. Pass `pagination.next` from the previous page."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Unix seconds: only events completed before this time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ event_type: string, timestamp?: string | null, data: { id: number } }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ count: number, next?: number | null, prev?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.events.listSubmissionCompleted",
+      "shortPath": "events.listSubmissionCompleted",
+      "description": "List submission.completed events (one per fully signed submission), paged by completion time in Unix seconds; a polling alternative to webhooks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, 1-100. DocuSeal defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Unix seconds: only events completed after this time. Pass `pagination.next` from the previous page."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Unix seconds: only events completed before this time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ event_type: string, timestamp?: string | null, data: { id: number } }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ count: number, next?: number | null, prev?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.archive",
+      "shortPath": "submissions.archive",
+      "description": "Archive a submission; DocuSeal has no hard delete, so it can be restored with submissions.update and archived: false",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The submission to archive. DocuSeal has no hard delete; restore it with `submissions.update` and `archived: false`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.create",
+      "shortPath": "submissions.create",
+      "description": "Create a submission from a template, one submitter per signing role; sends the signature-request emails unless send_email is false",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "number",
+            "description": "The template to fill."
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name?: string, role?: string, email?: string, phone?: string, values?: Record<string, any>, external_id?: string, completed?: boolean, metadata?: Record<string, any>, send_email?: boolean, send_sms?: boolean, reply_to?: string, completed_redirect_url?: string, order?: number, require_phone_2fa?: boolean, require_email_2fa?: boolean, invite_by?: string, message?: { subject?: string, body?: string }, fields?: { name: string, default_value?: string | number | boolean | any[], readonly?: boolean, required?: boolean, title?: string, description?: string, validation?: { pattern?: string, message?: string, min?: number | string | null, max?: number | string | null, step?: number | null }, preferences?: { font_size?: number | null, font_type?: bold | italic | bold_italic | null, font?: Times | Helvetica | Courier | null, color?: string | null, background?: string | null, align?: left | center | right | null, valign?: top | center | bottom | null, format?: string | null, price?: number | null, currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null, mask?: boolean | number | null, reasons?: string[] | null } }[], roles?: string[] }[]",
+            "description": "One entry per signing role on the template."
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true: signature-request emails go out on create."
+          },
+          {
+            "key": "send_sms",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "random | preserved",
+            "description": "DocuSeal defaults to preserved."
+          },
+          {
+            "key": "completed_redirect_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bcc_completed",
+            "optional": true,
+            "type": "string",
+            "description": "Email address that receives the completed document."
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string",
+            "description": "Free-form datetime as DocuSeal accepts it, e.g. `2024-09-01 12:00:00 UTC`."
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ subject?: string, body?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, submission_id: number, uuid: string, email?: string | null, slug: string, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, created_at: string, updated_at: string, name?: string | null, phone?: string | null, external_id?: string | null, status: string, role: string, metadata: Record<string, any>, preferences: Record<string, any>, values?: { field: string, value?: any | null }[] | null, documents?: { name: string, url: string }[] | null, embed_src?: string | null }[]"
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.createFromDocx",
+      "shortPath": "submissions.createFromDocx",
+      "description": "Create a one-off submission from base64-encoded DOCX files with {{...}} tags; sends signature-request emails unless send_email is false; may require a paid (Pro) plan",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true: signature-request emails go out on create."
+          },
+          {
+            "key": "send_sms",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "random | preserved",
+            "description": "DocuSeal defaults to preserved."
+          },
+          {
+            "key": "completed_redirect_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bcc_completed",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string",
+            "description": "Free-form datetime as DocuSeal accepts it, e.g. `2024-09-01 12:00:00 UTC`."
+          },
+          {
+            "key": "template_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Reuse field schema and submitters from these templates."
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name?: string, role?: string, email?: string, phone?: string, values?: Record<string, any>, external_id?: string, completed?: boolean, metadata?: Record<string, any>, send_email?: boolean, send_sms?: boolean, reply_to?: string, completed_redirect_url?: string, order?: number, require_phone_2fa?: boolean, require_email_2fa?: boolean, invite_by?: string, message?: { subject?: string, body?: string }, fields?: { name: string, default_value?: string | number | boolean | any[], readonly?: boolean, required?: boolean, title?: string, description?: string, validation?: { pattern?: string, message?: string, min?: number | string | null, max?: number | string | null, step?: number | null }, preferences?: { font_size?: number | null, font_type?: bold | italic | bold_italic | null, font?: Times | Helvetica | Courier | null, color?: string | null, background?: string | null, align?: left | center | right | null, valign?: top | center | bottom | null, format?: string | null, price?: number | null, currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null, mask?: boolean | number | null, reasons?: string[] | null } }[], roles?: string[] }[]"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ subject?: string, body?: string }"
+          },
+          {
+            "key": "merge_documents",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ name: string, file: string, position?: number | null }[]",
+            "description": "DOCX files with `{{...}}` tags; may require a paid (Pro) plan."
+          },
+          {
+            "key": "remove_tags",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ id: number, submission_id: number, uuid: string, email?: string | null, slug: string, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, created_at: string, updated_at: string, name?: string | null, phone?: string | null, external_id?: string | null, status: string, role: string, metadata: Record<string, any>, preferences: Record<string, any>, values?: { field: string, value?: any | null }[] | null, documents?: { name: string, url: string }[] | null, embed_src?: string | null }[]"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submitters_order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ attachment_uuid: string, name: string }[] | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.createFromEmails",
+      "shortPath": "submissions.createFromEmails",
+      "description": "Create one submission per address in a comma-separated list, all from one template; sends a signature-request email to each address unless send_email is false. On DocuSeal Cloud without Pro only the first address gets a submission",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "number",
+            "description": "The template to send."
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string",
+            "description": "Comma-separated recipient addresses; DocuSeal creates one submission per address."
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ subject?: string, body?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, submission_id: number, uuid: string, email?: string | null, slug: string, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, created_at: string, updated_at: string, name?: string | null, phone?: string | null, external_id?: string | null, status: string, role: string, metadata: Record<string, any>, preferences: Record<string, any>, values?: { field: string, value?: any | null }[] | null, documents?: { name: string, url: string }[] | null, embed_src?: string | null }[]"
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.createFromHtml",
+      "shortPath": "submissions.createFromHtml",
+      "description": "Create a one-off submission from HTML documents without saving a template; sends signature-request emails unless send_email is false",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true: signature-request emails go out on create."
+          },
+          {
+            "key": "send_sms",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "random | preserved",
+            "description": "DocuSeal defaults to preserved."
+          },
+          {
+            "key": "completed_redirect_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bcc_completed",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string",
+            "description": "Free-form datetime as DocuSeal accepts it, e.g. `2024-09-01 12:00:00 UTC`."
+          },
+          {
+            "key": "template_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Reuse field schema and submitters from these templates."
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name?: string, role?: string, email?: string, phone?: string, values?: Record<string, any>, external_id?: string, completed?: boolean, metadata?: Record<string, any>, send_email?: boolean, send_sms?: boolean, reply_to?: string, completed_redirect_url?: string, order?: number, require_phone_2fa?: boolean, require_email_2fa?: boolean, invite_by?: string, message?: { subject?: string, body?: string }, fields?: { name: string, default_value?: string | number | boolean | any[], readonly?: boolean, required?: boolean, title?: string, description?: string, validation?: { pattern?: string, message?: string, min?: number | string | null, max?: number | string | null, step?: number | null }, preferences?: { font_size?: number | null, font_type?: bold | italic | bold_italic | null, font?: Times | Helvetica | Courier | null, color?: string | null, background?: string | null, align?: left | center | right | null, valign?: top | center | bottom | null, format?: string | null, price?: number | null, currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null, mask?: boolean | number | null, reasons?: string[] | null } }[], roles?: string[] }[]"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ subject?: string, body?: string }"
+          },
+          {
+            "key": "merge_documents",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ html: string, name?: string | null, html_header?: string | null, html_footer?: string | null, size?: Letter | Legal | Tabloid | Ledger | A0 | A1 | A2 | A3 | A4 | A5 | A6 | null, position?: number | null }[]",
+            "description": "One entry per HTML document."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ id: number, submission_id: number, uuid: string, email?: string | null, slug: string, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, created_at: string, updated_at: string, name?: string | null, phone?: string | null, external_id?: string | null, status: string, role: string, metadata: Record<string, any>, preferences: Record<string, any>, values?: { field: string, value?: any | null }[] | null, documents?: { name: string, url: string }[] | null, embed_src?: string | null }[]"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submitters_order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ attachment_uuid: string, name: string }[] | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.createFromPdf",
+      "shortPath": "submissions.createFromPdf",
+      "description": "Create a one-off submission from base64-encoded PDF files without saving a template; sends signature-request emails unless send_email is false",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true: signature-request emails go out on create."
+          },
+          {
+            "key": "send_sms",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "random | preserved",
+            "description": "DocuSeal defaults to preserved."
+          },
+          {
+            "key": "completed_redirect_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bcc_completed",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string",
+            "description": "Free-form datetime as DocuSeal accepts it, e.g. `2024-09-01 12:00:00 UTC`."
+          },
+          {
+            "key": "template_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Reuse field schema and submitters from these templates."
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name?: string, role?: string, email?: string, phone?: string, values?: Record<string, any>, external_id?: string, completed?: boolean, metadata?: Record<string, any>, send_email?: boolean, send_sms?: boolean, reply_to?: string, completed_redirect_url?: string, order?: number, require_phone_2fa?: boolean, require_email_2fa?: boolean, invite_by?: string, message?: { subject?: string, body?: string }, fields?: { name: string, default_value?: string | number | boolean | any[], readonly?: boolean, required?: boolean, title?: string, description?: string, validation?: { pattern?: string, message?: string, min?: number | string | null, max?: number | string | null, step?: number | null }, preferences?: { font_size?: number | null, font_type?: bold | italic | bold_italic | null, font?: Times | Helvetica | Courier | null, color?: string | null, background?: string | null, align?: left | center | right | null, valign?: top | center | bottom | null, format?: string | null, price?: number | null, currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null, mask?: boolean | number | null, reasons?: string[] | null } }[], roles?: string[] }[]"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ subject?: string, body?: string }"
+          },
+          {
+            "key": "merge_documents",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ name: string, file: string, position?: number | null, fields?: { name?: string, type?: heading | text | signature | initials | date | number | image | checkbox | multiple | file | radio | select | cells | stamp | payment | phone | verification | kba | strikethrough, role?: string, required?: boolean, title?: string, description?: string, areas?: { x: number, y: number, w: number, h: number, page: number, option?: string }[], options?: string[], validation?: { pattern?: string, message?: string, min?: number | string | null, max?: number | string | null, step?: number | null }, preferences?: { font_size?: number | null, font_type?: bold | italic | bold_italic | null, font?: Times | Helvetica | Courier | null, color?: string | null, background?: string | null, align?: left | center | right | null, valign?: top | center | bottom | null, format?: string | null, price?: number | null, currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null, mask?: boolean | number | null, reasons?: string[] | null } }[] }[]",
+            "description": "One entry per PDF; place signature fields with `fields`."
+          },
+          {
+            "key": "flatten",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "remove_tags",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ id: number, submission_id: number, uuid: string, email?: string | null, slug: string, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, created_at: string, updated_at: string, name?: string | null, phone?: string | null, external_id?: string | null, status: string, role: string, metadata: Record<string, any>, preferences: Record<string, any>, values?: { field: string, value?: any | null }[] | null, documents?: { name: string, url: string }[] | null, embed_src?: string | null }[]"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submitters_order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ attachment_uuid: string, name: string }[] | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.get",
+      "shortPath": "submissions.get",
+      "description": "Read one submission with its submitters, documents and event history",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The resource id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submitters_order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variables",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "audit_log_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "combined_document_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_user",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "{ id: number, name: string, external_id?: string | null, folder_name: string, created_at: string, updated_at: string } | null"
+          },
+          {
+            "key": "submitters",
+            "optional": true,
+            "type": "{ id: number, submission_id: number, uuid: string, email?: string | null, slug: string, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, created_at: string, updated_at: string, name?: string | null, phone?: string | null, external_id?: string | null, status: string, role: string, metadata: Record<string, any>, preferences: Record<string, any>, values?: { field: string, value?: any | null }[] | null, documents?: { name: string, url: string }[] | null }[] | null"
+          },
+          {
+            "key": "submission_events",
+            "optional": true,
+            "type": "{ id: number, submitter_id: number, event_type: string, event_timestamp: string, data?: Record<string, any> | null }[] | null"
+          },
+          {
+            "key": "documents",
+            "optional": true,
+            "type": "{ name: string, url: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.getDocuments",
+      "shortPath": "submissions.getDocuments",
+      "description": "Read the URLs of a submission's documents, which are signed and final once the submission is completed; the URLs act as bearer credentials, so treat the result as sensitive",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The resource id."
+          },
+          {
+            "key": "merge",
+            "optional": true,
+            "type": "boolean",
+            "description": "True merges all documents into one PDF. DocuSeal defaults to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ name: string, url: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.list",
+      "shortPath": "submissions.list",
+      "description": "List submissions with template, status and folder filters, newest id first, one page at a time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "completed | declined | expired | pending",
+            "description": "Only submissions in this status."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "template_folder",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "List archived submissions instead of active ones."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, 1-100. DocuSeal defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Id cursor: pass `pagination.next` from the previous page. Cloud returns records with a larger id; self-hosted 3.4.0 pages by descending id, so the cursor selects smaller ids there."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Id cursor for the other direction (`pagination.prev`); its sense is reversed on self-hosted 3.4.0 like `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, slug: string, source: string, submitters_order?: string | null, expire_at?: string | null, variables: Record<string, any>, audit_log_url?: string | null, combined_document_url?: string | null, created_at: string, updated_at: string, archived_at?: string | null, status: string, completed_at?: string | null, created_by_user?: any | null, template?: { id: number, name: string, external_id?: string | null, folder_name: string, created_at: string, updated_at: string } | null, submitters: { id: number, submission_id: number, uuid: string, email?: string | null, slug: string, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, created_at: string, updated_at: string, name?: string | null, phone?: string | null, external_id?: string | null, status: string, role: string, metadata: Record<string, any>, preferences: Record<string, any> }[] }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ count: number, next?: number | null, prev?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submissions.update",
+      "shortPath": "submissions.update",
+      "description": "Rename a submission, change or clear its expiry, or archive and restore it with the archived flag",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The resource id."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Free-form datetime as DocuSeal accepts it; null removes the expiry."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "True archives the submission; false restores an archived one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "submitters_order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expire_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variables",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "audit_log_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "combined_document_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by_user",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "{ id: number, name: string, external_id?: string | null, folder_name: string, created_at: string, updated_at: string } | null"
+          },
+          {
+            "key": "submitters",
+            "optional": true,
+            "type": "{ id: number, submission_id: number, uuid: string, email?: string | null, slug: string, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, created_at: string, updated_at: string, name?: string | null, phone?: string | null, external_id?: string | null, status: string, role: string, metadata: Record<string, any>, preferences: Record<string, any>, values?: { field: string, value?: any | null }[] | null, documents?: { name: string, url: string }[] | null }[] | null"
+          },
+          {
+            "key": "submission_events",
+            "optional": true,
+            "type": "{ id: number, submitter_id: number, event_type: string, event_timestamp: string, data?: Record<string, any> | null }[] | null"
+          },
+          {
+            "key": "documents",
+            "optional": true,
+            "type": "{ name: string, url: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submitters.get",
+      "shortPath": "submitters.get",
+      "description": "Read one submitter with the values they filled in and their documents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The resource id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "opened_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "declined_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "submission_events",
+            "optional": true,
+            "type": "{ id: number, submitter_id: number, event_type: string, event_timestamp: string, data?: Record<string, any> | null }[] | null"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "{ field: string, value?: any | null }[] | null"
+          },
+          {
+            "key": "documents",
+            "optional": true,
+            "type": "{ name: string, url: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submitters.list",
+      "shortPath": "submitters.list",
+      "description": "List submitters with completion-date and external-id filters, newest id first, one page at a time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submission_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "completed_after",
+            "optional": true,
+            "type": "string",
+            "description": "A date-time DocuSeal can parse, e.g. `2024-03-05 9:32:20` or `2024-08-01T12:00:00Z`."
+          },
+          {
+            "key": "completed_before",
+            "optional": true,
+            "type": "string",
+            "description": "A date-time DocuSeal can parse, e.g. `2024-03-05 9:32:20` or `2024-08-01T12:00:00Z`."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, 1-100. DocuSeal defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Id cursor: pass `pagination.next` from the previous page. Cloud returns records with a larger id; self-hosted 3.4.0 pages by descending id, so the cursor selects smaller ids there."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Id cursor for the other direction (`pagination.prev`); its sense is reversed on self-hosted 3.4.0 like `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, submission_id: number, uuid: string, email?: string | null, slug: string, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, created_at: string, updated_at: string, name?: string | null, phone?: string | null, external_id?: string | null, status: string, role: string, metadata: Record<string, any>, preferences: Record<string, any>, template?: any | null, submission_events?: { id: number, submitter_id: number, event_type: string, event_timestamp: string, data?: Record<string, any> | null }[] | null, values?: { field: string, value?: any | null }[] | null, documents?: { name: string, url: string }[] | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ count: number, next?: number | null, prev?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.submitters.update",
+      "shortPath": "submitters.update",
+      "description": "Edit a submitter, resend their invitation, or fill their fields; passing completed: true counter-signs the document as this submitter and cannot be undone",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The submitter to change."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "True re-sends the signature-request email."
+          },
+          {
+            "key": "send_sms",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "True counter-signs the document as this submitter and cannot be undone."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "completed_redirect_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "require_phone_2fa",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "require_email_2fa",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ subject?: string, body?: string }"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name: string, default_value?: string | number | boolean | any[], readonly?: boolean, required?: boolean, title?: string, description?: string, validation?: { pattern?: string, message?: string, min?: number | string | null, max?: number | string | null, step?: number | null }, preferences?: { font_size?: number | null, font_type?: bold | italic | bold_italic | null, font?: Times | Helvetica | Courier | null, color?: string | null, background?: string | null, align?: left | center | right | null, valign?: top | center | bottom | null, format?: string | null, price?: number | null, currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null, mask?: boolean | number | null, reasons?: string[] | null } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "opened_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "declined_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "{ field: string, value?: any | null }[] | null"
+          },
+          {
+            "key": "documents",
+            "optional": true,
+            "type": "{ name: string, url: string }[] | null"
+          },
+          {
+            "key": "embed_src",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.archive",
+      "shortPath": "templates.archive",
+      "description": "Archive a template; DocuSeal has no hard delete, so it can be restored with templates.update and archived: false",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The template to archive. DocuSeal has no hard delete; restore it with `templates.update` and `archived: false`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.clone",
+      "shortPath": "templates.clone",
+      "description": "Copy an existing template into a new one",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The template to clone."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "{ attachment_uuid: string, name: string }[]"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[]"
+          },
+          {
+            "key": "variables_schema",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name: string, uuid: string }[]"
+          },
+          {
+            "key": "author_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id: number, first_name?: string | null, last_name?: string | null, email: string } | null"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: number, uuid: string, url: string, preview_image_url?: string | null, filename: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.createFromDocx",
+      "shortPath": "templates.createFromDocx",
+      "description": "Build a template from base64-encoded DOCX files with {{...}} tags; may require a paid (Pro) plan",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true."
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ name: string, file: string, dynamic?: boolean, fields?: { name?: string, type?: heading | text | signature | initials | date | number | image | checkbox | multiple | file | radio | select | cells | stamp | payment | phone | verification | kba | strikethrough, role?: string, required?: boolean, title?: string, description?: string, areas?: { x: number, y: number, w: number, h: number, page: number, option?: string }[], options?: string[], validation?: { pattern?: string, message?: string, min?: number | string | null, max?: number | string | null, step?: number | null }, preferences?: { font_size?: number | null, font_type?: bold | italic | bold_italic | null, font?: Times | Helvetica | Courier | null, color?: string | null, background?: string | null, align?: left | center | right | null, valign?: top | center | bottom | null, format?: string | null, price?: number | null, currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null, mask?: boolean | number | null, reasons?: string[] | null } }[] }[]",
+            "description": "May require a paid (Pro) plan."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "{ attachment_uuid: string, name: string }[]"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[]"
+          },
+          {
+            "key": "variables_schema",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name: string, uuid: string }[]"
+          },
+          {
+            "key": "author_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id: number, first_name?: string | null, last_name?: string | null, email: string } | null"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: number, uuid: string, url: string, preview_image_url?: string | null, filename: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.createFromHtml",
+      "shortPath": "templates.createFromHtml",
+      "description": "Build a template from an HTML document with fillable field tags",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "HTML document with field tags such as `<text-field name=\"Name\" role=\"Signer\"></text-field>` and `<signature-field>`. Required unless `documents` is given."
+          },
+          {
+            "key": "html_header",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html_footer",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "Letter | Legal | Tabloid | Ledger | A0 | A1 | A2 | A3 | A4 | A5 | A6",
+            "description": "Page size for the generated PDF. DocuSeal defaults to Letter."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true."
+          },
+          {
+            "key": "documents",
+            "optional": true,
+            "type": "{ html: string, name?: string }[]",
+            "description": "Documents of the template; use instead of `html` for several documents."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "{ attachment_uuid: string, name: string }[]"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[]"
+          },
+          {
+            "key": "variables_schema",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name: string, uuid: string }[]"
+          },
+          {
+            "key": "author_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id: number, first_name?: string | null, last_name?: string | null, email: string } | null"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: number, uuid: string, url: string, preview_image_url?: string | null, filename: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.createFromPdf",
+      "shortPath": "templates.createFromPdf",
+      "description": "Build a template from base64-encoded PDF files, optionally placing signature fields up front; may require a paid (Pro) plan",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true."
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ name: string, file: string, position?: number | null, fields?: { name?: string, type?: heading | text | signature | initials | date | number | image | checkbox | multiple | file | radio | select | cells | stamp | payment | phone | verification | kba | strikethrough, role?: string, required?: boolean, title?: string, description?: string, areas?: { x: number, y: number, w: number, h: number, page: number, option?: string }[], options?: string[], validation?: { pattern?: string, message?: string, min?: number | string | null, max?: number | string | null, step?: number | null }, preferences?: { font_size?: number | null, font_type?: bold | italic | bold_italic | null, font?: Times | Helvetica | Courier | null, color?: string | null, background?: string | null, align?: left | center | right | null, valign?: top | center | bottom | null, format?: string | null, price?: number | null, currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null, mask?: boolean | number | null, reasons?: string[] | null } }[] }[]",
+            "description": "One entry per PDF; place signature fields with `fields`."
+          },
+          {
+            "key": "flatten",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to false."
+          },
+          {
+            "key": "remove_tags",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "{ attachment_uuid: string, name: string }[]"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[]"
+          },
+          {
+            "key": "variables_schema",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name: string, uuid: string }[]"
+          },
+          {
+            "key": "author_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id: number, first_name?: string | null, last_name?: string | null, email: string } | null"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: number, uuid: string, url: string, preview_image_url?: string | null, filename: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Read one template with its documents, field schema and signing roles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The resource id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "{ attachment_uuid: string, name: string }[]"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[]"
+          },
+          {
+            "key": "variables_schema",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name: string, uuid: string }[]"
+          },
+          {
+            "key": "author_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id: number, first_name?: string | null, last_name?: string | null, email: string } | null"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: number, uuid: string, url: string, preview_image_url?: string | null, filename: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List templates with search and folder filters, newest id first, one page at a time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by template name."
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Only templates in this folder name."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "List archived templates instead of active ones."
+          },
+          {
+            "key": "shared",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, 1-100. DocuSeal defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Id cursor: pass `pagination.next` from the previous page. Cloud returns records with a larger id; self-hosted 3.4.0 pages by descending id, so the cursor selects smaller ids there."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Id cursor for the other direction (`pagination.prev`); its sense is reversed on self-hosted 3.4.0 like `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, slug: string, name: string, preferences: Record<string, any>, schema: { attachment_uuid: string, name: string }[], fields: { uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[], variables_schema: Record<string, any>, submitters: { name: string, uuid: string }[], author_id: number, archived_at?: string | null, created_at: string, updated_at: string, source: string, external_id?: string | null, folder_id?: number | null, folder_name?: string | null, shared_link?: boolean | null, author?: { id: number, first_name?: string | null, last_name?: string | null, email: string } | null, documents: { id: number, uuid: string, url: string, preview_image_url?: string | null, filename: string }[] }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ count: number, next?: number | null, prev?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.merge",
+      "shortPath": "templates.merge",
+      "description": "Combine several templates into one new template; the sources are kept; may require a paid (Pro) plan",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Templates to merge, in order; the sources are kept."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean",
+            "description": "DocuSeal defaults to true."
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[]",
+            "description": "Rename the combined roles, in order."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "{ attachment_uuid: string, name: string }[]"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[]"
+          },
+          {
+            "key": "variables_schema",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name: string, uuid: string }[]"
+          },
+          {
+            "key": "author_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id: number, first_name?: string | null, last_name?: string | null, email: string } | null"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: number, uuid: string, url: string, preview_image_url?: string | null, filename: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Rename a template, move it to a folder, rename its roles, or archive and restore it with the archived flag",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The resource id."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[]",
+            "description": "Rename the signing roles, in order."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "True archives the template; false restores an archived one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.templates.updateDocuments",
+      "shortPath": "templates.updateDocuments",
+      "description": "Add, replace or remove the documents attached to a template, or merge them into one PDF; a removed document can only come back by uploading it again; may require a paid (Pro) plan",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The template whose documents change."
+          },
+          {
+            "key": "documents",
+            "optional": true,
+            "type": "{ name?: string | null, file?: string | null, html?: string | null, position?: number | null, replace?: boolean, remove?: boolean }[]",
+            "description": "Add, replace or remove documents on the template; leave out to only merge the existing ones."
+          },
+          {
+            "key": "merge",
+            "optional": true,
+            "type": "boolean",
+            "description": "Merge all of the template's documents into one PDF. DocuSeal defaults to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "{ attachment_uuid: string, name: string }[]"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ uuid: string, submitter_uuid: string, name?: string | null, type: string, required?: boolean | null, preferences?: { font_size?: number | null, font_type?: string | null, font?: string | null, color?: string | null, background?: string | null, align?: string | null, valign?: string | null, format?: string | null, price?: number | null, currency?: string | null, mask?: boolean | number | null, reasons?: string[] | null } | null, areas?: { x: number, y: number, w: number, h: number, attachment_uuid: string, page: number }[] | null }[]"
+          },
+          {
+            "key": "variables_schema",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "submitters",
+            "optional": false,
+            "type": "{ name: string, uuid: string }[]"
+          },
+          {
+            "key": "author_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shared_link",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id: number, first_name?: string | null, last_name?: string | null, email: string } | null"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: number, uuid: string, url: string, preview_image_url?: string | null, filename: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.tools.mergePdfs",
+      "shortPath": "tools.mergePdfs",
+      "description": "Merge two or more base64-encoded PDFs into one and return it base64-encoded; stores nothing",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "string[]",
+            "description": "Base64-encoded PDF files, merged in this order (at least 2)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string",
+            "description": "The merged PDF, base64-encoded."
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.tools.verifyPdf",
+      "shortPath": "tools.verifyPdf",
+      "description": "Check a base64-encoded signed PDF's digital signatures and whether it matches a document this account completed",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string",
+            "description": "A base64-encoded signed PDF."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checksum_status",
+            "optional": false,
+            "type": "string",
+            "description": "`verified` when the file matches a document this account completed, else `not_found`."
+          },
+          {
+            "key": "signatures",
+            "optional": false,
+            "type": "{ verification_result?: { type?: string | null, content?: string | null }[] | null, signer_name?: string | null, signing_reason?: string | null, signing_time?: string | null, signature_type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docuseal.api.users.me",
+      "shortPath": "users.me",
+      "description": "Read the user the API key belongs to: id, first and last name, and email",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "docuseal.webhooks.form.completed",
+      "shortPath": "form.completed",
+      "description": "A submitter completed and signed the form (event_type form.completed)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "form.completed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, submission_id?: number | null, email?: string | null, phone?: string | null, name?: string | null, role?: string | null, external_id?: string | null, status?: string | null, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, decline_reason?: string | null, created_at?: string | null, updated_at?: string | null, values?: {}[] | null, documents?: { name: string, url: string }[] | null, audit_log_url?: string | null, submission_url?: string | null, submission?: { id?: number | null, status?: string | null, url?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, created_at?: string | null } | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: form.completed, timestamp: string, data: { id: number, submission_id?: number | null, email?: string | null, phone?: string | null, name?: string | null, role?: string | null, external_id?: string | null, status?: string | null, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, decline_reason?: string | null, created_at?: string | null, updated_at?: string | null, values?: {}[] | null, documents?: { name: string, url: string }[] | null, audit_log_url?: string | null, submission_url?: string | null, submission?: { id?: number | null, status?: string | null, url?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, created_at?: string | null } | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        form: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.form.declined",
+      "shortPath": "form.declined",
+      "description": "A submitter declined to sign (event_type form.declined)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "form.declined"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, submission_id?: number | null, email?: string | null, phone?: string | null, name?: string | null, role?: string | null, external_id?: string | null, status?: string | null, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, decline_reason?: string | null, created_at?: string | null, updated_at?: string | null, values?: {}[] | null, documents?: { name: string, url: string }[] | null, audit_log_url?: string | null, submission_url?: string | null, submission?: { id?: number | null, status?: string | null, url?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, created_at?: string | null } | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: form.declined, timestamp: string, data: { id: number, submission_id?: number | null, email?: string | null, phone?: string | null, name?: string | null, role?: string | null, external_id?: string | null, status?: string | null, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, decline_reason?: string | null, created_at?: string | null, updated_at?: string | null, values?: {}[] | null, documents?: { name: string, url: string }[] | null, audit_log_url?: string | null, submission_url?: string | null, submission?: { id?: number | null, status?: string | null, url?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, created_at?: string | null } | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        form: {\n            declined: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.form.started",
+      "shortPath": "form.started",
+      "description": "A submitter started filling in the form (event_type form.started)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "form.started"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, submission_id?: number | null, email?: string | null, phone?: string | null, name?: string | null, role?: string | null, external_id?: string | null, status?: string | null, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, decline_reason?: string | null, created_at?: string | null, updated_at?: string | null, values?: {}[] | null, documents?: { name: string, url: string }[] | null, audit_log_url?: string | null, submission_url?: string | null, submission?: { id?: number | null, status?: string | null, url?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, created_at?: string | null } | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: form.started, timestamp: string, data: { id: number, submission_id?: number | null, email?: string | null, phone?: string | null, name?: string | null, role?: string | null, external_id?: string | null, status?: string | null, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, decline_reason?: string | null, created_at?: string | null, updated_at?: string | null, values?: {}[] | null, documents?: { name: string, url: string }[] | null, audit_log_url?: string | null, submission_url?: string | null, submission?: { id?: number | null, status?: string | null, url?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, created_at?: string | null } | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        form: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.form.viewed",
+      "shortPath": "form.viewed",
+      "description": "A submitter opened the signing form (event_type form.viewed)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "form.viewed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, submission_id?: number | null, email?: string | null, phone?: string | null, name?: string | null, role?: string | null, external_id?: string | null, status?: string | null, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, decline_reason?: string | null, created_at?: string | null, updated_at?: string | null, values?: {}[] | null, documents?: { name: string, url: string }[] | null, audit_log_url?: string | null, submission_url?: string | null, submission?: { id?: number | null, status?: string | null, url?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, created_at?: string | null } | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: form.viewed, timestamp: string, data: { id: number, submission_id?: number | null, email?: string | null, phone?: string | null, name?: string | null, role?: string | null, external_id?: string | null, status?: string | null, sent_at?: string | null, opened_at?: string | null, completed_at?: string | null, declined_at?: string | null, decline_reason?: string | null, created_at?: string | null, updated_at?: string | null, values?: {}[] | null, documents?: { name: string, url: string }[] | null, audit_log_url?: string | null, submission_url?: string | null, submission?: { id?: number | null, status?: string | null, url?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, created_at?: string | null } | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        form: {\n            viewed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.submission.archived",
+      "shortPath": "submission.archived",
+      "description": "A submission was archived (event_type submission.archived)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "submission.archived"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, status?: string | null, source?: string | null, slug?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, expire_at?: string | null, completed_at?: string | null, created_at?: string | null, updated_at?: string | null, archived_at?: string | null, submitters?: {}[] | null, documents?: {}[] | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null, created_by_user?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: submission.archived, timestamp: string, data: { id: number, name?: string | null, status?: string | null, source?: string | null, slug?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, expire_at?: string | null, completed_at?: string | null, created_at?: string | null, updated_at?: string | null, archived_at?: string | null, submitters?: {}[] | null, documents?: {}[] | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null, created_by_user?: {} | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        submission: {\n            archived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.submission.completed",
+      "shortPath": "submission.completed",
+      "description": "Every submitter of a submission completed it (event_type submission.completed)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "submission.completed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, status?: string | null, source?: string | null, slug?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, expire_at?: string | null, completed_at?: string | null, created_at?: string | null, updated_at?: string | null, archived_at?: string | null, submitters?: {}[] | null, documents?: {}[] | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null, created_by_user?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: submission.completed, timestamp: string, data: { id: number, name?: string | null, status?: string | null, source?: string | null, slug?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, expire_at?: string | null, completed_at?: string | null, created_at?: string | null, updated_at?: string | null, archived_at?: string | null, submitters?: {}[] | null, documents?: {}[] | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null, created_by_user?: {} | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        submission: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.submission.created",
+      "shortPath": "submission.created",
+      "description": "A submission was created (event_type submission.created)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "submission.created"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, status?: string | null, source?: string | null, slug?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, expire_at?: string | null, completed_at?: string | null, created_at?: string | null, updated_at?: string | null, archived_at?: string | null, submitters?: {}[] | null, documents?: {}[] | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null, created_by_user?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: submission.created, timestamp: string, data: { id: number, name?: string | null, status?: string | null, source?: string | null, slug?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, expire_at?: string | null, completed_at?: string | null, created_at?: string | null, updated_at?: string | null, archived_at?: string | null, submitters?: {}[] | null, documents?: {}[] | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null, created_by_user?: {} | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        submission: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.submission.expired",
+      "shortPath": "submission.expired",
+      "description": "A submission passed its expiry date (event_type submission.expired)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "submission.expired"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, status?: string | null, source?: string | null, slug?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, expire_at?: string | null, completed_at?: string | null, created_at?: string | null, updated_at?: string | null, archived_at?: string | null, submitters?: {}[] | null, documents?: {}[] | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null, created_by_user?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: submission.expired, timestamp: string, data: { id: number, name?: string | null, status?: string | null, source?: string | null, slug?: string | null, audit_log_url?: string | null, combined_document_url?: string | null, expire_at?: string | null, completed_at?: string | null, created_at?: string | null, updated_at?: string | null, archived_at?: string | null, submitters?: {}[] | null, documents?: {}[] | null, template?: { id?: number | null, name?: string | null, external_id?: string | null } | null, created_by_user?: {} | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        submission: {\n            expired: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.template.archived",
+      "shortPath": "template.archived",
+      "description": "A template was archived (event_type template.archived)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "template.archived"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, slug?: string | null, external_id?: string | null, folder_id?: number | null, folder_name?: string | null, archived_at?: string | null, created_at?: string | null, updated_at?: string | null, submitters?: {}[] | null, fields?: {}[] | null, documents?: {}[] | null, author?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: template.archived, timestamp: string, data: { id: number, name?: string | null, slug?: string | null, external_id?: string | null, folder_id?: number | null, folder_name?: string | null, archived_at?: string | null, created_at?: string | null, updated_at?: string | null, submitters?: {}[] | null, fields?: {}[] | null, documents?: {}[] | null, author?: {} | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        template: {\n            archived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.template.created",
+      "shortPath": "template.created",
+      "description": "A template was created (event_type template.created)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "template.created"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, slug?: string | null, external_id?: string | null, folder_id?: number | null, folder_name?: string | null, archived_at?: string | null, created_at?: string | null, updated_at?: string | null, submitters?: {}[] | null, fields?: {}[] | null, documents?: {}[] | null, author?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: template.created, timestamp: string, data: { id: number, name?: string | null, slug?: string | null, external_id?: string | null, folder_id?: number | null, folder_name?: string | null, archived_at?: string | null, created_at?: string | null, updated_at?: string | null, submitters?: {}[] | null, fields?: {}[] | null, documents?: {}[] | null, author?: {} | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        template: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docuseal.webhooks.template.updated",
+      "shortPath": "template.updated",
+      "description": "A template was changed (event_type template.updated)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "template.updated"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, slug?: string | null, external_id?: string | null, folder_id?: number | null, folder_name?: string | null, archived_at?: string | null, created_at?: string | null, updated_at?: string | null, submitters?: {}[] | null, fields?: {}[] | null, documents?: {}[] | null, author?: {} | null }"
+          }
+        ]
+      },
+      "responseType": "{ event_type: template.updated, timestamp: string, data: { id: number, name?: string | null, slug?: string | null, external_id?: string | null, folder_id?: number | null, folder_name?: string | null, archived_at?: string | null, created_at?: string | null, updated_at?: string | null, submitters?: {}[] | null, fields?: {}[] | null, documents?: {}[] | null, author?: {} | null } }",
+      "usageExample": "docuseal({\n    webhookHooks: {\n        template: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

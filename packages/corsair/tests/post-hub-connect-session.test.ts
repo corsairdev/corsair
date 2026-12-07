@@ -134,4 +134,32 @@ describe('postHubConnectSession', () => {
 
 		expect(getRequestBody()).not.toHaveProperty('redirectUri');
 	});
+
+	it('sends the user a link is bound to', async () => {
+		const { fetchMock, getRequestBody } = mockHubConnectFetch();
+		global.fetch = fetchMock;
+
+		await postHubConnectSession(prodHub, {
+			tenantId: 'default',
+			plugins,
+			userId: 'user_1',
+		});
+
+		expect(getRequestBody()).toMatchObject({ userId: 'user_1' });
+	});
+
+	it('omits userId when it is unset or empty', async () => {
+		const { fetchMock, getRequestBody } = mockHubConnectFetch();
+		global.fetch = fetchMock;
+
+		await postHubConnectSession(prodHub, { tenantId: 'default', plugins });
+		expect(getRequestBody()).not.toHaveProperty('userId');
+
+		await postHubConnectSession(prodHub, {
+			tenantId: 'default',
+			plugins,
+			userId: '',
+		});
+		expect(getRequestBody()).not.toHaveProperty('userId');
+	});
 });

@@ -1,0 +1,1024 @@
+{
+  "id": "vpndetection",
+  "displayName": "VPNDetection",
+  "description": "Check whether an IP address is a VPN, a Tor node, a privacy relay such as iCloud Private Relay, a proxy or a hosting address, one address or up to 1000 at a time, with its country and ASN; download VPNDetection's IP databases, read the plan and usage, manage API keys, and receive signed database-update webhooks.",
+  "npmPackageName": "@corsair-dev/vpndetection",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 4,
+    "db": 1
+  },
+  "docsUrl": "https://docs.vpndetection.io",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "vpndetection.api.account.identity",
+      "shortPath": "account.identity",
+      "description": "Read the identity behind the credential: user, organization and current scopes (needs an OAuth token with account.read).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id: string, fullname?: string, email?: string }"
+          },
+          {
+            "key": "org",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "credential",
+            "optional": true,
+            "type": "{ kind: string }"
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.apiKeys.create",
+      "shortPath": "apiKeys.create",
+      "description": "Create an API key and return its secret once (needs an OAuth token with apikeys.manage).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A name for the key, shown in the console."
+          },
+          {
+            "key": "allowedScopes",
+            "optional": true,
+            "type": "(ip.lookup | db.download)[]",
+            "description": "What the key may do. Omit for both."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key_prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "allowed_cidrs",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "allowed_scopes",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.apiKeys.list",
+      "shortPath": "apiKeys.list",
+      "description": "List the organization's API keys without their secrets (needs an OAuth token with apikeys.read).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "keys",
+            "optional": true,
+            "type": "{ id: string, name?: string, key_prefix?: string, created?: string, expires?: string | null, last_used_at?: string | null, revoked_at?: string | null, allowed_cidrs?: string[], allowed_scopes?: string[], retrievable?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.apiKeys.reveal",
+      "shortPath": "apiKeys.reveal",
+      "description": "Read back an existing API key's secret (needs an OAuth token with apikeys.reveal).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The key ID from apiKeys.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.apiKeys.revoke",
+      "shortPath": "apiKeys.revoke",
+      "description": "Revoke an API key so it stops working; it stays listed with revoked_at (needs apikeys.manage).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The key ID from apiKeys.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rc",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.apiKeys.rotate",
+      "shortPath": "apiKeys.rotate",
+      "description": "Replace the secret behind an API key; the old secret stops working at once (needs apikeys.manage and apikeys.reveal).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The key ID from apiKeys.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key_prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "allowed_cidrs",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "allowed_scopes",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.databases.checksum",
+      "shortPath": "databases.checksum",
+      "description": "Read the MD5, SHA-1, SHA-256 and SHA-512 checksums of one published database file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "A versioned database ID from databases.list `versions[].id`, e.g. `tor_ip_v1`."
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "csvgz | mmdb"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checksums",
+            "optional": false,
+            "type": "{ md5?: string, sha1?: string, sha256?: string, sha512?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.databases.download",
+      "shortPath": "databases.download",
+      "description": "Get a time-limited download link for one database version and format, or one build by name; the file itself is not fetched.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "A versioned database ID from databases.list `versions[].id`, e.g. `tor_ip_v1`."
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "csvgz | mmdb",
+            "description": "`csvgz` or `mmdb`. The `_provider` catalogs come as `csvgz` only."
+          },
+          {
+            "key": "build",
+            "optional": true,
+            "type": "string",
+            "description": "One build by the name a database.updated webhook gives it (kept 7 days). Omit for the live build."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Time-limited link to the file on object storage; it only has to be valid when the download starts."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.databases.downloads",
+      "shortPath": "databases.downloads",
+      "description": "List the organization's recent database download attempts, newest first, refusals included.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many recent attempts to return, newest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "downloads",
+            "optional": false,
+            "type": "{ dataset_id: string, format?: string, outcome?: string, sample?: boolean, open?: boolean, bytes?: number | null, http_status?: number | null, apikey_id?: string | null, client_ip?: string | null, user_agent?: string | null, created?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.databases.list",
+      "shortPath": "databases.list",
+      "description": "List every database the organization can see with its license standing, versions and formats (needs a key with db.download).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "databases",
+            "optional": false,
+            "type": "{ base: string, name?: string, summary?: string, license_type?: string | null, starts?: string | null, expires?: string | null, renews_at?: string | null, notice_due_at?: string | null, in_term?: boolean, standing?: string, open?: boolean, versions?: { id: string, version?: number, summary?: string, formats?: { format: string, bytes?: number | null }[], sample_formats?: string[] }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.databases.metadata",
+      "shortPath": "databases.metadata",
+      "description": "Read a database version's last update, entry count and column schema without downloading it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "A versioned database ID from databases.list `versions[].id`, e.g. `tor_ip_v1`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "update_freq",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "sample",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "sample_size",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "sample_entries",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.entitlement.get",
+      "shortPath": "entitlement.get",
+      "description": "Read the plan behind the key and the requests used against its quota in the current window.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apikey",
+            "optional": true,
+            "type": "{ id: string, expires?: string | null, allowed_cidrs?: string[] }"
+          },
+          {
+            "key": "plan",
+            "optional": false,
+            "type": "{ key: string, name?: string, tier?: string }"
+          },
+          {
+            "key": "usage",
+            "optional": false,
+            "type": "{ requests: number, quota?: number | null, hard_limit?: number | null, window_start?: string, window_end?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.ip.batch",
+      "shortPath": "ip.batch",
+      "description": "Classify up to 1000 IP addresses in one call (a paid plan; a free key answers a batch of one); per-address failures come back in errors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ips",
+            "optional": false,
+            "type": "string[]",
+            "description": "1 to 1000 addresses. Each distinct string is one lookup; a string that is not an address comes back in `errors` as a 400."
+          },
+          {
+            "key": "userAgents",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Each address's User-Agent, keyed by the string as it appears in `ips`. Never kept."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "Record<string, { ip: string, is_vpn: boolean, is_tor?: boolean, is_relay?: boolean, is_bogon?: boolean, is_anycast?: boolean, is_hosting?: boolean, is_cdn?: boolean, is_bot?: boolean, is_resproxy?: boolean, is_dcproxy?: boolean, is_mobproxy?: boolean, is_pubproxy?: boolean, is_carrier?: boolean, is_satellite?: boolean, is_ssh?: boolean, is_smtp?: boolean, is_web?: boolean, is_dns_resolver?: boolean, is_bittorrent?: boolean, vpn?: { provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, method?: string }, hosting?: { provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string }, tor?: { provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string }, relay?: { provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string }, cdn?: { provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string }, bot?: { provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, agents?: string[], categories?: string[], verified?: boolean, identity?: string, verified_by?: string }, resproxy?: { provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, hits?: number, hits_days_pct?: number, providers_num?: number }, dcproxy?: { provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, hits?: number, hits_days_pct?: number, providers_num?: number }, mobproxy?: { provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, hits?: number, hits_days_pct?: number, providers_num?: number }, pubproxy?: {}, carrier?: {}, satellite?: {}, ssh?: {}, smtp?: {}, web?: {}[], dns_resolver?: {}, bittorrent?: {}, location?: { continent?: string, continent_name?: string, country?: string, country_name?: string, timezone?: string, currency_code?: string, currency_name?: string, currency_symbol?: string, flag_emoji?: string, flag_unicode?: string, region?: string, region_code?: string, city?: string, postal_code?: string, latitude?: number, longitude?: number, accuracy_radius?: number, geoname_id?: string, dma_code?: string, last_changed?: string }, asn?: { asn?: number, name?: string, domain?: string, type?: string, prefix?: string, country?: string, rpki_status?: string }, company?: {}, hostname?: string, abuse?: {}, user_agent?: {}, trial_expired?: boolean, cap_reached?: boolean }>"
+          },
+          {
+            "key": "errors",
+            "optional": false,
+            "type": "Record<string, { status?: number, error?: string }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.ip.lookup",
+      "shortPath": "ip.lookup",
+      "description": "Check whether an IP address is a VPN, a Tor node or a privacy relay, with its country and ASN; omit ip for the caller's own address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | string",
+            "description": "IPv4 or IPv6 address. Omit it and the service looks up the caller address."
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string",
+            "description": "The visitor's User-Agent. With every field, the answer then carries `user_agent` with a verdict on it. Never kept."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "is_vpn",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "is_tor",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_relay",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_bogon",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_anycast",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_hosting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_cdn",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_bot",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_resproxy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_dcproxy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_mobproxy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_pubproxy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_carrier",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_satellite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_ssh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_smtp",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_web",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_dns_resolver",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_bittorrent",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "vpn",
+            "optional": true,
+            "type": "{ provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, method?: string }"
+          },
+          {
+            "key": "hosting",
+            "optional": true,
+            "type": "{ provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string }"
+          },
+          {
+            "key": "tor",
+            "optional": true,
+            "type": "{ provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string }"
+          },
+          {
+            "key": "relay",
+            "optional": true,
+            "type": "{ provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string }"
+          },
+          {
+            "key": "cdn",
+            "optional": true,
+            "type": "{ provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string }"
+          },
+          {
+            "key": "bot",
+            "optional": true,
+            "type": "{ provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, agents?: string[], categories?: string[], verified?: boolean, identity?: string, verified_by?: string }"
+          },
+          {
+            "key": "resproxy",
+            "optional": true,
+            "type": "{ provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, hits?: number, hits_days_pct?: number, providers_num?: number }"
+          },
+          {
+            "key": "dcproxy",
+            "optional": true,
+            "type": "{ provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, hits?: number, hits_days_pct?: number, providers_num?: number }"
+          },
+          {
+            "key": "mobproxy",
+            "optional": true,
+            "type": "{ provider?: string, provider_name?: string, confidence?: string, first_seen?: string, last_seen?: string, hits?: number, hits_days_pct?: number, providers_num?: number }"
+          },
+          {
+            "key": "pubproxy",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "carrier",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "satellite",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ssh",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "smtp",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "web",
+            "optional": true,
+            "type": "{}[]"
+          },
+          {
+            "key": "dns_resolver",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "bittorrent",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ continent?: string, continent_name?: string, country?: string, country_name?: string, timezone?: string, currency_code?: string, currency_name?: string, currency_symbol?: string, flag_emoji?: string, flag_unicode?: string, region?: string, region_code?: string, city?: string, postal_code?: string, latitude?: number, longitude?: number, accuracy_radius?: number, geoname_id?: string, dma_code?: string, last_changed?: string }"
+          },
+          {
+            "key": "asn",
+            "optional": true,
+            "type": "{ asn?: number, name?: string, domain?: string, type?: string, prefix?: string, country?: string, rpki_status?: string }"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "abuse",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "trial_expired",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "cap_reached",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.organization.get",
+      "shortPath": "organization.get",
+      "description": "Read the credential's organization (needs an OAuth token with org.read).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "org",
+            "optional": true,
+            "type": "{ id: string, name?: string, created?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vpndetection.api.organization.listMembers",
+      "shortPath": "organization.listMembers",
+      "description": "List the organization's members (needs an OAuth token with org.read).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rc",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "vpndetection.webhooks.database.delivered",
+      "shortPath": "database.delivered",
+      "description": "New files reached one of the organization's storage destinations",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "database.delivered"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ destination?: { id?: string, name?: string, kind?: string }, build?: string, files?: { format?: string, size?: number, sha256?: string, url?: string, dataset?: string, path?: string, build?: string }[] }"
+          }
+        ]
+      },
+      "responseType": "{ type: database.delivered, timestamp: string, data: { destination?: { id?: string, name?: string, kind?: string }, build?: string, files?: { format?: string, size?: number, sha256?: string, url?: string, dataset?: string, path?: string, build?: string }[] } }",
+      "usageExample": "vpndetection({\n    webhookHooks: {\n        database: {\n            delivered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vpndetection.webhooks.database.deliveryFailed",
+      "shortPath": "database.deliveryFailed",
+      "description": "Deliveries to one of the organization's storage destinations have failed for a day",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "database.delivery_failed"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ destination?: { id?: string, name?: string, kind?: string }, failing_since?: string, error_code?: string, error?: string }"
+          }
+        ]
+      },
+      "responseType": "{ type: database.delivery_failed, timestamp: string, data: { destination?: { id?: string, name?: string, kind?: string }, failing_since?: string, error_code?: string, error?: string } }",
+      "usageExample": "vpndetection({\n    webhookHooks: {\n        database: {\n            deliveryFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vpndetection.webhooks.database.test",
+      "shortPath": "database.test",
+      "description": "Test connection was clicked for this destination in the console",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "database.test"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ type: database.test, timestamp: string, data?: {} }",
+      "usageExample": "vpndetection({\n    webhookHooks: {\n        database: {\n            test: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vpndetection.webhooks.database.updated",
+      "shortPath": "database.updated",
+      "description": "A database the destination announces was published with new contents; carries the build and each file with its size, SHA-256 and download URL",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "database.updated"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ dataset: string, name?: string, build: string, published_at?: string, files?: { format?: string, size?: number, sha256?: string, url?: string, dataset?: string, path?: string, build?: string }[] }"
+          }
+        ]
+      },
+      "responseType": "{ type: database.updated, timestamp: string, data: { dataset: string, name?: string, build: string, published_at?: string, files?: { format?: string, size?: number, sha256?: string, url?: string, dataset?: string, path?: string, build?: string }[] } }",
+      "usageExample": "vpndetection({\n    webhookHooks: {\n        database: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [
+    {
+      "path": "vpndetection.db.lookups.search",
+      "entityName": "lookups",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "ip",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "is_vpn",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "is_tor",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "is_relay",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "is_bogon",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "is_anycast",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "tor_provider",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "relay_provider",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "country",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "asn",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "asn_name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "asn_type",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "hostname",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    }
+  ]
+}

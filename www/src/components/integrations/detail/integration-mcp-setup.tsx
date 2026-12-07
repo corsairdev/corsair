@@ -9,6 +9,7 @@ import {
 	integrationAuthSummary,
 } from '@/lib/integration-seo';
 import {
+	CHATGPT_LISTING_URL,
 	CURSOR_INSTALL_URL,
 	hubMcpConnectUrl,
 	MCP_DOCS_URL,
@@ -26,8 +27,9 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 		name: 'Claude',
 		body: (
 			<>
-				Open <strong>Customize → Connectors → Add custom connector</strong>,
-				paste the address, then select <strong>Connect</strong>.
+				Open <strong>Plugins → Add → Add custom connector</strong>, name it
+				Corsair, paste the address, select <strong>Continue</strong>, then{' '}
+				<strong>Add</strong>.
 			</>
 		),
 	},
@@ -35,13 +37,17 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 		name: 'ChatGPT',
 		body: (
 			<>
-				Add a custom MCP server with the address and choose{' '}
-				<strong>OAuth</strong>. Personal plans get read tools only.
+				Install{' '}
+				<a href={CHATGPT_LISTING_URL} target="_blank" rel="noopener noreferrer">
+					Corsair from ChatGPT&apos;s plugin directory
+				</a>
+				, connect it and sign in. A custom MCP server with the address works
+				too, but personal plans get its read tools only.
 			</>
 		),
 	},
 	{
-		name: 'Cursor',
+		name: 'Cursor / Grok Build',
 		body: (
 			<>
 				<a
@@ -50,10 +56,10 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 					rel="noopener noreferrer"
 					className="mt-1 mb-3 flex w-fit items-center rounded-md bg-[#1c1c1c] px-3 py-1.5 text-[13px] font-medium text-white no-underline transition-colors hover:bg-[#333]"
 				>
-					Add to Cursor
+					Add to Cursor / Grok Build
 				</a>
-				Or add this to <code>~/.cursor/mcp.json</code>. Cursor opens Corsair to
-				sign in the first time it connects.
+				Or add this to <code>~/.cursor/mcp.json</code>. It opens Corsair to sign
+				in the first time it connects.
 				<pre className="mt-2 overflow-x-auto rounded-sm border border-[#1c1c1c1a] bg-[#fafafa] px-3 py-2 font-[family-name:var(--landing-font-mono)] text-[12px] leading-relaxed text-[#1c1c1c]">
 					<code>{CURSOR_CONFIG}</code>
 				</pre>
@@ -141,10 +147,10 @@ export function IntegrationMcpSetup({
 						<CopyableCodeSnippet code={MCP_URL} className="mt-2 max-w-md" />
 						<ClientSetupTabs clients={CLIENTS} />
 						<p className="mt-3 text-sm">
-							Codex, Gemini CLI, VS Code, Zed and other clients with OAuth
-							sign-in work the same way. Clients without it, such as GitHub
-							Copilot&apos;s coding agent, use a link&apos;s own address and an
-							API key.{' '}
+							Codex, Antigravity, Gemini CLI, VS Code, Zed and other clients
+							with OAuth sign-in work the same way. Clients without it, such as
+							GitHub Copilot&apos;s coding agent, use a link&apos;s own address
+							and an API key.{' '}
 							<a
 								href={MCP_DOCS_URL}
 								className="font-medium text-[#4a38f5] no-underline hover:underline"

@@ -16,6 +16,11 @@ import type {
 import { AuthMissingError } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import { Blocks, DatabasePages, Databases, Pages, Users } from './endpoints';
+import {
+	notionGeneratedEndpointMeta,
+	notionGeneratedEndpointSchemas,
+	notionGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import type {
 	NotionEndpointInputs,
 	NotionEndpointOutputs,
@@ -24,6 +29,7 @@ import {
 	NotionEndpointInputSchemas,
 	NotionEndpointOutputSchemas,
 } from './endpoints/types';
+import * as Workspace from './endpoints/workspace';
 import { errorHandlers } from './error-handlers';
 import { NotionSchema } from './schema';
 import { NotionWebhooks } from './webhooks';
@@ -78,20 +84,7 @@ type NotionEndpoint<K extends keyof NotionEndpointOutputs> = CorsairEndpoint<
 >;
 
 export type NotionEndpoints = {
-	blocksAppendBlock: NotionEndpoint<'blocksAppendBlock'>;
-	blocksGetManyChildBlocks: NotionEndpoint<'blocksGetManyChildBlocks'>;
-	databasesGetDatabase: NotionEndpoint<'databasesGetDatabase'>;
-	databasesGetManyDatabases: NotionEndpoint<'databasesGetManyDatabases'>;
-	databasesSearchDatabase: NotionEndpoint<'databasesSearchDatabase'>;
-	databasePagesCreateDatabasePage: NotionEndpoint<'databasePagesCreateDatabasePage'>;
-	databasePagesGetDatabasePage: NotionEndpoint<'databasePagesGetDatabasePage'>;
-	databasePagesGetManyDatabasePages: NotionEndpoint<'databasePagesGetManyDatabasePages'>;
-	databasePagesUpdateDatabasePage: NotionEndpoint<'databasePagesUpdateDatabasePage'>;
-	pagesArchivePage: NotionEndpoint<'pagesArchivePage'>;
-	pagesCreatePage: NotionEndpoint<'pagesCreatePage'>;
-	pagesSearchPage: NotionEndpoint<'pagesSearchPage'>;
-	usersGetUser: NotionEndpoint<'usersGetUser'>;
-	usersGetManyUsers: NotionEndpoint<'usersGetManyUsers'>;
+	[K in keyof NotionEndpointOutputs]: NotionEndpoint<K>;
 };
 
 type NotionWebhook<
@@ -107,13 +100,30 @@ export type NotionWebhooks = {
 
 export type NotionBoundWebhooks = BindWebhooks<NotionWebhooks>;
 
-const notionEndpointsNested = {
+const handWrittenEndpointsNested = {
+	dataSources: {
+		search: Workspace.dataSourcesSearch,
+		get: Workspace.dataSourcesGet,
+		query: Workspace.dataSourcesQuery,
+		create: Workspace.dataSourcesCreate,
+		update: Workspace.dataSourcesUpdate,
+		listTemplates: Workspace.dataSourcesListTemplates,
+		createPage: Workspace.dataSourcesCreatePage,
+	},
+	comments: {
+		get: Workspace.commentsGet,
+		list: Workspace.commentsList,
+		create: Workspace.commentsCreate,
+		update: Workspace.commentsUpdate,
+		delete: Workspace.commentsDelete,
+	},
 	blocks: {
 		appendBlock: Blocks.appendBlock,
 		getManyChildBlocks: Blocks.getManyChildBlocks,
 	},
 	databases: {
 		getDatabase: Databases.getDatabase,
+		listDataSources: Workspace.databasesListDataSources,
 		getManyDatabases: Databases.getManyDatabases,
 		searchDatabase: Databases.searchDatabase,
 	},
@@ -134,6 +144,21 @@ const notionEndpointsNested = {
 	},
 } as const;
 
+// The rest of Notion's public API, generated from its OpenAPI description
+// (endpoints/generated) and sent with Notion-Version 2026-12-01. These take
+// and return Notion's own field names. A route a hand-written operation above
+// already calls with the same version is not generated again.
+const generated = notionGeneratedEndpointsNested;
+const legacy = handWrittenEndpointsNested;
+const notionEndpointsNested = {
+	...generated,
+	...legacy,
+	blocks: { ...generated.blocks, ...legacy.blocks },
+	databases: { ...generated.databases, ...legacy.databases },
+	pages: { ...generated.pages, ...legacy.pages },
+	users: { ...generated.users, ...legacy.users },
+} as const;
+
 const notionWebhooksNested = {
 	databasePages: {
 		pageCreated: NotionWebhooks.pageCreated,
@@ -147,13 +172,73 @@ const notionWebhooksNested = {
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
 const notionEndpointMeta = {
+	...notionGeneratedEndpointMeta,
+	'databases.listDataSources': {
+		riskLevel: 'read',
+		description: 'List data source IDs and names in one database.',
+	},
+	'dataSources.search': {
+		riskLevel: 'read',
+		description:
+			'Find accessible data sources by title, with cursor pagination.',
+	},
+	'dataSources.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a data source and its property schema.',
+	},
+	'dataSources.query': {
+		riskLevel: 'read',
+		description:
+			'Query rows with filters, sorting and pagination. filter_properties limits which page properties are returned. Omitting it returns only the title on Notion API 2026-12-01.',
+	},
+	'dataSources.create': {
+		riskLevel: 'write',
+		description: 'Create a data source in an existing database.',
+	},
+	'dataSources.update': {
+		riskLevel: 'destructive',
+		description:
+			'Change a data source schema, move it, or send it to trash. Removing a property can discard stored values.',
+	},
+	'dataSources.listTemplates': {
+		riskLevel: 'read',
+		description: 'List page templates for a data source.',
+	},
+	'dataSources.createPage': {
+		riskLevel: 'write',
+		description:
+			'Create a row with properties matching the selected data source.',
+	},
+	'comments.get': {
+		riskLevel: 'read',
+		description: 'Retrieve one comment by ID.',
+	},
+	'comments.list': {
+		riskLevel: 'read',
+		description: 'List unresolved comments on a page or block.',
+	},
+	'comments.create': {
+		riskLevel: 'destructive',
+		description:
+			'Start a discussion on a page or block with parent, or reply to one with discussion_id (one of the two, not both). Give exactly one of markdown or rich_text.',
+	},
+	'comments.update': {
+		riskLevel: 'write',
+		description:
+			'Edit the content of a comment created by the connection. Give exactly one of markdown or rich_text.',
+	},
+	'comments.delete': {
+		riskLevel: 'destructive',
+		description: 'Delete a comment created by the connection.',
+	},
 	'blocks.appendBlock': {
 		riskLevel: 'write',
 		description: 'Append new blocks to a block or page',
 	},
 	'blocks.getManyChildBlocks': {
 		riskLevel: 'read',
-		description: 'Retrieve child blocks of a block or page',
+		description:
+			'Page body as blocks, one level only. Call again with the id of any block that has has_children true. Pass the page id as block_id for top-level content. Up to 100 blocks per call; while has_more is true, pass next_cursor as start_cursor',
 	},
 	'databases.getDatabase': {
 		riskLevel: 'read',
@@ -165,7 +250,8 @@ const notionEndpointMeta = {
 	},
 	'databases.searchDatabase': {
 		riskLevel: 'read',
-		description: 'Search and filter databases',
+		description:
+			'Search databases by title only. To filter rows inside a database use databasePages.getManyDatabasePages',
 	},
 	'databasePages.createDatabasePage': {
 		riskLevel: 'write',
@@ -173,11 +259,13 @@ const notionEndpointMeta = {
 	},
 	'databasePages.getDatabasePage': {
 		riskLevel: 'read',
-		description: 'Get a page from a database',
+		description:
+			'Properties of any page by id, not its body; read the body with blocks.getManyChildBlocks using the page id',
 	},
 	'databasePages.getManyDatabasePages': {
 		riskLevel: 'read',
-		description: 'List and filter pages in a database',
+		description:
+			'Rows of one database, properties only. Read property names with databases.getDatabase first; a 404 means the database id is wrong or the database is not shared with the integration',
 	},
 	'databasePages.updateDatabasePage': {
 		riskLevel: 'write',
@@ -193,7 +281,8 @@ const notionEndpointMeta = {
 	},
 	'pages.searchPage': {
 		riskLevel: 'read',
-		description: 'Search pages and databases by title',
+		description:
+			'Matches titles only, not page text, and only items shared with the integration, so a miss does not mean the page is absent. Pass filter {"property":"object","value":"page"} for pages only',
 	},
 	'users.getUser': {
 		riskLevel: 'read',
@@ -206,6 +295,59 @@ const notionEndpointMeta = {
 } satisfies RequiredPluginEndpointMeta<typeof notionEndpointsNested>;
 
 const notionEndpointSchemas = {
+	...notionGeneratedEndpointSchemas,
+	'databases.listDataSources': {
+		input: NotionEndpointInputSchemas.databasesListDataSources,
+		output: NotionEndpointOutputSchemas.databasesListDataSources,
+	},
+	'dataSources.search': {
+		input: NotionEndpointInputSchemas.dataSourcesSearch,
+		output: NotionEndpointOutputSchemas.dataSourcesSearch,
+	},
+	'dataSources.get': {
+		input: NotionEndpointInputSchemas.dataSourcesGet,
+		output: NotionEndpointOutputSchemas.dataSourcesGet,
+	},
+	'dataSources.query': {
+		input: NotionEndpointInputSchemas.dataSourcesQuery,
+		output: NotionEndpointOutputSchemas.dataSourcesQuery,
+	},
+	'dataSources.create': {
+		input: NotionEndpointInputSchemas.dataSourcesCreate,
+		output: NotionEndpointOutputSchemas.dataSourcesCreate,
+	},
+	'dataSources.update': {
+		input: NotionEndpointInputSchemas.dataSourcesUpdate,
+		output: NotionEndpointOutputSchemas.dataSourcesUpdate,
+	},
+	'dataSources.listTemplates': {
+		input: NotionEndpointInputSchemas.dataSourcesListTemplates,
+		output: NotionEndpointOutputSchemas.dataSourcesListTemplates,
+	},
+	'dataSources.createPage': {
+		input: NotionEndpointInputSchemas.dataSourcesCreatePage,
+		output: NotionEndpointOutputSchemas.dataSourcesCreatePage,
+	},
+	'comments.get': {
+		input: NotionEndpointInputSchemas.commentsGet,
+		output: NotionEndpointOutputSchemas.commentsGet,
+	},
+	'comments.list': {
+		input: NotionEndpointInputSchemas.commentsList,
+		output: NotionEndpointOutputSchemas.commentsList,
+	},
+	'comments.create': {
+		input: NotionEndpointInputSchemas.commentsCreate,
+		output: NotionEndpointOutputSchemas.commentsCreate,
+	},
+	'comments.update': {
+		input: NotionEndpointInputSchemas.commentsUpdate,
+		output: NotionEndpointOutputSchemas.commentsUpdate,
+	},
+	'comments.delete': {
+		input: NotionEndpointInputSchemas.commentsDelete,
+		output: NotionEndpointOutputSchemas.commentsDelete,
+	},
 	'blocks.appendBlock': {
 		input: NotionEndpointInputSchemas.blocksAppendBlock,
 		output: NotionEndpointOutputSchemas.blocksAppendBlock,

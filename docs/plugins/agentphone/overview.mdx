@@ -1,0 +1,145 @@
+---
+title: "AgentPhone plugin"
+sidebarTitle: "Overview"
+description: "Read inbound messages, manage phone numbers, send texts, and handle voice calls with AgentPhone."
+---
+
+Use **AgentPhone** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Get an API key on the [AgentPhone Settings page](https://agentphone.ai/settings). Call `numbers.list` to find the ID of a number you already own, then pass it as `numberId` to `numbers.listMessages`. The `direction` field identifies inbound messages.
+
+Pass `subAccountId` to keep calls in the same AgentPhone sub-account. For regular US SMS, wait until `outboundSms` is `enabled` before sending. Buying a number and sending messages may consume AgentPhone credits.
+
+For push delivery, point `webhooks.upsert` or `agentWebhooks.upsert` at your Corsair webhook URL. Pass the returned signing secret as `webhookSecret` to the plugin or store it as the account's webhook signing key. Use `X-Webhook-ID` to deduplicate deliveries. Test events have `test: true`.
+
+AgentPhone Verify sends and checks codes for your own application. Read messages sent to your existing AgentPhone number with `numbers.listMessages`.
+
+**What you get:**
+
+- 93 typed API operations
+- 6 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/agentphone better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/agentphone better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/agentphone better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/agentphone better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { agentphone } from '@corsair-dev/agentphone';
+
+export const corsair = createCorsair({
+	plugins: [
+		agentphone(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the AgentPhone API key before the first call: `pnpm corsair setup --plugin=agentphone --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+agentphone()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'agentphone',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read messages for an existing number**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.agentphone.api.numbers.listMessages({ numberId: '123e4567-e89b-42d3-a456-426614174000', limit: 10 });
+```
+
+
+**Send a message from an active number**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.agentphone.api.messages.send({ number_id: '123e4567-e89b-42d3-a456-426614174000', to_number: '+12025550101', body: 'Your appointment is confirmed.' });
+```
+
+
+See the full list on the [API](/plugins/agentphone/api) page.
+
+## Webhooks
+
+This plugin registers **6** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/agentphone/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/agentphone/api">
+    Every `agentphone.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/agentphone/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

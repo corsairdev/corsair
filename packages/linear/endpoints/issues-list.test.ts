@@ -1,7 +1,10 @@
 import { request } from 'corsair/http';
 import { LinearIssue } from '../schema/database';
 import { get, list } from './issues';
-import { LinearEndpointInputSchemas } from './types';
+import {
+	LinearEndpointInputSchemas,
+	LinearEndpointOutputSchemas,
+} from './types';
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -80,6 +83,37 @@ describe('linear issues.list parses its input', () => {
 	});
 });
 
+describe('linear issues.list filters by assignee, state, label and project', () => {
+	const filter = {
+		assignee: { isMe: { eq: true } },
+		state: { type: { in: ['unstarted', 'started'] } },
+		labels: { some: { name: { eq: 'Bug' } } },
+		project: { id: { eq: 'p1' } },
+	};
+
+	it('accepts them and sends them to Linear unchanged', async () => {
+		expect(
+			LinearEndpointInputSchemas.issuesList.safeParse({ filter }).success,
+		).toBe(true);
+		await list(ctx, { filter });
+		expect(sent().variables.filter).toEqual(filter);
+	});
+
+	it('ands them with the team', async () => {
+		await list(ctx, { teamId: 't1', filter });
+		expect(sent().variables.filter).toEqual({
+			and: [{ team: { id: { eq: 't1' } } }, filter],
+		});
+	});
+
+	it('accepts unassigned and no-project filters', () => {
+		const parsed = LinearEndpointInputSchemas.issuesList.safeParse({
+			filter: { assignee: { null: true }, project: { null: true } },
+		});
+		expect(parsed.success).toBe(true);
+	});
+});
+
 describe('linear issues.list input schema', () => {
 	const parse = (input: object) =>
 		LinearEndpointInputSchemas.issuesList.safeParse(input);
@@ -104,7 +138,13 @@ describe('linear issues.list input schema', () => {
 		['a non-object filter', { filter: false }],
 		['a string filter', { filter: 'team' }],
 		['an array filter', { filter: [] }],
-		['an unsupported key', { filter: { assignee: { id: { eq: 'a' } } } }],
+		['an unsupported key', { filter: { cycle: { id: { eq: 'a' } } } }],
+		[
+			'an unknown assignee key',
+			{ filter: { assignee: { handle: { eq: 'a' } } } },
+		],
+		['a non-boolean isMe', { filter: { assignee: { isMe: { eq: 'yes' } } } }],
+		['a bare label id', { filter: { labels: { eq: 'l1' } } }],
 		['an unknown comparator', { filter: { title: { like: 'a' } } }],
 		['a non-string comparator value', { filter: { updatedAt: { gte: 5 } } }],
 		['a bad nested filter', { filter: { and: [{ title: { eq: 1 } }] } }],
@@ -139,6 +179,29 @@ describe('linear issue rows keep assignee and state', () => {
 
 	beforeEach(() => upsert.mockReset());
 
+	it.each(['duplicate', 'triage'] as const)(
+		'accepts %s in a filter and a matching issue reply',
+		(stateType) => {
+			expect(
+				LinearEndpointInputSchemas.issuesList.parse({ stateType }).stateType,
+			).toBe(stateType);
+			const user = { id: 'user', name: 'User', displayName: 'user' };
+			const parsed = LinearEndpointOutputSchemas.issuesList.parse({
+				nodes: [
+					{
+						...node,
+						sortOrder: 1,
+						team: { id: 'team', name: 'Engineering', key: 'ENG' },
+						assignee: null,
+						creator: user,
+						state: { ...node.state, type: stateType },
+					},
+				],
+				pageInfo: { hasNextPage: false, hasPreviousPage: false },
+			});
+			expect(parsed.nodes[0]?.state.type).toBe(stateType);
+		},
+	);
 	it('list stores assignee and state as nested objects', async () => {
 		mockRequest.mockResolvedValue({ data: { issues: { nodes: [node] } } });
 		await list(dbCtx, {});
@@ -193,5 +256,23 @@ describe('linear issue rows keep assignee and state', () => {
 		expect(
 			LinearIssue.parse({ ...row, assignee: null, state: null }).assignee,
 		).toBeNull();
+	});
+});
+
+describe('linear issues.list structured search', () => {
+	it('compiles structured fields into the GraphQL filter', async () => {
+		await list(ctx, { assignee: 'me', stateType: 'started', teamKey: 'ENG' });
+		expect(sent().variables.filter).toEqual({
+			and: [
+				{ team: { key: { eq: 'ENG' } } },
+				{ assignee: { isMe: { eq: true } } },
+				{ state: { type: { eq: 'started' } } },
+			],
+		});
+	});
+
+	it('sends no filter when nothing is searched', async () => {
+		await list(ctx, {});
+		expect(sent().variables.filter).toBeUndefined();
 	});
 });

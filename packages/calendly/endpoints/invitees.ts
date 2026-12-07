@@ -81,12 +81,11 @@ export const create: CalendlyEndpoints['inviteesCreate'] = async (
 	ctx,
 	input,
 ) => {
-	const { event_type_uuid, ...body } = input;
 	const result = await makeCalendlyRequest<
 		CalendlyEndpointOutputs['inviteesCreate']
-	>(`one_off_event_types/${event_type_uuid}/invitees`, ctx.key, {
+	>('invitees', ctx.key, {
 		method: 'POST',
-		body,
+		body: input,
 	});
 
 	if (result.resource && ctx.db.invitees) {

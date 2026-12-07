@@ -31,6 +31,11 @@ import {
 	listTeams,
 } from './endpoints/admin';
 import {
+	slackGeneratedEndpointMeta,
+	slackGeneratedEndpointSchemas,
+	slackGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
+import {
 	SlackEndpointInputSchemas,
 	SlackEndpointOutputSchemas,
 } from './endpoints/types';
@@ -118,6 +123,7 @@ export type SlackEndpoints = {
 	userGroupsEnable: SlackEndpoint<'userGroupsEnable'>;
 	userGroupsList: SlackEndpoint<'userGroupsList'>;
 	userGroupsUpdate: SlackEndpoint<'userGroupsUpdate'>;
+	filesDownload: SlackEndpoint<'filesDownload'>;
 	filesGet: SlackEndpoint<'filesGet'>;
 	filesList: SlackEndpoint<'filesList'>;
 	filesUpload: SlackEndpoint<'filesUpload'>;
@@ -138,7 +144,8 @@ export type SlackEndpoints = {
 	adminConversationsSetTeams: SlackEndpoint<'adminConversationsSetTeams'>;
 };
 
-const slackEndpointsNested = {
+// The plugin's first operations, hand-written.
+const legacyEndpointsNested = {
 	channels: {
 		archive: Channels.archive,
 		close: Channels.close,
@@ -174,6 +181,7 @@ const slackEndpointsNested = {
 		update: UserGroups.update,
 	},
 	files: {
+		download: Files.download,
 		get: Files.get,
 		list: Files.list,
 		upload: Files.upload,
@@ -203,7 +211,25 @@ const slackEndpointsNested = {
 	},
 } as const;
 
+// Every other Web API method a workspace token can call, generated from
+// docs.slack.dev (endpoints/generated). A method the hand-written operations
+// call is not generated again.
+const generated = slackGeneratedEndpointsNested;
+const legacy = legacyEndpointsNested;
+
+const slackEndpointsNested = {
+	...generated,
+	...legacy,
+	channels: { ...generated.channels, ...legacy.channels },
+	files: { ...generated.files, ...legacy.files },
+	messages: { ...generated.messages, ...legacy.messages },
+	reactions: { ...generated.reactions, ...legacy.reactions },
+	userGroups: { ...generated.userGroups, ...legacy.userGroups },
+	users: { ...generated.users, ...legacy.users },
+} as const;
+
 export const slackEndpointSchemas = {
+	...slackGeneratedEndpointSchemas,
 	'channels.archive': {
 		input: SlackEndpointInputSchemas.channelsArchive,
 		output: SlackEndpointOutputSchemas.channelsArchive,
@@ -315,6 +341,10 @@ export const slackEndpointSchemas = {
 	'userGroups.update': {
 		input: SlackEndpointInputSchemas.userGroupsUpdate,
 		output: SlackEndpointOutputSchemas.userGroupsUpdate,
+	},
+	'files.download': {
+		input: SlackEndpointInputSchemas.filesDownload,
+		output: SlackEndpointOutputSchemas.filesDownload,
 	},
 	'files.get': {
 		input: SlackEndpointInputSchemas.filesGet,
@@ -433,6 +463,7 @@ const defaultAuthType = 'api_key' as const;
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
 const slackEndpointMeta = {
+	...slackGeneratedEndpointMeta,
 	'channels.archive': {
 		riskLevel: 'destructive',
 		description: 'Archive a Slack channel',
@@ -451,11 +482,13 @@ const slackEndpointMeta = {
 	},
 	'channels.list': {
 		riskLevel: 'read',
-		description: 'List all channels in the workspace',
+		description:
+			"List channels the app can see. Public only unless types includes private_channel, which adds private ones the app was added to. channels.listMine lists a user's own conversations",
 	},
 	'channels.getHistory': {
 		riskLevel: 'read',
-		description: 'Fetch message history for a channel',
+		description:
+			'Top-level messages of one conversation. Thread replies are not included; use channels.getReplies.',
 	},
 	'channels.invite': {
 		riskLevel: 'write',
@@ -470,7 +503,7 @@ const slackEndpointMeta = {
 	'channels.listMine': {
 		riskLevel: 'read',
 		description:
-			"List the connected user's own conversations (needs a user token)",
+			"List the conversations the connected user is in. Public only unless types includes private_channel, mpim or im. Needs a user token; with only a bot token it lists the bot's conversations",
 	},
 	'channels.getMembers': {
 		riskLevel: 'read',
@@ -483,7 +516,8 @@ const slackEndpointMeta = {
 	'channels.rename': { riskLevel: 'write', description: 'Rename a channel' },
 	'channels.getReplies': {
 		riskLevel: 'read',
-		description: 'Fetch replies for a thread',
+		description:
+			"Messages of one thread. ts is the parent message's ts, from channels.getHistory or messages.search.",
 	},
 	'channels.setPurpose': {
 		riskLevel: 'write',
@@ -500,7 +534,8 @@ const slackEndpointMeta = {
 	'users.get': { riskLevel: 'read', description: 'Get info about a user' },
 	'users.list': {
 		riskLevel: 'read',
-		description: 'List all users in the workspace',
+		description:
+			'List workspace members, including invited, deactivated and deleted users. profile.email needs the users:read.email scope. Use users.get for a known id.',
 	},
 	'users.getProfile': { riskLevel: 'read', description: 'Get a user profile' },
 	'users.getPresence': {
@@ -531,15 +566,25 @@ const slackEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update a user group',
 	},
-	'files.get': { riskLevel: 'read', description: 'Get info about a file' },
+	'files.download': {
+		riskLevel: 'read',
+		description:
+			"Download one file's content by id (an image, PDF or any upload). Needs a token that can see the file; private channels and DMs need the user token.",
+	},
+	'files.get': {
+		riskLevel: 'read',
+		description: 'Get metadata of one file by id, not its content.',
+	},
 	'files.list': {
 		riskLevel: 'read',
-		description: 'List files in the workspace',
+		description:
+			'List file metadata, not file content. Filter by channel, user, types or ts_from/ts_to.',
 	},
 	'files.upload': { riskLevel: 'write', description: 'Upload a file to Slack' },
 	'messages.delete': {
 		riskLevel: 'destructive',
-		description: 'Delete a message',
+		description:
+			'Delete a message. The bot can delete only its own messages; pass as_user: true to delete one the person sent.',
 	},
 	'messages.getPermalink': {
 		riskLevel: 'read',
@@ -547,15 +592,18 @@ const slackEndpointMeta = {
 	},
 	'messages.search': {
 		riskLevel: 'read',
-		description: 'Search messages in the workspace',
+		description:
+			'Search messages with structured fields (keywords, in, from, with, after, before, on, during, hasPin, hasReaction, isThread, ...) or a raw query in Slack search syntax; no modifier syntax needed. Needs a user token.',
 	},
 	'messages.post': {
 		riskLevel: 'write',
-		description: 'Post a message to a channel',
+		description:
+			'Post a message to a channel or DM. Sends as the Corsair bot; with as_user: true it sends as the person, under their name, with their own Slack sign-in.',
 	},
 	'messages.update': {
 		riskLevel: 'write',
-		description: 'Update an existing message',
+		description:
+			'Edit a message. The bot can edit only its own messages; pass as_user: true to edit one the person sent.',
 	},
 	'reactions.add': {
 		riskLevel: 'write',
@@ -569,11 +617,20 @@ const slackEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Remove a reaction emoji from a message',
 	},
-	'stars.add': { riskLevel: 'write', description: 'Star an item' },
-	'stars.remove': { riskLevel: 'write', description: 'Unstar an item' },
+	'stars.add': {
+		riskLevel: 'write',
+		description:
+			'Star an item. Slack replaced stars with Later in 2023: this has no effect the person can see, and Slack will retire it.',
+	},
+	'stars.remove': {
+		riskLevel: 'write',
+		description:
+			'Unstar an item. Slack replaced stars with Later in 2023: this has no effect the person can see, and Slack will retire it.',
+	},
 	'stars.list': {
 		riskLevel: 'read',
-		description: 'List starred items for the authenticated user',
+		description:
+			"Starred items from before Slack's Later tab (2023). It doesn't show what the person saved for later, and Slack will retire it.",
 	},
 	'admin.listTeams': {
 		riskLevel: 'read',
@@ -753,6 +810,29 @@ export function slack<const PluginOptions extends SlackPluginOptions>(
 				'files:write',
 				'users:read',
 				'users:read.email',
+				// The generated operations' bot scopes (pins, bookmarks, canvases...).
+				'bookmarks:read',
+				'bookmarks:write',
+				'calls:read',
+				'calls:write',
+				'canvases:read',
+				'canvases:write',
+				'dnd:read',
+				'emoji:read',
+				'lists:read',
+				'lists:write',
+				'pins:read',
+				'pins:write',
+				'remote_files:read',
+				'remote_files:share',
+				'remote_files:write',
+				'team.billing:read',
+				'team.preferences:read',
+				'team:read',
+				'usergroups:read',
+				'usergroups:write',
+				'users.profile:read',
+				'users:write',
 			],
 		},
 		schema: SlackSchema,

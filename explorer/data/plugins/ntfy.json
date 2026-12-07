@@ -1,0 +1,2699 @@
+{
+  "id": "ntfy",
+  "displayName": "ntfy",
+  "description": "Push notifications with ntfy on ntfy.sh or a self-hosted server - publish messages and file attachments to topics, poll cached messages, update, clear and delete message sequences, manage the account (tokens, synced subscriptions, topic reservations, phone numbers, emails, settings, billing, web push), and administer users, topic access and tiers.",
+  "npmPackageName": "@corsair-dev/ntfy",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 59,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "api": [
+    {
+      "path": "ntfy.api.account.changePassword",
+      "shortPath": "account.changePassword",
+      "description": "Change the signed-in account password; the old one stops working",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "The current password"
+          },
+          {
+            "key": "newPassword",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.account.create",
+      "shortPath": "account.create",
+      "description": "Sign up a new user on a server with signup enabled (anonymous call)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Optional; with email configured on the server a verification link is sent"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.account.delete",
+      "shortPath": "account.delete",
+      "description": "Delete the signed-in account, its tokens and reservations, confirmed with the current password",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "The current password, as confirmation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.account.login",
+      "shortPath": "account.login",
+      "description": "Sign in with username:password and get a new session token",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.account.requestPasswordReset",
+      "shortPath": "account.requestPasswordReset",
+      "description": "Email a password reset link to the account (server needs email sending)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "Username or email address"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.account.resetPassword",
+      "shortPath": "account.resetPassword",
+      "description": "Set a new password with the token from a reset link",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "The token from the reset link"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "The new password"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.account.updateSettings",
+      "shortPath": "account.updateSettings",
+      "description": "Change account preferences: language, date/time format and notification sound, minimum priority, auto-delete",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeFormat",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ sound?: string, min_priority?: number, delete_after?: number }",
+            "description": "sound, min_priority (1-5) and delete_after (seconds)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.account.usage",
+      "shortPath": "account.usage",
+      "description": "Read the account view: tier limits, messages/emails/calls used and remaining, and the daily reset time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limits",
+            "optional": false,
+            "type": "{ basis?: string | null, messages?: number | null, messages_expiry_duration?: number | null, emails?: number | null, calls?: number | null, reservations?: number | null, attachment_total_size?: number | null, attachment_file_size?: number | null, attachment_expiry_duration?: number | null, attachment_bandwidth?: number | null }"
+          },
+          {
+            "key": "stats",
+            "optional": false,
+            "type": "{ messages?: number | null, messages_remaining?: number | null, emails?: number | null, emails_remaining?: number | null, calls?: number | null, calls_remaining?: number | null, reservations?: number | null, reservations_remaining?: number | null, attachment_total_size?: number | null, attachment_total_size_remaining?: number | null, reset_at?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.billing.cancelSubscription",
+      "shortPath": "billing.cancelSubscription",
+      "description": "Cancel the paid subscription at the end of the period",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.billing.createPortalSession",
+      "shortPath": "billing.createPortalSession",
+      "description": "Get a Stripe billing portal URL for the account",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "redirect_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.billing.createSubscription",
+      "shortPath": "billing.createSubscription",
+      "description": "Start a paid subscription; returns a Stripe checkout URL",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tier",
+            "optional": false,
+            "type": "string",
+            "description": "Tier code from billing.tiers"
+          },
+          {
+            "key": "interval",
+            "optional": false,
+            "type": "month | year"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "redirect_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.billing.tiers",
+      "shortPath": "billing.tiers",
+      "description": "List the paid tiers with their prices and limits, plus the free tier (servers with payments only)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tiers",
+            "optional": false,
+            "type": "{ code?: string, name?: string, prices?: { month: number, year: number } | null, limits?: { basis?: string, messages?: number, messages_expiry_duration?: number, emails?: number, calls?: number, reservations?: number, attachment_total_size?: number, attachment_file_size?: number, attachment_expiry_duration?: number, attachment_bandwidth?: number } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.billing.updateSubscription",
+      "shortPath": "billing.updateSubscription",
+      "description": "Switch the paid subscription to another tier or interval (charges or prorates)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tier",
+            "optional": false,
+            "type": "string",
+            "description": "Tier code from billing.tiers"
+          },
+          {
+            "key": "interval",
+            "optional": false,
+            "type": "month | year"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.emails.add",
+      "shortPath": "emails.add",
+      "description": "Add an email address to the account and send it a verification link",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.emails.delete",
+      "shortPath": "emails.delete",
+      "description": "Remove an email address from the account",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.emails.resendVerification",
+      "shortPath": "emails.resendVerification",
+      "description": "Send the verification link for a pending email address again",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.emails.setPrimary",
+      "shortPath": "emails.setPrimary",
+      "description": "Make a verified email address the primary one",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Confirm an email address with the token from its verification link",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "The token from the verification link"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a message attachment stored on the server (/file/{id}) and return the file",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Attachment id from a message `attachment.url` (/file/<id>, an extension is allowed)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.messages.clear",
+      "shortPath": "messages.clear",
+      "description": "Mark a message as read and dismissed on subscribers (sends a message_clear event)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name"
+          },
+          {
+            "key": "sequenceId",
+            "optional": false,
+            "type": "string",
+            "description": "Sequence id of the message to mark as read"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number",
+            "description": "Unix seconds"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix seconds the cache entry expires"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "message_clear"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.messages.delete",
+      "shortPath": "messages.delete",
+      "description": "Delete a message by sequence id, sending a delete event to subscribers; the cache entry is removed",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name"
+          },
+          {
+            "key": "sequenceId",
+            "optional": false,
+            "type": "string",
+            "description": "Sequence id of the message to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number",
+            "description": "Unix seconds"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix seconds the cache entry expires"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "message_delete"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.messages.poll",
+      "shortPath": "messages.poll",
+      "description": "Read cached messages from one or more topics, optionally including scheduled ones, with since/filters",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, or a comma-separated list of up to 150 topics, [-_A-Za-z0-9]{1,64} each"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string | number",
+            "description": "Read messages since: a duration (\"10min\"), unix seconds, a message id, \"all\" (default), or \"latest\""
+          },
+          {
+            "key": "scheduled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include scheduled (undelivered) messages"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Only the message with this id"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by message text"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by title"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "(number | min | low | default | high | urgent)[]",
+            "description": "Only these priorities (OR filter)"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only messages with all of these tags (AND filter)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ id: string, time: number, expires?: number | null, event: message, topic: string, message: string, sequence_id?: string | null, title?: string | null, priority?: number | null, tags?: string[] | null, click?: string | null, icon?: string | null, content_type?: string | null, actions?: { action: view | broadcast | http | copy, label: string, url?: string, clear?: boolean, method?: string, headers?: Record<string, string>, body?: string, intent?: string, extras?: Record<string, string>, value?: string }[] | null, attachment?: { name: string, url: string, type?: string | null, size?: number | null, expires?: number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Publish a notification to a topic; every subscriber gets a push, so the send cannot be undone",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, [-_A-Za-z0-9]{1,64}"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Notification body; the server default is \"triggered\""
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Notification title"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | min | low | default | high | urgent",
+            "description": "Priority as 1-5 or min|low|default|high|urgent"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Emoji tags, e.g. [\"warning\",\"skull\"]"
+          },
+          {
+            "key": "click",
+            "optional": true,
+            "type": "string",
+            "description": "URL opened when the notification is clicked"
+          },
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "boolean",
+            "description": "Render the message as markdown"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ action: view | broadcast | http | copy, label: string, url?: string, clear?: boolean, method?: string, headers?: Record<string, string>, body?: string, intent?: string, extras?: Record<string, string>, value?: string }[]",
+            "description": "Up to 3 action buttons"
+          },
+          {
+            "key": "delay",
+            "optional": true,
+            "type": "string",
+            "description": "Delayed delivery, e.g. \"30min\" or \"9am\"; ntfy.sh accepts 10s to 3d. Cancel before delivery with messages.delete"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string",
+            "description": "URL of a JPEG or PNG shown as the notification icon"
+          },
+          {
+            "key": "attach",
+            "optional": true,
+            "type": "string",
+            "description": "URL of a file to attach (the server does not download it)"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "File name for the `attach` URL"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Also email the notification to this address (the server must have email sending configured; counts against the daily email limit)"
+          },
+          {
+            "key": "call",
+            "optional": true,
+            "type": "string",
+            "description": "Also phone this verified number (or \"yes\" for the first one) and read the message out; needs a tier with calls"
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: deliver to current subscribers only, do not cache"
+          },
+          {
+            "key": "firebase",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: do not forward to Firebase (Android app without instant delivery)"
+          },
+          {
+            "key": "sequenceId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional sequence id, [-_A-Za-z0-9]{1,64}; publishing again with the same id updates (replaces) the message on subscribers"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number",
+            "description": "Unix seconds"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix seconds the cache entry expires"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "message"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "click",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ action: view | broadcast | http | copy, label: string, url?: string, clear?: boolean, method?: string, headers?: Record<string, string>, body?: string, intent?: string, extras?: Record<string, string>, value?: string }[] | null"
+          },
+          {
+            "key": "attachment",
+            "optional": true,
+            "type": "{ name: string, url: string, type?: string | null, size?: number | null, expires?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.messages.sendFile",
+      "shortPath": "messages.sendFile",
+      "description": "Upload a file as a message attachment (PUT /{topic}); every subscriber gets a push, so the send cannot be undone",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, [-_A-Za-z0-9]{1,64}"
+          },
+          {
+            "key": "contentBase64",
+            "optional": false,
+            "type": "string",
+            "description": "The file, base64-encoded. It becomes the message attachment."
+          },
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string",
+            "description": "Attachment file name shown to subscribers"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string",
+            "description": "Media type of the file; defaults to application/octet-stream"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Notification body"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Notification title"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | min | low | default | high | urgent"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "click",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "delay",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sequenceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number",
+            "description": "Unix seconds"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix seconds the cache entry expires"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "message"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "click",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ action: view | broadcast | http | copy, label: string, url?: string, clear?: boolean, method?: string, headers?: Record<string, string>, body?: string, intent?: string, extras?: Record<string, string>, value?: string }[] | null"
+          },
+          {
+            "key": "attachment",
+            "optional": true,
+            "type": "{ name: string, url: string, type?: string | null, size?: number | null, expires?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.messages.update",
+      "shortPath": "messages.update",
+      "description": "Publish a new version of a message under an existing sequence id; the server keeps both versions and notifies again",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, [-_A-Za-z0-9]{1,64}"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Notification body; the server default is \"triggered\""
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Notification title"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | min | low | default | high | urgent",
+            "description": "Priority as 1-5 or min|low|default|high|urgent"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Emoji tags, e.g. [\"warning\",\"skull\"]"
+          },
+          {
+            "key": "click",
+            "optional": true,
+            "type": "string",
+            "description": "URL opened when the notification is clicked"
+          },
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "boolean",
+            "description": "Render the message as markdown"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ action: view | broadcast | http | copy, label: string, url?: string, clear?: boolean, method?: string, headers?: Record<string, string>, body?: string, intent?: string, extras?: Record<string, string>, value?: string }[]",
+            "description": "Up to 3 action buttons"
+          },
+          {
+            "key": "delay",
+            "optional": true,
+            "type": "string",
+            "description": "Delayed delivery, e.g. \"30min\" or \"9am\"; ntfy.sh accepts 10s to 3d. Cancel before delivery with messages.delete"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string",
+            "description": "URL of a JPEG or PNG shown as the notification icon"
+          },
+          {
+            "key": "attach",
+            "optional": true,
+            "type": "string",
+            "description": "URL of a file to attach (the server does not download it)"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "File name for the `attach` URL"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Also email the notification to this address (the server must have email sending configured; counts against the daily email limit)"
+          },
+          {
+            "key": "call",
+            "optional": true,
+            "type": "string",
+            "description": "Also phone this verified number (or \"yes\" for the first one) and read the message out; needs a tier with calls"
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: deliver to current subscribers only, do not cache"
+          },
+          {
+            "key": "firebase",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: do not forward to Firebase (Android app without instant delivery)"
+          },
+          {
+            "key": "sequenceId",
+            "optional": false,
+            "type": "string",
+            "description": "Sequence id of the message to update; the server keeps both versions and notifies again"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number",
+            "description": "Unix seconds"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix seconds the cache entry expires"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "message"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sequence_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "click",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ action: view | broadcast | http | copy, label: string, url?: string, clear?: boolean, method?: string, headers?: Record<string, string>, body?: string, intent?: string, extras?: Record<string, string>, value?: string }[] | null"
+          },
+          {
+            "key": "attachment",
+            "optional": true,
+            "type": "{ name: string, url: string, type?: string | null, size?: number | null, expires?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.phoneNumbers.add",
+      "shortPath": "phoneNumbers.add",
+      "description": "Add a phone number to the account with the code it received",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "E.164 phone number, e.g. +12223334444"
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "The code the verification sent"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.phoneNumbers.delete",
+      "shortPath": "phoneNumbers.delete",
+      "description": "Remove a verified phone number from the account",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "E.164 phone number, e.g. +12223334444"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.phoneNumbers.sendVerification",
+      "shortPath": "phoneNumbers.sendVerification",
+      "description": "Send a verification code to a phone number by SMS or call (needs a tier with calls)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "E.164 phone number, e.g. +12223334444"
+          },
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "sms | call",
+            "description": "How the code is delivered"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.reservations.add",
+      "shortPath": "reservations.add",
+      "description": "Reserve a topic for the account and set what everyone else may do on it",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, [-_A-Za-z0-9]{1,64}"
+          },
+          {
+            "key": "everyone",
+            "optional": false,
+            "type": "read-write | read-only | write-only | deny-all",
+            "description": "What everyone else may do on the reserved topic"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.reservations.delete",
+      "shortPath": "reservations.delete",
+      "description": "Release a reserved topic, optionally deleting its cached messages",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, [-_A-Za-z0-9]{1,64}"
+          },
+          {
+            "key": "deleteMessages",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also delete the topic's cached messages and attachments"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.server.config",
+      "shortPath": "server.config",
+      "description": "Read the server feature flags: login, signup, payments, calls, emails, reservations, web push",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "app_root",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enable_login",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "require_login",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_signup",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_payments",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_calls",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_emails",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_reset_password",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_reservations",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_web_push",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "billing_contact",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "web_push_public_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disallowed_topics",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "config_hash",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.server.health",
+      "shortPath": "server.health",
+      "description": "Read server health (healthy flag and role)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "healthy",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.server.metrics",
+      "shortPath": "server.metrics",
+      "description": "Read Prometheus metrics as text (servers with metrics enabled)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Prometheus text exposition format"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.server.ready",
+      "shortPath": "server.ready",
+      "description": "Read whether the server is ready for traffic (load balancer check)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ready",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "draining",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.server.stats",
+      "shortPath": "server.stats",
+      "description": "Read server-wide totals: message count and rate per second",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "messages_rate",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.server.version",
+      "shortPath": "server.version",
+      "description": "Read the server version, commit and build date",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "commit",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.subscriptions.add",
+      "shortPath": "subscriptions.add",
+      "description": "Add a topic subscription to the account (synced to the web app and phone apps)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Server the subscription belongs to, e.g. https://ntfy.sh"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, [-_A-Za-z0-9]{1,64}"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Remove a synced topic subscription from the account",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseUrl",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, [-_A-Za-z0-9]{1,64}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.subscriptions.update",
+      "shortPath": "subscriptions.update",
+      "description": "Change a synced subscription's display name",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Server the subscription belongs to, e.g. https://ntfy.sh"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, [-_A-Za-z0-9]{1,64}"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.tiers.create",
+      "shortPath": "tiers.create",
+      "description": "Admin: create a tier with message, email, call, reservation and attachment limits",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "Tier code, e.g. pro"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "messages_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Messages per day"
+          },
+          {
+            "key": "messages_expiry_duration",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds messages stay cached"
+          },
+          {
+            "key": "emails_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "calls_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "reservations_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "attachment_file_size_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Bytes"
+          },
+          {
+            "key": "attachment_total_size_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Bytes"
+          },
+          {
+            "key": "attachment_expiry_duration",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds"
+          },
+          {
+            "key": "attachment_bandwidth_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Bytes per day"
+          },
+          {
+            "key": "stripe_monthly_price_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "stripe_yearly_price_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.tiers.delete",
+      "shortPath": "tiers.delete",
+      "description": "Admin: delete a tier that no user is on",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.tiers.list",
+      "shortPath": "tiers.list",
+      "description": "Admin: list tiers with their limits and user counts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tiers",
+            "optional": false,
+            "type": "{ code: string, name: string, messages_limit?: number, messages_expiry_duration?: number, emails_limit?: number, calls_limit?: number, reservations_limit?: number, attachment_file_size_limit?: number, attachment_total_size_limit?: number, attachment_expiry_duration?: number, attachment_bandwidth_limit?: number, stripe_monthly_price_id?: string, stripe_yearly_price_id?: string, id?: string, users?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.tiers.update",
+      "shortPath": "tiers.update",
+      "description": "Admin: change a tier's limits",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "Tier code, e.g. pro"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "messages_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Messages per day"
+          },
+          {
+            "key": "messages_expiry_duration",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds messages stay cached"
+          },
+          {
+            "key": "emails_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "calls_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "reservations_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "attachment_file_size_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Bytes"
+          },
+          {
+            "key": "attachment_total_size_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Bytes"
+          },
+          {
+            "key": "attachment_expiry_duration",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds"
+          },
+          {
+            "key": "attachment_bandwidth_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Bytes per day"
+          },
+          {
+            "key": "stripe_monthly_price_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "stripe_yearly_price_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.tokens.create",
+      "shortPath": "tokens.create",
+      "description": "Create an access token for the signed-in account (returned once, tk_...)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number",
+            "description": "Unix seconds the token expires. Omitted, the server default applies (72 hours on ntfy 2.38); 0 means it never expires."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_access",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_origin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "provisioned",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.tokens.delete",
+      "shortPath": "tokens.delete",
+      "description": "Revoke an access token (the given one, or the one making the call)",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string",
+            "description": "The token to delete; omit to delete the token this call is made with"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.tokens.update",
+      "shortPath": "tokens.update",
+      "description": "Change an access token's label or expiry",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "The token to change (tk_...)"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_access",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_origin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "provisioned",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.topics.checkAuth",
+      "shortPath": "topics.checkAuth",
+      "description": "Check that the credential may read the topic(s); 200 with success true, 401/403 otherwise",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic name, or a comma-separated list of topics"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.create",
+      "shortPath": "users.create",
+      "description": "Admin: create a user with a password or bcrypt hash and an optional tier",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hash",
+            "optional": true,
+            "type": "string",
+            "description": "A bcrypt hash instead of a password"
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string",
+            "description": "Tier code"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.createToken",
+      "shortPath": "users.createToken",
+      "description": "Admin: create an access token for a user (returned once)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number",
+            "description": "Unix seconds; omit or 0 for never"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_access",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_origin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "provisioned",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Admin: delete a user and their tokens and grants",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.deleteToken",
+      "shortPath": "users.deleteToken",
+      "description": "Admin: revoke one of a user's access tokens",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.grantAccess",
+      "shortPath": "users.grantAccess",
+      "description": "Admin: grant a user (or \"*\" everyone) read/write/deny access to a topic or pattern",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "A user, or \"*\" for everyone"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "Topic or pattern (* wildcard)"
+          },
+          {
+            "key": "permission",
+            "optional": false,
+            "type": "read-write | rw | read-only | read | ro | write-only | write | wo | deny-all | deny | none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.list",
+      "shortPath": "users.list",
+      "description": "Admin: list users (or one by username) with role, tier and topic grants",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Read only this user"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ username: string, role: string, tier?: string, tier_name?: string, provisioned?: boolean, default_access?: string, grants?: { topic: string, permission: string, provisioned?: boolean }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.listTokens",
+      "shortPath": "users.listTokens",
+      "description": "Admin: list a user's access tokens",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tokens",
+            "optional": false,
+            "type": "{ username: string, token: string, label?: string, expires?: number, last_access?: number, last_origin?: string, provisioned?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.resetAccess",
+      "shortPath": "users.resetAccess",
+      "description": "Admin: remove a user's topic grants (one topic or all)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topic",
+            "optional": true,
+            "type": "string",
+            "description": "Only this topic's grant; omit for all of the user's grants"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.resetPassword",
+      "shortPath": "users.resetPassword",
+      "description": "Admin: make a password reset link for a user, optionally emailing it",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sendEmail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also email the link to the user's primary address"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.users.update",
+      "shortPath": "users.update",
+      "description": "Admin: change a user's password or tier",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hash",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string",
+            "description": "Tier code; \"-\" removes the tier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.webPush.subscribe",
+      "shortPath": "webPush.subscribe",
+      "description": "Register or update a browser push subscription for topics",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint",
+            "optional": false,
+            "type": "string",
+            "description": "The browser push service endpoint"
+          },
+          {
+            "key": "auth",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "p256dh",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topics",
+            "optional": false,
+            "type": "string[]",
+            "description": "Topics this browser subscription follows"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ntfy.api.webPush.unsubscribe",
+      "shortPath": "webPush.unsubscribe",
+      "description": "Remove a browser push subscription",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,4102 @@
+{
+  "id": "smtp2go",
+  "displayName": "SMTP2GO",
+  "description": "Transactional email and SMS with SMTP2GO - send single, batch and MIME messages, search sent email, activity and archives, manage suppressions, sender domains, single senders, templates, webhooks, API keys, SMTP users, IP auth, allowed lists and subaccounts, read stats, and receive email and SMS webhook events.",
+  "npmPackageName": "@corsair-dev/smtp2go",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 69,
+    "webhooks": 2,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "smtp2go.api.activity.search",
+      "shortPath": "activity.search",
+      "description": "Search delivery activity events (processed, delivered, bounced, opened, clicked and more) by date, address, subject or username, with equals/contains/not_* operators; 100 items by default, up to 1,000 per call, continue_token for more",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search_email_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search_subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search_subject_op",
+            "optional": true,
+            "type": "equals | contains | not_equals | not_contains",
+            "description": "How search_subject compares; SMTP2GO defaults to contains."
+          },
+          {
+            "key": "search_sender",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search_sender_op",
+            "optional": true,
+            "type": "equals | contains | not_equals | not_contains",
+            "description": "How search_sender compares; SMTP2GO defaults to contains."
+          },
+          {
+            "key": "search_recipient",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search_recipient_op",
+            "optional": true,
+            "type": "equals | contains | not_equals | not_contains",
+            "description": "How search_recipient compares; SMTP2GO defaults to contains."
+          },
+          {
+            "key": "search_usernames",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only events for emails sent by these SMTP usernames."
+          },
+          {
+            "key": "only_latest_by_sent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only the latest event per email, ordered by sent date (overrides only_latest)."
+          },
+          {
+            "key": "custom_headers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Header names to parse out of each email's raw headers."
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "string[]",
+            "description": "Event types to keep: 'processed', 'soft-bounced', 'hard-bounced', 'rejected', 'spam', 'delivered', 'unsubscribed', 'resubscribed', 'opened', 'clicked'."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "SMTP2GO defaults to 100 and allows up to 1000 per call."
+          },
+          {
+            "key": "continue_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "only_latest",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_headers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "us | eu | au",
+            "description": "Read activity from one region instead of the account default."
+          },
+          {
+            "key": "subaccounts",
+            "optional": true,
+            "type": "string[]",
+            "description": "Subaccount ids to include."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ events: { email_id?: string | null, event?: string | null, date?: string | null, from?: string | null, sender?: string | null, recipient?: string | null, to?: string | null, bcc?: string | null, subject?: string | null, username?: string | null, subaccount_name?: string | null, smtp_response?: string | null, host?: string | null, headers?: string | null, custom_headers?: Record<string, any> | null }[], total_events?: number | null, continue_token?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.allowedRecipients.add",
+      "shortPath": "allowedRecipients.add",
+      "description": "Add allowed recipients: add one or more email addresses and domain names to your Allowed Recipients List. Further details of the associated setting are found in the SMTP2GO Guides.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowed_recipients",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of email addresses and domain names."
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "A flag indicating if this list is taken into account when sending"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowed_recipients?: string[] | null, enabled?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.allowedRecipients.list",
+      "shortPath": "allowedRecipients.list",
+      "description": "View allowed recipients: returns the email addresses and domain names on your Allowed Recipients list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowed_recipients?: string[] | null, enabled?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.allowedRecipients.remove",
+      "shortPath": "allowedRecipients.remove",
+      "description": "Remove allowed recipients: remove one or more emails addresses or domain names stored in your Allowed Recipients List. Note: In the event that any of the email addresses or domains do not feature…",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowed_recipients",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of email addresses and domain names to remove."
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "A flag indicating if this list is taken into account when sending"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowed_recipients?: string[] | null, enabled?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.allowedRecipients.update",
+      "shortPath": "allowedRecipients.update",
+      "description": "Update allowed recipients: replace the email addresses and domain names on your Allowed Recipients List using this endpoint. Further details of these modes are found in the SMPT2GO Guides. Note… (replaces the whole list)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowed_recipients",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of email addresses and domain names."
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "A flag indicating if this list should be taken into account when sending"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowed_recipients?: string[] | null, enabled?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.allowedSenders.add",
+      "shortPath": "allowedSenders.add",
+      "description": "Add allowed senders: add one or more email addresses and domain names to your Allowed or Restricted Senders List. How this list of email addresses and domain names are used is shown by the…",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowed_senders",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of email addresses and domain names."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowed_senders?: string[] | null, mode?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.allowedSenders.list",
+      "shortPath": "allowedSenders.list",
+      "description": "View allowed senders: returns the email addresses and domain names on your Allowed or Restricted Senders list, as well as the Restrict Senders setting, which dictates how they are interpreted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowed_senders?: string[] | null, mode?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.allowedSenders.remove",
+      "shortPath": "allowedSenders.remove",
+      "description": "Remove allowed senders: remove one or more emails addresses or domain names stored in your Allowed or Restricted Senders List. Note: In the event that any of the email addresses or domains do…",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowed_senders",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of email addresses and domain names to remove."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowed_senders?: string[] | null, mode?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.allowedSenders.update",
+      "shortPath": "allowedSenders.update",
+      "description": "Update allowed senders: replace the email addresses and domain names on your Allowed or Restricted Senders List using this endpoint. How the email addresses and domain names are used is… (replaces the whole list)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowed_senders",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of email addresses and domain names."
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "whitelist | blacklist | disabled",
+            "description": "A string indicating how the list of email address and domain names is interpreted. and should be one of 'whitelist', 'blacklist' or 'disabled'.Warning: Changing the mode to 'whitelist' or…"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowed_senders?: string[] | null, mode?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.apiKeys.add",
+      "shortPath": "apiKeys.add",
+      "description": "Add a new API key: add a new API key to your accountThis endpoint is rate-limited to 5 requests per minute. (mints a new credential)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A comment or description of your new API key"
+          },
+          {
+            "key": "custom_ratelimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period."
+          },
+          {
+            "key": "custom_ratelimit_value",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true."
+          },
+          {
+            "key": "custom_ratelimit_period",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: \"\\ [hour[s]|day[s]|week[s]|month[s]] [hh:mm:ss]\".Examples:…"
+          },
+          {
+            "key": "ip_pool",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, any emails sent with this API key will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint."
+          },
+          {
+            "key": "feedback_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings."
+          },
+          {
+            "key": "feedback_html",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "feedback_text",
+            "optional": true,
+            "type": "string",
+            "description": "The text content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "open_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, open tracking will be enabled for this API key."
+          },
+          {
+            "key": "click_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, click tracking will be enabled for this API key."
+          },
+          {
+            "key": "archive_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, archiving (available on paid plans) will be enabled for this API key."
+          },
+          {
+            "key": "audit_email",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, this email will be BCC'd on all emails sent by this API key."
+          },
+          {
+            "key": "bounce_notifications",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the…"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The initial status of the API key, one of ['allowed', 'blocked', 'sandbox']."
+          },
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "string[]",
+            "description": "An array of endpoints that this API key will be allowed to use.The endpoints passed must be a subset of the endpoints allowed by the API key making this call.A full list of endpoints can be found in…"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ api_key?: string | null, username?: string | null, description?: string | null, status?: string | null, sending_status?: string | null, endpoints?: string[] | null, bounce_notifications?: string | null, default_ratelimit_period?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.apiKeys.edit",
+      "shortPath": "apiKeys.edit",
+      "description": "Edit an API key: edit an existing API key",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the existing API key you wish to edit."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A comment or description of your new API key"
+          },
+          {
+            "key": "custom_ratelimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period."
+          },
+          {
+            "key": "custom_ratelimit_value",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true."
+          },
+          {
+            "key": "custom_ratelimit_period",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: \"\\ [hour[s]|day[s]|week[s]|month[s]] [hh:mm:ss]\".Examples:…"
+          },
+          {
+            "key": "ip_pool",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, any emails sent with this API key will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint."
+          },
+          {
+            "key": "feedback_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings."
+          },
+          {
+            "key": "feedback_html",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "feedback_text",
+            "optional": true,
+            "type": "string",
+            "description": "The text content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "open_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, open tracking will be enabled for this API key."
+          },
+          {
+            "key": "click_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, click tracking will be enabled for this API key."
+          },
+          {
+            "key": "archive_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, archiving (available on paid plans) will be enabled for this API key."
+          },
+          {
+            "key": "audit_email",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, this email will be BCC'd on all emails sent by this API key."
+          },
+          {
+            "key": "bounce_notifications",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the…"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The initial status of the API key, one of ['allowed', 'blocked', 'sandbox']."
+          },
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "string[]",
+            "description": "An array of endpoints that this API key will be allowed to use.Any additional endpoints passed must be a subset of the endpoints allowed by the API key making this call.A full list of endpoints can…"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ api_key?: string | null, username?: string | null, description?: string | null, status?: string | null, sending_status?: string | null, endpoints?: string[] | null, bounce_notifications?: string | null, default_ratelimit_period?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.apiKeys.list",
+      "shortPath": "apiKeys.list",
+      "description": "View API Keys: retrieve a list of API keys on this account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "A full API key to retrieve the information for."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "A search keyword used to refine the results."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ api_key?: string | null, username?: string | null, description?: string | null, custom_rate_limit?: boolean | null, custom_ratelimit_value?: number | null, custom_ratelimit_period?: string | null, default_ratelimit_value?: string | null, default_ratelimit_period?: string | null, ippool?: number | null, feedback_enabled?: boolean | null, feedback_html?: string | null, feedback_text?: string | null, open_tracking_enabled?: boolean | null, click_tracking_enabled?: boolean | null, archive_enabled?: boolean | null, audit_email?: string | null, bounce_notifications?: string | null, status?: string | null, sending_status?: string | null, endpoints?: any[] | null }[] | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.apiKeys.patch",
+      "shortPath": "apiKeys.patch",
+      "description": "Patch an API key: patch an existing API key ignoring missing properties",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the existing API key you wish to edit."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A comment or description of your new API key"
+          },
+          {
+            "key": "custom_ratelimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period."
+          },
+          {
+            "key": "custom_ratelimit_value",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true."
+          },
+          {
+            "key": "custom_ratelimit_period",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: \"\\ [hour[s]|day[s]|week[s]|month[s]] [hh:mm:ss]\".Examples:…"
+          },
+          {
+            "key": "ip_pool",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, any emails sent with this API key will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint."
+          },
+          {
+            "key": "feedback_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings."
+          },
+          {
+            "key": "feedback_html",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "feedback_text",
+            "optional": true,
+            "type": "string",
+            "description": "The text content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "open_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, open tracking will be enabled for this API key."
+          },
+          {
+            "key": "click_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, click tracking will be enabled for this API key."
+          },
+          {
+            "key": "archive_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, archiving (available on paid plans) will be enabled for this API key."
+          },
+          {
+            "key": "audit_email",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, this email will be BCC'd on all emails sent by this API key."
+          },
+          {
+            "key": "bounce_notifications",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the…"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The initial status of the API key, one of ['allowed', 'blocked', 'sandbox']."
+          },
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "string[]",
+            "description": "An array of endpoints that this API key will be allowed to use.Any additional endpoints passed must be a subset of the endpoints allowed by the API key making this call.A full list of endpoints can…"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ api_key?: string | null, username?: string | null, description?: string | null, status?: string | null, sending_status?: string | null, endpoints?: string[] | null, bounce_notifications?: string | null, default_ratelimit_period?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.apiKeys.permissions",
+      "shortPath": "apiKeys.permissions",
+      "description": "View Permissions: retrieve a list of endpoints this API Key can use. This endpoint is available to all API Keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.apiKeys.remove",
+      "shortPath": "apiKeys.remove",
+      "description": "Remove an API key: remove an existing API key (revokes the key)",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the existing API key you wish to remove."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.archive.getEmail",
+      "shortPath": "archive.getEmail",
+      "description": "View an archived email: fetch an archived email using the email_id",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique email_id of the archived email you wish to retrieve"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ attachment_count?: number | null, attachments?: any[] | null, byte_count?: number | null, email_id?: string | null, envelope_from?: string | null, headers?: string | null, recipient?: string | null, sender?: string | null, sent?: string | null, subject?: string | null, to?: string | null, url?: string | null, username?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.archive.search",
+      "shortPath": "archive.search",
+      "description": "Search archived content: retrieve a list of up to 5,000 archived emails matching the supplied parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-8601 formatted datetime which defaults to current date at midnight. The range will be inclusive of start_date and exclusive of end_date. Timezone is UTC."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-8601 formatted datetime which defaults to now. Timezone is UTC."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of emails to return (Default: 5,000)"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, only return email details sent by this user"
+          },
+          {
+            "key": "recipient",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, only return emails with this recipient"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, only return emails with this sender"
+          },
+          {
+            "key": "envelope_from",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, only return emails with this envelope_from"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, only return emails with this subject"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, only return emails with this substring in the headers"
+          },
+          {
+            "key": "continue_token",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, will continue the previous search if too many results were found."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ email_count?: number | null, emails?: { attachment_count?: number | null, attachments?: any[] | null, byte_count?: number | null, email_id?: string | null, envelope_from?: string | null, headers?: string | null, recipient?: string | null, sender?: string | null, sent?: string | null, subject?: string | null, to?: string | null, url?: string | null, username?: string | null }[] | null } | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.dedicatedIps.list",
+      "shortPath": "dedicatedIps.list",
+      "description": "View Dedicated IP Addresses: retrieve a list of Dedicated IP addresses on this account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ ip_pools?: Record<string, any>[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.domains.add",
+      "shortPath": "domains.add",
+      "description": "Add a sender domain and get the DNS records to publish; verification starts right away unless auto_verify is false",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The sender domain to add, such as example.com."
+          },
+          {
+            "key": "auto_verify",
+            "optional": true,
+            "type": "boolean",
+            "description": "Defaults to true: verification is attempted right away."
+          },
+          {
+            "key": "requisition_ssl",
+            "optional": true,
+            "type": "boolean",
+            "description": "Defaults to true: an SSL requisition is created for the tracking subdomain."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ domains: { domain?: { fulldomain?: string | null, subdomain?: string | null, domain?: string | null, suffix?: string | null, dkim_selector?: string | null, dkim_verified?: boolean | null, dkim_status?: string | null, dkim_value?: string | null, rpath_selector?: string | null, rpath_verified?: boolean | null, rpath_status?: string | null, rpath_value?: string | null, setup_link?: string | null } | null, trackers?: { fulldomain?: string | null, subdomain?: string | null, domain?: string | null, suffix?: string | null, cname_verified?: boolean | null, cname_status?: string | null, cname_value?: string | null, enabled?: boolean | null }[] | null, subaccount_access?: { subaccounts?: string[] | null, future_subaccounts?: boolean | null } | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.domains.editReturnPath",
+      "shortPath": "domains.editReturnPath",
+      "description": "Edit the return-path subdomain: a Return Path Subdomain is used to instruct the server where to return emails that are not deliverable (ie. Bounces). This endpoint allows you to edit a Return Path…",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The sender domain to edit the return-path subdomain for"
+          },
+          {
+            "key": "old_subdomain",
+            "optional": false,
+            "type": "string",
+            "description": "The domains old return-path subdomain"
+          },
+          {
+            "key": "new_subdomain",
+            "optional": false,
+            "type": "string",
+            "description": "The domains new return-path subdomain"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ domains?: { domain?: { dkim_value?: string | null, domain?: string | null, suffix?: string | null, rpath_selector?: string | null, rpath_status?: string | null, rpath_verified?: boolean | null, rpath_value?: string | null, dkim_status?: string | null, dkim_verified?: boolean | null, subdomain?: any | null, fulldomain?: string | null, dkim_selector?: string | null } | null, trackers?: { cname_value?: string | null, cname_status?: string | null, cname_verified?: boolean | null, domain?: string | null, suffix?: string | null, subdomain?: string | null, enabled?: boolean | null, fulldomain?: string | null }[] | null, subaccount_access?: { subaccounts?: any[] | null, future_subaccounts?: boolean | null } | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.domains.editSubaccountAccess",
+      "shortPath": "domains.editSubaccountAccess",
+      "description": "Edit subaccount access: allow subaccounts to send from verified sender domains on the master account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The sender domain to edit subaccount access for"
+          },
+          {
+            "key": "subaccounts",
+            "optional": false,
+            "type": "any[]",
+            "description": "A list of subaccount_ids to be given access. ID's can be found by querying /subaccounts/search"
+          },
+          {
+            "key": "future_subaccounts",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to true, will automatically add any new subaccounts to the access list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subaccounts",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "future_subaccounts",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.domains.editTracking",
+      "shortPath": "domains.editTracking",
+      "description": "Edit the tracking subdomain: a Tracking Subdomain is used to monitor your email opens and clicks. This endpoint allows you to edit a tracking subdomain for a particular sender domain. Full details…",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The sender domain to edit the tracking subdomain for"
+          },
+          {
+            "key": "old_subdomain",
+            "optional": false,
+            "type": "string",
+            "description": "The domains old tracking subdomain"
+          },
+          {
+            "key": "new_subdomain",
+            "optional": false,
+            "type": "string",
+            "description": "The domains new tracking subdomain"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ domains?: { domain?: { dkim_value?: string | null, domain?: string | null, suffix?: string | null, rpath_selector?: string | null, rpath_status?: string | null, rpath_verified?: boolean | null, rpath_value?: string | null, dkim_status?: string | null, dkim_verified?: boolean | null, subdomain?: any | null, fulldomain?: string | null, dkim_selector?: string | null } | null, trackers?: { cname_value?: string | null, cname_status?: string | null, cname_verified?: boolean | null, domain?: string | null, suffix?: string | null, subdomain?: string | null, enabled?: boolean | null, fulldomain?: string | null }[] | null, subaccount_access?: { subaccounts?: any[] | null, future_subaccounts?: boolean | null } | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "List sender domains with DKIM and return-path verification state and tracking subdomains",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ domains: { domain?: { fulldomain?: string | null, subdomain?: string | null, domain?: string | null, suffix?: string | null, dkim_selector?: string | null, dkim_verified?: boolean | null, dkim_status?: string | null, dkim_value?: string | null, rpath_selector?: string | null, rpath_verified?: boolean | null, rpath_status?: string | null, rpath_value?: string | null, setup_link?: string | null } | null, trackers?: { fulldomain?: string | null, subdomain?: string | null, domain?: string | null, suffix?: string | null, cname_verified?: boolean | null, cname_status?: string | null, cname_value?: string | null, enabled?: boolean | null }[] | null, subaccount_access?: { subaccounts?: string[] | null, future_subaccounts?: boolean | null } | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.domains.remove",
+      "shortPath": "domains.remove",
+      "description": "Remove a sender domain; mail from it stops being accepted and it must be added and verified again",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The sender domain to remove."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ domains: { domain?: { fulldomain?: string | null, subdomain?: string | null, domain?: string | null, suffix?: string | null, dkim_selector?: string | null, dkim_verified?: boolean | null, dkim_status?: string | null, dkim_value?: string | null, rpath_selector?: string | null, rpath_verified?: boolean | null, rpath_status?: string | null, rpath_value?: string | null, setup_link?: string | null } | null, trackers?: { fulldomain?: string | null, subdomain?: string | null, domain?: string | null, suffix?: string | null, cname_verified?: boolean | null, cname_status?: string | null, cname_value?: string | null, enabled?: boolean | null }[] | null, subaccount_access?: { subaccounts?: string[] | null, future_subaccounts?: boolean | null } | null }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.domains.verify",
+      "shortPath": "domains.verify",
+      "description": "Run verification for one sender domain now instead of waiting for the periodic re-check",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The sender domain to verify."
+          },
+          {
+            "key": "requisition_ssl",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ domains: { domain?: { fulldomain?: string | null, subdomain?: string | null, domain?: string | null, suffix?: string | null, dkim_selector?: string | null, dkim_verified?: boolean | null, dkim_status?: string | null, dkim_value?: string | null, rpath_selector?: string | null, rpath_verified?: boolean | null, rpath_status?: string | null, rpath_value?: string | null, setup_link?: string | null } | null, trackers?: { fulldomain?: string | null, subdomain?: string | null, domain?: string | null, suffix?: string | null, cname_verified?: boolean | null, cname_status?: string | null, cname_value?: string | null, enabled?: boolean | null }[] | null, subaccount_access?: { subaccounts?: string[] | null, future_subaccounts?: boolean | null } | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.email.cancelScheduled",
+      "shortPath": "email.cancelScheduled",
+      "description": "Cancel one queued scheduled email by schedule_id; the message will not be sent and must be scheduled again to go out",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule_id",
+            "optional": false,
+            "type": "string",
+            "description": "The schedule_id from email.searchScheduled."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any> | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.email.searchScheduled",
+      "shortPath": "email.searchScheduled",
+      "description": "List emails queued by a schedule, filtered by schedule_id, subject, sender or recipient",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search_subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search_recipient",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search_sender",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 1000."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ schedule_id?: string | null, schedule?: string | null, sender?: string | null, subject?: string | null, recipients?: string | null, client_ip?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.email.searchSent",
+      "shortPath": "email.searchSent",
+      "description": "Search sent emails by date, recipient, sender, subject or email_id, with opens, clicks, delivery status and a continue_token for the next page",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Search window start, such as 2024-01-01 or a full timestamp."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_id",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these emails; this is how a single send is looked up."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 5000."
+          },
+          {
+            "key": "status_counts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "opened_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "clicked_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "ignore_case",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return these email header values on each result."
+          },
+          {
+            "key": "continue_token",
+            "optional": true,
+            "type": "string",
+            "description": "The continue_token from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ count?: number | null, emails: { email_id?: string | null, sender?: string | null, recipient?: string | null, subject?: string | null, status?: string | null, process_status?: string | null, smtpcode?: number | null, response?: string | null, host?: string | null, delivered_at?: string | null, sent_at?: string | null, total_opens?: number | null, total_clicks?: number | null, opens?: { user_agent?: string | null, opened_at?: string | null, read_secs?: string | null, recipient?: string | null, ip_address?: string | null }[] | null }[], continue_token?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.email.send",
+      "shortPath": "email.send",
+      "description": "Send one email to up to 100 recipients, with HTML or plain text, a template, attachments, custom headers, or a schedule up to 3 days out; the result counts succeeded and failed recipients at HTTP 200, so check failed, not the status",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sender",
+            "optional": false,
+            "type": "string",
+            "description": "The sender, in `Name <name@example.com>` format."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 100 recipients. Each recipient counts against the plan quota."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Optional despite the docs saying required: the server does not enforce it."
+          },
+          {
+            "key": "html_body",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text_body",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_headers",
+            "optional": true,
+            "type": "{ header: string, value: string }[]",
+            "description": "Content-Type, Content-Transfer-Encoding and MIME-Version cannot be overridden."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ filename: string, fileblob?: string, url?: string, mimetype?: string }[]"
+          },
+          {
+            "key": "inlines",
+            "optional": true,
+            "type": "{ filename: string, fileblob?: string, url?: string, mimetype?: string }[]",
+            "description": "Inline images referenced by the HTML body via cid: URLs."
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "template_data",
+            "optional": true,
+            "type": "Record<string, any> | string",
+            "description": "Template variables, e.g. { name: \"Ada\" } (a JSON-encoded string is accepted too)."
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string",
+            "description": "Schedule the send, in `YYYY-MM-DD HH:mm:ss +ZZZZ` format, less than 3 days out."
+          },
+          {
+            "key": "fastaccept",
+            "optional": true,
+            "type": "boolean",
+            "description": "Accept the message without delivery results; defaults to false, which waits for per-recipient outcomes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ succeeded?: number | null, failed?: number | null, failures?: (string | Record<string, any>)[] | null, email_id?: string | null, schedule_id?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.email.sendBatch",
+      "shortPath": "email.sendBatch",
+      "description": "Send up to 1000 independent messages in one call; the answer carries one email_id or schedule_id entry per message",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "{ sender: string, to: string[], cc?: string[], bcc?: string[], subject?: string, html_body?: string, text_body?: string, custom_headers?: { header: string, value: string }[], attachments?: { filename: string, fileblob?: string, url?: string, mimetype?: string }[], inlines?: { filename: string, fileblob?: string, url?: string, mimetype?: string }[], template_id?: string, template_data?: Record<string, any> | string, schedule?: string, fastaccept?: boolean }[]",
+            "description": "Up to 1000 messages; each recipient counts against the quota."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ email_id?: string | null, schedule_id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.email.sendMime",
+      "shortPath": "email.sendMime",
+      "description": "Send one pre-encoded MIME message, with the same per-recipient succeeded/failed accounting as email.send",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mime_email",
+            "optional": false,
+            "type": "string",
+            "description": "A complete MIME message (From, To, Subject headers and body), Base64-encoded."
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string",
+            "description": "Schedule the send, in `YYYY-MM-DD HH:mm:ss +ZZZZ` format, less than 3 days out."
+          },
+          {
+            "key": "fastaccept",
+            "optional": true,
+            "type": "boolean",
+            "description": "Accept the message without delivery results; defaults to false, which waits for per-recipient outcomes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ succeeded?: number | null, failed?: number | null, failures?: (string | Record<string, any>)[] | null, email_id?: string | null, schedule_id?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.ipAuth.list",
+      "shortPath": "ipAuth.list",
+      "description": "View IP Auth: returns a list of all IP Auth entries that are managed by this account, or details of a specific IP Auth, when you include the [ip_address] in your request. If no…",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, a valid ip address of an existing IP Auth entry that you wish to view"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ ip_address?: string | null, description?: string | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.ipAuth.patch",
+      "shortPath": "ipAuth.patch",
+      "description": "Patch an IP Auth: patch an existing IP Auth ignoring missing properties",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip_address",
+            "optional": false,
+            "type": "string",
+            "description": "A valid IP address of your existing IP Auth that you wish to edit"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A comment or description of the IP Auth"
+          },
+          {
+            "key": "custom_ratelimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period."
+          },
+          {
+            "key": "custom_ratelimit_value",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true."
+          },
+          {
+            "key": "custom_ratelimit_period",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: \"\\ [hour[s]|day[s]|week[s]|month[s]] [hh:mm:ss]\".Examples:…"
+          },
+          {
+            "key": "ip_pool",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, any emails sent with this IP Auth will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint."
+          },
+          {
+            "key": "feedback_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings."
+          },
+          {
+            "key": "feedback_html",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "feedback_text",
+            "optional": true,
+            "type": "string",
+            "description": "The text content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "open_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, open tracking will be enabled for this IP Auth user."
+          },
+          {
+            "key": "click_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, click tracking will be enabled for this IP Auth."
+          },
+          {
+            "key": "archive_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, archiving (available on paid plans) will be enabled for this IP Auth."
+          },
+          {
+            "key": "audit_email",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, this email will be BCC'd on all emails sent by this IP Auth."
+          },
+          {
+            "key": "bounce_notifications",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the…"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The initial status of the IP Auth user, one of ['allowed', 'blocked', 'sandbox']."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ ip_address?: string | null, description?: string | null, custom_rate_limit?: boolean | null, custom_ratelimit_value?: number | null, custom_ratelimit_period?: string | null, default_ratelimit_value?: string | null, default_ratelimit_period?: string | null, ippool?: number | null, feedback_enabled?: boolean | null, feedback_html?: string | null, feedback_text?: string | null, open_tracking_enabled?: boolean | null, click_tracking_enabled?: boolean | null, archive_enabled?: boolean | null, audit_email?: string | null, bounce_notifications?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.ipAuth.remove",
+      "shortPath": "ipAuth.remove",
+      "description": "Remove an IP Auth entry: remove an IP Auth entry from your account (the IP can no longer send)",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip_address",
+            "optional": false,
+            "type": "string",
+            "description": "A valid ip address of an existing IP Auth entry that you wish to remove"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.singleSenders.add",
+      "shortPath": "singleSenders.add",
+      "description": "Add a single sender email: use the API to add a single sender email address to your account, to use from which to send mail. If the email address has previously been added and not yet verified,… (emails a verification link to the address)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_address",
+            "optional": false,
+            "type": "string",
+            "description": "The email address that you wish to send emails from"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "(Optional) If provided, will add a text only message to the email."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.singleSenders.list",
+      "shortPath": "singleSenders.list",
+      "description": "View single sender emails: returns a list of single sender email addresses on your account, along with their verification status. If you include a email_address, the response will only include…",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "string",
+            "description": "(Optional) If provided, only return email addresses that match value"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ request_id?: string | null, senders?: { email_address?: string | null, verified?: boolean | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.singleSenders.remove",
+      "shortPath": "singleSenders.remove",
+      "description": "Remove a single sender email: remove a single sender email address from your account. Include the address to remove as the email_address parameter. (the address must be verified again)",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_address",
+            "optional": false,
+            "type": "string",
+            "description": "The email address to remove from your Single Sender Emails"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.sms.listReceived",
+      "shortPath": "sms.listReceived",
+      "description": "View received SMS: view received SMS messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-8601 formatted datetime which defaults to 7 days ago at midnight. The range will be inclusive of start_date and exclusive of end_date. Timezone is UTC."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-8601 formatted datetime which defaults to now. Timezone is UTC."
+          },
+          {
+            "key": "unix_start",
+            "optional": true,
+            "type": "number",
+            "description": "Deprecated: this is a legacy method of selecting the start of the search period as a unix timestamp. This can be left empty to use the start_date."
+          },
+          {
+            "key": "unix_end",
+            "optional": true,
+            "type": "number",
+            "description": "Deprecated: this is a legacy method of selecting the end of the search period as a unix timestamp. This can be left empty to use the end_date."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "If passed will filter the results based on the username information on the message"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ request_id?: string | null, messages?: { source_address?: string | null, destination_address?: string | null, timestamp?: string | null, content?: string | null, message_id?: string | null, username?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.sms.listSent",
+      "shortPath": "sms.listSent",
+      "description": "View sent SMS: view sent SMS messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-8601 formatted datetime which defaults to 7 days ago at midnight. The range will be inclusive of start_date and exclusive of end_date. Timezone is UTC."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-8601 formatted datetime which defaults to now. Timezone is UTC."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "If passed will filter the results based on the username information on the message"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ request_id?: string | null, messages?: { id?: string | null, timestamp?: string | null, username?: string | null, sender?: string | null, sender_email?: string | null, destination_address?: string | null, destination_address_county?: string | null, format?: string | null, status?: string | null, content?: string | null, units?: number | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.sms.send",
+      "shortPath": "sms.send",
+      "description": "Send SMS: send an SMS message to one or more numbers, up to a maximum of 100 numbers. (sends text messages and spends SMS credit)",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destination",
+            "optional": false,
+            "type": "string[]",
+            "description": "An array of SMS numbers to send the message to (Maximum: 100 numbers). Numbers should include the country code of the recipient, and can optionally start with a plus symbol (+)."
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string",
+            "description": "The message will be sent from this number or sender-id (numbers must be in e.164 format). If left empty or the source and destination are located in different countries, we will attempt to use one…"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The content of the SMS. If more than 160 characters, will be sent as multiple units."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ statuses?: { queued?: number | null } | null, total_sent?: number | null, messages?: { destination?: string | null, message_id?: string | null, status?: string | null }[] | null } | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.sms.summary",
+      "shortPath": "sms.summary",
+      "description": "SMS Summary: retrieve a summary of SMS messages within a certain time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-8601 formatted datetime which defaults to current date at midnight. The range will be inclusive of start_date and exclusive of end_date. Timezone is UTC."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-8601 formatted datetime which defaults to now. Timezone is UTC."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ total_messages?: number | null, total_units?: number | null, total_cost?: number | null, subaccounts?: { subaccount_id?: string | null, total_messages?: number | null, total_units?: number | null, total_cost?: number | null }[] | null } | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.smtpUsers.add",
+      "shortPath": "smtpUsers.add",
+      "description": "Add an SMTP user: add a new SMTP user to your account. Full details of the available options for new user accounts can be found in the SMTP User Guide.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "A username to access the SMTP2GO service via SMTP. Length = 5 to 100"
+          },
+          {
+            "key": "email_password",
+            "optional": true,
+            "type": "string",
+            "description": "A valid password for your new SMTP User. Must have an entropy of at least 64 bits. Consider using a password generator or leave blank for an auto generated value. Ideally contain at least: 12…"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A comment or description of your new SMTP User"
+          },
+          {
+            "key": "custom_ratelimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period. Default: false"
+          },
+          {
+            "key": "custom_ratelimit_value",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true."
+          },
+          {
+            "key": "custom_ratelimit_period",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: \"\\ [hour[s]|day[s]|week[s]|month[s]] [hh:mm:ss]\".Examples:…"
+          },
+          {
+            "key": "ip_pool",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, any emails sent with this SMTP user will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint."
+          },
+          {
+            "key": "feedback_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings. Default: false"
+          },
+          {
+            "key": "feedback_domain",
+            "optional": true,
+            "type": "string",
+            "description": "The domain to insert into the custom feedback links via the unsubscribe footer. Default: blankWarning: In order to use the SMTP2go feedback handling feature, this parameter needs to be set to…"
+          },
+          {
+            "key": "feedback_html",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML content to insert into the custom feedback email body via the unsubscribe footer. Default: blank System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address =…"
+          },
+          {
+            "key": "feedback_text",
+            "optional": true,
+            "type": "string",
+            "description": "The text content to insert into the custom feedback email body via the unsubscribe footer. Default: blankSystem Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address =…"
+          },
+          {
+            "key": "open_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, open tracking will be enabled for this user. Default: false"
+          },
+          {
+            "key": "click_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, click tracking will be enabled for this user. Default: false"
+          },
+          {
+            "key": "archive_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, archiving (available on paid plans) will be enabled for this user. Default: false."
+          },
+          {
+            "key": "audit_email",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, this email will be BCC'd on all emails sent by this SMTP User"
+          },
+          {
+            "key": "bounce_notifications",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the…"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The initial status of the SMTP user, one of ['allowed', 'blocked', 'sandbox'], defaults to 'allowed'"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ results?: { comments?: string | null, username?: string | null, email_password?: string | null, sending_allowed?: boolean | null, custom_ratelimit?: boolean | null, custom_ratelimit_value?: number | null, custom_ratelimit_period?: string | null, default_ratelimit_value?: string | null, default_ratelimit_period?: string | null, ippool?: number | null, description?: string | null, feedback_enabled?: boolean | null, feedback_domain?: string | null, feedback_html?: string | null, feedback_text?: string | null, archive_enabled?: boolean | null, open_tracking_enabled?: boolean | null, audit_email?: string | null, bounce_notifications?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.smtpUsers.edit",
+      "shortPath": "smtpUsers.edit",
+      "description": "Edit SMTP user details: update an SMTP user's details with the parameters passed. Full details of the available options for SMTP user accounts is found in the SMTP User Guide.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "A valid username of your existing SMTP User that you wish to edit"
+          },
+          {
+            "key": "email_password",
+            "optional": true,
+            "type": "string",
+            "description": "A valid password for your new SMTP User. Must have an entropy of at least 64 bits. Consider using a password generator or leave blank for an auto generated value. Ideally contain at least: 12…"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A comment or description of your new SMTP User"
+          },
+          {
+            "key": "custom_ratelimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period."
+          },
+          {
+            "key": "custom_ratelimit_value",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, defines the maximum number of emails this user can send in the custom_ratelimit_period. Values: 1 to 2147483647"
+          },
+          {
+            "key": "custom_ratelimit_period",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value. Syntax: \" {hour[s]|day[s]|week[s]|month[s]}[,hh:mm:ss]\". Examples: \"1…"
+          },
+          {
+            "key": "ip_pool",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, any emails sent with this SMTP user will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint."
+          },
+          {
+            "key": "feedback_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings. Default: false"
+          },
+          {
+            "key": "feedback_domain",
+            "optional": true,
+            "type": "string",
+            "description": "The domain to insert into the custom feedback links via the unsubscribe footer"
+          },
+          {
+            "key": "feedback_html",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML content to insert into the custom feedback email body via the unsubscribe footer"
+          },
+          {
+            "key": "feedback_text",
+            "optional": true,
+            "type": "string",
+            "description": "The text content to insert into the custom feedback email body via the unsubscribe footer"
+          },
+          {
+            "key": "open_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, open tracking will be enabled for this user. Default: false"
+          },
+          {
+            "key": "click_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, click tracking will be enabled for this user. Default: false"
+          },
+          {
+            "key": "archive_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, archiving will be enabled for this user. Default: false"
+          },
+          {
+            "key": "audit_email",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, this email will be BCC'd on all emails sent by this SMTP User"
+          },
+          {
+            "key": "bounce_notifications",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the…"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "If passed will set the status of the SMTP user, one of ['allowed', 'blocked', 'sandbox']"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ results?: { comments?: string | null, username?: string | null, email_password?: string | null, sending_allowed?: boolean | null, custom_ratelimit?: boolean | null, custom_ratelimit_value?: number | null, custom_ratelimit_period?: string | null, default_ratelimit_value?: string | null, default_ratelimit_period?: string | null, ippool?: number | null, description?: string | null, feedback_enabled?: boolean | null, feedback_domain?: string | null, feedback_html?: string | null, feedback_text?: string | null, archive_enabled?: boolean | null, open_tracking_enabled?: boolean | null, audit_email?: string | null, bounce_notifications?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.smtpUsers.list",
+      "shortPath": "smtpUsers.list",
+      "description": "View SMTP users: returns a list of all SMTP users that are managed by this account, or details of a specific user, when you include the [username] in your request. If no users are…",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, a valid SMTP2GO username of your existing SMTP User that you wish to view"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ results?: { comments?: string | null, username?: string | null, email_password?: string | null, sending_allowed?: boolean | null, custom_ratelimit?: boolean | null, custom_ratelimit_value?: number | null, custom_ratelimit_period?: string | null, default_ratelimit_value?: string | null, default_ratelimit_period?: string | null, ippool?: number | null, description?: string | null, feedback_enabled?: boolean | null, feedback_domain?: string | null, feedback_html?: string | null, feedback_text?: string | null, archive_enabled?: boolean | null, open_tracking_enabled?: boolean | null, audit_email?: string | null, bounce_notifications?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.smtpUsers.patch",
+      "shortPath": "smtpUsers.patch",
+      "description": "Patch an SMTP user: patch an existing SMTP user ignoring missing properties",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "A valid username of your existing SMTP User that you wish to edit"
+          },
+          {
+            "key": "email_password",
+            "optional": true,
+            "type": "string",
+            "description": "A valid SMTP2GO password for your existing SMTP User. Must have an entropy of at least 64 bits. Consider using a password generator or leave blank for an auto generated value."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "A comment or description of the SMTP user"
+          },
+          {
+            "key": "custom_ratelimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period."
+          },
+          {
+            "key": "custom_ratelimit_value",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true."
+          },
+          {
+            "key": "custom_ratelimit_period",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: \"\\ [hour[s]|day[s]|week[s]|month[s]] [hh:mm:ss]\".Examples:…"
+          },
+          {
+            "key": "ip_pool",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, any emails sent with this API key will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint."
+          },
+          {
+            "key": "feedback_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings."
+          },
+          {
+            "key": "feedback_html",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "feedback_text",
+            "optional": true,
+            "type": "string",
+            "description": "The text content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%%"
+          },
+          {
+            "key": "open_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, open tracking will be enabled for this SMTP user."
+          },
+          {
+            "key": "click_tracking_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, click tracking will be enabled for this SMTP user."
+          },
+          {
+            "key": "archive_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, archiving (available on paid plans) will be enabled for this SMTP user."
+          },
+          {
+            "key": "audit_email",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, this email will be BCC'd on all emails sent by this SMTP user."
+          },
+          {
+            "key": "bounce_notifications",
+            "optional": true,
+            "type": "string",
+            "description": "If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the…"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The initial status of the SMTP user, one of ['allowed', 'blocked', 'sandbox']."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ results?: { comments?: string | null, username?: string | null, email_password?: string | null, sending_allowed?: boolean | null, custom_ratelimit?: boolean | null, custom_ratelimit_value?: number | null, custom_ratelimit_period?: string | null, default_ratelimit_value?: string | null, default_ratelimit_period?: string | null, ippool?: number | null, description?: string | null, feedback_enabled?: boolean | null, feedback_domain?: string | null, feedback_html?: string | null, feedback_text?: string | null, archive_enabled?: boolean | null, open_tracking_enabled?: boolean | null, audit_email?: string | null, bounce_notifications?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.smtpUsers.remove",
+      "shortPath": "smtpUsers.remove",
+      "description": "Remove an SMTP user: remove an SMTP user from your account (deletes the SMTP login)",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "A valid SMTP2GO username of your existing SMTP User that you wish to remove"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string",
+            "description": "If you wish to make this API call on behalf of a subaccount then include its unique ID here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ results?: { comments?: string | null, username?: string | null, email_password?: string | null, sending_allowed?: boolean | null, custom_ratelimit?: boolean | null, custom_ratelimit_value?: number | null, custom_ratelimit_period?: string | null, default_ratelimit_value?: string | null, default_ratelimit_period?: string | null, ippool?: number | null, description?: string | null, feedback_enabled?: boolean | null, feedback_domain?: string | null, feedback_html?: string | null, feedback_text?: string | null, archive_enabled?: boolean | null, open_tracking_enabled?: boolean | null, audit_email?: string | null, bounce_notifications?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.stats.bounces",
+      "shortPath": "stats.bounces",
+      "description": "Read bounce counts (hard, soft, rejects) over the last 30 days or a given window, per SMTP user or account-wide",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Restrict to one SMTP user; defaults to the whole account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ emails?: number | null, hardbounces?: number | null, softbounces?: number | null, rejects?: number | null, bounce_percent?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.stats.cycle",
+      "shortPath": "stats.cycle",
+      "description": "Read the current billing cycle: emails sent, remaining and the plan cap",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ cycle_start?: string | null, cycle_end?: string | null, cycle_used?: number | null, cycle_remaining?: number | null, cycle_max?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.stats.history",
+      "shortPath": "stats.history",
+      "description": "Read per-recipient sending history rows with volumes, bounces, opens, clicks and spam reports for a date range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_by",
+            "optional": true,
+            "type": "string",
+            "description": "Group the rows, such as by day or by email_address."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subaccounts",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ count?: number | null, history: { email_address?: string | null, used?: number | null, bytecount?: number | null, avgsize?: number | null, lastip?: string | null, bounces?: number | null, clicks?: number | null, opens?: number | null, rejects?: number | null, spam?: number | null, unsubscribes?: number | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.stats.spam",
+      "shortPath": "stats.spam",
+      "description": "Read spam-complaint counts over the last 30 days or a given window",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ emails?: number | null, spams?: number | null, rejects?: number | null, spam_percent?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.stats.summary",
+      "shortPath": "stats.summary",
+      "description": "Read one combined report: billing cycle usage, bounces, spam, unsubscribes, opens and clicks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ cycle_start?: string | null, cycle_end?: string | null, cycle_used?: number | null, cycle_remaining?: number | null, cycle_max?: number | null, email_count?: number | null, hardbounces?: number | null, softbounces?: number | null, bounce_rejects?: number | null, bounce_percent?: string | null, spam_emails?: number | null, spam_rejects?: number | null, spam_percent?: string | null, unsubscribes?: number | null, unsubscribe_percent?: string | null, opens?: number | null, clicks?: number | null, rejects?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.stats.unsubscribes",
+      "shortPath": "stats.unsubscribes",
+      "description": "Read unsubscribe counts over the last 30 days or a given window",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ emails?: number | null, unsubscribes?: number | null, rejects?: number | null, unsubscribe_percent?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.subaccounts.add",
+      "shortPath": "subaccounts.add",
+      "description": "Add a subaccount: adds a new subaccount on your master account. Note: This end-point is rate limited to 50 calls per hour. (emails an invitation when subaccount_email is set)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fullname",
+            "optional": false,
+            "type": "string",
+            "description": "A full name used for the subaccount"
+          },
+          {
+            "key": "subaccount_email",
+            "optional": true,
+            "type": "string",
+            "description": "An optional email address for the first team member in the subaccount. An email invitation will be sent to this address."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The number of emails the subaccount is allowed to send per billing cycle. Valid values:2000, 5000, 10000, 20000, 30000, 40000, 50000, 60000, 80000, 100000, 250000, 500000, 1000000, 2000000, 3000000,…"
+          },
+          {
+            "key": "dedicated_ip",
+            "optional": true,
+            "type": "boolean",
+            "description": "Auto assign a dedicated IP to the subaccount (Only available if limit is greater than 100,000)"
+          },
+          {
+            "key": "archiving",
+            "optional": true,
+            "type": "boolean",
+            "description": "Choose whether the subaccount is allowed to enable archiving. You still need to turn on archiving for individual senders within the subaccount."
+          },
+          {
+            "key": "enforce_2fa",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enforce team members of this subaccount to use 2FA."
+          },
+          {
+            "key": "enable_sms",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable SMS messaging for the subaccount. Additional charges apply."
+          },
+          {
+            "key": "sms_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Your subaccount will be able to send up to this monthly limit of SMS messages. Their sending will also be limited by the master account's overall monthly limit."
+          },
+          {
+            "key": "ip_pool",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, will set the default ip_pool of this subaccount and any emails sent will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, id?: string | null, plan_size?: number | null, plan_used?: number | null, plan_remaining?: number | null, state?: string | null, dedicated_ip?: boolean | null, archiving?: boolean | null, enforce_2fa?: boolean | null, sms_enabled?: boolean | null, sms_limit?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.subaccounts.close",
+      "shortPath": "subaccounts.close",
+      "description": "Close a subaccount: changes the status of an Active subaccount to Closed (stops the subaccount sending)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the subaccount you want to close"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email address of the subaccount you want to close"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.subaccounts.edit",
+      "shortPath": "subaccounts.edit",
+      "description": "Update a subaccount: changes the details on an existing subaccount",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The id of an existing subaccount"
+          },
+          {
+            "key": "fullname",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, will set to the new full name for the subaccount"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "If provided, will set to the new limit for the subaccount"
+          },
+          {
+            "key": "dedicated_ip",
+            "optional": true,
+            "type": "boolean",
+            "description": "If provided, will set to the new dedicated IP address for the subaccount (If limit is greater than 100,000)"
+          },
+          {
+            "key": "archiving",
+            "optional": true,
+            "type": "boolean",
+            "description": "Choose whether the subaccount is allowed to enable archiving. You still need to turn on archiving for individual senders within the subaccount."
+          },
+          {
+            "key": "enforce_2fa",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enforce team members of this subaccount to use 2FA."
+          },
+          {
+            "key": "enable_sms",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable SMS messaging for the subaccount. Additional charges apply."
+          },
+          {
+            "key": "sms_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Your subaccount will be able to send up to this monthly limit of SMS messages. Their sending will also be limited by the master account's overall monthly limit."
+          },
+          {
+            "key": "ip_pool",
+            "optional": true,
+            "type": "number",
+            "description": "If passed, will set the default ip_pool of this subaccount and any emails sent will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, id?: string | null, plan_size?: number | null, plan_used?: number | null, plan_remaining?: number | null, state?: string | null, dedicated_ip?: boolean | null, archiving?: boolean | null, enforce_2fa?: boolean | null, sms_enabled?: boolean | null, sms_limit?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.subaccounts.reopen",
+      "shortPath": "subaccounts.reopen",
+      "description": "Reopen a closed subaccount: changes the status of a Closed subaccount back to Active",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email address of the subaccount you want to reopen"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the subaccount you want to reopen"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.subaccounts.search",
+      "shortPath": "subaccounts.search",
+      "description": "View subaccounts: returns any subaccounts that match search criteria",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fuzzy_search",
+            "optional": true,
+            "type": "boolean",
+            "description": "Determines if search terms match complete field values and are case sensitive (false) or partial fields and are case insensitive (true). Default: true"
+          },
+          {
+            "key": "search_terms",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return subaccounts with one or more of the strings in the following array.Note: See 'fuzzy_search' for impact on case sensitivity"
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "string",
+            "description": "Controls which states you will be searched Valid values: all, active, closed, suspended"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "string",
+            "description": "Sort direction, sorts either asc or desc by subaccount name"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of subaccounts to retrieve per call"
+          },
+          {
+            "key": "continue_token",
+            "optional": true,
+            "type": "string",
+            "description": "A token provided by a prior call to this endpoint, passing this will cause it to fetch the next page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ continue_token?: string | null, total_count?: number | null, subaccounts?: { email?: string | null, state?: string | null, plan_size?: number | null, plan_remaining?: number | null, plan_used?: number | null, name?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.suppressions.add",
+      "shortPath": "suppressions.add",
+      "description": "Block future sends to one email address, optionally scoped to a subaccount",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_address",
+            "optional": false,
+            "type": "string",
+            "description": "The address to stop sending to."
+          },
+          {
+            "key": "block_description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ added?: boolean | null, email_address?: string | null, block_description?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.suppressions.list",
+      "shortPath": "suppressions.list",
+      "description": "List suppressed addresses with their block reasons, filtered by address, block type or date, with a continue_token for the next page",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "suppression_types",
+            "optional": true,
+            "type": "string[]",
+            "description": "Restrict the results to these types: 'manual', 'spam', 'unsubscribe', 'bounce', 'compliance'."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only suppressions added on or after this date (YYYY-MM-DD)."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only suppressions added on or before this date (YYYY-MM-DD)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "continue_token",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ results: { email_address?: string | null, reason?: string | null, block_description?: string | null, complaint?: string | null, subject?: string | null, timestamp?: string | null }[], total_results?: number | null, continue_token?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.suppressions.remove",
+      "shortPath": "suppressions.remove",
+      "description": "Lift the given block types for one email address, reporting per reason whether it was removed",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_address",
+            "optional": false,
+            "type": "string",
+            "description": "The address to unblock."
+          },
+          {
+            "key": "reasons",
+            "optional": true,
+            "type": "string[]",
+            "description": "Block types to remove; the API defaults to ['manual', 'spam']."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ suppressions: { email_address?: string | null, reason?: string | null, removed?: boolean | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.templates.add",
+      "shortPath": "templates.add",
+      "description": "Create a template; the caller picks the template id, subject and both HTML and text bodies are required",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "A caller-chosen id for the new template."
+          },
+          {
+            "key": "template_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "html_body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text_body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "template_variables",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, template_name?: string | null, name?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, template_variables?: Record<string, any> | null, tags?: string[] | null, last_updated?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete a template by id; the answer's data carries a confirmation string",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The template to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.templates.edit",
+      "shortPath": "templates.edit",
+      "description": "Change a template by id, optionally moving it to a new id",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The template to change."
+          },
+          {
+            "key": "new_id",
+            "optional": true,
+            "type": "string",
+            "description": "Move the template to a new id."
+          },
+          {
+            "key": "template_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html_body",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text_body",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "template_variables",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, template_name?: string | null, name?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, template_variables?: Record<string, any> | null, tags?: string[] | null, last_updated?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List email templates by name or tag, one page of 100 at a time with a continue_token",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fuzzy_search",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "search_terms",
+            "optional": true,
+            "type": "string[]",
+            "description": "Terms matched against template names."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 100."
+          },
+          {
+            "key": "continue_token",
+            "optional": true,
+            "type": "string",
+            "description": "The continue_token from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ templates: { id?: string | null, name?: string | null, template_name?: string | null, subject?: string | null, tags?: string[] | null, last_updated?: string | null }[], total_count?: number | null, continue_token?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.templates.view",
+      "shortPath": "templates.view",
+      "description": "Read one template with its subject, HTML and text bodies, tags and variables",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The template id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, tags?: string[] | null, template_variables?: Record<string, any> | null, last_updated?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.webhooks.add",
+      "shortPath": "webhooks.add",
+      "description": "Register a webhook URL for chosen email (or SMS) events, in form or JSON output, with optional auth headers",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The https URL events are posted to."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[]",
+            "description": "Email events to receive: 'delivered', 'unsubscribe', 'spam', 'bounce', 'processed', 'reject', 'click', 'open'. Defaults to all."
+          },
+          {
+            "key": "sms_events",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Email headers echoed to the webhook."
+          },
+          {
+            "key": "usernames",
+            "optional": true,
+            "type": "string[]",
+            "description": "Restrict the webhook to these SMTP users."
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "form | json",
+            "description": "Defaults to 'form'."
+          },
+          {
+            "key": "auth_header_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "auth_header_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_headers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Extra headers sent with every delivery."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, url?: string | null, events?: string[] | null, sms_events?: string[] | null, headers?: string | string[] | null, usernames?: string | string[] | null, output_format?: string | null, auth_header_type?: string | null, auth_header_value?: string | null, disabled?: boolean | null, custom_headers?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.webhooks.edit",
+      "shortPath": "webhooks.edit",
+      "description": "Change a webhook registration by id; the edit replaces its settings, so pass url every time and auth_header_type/auth_header_value again or the Authorization header is dropped",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The webhook registration to change."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The webhook URL; required on every edit, even when unchanged."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "sms_events",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "usernames",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "form | json"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auth_header_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "auth_header_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_headers",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, url?: string | null, events?: string[] | null, sms_events?: string[] | null, headers?: string | string[] | null, usernames?: string | string[] | null, output_format?: string | null, auth_header_type?: string | null, auth_header_value?: string | null, disabled?: boolean | null, custom_headers?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "Read the account webhook registration with its events, output format and auth header settings",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, url?: string | null, events?: string[] | null, sms_events?: string[] | null, headers?: string | string[] | null, usernames?: string | string[] | null, output_format?: string | null, auth_header_type?: string | null, auth_header_value?: string | null, disabled?: boolean | null, custom_headers?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smtp2go.api.webhooks.remove",
+      "shortPath": "webhooks.remove",
+      "description": "Remove a webhook registration by id; deliveries to that URL stop",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The webhook registration to remove."
+          },
+          {
+            "key": "subaccount_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, url?: string | null, events?: string[] | null, sms_events?: string[] | null, headers?: string | string[] | null, usernames?: string | string[] | null, output_format?: string | null, auth_header_type?: string | null, auth_header_value?: string | null, disabled?: boolean | null, custom_headers?: string[] | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "smtp2go.webhooks.email.event",
+      "shortPath": "email.event",
+      "description": "An email event: processed, delivered, open, click, bounce, spam, unsubscribe, resubscribe, reject (the \"event\" parameter)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message-id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sendtime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rcpt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "string | string[] | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auth",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "host",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bounce",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user-agent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "read-secs",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client-device",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client-os",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "geoip-country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "srchost",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: string, id?: string | number | null, email_id?: string | null, message-id?: string | null, time?: string | number | null, sendtime?: string | number | null, sender?: string | null, from?: string | null, from_address?: string | null, from_name?: string | null, rcpt?: string | null, recipients?: string | string[] | null, subject?: string | null, auth?: string | null, host?: string | null, message?: string | null, bounce?: string | null, user-agent?: string | null, read-secs?: string | number | null, client?: string | null, client-device?: string | null, client-os?: string | null, geoip-country?: string | null, srchost?: string | null }",
+      "usageExample": "smtp2go({\n    webhookHooks: {\n        email: {\n            event: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "smtp2go.webhooks.sms.event",
+      "shortPath": "sms.event",
+      "description": "An SMS event: sms_sending, sms_submitted, sms_delivered, sms_failed, sms_rejected (the \"event\" parameter)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "destination_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sender_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status_code",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "retry_count",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "received_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submitted_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "responseType": "{ event: string, id?: string | number | null, message_id?: string | null, destination_number?: string | null, source_number?: string | null, sender_email?: string | null, status_code?: string | number | null, region?: string | null, retry_count?: string | number | null, received_timestamp?: string | number | null, submitted_timestamp?: string | number | null }",
+      "usageExample": "smtp2go({\n    webhookHooks: {\n        sms: {\n            event: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
