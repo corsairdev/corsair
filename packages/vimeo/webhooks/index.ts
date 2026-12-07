@@ -101,7 +101,10 @@ function handlerFor(type: Payload['webhook_type']): Handler {
 	return {
 		match: ({ body }) => schema.safeParse(readBody(body)).success,
 		handler: async (ctx, request) => {
-			if (!verifyVimeoWebhook(ctx.key, request)) {
+			if (
+				request.hubVerified !== true &&
+				!verifyVimeoWebhook(ctx.key, request)
+			) {
 				return {
 					success: false,
 					statusCode: 401,

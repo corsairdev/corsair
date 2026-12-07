@@ -157,3 +157,40 @@ it('uses Bearer authentication and the Vimeo versioned Accept header', async () 
 		api().videos.getThumbnail({ video_id: 174560759, picture_id: 581495283 }),
 	).resolves.toEqual(thumbnail);
 });
+
+it('decodes the vendor JSON media type returned by Vimeo 3.4', async () => {
+	const body = { uri: '/videos/258684937', name: 'A Vimeo video' };
+	global.fetch = jest.fn(async () =>
+		Response.json(body, {
+			headers: {
+				'content-type': 'application/vnd.vimeo.video+json; version=3.4',
+			},
+		}),
+	);
+	await expect(api().videos.get({ video_id: 258684937 })).resolves.toEqual(
+		body,
+	);
+});
+
+it('removes the submitted file password from upstream error details', async () => {
+	global.fetch = jest.fn(async () =>
+		Response.json(
+			{
+				error: 'The password fixture-private-password is invalid',
+			},
+			{ status: 400 },
+		),
+	);
+	const failure: unknown = await api()
+		.files.getPublic({
+			file_id: 'fixture-file',
+			password: 'fixture-private-password',
+		})
+		.catch((cause: unknown) => cause);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(failure).toMatchObject({
+		status: 400,
+		message: 'Vimeo 400: The password [REDACTED] is invalid',
+	});
+	expect(JSON.stringify(failure)).not.toContain('fixture-private-password');
+});

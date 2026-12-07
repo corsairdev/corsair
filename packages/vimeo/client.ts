@@ -190,7 +190,13 @@ export async function makeVimeoRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				options.query,
+			);
 		}
 		throw error;
 	}
@@ -216,13 +222,17 @@ export function withoutRequestData(
 	key?: string,
 	base: string = VIMEO_API_BASE,
 	sensitive: readonly string[] = [],
+	originalQuery?: Record<string, unknown>,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings({
+			...error.request,
+			query: originalQuery ?? error.request.query,
+		}),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = vimeoErrorMessage(error.status, error.statusText, body);
@@ -605,6 +615,7 @@ export async function makeVimeoHeaderPagedRequest(
 				ctx.key,
 				base,
 				options.sensitive,
+				options.query,
 			);
 		}
 		// `unknown` because the page body is validated by the operation's output schema.

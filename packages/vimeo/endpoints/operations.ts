@@ -451,16 +451,32 @@ export function createVimeoOperation<Id extends VimeoOperationId>(
 				nextCursor: nextCursorFrom(id, paging.header, page.header),
 			};
 		} else {
-			let result = await makeVimeoRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Vimeo answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`Vimeo ${id} answered with an HTML page, not JSON`);
+			const raw = await makeVimeoRequest(ctx, {
+				...request,
+				responseType: 'binary',
+			});
+			let result = raw;
+			if (isBinaryResponse(raw)) {
+				const type = raw.contentType?.split(';')[0]?.trim().toLowerCase() ?? '';
+				const json =
+					type === 'application/json' ||
+					type === 'application/problem+json' ||
+					/^application\/vnd\.vimeo\.[a-z0-9.-]+\+json$/.test(type);
+				const text = new TextDecoder().decode(raw.bytes);
+				if (type === 'text/html' || /^\s*<(!doctype|html)/i.test(text)) {
+					throw new Error(`Vimeo ${id} answered with an HTML page, not JSON`);
+				}
+				result =
+					json || (operation.emptyOk && !text.trim())
+						? decodeMaybeEmpty(id, raw)
+						: text;
 			}
-			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
-			}
-			response = result === EMPTY ? { success: true } : result;
+			response =
+				result === EMPTY
+					? operation.emptyOk
+						? { success: true }
+						: undefined
+					: result;
 		}
 
 		// The output schema is built from the documented response; a body that
