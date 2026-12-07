@@ -503,11 +503,10 @@ export type {
 	WebhookTree,
 } from './webhooks';
 export type {
-	ApplyEventsResult,
-	CorsairEvent,
+	ApplyChangesResult,
 	EntityChange,
-} from './webhooks/events';
-export { ApplyEventsError, applyEvents } from './webhooks/events';
+} from './webhooks/changes';
+export { ApplyChangesError, applyChanges } from './webhooks/changes';
 export { googleChannelSubscribe } from './webhooks/google-channel-subscribe';
 export {
 	MS_GRAPH_API_BASE,

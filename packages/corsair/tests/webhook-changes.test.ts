@@ -2,12 +2,11 @@ import Database from 'better-sqlite3';
 import { Kysely, SqliteDialect } from 'kysely';
 import { z } from 'zod';
 import { createCorsair } from '../core';
-import type { CorsairEvent, EntityChange } from '../core/webhooks/events';
 import {
-	ApplyEventsError,
-	applyEvents,
+	ApplyChangesError,
+	applyChanges,
 	isNewerTime,
-} from '../core/webhooks/events';
+} from '../core/webhooks/changes';
 import type { CorsairKyselyDatabase } from '../db/kysely/database';
 import { SqliteDatePlugin } from '../db/kysely/sqlite-date-plugin';
 import { setupCorsair } from '../setup';
@@ -27,13 +26,6 @@ function fakeStore(initial: Record<string, Row> = {}) {
 		deleteByEntityId: async (id: string) => rows.delete(id),
 	};
 }
-
-const event = (...changes: EntityChange[]): CorsairEvent => ({
-	key: 'k',
-	kind: 'test',
-	happenedAt: '2026-12-07T00:00:00.000Z',
-	changes,
-});
 
 describe('isNewerTime', () => {
 	it.each([
@@ -65,11 +57,11 @@ describe('isNewerTime', () => {
 	});
 });
 
-describe('applyEvents', () => {
+describe('applyChanges', () => {
 	it('writes a change with no stored row', async () => {
 		const messages = fakeStore();
-		const res = await applyEvents({ db: { messages } }, [
-			event({ type: 'messages', id: 'm1', data: { text: 'hi' } }),
+		const res = await applyChanges({ db: { messages } }, [
+			{ type: 'messages', id: 'm1', data: { text: 'hi' } },
 		]);
 		expect(messages.rows.get('m1')).toEqual({ text: 'hi' });
 		expect(res).toEqual({
@@ -82,24 +74,24 @@ describe('applyEvents', () => {
 
 	it('replaces the stored row wholesale', async () => {
 		const messages = fakeStore({ m1: { text: 'old', extra: 1 } });
-		await applyEvents({ db: { messages } }, [
-			event({ type: 'messages', id: 'm1', data: { text: 'new' } }),
+		await applyChanges({ db: { messages } }, [
+			{ type: 'messages', id: 'm1', data: { text: 'new' } },
 		]);
 		expect(messages.rows.get('m1')).toEqual({ text: 'new' });
 	});
 
 	it('deletes a stored row and counts it', async () => {
 		const messages = fakeStore({ m1: { text: 'x' } });
-		const res = await applyEvents({ db: { messages } }, [
-			event({ type: 'messages', id: 'm1', deleted: true }),
+		const res = await applyChanges({ db: { messages } }, [
+			{ type: 'messages', id: 'm1', deleted: true },
 		]);
 		expect(messages.rows.has('m1')).toBe(false);
 		expect(res).toEqual({ written: 0, deleted: 1, skipped: 0, ids: [] });
 	});
 
 	it('deleting a missing row is not an error and counts as skipped', async () => {
-		const res = await applyEvents({ db: { messages: fakeStore() } }, [
-			event({ type: 'messages', id: 'gone', deleted: true }),
+		const res = await applyChanges({ db: { messages: fakeStore() } }, [
+			{ type: 'messages', id: 'gone', deleted: true },
 		]);
 		expect(res).toEqual({ written: 0, deleted: 0, skipped: 1, ids: [] });
 	});
@@ -107,8 +99,8 @@ describe('applyEvents', () => {
 	describe('newerBy', () => {
 		const run = async (stored: Row | undefined, incoming: Row) => {
 			const messages = fakeStore(stored ? { m1: stored } : {});
-			const res = await applyEvents({ db: { messages } }, [
-				event({ type: 'messages', id: 'm1', data: incoming, newerBy: 'ts' }),
+			const res = await applyChanges({ db: { messages } }, [
+				{ type: 'messages', id: 'm1', data: incoming, newerBy: 'ts' },
 			]);
 			return { res, row: messages.rows.get('m1') };
 		};
@@ -140,27 +132,25 @@ describe('applyEvents', () => {
 
 	it('returns ids only for written changes, in change order', async () => {
 		const messages = fakeStore({ old: { ts: '10' } });
-		const res = await applyEvents({ db: { messages } }, [
-			event(
-				{ type: 'messages', id: 'a', data: { ts: '1' } },
-				{ type: 'messages', id: 'old', data: { ts: '9' }, newerBy: 'ts' },
-				{ type: 'messages', id: 'gone', deleted: true },
-				{ type: 'messages', id: 'b', data: { ts: '2' } },
-			),
+		const res = await applyChanges({ db: { messages } }, [
+			{ type: 'messages', id: 'a', data: { ts: '1' } },
+			{ type: 'messages', id: 'old', data: { ts: '9' }, newerBy: 'ts' },
+			{ type: 'messages', id: 'gone', deleted: true },
+			{ type: 'messages', id: 'b', data: { ts: '2' } },
 		]);
 		expect(res.ids).toEqual(['row-a', 'row-b']);
 	});
 
-	it('applies changes in order across events', async () => {
+	it('applies changes in order across calls', async () => {
 		const messages = fakeStore();
-		await applyEvents({ db: { messages } }, [
-			event({ type: 'messages', id: 'm1', data: { text: 'a' } }),
-			event({ type: 'messages', id: 'm1', deleted: true }),
+		await applyChanges({ db: { messages } }, [
+			{ type: 'messages', id: 'm1', data: { text: 'a' } },
+			{ type: 'messages', id: 'm1', deleted: true },
 		]);
 		expect(messages.rows.has('m1')).toBe(false);
-		await applyEvents({ db: { messages } }, [
-			event({ type: 'messages', id: 'm1', deleted: true }),
-			event({ type: 'messages', id: 'm1', data: { text: 'b' } }),
+		await applyChanges({ db: { messages } }, [
+			{ type: 'messages', id: 'm1', deleted: true },
+			{ type: 'messages', id: 'm1', data: { text: 'b' } },
 		]);
 		expect(messages.rows.get('m1')).toEqual({ text: 'b' });
 	});
@@ -173,15 +163,13 @@ describe('applyEvents', () => {
 				throw new Error('db down');
 			},
 		};
-		const err = await applyEvents({ db: { messages, boom } }, [
-			event(
-				{ type: 'nope', id: 'x', data: {} },
-				{ type: 'boom', id: 'b1', data: {} },
-				{ type: 'messages', id: 'empty' },
-				{ type: 'messages', id: 'ok', data: { text: 'fine' } },
-			),
+		const err = await applyChanges({ db: { messages, boom } }, [
+			{ type: 'nope', id: 'x', data: {} },
+			{ type: 'boom', id: 'b1', data: {} },
+			{ type: 'messages', id: 'empty' },
+			{ type: 'messages', id: 'ok', data: { text: 'fine' } },
 		]).catch((e) => e);
-		expect(err).toBeInstanceOf(ApplyEventsError);
+		expect(err).toBeInstanceOf(ApplyChangesError);
 		expect(err.failed).toEqual([
 			{ type: 'nope', id: 'x', reason: 'no entity type "nope" on this plugin' },
 			{ type: 'boom', id: 'b1', reason: 'db down' },
@@ -196,7 +184,7 @@ describe('applyEvents', () => {
 	});
 });
 
-describe('applyEvents on sealed rows (sqlite)', () => {
+describe('applyChanges on sealed rows (sqlite)', () => {
 	const schema = {
 		version: '1',
 		entities: { messages: z.object({ text: z.string(), ts: z.string() }) },
@@ -247,30 +235,36 @@ describe('applyEvents on sealed rows (sqlite)', () => {
 			testDb.db.selectFrom('corsair_entities').select('data').execute();
 		const stored = async () =>
 			(await corsair.slack.db.messages.findByEntityId('m1'))?.data;
-		const put = (ts: string, text: string) =>
-			event({ type: 'messages', id: 'm1', data: { text, ts }, newerBy: 'ts' });
+		const put = (ts: string, text: string) => ({
+			type: 'messages',
+			id: 'm1',
+			data: { text, ts },
+			newerBy: 'ts',
+		});
 
-		await applyEvents(ctx, [put('1796660000.000200', 'first')]);
+		await applyChanges(ctx, [put('1796660000.000200', 'first')]);
 		const [row] = await raw();
 		expect(String(row!.data)).toContain('_corsair_enc');
 		expect(String(row!.data)).not.toContain('first');
 
-		const skipped = await applyEvents(ctx, [put('1796660000.000100', 'stale')]);
+		const skipped = await applyChanges(ctx, [
+			put('1796660000.000100', 'stale'),
+		]);
 		expect(skipped).toEqual({ written: 0, deleted: 0, skipped: 1, ids: [] });
 		expect(await stored()).toEqual({
 			text: 'first',
 			ts: '1796660000.000200',
 		});
 
-		const newer = await applyEvents(ctx, [put('1796660000.000300', 'second')]);
+		const newer = await applyChanges(ctx, [put('1796660000.000300', 'second')]);
 		expect(newer.written).toBe(1);
 		expect(newer.ids).toEqual([
 			(await corsair.slack.db.messages.findByEntityId('m1'))?.id,
 		]);
 		expect((await stored())?.text).toBe('second');
 
-		const deleted = await applyEvents(ctx, [
-			event({ type: 'messages', id: 'm1', deleted: true }),
+		const deleted = await applyChanges(ctx, [
+			{ type: 'messages', id: 'm1', deleted: true },
 		]);
 		expect(deleted).toEqual({ written: 0, deleted: 1, skipped: 0, ids: [] });
 		expect(await raw()).toHaveLength(0);

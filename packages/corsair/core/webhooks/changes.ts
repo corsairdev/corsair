@@ -9,14 +9,7 @@ export type EntityChange = {
 	newerBy?: string;
 };
 
-export type CorsairEvent = {
-	key: string;
-	kind: string;
-	happenedAt: string;
-	changes: EntityChange[];
-};
-
-export type ApplyEventsResult = {
+export type ApplyChangesResult = {
 	written: number;
 	deleted: number;
 	skipped: number;
@@ -24,21 +17,21 @@ export type ApplyEventsResult = {
 	ids: string[];
 };
 
-// The narrow slice of a plugin's entity client that applyEvents uses; record data is plugin-specific (see EntityChange.data).
+// The narrow slice of a plugin's entity client that applyChanges uses; record data is plugin-specific (see EntityChange.data).
 type EntityStore = {
 	findByEntityId(id: string): Promise<{ data: unknown } | null>;
 	upsertByEntityId(id: string, data: unknown): Promise<{ id: string }>;
 	deleteByEntityId(id: string): Promise<boolean>;
 };
 
-export class ApplyEventsError extends Error {
+export class ApplyChangesError extends Error {
 	constructor(readonly failed: { type: string; id: string; reason: string }[]) {
 		super(
 			`${failed.length} webhook change(s) failed: ${failed
 				.map((f) => `${f.type}:${f.id} (${f.reason})`)
 				.join('; ')}`,
 		);
-		this.name = 'ApplyEventsError';
+		this.name = 'ApplyChangesError';
 	}
 }
 
@@ -71,19 +64,19 @@ const field = (data: unknown, name: string) =>
 		? (data as Record<string, unknown>)[name]
 		: undefined;
 
-export async function applyEvents(
+export async function applyChanges(
 	ctx: { db: Record<string, EntityStore> },
-	events: CorsairEvent[],
-): Promise<ApplyEventsResult> {
-	const result: ApplyEventsResult = {
+	changes: EntityChange[],
+): Promise<ApplyChangesResult> {
+	const result: ApplyChangesResult = {
 		written: 0,
 		deleted: 0,
 		skipped: 0,
 		ids: [],
 	};
-	const failed: ApplyEventsError['failed'] = [];
+	const failed: ApplyChangesError['failed'] = [];
 
-	for (const change of events.flatMap((e) => e.changes)) {
+	for (const change of changes) {
 		try {
 			const store = ctx.db[change.type];
 			if (!store)
@@ -124,6 +117,6 @@ export async function applyEvents(
 		}
 	}
 
-	if (failed.length) throw new ApplyEventsError(failed);
+	if (failed.length) throw new ApplyChangesError(failed);
 	return result;
 }
