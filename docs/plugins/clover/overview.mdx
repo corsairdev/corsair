@@ -71,7 +71,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Merchant token">
 
 Store the Clover API key before the first call: `pnpm corsair setup --plugin=clover --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
@@ -84,33 +84,24 @@ clover({
 More: [API Key](/concepts/api-key)
 
 </Tab>
-<Tab title="OAuth 2.0">
+<Tab title="OAuth 2.0 (Recommended)">
 
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Clover OAuth app.
+Create a high-trust app in the Clover Developer Dashboard and enable the merchant permissions your integration needs. Use `createCloverAuthorization` to generate the consent URL. Validate the returned state in your application's callback and use `exchangeCloverAuthorizationCode` to exchange the code.
+
+Store `access_token`, `refresh_token`, and `access_token_expiration` as the account's `access_token`, `refresh_token`, and `expires_at`. Add the merchant and app IDs as `merchant_id` and `app_id`. The plugin refreshes and stores rotated tokens before access expires.
 
 ```ts
-clover()
+clover({ authType: 'oauth_2' })
 ```
 
-More: [OAuth 2.0](/concepts/oauth)
+[Clover OAuth reference](https://docs.clover.com/dev/docs/high-trust-app-auth-flow)
 
 </Tab>
 </Tabs>
 
 </Step>
 
-<Step title="Connect a tenant">
-Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
 
-```ts
-const { connectUrl } = await corsair.manage.connect.createLink({
-	plugin: 'clover',
-	tenantId: 'acme',
-});
-// redirect the user's browser to connectUrl
-```
-
-</Step>
 
 </Steps>
 

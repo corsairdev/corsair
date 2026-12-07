@@ -134,3 +134,48 @@ it('exchanges the high-trust authorization code as JSON with Clover', async () =
 		code: 'AUTHORIZATION_CODE',
 	});
 });
+
+it('refreshes an expired token once for concurrent callers and stores the rotated pair', async () => {
+	const now = Math.floor(Date.now() / 1000);
+	const keyBuilder = clover({ sandbox: true }).keyBuilder as (
+		context: unknown,
+		source: 'endpoint',
+	) => Promise<string>;
+	const keys = {
+		get_access_token: jest.fn().mockResolvedValue('expired-token'),
+		get_expires_at: jest.fn().mockResolvedValue(String(now - 1)),
+		get_integration_credentials: jest
+			.fn()
+			.mockResolvedValue({ client_id: 'APP_ID' }),
+		get_refresh_token: jest.fn().mockResolvedValue('old-refresh'),
+		set_refresh_token: jest.fn(),
+		set_access_token: jest.fn(),
+		set_expires_at: jest.fn(),
+	};
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json({
+			access_token: 'new-access',
+			access_token_expiration: now + 3_600,
+			refresh_token: 'new-refresh',
+			refresh_token_expiration: now + 86_400,
+		}),
+	);
+	const context = { authType: 'oauth_2', keys };
+	await expect(
+		Promise.all([
+			keyBuilder(context, 'endpoint'),
+			keyBuilder(context, 'endpoint'),
+		]),
+	).resolves.toEqual(['new-access', 'new-access']);
+	expect(fetch).toHaveBeenCalledTimes(1);
+	const [url, init] = fetch.mock.calls[0] ?? [];
+	expect(url).toBe('https://apisandbox.dev.clover.com/oauth/v2/refresh');
+	expect(init?.method).toBe('POST');
+	expect(JSON.parse(String(init?.body))).toEqual({
+		client_id: 'APP_ID',
+		refresh_token: 'old-refresh',
+	});
+	expect(keys.set_refresh_token).toHaveBeenCalledWith('new-refresh');
+	expect(keys.set_access_token).toHaveBeenCalledWith('new-access');
+	expect(keys.set_expires_at).toHaveBeenCalledWith(String(now + 3_600));
+});
