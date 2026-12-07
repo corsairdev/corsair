@@ -4,6 +4,8 @@
 // make every field optional and nullable and keep unknown fields, matching how
 // the zod output schemas parse. Regenerate rather than edit.
 
+import type { FileOutput } from 'corsair/http';
+
 export type WorkOSJsonValue =
 	| null
 	| boolean
@@ -17,10 +19,10 @@ export const WORKOS_OPERATION_IDS = [
 	'agents.blueprints.delete',
 	'agents.blueprints.get',
 	'agents.blueprints.list',
-	'agents.blueprints.tokens.create',
-	'agents.blueprints.tokens.validate',
 	'agents.blueprints.update',
-	'agents.claims.attempts.update',
+	'agents.blueprintsTokens.create',
+	'agents.blueprintsTokens.validate',
+	'agents.claimsAttempts.update',
 	'agents.credentials.validate',
 	'agents.instances.delete',
 	'agents.instances.get',
@@ -32,53 +34,53 @@ export const WORKOS_OPERATION_IDS = [
 	'agents.sessions.list',
 	'agents.sessions.revoke',
 	'apiKeys.delete',
-	'apiKeys.expire.create',
+	'apiKeys.expire',
 	'apiKeys.validations.create',
 	'auditLogs.actions.list',
-	'auditLogs.actions.schemas.create',
-	'auditLogs.actions.schemas.list',
+	'auditLogs.actionsSchemas.create',
+	'auditLogs.actionsSchemas.list',
 	'auditLogs.events.create',
 	'auditLogs.exports.create',
 	'auditLogs.exports.get',
 	'auth.challenges.verify',
-	'auth.factors.challenge.create',
 	'auth.factors.delete',
-	'auth.factors.enroll.create',
 	'auth.factors.get',
+	'auth.factorsChallenge.create',
+	'auth.factorsEnroll.create',
 	'authenticate.create',
-	'authkit.oauth2.complete.create',
+	'authkit.oauth2Complete.create',
 	'authkitOauthResources.create',
 	'authkitOauthResources.delete',
 	'authkitOauthResources.list',
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment',
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments',
-	'authorization.groups.roleAssignments.create',
-	'authorization.groups.roleAssignments.get',
-	'authorization.groups.roleAssignments.list',
-	'authorization.groups.roleAssignments.replace',
-	'authorization.groups.roleAssignments.update',
-	'authorization.organizationMemberships.check.create',
-	'authorization.organizationMemberships.resources.list',
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions',
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId',
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria',
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById',
-	'authorization.organizationMemberships.roleAssignments.create',
-	'authorization.organizationMemberships.roleAssignments.list',
-	'authorization.organizationMemberships.roleAssignments.update',
-	'authorization.organizations.resources.delete',
-	'authorization.organizations.resources.get',
-	'authorization.organizations.resources.organizationMemberships.list',
-	'authorization.organizations.resources.roleAssignments.list',
-	'authorization.organizations.resources.update',
-	'authorization.organizations.roles.create',
-	'authorization.organizations.roles.delete',
-	'authorization.organizations.roles.get',
-	'authorization.organizations.roles.list',
-	'authorization.organizations.roles.permissions.create',
-	'authorization.organizations.roles.permissions.delete',
-	'authorization.organizations.roles.permissions.replace',
-	'authorization.organizations.roles.update',
+	'authorization.groupsRoleAssignments.create',
+	'authorization.groupsRoleAssignments.delete',
+	'authorization.groupsRoleAssignments.deleteMany',
+	'authorization.groupsRoleAssignments.get',
+	'authorization.groupsRoleAssignments.list',
+	'authorization.groupsRoleAssignments.replace',
+	'authorization.groupsRoleAssignments.update',
+	'authorization.membershipResourcePermissions.list',
+	'authorization.membershipResourcePermissions.listByExternalId',
+	'authorization.organizationMembershipsCheck.create',
+	'authorization.organizationMembershipsResources.list',
+	'authorization.organizationMembershipsRoleAssignments.create',
+	'authorization.organizationMembershipsRoleAssignments.delete',
+	'authorization.organizationMembershipsRoleAssignments.deleteMany',
+	'authorization.organizationMembershipsRoleAssignments.list',
+	'authorization.organizationMembershipsRoleAssignments.update',
+	'authorization.organizationsResources.delete',
+	'authorization.organizationsResources.get',
+	'authorization.organizationsResources.update',
+	'authorization.organizationsResourcesOrganizationMemberships.list',
+	'authorization.organizationsResourcesRoleAssignments.list',
+	'authorization.organizationsRoles.create',
+	'authorization.organizationsRoles.delete',
+	'authorization.organizationsRoles.get',
+	'authorization.organizationsRoles.list',
+	'authorization.organizationsRoles.update',
+	'authorization.organizationsRolesPermissions.create',
+	'authorization.organizationsRolesPermissions.delete',
+	'authorization.organizationsRolesPermissions.replace',
 	'authorization.permissions.create',
 	'authorization.permissions.delete',
 	'authorization.permissions.get',
@@ -88,34 +90,30 @@ export const WORKOS_OPERATION_IDS = [
 	'authorization.resources.delete',
 	'authorization.resources.get',
 	'authorization.resources.list',
-	'authorization.resources.organizationMemberships.list',
-	'authorization.resources.roleAssignments.list',
 	'authorization.resources.update',
+	'authorization.resourcesOrganizationMemberships.list',
+	'authorization.resourcesRoleAssignments.list',
 	'authorization.roles.create',
 	'authorization.roles.get',
 	'authorization.roles.list',
-	'authorization.roles.permissions.create',
-	'authorization.roles.permissions.replace',
 	'authorization.roles.update',
+	'authorization.rolesPermissions.create',
+	'authorization.rolesPermissions.replace',
 	'client.token.create',
-	'connect.applications.clientSecrets.create',
-	'connect.applications.clientSecrets.list',
 	'connect.applications.create',
 	'connect.applications.delete',
 	'connect.applications.get',
 	'connect.applications.list',
 	'connect.applications.replace',
+	'connect.applicationsClientSecrets.create',
+	'connect.applicationsClientSecrets.list',
 	'connect.clientSecrets.delete',
 	'connections.create',
 	'connections.delete',
 	'connections.get',
 	'connections.list',
 	'connections.samlIdpSigningCerts.create',
-	'connections.samlIdpSigningCerts.delete',
-	'connections.samlIdpSigningCerts.list',
 	'connections.samlSpEncryptionCerts.create',
-	'connections.samlSpEncryptionCerts.delete',
-	'connections.samlSpEncryptionCerts.list',
 	'connections.samlSpSigningCert.create',
 	'connections.samlSpSigningCert.delete',
 	'connections.samlSpSigningCert.get',
@@ -149,8 +147,8 @@ export const WORKOS_OPERATION_IDS = [
 	'directories.users.list',
 	'emailVerification.get',
 	'events.list',
-	'featureFlags.disable.replace',
-	'featureFlags.enable.replace',
+	'featureFlags.disable',
+	'featureFlags.enable',
 	'featureFlags.get',
 	'featureFlags.list',
 	'featureFlags.targets.create',
@@ -160,9 +158,9 @@ export const WORKOS_OPERATION_IDS = [
 	'invitations.create',
 	'invitations.get',
 	'invitations.list',
-	'invitations.resend.create',
+	'invitations.resend',
 	'invitations.revoke',
-	'jwtTemplate.list',
+	'jwtTemplate.get',
 	'jwtTemplate.replace',
 	'logoutUris.create',
 	'logoutUris.delete',
@@ -174,7 +172,7 @@ export const WORKOS_OPERATION_IDS = [
 	'organizationDomains.get',
 	'organizationDomains.verify',
 	'organizationMemberships.create',
-	'organizationMemberships.deactivate.replace',
+	'organizationMemberships.deactivate',
 	'organizationMemberships.delete',
 	'organizationMemberships.get',
 	'organizationMemberships.groups.list',
@@ -203,11 +201,11 @@ export const WORKOS_OPERATION_IDS = [
 	'organizations.groups.delete',
 	'organizations.groups.get',
 	'organizations.groups.list',
-	'organizations.groups.organizationMemberships.create',
-	'organizations.groups.organizationMemberships.delete',
-	'organizations.groups.organizationMemberships.list',
-	'organizations.groups.organizationMemberships.update',
 	'organizations.groups.update',
+	'organizations.groupsOrganizationMemberships.create',
+	'organizations.groupsOrganizationMemberships.delete',
+	'organizations.groupsOrganizationMemberships.list',
+	'organizations.groupsOrganizationMemberships.update',
 	'organizations.issuerTrusts.create',
 	'organizations.issuerTrusts.delete',
 	'organizations.issuerTrusts.get',
@@ -215,12 +213,12 @@ export const WORKOS_OPERATION_IDS = [
 	'organizations.issuerTrusts.update',
 	'organizations.itContacts.create',
 	'organizations.itContacts.delete',
-	'organizations.itContacts.invite.create',
 	'organizations.itContacts.list',
 	'organizations.itContacts.revoke',
+	'organizations.itContactsInvite.create',
 	'organizations.list',
 	'organizations.replace',
-	'passwordReset.confirm.create',
+	'passwordReset.confirm',
 	'passwordReset.create',
 	'passwordReset.get',
 	'platform.teams.create',
@@ -246,15 +244,15 @@ export const WORKOS_OPERATION_IDS = [
 	'radar.detections.get',
 	'radar.lists.create',
 	'radar.lists.delete',
-	'radarChallenges.create',
 	'radarChallenges.get',
+	'radarChallenges.send',
 	'redirectUris.create',
 	'redirectUris.delete',
 	'redirectUris.get',
 	'redirectUris.list',
 	'redirectUris.update',
 	'sessions.revoke',
-	'sso.logout.authorize.create',
+	'sso.logoutAuthorize.create',
 	'users.apiKeys.create',
 	'users.apiKeys.list',
 	'users.authFactors.create',
@@ -268,35 +266,35 @@ export const WORKOS_OPERATION_IDS = [
 	'users.create',
 	'users.dataProviders.list',
 	'users.delete',
-	'users.emailChange.confirm.create',
 	'users.emailChange.send',
-	'users.emailVerification.confirm.create',
+	'users.emailChangeConfirm.create',
 	'users.emailVerification.send',
+	'users.emailVerificationConfirm.create',
 	'users.externalId.get',
 	'users.featureFlags.list',
 	'users.get',
-	'users.identities.userlandUserIdentitiesControllerGet',
-	'users.identities.userlandUserIdentitiesControllerGetByIdentity',
+	'users.identities.getByProvider',
+	'users.identities.list',
 	'users.list',
 	'users.sessions.list',
 	'users.update',
-	'vault.v1.keys.dataKey.create',
-	'vault.v1.keys.decrypt.create',
-	'vault.v1.keys.delete',
-	'vault.v1.keys.get',
-	'vault.v1.keys.list',
-	'vault.v1.keys.metadata.replace',
-	'vault.v1.keys.rekey.create',
-	'vault.v1.keys.replace',
-	'vault.v1.kv.create',
-	'vault.v1.kv.delete',
-	'vault.v1.kv.get',
-	'vault.v1.kv.list',
-	'vault.v1.kv.metadata.get',
-	'vault.v1.kv.name.get',
-	'vault.v1.kv.replace',
-	'vault.v1.kv.versions.list',
-	'waitlistEntries.approve.create',
+	'vault.keys.delete',
+	'vault.keys.get',
+	'vault.keys.list',
+	'vault.keys.rekey',
+	'vault.keys.replace',
+	'vault.keysDataKey.create',
+	'vault.keysDecrypt.create',
+	'vault.keysMetadata.replace',
+	'vault.kv.create',
+	'vault.kv.delete',
+	'vault.kv.get',
+	'vault.kv.list',
+	'vault.kv.replace',
+	'vault.kvMetadata.get',
+	'vault.kvName.get',
+	'vault.kvVersions.list',
+	'waitlistEntries.approve',
 	'waitlistEntries.delete',
 	'waitlistEntries.deny.create',
 	'waitlists.entries.create',
@@ -5674,12 +5672,6 @@ export type WorkOSSamlIdpSigningCertificate = {
 	created_at?: string | null;
 };
 
-export type WorkOSSamlIdpSigningCertificateList = {
-	object?: string | null;
-	/** Every Identity Provider signing certificate on the Connection, including expired ones, oldest first. */
-	data?: Array<WorkOSSamlIdpSigningCertificate> | null;
-};
-
 export type WorkOSSamlSpEncryptionCertificate = {
 	/** Distinguishes the SAML Service Provider encryption certificate object. */
 	object?: string | null;
@@ -5693,12 +5685,6 @@ export type WorkOSSamlSpEncryptionCertificate = {
 	not_after?: string | null;
 	/** An ISO 8601 timestamp. */
 	created_at?: string | null;
-};
-
-export type WorkOSSamlSpEncryptionCertificateList = {
-	object?: string | null;
-	/** Every Service Provider encryption certificate on the Connection, including expired ones. */
-	data?: Array<WorkOSSamlSpEncryptionCertificate> | null;
 };
 
 export type WorkOSSamlSpSigningCertificate = {
@@ -6380,28 +6366,6 @@ export type WorkOSOperationInputs = {
 		/** Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`. */
 		order?: WorkOSPaginationOrderInput;
 	};
-	'agents.blueprints.tokens.create': {
-		/** The unique ID of the agent blueprint. */
-		agent_blueprint_id: string;
-		/** How the session is minted: `user_delegated`, `autonomous`, `agent_delegated`, or `refresh`. */
-		type: 'user_delegated' | 'autonomous' | 'agent_delegated' | 'refresh';
-		/** The access token of the user delegating to the agent. The token identifies the user and organization; effective permissions are resolved server-side. */
-		user_access_token?: string;
-		/** Optional caller-supplied context, echoed as an object with a `text` field in the `intent` claim of the minted access token. */
-		intent?: string;
-		/** The organization the agent acts within when operating as itself. */
-		organization_id?: string;
-		/** The agent's own access token to exchange for a new session on the same instance. The token must have been minted from this blueprint; permissions are re-derived from current authority. */
-		agent_access_token?: string;
-		/** The refresh token issued with a previous agent access token. Refresh tokens are single-use: each refresh rotates it. */
-		refresh_token?: string;
-	};
-	'agents.blueprints.tokens.validate': {
-		/** The unique ID of the agent blueprint. */
-		agent_blueprint_id: string;
-		/** The agent access token (a JWT) to validate. */
-		agent_access_token: string;
-	};
 	'agents.blueprints.update': {
 		/** The unique ID of the agent blueprint. */
 		agent_blueprint_id: string;
@@ -6449,7 +6413,29 @@ export type WorkOSOperationInputs = {
 			refresh_token_ttl_seconds?: number;
 		};
 	};
-	'agents.claims.attempts.update': {
+	'agents.blueprintsTokens.create': {
+		/** The unique ID of the agent blueprint. */
+		agent_blueprint_id: string;
+		/** How the session is minted: `user_delegated`, `autonomous`, `agent_delegated`, or `refresh`. */
+		type: 'user_delegated' | 'autonomous' | 'agent_delegated' | 'refresh';
+		/** The access token of the user delegating to the agent. The token identifies the user and organization; effective permissions are resolved server-side. */
+		user_access_token?: string;
+		/** Optional caller-supplied context, echoed as an object with a `text` field in the `intent` claim of the minted access token. */
+		intent?: string;
+		/** The organization the agent acts within when operating as itself. */
+		organization_id?: string;
+		/** The agent's own access token to exchange for a new session on the same instance. The token must have been minted from this blueprint; permissions are re-derived from current authority. */
+		agent_access_token?: string;
+		/** The refresh token issued with a previous agent access token. Refresh tokens are single-use: each refresh rotates it. */
+		refresh_token?: string;
+	};
+	'agents.blueprintsTokens.validate': {
+		/** The unique ID of the agent blueprint. */
+		agent_blueprint_id: string;
+		/** The agent access token (a JWT) to validate. */
+		agent_access_token: string;
+	};
+	'agents.claimsAttempts.update': {
 		/** The operation to perform on the claim attempt. Currently only `link_external_user` is supported. */
 		type: 'link_external_user';
 		/** The token identifying the claim attempt. */
@@ -6543,7 +6529,7 @@ export type WorkOSOperationInputs = {
 		/** The unique ID of the API key. */
 		id: string;
 	};
-	'apiKeys.expire.create': {
+	'apiKeys.expire': {
 		/** The unique ID of the API key. */
 		id: string;
 		/** When the API key should expire. If omitted or in the past, the key expires immediately. Use null to clear a scheduled future expiration. */
@@ -6563,7 +6549,7 @@ export type WorkOSOperationInputs = {
 		/** Order the results by the creation time. Defaults to `normal`. */
 		order?: WorkOSPaginationOrderInput;
 	};
-	'auditLogs.actions.schemas.create': {
+	'auditLogs.actionsSchemas.create': {
 		/** The name of the Audit Log action. */
 		actionName: string;
 		/** The metadata schema for the actor. */
@@ -6573,7 +6559,7 @@ export type WorkOSOperationInputs = {
 		/** Optional JSON schema for event metadata. */
 		metadata?: Record<string, WorkOSJsonValue>;
 	};
-	'auditLogs.actions.schemas.list': {
+	'auditLogs.actionsSchemas.list': {
 		/** The name of the Audit Log action. */
 		actionName: string;
 		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. */
@@ -6621,17 +6607,21 @@ export type WorkOSOperationInputs = {
 		/** The one-time code to verify. */
 		code: string;
 	};
-	'auth.factors.challenge.create': {
+	'auth.factors.delete': {
+		/** The unique ID of the Factor. */
+		id: string;
+	};
+	'auth.factors.get': {
+		/** The unique ID of the Factor. */
+		id: string;
+	};
+	'auth.factorsChallenge.create': {
 		/** The unique ID of the Authentication Factor to be challenged. */
 		id: string;
 		/** A custom template for the SMS message. Use the {{code}} placeholder to include the verification code. Must not contain URLs or domain names. */
 		sms_template?: string;
 	};
-	'auth.factors.delete': {
-		/** The unique ID of the Factor. */
-		id: string;
-	};
-	'auth.factors.enroll.create': {
+	'auth.factorsEnroll.create': {
 		/** The type of factor to enroll. */
 		type: 'generic_otp' | 'sms' | 'totp';
 		/** Required when type is 'sms'. */
@@ -6642,10 +6632,6 @@ export type WorkOSOperationInputs = {
 		totp_user?: string;
 		/** The ID of the user to associate the factor with. */
 		user_id?: string;
-	};
-	'auth.factors.get': {
-		/** The unique ID of the Factor. */
-		id: string;
 	};
 	'authenticate.create': {
 		/** The client ID of the application. */
@@ -6698,7 +6684,7 @@ export type WorkOSOperationInputs = {
 		/** The device verification code. */
 		device_code?: string;
 	};
-	'authkit.oauth2.complete.create': {
+	'authkit.oauth2Complete.create': {
 		/** Identifier provided when AuthKit redirected to your login page. */
 		external_auth_id: string;
 		/** The user to create or update in AuthKit. */
@@ -6728,25 +6714,7 @@ export type WorkOSOperationInputs = {
 		/** Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`. */
 		order?: WorkOSPaginationOrderInput;
 	};
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment': {
-		/** The ID of the group. */
-		group_id: string;
-		/** The ID of the group role assignment to remove. */
-		role_assignment_id: string;
-	};
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments': {
-		/** The ID of the group. */
-		group_id: string;
-		/** The slug of the role to remove assignments for. */
-		role_slug: string;
-		/** The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`. */
-		resource_id?: string;
-		/** The external ID of the resource. */
-		resource_external_id?: string;
-		/** The resource type slug. */
-		resource_type_slug?: string;
-	};
-	'authorization.groups.roleAssignments.create': {
+	'authorization.groupsRoleAssignments.create': {
 		/** The ID of the group. */
 		group_id: string;
 		/** The slug of the role to assign to the group. */
@@ -6758,13 +6726,31 @@ export type WorkOSOperationInputs = {
 		/** The resource type slug. */
 		resource_type_slug?: string;
 	};
-	'authorization.groups.roleAssignments.get': {
+	'authorization.groupsRoleAssignments.delete': {
+		/** The ID of the group. */
+		group_id: string;
+		/** The ID of the group role assignment to remove. */
+		role_assignment_id: string;
+	};
+	'authorization.groupsRoleAssignments.deleteMany': {
+		/** The ID of the group. */
+		group_id: string;
+		/** The slug of the role to remove assignments for. */
+		role_slug: string;
+		/** The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`. */
+		resource_id?: string;
+		/** The external ID of the resource. */
+		resource_external_id?: string;
+		/** The resource type slug. */
+		resource_type_slug?: string;
+	};
+	'authorization.groupsRoleAssignments.get': {
 		/** The ID of the group. */
 		group_id: string;
 		/** The ID of the group role assignment. */
 		role_assignment_id: string;
 	};
-	'authorization.groups.roleAssignments.list': {
+	'authorization.groupsRoleAssignments.list': {
 		/** The ID of the group. */
 		group_id: string;
 		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
@@ -6776,13 +6762,13 @@ export type WorkOSOperationInputs = {
 		/** Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`. */
 		order?: WorkOSPaginationOrderInput;
 	};
-	'authorization.groups.roleAssignments.replace': {
+	'authorization.groupsRoleAssignments.replace': {
 		/** The ID of the group. */
 		group_id: string;
 		/** The list of role assignments that should exist for the group. All existing assignments will be replaced. */
 		role_assignments: Array<WorkOSReplaceGroupRoleAssignmentEntryDtoInput>;
 	};
-	'authorization.groups.roleAssignments.update': {
+	'authorization.groupsRoleAssignments.update': {
 		/** The ID of the group. */
 		group_id: string;
 		/** Role assignments to add to the group. Assignments that already exist are skipped. */
@@ -6790,7 +6776,37 @@ export type WorkOSOperationInputs = {
 		/** Role assignments to remove from the group. Entries that match no assignment are skipped. */
 		remove?: Array<WorkOSReplaceGroupRoleAssignmentEntryDtoInput>;
 	};
-	'authorization.organizationMemberships.check.create': {
+	'authorization.membershipResourcePermissions.list': {
+		/** The ID of the organization membership. */
+		organization_membership_id: string;
+		/** The ID of the authorization resource. */
+		resource_id: string;
+		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
+		before?: string;
+		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after… */
+		after?: string;
+		/** Upper limit on the number of objects to return, between `1` and `100`. */
+		limit?: number;
+		/** Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`. */
+		order?: WorkOSPaginationOrderInput;
+	};
+	'authorization.membershipResourcePermissions.listByExternalId': {
+		/** The ID of the organization membership. */
+		organization_membership_id: string;
+		/** The slug of the resource type. */
+		resource_type_slug: string;
+		/** An identifier you provide to reference the resource in your system. */
+		external_id: string;
+		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
+		before?: string;
+		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after… */
+		after?: string;
+		/** Upper limit on the number of objects to return, between `1` and `100`. */
+		limit?: number;
+		/** Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`. */
+		order?: WorkOSPaginationOrderInput;
+	};
+	'authorization.organizationMembershipsCheck.create': {
 		/** The ID of the organization membership to check. */
 		organization_membership_id: string;
 		/** The slug of the permission to check. */
@@ -6802,7 +6818,7 @@ export type WorkOSOperationInputs = {
 		/** The slug of the resource type. Required with `resource_external_id`. Mutually exclusive with `resource_id`. */
 		resource_type_slug?: string;
 	};
-	'authorization.organizationMemberships.resources.list': {
+	'authorization.organizationMembershipsResources.list': {
 		/** The ID of the organization membership. */
 		organization_membership_id: string;
 		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
@@ -6822,55 +6838,7 @@ export type WorkOSOperationInputs = {
 		/** The application-specific external identifier of the parent resource. Must be provided together with `parent_resource_type_slug`. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. */
 		parent_resource_external_id?: string;
 	};
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions': {
-		/** The ID of the organization membership. */
-		organization_membership_id: string;
-		/** The ID of the authorization resource. */
-		resource_id: string;
-		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
-		before?: string;
-		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after… */
-		after?: string;
-		/** Upper limit on the number of objects to return, between `1` and `100`. */
-		limit?: number;
-		/** Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`. */
-		order?: WorkOSPaginationOrderInput;
-	};
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId': {
-		/** The ID of the organization membership. */
-		organization_membership_id: string;
-		/** The slug of the resource type. */
-		resource_type_slug: string;
-		/** An identifier you provide to reference the resource in your system. */
-		external_id: string;
-		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
-		before?: string;
-		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after… */
-		after?: string;
-		/** Upper limit on the number of objects to return, between `1` and `100`. */
-		limit?: number;
-		/** Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`. */
-		order?: WorkOSPaginationOrderInput;
-	};
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria': {
-		/** The ID of the organization membership. */
-		organization_membership_id: string;
-		/** The slug of the role to remove. */
-		role_slug: string;
-		/** The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`. */
-		resource_id?: string;
-		/** The external ID of the resource. Required with `resource_type_slug`. Mutually exclusive with `resource_id`. */
-		resource_external_id?: string;
-		/** The resource type slug. Required with `resource_external_id`. Mutually exclusive with `resource_id`. */
-		resource_type_slug?: string;
-	};
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById': {
-		/** The ID of the organization membership. */
-		organization_membership_id: string;
-		/** The ID of the role assignment to remove. */
-		role_assignment_id: string;
-	};
-	'authorization.organizationMemberships.roleAssignments.create': {
+	'authorization.organizationMembershipsRoleAssignments.create': {
 		/** The ID of the organization membership. */
 		organization_membership_id: string;
 		/** The slug of the role to assign. */
@@ -6882,7 +6850,25 @@ export type WorkOSOperationInputs = {
 		/** The resource type slug. Required with `resource_external_id`. Mutually exclusive with `resource_id`. */
 		resource_type_slug?: string;
 	};
-	'authorization.organizationMemberships.roleAssignments.list': {
+	'authorization.organizationMembershipsRoleAssignments.delete': {
+		/** The ID of the organization membership. */
+		organization_membership_id: string;
+		/** The ID of the role assignment to remove. */
+		role_assignment_id: string;
+	};
+	'authorization.organizationMembershipsRoleAssignments.deleteMany': {
+		/** The ID of the organization membership. */
+		organization_membership_id: string;
+		/** The slug of the role to remove. */
+		role_slug: string;
+		/** The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`. */
+		resource_id?: string;
+		/** The external ID of the resource. Required with `resource_type_slug`. Mutually exclusive with `resource_id`. */
+		resource_external_id?: string;
+		/** The resource type slug. Required with `resource_external_id`. Mutually exclusive with `resource_id`. */
+		resource_type_slug?: string;
+	};
+	'authorization.organizationMembershipsRoleAssignments.list': {
 		/** The ID of the organization membership. */
 		organization_membership_id: string;
 		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
@@ -6900,7 +6886,7 @@ export type WorkOSOperationInputs = {
 		/** Filter assignments by the slug of the resource type. */
 		resource_type_slug?: string;
 	};
-	'authorization.organizationMemberships.roleAssignments.update': {
+	'authorization.organizationMembershipsRoleAssignments.update': {
 		/** The ID of the organization membership. */
 		organization_membership_id: string;
 		/** Role assignments to add to the organization membership. Assignments that already exist are skipped. */
@@ -6908,7 +6894,7 @@ export type WorkOSOperationInputs = {
 		/** Role assignments to remove from the organization membership. Entries that match no assignment are skipped. Roles granted through a group cannot be removed. */
 		remove?: Array<WorkOSPatchRoleAssignmentEntryDtoInput>;
 	};
-	'authorization.organizations.resources.delete': {
+	'authorization.organizationsResources.delete': {
 		/** The ID of the organization that owns the resource. */
 		organization_id: string;
 		/** The slug of the resource type. */
@@ -6918,7 +6904,7 @@ export type WorkOSOperationInputs = {
 		/** If true, deletes all descendant resources and role assignments. If not set and the resource has children or assignments, the request will fail. */
 		cascade_delete?: boolean;
 	};
-	'authorization.organizations.resources.get': {
+	'authorization.organizationsResources.get': {
 		/** The ID of the organization that owns the resource. */
 		organization_id: string;
 		/** The slug of the resource type. */
@@ -6926,7 +6912,25 @@ export type WorkOSOperationInputs = {
 		/** An identifier you provide to reference the resource in your system. */
 		external_id: string;
 	};
-	'authorization.organizations.resources.organizationMemberships.list': {
+	'authorization.organizationsResources.update': {
+		/** The ID of the organization that owns the resource. */
+		organization_id: string;
+		/** The slug of the resource type. */
+		resource_type_slug: string;
+		/** An identifier you provide to reference the resource in your system. */
+		external_id: string;
+		/** A display name for the resource. */
+		name?: string;
+		/** An optional description of the resource. */
+		description?: string | null;
+		/** The ID of the parent resource. Mutually exclusive with `parent_resource_external_id` and `parent_resource_type_slug`. */
+		parent_resource_id?: string;
+		/** The external ID of the parent resource. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. */
+		parent_resource_external_id?: string;
+		/** The resource type slug of the parent resource. Required with `parent_resource_external_id`. Mutually exclusive with `parent_resource_id`. */
+		parent_resource_type_slug?: string;
+	};
+	'authorization.organizationsResourcesOrganizationMemberships.list': {
 		/** The ID of the organization that owns the resource. */
 		organization_id: string;
 		/** The slug of the resource type this resource belongs to. */
@@ -6946,7 +6950,7 @@ export type WorkOSOperationInputs = {
 		/** Filter by assignment type. Use "direct" for direct assignments only, or "indirect" to include inherited assignments. */
 		assignment?: 'direct' | 'indirect';
 	};
-	'authorization.organizations.resources.roleAssignments.list': {
+	'authorization.organizationsResourcesRoleAssignments.list': {
 		/** The ID of the organization that owns the resource. */
 		organization_id: string;
 		/** The slug of the resource type. */
@@ -6964,25 +6968,7 @@ export type WorkOSOperationInputs = {
 		/** Filter assignments by the slug of the role. */
 		role_slug?: string;
 	};
-	'authorization.organizations.resources.update': {
-		/** The ID of the organization that owns the resource. */
-		organization_id: string;
-		/** The slug of the resource type. */
-		resource_type_slug: string;
-		/** An identifier you provide to reference the resource in your system. */
-		external_id: string;
-		/** A display name for the resource. */
-		name?: string;
-		/** An optional description of the resource. */
-		description?: string | null;
-		/** The ID of the parent resource. Mutually exclusive with `parent_resource_external_id` and `parent_resource_type_slug`. */
-		parent_resource_id?: string;
-		/** The external ID of the parent resource. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. */
-		parent_resource_external_id?: string;
-		/** The resource type slug of the parent resource. Required with `parent_resource_external_id`. Mutually exclusive with `parent_resource_id`. */
-		parent_resource_type_slug?: string;
-	};
-	'authorization.organizations.roles.create': {
+	'authorization.organizationsRoles.create': {
 		/** The ID of the organization. */
 		organizationId: string;
 		/** A unique identifier for the role within the organization. When provided, must begin with 'org-' and contain only lowercase letters, numbers, hyphens, and underscores. When omitted, a slug is auto-generated from the role name and a random suffix. */
@@ -6994,45 +6980,23 @@ export type WorkOSOperationInputs = {
 		/** The slug of the resource type the role is scoped to. */
 		resource_type_slug?: string;
 	};
-	'authorization.organizations.roles.delete': {
+	'authorization.organizationsRoles.delete': {
 		/** The ID of the organization. */
 		organizationId: string;
 		/** The slug of the role. */
 		slug: string;
 	};
-	'authorization.organizations.roles.get': {
+	'authorization.organizationsRoles.get': {
 		/** The ID of the organization. */
 		organizationId: string;
 		/** The slug of the role. */
 		slug: string;
 	};
-	'authorization.organizations.roles.list': {
+	'authorization.organizationsRoles.list': {
 		/** The ID of the organization. */
 		organizationId: string;
 	};
-	'authorization.organizations.roles.permissions.create': {
-		/** The ID of the organization. */
-		organizationId: string;
-		/** The slug of the role. */
-		slug: string;
-	};
-	'authorization.organizations.roles.permissions.delete': {
-		/** The ID of the organization. */
-		organizationId: string;
-		/** The slug of the role. */
-		slug: string;
-		/** The slug of the permission to remove. */
-		permissionSlug: string;
-	};
-	'authorization.organizations.roles.permissions.replace': {
-		/** The ID of the organization. */
-		organizationId: string;
-		/** The slug of the role. */
-		slug: string;
-		/** The permission slugs to assign to the role. */
-		permissions: Array<string>;
-	};
-	'authorization.organizations.roles.update': {
+	'authorization.organizationsRoles.update': {
 		/** The ID of the organization. */
 		organizationId: string;
 		/** The slug of the role. */
@@ -7041,6 +7005,28 @@ export type WorkOSOperationInputs = {
 		name?: string;
 		/** An optional description of the role's purpose. */
 		description?: string | null;
+	};
+	'authorization.organizationsRolesPermissions.create': {
+		/** The ID of the organization. */
+		organizationId: string;
+		/** The slug of the role. */
+		slug: string;
+	};
+	'authorization.organizationsRolesPermissions.delete': {
+		/** The ID of the organization. */
+		organizationId: string;
+		/** The slug of the role. */
+		slug: string;
+		/** The slug of the permission to remove. */
+		permissionSlug: string;
+	};
+	'authorization.organizationsRolesPermissions.replace': {
+		/** The ID of the organization. */
+		organizationId: string;
+		/** The slug of the role. */
+		slug: string;
+		/** The permission slugs to assign to the role. */
+		permissions: Array<string>;
 	};
 	'authorization.permissions.create': {
 		/** A unique key to reference the permission. Must be lowercase and contain only letters, numbers, hyphens, underscores, colons, periods, and asterisks. */
@@ -7128,7 +7114,21 @@ export type WorkOSOperationInputs = {
 		/** Filter resources by parent external ID. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. */
 		parent_external_id?: string;
 	};
-	'authorization.resources.organizationMemberships.list': {
+	'authorization.resources.update': {
+		/** The ID of the authorization resource. */
+		resource_id: string;
+		/** A display name for the resource. */
+		name?: string;
+		/** An optional description of the resource. */
+		description?: string | null;
+		/** The ID of the parent resource. Mutually exclusive with `parent_resource_external_id` and `parent_resource_type_slug`. */
+		parent_resource_id?: string;
+		/** The external ID of the parent resource. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. */
+		parent_resource_external_id?: string;
+		/** The resource type slug of the parent resource. Required with `parent_resource_external_id`. Mutually exclusive with `parent_resource_id`. */
+		parent_resource_type_slug?: string;
+	};
+	'authorization.resourcesOrganizationMemberships.list': {
 		/** The ID of the authorization resource. */
 		resource_id: string;
 		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
@@ -7144,7 +7144,7 @@ export type WorkOSOperationInputs = {
 		/** Filter by assignment type. Use `direct` for direct assignments only, or `indirect` to include inherited assignments. */
 		assignment?: 'direct' | 'indirect';
 	};
-	'authorization.resources.roleAssignments.list': {
+	'authorization.resourcesRoleAssignments.list': {
 		/** The ID of the authorization resource. */
 		resource_id: string;
 		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
@@ -7157,20 +7157,6 @@ export type WorkOSOperationInputs = {
 		order?: WorkOSPaginationOrderInput;
 		/** Filter assignments by the slug of the role. */
 		role_slug?: string;
-	};
-	'authorization.resources.update': {
-		/** The ID of the authorization resource. */
-		resource_id: string;
-		/** A display name for the resource. */
-		name?: string;
-		/** An optional description of the resource. */
-		description?: string | null;
-		/** The ID of the parent resource. Mutually exclusive with `parent_resource_external_id` and `parent_resource_type_slug`. */
-		parent_resource_id?: string;
-		/** The external ID of the parent resource. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. */
-		parent_resource_external_id?: string;
-		/** The resource type slug of the parent resource. Required with `parent_resource_external_id`. Mutually exclusive with `parent_resource_id`. */
-		parent_resource_type_slug?: string;
 	};
 	'authorization.roles.create': {
 		/** A unique slug for the role. */
@@ -7187,16 +7173,6 @@ export type WorkOSOperationInputs = {
 		slug: string;
 	};
 	'authorization.roles.list': Record<string, never>;
-	'authorization.roles.permissions.create': {
-		/** The slug of the environment role. */
-		slug: string;
-	};
-	'authorization.roles.permissions.replace': {
-		/** The slug of the environment role. */
-		slug: string;
-		/** The permission slugs to assign to the role. */
-		permissions: Array<string>;
-	};
 	'authorization.roles.update': {
 		/** The slug of the environment role. */
 		slug: string;
@@ -7205,19 +7181,21 @@ export type WorkOSOperationInputs = {
 		/** An optional description of the role. */
 		description?: string | null;
 	};
+	'authorization.rolesPermissions.create': {
+		/** The slug of the environment role. */
+		slug: string;
+	};
+	'authorization.rolesPermissions.replace': {
+		/** The slug of the environment role. */
+		slug: string;
+		/** The permission slugs to assign to the role. */
+		permissions: Array<string>;
+	};
 	'client.token.create': {
 		/** The ID of the organization to scope the Widgets API token to. */
 		organization_id: string;
 		/** The ID of the user to issue the Widgets API token for. */
 		user_id: string;
-	};
-	'connect.applications.clientSecrets.create': {
-		/** The application ID or client ID of the Connect Application. */
-		id: string;
-	};
-	'connect.applications.clientSecrets.list': {
-		/** The application ID or client ID of the Connect Application. */
-		id: string;
 	};
 	'connect.applications.create': {
 		/** The name of the application. */
@@ -7273,6 +7251,14 @@ export type WorkOSOperationInputs = {
 		redirect_uris?: Array<WorkOSRedirectUriDtoInput> | null;
 		/** Updated origins allowed to call the OAuth token endpoint for this application from a browser. Replaces the existing list. OAuth applications only. */
 		cors_origins?: Array<string> | null;
+	};
+	'connect.applicationsClientSecrets.create': {
+		/** The application ID or client ID of the Connect Application. */
+		id: string;
+	};
+	'connect.applicationsClientSecrets.list': {
+		/** The application ID or client ID of the Connect Application. */
+		id: string;
 	};
 	'connect.clientSecrets.delete': {
 		/** The unique ID of the client secret. */
@@ -7375,27 +7361,7 @@ export type WorkOSOperationInputs = {
 		/** The PEM-encoded X.509 certificate. */
 		value: string;
 	};
-	'connections.samlIdpSigningCerts.delete': {
-		/** Unique identifier for the Connection. */
-		connectionId: string;
-		/** Unique identifier for the Identity Provider signing certificate. */
-		certificateId: string;
-	};
-	'connections.samlIdpSigningCerts.list': {
-		/** Unique identifier for the Connection. */
-		connectionId: string;
-	};
 	'connections.samlSpEncryptionCerts.create': {
-		/** Unique identifier for the Connection. */
-		connectionId: string;
-	};
-	'connections.samlSpEncryptionCerts.delete': {
-		/** Unique identifier for the Connection. */
-		connectionId: string;
-		/** Unique identifier for the Service Provider encryption key pair. WorkOS holds the corresponding private key, which is never exposed. */
-		certificateId: string;
-	};
-	'connections.samlSpEncryptionCerts.list': {
 		/** Unique identifier for the Connection. */
 		connectionId: string;
 	};
@@ -7767,11 +7733,11 @@ export type WorkOSOperationInputs = {
 		/** Filter events by the [Organization](/reference/organization) that the event is associated with. */
 		organization_id?: string;
 	};
-	'featureFlags.disable.replace': {
+	'featureFlags.disable': {
 		/** A unique key to reference the Feature Flag. */
 		slug: string;
 	};
-	'featureFlags.enable.replace': {
+	'featureFlags.enable': {
 		/** A unique key to reference the Feature Flag. */
 		slug: string;
 	};
@@ -7931,7 +7897,7 @@ export type WorkOSOperationInputs = {
 		/** The email address of the recipient. */
 		email?: string;
 	};
-	'invitations.resend.create': {
+	'invitations.resend': {
 		/** The unique ID of the invitation. */
 		id: string;
 		/** The locale to use when rendering the invitation email. Defaults to the environment's default locale. See [supported locales](/authkit/hosted-ui#localization). */
@@ -8031,7 +7997,7 @@ export type WorkOSOperationInputs = {
 		/** The unique ID of the invitation. */
 		id: string;
 	};
-	'jwtTemplate.list': Record<string, never>;
+	'jwtTemplate.get': Record<string, never>;
 	'jwtTemplate.replace': {
 		/** The JWT template content as a Liquid template string. */
 		content: string;
@@ -8192,7 +8158,7 @@ export type WorkOSOperationInputs = {
 		/** An array of role identifiers. Limited to one role when Multiple Roles is disabled. Mutually exclusive with `role_slug`. */
 		role_slugs?: Array<string>;
 	};
-	'organizationMemberships.deactivate.replace': {
+	'organizationMemberships.deactivate': {
 		/** The unique ID of the organization membership. */
 		id: string;
 	};
@@ -8497,7 +8463,17 @@ export type WorkOSOperationInputs = {
 		/** Search groups by name or by group ID. */
 		search?: string;
 	};
-	'organizations.groups.organizationMemberships.create': {
+	'organizations.groups.update': {
+		/** The ID of the organization. */
+		organizationId: string;
+		/** The ID of the group. */
+		groupId: string;
+		/** The name of the Group. */
+		name?: string;
+		/** An optional description of the Group. */
+		description?: string | null;
+	};
+	'organizations.groupsOrganizationMemberships.create': {
 		/** Unique identifier of the Organization. */
 		organizationId: string;
 		/** Unique identifier of the Group. */
@@ -8505,7 +8481,7 @@ export type WorkOSOperationInputs = {
 		/** The ID of the Organization Membership to add to the group. */
 		organization_membership_id: string;
 	};
-	'organizations.groups.organizationMemberships.delete': {
+	'organizations.groupsOrganizationMemberships.delete': {
 		/** Unique identifier of the Organization. */
 		organizationId: string;
 		/** Unique identifier of the Group. */
@@ -8513,7 +8489,7 @@ export type WorkOSOperationInputs = {
 		/** Unique identifier of the Organization Membership. */
 		omId: string;
 	};
-	'organizations.groups.organizationMemberships.list': {
+	'organizations.groupsOrganizationMemberships.list': {
 		/** Unique identifier of the Organization. */
 		organizationId: string;
 		/** Unique identifier of the Group. */
@@ -8527,7 +8503,7 @@ export type WorkOSOperationInputs = {
 		/** Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`. */
 		order?: WorkOSPaginationOrderInput;
 	};
-	'organizations.groups.organizationMemberships.update': {
+	'organizations.groupsOrganizationMemberships.update': {
 		/** Unique identifier of the Organization. */
 		organizationId: string;
 		/** Unique identifier of the Group. */
@@ -8536,16 +8512,6 @@ export type WorkOSOperationInputs = {
 		add?: Array<string>;
 		/** The IDs of the organization memberships to remove from the group. Removing a membership that isn't in the group has no effect. */
 		remove?: Array<string>;
-	};
-	'organizations.groups.update': {
-		/** The ID of the organization. */
-		organizationId: string;
-		/** The ID of the group. */
-		groupId: string;
-		/** The name of the Group. */
-		name?: string;
-		/** An optional description of the Group. */
-		description?: string | null;
 	};
 	'organizations.issuerTrusts.create': {
 		/** The ID of the organization. */
@@ -8591,7 +8557,17 @@ export type WorkOSOperationInputs = {
 		/** The ID of the IT contact. */
 		contact_id: string;
 	};
-	'organizations.itContacts.invite.create': {
+	'organizations.itContacts.list': {
+		/** The ID of the organization. */
+		organization_id: string;
+	};
+	'organizations.itContacts.revoke': {
+		/** The ID of the organization. */
+		organization_id: string;
+		/** The ID of the IT contact. */
+		contact_id: string;
+	};
+	'organizations.itContactsInvite.create': {
 		/** The ID of the organization. */
 		organization_id: string;
 		/** The ID of the IT contact. */
@@ -8604,16 +8580,6 @@ export type WorkOSOperationInputs = {
 			| 'domain_verification'
 			| 'bring_your_own_key'
 		>;
-	};
-	'organizations.itContacts.list': {
-		/** The ID of the organization. */
-		organization_id: string;
-	};
-	'organizations.itContacts.revoke': {
-		/** The ID of the organization. */
-		organization_id: string;
-		/** The ID of the IT contact. */
-		contact_id: string;
 	};
 	'organizations.list': {
 		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
@@ -8647,7 +8613,7 @@ export type WorkOSOperationInputs = {
 		/** An external identifier for the Organization. */
 		external_id?: string | null;
 	};
-	'passwordReset.confirm.create': {
+	'passwordReset.confirm': {
 		/** The password reset token. */
 		token: string;
 		/** The new password to set for the user. */
@@ -8964,7 +8930,11 @@ export type WorkOSOperationInputs = {
 		/** The value to remove from the list. Must match an existing entry. */
 		entry: string;
 	};
-	'radarChallenges.create': {
+	'radarChallenges.get': {
+		/** The unique ID of the Radar Challenge. */
+		id: string;
+	};
+	'radarChallenges.send': {
 		/** The ID of the user to send the SMS challenge to. */
 		user_id: string;
 		/** The pending authentication token from a previous authentication attempt that triggered the Radar challenge. */
@@ -8975,10 +8945,6 @@ export type WorkOSOperationInputs = {
 		ip_address?: string;
 		/** The user agent string from the user's request. */
 		user_agent?: string;
-	};
-	'radarChallenges.get': {
-		/** The unique ID of the Radar Challenge. */
-		id: string;
 	};
 	'redirectUris.create': {
 		/** The redirect URI to create. */
@@ -9012,7 +8978,7 @@ export type WorkOSOperationInputs = {
 		/** The ID of the session to revoke. This can be extracted from the `sid` claim of the access token. */
 		session_id: string;
 	};
-	'sso.logout.authorize.create': {
+	'sso.logoutAuthorize.create': {
 		/** The unique ID of the profile to log out. */
 		profile_id: string;
 	};
@@ -9217,12 +9183,6 @@ export type WorkOSOperationInputs = {
 		/** The unique ID of the user. */
 		id: string;
 	};
-	'users.emailChange.confirm.create': {
-		/** The unique ID of the user. */
-		id: string;
-		/** The one-time code used to confirm the email change. */
-		code: string;
-	};
 	'users.emailChange.send': {
 		/** The unique ID of the user. */
 		id: string;
@@ -9321,10 +9281,10 @@ export type WorkOSOperationInputs = {
 			| 'zh-TW'
 			| 'zu';
 	};
-	'users.emailVerification.confirm.create': {
-		/** The ID of the user. */
+	'users.emailChangeConfirm.create': {
+		/** The unique ID of the user. */
 		id: string;
-		/** The one-time email verification code. */
+		/** The one-time code used to confirm the email change. */
 		code: string;
 	};
 	'users.emailVerification.send': {
@@ -9423,6 +9383,12 @@ export type WorkOSOperationInputs = {
 			| 'zh-TW'
 			| 'zu';
 	};
+	'users.emailVerificationConfirm.create': {
+		/** The ID of the user. */
+		id: string;
+		/** The one-time email verification code. */
+		code: string;
+	};
 	'users.externalId.get': {
 		/** The external ID of the user. */
 		external_id: string;
@@ -9443,15 +9409,15 @@ export type WorkOSOperationInputs = {
 		/** The unique ID of the user. */
 		id: string;
 	};
-	'users.identities.userlandUserIdentitiesControllerGet': {
-		/** The unique ID of the user. */
-		id: string;
-	};
-	'users.identities.userlandUserIdentitiesControllerGetByIdentity': {
+	'users.identities.getByProvider': {
 		/** The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](/reference/authkit/authentication/get-authorization-url) (case-insensitive). */
 		provider: string;
 		/** The unique ID of the user in the external identity provider. */
 		idp_id: string;
+	};
+	'users.identities.list': {
+		/** The unique ID of the user. */
+		id: string;
 	};
 	'users.list': {
 		/** An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before… */
@@ -9516,23 +9482,15 @@ export type WorkOSOperationInputs = {
 		/** The position of the salt relative to the password when the `password_hash` digest was computed: `prefix` for `hash(salt + password)` or `suffix` for `hash(password + salt)`. Only supported with the `ssha256` hash type and only valid when a `password_hash` is provided. Defaults to `suffix`.… */
 		password_salt_position?: 'prefix' | 'suffix';
 	};
-	'vault.v1.keys.dataKey.create': {
-		/** Map of values used to determine the encryption key. */
-		context: { [key: string]: string };
-	};
-	'vault.v1.keys.decrypt.create': {
-		/** Base64-encoded encrypted data key to decrypt. */
-		keys: string;
-	};
-	'vault.v1.keys.delete': {
+	'vault.keys.delete': {
 		/** Unique identifier of the key. */
 		id: string;
 	};
-	'vault.v1.keys.get': {
+	'vault.keys.get': {
 		/** Unique identifier of the key. */
 		id: string;
 	};
-	'vault.v1.keys.list': {
+	'vault.keys.list': {
 		/** Upper limit on the number of keys to return. */
 		limit?: number;
 		/** Cursor for the previous page of results. */
@@ -9542,23 +9500,31 @@ export type WorkOSOperationInputs = {
 		/** JSON array of key context filters. Each filter has a `key` of `context_key`, `context_value` or `search` (either one) and a `value` to match, case-insensitively and in part. Values can contain only letters, numbers, `/`, `_` and `-`. Filters with different keys must all match; filters with the… */
 		search?: string;
 	};
-	'vault.v1.keys.metadata.replace': {
-		/** The key context to look up, with at most 10 key-value pairs. Each pair is looked up on its own. */
-		key_context: { [key: string]: string };
-	};
-	'vault.v1.keys.rekey.create': {
+	'vault.keys.rekey': {
 		/** Map of values used to determine the new encryption key. */
 		context: { [key: string]: string };
 		/** Base64-encoded encrypted data key blob to re-encrypt. */
 		encrypted_keys: string;
 	};
-	'vault.v1.keys.replace': {
+	'vault.keys.replace': {
 		/** Unique identifier of the key. */
 		id: string;
 		/** Number of days between automatic rotations, from 90 to 2560. */
 		rotation_period: number;
 	};
-	'vault.v1.kv.create': {
+	'vault.keysDataKey.create': {
+		/** Map of values used to determine the encryption key. */
+		context: { [key: string]: string };
+	};
+	'vault.keysDecrypt.create': {
+		/** Base64-encoded encrypted data key to decrypt. */
+		keys: string;
+	};
+	'vault.keysMetadata.replace': {
+		/** The key context to look up, with at most 10 key-value pairs. Each pair is looked up on its own. */
+		key_context: { [key: string]: string };
+	};
+	'vault.kv.create': {
 		/** Map of values used to determine the encryption key. */
 		key_context: { [key: string]: string };
 		/** Unique name for the object. */
@@ -9566,17 +9532,17 @@ export type WorkOSOperationInputs = {
 		/** Plaintext data to encrypt and store. */
 		value: string;
 	};
-	'vault.v1.kv.delete': {
+	'vault.kv.delete': {
 		/** Unique identifier of the object. */
 		id: string;
 		/** Expected current version for optimistic locking. */
 		version_check?: string;
 	};
-	'vault.v1.kv.get': {
+	'vault.kv.get': {
 		/** Unique identifier of the object. */
 		id: string;
 	};
-	'vault.v1.kv.list': {
+	'vault.kv.list': {
 		/** Upper limit on the number of objects to return. */
 		limit?: number;
 		/** Cursor for the previous page of results. */
@@ -9590,15 +9556,7 @@ export type WorkOSOperationInputs = {
 		/** ISO 8601 timestamp to filter by last modified time. */
 		updatedAfter?: string;
 	};
-	'vault.v1.kv.metadata.get': {
-		/** Unique identifier of the object. */
-		id: string;
-	};
-	'vault.v1.kv.name.get': {
-		/** Unique name of the object. */
-		name: string;
-	};
-	'vault.v1.kv.replace': {
+	'vault.kv.replace': {
 		/** Unique identifier of the object. */
 		id: string;
 		/** New plaintext value. */
@@ -9606,11 +9564,19 @@ export type WorkOSOperationInputs = {
 		/** ID of the expected current version for optimistic locking. */
 		version_check?: string | null;
 	};
-	'vault.v1.kv.versions.list': {
+	'vault.kvMetadata.get': {
 		/** Unique identifier of the object. */
 		id: string;
 	};
-	'waitlistEntries.approve.create': {
+	'vault.kvName.get': {
+		/** Unique name of the object. */
+		name: string;
+	};
+	'vault.kvVersions.list': {
+		/** Unique identifier of the object. */
+		id: string;
+	};
+	'waitlistEntries.approve': {
 		/** The unique ID of the waitlist entry. */
 		id: string;
 	};
@@ -9978,10 +9944,10 @@ export type WorkOSOperationOutputs = {
 		/** The list of records for the current page. */
 		data?: Array<WorkOSAgentBlueprint> | null;
 	};
-	'agents.blueprints.tokens.create': WorkOSAgentToken;
-	'agents.blueprints.tokens.validate': WorkOSAgentTokenValidation;
 	'agents.blueprints.update': WorkOSAgentBlueprint;
-	'agents.claims.attempts.update': WorkOSClaimViewResponse;
+	'agents.blueprintsTokens.create': WorkOSAgentToken;
+	'agents.blueprintsTokens.validate': WorkOSAgentTokenValidation;
+	'agents.claimsAttempts.update': WorkOSClaimViewResponse;
 	'agents.credentials.validate': WorkOSAgentCredentialValidation;
 	'agents.instances.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
@@ -10038,7 +10004,7 @@ export type WorkOSOperationOutputs = {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'apiKeys.expire.create': WorkOSApiKey;
+	'apiKeys.expire': WorkOSApiKey;
 	'apiKeys.validations.create': WorkOSApiKeyValidationResponse;
 	'auditLogs.actions.list': {
 		/** Indicates this is a list response. */
@@ -10054,8 +10020,8 @@ export type WorkOSOperationOutputs = {
 		/** The list of records for the current page. */
 		data?: Array<WorkOSAuditLogActionJson> | null;
 	};
-	'auditLogs.actions.schemas.create': WorkOSAuditLogSchemaJson;
-	'auditLogs.actions.schemas.list': {
+	'auditLogs.actionsSchemas.create': WorkOSAuditLogSchemaJson;
+	'auditLogs.actionsSchemas.list': {
 		/** Indicates this is a list response. */
 		object?: string | null;
 		/** Pagination cursors for navigating between pages of results. */
@@ -10073,15 +10039,15 @@ export type WorkOSOperationOutputs = {
 	'auditLogs.exports.create': WorkOSAuditLogExportJson;
 	'auditLogs.exports.get': WorkOSAuditLogExportJson;
 	'auth.challenges.verify': WorkOSAuthenticationChallengeVerifyResponse;
-	'auth.factors.challenge.create': WorkOSAuthenticationChallenge;
 	'auth.factors.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'auth.factors.enroll.create': WorkOSAuthenticationFactorEnrolled;
 	'auth.factors.get': WorkOSAuthenticationFactor;
+	'auth.factorsChallenge.create': WorkOSAuthenticationChallenge;
+	'auth.factorsEnroll.create': WorkOSAuthenticationFactorEnrolled;
 	'authenticate.create': WorkOSUserlandAuthenticateResponse;
-	'authkit.oauth2.complete.create': WorkOSExternalAuthCompleteResponse;
+	'authkit.oauth2Complete.create': WorkOSExternalAuthCompleteResponse;
 	'authkitOauthResources.create': WorkOSAuthkitOauthResource;
 	'authkitOauthResources.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
@@ -10101,48 +10067,46 @@ export type WorkOSOperationOutputs = {
 		/** The list of records for the current page. */
 		data?: Array<WorkOSAuthkitOauthResource> | null;
 	};
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment': {
+	'authorization.groupsRoleAssignments.create': WorkOSGroupRoleAssignment;
+	'authorization.groupsRoleAssignments.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments': {
+	'authorization.groupsRoleAssignments.deleteMany': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorization.groups.roleAssignments.create': WorkOSGroupRoleAssignment;
-	'authorization.groups.roleAssignments.get': WorkOSGroupRoleAssignment;
-	'authorization.groups.roleAssignments.list': WorkOSGroupRoleAssignmentList;
-	'authorization.groups.roleAssignments.replace': WorkOSGroupRoleAssignmentList;
-	'authorization.groups.roleAssignments.update': {
+	'authorization.groupsRoleAssignments.get': WorkOSGroupRoleAssignment;
+	'authorization.groupsRoleAssignments.list': WorkOSGroupRoleAssignmentList;
+	'authorization.groupsRoleAssignments.replace': WorkOSGroupRoleAssignmentList;
+	'authorization.groupsRoleAssignments.update': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorization.organizationMemberships.check.create': WorkOSAuthorizationCheck;
-	'authorization.organizationMemberships.resources.list': WorkOSAuthorizationResourceList;
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions': WorkOSAuthorizationPermissionList;
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId': WorkOSAuthorizationPermissionList;
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria': {
+	'authorization.membershipResourcePermissions.list': WorkOSAuthorizationPermissionList;
+	'authorization.membershipResourcePermissions.listByExternalId': WorkOSAuthorizationPermissionList;
+	'authorization.organizationMembershipsCheck.create': WorkOSAuthorizationCheck;
+	'authorization.organizationMembershipsResources.list': WorkOSAuthorizationResourceList;
+	'authorization.organizationMembershipsRoleAssignments.create': WorkOSUserRoleAssignment;
+	'authorization.organizationMembershipsRoleAssignments.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById': {
+	'authorization.organizationMembershipsRoleAssignments.deleteMany': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorization.organizationMemberships.roleAssignments.create': WorkOSUserRoleAssignment;
-	'authorization.organizationMemberships.roleAssignments.list': WorkOSUserRoleAssignmentList;
-	'authorization.organizationMemberships.roleAssignments.update': {
+	'authorization.organizationMembershipsRoleAssignments.list': WorkOSUserRoleAssignmentList;
+	'authorization.organizationMembershipsRoleAssignments.update': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorization.organizations.resources.delete': {
+	'authorization.organizationsResources.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorization.organizations.resources.get': WorkOSAuthorizationResource;
-	'authorization.organizations.resources.organizationMemberships.list': WorkOSUserlandUserOrganizationMembershipBaseWithUserList;
-	'authorization.organizations.resources.roleAssignments.list': WorkOSUserRoleAssignmentList;
-	'authorization.organizations.resources.update': {
+	'authorization.organizationsResources.get': WorkOSAuthorizationResource;
+	'authorization.organizationsResources.update': {
 		/** Distinguishes the Resource object. */
 		object?: string | null;
 		/** A human-readable name for the Resource. */
@@ -10164,7 +10128,9 @@ export type WorkOSOperationOutputs = {
 		/** An ISO 8601 timestamp. */
 		updated_at?: string | null;
 	};
-	'authorization.organizations.roles.create': {
+	'authorization.organizationsResourcesOrganizationMemberships.list': WorkOSUserlandUserOrganizationMembershipBaseWithUserList;
+	'authorization.organizationsResourcesRoleAssignments.list': WorkOSUserRoleAssignmentList;
+	'authorization.organizationsRoles.create': {
 		/** A unique slug for the role. */
 		slug?: string | null;
 		/** Distinguishes the role object. */
@@ -10186,11 +10152,11 @@ export type WorkOSOperationOutputs = {
 		/** An ISO 8601 timestamp. */
 		updated_at?: string | null;
 	};
-	'authorization.organizations.roles.delete': {
+	'authorization.organizationsRoles.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorization.organizations.roles.get': {
+	'authorization.organizationsRoles.get': {
 		/** A unique slug for the role. */
 		slug?: string | null;
 		/** Distinguishes the role object. */
@@ -10212,8 +10178,8 @@ export type WorkOSOperationOutputs = {
 		/** An ISO 8601 timestamp. */
 		updated_at?: string | null;
 	};
-	'authorization.organizations.roles.list': WorkOSRoleList;
-	'authorization.organizations.roles.permissions.create': {
+	'authorization.organizationsRoles.list': WorkOSRoleList;
+	'authorization.organizationsRoles.update': {
 		/** A unique slug for the role. */
 		slug?: string | null;
 		/** Distinguishes the role object. */
@@ -10235,8 +10201,7 @@ export type WorkOSOperationOutputs = {
 		/** An ISO 8601 timestamp. */
 		updated_at?: string | null;
 	};
-	'authorization.organizations.roles.permissions.delete': WorkOSRole;
-	'authorization.organizations.roles.permissions.replace': {
+	'authorization.organizationsRolesPermissions.create': {
 		/** A unique slug for the role. */
 		slug?: string | null;
 		/** Distinguishes the role object. */
@@ -10258,7 +10223,8 @@ export type WorkOSOperationOutputs = {
 		/** An ISO 8601 timestamp. */
 		updated_at?: string | null;
 	};
-	'authorization.organizations.roles.update': {
+	'authorization.organizationsRolesPermissions.delete': WorkOSRole;
+	'authorization.organizationsRolesPermissions.replace': {
 		/** A unique slug for the role. */
 		slug?: string | null;
 		/** Distinguishes the role object. */
@@ -10335,8 +10301,6 @@ export type WorkOSOperationOutputs = {
 	};
 	'authorization.resources.get': WorkOSAuthorizationResource;
 	'authorization.resources.list': WorkOSAuthorizationResourceList;
-	'authorization.resources.organizationMemberships.list': WorkOSUserlandUserOrganizationMembershipBaseWithUserList;
-	'authorization.resources.roleAssignments.list': WorkOSUserRoleAssignmentList;
 	'authorization.resources.update': {
 		/** Distinguishes the Resource object. */
 		object?: string | null;
@@ -10359,6 +10323,8 @@ export type WorkOSOperationOutputs = {
 		/** An ISO 8601 timestamp. */
 		updated_at?: string | null;
 	};
+	'authorization.resourcesOrganizationMemberships.list': WorkOSUserlandUserOrganizationMembershipBaseWithUserList;
+	'authorization.resourcesRoleAssignments.list': WorkOSUserRoleAssignmentList;
 	'authorization.roles.create': {
 		/** A unique slug for the role. */
 		slug?: string | null;
@@ -10383,50 +10349,6 @@ export type WorkOSOperationOutputs = {
 	};
 	'authorization.roles.get': WorkOSRole;
 	'authorization.roles.list': WorkOSRoleList;
-	'authorization.roles.permissions.create': {
-		/** A unique slug for the role. */
-		slug?: string | null;
-		/** Distinguishes the role object. */
-		object?: string | null;
-		/** Unique identifier of the role. */
-		id?: string | null;
-		/** A descriptive name for the role. */
-		name?: string | null;
-		/** An optional description of the role. */
-		description?: string | null;
-		/** Whether the role is scoped to the environment or an organization (custom role). */
-		type?: string | null;
-		/** The slug of the resource type the role is scoped to. */
-		resource_type_slug?: string | null;
-		/** The permission slugs assigned to the role. */
-		permissions?: Array<string> | null;
-		/** An ISO 8601 timestamp. */
-		created_at?: string | null;
-		/** An ISO 8601 timestamp. */
-		updated_at?: string | null;
-	};
-	'authorization.roles.permissions.replace': {
-		/** A unique slug for the role. */
-		slug?: string | null;
-		/** Distinguishes the role object. */
-		object?: string | null;
-		/** Unique identifier of the role. */
-		id?: string | null;
-		/** A descriptive name for the role. */
-		name?: string | null;
-		/** An optional description of the role. */
-		description?: string | null;
-		/** Whether the role is scoped to the environment or an organization (custom role). */
-		type?: string | null;
-		/** The slug of the resource type the role is scoped to. */
-		resource_type_slug?: string | null;
-		/** The permission slugs assigned to the role. */
-		permissions?: Array<string> | null;
-		/** An ISO 8601 timestamp. */
-		created_at?: string | null;
-		/** An ISO 8601 timestamp. */
-		updated_at?: string | null;
-	};
 	'authorization.roles.update': {
 		/** A unique slug for the role. */
 		slug?: string | null;
@@ -10449,9 +10371,61 @@ export type WorkOSOperationOutputs = {
 		/** An ISO 8601 timestamp. */
 		updated_at?: string | null;
 	};
+	'authorization.rolesPermissions.create': {
+		/** A unique slug for the role. */
+		slug?: string | null;
+		/** Distinguishes the role object. */
+		object?: string | null;
+		/** Unique identifier of the role. */
+		id?: string | null;
+		/** A descriptive name for the role. */
+		name?: string | null;
+		/** An optional description of the role. */
+		description?: string | null;
+		/** Whether the role is scoped to the environment or an organization (custom role). */
+		type?: string | null;
+		/** The slug of the resource type the role is scoped to. */
+		resource_type_slug?: string | null;
+		/** The permission slugs assigned to the role. */
+		permissions?: Array<string> | null;
+		/** An ISO 8601 timestamp. */
+		created_at?: string | null;
+		/** An ISO 8601 timestamp. */
+		updated_at?: string | null;
+	};
+	'authorization.rolesPermissions.replace': {
+		/** A unique slug for the role. */
+		slug?: string | null;
+		/** Distinguishes the role object. */
+		object?: string | null;
+		/** Unique identifier of the role. */
+		id?: string | null;
+		/** A descriptive name for the role. */
+		name?: string | null;
+		/** An optional description of the role. */
+		description?: string | null;
+		/** Whether the role is scoped to the environment or an organization (custom role). */
+		type?: string | null;
+		/** The slug of the resource type the role is scoped to. */
+		resource_type_slug?: string | null;
+		/** The permission slugs assigned to the role. */
+		permissions?: Array<string> | null;
+		/** An ISO 8601 timestamp. */
+		created_at?: string | null;
+		/** An ISO 8601 timestamp. */
+		updated_at?: string | null;
+	};
 	'client.token.create': WorkOSClientApiTokenResponse;
-	'connect.applications.clientSecrets.create': WorkOSNewConnectApplicationSecret;
-	'connect.applications.clientSecrets.list': Array<{
+	'connect.applications.create': WorkOSConnectApplication;
+	'connect.applications.delete': {
+		/** WorkOS accepted the call; it answered with no body. */
+		success: true;
+	};
+	'connect.applications.get': WorkOSConnectApplication;
+	'connect.applications.list': WorkOSConnectApplicationList;
+	'connect.applications.replace': WorkOSConnectApplication;
+	'connect.applicationsClientSecrets.create': WorkOSNewConnectApplicationSecret;
+	'connect.applicationsClientSecrets.list': Array<{
 		/** Distinguishes the connect application secret object. */
 		object?: string | null;
 		/** The unique ID of the client secret. */
@@ -10465,14 +10439,6 @@ export type WorkOSOperationOutputs = {
 		/** An ISO 8601 timestamp. */
 		updated_at?: string | null;
 	}>;
-	'connect.applications.create': WorkOSConnectApplication;
-	'connect.applications.delete': {
-		/** WorkOS accepted the call; it answered with no body. */
-		success: true;
-	};
-	'connect.applications.get': WorkOSConnectApplication;
-	'connect.applications.list': WorkOSConnectApplicationList;
-	'connect.applications.replace': WorkOSConnectApplication;
 	'connect.clientSecrets.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
@@ -10485,17 +10451,7 @@ export type WorkOSOperationOutputs = {
 	'connections.get': WorkOSConnection;
 	'connections.list': WorkOSConnectionList;
 	'connections.samlIdpSigningCerts.create': WorkOSSamlIdpSigningCertificate;
-	'connections.samlIdpSigningCerts.delete': {
-		/** WorkOS accepted the call; it answered with no body. */
-		success: true;
-	};
-	'connections.samlIdpSigningCerts.list': WorkOSSamlIdpSigningCertificateList;
 	'connections.samlSpEncryptionCerts.create': WorkOSSamlSpEncryptionCertificate;
-	'connections.samlSpEncryptionCerts.delete': {
-		/** WorkOS accepted the call; it answered with no body. */
-		success: true;
-	};
-	'connections.samlSpEncryptionCerts.list': WorkOSSamlSpEncryptionCertificateList;
 	'connections.samlSpSigningCert.create': WorkOSSamlSpSigningCertificate;
 	'connections.samlSpSigningCert.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
@@ -10584,7 +10540,7 @@ export type WorkOSOperationOutputs = {
 	};
 	'emailVerification.get': WorkOSEmailVerification;
 	'events.list': WorkOSEventList;
-	'featureFlags.disable.replace': {
+	'featureFlags.disable': {
 		/** Distinguishes the Feature Flag object. */
 		object?: string | null;
 		/** Unique identifier of the Feature Flag. */
@@ -10615,7 +10571,7 @@ export type WorkOSOperationOutputs = {
 		/** An ISO 8601 timestamp. */
 		updated_at?: string | null;
 	};
-	'featureFlags.enable.replace': {
+	'featureFlags.enable': {
 		/** Distinguishes the Feature Flag object. */
 		object?: string | null;
 		/** Unique identifier of the Feature Flag. */
@@ -10692,7 +10648,7 @@ export type WorkOSOperationOutputs = {
 	'invitations.create': WorkOSUserlandUserInvite;
 	'invitations.get': WorkOSUserlandUserInvite;
 	'invitations.list': WorkOSUserlandUserInviteList;
-	'invitations.resend.create': WorkOSUserlandUserInvite;
+	'invitations.resend': WorkOSUserlandUserInvite;
 	'invitations.revoke': {
 		/** Distinguishes the invitation object. */
 		object?: string | null;
@@ -10725,7 +10681,7 @@ export type WorkOSOperationOutputs = {
 		/** The URL where the recipient can accept the invitation. */
 		accept_invitation_url?: string | null;
 	};
-	'jwtTemplate.list': WorkOSJwtTemplate;
+	'jwtTemplate.get': WorkOSJwtTemplate;
 	'jwtTemplate.replace': WorkOSJwtTemplate;
 	'logoutUris.create': WorkOSLogoutUri;
 	'logoutUris.delete': {
@@ -10807,7 +10763,7 @@ export type WorkOSOperationOutputs = {
 		/** The user that belongs to the organization through this membership. */
 		user?: WorkOSUserlandUser | null;
 	};
-	'organizationMemberships.deactivate.replace': {
+	'organizationMemberships.deactivate': {
 		/** Distinguishes the organization membership object. */
 		object?: string | null;
 		/** The unique ID of the organization membership. */
@@ -10875,17 +10831,17 @@ export type WorkOSOperationOutputs = {
 	};
 	'organizations.groups.get': WorkOSGroup;
 	'organizations.groups.list': WorkOSGroupList;
-	'organizations.groups.organizationMemberships.create': WorkOSGroup;
-	'organizations.groups.organizationMemberships.delete': {
-		/** WorkOS accepted the call; it answered with no body. */
-		success: true;
-	};
-	'organizations.groups.organizationMemberships.list': WorkOSUserlandUserOrganizationMembershipBaseList;
-	'organizations.groups.organizationMemberships.update': {
-		/** WorkOS accepted the call; it answered with no body. */
-		success: true;
-	};
 	'organizations.groups.update': WorkOSGroup;
+	'organizations.groupsOrganizationMemberships.create': WorkOSGroup;
+	'organizations.groupsOrganizationMemberships.delete': {
+		/** WorkOS accepted the call; it answered with no body. */
+		success: true;
+	};
+	'organizations.groupsOrganizationMemberships.list': WorkOSUserlandUserOrganizationMembershipBaseList;
+	'organizations.groupsOrganizationMemberships.update': {
+		/** WorkOS accepted the call; it answered with no body. */
+		success: true;
+	};
 	'organizations.issuerTrusts.create': WorkOSIssuerTrust;
 	'organizations.issuerTrusts.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
@@ -10899,18 +10855,18 @@ export type WorkOSOperationOutputs = {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'organizations.itContacts.invite.create': {
-		/** WorkOS accepted the call; it answered with no body. */
-		success: true;
-	};
 	'organizations.itContacts.list': WorkOSItContactList;
 	'organizations.itContacts.revoke': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
+	'organizations.itContactsInvite.create': {
+		/** WorkOS accepted the call; it answered with no body. */
+		success: true;
+	};
 	'organizations.list': WorkOSOrganizationList;
 	'organizations.replace': WorkOSOrganization;
-	'passwordReset.confirm.create': WorkOSResetPasswordResponse;
+	'passwordReset.confirm': WorkOSResetPasswordResponse;
 	'passwordReset.create': WorkOSPasswordReset;
 	'passwordReset.get': WorkOSPasswordReset;
 	'platform.teams.create': WorkOSTeam;
@@ -10986,8 +10942,8 @@ export type WorkOSOperationOutputs = {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'radarChallenges.create': WorkOSSendRadarSmsChallengeResponse;
 	'radarChallenges.get': WorkOSRadarChallenge;
+	'radarChallenges.send': WorkOSSendRadarSmsChallengeResponse;
 	'redirectUris.create': WorkOSRedirectUri;
 	'redirectUris.delete': {
 		/** WorkOS accepted the call; it answered with no body. */
@@ -11013,7 +10969,7 @@ export type WorkOSOperationOutputs = {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'sso.logout.authorize.create':
+	'sso.logoutAuthorize.create':
 		| WorkOSSsoLogoutAuthorizeResponse
 		| {
 				/** WorkOS accepted the call; it answered with no body. */ success: true;
@@ -11043,7 +10999,8 @@ export type WorkOSOperationOutputs = {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.emailChange.confirm.create': {
+	'users.emailChange.send': WorkOSEmailChange;
+	'users.emailChangeConfirm.create': {
 		/** Distinguishes the email change confirmation object. */
 		object?: string | null;
 		/** The user object. */
@@ -11078,13 +11035,13 @@ export type WorkOSOperationOutputs = {
 			updated_at?: string | null;
 		} | null;
 	};
-	'users.emailChange.send': WorkOSEmailChange;
-	'users.emailVerification.confirm.create': WorkOSVerifyEmailResponse;
 	'users.emailVerification.send': WorkOSSendVerificationEmailResponse;
+	'users.emailVerificationConfirm.create': WorkOSVerifyEmailResponse;
 	'users.externalId.get': WorkOSUserlandUser;
 	'users.featureFlags.list': WorkOSFlagList;
 	'users.get': WorkOSUserlandUser;
-	'users.identities.userlandUserIdentitiesControllerGet': Array<{
+	'users.identities.getByProvider': WorkOSUserlandUser;
+	'users.identities.list': Array<{
 		/** The unique ID of the user in the external identity provider. */
 		idp_id?: string | null;
 		/** The type of the identity. */
@@ -11092,7 +11049,6 @@ export type WorkOSOperationOutputs = {
 		/** The type of OAuth provider for the identity. */
 		provider?: string | null;
 	}>;
-	'users.identities.userlandUserIdentitiesControllerGetByIdentity': WorkOSUserlandUser;
 	'users.list': WorkOSUserlandUserList;
 	'users.sessions.list': {
 		/** Indicates this is a list response. */
@@ -11141,23 +11097,23 @@ export type WorkOSOperationOutputs = {
 		}> | null;
 	};
 	'users.update': WorkOSUserlandUser;
-	'vault.v1.keys.dataKey.create': WorkOSCreateDataKeyResponse;
-	'vault.v1.keys.decrypt.create': WorkOSDecryptResponse;
-	'vault.v1.keys.delete': WorkOSDeleteVaultKeyResponse;
-	'vault.v1.keys.get': WorkOSVaultKey;
-	'vault.v1.keys.list': WorkOSVaultKeyListResponse;
-	'vault.v1.keys.metadata.replace': WorkOSVaultKeyMetadataResponse;
-	'vault.v1.keys.rekey.create': WorkOSCreateDataKeyResponse;
-	'vault.v1.keys.replace': WorkOSUpdateVaultKeyResponse;
-	'vault.v1.kv.create': WorkOSObjectMetadata;
-	'vault.v1.kv.delete': WorkOSDeleteObjectResponse;
-	'vault.v1.kv.get': WorkOSObject;
-	'vault.v1.kv.list': WorkOSObjectListResponse;
-	'vault.v1.kv.metadata.get': WorkOSObjectWithoutValue;
-	'vault.v1.kv.name.get': WorkOSObject;
-	'vault.v1.kv.replace': WorkOSObjectWithoutValue;
-	'vault.v1.kv.versions.list': WorkOSVersionListResponse;
-	'waitlistEntries.approve.create': {
+	'vault.keys.delete': WorkOSDeleteVaultKeyResponse;
+	'vault.keys.get': WorkOSVaultKey;
+	'vault.keys.list': WorkOSVaultKeyListResponse;
+	'vault.keys.rekey': WorkOSCreateDataKeyResponse;
+	'vault.keys.replace': WorkOSUpdateVaultKeyResponse;
+	'vault.keysDataKey.create': WorkOSCreateDataKeyResponse;
+	'vault.keysDecrypt.create': WorkOSDecryptResponse;
+	'vault.keysMetadata.replace': WorkOSVaultKeyMetadataResponse;
+	'vault.kv.create': WorkOSObjectMetadata;
+	'vault.kv.delete': WorkOSDeleteObjectResponse;
+	'vault.kv.get': WorkOSObject;
+	'vault.kv.list': WorkOSObjectListResponse;
+	'vault.kv.replace': WorkOSObjectWithoutValue;
+	'vault.kvMetadata.get': WorkOSObjectWithoutValue;
+	'vault.kvName.get': WorkOSObject;
+	'vault.kvVersions.list': WorkOSVersionListResponse;
+	'waitlistEntries.approve': {
 		/** The unique ID of the waitlist entry. */
 		id?: string | null;
 		/** The email address of the user on the waitlist. */

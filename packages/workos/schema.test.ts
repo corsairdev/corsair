@@ -12,7 +12,7 @@ import {
 import { WORKOS_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = workosOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 296;
+const OPERATION_COUNT = 292;
 
 describe('workos-manifest.json', () => {
 	it('matches the manifest schema', () => {

@@ -15,16 +15,14 @@ export const workosEndpointsNested = {
 			delete: op('agents.blueprints.delete'),
 			get: op('agents.blueprints.get'),
 			list: op('agents.blueprints.list'),
-			tokens: {
-				create: op('agents.blueprints.tokens.create'),
-				validate: op('agents.blueprints.tokens.validate'),
-			},
 			update: op('agents.blueprints.update'),
 		},
-		claims: {
-			attempts: {
-				update: op('agents.claims.attempts.update'),
-			},
+		blueprintsTokens: {
+			create: op('agents.blueprintsTokens.create'),
+			validate: op('agents.blueprintsTokens.validate'),
+		},
+		claimsAttempts: {
+			update: op('agents.claimsAttempts.update'),
 		},
 		credentials: {
 			validate: op('agents.credentials.validate'),
@@ -47,9 +45,7 @@ export const workosEndpointsNested = {
 	},
 	apiKeys: {
 		delete: op('apiKeys.delete'),
-		expire: {
-			create: op('apiKeys.expire.create'),
-		},
+		expire: op('apiKeys.expire'),
 		validations: {
 			create: op('apiKeys.validations.create'),
 		},
@@ -57,10 +53,10 @@ export const workosEndpointsNested = {
 	auditLogs: {
 		actions: {
 			list: op('auditLogs.actions.list'),
-			schemas: {
-				create: op('auditLogs.actions.schemas.create'),
-				list: op('auditLogs.actions.schemas.list'),
-			},
+		},
+		actionsSchemas: {
+			create: op('auditLogs.actionsSchemas.create'),
+			list: op('auditLogs.actionsSchemas.list'),
 		},
 		events: {
 			create: op('auditLogs.events.create'),
@@ -75,24 +71,22 @@ export const workosEndpointsNested = {
 			verify: op('auth.challenges.verify'),
 		},
 		factors: {
-			challenge: {
-				create: op('auth.factors.challenge.create'),
-			},
 			delete: op('auth.factors.delete'),
-			enroll: {
-				create: op('auth.factors.enroll.create'),
-			},
 			get: op('auth.factors.get'),
+		},
+		factorsChallenge: {
+			create: op('auth.factorsChallenge.create'),
+		},
+		factorsEnroll: {
+			create: op('auth.factorsEnroll.create'),
 		},
 	},
 	authenticate: {
 		create: op('authenticate.create'),
 	},
 	authkit: {
-		oauth2: {
-			complete: {
-				create: op('authkit.oauth2.complete.create'),
-			},
+		oauth2Complete: {
+			create: op('authkit.oauth2Complete.create'),
 		},
 	},
 	authkitOauthResources: {
@@ -101,82 +95,60 @@ export const workosEndpointsNested = {
 		list: op('authkitOauthResources.list'),
 	},
 	authorization: {
-		groups: {
-			roleAssignments: {
-				authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment:
-					op(
-						'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment',
-					),
-				authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments:
-					op(
-						'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments',
-					),
-				create: op('authorization.groups.roleAssignments.create'),
-				get: op('authorization.groups.roleAssignments.get'),
-				list: op('authorization.groups.roleAssignments.list'),
-				replace: op('authorization.groups.roleAssignments.replace'),
-				update: op('authorization.groups.roleAssignments.update'),
-			},
+		groupsRoleAssignments: {
+			create: op('authorization.groupsRoleAssignments.create'),
+			delete: op('authorization.groupsRoleAssignments.delete'),
+			deleteMany: op('authorization.groupsRoleAssignments.deleteMany'),
+			get: op('authorization.groupsRoleAssignments.get'),
+			list: op('authorization.groupsRoleAssignments.list'),
+			replace: op('authorization.groupsRoleAssignments.replace'),
+			update: op('authorization.groupsRoleAssignments.update'),
 		},
-		organizationMemberships: {
-			check: {
-				create: op('authorization.organizationMemberships.check.create'),
-			},
-			resources: {
-				list: op('authorization.organizationMemberships.resources.list'),
-				permissions: {
-					authorizationControllerListEffectivePermissions: op(
-						'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions',
-					),
-					authorizationControllerListEffectivePermissionsByExternalId: op(
-						'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId',
-					),
-				},
-			},
-			roleAssignments: {
-				authorizationRoleAssignmentsControllerRemoveRoleByCriteria: op(
-					'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria',
-				),
-				authorizationRoleAssignmentsControllerRemoveRoleById: op(
-					'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById',
-				),
-				create: op(
-					'authorization.organizationMemberships.roleAssignments.create',
-				),
-				list: op('authorization.organizationMemberships.roleAssignments.list'),
-				update: op(
-					'authorization.organizationMemberships.roleAssignments.update',
-				),
-			},
+		membershipResourcePermissions: {
+			list: op('authorization.membershipResourcePermissions.list'),
+			listByExternalId: op(
+				'authorization.membershipResourcePermissions.listByExternalId',
+			),
 		},
-		organizations: {
-			resources: {
-				delete: op('authorization.organizations.resources.delete'),
-				get: op('authorization.organizations.resources.get'),
-				organizationMemberships: {
-					list: op(
-						'authorization.organizations.resources.organizationMemberships.list',
-					),
-				},
-				roleAssignments: {
-					list: op(
-						'authorization.organizations.resources.roleAssignments.list',
-					),
-				},
-				update: op('authorization.organizations.resources.update'),
-			},
-			roles: {
-				create: op('authorization.organizations.roles.create'),
-				delete: op('authorization.organizations.roles.delete'),
-				get: op('authorization.organizations.roles.get'),
-				list: op('authorization.organizations.roles.list'),
-				permissions: {
-					create: op('authorization.organizations.roles.permissions.create'),
-					delete: op('authorization.organizations.roles.permissions.delete'),
-					replace: op('authorization.organizations.roles.permissions.replace'),
-				},
-				update: op('authorization.organizations.roles.update'),
-			},
+		organizationMembershipsCheck: {
+			create: op('authorization.organizationMembershipsCheck.create'),
+		},
+		organizationMembershipsResources: {
+			list: op('authorization.organizationMembershipsResources.list'),
+		},
+		organizationMembershipsRoleAssignments: {
+			create: op('authorization.organizationMembershipsRoleAssignments.create'),
+			delete: op('authorization.organizationMembershipsRoleAssignments.delete'),
+			deleteMany: op(
+				'authorization.organizationMembershipsRoleAssignments.deleteMany',
+			),
+			list: op('authorization.organizationMembershipsRoleAssignments.list'),
+			update: op('authorization.organizationMembershipsRoleAssignments.update'),
+		},
+		organizationsResources: {
+			delete: op('authorization.organizationsResources.delete'),
+			get: op('authorization.organizationsResources.get'),
+			update: op('authorization.organizationsResources.update'),
+		},
+		organizationsResourcesOrganizationMemberships: {
+			list: op(
+				'authorization.organizationsResourcesOrganizationMemberships.list',
+			),
+		},
+		organizationsResourcesRoleAssignments: {
+			list: op('authorization.organizationsResourcesRoleAssignments.list'),
+		},
+		organizationsRoles: {
+			create: op('authorization.organizationsRoles.create'),
+			delete: op('authorization.organizationsRoles.delete'),
+			get: op('authorization.organizationsRoles.get'),
+			list: op('authorization.organizationsRoles.list'),
+			update: op('authorization.organizationsRoles.update'),
+		},
+		organizationsRolesPermissions: {
+			create: op('authorization.organizationsRolesPermissions.create'),
+			delete: op('authorization.organizationsRolesPermissions.delete'),
+			replace: op('authorization.organizationsRolesPermissions.replace'),
 		},
 		permissions: {
 			create: op('authorization.permissions.create'),
@@ -190,23 +162,23 @@ export const workosEndpointsNested = {
 			delete: op('authorization.resources.delete'),
 			get: op('authorization.resources.get'),
 			list: op('authorization.resources.list'),
-			organizationMemberships: {
-				list: op('authorization.resources.organizationMemberships.list'),
-			},
-			roleAssignments: {
-				list: op('authorization.resources.roleAssignments.list'),
-			},
 			update: op('authorization.resources.update'),
+		},
+		resourcesOrganizationMemberships: {
+			list: op('authorization.resourcesOrganizationMemberships.list'),
+		},
+		resourcesRoleAssignments: {
+			list: op('authorization.resourcesRoleAssignments.list'),
 		},
 		roles: {
 			create: op('authorization.roles.create'),
 			get: op('authorization.roles.get'),
 			list: op('authorization.roles.list'),
-			permissions: {
-				create: op('authorization.roles.permissions.create'),
-				replace: op('authorization.roles.permissions.replace'),
-			},
 			update: op('authorization.roles.update'),
+		},
+		rolesPermissions: {
+			create: op('authorization.rolesPermissions.create'),
+			replace: op('authorization.rolesPermissions.replace'),
 		},
 	},
 	client: {
@@ -216,15 +188,15 @@ export const workosEndpointsNested = {
 	},
 	connect: {
 		applications: {
-			clientSecrets: {
-				create: op('connect.applications.clientSecrets.create'),
-				list: op('connect.applications.clientSecrets.list'),
-			},
 			create: op('connect.applications.create'),
 			delete: op('connect.applications.delete'),
 			get: op('connect.applications.get'),
 			list: op('connect.applications.list'),
 			replace: op('connect.applications.replace'),
+		},
+		applicationsClientSecrets: {
+			create: op('connect.applicationsClientSecrets.create'),
+			list: op('connect.applicationsClientSecrets.list'),
 		},
 		clientSecrets: {
 			delete: op('connect.clientSecrets.delete'),
@@ -237,13 +209,9 @@ export const workosEndpointsNested = {
 		list: op('connections.list'),
 		samlIdpSigningCerts: {
 			create: op('connections.samlIdpSigningCerts.create'),
-			delete: op('connections.samlIdpSigningCerts.delete'),
-			list: op('connections.samlIdpSigningCerts.list'),
 		},
 		samlSpEncryptionCerts: {
 			create: op('connections.samlSpEncryptionCerts.create'),
-			delete: op('connections.samlSpEncryptionCerts.delete'),
-			list: op('connections.samlSpEncryptionCerts.list'),
 		},
 		samlSpSigningCert: {
 			create: op('connections.samlSpSigningCert.create'),
@@ -312,12 +280,8 @@ export const workosEndpointsNested = {
 		list: op('events.list'),
 	},
 	featureFlags: {
-		disable: {
-			replace: op('featureFlags.disable.replace'),
-		},
-		enable: {
-			replace: op('featureFlags.enable.replace'),
-		},
+		disable: op('featureFlags.disable'),
+		enable: op('featureFlags.enable'),
 		get: op('featureFlags.get'),
 		list: op('featureFlags.list'),
 		targets: {
@@ -335,13 +299,11 @@ export const workosEndpointsNested = {
 		create: op('invitations.create'),
 		get: op('invitations.get'),
 		list: op('invitations.list'),
-		resend: {
-			create: op('invitations.resend.create'),
-		},
+		resend: op('invitations.resend'),
 		revoke: op('invitations.revoke'),
 	},
 	jwtTemplate: {
-		list: op('jwtTemplate.list'),
+		get: op('jwtTemplate.get'),
 		replace: op('jwtTemplate.replace'),
 	},
 	logoutUris: {
@@ -361,9 +323,7 @@ export const workosEndpointsNested = {
 	},
 	organizationMemberships: {
 		create: op('organizationMemberships.create'),
-		deactivate: {
-			replace: op('organizationMemberships.deactivate.replace'),
-		},
+		deactivate: op('organizationMemberships.deactivate'),
 		delete: op('organizationMemberships.delete'),
 		get: op('organizationMemberships.get'),
 		groups: {
@@ -417,13 +377,13 @@ export const workosEndpointsNested = {
 			delete: op('organizations.groups.delete'),
 			get: op('organizations.groups.get'),
 			list: op('organizations.groups.list'),
-			organizationMemberships: {
-				create: op('organizations.groups.organizationMemberships.create'),
-				delete: op('organizations.groups.organizationMemberships.delete'),
-				list: op('organizations.groups.organizationMemberships.list'),
-				update: op('organizations.groups.organizationMemberships.update'),
-			},
 			update: op('organizations.groups.update'),
+		},
+		groupsOrganizationMemberships: {
+			create: op('organizations.groupsOrganizationMemberships.create'),
+			delete: op('organizations.groupsOrganizationMemberships.delete'),
+			list: op('organizations.groupsOrganizationMemberships.list'),
+			update: op('organizations.groupsOrganizationMemberships.update'),
 		},
 		issuerTrusts: {
 			create: op('organizations.issuerTrusts.create'),
@@ -435,19 +395,17 @@ export const workosEndpointsNested = {
 		itContacts: {
 			create: op('organizations.itContacts.create'),
 			delete: op('organizations.itContacts.delete'),
-			invite: {
-				create: op('organizations.itContacts.invite.create'),
-			},
 			list: op('organizations.itContacts.list'),
 			revoke: op('organizations.itContacts.revoke'),
+		},
+		itContactsInvite: {
+			create: op('organizations.itContactsInvite.create'),
 		},
 		list: op('organizations.list'),
 		replace: op('organizations.replace'),
 	},
 	passwordReset: {
-		confirm: {
-			create: op('passwordReset.confirm.create'),
-		},
+		confirm: op('passwordReset.confirm'),
 		create: op('passwordReset.create'),
 		get: op('passwordReset.get'),
 	},
@@ -501,8 +459,8 @@ export const workosEndpointsNested = {
 		},
 	},
 	radarChallenges: {
-		create: op('radarChallenges.create'),
 		get: op('radarChallenges.get'),
+		send: op('radarChallenges.send'),
 	},
 	redirectUris: {
 		create: op('redirectUris.create'),
@@ -515,10 +473,8 @@ export const workosEndpointsNested = {
 		revoke: op('sessions.revoke'),
 	},
 	sso: {
-		logout: {
-			authorize: {
-				create: op('sso.logout.authorize.create'),
-			},
+		logoutAuthorize: {
+			create: op('sso.logoutAuthorize.create'),
 		},
 	},
 	users: {
@@ -546,16 +502,16 @@ export const workosEndpointsNested = {
 		},
 		delete: op('users.delete'),
 		emailChange: {
-			confirm: {
-				create: op('users.emailChange.confirm.create'),
-			},
 			send: op('users.emailChange.send'),
 		},
+		emailChangeConfirm: {
+			create: op('users.emailChangeConfirm.create'),
+		},
 		emailVerification: {
-			confirm: {
-				create: op('users.emailVerification.confirm.create'),
-			},
 			send: op('users.emailVerification.send'),
+		},
+		emailVerificationConfirm: {
+			create: op('users.emailVerificationConfirm.create'),
 		},
 		externalId: {
 			get: op('users.externalId.get'),
@@ -565,12 +521,8 @@ export const workosEndpointsNested = {
 		},
 		get: op('users.get'),
 		identities: {
-			userlandUserIdentitiesControllerGet: op(
-				'users.identities.userlandUserIdentitiesControllerGet',
-			),
-			userlandUserIdentitiesControllerGetByIdentity: op(
-				'users.identities.userlandUserIdentitiesControllerGetByIdentity',
-			),
+			getByProvider: op('users.identities.getByProvider'),
+			list: op('users.identities.list'),
 		},
 		list: op('users.list'),
 		sessions: {
@@ -579,47 +531,41 @@ export const workosEndpointsNested = {
 		update: op('users.update'),
 	},
 	vault: {
-		v1: {
-			keys: {
-				dataKey: {
-					create: op('vault.v1.keys.dataKey.create'),
-				},
-				decrypt: {
-					create: op('vault.v1.keys.decrypt.create'),
-				},
-				delete: op('vault.v1.keys.delete'),
-				get: op('vault.v1.keys.get'),
-				list: op('vault.v1.keys.list'),
-				metadata: {
-					replace: op('vault.v1.keys.metadata.replace'),
-				},
-				rekey: {
-					create: op('vault.v1.keys.rekey.create'),
-				},
-				replace: op('vault.v1.keys.replace'),
-			},
-			kv: {
-				create: op('vault.v1.kv.create'),
-				delete: op('vault.v1.kv.delete'),
-				get: op('vault.v1.kv.get'),
-				list: op('vault.v1.kv.list'),
-				metadata: {
-					get: op('vault.v1.kv.metadata.get'),
-				},
-				name: {
-					get: op('vault.v1.kv.name.get'),
-				},
-				replace: op('vault.v1.kv.replace'),
-				versions: {
-					list: op('vault.v1.kv.versions.list'),
-				},
-			},
+		keys: {
+			delete: op('vault.keys.delete'),
+			get: op('vault.keys.get'),
+			list: op('vault.keys.list'),
+			rekey: op('vault.keys.rekey'),
+			replace: op('vault.keys.replace'),
+		},
+		keysDataKey: {
+			create: op('vault.keysDataKey.create'),
+		},
+		keysDecrypt: {
+			create: op('vault.keysDecrypt.create'),
+		},
+		keysMetadata: {
+			replace: op('vault.keysMetadata.replace'),
+		},
+		kv: {
+			create: op('vault.kv.create'),
+			delete: op('vault.kv.delete'),
+			get: op('vault.kv.get'),
+			list: op('vault.kv.list'),
+			replace: op('vault.kv.replace'),
+		},
+		kvMetadata: {
+			get: op('vault.kvMetadata.get'),
+		},
+		kvName: {
+			get: op('vault.kvName.get'),
+		},
+		kvVersions: {
+			list: op('vault.kvVersions.list'),
 		},
 	},
 	waitlistEntries: {
-		approve: {
-			create: op('waitlistEntries.approve.create'),
-		},
+		approve: op('waitlistEntries.approve'),
 		delete: op('waitlistEntries.delete'),
 		deny: {
 			create: op('waitlistEntries.deny.create'),
@@ -652,15 +598,15 @@ export const workosEndpointSchemas = {
 	'agents.blueprints.delete': workosSchemaEntry('agents.blueprints.delete'),
 	'agents.blueprints.get': workosSchemaEntry('agents.blueprints.get'),
 	'agents.blueprints.list': workosSchemaEntry('agents.blueprints.list'),
-	'agents.blueprints.tokens.create': workosSchemaEntry(
-		'agents.blueprints.tokens.create',
-	),
-	'agents.blueprints.tokens.validate': workosSchemaEntry(
-		'agents.blueprints.tokens.validate',
-	),
 	'agents.blueprints.update': workosSchemaEntry('agents.blueprints.update'),
-	'agents.claims.attempts.update': workosSchemaEntry(
-		'agents.claims.attempts.update',
+	'agents.blueprintsTokens.create': workosSchemaEntry(
+		'agents.blueprintsTokens.create',
+	),
+	'agents.blueprintsTokens.validate': workosSchemaEntry(
+		'agents.blueprintsTokens.validate',
+	),
+	'agents.claimsAttempts.update': workosSchemaEntry(
+		'agents.claimsAttempts.update',
 	),
 	'agents.credentials.validate': workosSchemaEntry(
 		'agents.credentials.validate',
@@ -677,28 +623,28 @@ export const workosEndpointSchemas = {
 	'agents.sessions.list': workosSchemaEntry('agents.sessions.list'),
 	'agents.sessions.revoke': workosSchemaEntry('agents.sessions.revoke'),
 	'apiKeys.delete': workosSchemaEntry('apiKeys.delete'),
-	'apiKeys.expire.create': workosSchemaEntry('apiKeys.expire.create'),
+	'apiKeys.expire': workosSchemaEntry('apiKeys.expire'),
 	'apiKeys.validations.create': workosSchemaEntry('apiKeys.validations.create'),
 	'auditLogs.actions.list': workosSchemaEntry('auditLogs.actions.list'),
-	'auditLogs.actions.schemas.create': workosSchemaEntry(
-		'auditLogs.actions.schemas.create',
+	'auditLogs.actionsSchemas.create': workosSchemaEntry(
+		'auditLogs.actionsSchemas.create',
 	),
-	'auditLogs.actions.schemas.list': workosSchemaEntry(
-		'auditLogs.actions.schemas.list',
+	'auditLogs.actionsSchemas.list': workosSchemaEntry(
+		'auditLogs.actionsSchemas.list',
 	),
 	'auditLogs.events.create': workosSchemaEntry('auditLogs.events.create'),
 	'auditLogs.exports.create': workosSchemaEntry('auditLogs.exports.create'),
 	'auditLogs.exports.get': workosSchemaEntry('auditLogs.exports.get'),
 	'auth.challenges.verify': workosSchemaEntry('auth.challenges.verify'),
-	'auth.factors.challenge.create': workosSchemaEntry(
-		'auth.factors.challenge.create',
-	),
 	'auth.factors.delete': workosSchemaEntry('auth.factors.delete'),
-	'auth.factors.enroll.create': workosSchemaEntry('auth.factors.enroll.create'),
 	'auth.factors.get': workosSchemaEntry('auth.factors.get'),
+	'auth.factorsChallenge.create': workosSchemaEntry(
+		'auth.factorsChallenge.create',
+	),
+	'auth.factorsEnroll.create': workosSchemaEntry('auth.factorsEnroll.create'),
 	'authenticate.create': workosSchemaEntry('authenticate.create'),
-	'authkit.oauth2.complete.create': workosSchemaEntry(
-		'authkit.oauth2.complete.create',
+	'authkit.oauth2Complete.create': workosSchemaEntry(
+		'authkit.oauth2Complete.create',
 	),
 	'authkitOauthResources.create': workosSchemaEntry(
 		'authkitOauthResources.create',
@@ -707,103 +653,99 @@ export const workosEndpointSchemas = {
 		'authkitOauthResources.delete',
 	),
 	'authkitOauthResources.list': workosSchemaEntry('authkitOauthResources.list'),
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment':
+	'authorization.groupsRoleAssignments.create': workosSchemaEntry(
+		'authorization.groupsRoleAssignments.create',
+	),
+	'authorization.groupsRoleAssignments.delete': workosSchemaEntry(
+		'authorization.groupsRoleAssignments.delete',
+	),
+	'authorization.groupsRoleAssignments.deleteMany': workosSchemaEntry(
+		'authorization.groupsRoleAssignments.deleteMany',
+	),
+	'authorization.groupsRoleAssignments.get': workosSchemaEntry(
+		'authorization.groupsRoleAssignments.get',
+	),
+	'authorization.groupsRoleAssignments.list': workosSchemaEntry(
+		'authorization.groupsRoleAssignments.list',
+	),
+	'authorization.groupsRoleAssignments.replace': workosSchemaEntry(
+		'authorization.groupsRoleAssignments.replace',
+	),
+	'authorization.groupsRoleAssignments.update': workosSchemaEntry(
+		'authorization.groupsRoleAssignments.update',
+	),
+	'authorization.membershipResourcePermissions.list': workosSchemaEntry(
+		'authorization.membershipResourcePermissions.list',
+	),
+	'authorization.membershipResourcePermissions.listByExternalId':
 		workosSchemaEntry(
-			'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment',
+			'authorization.membershipResourcePermissions.listByExternalId',
 		),
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments':
+	'authorization.organizationMembershipsCheck.create': workosSchemaEntry(
+		'authorization.organizationMembershipsCheck.create',
+	),
+	'authorization.organizationMembershipsResources.list': workosSchemaEntry(
+		'authorization.organizationMembershipsResources.list',
+	),
+	'authorization.organizationMembershipsRoleAssignments.create':
 		workosSchemaEntry(
-			'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments',
+			'authorization.organizationMembershipsRoleAssignments.create',
 		),
-	'authorization.groups.roleAssignments.create': workosSchemaEntry(
-		'authorization.groups.roleAssignments.create',
-	),
-	'authorization.groups.roleAssignments.get': workosSchemaEntry(
-		'authorization.groups.roleAssignments.get',
-	),
-	'authorization.groups.roleAssignments.list': workosSchemaEntry(
-		'authorization.groups.roleAssignments.list',
-	),
-	'authorization.groups.roleAssignments.replace': workosSchemaEntry(
-		'authorization.groups.roleAssignments.replace',
-	),
-	'authorization.groups.roleAssignments.update': workosSchemaEntry(
-		'authorization.groups.roleAssignments.update',
-	),
-	'authorization.organizationMemberships.check.create': workosSchemaEntry(
-		'authorization.organizationMemberships.check.create',
-	),
-	'authorization.organizationMemberships.resources.list': workosSchemaEntry(
-		'authorization.organizationMemberships.resources.list',
-	),
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions':
+	'authorization.organizationMembershipsRoleAssignments.delete':
 		workosSchemaEntry(
-			'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions',
+			'authorization.organizationMembershipsRoleAssignments.delete',
 		),
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId':
+	'authorization.organizationMembershipsRoleAssignments.deleteMany':
 		workosSchemaEntry(
-			'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId',
+			'authorization.organizationMembershipsRoleAssignments.deleteMany',
 		),
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria':
+	'authorization.organizationMembershipsRoleAssignments.list':
 		workosSchemaEntry(
-			'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria',
+			'authorization.organizationMembershipsRoleAssignments.list',
 		),
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById':
+	'authorization.organizationMembershipsRoleAssignments.update':
 		workosSchemaEntry(
-			'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById',
+			'authorization.organizationMembershipsRoleAssignments.update',
 		),
-	'authorization.organizationMemberships.roleAssignments.create':
+	'authorization.organizationsResources.delete': workosSchemaEntry(
+		'authorization.organizationsResources.delete',
+	),
+	'authorization.organizationsResources.get': workosSchemaEntry(
+		'authorization.organizationsResources.get',
+	),
+	'authorization.organizationsResources.update': workosSchemaEntry(
+		'authorization.organizationsResources.update',
+	),
+	'authorization.organizationsResourcesOrganizationMemberships.list':
 		workosSchemaEntry(
-			'authorization.organizationMemberships.roleAssignments.create',
+			'authorization.organizationsResourcesOrganizationMemberships.list',
 		),
-	'authorization.organizationMemberships.roleAssignments.list':
-		workosSchemaEntry(
-			'authorization.organizationMemberships.roleAssignments.list',
-		),
-	'authorization.organizationMemberships.roleAssignments.update':
-		workosSchemaEntry(
-			'authorization.organizationMemberships.roleAssignments.update',
-		),
-	'authorization.organizations.resources.delete': workosSchemaEntry(
-		'authorization.organizations.resources.delete',
+	'authorization.organizationsResourcesRoleAssignments.list': workosSchemaEntry(
+		'authorization.organizationsResourcesRoleAssignments.list',
 	),
-	'authorization.organizations.resources.get': workosSchemaEntry(
-		'authorization.organizations.resources.get',
+	'authorization.organizationsRoles.create': workosSchemaEntry(
+		'authorization.organizationsRoles.create',
 	),
-	'authorization.organizations.resources.organizationMemberships.list':
-		workosSchemaEntry(
-			'authorization.organizations.resources.organizationMemberships.list',
-		),
-	'authorization.organizations.resources.roleAssignments.list':
-		workosSchemaEntry(
-			'authorization.organizations.resources.roleAssignments.list',
-		),
-	'authorization.organizations.resources.update': workosSchemaEntry(
-		'authorization.organizations.resources.update',
+	'authorization.organizationsRoles.delete': workosSchemaEntry(
+		'authorization.organizationsRoles.delete',
 	),
-	'authorization.organizations.roles.create': workosSchemaEntry(
-		'authorization.organizations.roles.create',
+	'authorization.organizationsRoles.get': workosSchemaEntry(
+		'authorization.organizationsRoles.get',
 	),
-	'authorization.organizations.roles.delete': workosSchemaEntry(
-		'authorization.organizations.roles.delete',
+	'authorization.organizationsRoles.list': workosSchemaEntry(
+		'authorization.organizationsRoles.list',
 	),
-	'authorization.organizations.roles.get': workosSchemaEntry(
-		'authorization.organizations.roles.get',
+	'authorization.organizationsRoles.update': workosSchemaEntry(
+		'authorization.organizationsRoles.update',
 	),
-	'authorization.organizations.roles.list': workosSchemaEntry(
-		'authorization.organizations.roles.list',
+	'authorization.organizationsRolesPermissions.create': workosSchemaEntry(
+		'authorization.organizationsRolesPermissions.create',
 	),
-	'authorization.organizations.roles.permissions.create': workosSchemaEntry(
-		'authorization.organizations.roles.permissions.create',
+	'authorization.organizationsRolesPermissions.delete': workosSchemaEntry(
+		'authorization.organizationsRolesPermissions.delete',
 	),
-	'authorization.organizations.roles.permissions.delete': workosSchemaEntry(
-		'authorization.organizations.roles.permissions.delete',
-	),
-	'authorization.organizations.roles.permissions.replace': workosSchemaEntry(
-		'authorization.organizations.roles.permissions.replace',
-	),
-	'authorization.organizations.roles.update': workosSchemaEntry(
-		'authorization.organizations.roles.update',
+	'authorization.organizationsRolesPermissions.replace': workosSchemaEntry(
+		'authorization.organizationsRolesPermissions.replace',
 	),
 	'authorization.permissions.create': workosSchemaEntry(
 		'authorization.permissions.create',
@@ -832,32 +774,26 @@ export const workosEndpointSchemas = {
 	'authorization.resources.list': workosSchemaEntry(
 		'authorization.resources.list',
 	),
-	'authorization.resources.organizationMemberships.list': workosSchemaEntry(
-		'authorization.resources.organizationMemberships.list',
-	),
-	'authorization.resources.roleAssignments.list': workosSchemaEntry(
-		'authorization.resources.roleAssignments.list',
-	),
 	'authorization.resources.update': workosSchemaEntry(
 		'authorization.resources.update',
+	),
+	'authorization.resourcesOrganizationMemberships.list': workosSchemaEntry(
+		'authorization.resourcesOrganizationMemberships.list',
+	),
+	'authorization.resourcesRoleAssignments.list': workosSchemaEntry(
+		'authorization.resourcesRoleAssignments.list',
 	),
 	'authorization.roles.create': workosSchemaEntry('authorization.roles.create'),
 	'authorization.roles.get': workosSchemaEntry('authorization.roles.get'),
 	'authorization.roles.list': workosSchemaEntry('authorization.roles.list'),
-	'authorization.roles.permissions.create': workosSchemaEntry(
-		'authorization.roles.permissions.create',
-	),
-	'authorization.roles.permissions.replace': workosSchemaEntry(
-		'authorization.roles.permissions.replace',
-	),
 	'authorization.roles.update': workosSchemaEntry('authorization.roles.update'),
+	'authorization.rolesPermissions.create': workosSchemaEntry(
+		'authorization.rolesPermissions.create',
+	),
+	'authorization.rolesPermissions.replace': workosSchemaEntry(
+		'authorization.rolesPermissions.replace',
+	),
 	'client.token.create': workosSchemaEntry('client.token.create'),
-	'connect.applications.clientSecrets.create': workosSchemaEntry(
-		'connect.applications.clientSecrets.create',
-	),
-	'connect.applications.clientSecrets.list': workosSchemaEntry(
-		'connect.applications.clientSecrets.list',
-	),
 	'connect.applications.create': workosSchemaEntry(
 		'connect.applications.create',
 	),
@@ -869,6 +805,12 @@ export const workosEndpointSchemas = {
 	'connect.applications.replace': workosSchemaEntry(
 		'connect.applications.replace',
 	),
+	'connect.applicationsClientSecrets.create': workosSchemaEntry(
+		'connect.applicationsClientSecrets.create',
+	),
+	'connect.applicationsClientSecrets.list': workosSchemaEntry(
+		'connect.applicationsClientSecrets.list',
+	),
 	'connect.clientSecrets.delete': workosSchemaEntry(
 		'connect.clientSecrets.delete',
 	),
@@ -879,20 +821,8 @@ export const workosEndpointSchemas = {
 	'connections.samlIdpSigningCerts.create': workosSchemaEntry(
 		'connections.samlIdpSigningCerts.create',
 	),
-	'connections.samlIdpSigningCerts.delete': workosSchemaEntry(
-		'connections.samlIdpSigningCerts.delete',
-	),
-	'connections.samlIdpSigningCerts.list': workosSchemaEntry(
-		'connections.samlIdpSigningCerts.list',
-	),
 	'connections.samlSpEncryptionCerts.create': workosSchemaEntry(
 		'connections.samlSpEncryptionCerts.create',
-	),
-	'connections.samlSpEncryptionCerts.delete': workosSchemaEntry(
-		'connections.samlSpEncryptionCerts.delete',
-	),
-	'connections.samlSpEncryptionCerts.list': workosSchemaEntry(
-		'connections.samlSpEncryptionCerts.list',
 	),
 	'connections.samlSpSigningCert.create': workosSchemaEntry(
 		'connections.samlSpSigningCert.create',
@@ -955,12 +885,8 @@ export const workosEndpointSchemas = {
 	'directories.users.list': workosSchemaEntry('directories.users.list'),
 	'emailVerification.get': workosSchemaEntry('emailVerification.get'),
 	'events.list': workosSchemaEntry('events.list'),
-	'featureFlags.disable.replace': workosSchemaEntry(
-		'featureFlags.disable.replace',
-	),
-	'featureFlags.enable.replace': workosSchemaEntry(
-		'featureFlags.enable.replace',
-	),
+	'featureFlags.disable': workosSchemaEntry('featureFlags.disable'),
+	'featureFlags.enable': workosSchemaEntry('featureFlags.enable'),
 	'featureFlags.get': workosSchemaEntry('featureFlags.get'),
 	'featureFlags.list': workosSchemaEntry('featureFlags.list'),
 	'featureFlags.targets.create': workosSchemaEntry(
@@ -974,9 +900,9 @@ export const workosEndpointSchemas = {
 	'invitations.create': workosSchemaEntry('invitations.create'),
 	'invitations.get': workosSchemaEntry('invitations.get'),
 	'invitations.list': workosSchemaEntry('invitations.list'),
-	'invitations.resend.create': workosSchemaEntry('invitations.resend.create'),
+	'invitations.resend': workosSchemaEntry('invitations.resend'),
 	'invitations.revoke': workosSchemaEntry('invitations.revoke'),
-	'jwtTemplate.list': workosSchemaEntry('jwtTemplate.list'),
+	'jwtTemplate.get': workosSchemaEntry('jwtTemplate.get'),
 	'jwtTemplate.replace': workosSchemaEntry('jwtTemplate.replace'),
 	'logoutUris.create': workosSchemaEntry('logoutUris.create'),
 	'logoutUris.delete': workosSchemaEntry('logoutUris.delete'),
@@ -990,8 +916,8 @@ export const workosEndpointSchemas = {
 	'organizationMemberships.create': workosSchemaEntry(
 		'organizationMemberships.create',
 	),
-	'organizationMemberships.deactivate.replace': workosSchemaEntry(
-		'organizationMemberships.deactivate.replace',
+	'organizationMemberships.deactivate': workosSchemaEntry(
+		'organizationMemberships.deactivate',
 	),
 	'organizationMemberships.delete': workosSchemaEntry(
 		'organizationMemberships.delete',
@@ -1065,20 +991,20 @@ export const workosEndpointSchemas = {
 	),
 	'organizations.groups.get': workosSchemaEntry('organizations.groups.get'),
 	'organizations.groups.list': workosSchemaEntry('organizations.groups.list'),
-	'organizations.groups.organizationMemberships.create': workosSchemaEntry(
-		'organizations.groups.organizationMemberships.create',
-	),
-	'organizations.groups.organizationMemberships.delete': workosSchemaEntry(
-		'organizations.groups.organizationMemberships.delete',
-	),
-	'organizations.groups.organizationMemberships.list': workosSchemaEntry(
-		'organizations.groups.organizationMemberships.list',
-	),
-	'organizations.groups.organizationMemberships.update': workosSchemaEntry(
-		'organizations.groups.organizationMemberships.update',
-	),
 	'organizations.groups.update': workosSchemaEntry(
 		'organizations.groups.update',
+	),
+	'organizations.groupsOrganizationMemberships.create': workosSchemaEntry(
+		'organizations.groupsOrganizationMemberships.create',
+	),
+	'organizations.groupsOrganizationMemberships.delete': workosSchemaEntry(
+		'organizations.groupsOrganizationMemberships.delete',
+	),
+	'organizations.groupsOrganizationMemberships.list': workosSchemaEntry(
+		'organizations.groupsOrganizationMemberships.list',
+	),
+	'organizations.groupsOrganizationMemberships.update': workosSchemaEntry(
+		'organizations.groupsOrganizationMemberships.update',
 	),
 	'organizations.issuerTrusts.create': workosSchemaEntry(
 		'organizations.issuerTrusts.create',
@@ -1101,20 +1027,18 @@ export const workosEndpointSchemas = {
 	'organizations.itContacts.delete': workosSchemaEntry(
 		'organizations.itContacts.delete',
 	),
-	'organizations.itContacts.invite.create': workosSchemaEntry(
-		'organizations.itContacts.invite.create',
-	),
 	'organizations.itContacts.list': workosSchemaEntry(
 		'organizations.itContacts.list',
 	),
 	'organizations.itContacts.revoke': workosSchemaEntry(
 		'organizations.itContacts.revoke',
 	),
+	'organizations.itContactsInvite.create': workosSchemaEntry(
+		'organizations.itContactsInvite.create',
+	),
 	'organizations.list': workosSchemaEntry('organizations.list'),
 	'organizations.replace': workosSchemaEntry('organizations.replace'),
-	'passwordReset.confirm.create': workosSchemaEntry(
-		'passwordReset.confirm.create',
-	),
+	'passwordReset.confirm': workosSchemaEntry('passwordReset.confirm'),
 	'passwordReset.create': workosSchemaEntry('passwordReset.create'),
 	'passwordReset.get': workosSchemaEntry('passwordReset.get'),
 	'platform.teams.create': workosSchemaEntry('platform.teams.create'),
@@ -1158,17 +1082,15 @@ export const workosEndpointSchemas = {
 	'radar.detections.get': workosSchemaEntry('radar.detections.get'),
 	'radar.lists.create': workosSchemaEntry('radar.lists.create'),
 	'radar.lists.delete': workosSchemaEntry('radar.lists.delete'),
-	'radarChallenges.create': workosSchemaEntry('radarChallenges.create'),
 	'radarChallenges.get': workosSchemaEntry('radarChallenges.get'),
+	'radarChallenges.send': workosSchemaEntry('radarChallenges.send'),
 	'redirectUris.create': workosSchemaEntry('redirectUris.create'),
 	'redirectUris.delete': workosSchemaEntry('redirectUris.delete'),
 	'redirectUris.get': workosSchemaEntry('redirectUris.get'),
 	'redirectUris.list': workosSchemaEntry('redirectUris.list'),
 	'redirectUris.update': workosSchemaEntry('redirectUris.update'),
 	'sessions.revoke': workosSchemaEntry('sessions.revoke'),
-	'sso.logout.authorize.create': workosSchemaEntry(
-		'sso.logout.authorize.create',
-	),
+	'sso.logoutAuthorize.create': workosSchemaEntry('sso.logoutAuthorize.create'),
 	'users.apiKeys.create': workosSchemaEntry('users.apiKeys.create'),
 	'users.apiKeys.list': workosSchemaEntry('users.apiKeys.list'),
 	'users.authFactors.create': workosSchemaEntry('users.authFactors.create'),
@@ -1194,54 +1116,43 @@ export const workosEndpointSchemas = {
 	'users.create': workosSchemaEntry('users.create'),
 	'users.dataProviders.list': workosSchemaEntry('users.dataProviders.list'),
 	'users.delete': workosSchemaEntry('users.delete'),
-	'users.emailChange.confirm.create': workosSchemaEntry(
-		'users.emailChange.confirm.create',
-	),
 	'users.emailChange.send': workosSchemaEntry('users.emailChange.send'),
-	'users.emailVerification.confirm.create': workosSchemaEntry(
-		'users.emailVerification.confirm.create',
+	'users.emailChangeConfirm.create': workosSchemaEntry(
+		'users.emailChangeConfirm.create',
 	),
 	'users.emailVerification.send': workosSchemaEntry(
 		'users.emailVerification.send',
 	),
+	'users.emailVerificationConfirm.create': workosSchemaEntry(
+		'users.emailVerificationConfirm.create',
+	),
 	'users.externalId.get': workosSchemaEntry('users.externalId.get'),
 	'users.featureFlags.list': workosSchemaEntry('users.featureFlags.list'),
 	'users.get': workosSchemaEntry('users.get'),
-	'users.identities.userlandUserIdentitiesControllerGet': workosSchemaEntry(
-		'users.identities.userlandUserIdentitiesControllerGet',
+	'users.identities.getByProvider': workosSchemaEntry(
+		'users.identities.getByProvider',
 	),
-	'users.identities.userlandUserIdentitiesControllerGetByIdentity':
-		workosSchemaEntry(
-			'users.identities.userlandUserIdentitiesControllerGetByIdentity',
-		),
+	'users.identities.list': workosSchemaEntry('users.identities.list'),
 	'users.list': workosSchemaEntry('users.list'),
 	'users.sessions.list': workosSchemaEntry('users.sessions.list'),
 	'users.update': workosSchemaEntry('users.update'),
-	'vault.v1.keys.dataKey.create': workosSchemaEntry(
-		'vault.v1.keys.dataKey.create',
-	),
-	'vault.v1.keys.decrypt.create': workosSchemaEntry(
-		'vault.v1.keys.decrypt.create',
-	),
-	'vault.v1.keys.delete': workosSchemaEntry('vault.v1.keys.delete'),
-	'vault.v1.keys.get': workosSchemaEntry('vault.v1.keys.get'),
-	'vault.v1.keys.list': workosSchemaEntry('vault.v1.keys.list'),
-	'vault.v1.keys.metadata.replace': workosSchemaEntry(
-		'vault.v1.keys.metadata.replace',
-	),
-	'vault.v1.keys.rekey.create': workosSchemaEntry('vault.v1.keys.rekey.create'),
-	'vault.v1.keys.replace': workosSchemaEntry('vault.v1.keys.replace'),
-	'vault.v1.kv.create': workosSchemaEntry('vault.v1.kv.create'),
-	'vault.v1.kv.delete': workosSchemaEntry('vault.v1.kv.delete'),
-	'vault.v1.kv.get': workosSchemaEntry('vault.v1.kv.get'),
-	'vault.v1.kv.list': workosSchemaEntry('vault.v1.kv.list'),
-	'vault.v1.kv.metadata.get': workosSchemaEntry('vault.v1.kv.metadata.get'),
-	'vault.v1.kv.name.get': workosSchemaEntry('vault.v1.kv.name.get'),
-	'vault.v1.kv.replace': workosSchemaEntry('vault.v1.kv.replace'),
-	'vault.v1.kv.versions.list': workosSchemaEntry('vault.v1.kv.versions.list'),
-	'waitlistEntries.approve.create': workosSchemaEntry(
-		'waitlistEntries.approve.create',
-	),
+	'vault.keys.delete': workosSchemaEntry('vault.keys.delete'),
+	'vault.keys.get': workosSchemaEntry('vault.keys.get'),
+	'vault.keys.list': workosSchemaEntry('vault.keys.list'),
+	'vault.keys.rekey': workosSchemaEntry('vault.keys.rekey'),
+	'vault.keys.replace': workosSchemaEntry('vault.keys.replace'),
+	'vault.keysDataKey.create': workosSchemaEntry('vault.keysDataKey.create'),
+	'vault.keysDecrypt.create': workosSchemaEntry('vault.keysDecrypt.create'),
+	'vault.keysMetadata.replace': workosSchemaEntry('vault.keysMetadata.replace'),
+	'vault.kv.create': workosSchemaEntry('vault.kv.create'),
+	'vault.kv.delete': workosSchemaEntry('vault.kv.delete'),
+	'vault.kv.get': workosSchemaEntry('vault.kv.get'),
+	'vault.kv.list': workosSchemaEntry('vault.kv.list'),
+	'vault.kv.replace': workosSchemaEntry('vault.kv.replace'),
+	'vault.kvMetadata.get': workosSchemaEntry('vault.kvMetadata.get'),
+	'vault.kvName.get': workosSchemaEntry('vault.kvName.get'),
+	'vault.kvVersions.list': workosSchemaEntry('vault.kvVersions.list'),
+	'waitlistEntries.approve': workosSchemaEntry('waitlistEntries.approve'),
 	'waitlistEntries.delete': workosSchemaEntry('waitlistEntries.delete'),
 	'waitlistEntries.deny.create': workosSchemaEntry(
 		'waitlistEntries.deny.create',
@@ -1276,20 +1187,20 @@ export const workosEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List agent blueprints.',
 	},
-	'agents.blueprints.tokens.create': {
-		riskLevel: 'write',
-		description:
-			'Mint an agent token (POST /agents/blueprints/{agent_blueprint_id}/tokens).',
-	},
-	'agents.blueprints.tokens.validate': {
-		riskLevel: 'write',
-		description: 'Validate an agent token.',
-	},
 	'agents.blueprints.update': {
 		riskLevel: 'write',
 		description: 'Update an agent blueprint.',
 	},
-	'agents.claims.attempts.update': {
+	'agents.blueprintsTokens.create': {
+		riskLevel: 'write',
+		description:
+			'Mint an agent token (POST /agents/blueprints/{agent_blueprint_id}/tokens).',
+	},
+	'agents.blueprintsTokens.validate': {
+		riskLevel: 'write',
+		description: 'Validate an agent token.',
+	},
+	'agents.claimsAttempts.update': {
 		riskLevel: 'write',
 		description: 'Link a claim attempt to an external user.',
 	},
@@ -1339,7 +1250,7 @@ export const workosEndpointMeta = {
 		irreversible: true,
 		description: 'Delete an API key (DELETE /api_keys/{id}).',
 	},
-	'apiKeys.expire.create': {
+	'apiKeys.expire': {
 		riskLevel: 'destructive',
 		description: 'Expire an API key (POST /api_keys/{id}/expire).',
 	},
@@ -1351,12 +1262,12 @@ export const workosEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Actions (GET /audit_logs/actions).',
 	},
-	'auditLogs.actions.schemas.create': {
+	'auditLogs.actionsSchemas.create': {
 		riskLevel: 'write',
 		description:
 			'Create Schema (POST /audit_logs/actions/{actionName}/schemas).',
 	},
-	'auditLogs.actions.schemas.list': {
+	'auditLogs.actionsSchemas.list': {
 		riskLevel: 'read',
 		description: 'List Schemas (GET /audit_logs/actions/{actionName}/schemas).',
 	},
@@ -1365,7 +1276,7 @@ export const workosEndpointMeta = {
 		description: 'Create Event (POST /audit_logs/events).',
 	},
 	'auditLogs.exports.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Export (POST /audit_logs/exports).',
 	},
 	'auditLogs.exports.get': {
@@ -1376,28 +1287,28 @@ export const workosEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Verify Challenge (POST /auth/challenges/{id}/verify).',
 	},
-	'auth.factors.challenge.create': {
-		riskLevel: 'write',
-		description: 'Challenge Factor (POST /auth/factors/{id}/challenge).',
-	},
 	'auth.factors.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Factor (DELETE /auth/factors/{id}).',
 	},
-	'auth.factors.enroll.create': {
-		riskLevel: 'write',
-		description: 'Enroll Factor (POST /auth/factors/enroll).',
-	},
 	'auth.factors.get': {
 		riskLevel: 'read',
 		description: 'Get Factor (GET /auth/factors/{id}).',
 	},
-	'authenticate.create': {
+	'auth.factorsChallenge.create': {
 		riskLevel: 'write',
+		description: 'Challenge Factor (POST /auth/factors/{id}/challenge).',
+	},
+	'auth.factorsEnroll.create': {
+		riskLevel: 'write',
+		description: 'Enroll Factor (POST /auth/factors/enroll).',
+	},
+	'authenticate.create': {
+		riskLevel: 'destructive',
 		description: 'Authenticate (POST /user_management/authenticate).',
 	},
-	'authkit.oauth2.complete.create': {
+	'authkit.oauth2Complete.create': {
 		riskLevel: 'write',
 		description: 'Complete external authentication.',
 	},
@@ -1414,140 +1325,134 @@ export const workosEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List MCP resource indicators.',
 	},
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment':
-		{
-			riskLevel: 'destructive',
-			irreversible: true,
-			description: 'Remove a group role assignment.',
-		},
-	'authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments':
-		{
-			riskLevel: 'destructive',
-			irreversible: true,
-			description: 'Remove group role assignments by criteria.',
-		},
-	'authorization.groups.roleAssignments.create': {
+	'authorization.groupsRoleAssignments.create': {
 		riskLevel: 'write',
 		description: 'Assign a role to a group.',
 	},
-	'authorization.groups.roleAssignments.get': {
+	'authorization.groupsRoleAssignments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove a group role assignment.',
+	},
+	'authorization.groupsRoleAssignments.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove group role assignments by criteria.',
+	},
+	'authorization.groupsRoleAssignments.get': {
 		riskLevel: 'read',
 		description: 'Get a group role assignment.',
 	},
-	'authorization.groups.roleAssignments.list': {
+	'authorization.groupsRoleAssignments.list': {
 		riskLevel: 'read',
 		description: 'List role assignments for a group.',
 	},
-	'authorization.groups.roleAssignments.replace': {
+	'authorization.groupsRoleAssignments.replace': {
 		riskLevel: 'write',
 		description: 'Replace all role assignments for a group.',
 	},
-	'authorization.groups.roleAssignments.update': {
+	'authorization.groupsRoleAssignments.update': {
 		riskLevel: 'write',
 		description: 'Update role assignments for a group.',
 	},
-	'authorization.organizationMemberships.check.create': {
+	'authorization.membershipResourcePermissions.list': {
+		riskLevel: 'read',
+		description:
+			'List effective permissions for an organization membership on a resource.',
+	},
+	'authorization.membershipResourcePermissions.listByExternalId': {
+		riskLevel: 'read',
+		description:
+			'List effective permissions for an organization membership on a resource by external ID.',
+	},
+	'authorization.organizationMembershipsCheck.create': {
 		riskLevel: 'read',
 		description:
 			'Check authorization (POST /authorization/organization_memberships/{organization_membership_id}/check).',
 	},
-	'authorization.organizationMemberships.resources.list': {
+	'authorization.organizationMembershipsResources.list': {
 		riskLevel: 'read',
 		description: 'List resources for organization membership.',
 	},
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions':
-		{
-			riskLevel: 'read',
-			description:
-				'List effective permissions for an organization membership on a resource.',
-		},
-	'authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId':
-		{
-			riskLevel: 'read',
-			description:
-				'List effective permissions for an organization membership on a resource by external ID.',
-		},
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria':
-		{
-			riskLevel: 'destructive',
-			irreversible: true,
-			description: 'Remove a role assignment.',
-		},
-	'authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById':
-		{
-			riskLevel: 'destructive',
-			irreversible: true,
-			description: 'Remove a role assignment by ID.',
-		},
-	'authorization.organizationMemberships.roleAssignments.create': {
+	'authorization.organizationMembershipsRoleAssignments.create': {
 		riskLevel: 'write',
 		description:
 			'Assign a role (POST /authorization/organization_memberships/{organization_membership_id}/role_assignments).',
 	},
-	'authorization.organizationMemberships.roleAssignments.list': {
+	'authorization.organizationMembershipsRoleAssignments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove a role assignment by ID.',
+	},
+	'authorization.organizationMembershipsRoleAssignments.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove a role assignment.',
+	},
+	'authorization.organizationMembershipsRoleAssignments.list': {
 		riskLevel: 'read',
 		description: 'List role assignments.',
 	},
-	'authorization.organizationMemberships.roleAssignments.update': {
+	'authorization.organizationMembershipsRoleAssignments.update': {
 		riskLevel: 'write',
 		description: 'Update role assignments for an organization membership.',
 	},
-	'authorization.organizations.resources.delete': {
+	'authorization.organizationsResources.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an authorization resource by external ID.',
 	},
-	'authorization.organizations.resources.get': {
+	'authorization.organizationsResources.get': {
 		riskLevel: 'read',
 		description: 'Get a resource by external ID.',
 	},
-	'authorization.organizations.resources.organizationMemberships.list': {
-		riskLevel: 'read',
-		description: 'List memberships for a resource by external ID.',
-	},
-	'authorization.organizations.resources.roleAssignments.list': {
-		riskLevel: 'read',
-		description: 'List role assignments for a resource by external ID.',
-	},
-	'authorization.organizations.resources.update': {
+	'authorization.organizationsResources.update': {
 		riskLevel: 'write',
 		description: 'Update a resource by external ID.',
 	},
-	'authorization.organizations.roles.create': {
+	'authorization.organizationsResourcesOrganizationMemberships.list': {
+		riskLevel: 'read',
+		description: 'List memberships for a resource by external ID.',
+	},
+	'authorization.organizationsResourcesRoleAssignments.list': {
+		riskLevel: 'read',
+		description: 'List role assignments for a resource by external ID.',
+	},
+	'authorization.organizationsRoles.create': {
 		riskLevel: 'write',
 		description: 'Create a custom role.',
 	},
-	'authorization.organizations.roles.delete': {
+	'authorization.organizationsRoles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a custom role.',
 	},
-	'authorization.organizations.roles.get': {
+	'authorization.organizationsRoles.get': {
 		riskLevel: 'read',
 		description:
 			'Get a custom role (GET /authorization/organizations/{organizationId}/roles/{slug}).',
 	},
-	'authorization.organizations.roles.list': {
+	'authorization.organizationsRoles.list': {
 		riskLevel: 'read',
 		description:
 			'List custom roles (GET /authorization/organizations/{organizationId}/roles).',
 	},
-	'authorization.organizations.roles.permissions.create': {
+	'authorization.organizationsRoles.update': {
+		riskLevel: 'write',
+		description: 'Update a custom role.',
+	},
+	'authorization.organizationsRolesPermissions.create': {
 		riskLevel: 'write',
 		description: 'Add a permission to a custom role.',
 	},
-	'authorization.organizations.roles.permissions.delete': {
+	'authorization.organizationsRolesPermissions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a permission from a custom role.',
 	},
-	'authorization.organizations.roles.permissions.replace': {
+	'authorization.organizationsRolesPermissions.replace': {
 		riskLevel: 'write',
 		description: 'Set permissions for a custom role.',
-	},
-	'authorization.organizations.roles.update': {
-		riskLevel: 'write',
-		description: 'Update a custom role.',
 	},
 	'authorization.permissions.create': {
 		riskLevel: 'write',
@@ -1589,18 +1494,18 @@ export const workosEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List resources (GET /authorization/resources).',
 	},
-	'authorization.resources.organizationMemberships.list': {
-		riskLevel: 'read',
-		description: 'List organization memberships for resource.',
-	},
-	'authorization.resources.roleAssignments.list': {
-		riskLevel: 'read',
-		description: 'List role assignments for a resource.',
-	},
 	'authorization.resources.update': {
 		riskLevel: 'write',
 		description:
 			'Update a resource (PATCH /authorization/resources/{resource_id}).',
+	},
+	'authorization.resourcesOrganizationMemberships.list': {
+		riskLevel: 'read',
+		description: 'List organization memberships for resource.',
+	},
+	'authorization.resourcesRoleAssignments.list': {
+		riskLevel: 'read',
+		description: 'List role assignments for a resource.',
 	},
 	'authorization.roles.create': {
 		riskLevel: 'write',
@@ -1614,29 +1519,21 @@ export const workosEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List environment roles.',
 	},
-	'authorization.roles.permissions.create': {
-		riskLevel: 'write',
-		description: 'Add a permission to an environment role.',
-	},
-	'authorization.roles.permissions.replace': {
-		riskLevel: 'write',
-		description: 'Set permissions for an environment role.',
-	},
 	'authorization.roles.update': {
 		riskLevel: 'write',
 		description: 'Update an environment role.',
 	},
+	'authorization.rolesPermissions.create': {
+		riskLevel: 'write',
+		description: 'Add a permission to an environment role.',
+	},
+	'authorization.rolesPermissions.replace': {
+		riskLevel: 'write',
+		description: 'Set permissions for an environment role.',
+	},
 	'client.token.create': {
 		riskLevel: 'write',
 		description: 'Generate a Widgets API token.',
-	},
-	'connect.applications.clientSecrets.create': {
-		riskLevel: 'write',
-		description: 'Create a new client secret for a Connect Application.',
-	},
-	'connect.applications.clientSecrets.list': {
-		riskLevel: 'read',
-		description: 'List Client Secrets for a Connect Application.',
 	},
 	'connect.applications.create': {
 		riskLevel: 'write',
@@ -1658,6 +1555,14 @@ export const workosEndpointMeta = {
 	'connect.applications.replace': {
 		riskLevel: 'write',
 		description: 'Update a Connect Application.',
+	},
+	'connect.applicationsClientSecrets.create': {
+		riskLevel: 'write',
+		description: 'Create a new client secret for a Connect Application.',
+	},
+	'connect.applicationsClientSecrets.list': {
+		riskLevel: 'read',
+		description: 'List Client Secrets for a Connect Application.',
 	},
 	'connect.clientSecrets.delete': {
 		riskLevel: 'destructive',
@@ -1685,27 +1590,9 @@ export const workosEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create an IdP signing certificate.',
 	},
-	'connections.samlIdpSigningCerts.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an IdP signing certificate.',
-	},
-	'connections.samlIdpSigningCerts.list': {
-		riskLevel: 'read',
-		description: 'List IdP signing certificates.',
-	},
 	'connections.samlSpEncryptionCerts.create': {
 		riskLevel: 'write',
 		description: 'Create an SP encryption certificate.',
-	},
-	'connections.samlSpEncryptionCerts.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an SP encryption certificate.',
-	},
-	'connections.samlSpEncryptionCerts.list': {
-		riskLevel: 'read',
-		description: 'List SP encryption certificates.',
 	},
 	'connections.samlSpSigningCert.create': {
 		riskLevel: 'write',
@@ -1844,11 +1731,11 @@ export const workosEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List events (GET /events).',
 	},
-	'featureFlags.disable.replace': {
+	'featureFlags.disable': {
 		riskLevel: 'write',
 		description: 'Disable a feature flag.',
 	},
-	'featureFlags.enable.replace': {
+	'featureFlags.enable': {
 		riskLevel: 'write',
 		description: 'Enable a feature flag.',
 	},
@@ -1889,7 +1776,7 @@ export const workosEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List invitations (GET /user_management/invitations).',
 	},
-	'invitations.resend.create': {
+	'invitations.resend': {
 		riskLevel: 'destructive',
 		description: 'Resend an invitation.',
 	},
@@ -1897,7 +1784,7 @@ export const workosEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Revoke an invitation.',
 	},
-	'jwtTemplate.list': {
+	'jwtTemplate.get': {
 		riskLevel: 'read',
 		description: 'Get JWT template (GET /user_management/jwt_template).',
 	},
@@ -1948,7 +1835,7 @@ export const workosEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create an organization membership.',
 	},
-	'organizationMemberships.deactivate.replace': {
+	'organizationMemberships.deactivate': {
 		riskLevel: 'write',
 		description: 'Deactivate an organization membership.',
 	},
@@ -2005,7 +1892,7 @@ export const workosEndpointMeta = {
 		description: 'List authorized applications.',
 	},
 	'organizations.connectedAccounts.create': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Import an organization connected account.',
 	},
 	'organizations.connectedAccounts.delete': {
@@ -2074,28 +1961,28 @@ export const workosEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List groups (GET /organizations/{organizationId}/groups).',
 	},
-	'organizations.groups.organizationMemberships.create': {
-		riskLevel: 'write',
-		description: 'Add a member to a Group.',
-	},
-	'organizations.groups.organizationMemberships.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Remove a member from a Group.',
-	},
-	'organizations.groups.organizationMemberships.list': {
-		riskLevel: 'read',
-		description:
-			'List Group members (GET /organizations/{organizationId}/groups/{groupId}/organization-memberships).',
-	},
-	'organizations.groups.organizationMemberships.update': {
-		riskLevel: 'write',
-		description: 'Update Group members.',
-	},
 	'organizations.groups.update': {
 		riskLevel: 'write',
 		description:
 			'Update a group (PATCH /organizations/{organizationId}/groups/{groupId}).',
+	},
+	'organizations.groupsOrganizationMemberships.create': {
+		riskLevel: 'write',
+		description: 'Add a member to a Group.',
+	},
+	'organizations.groupsOrganizationMemberships.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove a member from a Group.',
+	},
+	'organizations.groupsOrganizationMemberships.list': {
+		riskLevel: 'read',
+		description:
+			'List Group members (GET /organizations/{organizationId}/groups/{groupId}/organization-memberships).',
+	},
+	'organizations.groupsOrganizationMemberships.update': {
+		riskLevel: 'write',
+		description: 'Update Group members.',
 	},
 	'organizations.issuerTrusts.create': {
 		riskLevel: 'write',
@@ -2121,17 +2008,13 @@ export const workosEndpointMeta = {
 		description: 'Update an issuer trust.',
 	},
 	'organizations.itContacts.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create an IT contact.',
 	},
 	'organizations.itContacts.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an IT contact.',
-	},
-	'organizations.itContacts.invite.create': {
-		riskLevel: 'destructive',
-		description: 'Invite an IT contact.',
 	},
 	'organizations.itContacts.list': {
 		riskLevel: 'read',
@@ -2142,6 +2025,10 @@ export const workosEndpointMeta = {
 		riskLevel: 'destructive',
 		description: "Revoke an IT contact's invitation.",
 	},
+	'organizations.itContactsInvite.create': {
+		riskLevel: 'destructive',
+		description: 'Invite an IT contact.',
+	},
 	'organizations.list': {
 		riskLevel: 'read',
 		description: 'List Organizations (GET /organizations).',
@@ -2150,7 +2037,7 @@ export const workosEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update an Organization.',
 	},
-	'passwordReset.confirm.create': {
+	'passwordReset.confirm': {
 		riskLevel: 'destructive',
 		description:
 			'Reset the password (POST /user_management/password_reset/confirm).',
@@ -2164,7 +2051,7 @@ export const workosEndpointMeta = {
 		description: 'Get a password reset token.',
 	},
 	'platform.teams.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a team (POST /platform/teams).',
 	},
 	'platform.teams.get': {
@@ -2260,13 +2147,13 @@ export const workosEndpointMeta = {
 		irreversible: true,
 		description: 'Remove an entry from a Radar list.',
 	},
-	'radarChallenges.create': {
-		riskLevel: 'destructive',
-		description: 'Send a Radar SMS challenge.',
-	},
 	'radarChallenges.get': {
 		riskLevel: 'read',
 		description: 'Get Radar Challenge details.',
+	},
+	'radarChallenges.send': {
+		riskLevel: 'destructive',
+		description: 'Send a Radar SMS challenge.',
 	},
 	'redirectUris.create': {
 		riskLevel: 'write',
@@ -2294,7 +2181,7 @@ export const workosEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Revoke Session (POST /user_management/sessions/revoke).',
 	},
-	'sso.logout.authorize.create': {
+	'sso.logoutAuthorize.create': {
 		riskLevel: 'write',
 		description: 'Logout Authorize (POST /sso/logout/authorize).',
 	},
@@ -2324,7 +2211,7 @@ export const workosEndpointMeta = {
 		description: 'List authorized applications.',
 	},
 	'users.connectedAccounts.create': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Import a connected account.',
 	},
 	'users.connectedAccounts.delete': {
@@ -2341,7 +2228,7 @@ export const workosEndpointMeta = {
 		description: 'Update a connected account.',
 	},
 	'users.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a user (POST /user_management/users).',
 	},
 	'users.dataProviders.list': {
@@ -2353,22 +2240,22 @@ export const workosEndpointMeta = {
 		irreversible: true,
 		description: 'Delete a user (DELETE /user_management/users/{id}).',
 	},
-	'users.emailChange.confirm.create': {
-		riskLevel: 'write',
-		description: 'Confirm email change.',
-	},
 	'users.emailChange.send': {
 		riskLevel: 'destructive',
 		description: 'Send email change code.',
 	},
-	'users.emailVerification.confirm.create': {
-		riskLevel: 'write',
-		description:
-			'Verify email (POST /user_management/users/{id}/email_verification/confirm).',
+	'users.emailChangeConfirm.create': {
+		riskLevel: 'destructive',
+		description: 'Confirm email change.',
 	},
 	'users.emailVerification.send': {
 		riskLevel: 'destructive',
 		description: 'Send verification email.',
+	},
+	'users.emailVerificationConfirm.create': {
+		riskLevel: 'destructive',
+		description:
+			'Verify email (POST /user_management/users/{id}/email_verification/confirm).',
 	},
 	'users.externalId.get': {
 		riskLevel: 'read',
@@ -2382,14 +2269,14 @@ export const workosEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get a user (GET /user_management/users/{id}).',
 	},
-	'users.identities.userlandUserIdentitiesControllerGet': {
+	'users.identities.getByProvider': {
+		riskLevel: 'read',
+		description: 'Get a user by identity.',
+	},
+	'users.identities.list': {
 		riskLevel: 'read',
 		description:
 			'Get user identities (GET /user_management/users/{id}/identities).',
-	},
-	'users.identities.userlandUserIdentitiesControllerGetByIdentity': {
-		riskLevel: 'read',
-		description: 'Get a user by identity.',
 	},
 	'users.list': {
 		riskLevel: 'read',
@@ -2400,76 +2287,76 @@ export const workosEndpointMeta = {
 		description: 'List sessions (GET /user_management/users/{id}/sessions).',
 	},
 	'users.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a user (PUT /user_management/users/{id}).',
 	},
-	'vault.v1.keys.dataKey.create': {
-		riskLevel: 'write',
-		description: 'Create a data key (POST /vault/v1/keys/data-key).',
-	},
-	'vault.v1.keys.decrypt.create': {
-		riskLevel: 'read',
-		description: 'Decrypt a data key (POST /vault/v1/keys/decrypt).',
-	},
-	'vault.v1.keys.delete': {
+	'vault.keys.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a key (DELETE /vault/v1/keys/{id}).',
 	},
-	'vault.v1.keys.get': {
+	'vault.keys.get': {
 		riskLevel: 'read',
 		description: 'Get a key (GET /vault/v1/keys/{id}).',
 	},
-	'vault.v1.keys.list': {
+	'vault.keys.list': {
 		riskLevel: 'read',
 		description: 'List keys (GET /vault/v1/keys).',
 	},
-	'vault.v1.keys.metadata.replace': {
-		riskLevel: 'read',
-		description: 'Get keys by context (PUT /vault/v1/keys/metadata).',
-	},
-	'vault.v1.keys.rekey.create': {
+	'vault.keys.rekey': {
 		riskLevel: 'destructive',
 		description: 'Re-encrypt a data key.',
 	},
-	'vault.v1.keys.replace': {
+	'vault.keys.replace': {
 		riskLevel: 'destructive',
 		description: "Update a key's rotation period.",
 	},
-	'vault.v1.kv.create': {
+	'vault.keysDataKey.create': {
+		riskLevel: 'write',
+		description: 'Create a data key (POST /vault/v1/keys/data-key).',
+	},
+	'vault.keysDecrypt.create': {
+		riskLevel: 'read',
+		description: 'Decrypt a data key (POST /vault/v1/keys/decrypt).',
+	},
+	'vault.keysMetadata.replace': {
+		riskLevel: 'read',
+		description: 'Get keys by context (PUT /vault/v1/keys/metadata).',
+	},
+	'vault.kv.create': {
 		riskLevel: 'write',
 		description: 'Create an object (POST /vault/v1/kv).',
 	},
-	'vault.v1.kv.delete': {
+	'vault.kv.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an object (DELETE /vault/v1/kv/{id}).',
 	},
-	'vault.v1.kv.get': {
+	'vault.kv.get': {
 		riskLevel: 'read',
 		description: 'Read an object by ID.',
 	},
-	'vault.v1.kv.list': {
+	'vault.kv.list': {
 		riskLevel: 'read',
 		description: 'List objects (GET /vault/v1/kv).',
 	},
-	'vault.v1.kv.metadata.get': {
-		riskLevel: 'read',
-		description: 'Describe an object (GET /vault/v1/kv/{id}/metadata).',
-	},
-	'vault.v1.kv.name.get': {
-		riskLevel: 'read',
-		description: 'Read an object by name.',
-	},
-	'vault.v1.kv.replace': {
+	'vault.kv.replace': {
 		riskLevel: 'write',
 		description: 'Update an object (PUT /vault/v1/kv/{id}).',
 	},
-	'vault.v1.kv.versions.list': {
+	'vault.kvMetadata.get': {
+		riskLevel: 'read',
+		description: 'Describe an object (GET /vault/v1/kv/{id}/metadata).',
+	},
+	'vault.kvName.get': {
+		riskLevel: 'read',
+		description: 'Read an object by name.',
+	},
+	'vault.kvVersions.list': {
 		riskLevel: 'read',
 		description: 'List object versions.',
 	},
-	'waitlistEntries.approve.create': {
+	'waitlistEntries.approve': {
 		riskLevel: 'destructive',
 		description: 'Approve a waitlist entry.',
 	},

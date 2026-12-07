@@ -278,95 +278,6 @@
       }
     },
     {
-      "id": "agents.blueprints.tokens.create",
-      "method": "POST",
-      "path": "/agents/blueprints/{agent_blueprint_id}/tokens",
-      "tag": "agents.blueprints.tokens",
-      "summary": "Mint an agent token",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "agent_blueprint_id": {
-            "type": "string",
-            "description": "The unique ID of the agent blueprint.",
-            "x-corsair-in": "path"
-          },
-          "type": {
-            "type": "string",
-            "description": "How the session is minted: `user_delegated`, `autonomous`, `agent_delegated`, or `refresh`.",
-            "enum": [
-              "user_delegated",
-              "autonomous",
-              "agent_delegated",
-              "refresh"
-            ]
-          },
-          "user_access_token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The access token of the user delegating to the agent. The token identifies the user and organization; effective permissions are resolved server-side."
-          },
-          "intent": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 255,
-            "description": "Optional caller-supplied context, echoed as an object with a `text` field in the `intent` claim of the minted access token."
-          },
-          "organization_id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The organization the agent acts within when operating as itself."
-          },
-          "agent_access_token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The agent's own access token to exchange for a new session on the same instance. The token must have been minted from this blueprint; permissions are re-derived from current authority."
-          },
-          "refresh_token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The refresh token issued with a previous agent access token. Refresh tokens are single-use: each refresh rotates it."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["agent_blueprint_id", "type"]
-      },
-      "output": {
-        "$ref": "AgentToken"
-      }
-    },
-    {
-      "id": "agents.blueprints.tokens.validate",
-      "method": "POST",
-      "path": "/agents/blueprints/{agent_blueprint_id}/tokens/validate",
-      "tag": "agents.blueprints.tokens",
-      "summary": "Validate an agent token",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "agent_blueprint_id": {
-            "type": "string",
-            "description": "The unique ID of the agent blueprint.",
-            "x-corsair-in": "path"
-          },
-          "agent_access_token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The agent access token (a JWT) to validate."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["agent_blueprint_id", "agent_access_token"]
-      },
-      "output": {
-        "$ref": "AgentTokenValidation"
-      }
-    },
-    {
       "id": "agents.blueprints.update",
       "method": "PATCH",
       "path": "/agents/blueprints/{agent_blueprint_id}",
@@ -522,7 +433,96 @@
       }
     },
     {
-      "id": "agents.claims.attempts.update",
+      "id": "agents.blueprintsTokens.create",
+      "method": "POST",
+      "path": "/agents/blueprints/{agent_blueprint_id}/tokens",
+      "tag": "agents.blueprints.tokens",
+      "summary": "Mint an agent token",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_blueprint_id": {
+            "type": "string",
+            "description": "The unique ID of the agent blueprint.",
+            "x-corsair-in": "path"
+          },
+          "type": {
+            "type": "string",
+            "description": "How the session is minted: `user_delegated`, `autonomous`, `agent_delegated`, or `refresh`.",
+            "enum": [
+              "user_delegated",
+              "autonomous",
+              "agent_delegated",
+              "refresh"
+            ]
+          },
+          "user_access_token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The access token of the user delegating to the agent. The token identifies the user and organization; effective permissions are resolved server-side."
+          },
+          "intent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Optional caller-supplied context, echoed as an object with a `text` field in the `intent` claim of the minted access token."
+          },
+          "organization_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The organization the agent acts within when operating as itself."
+          },
+          "agent_access_token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The agent's own access token to exchange for a new session on the same instance. The token must have been minted from this blueprint; permissions are re-derived from current authority."
+          },
+          "refresh_token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The refresh token issued with a previous agent access token. Refresh tokens are single-use: each refresh rotates it."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_blueprint_id", "type"]
+      },
+      "output": {
+        "$ref": "AgentToken"
+      }
+    },
+    {
+      "id": "agents.blueprintsTokens.validate",
+      "method": "POST",
+      "path": "/agents/blueprints/{agent_blueprint_id}/tokens/validate",
+      "tag": "agents.blueprints.tokens",
+      "summary": "Validate an agent token",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_blueprint_id": {
+            "type": "string",
+            "description": "The unique ID of the agent blueprint.",
+            "x-corsair-in": "path"
+          },
+          "agent_access_token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The agent access token (a JWT) to validate."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_blueprint_id", "agent_access_token"]
+      },
+      "output": {
+        "$ref": "AgentTokenValidation"
+      }
+    },
+    {
+      "id": "agents.claimsAttempts.update",
       "method": "PATCH",
       "path": "/agents/claims/attempts",
       "tag": "agents.registrations",
@@ -1049,7 +1049,7 @@
       }
     },
     {
-      "id": "apiKeys.expire.create",
+      "id": "apiKeys.expire",
       "method": "POST",
       "path": "/api_keys/{id}/expire",
       "tag": "api_keys",
@@ -1180,7 +1180,7 @@
       }
     },
     {
-      "id": "auditLogs.actions.schemas.create",
+      "id": "auditLogs.actionsSchemas.create",
       "method": "POST",
       "path": "/audit_logs/actions/{actionName}/schemas",
       "tag": "audit-logs",
@@ -1220,7 +1220,7 @@
       }
     },
     {
-      "id": "auditLogs.actions.schemas.list",
+      "id": "auditLogs.actionsSchemas.list",
       "method": "GET",
       "path": "/audit_logs/actions/{actionName}/schemas",
       "tag": "audit-logs",
@@ -1458,7 +1458,52 @@
       }
     },
     {
-      "id": "auth.factors.challenge.create",
+      "id": "auth.factors.delete",
+      "method": "DELETE",
+      "path": "/auth/factors/{id}",
+      "tag": "multi-factor-auth",
+      "summary": "Delete Factor",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique ID of the Factor.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "auth.factors.get",
+      "method": "GET",
+      "path": "/auth/factors/{id}",
+      "tag": "multi-factor-auth",
+      "summary": "Get Factor",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique ID of the Factor.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "AuthenticationFactor"
+      }
+    },
+    {
+      "id": "auth.factorsChallenge.create",
       "method": "POST",
       "path": "/auth/factors/{id}/challenge",
       "tag": "multi-factor-auth",
@@ -1487,28 +1532,7 @@
       }
     },
     {
-      "id": "auth.factors.delete",
-      "method": "DELETE",
-      "path": "/auth/factors/{id}",
-      "tag": "multi-factor-auth",
-      "summary": "Delete Factor",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The unique ID of the Factor.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      }
-    },
-    {
-      "id": "auth.factors.enroll.create",
+      "id": "auth.factorsEnroll.create",
       "method": "POST",
       "path": "/auth/factors/enroll",
       "tag": "multi-factor-auth",
@@ -1545,30 +1569,6 @@
       },
       "output": {
         "$ref": "AuthenticationFactorEnrolled"
-      }
-    },
-    {
-      "id": "auth.factors.get",
-      "method": "GET",
-      "path": "/auth/factors/{id}",
-      "tag": "multi-factor-auth",
-      "summary": "Get Factor",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The unique ID of the Factor.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "$ref": "AuthenticationFactor"
       }
     },
     {
@@ -1747,7 +1747,7 @@
       }
     },
     {
-      "id": "authkit.oauth2.complete.create",
+      "id": "authkit.oauth2Complete.create",
       "method": "POST",
       "path": "/authkit/oauth2/complete",
       "tag": "workos-connect",
@@ -1912,70 +1912,7 @@
       }
     },
     {
-      "id": "authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment",
-      "method": "DELETE",
-      "path": "/authorization/groups/{group_id}/role_assignments/{role_assignment_id}",
-      "tag": "authorization",
-      "summary": "Remove a group role assignment",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "group_id": {
-            "type": "string",
-            "description": "The ID of the group.",
-            "x-corsair-in": "path"
-          },
-          "role_assignment_id": {
-            "type": "string",
-            "description": "The ID of the group role assignment to remove.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["group_id", "role_assignment_id"]
-      }
-    },
-    {
-      "id": "authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments",
-      "method": "DELETE",
-      "path": "/authorization/groups/{group_id}/role_assignments",
-      "tag": "authorization",
-      "summary": "Remove group role assignments by criteria",
-      "request": "json",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "group_id": {
-            "type": "string",
-            "description": "The ID of the group.",
-            "x-corsair-in": "path"
-          },
-          "role_slug": {
-            "type": "string",
-            "description": "The slug of the role to remove assignments for."
-          },
-          "resource_id": {
-            "type": "string",
-            "description": "The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`."
-          },
-          "resource_external_id": {
-            "type": "string",
-            "description": "The external ID of the resource."
-          },
-          "resource_type_slug": {
-            "type": "string",
-            "description": "The resource type slug."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["group_id", "role_slug"]
-      }
-    },
-    {
-      "id": "authorization.groups.roleAssignments.create",
+      "id": "authorization.groupsRoleAssignments.create",
       "method": "POST",
       "path": "/authorization/groups/{group_id}/role_assignments",
       "tag": "authorization",
@@ -2015,7 +1952,70 @@
       }
     },
     {
-      "id": "authorization.groups.roleAssignments.get",
+      "id": "authorization.groupsRoleAssignments.delete",
+      "method": "DELETE",
+      "path": "/authorization/groups/{group_id}/role_assignments/{role_assignment_id}",
+      "tag": "authorization",
+      "summary": "Remove a group role assignment",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "description": "The ID of the group.",
+            "x-corsair-in": "path"
+          },
+          "role_assignment_id": {
+            "type": "string",
+            "description": "The ID of the group role assignment to remove.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["group_id", "role_assignment_id"]
+      }
+    },
+    {
+      "id": "authorization.groupsRoleAssignments.deleteMany",
+      "method": "DELETE",
+      "path": "/authorization/groups/{group_id}/role_assignments",
+      "tag": "authorization",
+      "summary": "Remove group role assignments by criteria",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "description": "The ID of the group.",
+            "x-corsair-in": "path"
+          },
+          "role_slug": {
+            "type": "string",
+            "description": "The slug of the role to remove assignments for."
+          },
+          "resource_id": {
+            "type": "string",
+            "description": "The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`."
+          },
+          "resource_external_id": {
+            "type": "string",
+            "description": "The external ID of the resource."
+          },
+          "resource_type_slug": {
+            "type": "string",
+            "description": "The resource type slug."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["group_id", "role_slug"]
+      }
+    },
+    {
+      "id": "authorization.groupsRoleAssignments.get",
       "method": "GET",
       "path": "/authorization/groups/{group_id}/role_assignments/{role_assignment_id}",
       "tag": "authorization",
@@ -2044,7 +2044,7 @@
       }
     },
     {
-      "id": "authorization.groups.roleAssignments.list",
+      "id": "authorization.groupsRoleAssignments.list",
       "method": "GET",
       "path": "/authorization/groups/{group_id}/role_assignments",
       "tag": "authorization",
@@ -2091,7 +2091,7 @@
       }
     },
     {
-      "id": "authorization.groups.roleAssignments.replace",
+      "id": "authorization.groupsRoleAssignments.replace",
       "method": "PUT",
       "path": "/authorization/groups/{group_id}/role_assignments",
       "tag": "authorization",
@@ -2123,7 +2123,7 @@
       }
     },
     {
-      "id": "authorization.groups.roleAssignments.update",
+      "id": "authorization.groupsRoleAssignments.update",
       "method": "PATCH",
       "path": "/authorization/groups/{group_id}/role_assignments",
       "tag": "authorization",
@@ -2158,7 +2158,120 @@
       }
     },
     {
-      "id": "authorization.organizationMemberships.check.create",
+      "id": "authorization.membershipResourcePermissions.list",
+      "method": "GET",
+      "path": "/authorization/organization_memberships/{organization_membership_id}/resources/{resource_id}/permissions",
+      "tag": "authorization",
+      "summary": "List effective permissions for an organization membership on a resource",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "organization_membership_id": {
+            "type": "string",
+            "description": "The ID of the organization membership.",
+            "x-corsair-in": "path"
+          },
+          "resource_id": {
+            "type": "string",
+            "description": "The ID of the authorization resource.",
+            "x-corsair-in": "path"
+          },
+          "before": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "type": "integer",
+            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "$ref": "PaginationOrder",
+            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["organization_membership_id", "resource_id"]
+      },
+      "output": {
+        "$ref": "AuthorizationPermissionList"
+      }
+    },
+    {
+      "id": "authorization.membershipResourcePermissions.listByExternalId",
+      "method": "GET",
+      "path": "/authorization/organization_memberships/{organization_membership_id}/resources/{resource_type_slug}/{external_id}/permissions",
+      "tag": "authorization",
+      "summary": "List effective permissions for an organization membership on a resource by external ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "organization_membership_id": {
+            "type": "string",
+            "description": "The ID of the organization membership.",
+            "x-corsair-in": "path"
+          },
+          "resource_type_slug": {
+            "type": "string",
+            "description": "The slug of the resource type.",
+            "x-corsair-in": "path"
+          },
+          "external_id": {
+            "type": "string",
+            "description": "An identifier you provide to reference the resource in your system.",
+            "x-corsair-in": "path"
+          },
+          "before": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "type": "integer",
+            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "$ref": "PaginationOrder",
+            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "organization_membership_id",
+          "resource_type_slug",
+          "external_id"
+        ]
+      },
+      "output": {
+        "$ref": "AuthorizationPermissionList"
+      }
+    },
+    {
+      "id": "authorization.organizationMembershipsCheck.create",
       "method": "POST",
       "path": "/authorization/organization_memberships/{organization_membership_id}/check",
       "tag": "authorization",
@@ -2198,7 +2311,7 @@
       }
     },
     {
-      "id": "authorization.organizationMemberships.resources.list",
+      "id": "authorization.organizationMembershipsResources.list",
       "method": "GET",
       "path": "/authorization/organization_memberships/{organization_membership_id}/resources",
       "tag": "authorization",
@@ -2265,183 +2378,7 @@
       }
     },
     {
-      "id": "authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions",
-      "method": "GET",
-      "path": "/authorization/organization_memberships/{organization_membership_id}/resources/{resource_id}/permissions",
-      "tag": "authorization",
-      "summary": "List effective permissions for an organization membership on a resource",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "organization_membership_id": {
-            "type": "string",
-            "description": "The ID of the organization membership.",
-            "x-corsair-in": "path"
-          },
-          "resource_id": {
-            "type": "string",
-            "description": "The ID of the authorization resource.",
-            "x-corsair-in": "path"
-          },
-          "before": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "after": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "limit": {
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
-            "type": "integer",
-            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
-            "x-corsair-in": "query"
-          },
-          "order": {
-            "$ref": "PaginationOrder",
-            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["organization_membership_id", "resource_id"]
-      },
-      "output": {
-        "$ref": "AuthorizationPermissionList"
-      }
-    },
-    {
-      "id": "authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId",
-      "method": "GET",
-      "path": "/authorization/organization_memberships/{organization_membership_id}/resources/{resource_type_slug}/{external_id}/permissions",
-      "tag": "authorization",
-      "summary": "List effective permissions for an organization membership on a resource by external ID",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "organization_membership_id": {
-            "type": "string",
-            "description": "The ID of the organization membership.",
-            "x-corsair-in": "path"
-          },
-          "resource_type_slug": {
-            "type": "string",
-            "description": "The slug of the resource type.",
-            "x-corsair-in": "path"
-          },
-          "external_id": {
-            "type": "string",
-            "description": "An identifier you provide to reference the resource in your system.",
-            "x-corsair-in": "path"
-          },
-          "before": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "after": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "limit": {
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
-            "type": "integer",
-            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
-            "x-corsair-in": "query"
-          },
-          "order": {
-            "$ref": "PaginationOrder",
-            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": [
-          "organization_membership_id",
-          "resource_type_slug",
-          "external_id"
-        ]
-      },
-      "output": {
-        "$ref": "AuthorizationPermissionList"
-      }
-    },
-    {
-      "id": "authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria",
-      "method": "DELETE",
-      "path": "/authorization/organization_memberships/{organization_membership_id}/role_assignments",
-      "tag": "authorization",
-      "summary": "Remove a role assignment",
-      "request": "json",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "organization_membership_id": {
-            "type": "string",
-            "description": "The ID of the organization membership.",
-            "x-corsair-in": "path"
-          },
-          "role_slug": {
-            "type": "string",
-            "description": "The slug of the role to remove."
-          },
-          "resource_id": {
-            "type": "string",
-            "description": "The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`."
-          },
-          "resource_external_id": {
-            "type": "string",
-            "description": "The external ID of the resource. Required with `resource_type_slug`. Mutually exclusive with `resource_id`."
-          },
-          "resource_type_slug": {
-            "type": "string",
-            "description": "The resource type slug. Required with `resource_external_id`. Mutually exclusive with `resource_id`."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["organization_membership_id", "role_slug"]
-      }
-    },
-    {
-      "id": "authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById",
-      "method": "DELETE",
-      "path": "/authorization/organization_memberships/{organization_membership_id}/role_assignments/{role_assignment_id}",
-      "tag": "authorization",
-      "summary": "Remove a role assignment by ID",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "organization_membership_id": {
-            "type": "string",
-            "description": "The ID of the organization membership.",
-            "x-corsair-in": "path"
-          },
-          "role_assignment_id": {
-            "type": "string",
-            "description": "The ID of the role assignment to remove.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["organization_membership_id", "role_assignment_id"]
-      }
-    },
-    {
-      "id": "authorization.organizationMemberships.roleAssignments.create",
+      "id": "authorization.organizationMembershipsRoleAssignments.create",
       "method": "POST",
       "path": "/authorization/organization_memberships/{organization_membership_id}/role_assignments",
       "tag": "authorization",
@@ -2481,7 +2418,70 @@
       }
     },
     {
-      "id": "authorization.organizationMemberships.roleAssignments.list",
+      "id": "authorization.organizationMembershipsRoleAssignments.delete",
+      "method": "DELETE",
+      "path": "/authorization/organization_memberships/{organization_membership_id}/role_assignments/{role_assignment_id}",
+      "tag": "authorization",
+      "summary": "Remove a role assignment by ID",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "organization_membership_id": {
+            "type": "string",
+            "description": "The ID of the organization membership.",
+            "x-corsair-in": "path"
+          },
+          "role_assignment_id": {
+            "type": "string",
+            "description": "The ID of the role assignment to remove.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["organization_membership_id", "role_assignment_id"]
+      }
+    },
+    {
+      "id": "authorization.organizationMembershipsRoleAssignments.deleteMany",
+      "method": "DELETE",
+      "path": "/authorization/organization_memberships/{organization_membership_id}/role_assignments",
+      "tag": "authorization",
+      "summary": "Remove a role assignment",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "organization_membership_id": {
+            "type": "string",
+            "description": "The ID of the organization membership.",
+            "x-corsair-in": "path"
+          },
+          "role_slug": {
+            "type": "string",
+            "description": "The slug of the role to remove."
+          },
+          "resource_id": {
+            "type": "string",
+            "description": "The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`."
+          },
+          "resource_external_id": {
+            "type": "string",
+            "description": "The external ID of the resource. Required with `resource_type_slug`. Mutually exclusive with `resource_id`."
+          },
+          "resource_type_slug": {
+            "type": "string",
+            "description": "The resource type slug. Required with `resource_external_id`. Mutually exclusive with `resource_id`."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["organization_membership_id", "role_slug"]
+      }
+    },
+    {
+      "id": "authorization.organizationMembershipsRoleAssignments.list",
       "method": "GET",
       "path": "/authorization/organization_memberships/{organization_membership_id}/role_assignments",
       "tag": "authorization",
@@ -2543,7 +2543,7 @@
       }
     },
     {
-      "id": "authorization.organizationMemberships.roleAssignments.update",
+      "id": "authorization.organizationMembershipsRoleAssignments.update",
       "method": "PATCH",
       "path": "/authorization/organization_memberships/{organization_membership_id}/role_assignments",
       "tag": "authorization",
@@ -2578,7 +2578,7 @@
       }
     },
     {
-      "id": "authorization.organizations.resources.delete",
+      "id": "authorization.organizationsResources.delete",
       "method": "DELETE",
       "path": "/authorization/organizations/{organization_id}/resources/{resource_type_slug}/{external_id}",
       "tag": "authorization",
@@ -2615,7 +2615,7 @@
       }
     },
     {
-      "id": "authorization.organizations.resources.get",
+      "id": "authorization.organizationsResources.get",
       "method": "GET",
       "path": "/authorization/organizations/{organization_id}/resources/{resource_type_slug}/{external_id}",
       "tag": "authorization",
@@ -2649,142 +2649,7 @@
       }
     },
     {
-      "id": "authorization.organizations.resources.organizationMemberships.list",
-      "method": "GET",
-      "path": "/authorization/organizations/{organization_id}/resources/{resource_type_slug}/{external_id}/organization_memberships",
-      "tag": "authorization",
-      "summary": "List memberships for a resource by external ID",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "organization_id": {
-            "type": "string",
-            "description": "The ID of the organization that owns the resource.",
-            "x-corsair-in": "path"
-          },
-          "resource_type_slug": {
-            "type": "string",
-            "description": "The slug of the resource type this resource belongs to.",
-            "x-corsair-in": "path"
-          },
-          "external_id": {
-            "type": "string",
-            "description": "An identifier you provide to reference the resource in your system.",
-            "x-corsair-in": "path"
-          },
-          "before": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "after": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "limit": {
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
-            "type": "integer",
-            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
-            "x-corsair-in": "query"
-          },
-          "order": {
-            "$ref": "PaginationOrder",
-            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
-            "x-corsair-in": "query"
-          },
-          "permission_slug": {
-            "type": "string",
-            "description": "The permission slug to filter by. Only users with this permission on the resource are returned.",
-            "x-corsair-in": "query"
-          },
-          "assignment": {
-            "type": "string",
-            "enum": ["direct", "indirect"],
-            "description": "Filter by assignment type. Use \"direct\" for direct assignments only, or \"indirect\" to include inherited assignments.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": [
-          "organization_id",
-          "resource_type_slug",
-          "external_id",
-          "permission_slug"
-        ]
-      },
-      "output": {
-        "$ref": "UserlandUserOrganizationMembershipBaseWithUserList"
-      }
-    },
-    {
-      "id": "authorization.organizations.resources.roleAssignments.list",
-      "method": "GET",
-      "path": "/authorization/organizations/{organization_id}/resources/{resource_type_slug}/{external_id}/role_assignments",
-      "tag": "authorization",
-      "summary": "List role assignments for a resource by external ID",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "organization_id": {
-            "type": "string",
-            "description": "The ID of the organization that owns the resource.",
-            "x-corsair-in": "path"
-          },
-          "resource_type_slug": {
-            "type": "string",
-            "description": "The slug of the resource type.",
-            "x-corsair-in": "path"
-          },
-          "external_id": {
-            "type": "string",
-            "description": "An identifier you provide to reference the resource in your system.",
-            "x-corsair-in": "path"
-          },
-          "before": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "after": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "limit": {
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
-            "type": "integer",
-            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
-            "x-corsair-in": "query"
-          },
-          "order": {
-            "$ref": "PaginationOrder",
-            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
-            "x-corsair-in": "query"
-          },
-          "role_slug": {
-            "type": "string",
-            "description": "Filter assignments by the slug of the role.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["organization_id", "resource_type_slug", "external_id"]
-      },
-      "output": {
-        "$ref": "UserRoleAssignmentList"
-      }
-    },
-    {
-      "id": "authorization.organizations.resources.update",
+      "id": "authorization.organizationsResources.update",
       "method": "PATCH",
       "path": "/authorization/organizations/{organization_id}/resources/{resource_type_slug}/{external_id}",
       "tag": "authorization",
@@ -2895,7 +2760,142 @@
       }
     },
     {
-      "id": "authorization.organizations.roles.create",
+      "id": "authorization.organizationsResourcesOrganizationMemberships.list",
+      "method": "GET",
+      "path": "/authorization/organizations/{organization_id}/resources/{resource_type_slug}/{external_id}/organization_memberships",
+      "tag": "authorization",
+      "summary": "List memberships for a resource by external ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "description": "The ID of the organization that owns the resource.",
+            "x-corsair-in": "path"
+          },
+          "resource_type_slug": {
+            "type": "string",
+            "description": "The slug of the resource type this resource belongs to.",
+            "x-corsair-in": "path"
+          },
+          "external_id": {
+            "type": "string",
+            "description": "An identifier you provide to reference the resource in your system.",
+            "x-corsair-in": "path"
+          },
+          "before": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "type": "integer",
+            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "$ref": "PaginationOrder",
+            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
+            "x-corsair-in": "query"
+          },
+          "permission_slug": {
+            "type": "string",
+            "description": "The permission slug to filter by. Only users with this permission on the resource are returned.",
+            "x-corsair-in": "query"
+          },
+          "assignment": {
+            "type": "string",
+            "enum": ["direct", "indirect"],
+            "description": "Filter by assignment type. Use \"direct\" for direct assignments only, or \"indirect\" to include inherited assignments.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "organization_id",
+          "resource_type_slug",
+          "external_id",
+          "permission_slug"
+        ]
+      },
+      "output": {
+        "$ref": "UserlandUserOrganizationMembershipBaseWithUserList"
+      }
+    },
+    {
+      "id": "authorization.organizationsResourcesRoleAssignments.list",
+      "method": "GET",
+      "path": "/authorization/organizations/{organization_id}/resources/{resource_type_slug}/{external_id}/role_assignments",
+      "tag": "authorization",
+      "summary": "List role assignments for a resource by external ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "description": "The ID of the organization that owns the resource.",
+            "x-corsair-in": "path"
+          },
+          "resource_type_slug": {
+            "type": "string",
+            "description": "The slug of the resource type.",
+            "x-corsair-in": "path"
+          },
+          "external_id": {
+            "type": "string",
+            "description": "An identifier you provide to reference the resource in your system.",
+            "x-corsair-in": "path"
+          },
+          "before": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "type": "integer",
+            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "$ref": "PaginationOrder",
+            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
+            "x-corsair-in": "query"
+          },
+          "role_slug": {
+            "type": "string",
+            "description": "Filter assignments by the slug of the role.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["organization_id", "resource_type_slug", "external_id"]
+      },
+      "output": {
+        "$ref": "UserRoleAssignmentList"
+      }
+    },
+    {
+      "id": "authorization.organizationsRoles.create",
       "method": "POST",
       "path": "/authorization/organizations/{organizationId}/roles",
       "tag": "authorization",
@@ -2998,7 +2998,7 @@
       }
     },
     {
-      "id": "authorization.organizations.roles.delete",
+      "id": "authorization.organizationsRoles.delete",
       "method": "DELETE",
       "path": "/authorization/organizations/{organizationId}/roles/{slug}",
       "tag": "authorization",
@@ -3024,7 +3024,7 @@
       }
     },
     {
-      "id": "authorization.organizations.roles.get",
+      "id": "authorization.organizationsRoles.get",
       "method": "GET",
       "path": "/authorization/organizations/{organizationId}/roles/{slug}",
       "tag": "authorization",
@@ -3112,7 +3112,7 @@
       }
     },
     {
-      "id": "authorization.organizations.roles.list",
+      "id": "authorization.organizationsRoles.list",
       "method": "GET",
       "path": "/authorization/organizations/{organizationId}/roles",
       "tag": "authorization",
@@ -3136,7 +3136,105 @@
       }
     },
     {
-      "id": "authorization.organizations.roles.permissions.create",
+      "id": "authorization.organizationsRoles.update",
+      "method": "PATCH",
+      "path": "/authorization/organizations/{organizationId}/roles/{slug}",
+      "tag": "authorization",
+      "summary": "Update a custom role",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "description": "The ID of the organization.",
+            "x-corsair-in": "path"
+          },
+          "slug": {
+            "type": "string",
+            "description": "The slug of the role.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 48,
+            "description": "A descriptive name for the role."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 150,
+            "description": "An optional description of the role's purpose."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["organizationId", "slug"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "A unique slug for the role."
+          },
+          "object": {
+            "type": "string",
+            "description": "Distinguishes the role object.",
+            "const": "role"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the role."
+          },
+          "name": {
+            "type": "string",
+            "description": "A descriptive name for the role."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "description": "An optional description of the role."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["EnvironmentRole", "OrganizationRole"],
+            "description": "Whether the role is scoped to the environment or an organization (custom role)."
+          },
+          "resource_type_slug": {
+            "type": "string",
+            "description": "The slug of the resource type the role is scoped to."
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The permission slugs assigned to the role."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp."
+          }
+        },
+        "required": [
+          "slug",
+          "object",
+          "id",
+          "name",
+          "description",
+          "type",
+          "resource_type_slug",
+          "permissions",
+          "created_at",
+          "updated_at"
+        ]
+      }
+    },
+    {
+      "id": "authorization.organizationsRolesPermissions.create",
       "method": "POST",
       "path": "/authorization/organizations/{organizationId}/roles/{slug}/permissions",
       "tag": "authorization",
@@ -3224,7 +3322,7 @@
       }
     },
     {
-      "id": "authorization.organizations.roles.permissions.delete",
+      "id": "authorization.organizationsRolesPermissions.delete",
       "method": "DELETE",
       "path": "/authorization/organizations/{organizationId}/roles/{slug}/permissions/{permissionSlug}",
       "tag": "authorization",
@@ -3258,7 +3356,7 @@
       }
     },
     {
-      "id": "authorization.organizations.roles.permissions.replace",
+      "id": "authorization.organizationsRolesPermissions.replace",
       "method": "PUT",
       "path": "/authorization/organizations/{organizationId}/roles/{slug}/permissions",
       "tag": "authorization",
@@ -3288,104 +3386,6 @@
         },
         "additionalProperties": false,
         "required": ["organizationId", "slug", "permissions"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string",
-            "description": "A unique slug for the role."
-          },
-          "object": {
-            "type": "string",
-            "description": "Distinguishes the role object.",
-            "const": "role"
-          },
-          "id": {
-            "type": "string",
-            "description": "Unique identifier of the role."
-          },
-          "name": {
-            "type": "string",
-            "description": "A descriptive name for the role."
-          },
-          "description": {
-            "type": ["string", "null"],
-            "description": "An optional description of the role."
-          },
-          "type": {
-            "type": "string",
-            "enum": ["EnvironmentRole", "OrganizationRole"],
-            "description": "Whether the role is scoped to the environment or an organization (custom role)."
-          },
-          "resource_type_slug": {
-            "type": "string",
-            "description": "The slug of the resource type the role is scoped to."
-          },
-          "permissions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The permission slugs assigned to the role."
-          },
-          "created_at": {
-            "type": "string",
-            "description": "An ISO 8601 timestamp."
-          },
-          "updated_at": {
-            "type": "string",
-            "description": "An ISO 8601 timestamp."
-          }
-        },
-        "required": [
-          "slug",
-          "object",
-          "id",
-          "name",
-          "description",
-          "type",
-          "resource_type_slug",
-          "permissions",
-          "created_at",
-          "updated_at"
-        ]
-      }
-    },
-    {
-      "id": "authorization.organizations.roles.update",
-      "method": "PATCH",
-      "path": "/authorization/organizations/{organizationId}/roles/{slug}",
-      "tag": "authorization",
-      "summary": "Update a custom role",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "organizationId": {
-            "type": "string",
-            "description": "The ID of the organization.",
-            "x-corsair-in": "path"
-          },
-          "slug": {
-            "type": "string",
-            "description": "The slug of the role.",
-            "x-corsair-in": "path"
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 48,
-            "description": "A descriptive name for the role."
-          },
-          "description": {
-            "type": ["string", "null"],
-            "maxLength": 150,
-            "description": "An optional description of the role's purpose."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["organizationId", "slug"]
       },
       "output": {
         "type": "object",
@@ -3897,116 +3897,6 @@
       }
     },
     {
-      "id": "authorization.resources.organizationMemberships.list",
-      "method": "GET",
-      "path": "/authorization/resources/{resource_id}/organization_memberships",
-      "tag": "authorization",
-      "summary": "List organization memberships for resource",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "resource_id": {
-            "type": "string",
-            "description": "The ID of the authorization resource.",
-            "x-corsair-in": "path"
-          },
-          "before": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "after": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "limit": {
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
-            "type": "integer",
-            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
-            "x-corsair-in": "query"
-          },
-          "order": {
-            "$ref": "PaginationOrder",
-            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
-            "x-corsair-in": "query"
-          },
-          "permission_slug": {
-            "type": "string",
-            "description": "The permission slug to filter by. Only users with this permission on the resource are returned.",
-            "x-corsair-in": "query"
-          },
-          "assignment": {
-            "type": "string",
-            "enum": ["direct", "indirect"],
-            "description": "Filter by assignment type. Use `direct` for direct assignments only, or `indirect` to include inherited assignments.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["resource_id", "permission_slug"]
-      },
-      "output": {
-        "$ref": "UserlandUserOrganizationMembershipBaseWithUserList"
-      }
-    },
-    {
-      "id": "authorization.resources.roleAssignments.list",
-      "method": "GET",
-      "path": "/authorization/resources/{resource_id}/role_assignments",
-      "tag": "authorization",
-      "summary": "List role assignments for a resource",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "resource_id": {
-            "type": "string",
-            "description": "The ID of the authorization resource.",
-            "x-corsair-in": "path"
-          },
-          "before": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "after": {
-            "type": "string",
-            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
-            "x-corsair-in": "query"
-          },
-          "limit": {
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
-            "type": "integer",
-            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
-            "x-corsair-in": "query"
-          },
-          "order": {
-            "$ref": "PaginationOrder",
-            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
-            "x-corsair-in": "query"
-          },
-          "role_slug": {
-            "type": "string",
-            "description": "Filter assignments by the slug of the role.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["resource_id"]
-      },
-      "output": {
-        "$ref": "UserRoleAssignmentList"
-      }
-    },
-    {
       "id": "authorization.resources.update",
       "method": "PATCH",
       "path": "/authorization/resources/{resource_id}",
@@ -4105,6 +3995,116 @@
           "created_at",
           "updated_at"
         ]
+      }
+    },
+    {
+      "id": "authorization.resourcesOrganizationMemberships.list",
+      "method": "GET",
+      "path": "/authorization/resources/{resource_id}/organization_memberships",
+      "tag": "authorization",
+      "summary": "List organization memberships for resource",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "description": "The ID of the authorization resource.",
+            "x-corsair-in": "path"
+          },
+          "before": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "type": "integer",
+            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "$ref": "PaginationOrder",
+            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
+            "x-corsair-in": "query"
+          },
+          "permission_slug": {
+            "type": "string",
+            "description": "The permission slug to filter by. Only users with this permission on the resource are returned.",
+            "x-corsair-in": "query"
+          },
+          "assignment": {
+            "type": "string",
+            "enum": ["direct", "indirect"],
+            "description": "Filter by assignment type. Use `direct` for direct assignments only, or `indirect` to include inherited assignments.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resource_id", "permission_slug"]
+      },
+      "output": {
+        "$ref": "UserlandUserOrganizationMembershipBaseWithUserList"
+      }
+    },
+    {
+      "id": "authorization.resourcesRoleAssignments.list",
+      "method": "GET",
+      "path": "/authorization/resources/{resource_id}/role_assignments",
+      "tag": "authorization",
+      "summary": "List role assignments for a resource",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "description": "The ID of the authorization resource.",
+            "x-corsair-in": "path"
+          },
+          "before": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `before=\"obj_123\"` to fetch a new batch of objects before `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `\"obj_123\"`, your subsequent call can include `after=\"obj_123\"` to fetch a new batch of objects after `\"obj_123\"`.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "type": "integer",
+            "description": "Upper limit on the number of objects to return, between `1` and `100`.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "$ref": "PaginationOrder",
+            "description": "Order the results by the creation time. Supported values are `\"asc\"` (ascending), `\"desc\"` (descending), and `\"normal\"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records). Defaults to `normal`.",
+            "x-corsair-in": "query"
+          },
+          "role_slug": {
+            "type": "string",
+            "description": "Filter assignments by the slug of the role.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resource_id"]
+      },
+      "output": {
+        "$ref": "UserRoleAssignmentList"
       }
     },
     {
@@ -4247,179 +4247,6 @@
       }
     },
     {
-      "id": "authorization.roles.permissions.create",
-      "method": "POST",
-      "path": "/authorization/roles/{slug}/permissions",
-      "tag": "authorization",
-      "summary": "Add a permission to an environment role",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string",
-            "description": "The slug of the environment role.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["slug"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string",
-            "description": "A unique slug for the role."
-          },
-          "object": {
-            "type": "string",
-            "description": "Distinguishes the role object.",
-            "const": "role"
-          },
-          "id": {
-            "type": "string",
-            "description": "Unique identifier of the role."
-          },
-          "name": {
-            "type": "string",
-            "description": "A descriptive name for the role."
-          },
-          "description": {
-            "type": ["string", "null"],
-            "description": "An optional description of the role."
-          },
-          "type": {
-            "type": "string",
-            "enum": ["EnvironmentRole", "OrganizationRole"],
-            "description": "Whether the role is scoped to the environment or an organization (custom role)."
-          },
-          "resource_type_slug": {
-            "type": "string",
-            "description": "The slug of the resource type the role is scoped to."
-          },
-          "permissions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The permission slugs assigned to the role."
-          },
-          "created_at": {
-            "type": "string",
-            "description": "An ISO 8601 timestamp."
-          },
-          "updated_at": {
-            "type": "string",
-            "description": "An ISO 8601 timestamp."
-          }
-        },
-        "required": [
-          "slug",
-          "object",
-          "id",
-          "name",
-          "description",
-          "type",
-          "resource_type_slug",
-          "permissions",
-          "created_at",
-          "updated_at"
-        ]
-      }
-    },
-    {
-      "id": "authorization.roles.permissions.replace",
-      "method": "PUT",
-      "path": "/authorization/roles/{slug}/permissions",
-      "tag": "authorization",
-      "summary": "Set permissions for an environment role",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string",
-            "description": "The slug of the environment role.",
-            "x-corsair-in": "path"
-          },
-          "permissions": {
-            "description": "The permission slugs to assign to the role.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "additionalProperties": false,
-        "required": ["slug", "permissions"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "slug": {
-            "type": "string",
-            "description": "A unique slug for the role."
-          },
-          "object": {
-            "type": "string",
-            "description": "Distinguishes the role object.",
-            "const": "role"
-          },
-          "id": {
-            "type": "string",
-            "description": "Unique identifier of the role."
-          },
-          "name": {
-            "type": "string",
-            "description": "A descriptive name for the role."
-          },
-          "description": {
-            "type": ["string", "null"],
-            "description": "An optional description of the role."
-          },
-          "type": {
-            "type": "string",
-            "enum": ["EnvironmentRole", "OrganizationRole"],
-            "description": "Whether the role is scoped to the environment or an organization (custom role)."
-          },
-          "resource_type_slug": {
-            "type": "string",
-            "description": "The slug of the resource type the role is scoped to."
-          },
-          "permissions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The permission slugs assigned to the role."
-          },
-          "created_at": {
-            "type": "string",
-            "description": "An ISO 8601 timestamp."
-          },
-          "updated_at": {
-            "type": "string",
-            "description": "An ISO 8601 timestamp."
-          }
-        },
-        "required": [
-          "slug",
-          "object",
-          "id",
-          "name",
-          "description",
-          "type",
-          "resource_type_slug",
-          "permissions",
-          "created_at",
-          "updated_at"
-        ]
-      }
-    },
-    {
       "id": "authorization.roles.update",
       "method": "PATCH",
       "path": "/authorization/roles/{slug}",
@@ -4513,6 +4340,179 @@
       }
     },
     {
+      "id": "authorization.rolesPermissions.create",
+      "method": "POST",
+      "path": "/authorization/roles/{slug}/permissions",
+      "tag": "authorization",
+      "summary": "Add a permission to an environment role",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The slug of the environment role.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["slug"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "A unique slug for the role."
+          },
+          "object": {
+            "type": "string",
+            "description": "Distinguishes the role object.",
+            "const": "role"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the role."
+          },
+          "name": {
+            "type": "string",
+            "description": "A descriptive name for the role."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "description": "An optional description of the role."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["EnvironmentRole", "OrganizationRole"],
+            "description": "Whether the role is scoped to the environment or an organization (custom role)."
+          },
+          "resource_type_slug": {
+            "type": "string",
+            "description": "The slug of the resource type the role is scoped to."
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The permission slugs assigned to the role."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp."
+          }
+        },
+        "required": [
+          "slug",
+          "object",
+          "id",
+          "name",
+          "description",
+          "type",
+          "resource_type_slug",
+          "permissions",
+          "created_at",
+          "updated_at"
+        ]
+      }
+    },
+    {
+      "id": "authorization.rolesPermissions.replace",
+      "method": "PUT",
+      "path": "/authorization/roles/{slug}/permissions",
+      "tag": "authorization",
+      "summary": "Set permissions for an environment role",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The slug of the environment role.",
+            "x-corsair-in": "path"
+          },
+          "permissions": {
+            "description": "The permission slugs to assign to the role.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["slug", "permissions"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "A unique slug for the role."
+          },
+          "object": {
+            "type": "string",
+            "description": "Distinguishes the role object.",
+            "const": "role"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the role."
+          },
+          "name": {
+            "type": "string",
+            "description": "A descriptive name for the role."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "description": "An optional description of the role."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["EnvironmentRole", "OrganizationRole"],
+            "description": "Whether the role is scoped to the environment or an organization (custom role)."
+          },
+          "resource_type_slug": {
+            "type": "string",
+            "description": "The slug of the resource type the role is scoped to."
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The permission slugs assigned to the role."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp."
+          }
+        },
+        "required": [
+          "slug",
+          "object",
+          "id",
+          "name",
+          "description",
+          "type",
+          "resource_type_slug",
+          "permissions",
+          "created_at",
+          "updated_at"
+        ]
+      }
+    },
+    {
       "id": "client.token.create",
       "method": "POST",
       "path": "/client/token",
@@ -4537,92 +4537,6 @@
       },
       "output": {
         "$ref": "ClientApiTokenResponse"
-      }
-    },
-    {
-      "id": "connect.applications.clientSecrets.create",
-      "method": "POST",
-      "path": "/connect/applications/{id}/client_secrets",
-      "tag": "application.client-secrets",
-      "summary": "Create a new client secret for a Connect Application",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The application ID or client ID of the Connect Application.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "$ref": "NewConnectApplicationSecret"
-      }
-    },
-    {
-      "id": "connect.applications.clientSecrets.list",
-      "method": "GET",
-      "path": "/connect/applications/{id}/client_secrets",
-      "tag": "application.client-secrets",
-      "summary": "List Client Secrets for a Connect Application",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The application ID or client ID of the Connect Application.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "object": {
-              "type": "string",
-              "description": "Distinguishes the connect application secret object.",
-              "const": "connect_application_secret"
-            },
-            "id": {
-              "type": "string",
-              "description": "The unique ID of the client secret."
-            },
-            "secret_hint": {
-              "type": "string",
-              "description": "A hint showing the last few characters of the secret value."
-            },
-            "last_used_at": {
-              "type": ["string", "null"],
-              "description": "The timestamp when the client secret was last used, or null if never used."
-            },
-            "created_at": {
-              "type": "string",
-              "description": "An ISO 8601 timestamp."
-            },
-            "updated_at": {
-              "type": "string",
-              "description": "An ISO 8601 timestamp."
-            }
-          },
-          "required": [
-            "object",
-            "id",
-            "secret_hint",
-            "last_used_at",
-            "created_at",
-            "updated_at"
-          ]
-        }
       }
     },
     {
@@ -4852,6 +4766,92 @@
       },
       "output": {
         "$ref": "ConnectApplication"
+      }
+    },
+    {
+      "id": "connect.applicationsClientSecrets.create",
+      "method": "POST",
+      "path": "/connect/applications/{id}/client_secrets",
+      "tag": "application.client-secrets",
+      "summary": "Create a new client secret for a Connect Application",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The application ID or client ID of the Connect Application.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "NewConnectApplicationSecret"
+      }
+    },
+    {
+      "id": "connect.applicationsClientSecrets.list",
+      "method": "GET",
+      "path": "/connect/applications/{id}/client_secrets",
+      "tag": "application.client-secrets",
+      "summary": "List Client Secrets for a Connect Application",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The application ID or client ID of the Connect Application.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "object": {
+              "type": "string",
+              "description": "Distinguishes the connect application secret object.",
+              "const": "connect_application_secret"
+            },
+            "id": {
+              "type": "string",
+              "description": "The unique ID of the client secret."
+            },
+            "secret_hint": {
+              "type": "string",
+              "description": "A hint showing the last few characters of the secret value."
+            },
+            "last_used_at": {
+              "type": ["string", "null"],
+              "description": "The timestamp when the client secret was last used, or null if never used."
+            },
+            "created_at": {
+              "type": "string",
+              "description": "An ISO 8601 timestamp."
+            },
+            "updated_at": {
+              "type": "string",
+              "description": "An ISO 8601 timestamp."
+            }
+          },
+          "required": [
+            "object",
+            "id",
+            "secret_hint",
+            "last_used_at",
+            "created_at",
+            "updated_at"
+          ]
+        }
       }
     },
     {
@@ -5114,56 +5114,6 @@
       }
     },
     {
-      "id": "connections.samlIdpSigningCerts.delete",
-      "method": "DELETE",
-      "path": "/connections/{connectionId}/saml_idp_signing_certs/{certificateId}",
-      "tag": "connections",
-      "summary": "Delete an IdP signing certificate",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "connectionId": {
-            "type": "string",
-            "description": "Unique identifier for the Connection.",
-            "x-corsair-in": "path"
-          },
-          "certificateId": {
-            "type": "string",
-            "description": "Unique identifier for the Identity Provider signing certificate.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["connectionId", "certificateId"]
-      }
-    },
-    {
-      "id": "connections.samlIdpSigningCerts.list",
-      "method": "GET",
-      "path": "/connections/{connectionId}/saml_idp_signing_certs",
-      "tag": "connections",
-      "summary": "List IdP signing certificates",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "connectionId": {
-            "type": "string",
-            "description": "Unique identifier for the Connection.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["connectionId"]
-      },
-      "output": {
-        "$ref": "SamlIdpSigningCertificateList"
-      }
-    },
-    {
       "id": "connections.samlSpEncryptionCerts.create",
       "method": "POST",
       "path": "/connections/{connectionId}/saml_sp_encryption_certs",
@@ -5185,56 +5135,6 @@
       },
       "output": {
         "$ref": "SamlSpEncryptionCertificate"
-      }
-    },
-    {
-      "id": "connections.samlSpEncryptionCerts.delete",
-      "method": "DELETE",
-      "path": "/connections/{connectionId}/saml_sp_encryption_certs/{certificateId}",
-      "tag": "connections",
-      "summary": "Delete an SP encryption certificate",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "connectionId": {
-            "type": "string",
-            "description": "Unique identifier for the Connection.",
-            "x-corsair-in": "path"
-          },
-          "certificateId": {
-            "type": "string",
-            "description": "Unique identifier for the Service Provider encryption key pair. WorkOS holds the corresponding private key, which is never exposed.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["connectionId", "certificateId"]
-      }
-    },
-    {
-      "id": "connections.samlSpEncryptionCerts.list",
-      "method": "GET",
-      "path": "/connections/{connectionId}/saml_sp_encryption_certs",
-      "tag": "connections",
-      "summary": "List SP encryption certificates",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "connectionId": {
-            "type": "string",
-            "description": "Unique identifier for the Connection.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["connectionId"]
-      },
-      "output": {
-        "$ref": "SamlSpEncryptionCertificateList"
       }
     },
     {
@@ -6731,7 +6631,7 @@
       }
     },
     {
-      "id": "featureFlags.disable.replace",
+      "id": "featureFlags.disable",
       "method": "PUT",
       "path": "/feature-flags/{slug}/disable",
       "tag": "feature-flags",
@@ -6840,7 +6740,7 @@
       }
     },
     {
-      "id": "featureFlags.enable.replace",
+      "id": "featureFlags.enable",
       "method": "PUT",
       "path": "/feature-flags/{slug}/enable",
       "tag": "feature-flags",
@@ -7405,7 +7305,7 @@
       }
     },
     {
-      "id": "invitations.resend.create",
+      "id": "invitations.resend",
       "method": "POST",
       "path": "/user_management/invitations/{id}/resend",
       "tag": "user-management.invitations",
@@ -7630,7 +7530,7 @@
       }
     },
     {
-      "id": "jwtTemplate.list",
+      "id": "jwtTemplate.get",
       "method": "GET",
       "path": "/user_management/jwt_template",
       "tag": "user-management.jwt-template",
@@ -8236,7 +8136,7 @@
       }
     },
     {
-      "id": "organizationMemberships.deactivate.replace",
+      "id": "organizationMemberships.deactivate",
       "method": "PUT",
       "path": "/user_management/organization_memberships/{id}/deactivate",
       "tag": "user-management.organization-membership",
@@ -9483,7 +9383,46 @@
       }
     },
     {
-      "id": "organizations.groups.organizationMemberships.create",
+      "id": "organizations.groups.update",
+      "method": "PATCH",
+      "path": "/organizations/{organizationId}/groups/{groupId}",
+      "tag": "groups",
+      "summary": "Update a group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "description": "The ID of the organization.",
+            "x-corsair-in": "path"
+          },
+          "groupId": {
+            "type": "string",
+            "description": "The ID of the group.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The name of the Group."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 150,
+            "description": "An optional description of the Group."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["organizationId", "groupId"]
+      },
+      "output": {
+        "$ref": "Group"
+      }
+    },
+    {
+      "id": "organizations.groupsOrganizationMemberships.create",
       "method": "POST",
       "path": "/organizations/{organizationId}/groups/{groupId}/organization-memberships",
       "tag": "groups",
@@ -9516,7 +9455,7 @@
       }
     },
     {
-      "id": "organizations.groups.organizationMemberships.delete",
+      "id": "organizations.groupsOrganizationMemberships.delete",
       "method": "DELETE",
       "path": "/organizations/{organizationId}/groups/{groupId}/organization-memberships/{omId}",
       "tag": "groups",
@@ -9547,7 +9486,7 @@
       }
     },
     {
-      "id": "organizations.groups.organizationMemberships.list",
+      "id": "organizations.groupsOrganizationMemberships.list",
       "method": "GET",
       "path": "/organizations/{organizationId}/groups/{groupId}/organization-memberships",
       "tag": "groups",
@@ -9599,7 +9538,7 @@
       }
     },
     {
-      "id": "organizations.groups.organizationMemberships.update",
+      "id": "organizations.groupsOrganizationMemberships.update",
       "method": "PATCH",
       "path": "/organizations/{organizationId}/groups/{groupId}/organization-memberships",
       "tag": "groups",
@@ -9636,45 +9575,6 @@
         },
         "additionalProperties": false,
         "required": ["organizationId", "groupId"]
-      }
-    },
-    {
-      "id": "organizations.groups.update",
-      "method": "PATCH",
-      "path": "/organizations/{organizationId}/groups/{groupId}",
-      "tag": "groups",
-      "summary": "Update a group",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "organizationId": {
-            "type": "string",
-            "description": "The ID of the organization.",
-            "x-corsair-in": "path"
-          },
-          "groupId": {
-            "type": "string",
-            "description": "The ID of the group.",
-            "x-corsair-in": "path"
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 256,
-            "description": "The name of the Group."
-          },
-          "description": {
-            "type": ["string", "null"],
-            "maxLength": 150,
-            "description": "An optional description of the Group."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["organizationId", "groupId"]
-      },
-      "output": {
-        "$ref": "Group"
       }
     },
     {
@@ -9878,47 +9778,6 @@
       }
     },
     {
-      "id": "organizations.itContacts.invite.create",
-      "method": "POST",
-      "path": "/organizations/{organization_id}/it_contacts/{contact_id}/invite",
-      "tag": "organizations.it-contacts",
-      "summary": "Invite an IT contact",
-      "request": "json",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "organization_id": {
-            "type": "string",
-            "description": "The ID of the organization.",
-            "x-corsair-in": "path"
-          },
-          "contact_id": {
-            "type": "string",
-            "description": "The ID of the IT contact.",
-            "x-corsair-in": "path"
-          },
-          "intents": {
-            "type": "array",
-            "description": "The Admin Portal features that the IT contact can configure.",
-            "minItems": 1,
-            "items": {
-              "type": "string",
-              "enum": [
-                "sso",
-                "directory_sync",
-                "log_streams",
-                "domain_verification",
-                "bring_your_own_key"
-              ]
-            }
-          }
-        },
-        "additionalProperties": false,
-        "required": ["organization_id", "contact_id", "intents"]
-      }
-    },
-    {
       "id": "organizations.itContacts.list",
       "method": "GET",
       "path": "/organizations/{organization_id}/it_contacts",
@@ -9966,6 +9825,47 @@
         },
         "additionalProperties": false,
         "required": ["organization_id", "contact_id"]
+      }
+    },
+    {
+      "id": "organizations.itContactsInvite.create",
+      "method": "POST",
+      "path": "/organizations/{organization_id}/it_contacts/{contact_id}/invite",
+      "tag": "organizations.it-contacts",
+      "summary": "Invite an IT contact",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "description": "The ID of the organization.",
+            "x-corsair-in": "path"
+          },
+          "contact_id": {
+            "type": "string",
+            "description": "The ID of the IT contact.",
+            "x-corsair-in": "path"
+          },
+          "intents": {
+            "type": "array",
+            "description": "The Admin Portal features that the IT contact can configure.",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "sso",
+                "directory_sync",
+                "log_streams",
+                "domain_verification",
+                "bring_your_own_key"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["organization_id", "contact_id", "intents"]
       }
     },
     {
@@ -10089,7 +9989,7 @@
       }
     },
     {
-      "id": "passwordReset.confirm.create",
+      "id": "passwordReset.confirm",
       "method": "POST",
       "path": "/user_management/password_reset/confirm",
       "tag": "user-management.users",
@@ -11099,7 +10999,31 @@
       }
     },
     {
-      "id": "radarChallenges.create",
+      "id": "radarChallenges.get",
+      "method": "GET",
+      "path": "/user_management/radar_challenges/{id}",
+      "tag": "user-management.authentication",
+      "summary": "Get Radar Challenge details",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique ID of the Radar Challenge.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "RadarChallenge"
+      }
+    },
+    {
+      "id": "radarChallenges.send",
       "method": "POST",
       "path": "/user_management/radar_challenges",
       "tag": "user-management.authentication",
@@ -11135,30 +11059,6 @@
       },
       "output": {
         "$ref": "SendRadarSmsChallengeResponse"
-      }
-    },
-    {
-      "id": "radarChallenges.get",
-      "method": "GET",
-      "path": "/user_management/radar_challenges/{id}",
-      "tag": "user-management.authentication",
-      "summary": "Get Radar Challenge details",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The unique ID of the Radar Challenge.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "$ref": "RadarChallenge"
       }
     },
     {
@@ -11357,7 +11257,7 @@
       }
     },
     {
-      "id": "sso.logout.authorize.create",
+      "id": "sso.logoutAuthorize.create",
       "method": "POST",
       "path": "/sso/logout/authorize",
       "tag": "sso",
@@ -12065,122 +11965,6 @@
       }
     },
     {
-      "id": "users.emailChange.confirm.create",
-      "method": "POST",
-      "path": "/user_management/users/{id}/email_change/confirm",
-      "tag": "user-management.users",
-      "summary": "Confirm email change",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The unique ID of the user.",
-            "x-corsair-in": "path"
-          },
-          "code": {
-            "type": "string",
-            "description": "The one-time code used to confirm the email change."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id", "code"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "description": "Distinguishes the email change confirmation object.",
-            "const": "email_change_confirmation"
-          },
-          "user": {
-            "type": "object",
-            "properties": {
-              "object": {
-                "type": "string",
-                "description": "Distinguishes the user object.",
-                "const": "user"
-              },
-              "id": {
-                "type": "string",
-                "description": "The unique ID of the user."
-              },
-              "first_name": {
-                "type": ["string", "null"],
-                "description": "The first name of the user."
-              },
-              "last_name": {
-                "type": ["string", "null"],
-                "description": "The last name of the user."
-              },
-              "name": {
-                "type": ["string", "null"],
-                "description": "The user's full name."
-              },
-              "profile_picture_url": {
-                "type": ["string", "null"],
-                "description": "A URL reference to an image representing the user."
-              },
-              "email": {
-                "type": "string",
-                "description": "The email address of the user."
-              },
-              "email_verified": {
-                "type": "boolean",
-                "description": "Whether the user's email has been verified."
-              },
-              "external_id": {
-                "type": ["string", "null"],
-                "description": "The external ID of the user."
-              },
-              "metadata": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "string",
-                  "maxLength": 600
-                },
-                "description": "Object containing metadata key/value pairs associated with the user."
-              },
-              "last_sign_in_at": {
-                "type": ["string", "null"],
-                "description": "The timestamp when the user last signed in."
-              },
-              "locale": {
-                "type": ["string", "null"],
-                "description": "The user's preferred locale."
-              },
-              "created_at": {
-                "type": "string",
-                "description": "An ISO 8601 timestamp."
-              },
-              "updated_at": {
-                "type": "string",
-                "description": "An ISO 8601 timestamp."
-              }
-            },
-            "required": [
-              "object",
-              "id",
-              "first_name",
-              "last_name",
-              "profile_picture_url",
-              "email",
-              "email_verified",
-              "external_id",
-              "last_sign_in_at",
-              "created_at",
-              "updated_at"
-            ],
-            "description": "The user object."
-          }
-        },
-        "required": ["object", "user"]
-      }
-    },
-    {
       "id": "users.emailChange.send",
       "method": "POST",
       "path": "/user_management/users/{id}/email_change/send",
@@ -12305,11 +12089,11 @@
       }
     },
     {
-      "id": "users.emailVerification.confirm.create",
+      "id": "users.emailChangeConfirm.create",
       "method": "POST",
-      "path": "/user_management/users/{id}/email_verification/confirm",
+      "path": "/user_management/users/{id}/email_change/confirm",
       "tag": "user-management.users",
-      "summary": "Verify email",
+      "summary": "Confirm email change",
       "request": "json",
       "response": "json",
       "input": {
@@ -12317,19 +12101,107 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "The ID of the user.",
+            "description": "The unique ID of the user.",
             "x-corsair-in": "path"
           },
           "code": {
             "type": "string",
-            "description": "The one-time email verification code."
+            "description": "The one-time code used to confirm the email change."
           }
         },
         "additionalProperties": false,
         "required": ["id", "code"]
       },
       "output": {
-        "$ref": "VerifyEmailResponse"
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "Distinguishes the email change confirmation object.",
+            "const": "email_change_confirmation"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "type": "string",
+                "description": "Distinguishes the user object.",
+                "const": "user"
+              },
+              "id": {
+                "type": "string",
+                "description": "The unique ID of the user."
+              },
+              "first_name": {
+                "type": ["string", "null"],
+                "description": "The first name of the user."
+              },
+              "last_name": {
+                "type": ["string", "null"],
+                "description": "The last name of the user."
+              },
+              "name": {
+                "type": ["string", "null"],
+                "description": "The user's full name."
+              },
+              "profile_picture_url": {
+                "type": ["string", "null"],
+                "description": "A URL reference to an image representing the user."
+              },
+              "email": {
+                "type": "string",
+                "description": "The email address of the user."
+              },
+              "email_verified": {
+                "type": "boolean",
+                "description": "Whether the user's email has been verified."
+              },
+              "external_id": {
+                "type": ["string", "null"],
+                "description": "The external ID of the user."
+              },
+              "metadata": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 600
+                },
+                "description": "Object containing metadata key/value pairs associated with the user."
+              },
+              "last_sign_in_at": {
+                "type": ["string", "null"],
+                "description": "The timestamp when the user last signed in."
+              },
+              "locale": {
+                "type": ["string", "null"],
+                "description": "The user's preferred locale."
+              },
+              "created_at": {
+                "type": "string",
+                "description": "An ISO 8601 timestamp."
+              },
+              "updated_at": {
+                "type": "string",
+                "description": "An ISO 8601 timestamp."
+              }
+            },
+            "required": [
+              "object",
+              "id",
+              "first_name",
+              "last_name",
+              "profile_picture_url",
+              "email",
+              "email_verified",
+              "external_id",
+              "last_sign_in_at",
+              "created_at",
+              "updated_at"
+            ],
+            "description": "The user object."
+          }
+        },
+        "required": ["object", "user"]
       }
     },
     {
@@ -12453,6 +12325,34 @@
       }
     },
     {
+      "id": "users.emailVerificationConfirm.create",
+      "method": "POST",
+      "path": "/user_management/users/{id}/email_verification/confirm",
+      "tag": "user-management.users",
+      "summary": "Verify email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID of the user.",
+            "x-corsair-in": "path"
+          },
+          "code": {
+            "type": "string",
+            "description": "The one-time email verification code."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "code"]
+      },
+      "output": {
+        "$ref": "VerifyEmailResponse"
+      }
+    },
+    {
       "id": "users.externalId.get",
       "method": "GET",
       "path": "/user_management/users/external_id/{external_id}",
@@ -12548,7 +12448,36 @@
       }
     },
     {
-      "id": "users.identities.userlandUserIdentitiesControllerGet",
+      "id": "users.identities.getByProvider",
+      "method": "GET",
+      "path": "/user_management/users/identities/{provider}/{idp_id}",
+      "tag": "user-management.users",
+      "summary": "Get a user by identity",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](/reference/authkit/authentication/get-authorization-url) (case-insensitive).",
+            "x-corsair-in": "path"
+          },
+          "idp_id": {
+            "type": "string",
+            "description": "The unique ID of the user in the external identity provider.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["provider", "idp_id"]
+      },
+      "output": {
+        "$ref": "UserlandUser"
+      }
+    },
+    {
+      "id": "users.identities.list",
       "method": "GET",
       "path": "/user_management/users/{id}/identities",
       "tag": "user-management.users",
@@ -12603,35 +12532,6 @@
           },
           "required": ["idp_id", "type", "provider"]
         }
-      }
-    },
-    {
-      "id": "users.identities.userlandUserIdentitiesControllerGetByIdentity",
-      "method": "GET",
-      "path": "/user_management/users/identities/{provider}/{idp_id}",
-      "tag": "user-management.users",
-      "summary": "Get a user by identity",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "provider": {
-            "type": "string",
-            "description": "The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](/reference/authkit/authentication/get-authorization-url) (case-insensitive).",
-            "x-corsair-in": "path"
-          },
-          "idp_id": {
-            "type": "string",
-            "description": "The unique ID of the user in the external identity provider.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["provider", "idp_id"]
-      },
-      "output": {
-        "$ref": "UserlandUser"
       }
     },
     {
@@ -12956,57 +12856,7 @@
       }
     },
     {
-      "id": "vault.v1.keys.dataKey.create",
-      "method": "POST",
-      "path": "/vault/v1/keys/data-key",
-      "tag": "vault",
-      "summary": "Create a data key",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "context": {
-            "additionalProperties": {
-              "maxLength": 500,
-              "type": "string"
-            },
-            "description": "Map of values used to determine the encryption key.",
-            "type": "object"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["context"]
-      },
-      "output": {
-        "$ref": "CreateDataKeyResponse"
-      }
-    },
-    {
-      "id": "vault.v1.keys.decrypt.create",
-      "method": "POST",
-      "path": "/vault/v1/keys/decrypt",
-      "tag": "vault",
-      "summary": "Decrypt a data key",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "keys": {
-            "description": "Base64-encoded encrypted data key to decrypt.",
-            "type": "string"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["keys"]
-      },
-      "output": {
-        "$ref": "DecryptResponse"
-      }
-    },
-    {
-      "id": "vault.v1.keys.delete",
+      "id": "vault.keys.delete",
       "method": "DELETE",
       "path": "/vault/v1/keys/{id}",
       "tag": "vault",
@@ -13030,7 +12880,7 @@
       }
     },
     {
-      "id": "vault.v1.keys.get",
+      "id": "vault.keys.get",
       "method": "GET",
       "path": "/vault/v1/keys/{id}",
       "tag": "vault",
@@ -13054,7 +12904,7 @@
       }
     },
     {
-      "id": "vault.v1.keys.list",
+      "id": "vault.keys.list",
       "method": "GET",
       "path": "/vault/v1/keys",
       "tag": "vault",
@@ -13094,33 +12944,7 @@
       }
     },
     {
-      "id": "vault.v1.keys.metadata.replace",
-      "method": "PUT",
-      "path": "/vault/v1/keys/metadata",
-      "tag": "vault",
-      "summary": "Get keys by context",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "key_context": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "The key context to look up, with at most 10 key-value pairs. Each pair is looked up on its own.",
-            "type": "object"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["key_context"]
-      },
-      "output": {
-        "$ref": "VaultKeyMetadataResponse"
-      }
-    },
-    {
-      "id": "vault.v1.keys.rekey.create",
+      "id": "vault.keys.rekey",
       "method": "POST",
       "path": "/vault/v1/keys/rekey",
       "tag": "vault",
@@ -13151,7 +12975,7 @@
       }
     },
     {
-      "id": "vault.v1.keys.replace",
+      "id": "vault.keys.replace",
       "method": "PUT",
       "path": "/vault/v1/keys/{id}",
       "tag": "vault",
@@ -13181,7 +13005,83 @@
       }
     },
     {
-      "id": "vault.v1.kv.create",
+      "id": "vault.keysDataKey.create",
+      "method": "POST",
+      "path": "/vault/v1/keys/data-key",
+      "tag": "vault",
+      "summary": "Create a data key",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "context": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "description": "Map of values used to determine the encryption key.",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["context"]
+      },
+      "output": {
+        "$ref": "CreateDataKeyResponse"
+      }
+    },
+    {
+      "id": "vault.keysDecrypt.create",
+      "method": "POST",
+      "path": "/vault/v1/keys/decrypt",
+      "tag": "vault",
+      "summary": "Decrypt a data key",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "description": "Base64-encoded encrypted data key to decrypt.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["keys"]
+      },
+      "output": {
+        "$ref": "DecryptResponse"
+      }
+    },
+    {
+      "id": "vault.keysMetadata.replace",
+      "method": "PUT",
+      "path": "/vault/v1/keys/metadata",
+      "tag": "vault",
+      "summary": "Get keys by context",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key_context": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The key context to look up, with at most 10 key-value pairs. Each pair is looked up on its own.",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key_context"]
+      },
+      "output": {
+        "$ref": "VaultKeyMetadataResponse"
+      }
+    },
+    {
+      "id": "vault.kv.create",
       "method": "POST",
       "path": "/vault/v1/kv",
       "tag": "vault",
@@ -13217,7 +13117,7 @@
       }
     },
     {
-      "id": "vault.v1.kv.delete",
+      "id": "vault.kv.delete",
       "method": "DELETE",
       "path": "/vault/v1/kv/{id}",
       "tag": "vault",
@@ -13246,7 +13146,7 @@
       }
     },
     {
-      "id": "vault.v1.kv.get",
+      "id": "vault.kv.get",
       "method": "GET",
       "path": "/vault/v1/kv/{id}",
       "tag": "vault",
@@ -13270,7 +13170,7 @@
       }
     },
     {
-      "id": "vault.v1.kv.list",
+      "id": "vault.kv.list",
       "method": "GET",
       "path": "/vault/v1/kv",
       "tag": "vault",
@@ -13321,55 +13221,7 @@
       }
     },
     {
-      "id": "vault.v1.kv.metadata.get",
-      "method": "GET",
-      "path": "/vault/v1/kv/{id}/metadata",
-      "tag": "vault",
-      "summary": "Describe an object",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier of the object.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "$ref": "ObjectWithoutValue"
-      }
-    },
-    {
-      "id": "vault.v1.kv.name.get",
-      "method": "GET",
-      "path": "/vault/v1/kv/name/{name}",
-      "tag": "vault",
-      "summary": "Read an object by name",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Unique name of the object.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["name"]
-      },
-      "output": {
-        "$ref": "Object"
-      }
-    },
-    {
-      "id": "vault.v1.kv.replace",
+      "id": "vault.kv.replace",
       "method": "PUT",
       "path": "/vault/v1/kv/{id}",
       "tag": "vault",
@@ -13401,7 +13253,55 @@
       }
     },
     {
-      "id": "vault.v1.kv.versions.list",
+      "id": "vault.kvMetadata.get",
+      "method": "GET",
+      "path": "/vault/v1/kv/{id}/metadata",
+      "tag": "vault",
+      "summary": "Describe an object",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the object.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "ObjectWithoutValue"
+      }
+    },
+    {
+      "id": "vault.kvName.get",
+      "method": "GET",
+      "path": "/vault/v1/kv/name/{name}",
+      "tag": "vault",
+      "summary": "Read an object by name",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique name of the object.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "Object"
+      }
+    },
+    {
+      "id": "vault.kvVersions.list",
       "method": "GET",
       "path": "/vault/v1/kv/{id}/versions",
       "tag": "vault",
@@ -13425,7 +13325,7 @@
       }
     },
     {
-      "id": "waitlistEntries.approve.create",
+      "id": "waitlistEntries.approve",
       "method": "POST",
       "path": "/user_management/waitlist_entries/{id}/approve",
       "tag": "user-management.waitlists",
@@ -33399,23 +33299,6 @@
         "created_at"
       ]
     },
-    "SamlIdpSigningCertificateList": {
-      "type": "object",
-      "properties": {
-        "object": {
-          "type": "string",
-          "const": "list"
-        },
-        "data": {
-          "type": "array",
-          "items": {
-            "$ref": "SamlIdpSigningCertificate"
-          },
-          "description": "Every Identity Provider signing certificate on the Connection, including expired ones, oldest first."
-        }
-      },
-      "required": ["object", "data"]
-    },
     "SamlSpEncryptionCertificate": {
       "type": "object",
       "properties": {
@@ -33453,23 +33336,6 @@
         "not_after",
         "created_at"
       ]
-    },
-    "SamlSpEncryptionCertificateList": {
-      "type": "object",
-      "properties": {
-        "object": {
-          "type": "string",
-          "const": "list"
-        },
-        "data": {
-          "type": "array",
-          "items": {
-            "$ref": "SamlSpEncryptionCertificate"
-          },
-          "description": "Every Service Provider encryption certificate on the Connection, including expired ones."
-        }
-      },
-      "required": ["object", "data"]
     },
     "SamlSpSigningCertificate": {
       "type": "object",

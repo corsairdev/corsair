@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 import { workosEndpointMeta } from './endpoints/catalog';
 import { workosOperations } from './endpoints/manifest';
 
-// Errors keep the HTTP status and Retry-After header. API error bodies are excluded because they can contain settings, identifiers and credentials.
+// Errors retain the provider reason, HTTP status, and retry metadata. Request data is redacted.
 // The status is the signal; the message text is a fallback for an error that
 // lost it.
 function text(error: Error): string {
@@ -87,7 +87,8 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried because a write may already have happened.
+		// Only reads are retried: a write may already have happened, and
+		// WorkOS documents no idempotency keys.
 		handler: async (error: Error) =>
 			isRead(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }

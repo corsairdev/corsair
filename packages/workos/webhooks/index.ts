@@ -17,7 +17,7 @@ const envelope = z.looseObject({
 });
 
 function eventSchema<const T extends string>(event: T) {
-	return envelope.extend({ event: z.literal(event) });
+	return z.lazy(() => envelope.extend({ event: z.literal(event) }));
 }
 
 function decode(body: unknown): unknown {
@@ -69,13 +69,20 @@ function matchesEvent(body: unknown, event: string): boolean {
 	);
 }
 
-function makeWebhook<const T extends string>(event: T) {
+type WorkOSWebhookData = z.output<typeof envelope> & { event: string };
+
+const schemas = new Map<string, ReturnType<typeof eventSchema<string>>>();
+
+function schemaFor(event: string) {
+	const cached = schemas.get(event);
+	if (cached) return cached;
 	const schema = eventSchema(event);
-	const webhook: CorsairWebhook<
-		WorkOSContext,
-		unknown,
-		z.output<typeof schema>
-	> = {
+	schemas.set(event, schema);
+	return schema;
+}
+
+function makeWebhook(event: string) {
+	const webhook: CorsairWebhook<WorkOSContext, unknown, WorkOSWebhookData> = {
 		match: (request) => matchesEvent(request.body, event),
 		handler: async (ctx, request) => {
 			const header = getHeader(request.headers, signatureHeader);
@@ -94,7 +101,9 @@ function makeWebhook<const T extends string>(event: T) {
 					error: 'Invalid WorkOS webhook signature',
 				};
 			}
-			const parsed = schema.safeParse(decode(rawBody ?? request.payload));
+			const parsed = schemaFor(event).safeParse(
+				decode(rawBody ?? request.payload),
+			);
 			return parsed.success
 				? { success: true, data: parsed.data }
 				: {
@@ -131,12 +140,15 @@ const eventNameSet = new Set(eventNames);
 export const workosWebhookSchemas = Object.fromEntries(
 	Object.entries(workosEventTypes).flatMap(([group, types]) =>
 		Object.entries(types).map(([action, event]) => {
-			const schema = eventSchema(event);
 			return [
 				`${group}.${action}`,
 				{
-					payload: schema,
-					response: schema,
+					get payload() {
+						return schemaFor(event);
+					},
+					get response() {
+						return schemaFor(event);
+					},
 					description: `WorkOS ${event} event.`,
 				},
 			];

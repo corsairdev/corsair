@@ -9,7 +9,7 @@ import type { WorkOSAuthOptions, WorkOSStoredKeys } from './auth';
 import { resolveWorkOSTarget } from './auth';
 
 /**
- * WorkOS's HTTP API (https://github.com/workos/openapi-spec/blob/ff350a0701469d0752ef9165ad493f94a83baedb/spec/open-api-spec.yaml). WorkOS authenticates management requests with a Bearer API key. The API base and the
+ * WorkOS's HTTP API (https://workos.com/docs/reference). WorkOS authenticates management requests with a Bearer API key. The API base and the
  * credential headers come from `resolveWorkOSTarget` (auth.ts).
  */
 
@@ -130,9 +130,6 @@ export const WORKOS_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	backoffMultiplier: 2,
 	headerNames: {
 		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
 	},
 };
 
@@ -309,6 +306,8 @@ export function workosErrorMessage(
 			: {};
 	let reason =
 		textOf(fields.message) ??
+		textOf(fields.error_description) ??
+		textOf(fields.title) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??

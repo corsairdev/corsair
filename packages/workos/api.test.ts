@@ -3,7 +3,8 @@ import { createWorkOSOperation } from './index';
 
 const key = process.env.WORKOS_API_KEY;
 
-if (!key) console.warn('Skipping WorkOS live test. Set WORKOS_API_KEY.');
+if (!key)
+	process.stderr.write('Skipping WorkOS live test. Set WORKOS_API_KEY.\n');
 
 (key ? describe : describe.skip)('WorkOS API', () => {
 	it('lists one page of organizations', async () => {

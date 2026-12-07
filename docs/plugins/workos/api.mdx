@@ -19,7 +19,7 @@ Create an agent blueprint.
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.agents.blueprints.create({ name: 'example' });
+await corsair.workos.api.agents.blueprints.create({ name: 'Foo Corporation' });
 ```
 
 **Input**
@@ -339,88 +339,6 @@ await corsair.workos.api.agents.blueprints.list({});
 
 ---
 
-### blueprints.tokens.create
-
-`agents.blueprints.tokens.create`
-
-Mint an agent token (POST /agents/blueprints/&#123;agent_blueprint_id&#125;/tokens).
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.agents.blueprints.tokens.create({ agent_blueprint_id: 'example', type: 'user_delegated' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `agent_blueprint_id` | `string` | Yes | The unique ID of the agent blueprint. |
-| `type` | `user_delegated \| autonomous \| agent_delegated \| refresh` | Yes | How the session is minted: `user_delegated`, `autonomous`, `agent_delegated`, or `refresh`. |
-| `user_access_token` | `string` | No | The access token of the user delegating to the agent. The token identifies the user and organization; effective permissions are resolved server-side. |
-| `intent` | `string` | No | Optional caller-supplied context, echoed as an object with a `text` field in the `intent` claim of the minted access token. |
-| `organization_id` | `string` | No | The organization the agent acts within when operating as itself. |
-| `agent_access_token` | `string` | No | The agent's own access token to exchange for a new session on the same instance. The token must have been minted from this blueprint; permissions are re-derived from current authority. |
-| `refresh_token` | `string` | No | The refresh token issued with a previous agent access token. Refresh tokens are single-use: each refresh rotates it. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `access_token` | `string \| null` | No | The agent access token (a JWT) carrying the effective permissions. |
-| `token_type` | `string \| null` | No | Always `Bearer`. |
-| `expires_in` | `number \| null` | No | Number of seconds until the access token expires. |
-| `refresh_token` | `string \| null` | No | Single-use refresh token for rotating the access token within the session lifetime. |
-| `agent_instance_id` | `string \| null` | No | The agent instance the session belongs to. |
-| `new_instance` | `boolean \| null` | No | Whether this mint created the agent instance: `true` only for the mint that inserted the row, `false` when an existing instance was reused (including when a concurrent mint inserted it first). |
-| `agent_instance_session_id` | `string \| null` | No | The backing agent instance session. |
-| `permissions` | `string[] \| null` | No | The effective permission slugs carried by the token. |
-
-
-
----
-
-### blueprints.tokens.validate
-
-`agents.blueprints.tokens.validate`
-
-Validate an agent token.
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.agents.blueprints.tokens.validate({ agent_blueprint_id: 'example', agent_access_token: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `agent_blueprint_id` | `string` | Yes | The unique ID of the agent blueprint. |
-| `agent_access_token` | `string` | Yes | The agent access token (a JWT) to validate. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `valid` | `boolean \| null` | No | Always `true`: an invalid token is reported as an error with a stable code, never as a `200`. |
-| `agent_instance_id` | `string \| null` | No | The agent instance the token was minted for. |
-| `agent_instance_session_id` | `string \| null` | No | The agent instance session backing the token. |
-| `application_grant_id` | `string \| null \| null` | No | The application grant backing the token, or `null` when the token is backed by an agent instance session. |
-| `organization_id` | `string \| null` | No | The organization the agent acts within. |
-| `permissions` | `string[] \| null` | No | The effective permission slugs carried by the token. |
-| `intent` | `string \| null \| null` | No | The caller-supplied context echoed into the token at mint time, or `null` when none was given. |
-| `acting_user_id` | `string \| null \| null` | No | The delegating user carried in the `act.sub` claim of the token, or `null` for autonomous sessions. |
-| `session_expires_at` | `string \| null` | No | When the backing agent instance session expires. |
-
-
-
----
-
 ### blueprints.update
 
 `agents.blueprints.update`
@@ -558,16 +476,98 @@ await corsair.workos.api.agents.blueprints.update({ agent_blueprint_id: 'example
 
 ---
 
-### claims.attempts.update
+### blueprintsTokens.create
 
-`agents.claims.attempts.update`
+`agents.blueprintsTokens.create`
+
+Mint an agent token (POST /agents/blueprints/&#123;agent_blueprint_id&#125;/tokens).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.agents.blueprintsTokens.create({ agent_blueprint_id: 'example', type: 'user_delegated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_blueprint_id` | `string` | Yes | The unique ID of the agent blueprint. |
+| `type` | `user_delegated \| autonomous \| agent_delegated \| refresh` | Yes | How the session is minted: `user_delegated`, `autonomous`, `agent_delegated`, or `refresh`. |
+| `user_access_token` | `string` | No | The access token of the user delegating to the agent. The token identifies the user and organization; effective permissions are resolved server-side. |
+| `intent` | `string` | No | Optional caller-supplied context, echoed as an object with a `text` field in the `intent` claim of the minted access token. |
+| `organization_id` | `string` | No | The organization the agent acts within when operating as itself. |
+| `agent_access_token` | `string` | No | The agent's own access token to exchange for a new session on the same instance. The token must have been minted from this blueprint; permissions are re-derived from current authority. |
+| `refresh_token` | `string` | No | The refresh token issued with a previous agent access token. Refresh tokens are single-use: each refresh rotates it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | The agent access token (a JWT) carrying the effective permissions. |
+| `token_type` | `string \| null` | No | Always `Bearer`. |
+| `expires_in` | `number \| null` | No | Number of seconds until the access token expires. |
+| `refresh_token` | `string \| null` | No | Single-use refresh token for rotating the access token within the session lifetime. |
+| `agent_instance_id` | `string \| null` | No | The agent instance the session belongs to. |
+| `new_instance` | `boolean \| null` | No | Whether this mint created the agent instance: `true` only for the mint that inserted the row, `false` when an existing instance was reused (including when a concurrent mint inserted it first). |
+| `agent_instance_session_id` | `string \| null` | No | The backing agent instance session. |
+| `permissions` | `string[] \| null` | No | The effective permission slugs carried by the token. |
+
+
+
+---
+
+### blueprintsTokens.validate
+
+`agents.blueprintsTokens.validate`
+
+Validate an agent token.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.agents.blueprintsTokens.validate({ agent_blueprint_id: 'example', agent_access_token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_blueprint_id` | `string` | Yes | The unique ID of the agent blueprint. |
+| `agent_access_token` | `string` | Yes | The agent access token (a JWT) to validate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Always `true`: an invalid token is reported as an error with a stable code, never as a `200`. |
+| `agent_instance_id` | `string \| null` | No | The agent instance the token was minted for. |
+| `agent_instance_session_id` | `string \| null` | No | The agent instance session backing the token. |
+| `application_grant_id` | `string \| null \| null` | No | The application grant backing the token, or `null` when the token is backed by an agent instance session. |
+| `organization_id` | `string \| null` | No | The organization the agent acts within. |
+| `permissions` | `string[] \| null` | No | The effective permission slugs carried by the token. |
+| `intent` | `string \| null \| null` | No | The caller-supplied context echoed into the token at mint time, or `null` when none was given. |
+| `acting_user_id` | `string \| null \| null` | No | The delegating user carried in the `act.sub` claim of the token, or `null` for autonomous sessions. |
+| `session_expires_at` | `string \| null` | No | When the backing agent instance session expires. |
+
+
+
+---
+
+### claimsAttempts.update
+
+`agents.claimsAttempts.update`
 
 Link a claim attempt to an external user.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.agents.claims.attempts.update({
+await corsair.workos.api.agents.claimsAttempts.update({
 	type: 'link_external_user',
 	claim_attempt_token: 'example',
 	user: { email: 'ada@example.com', external_id: 'example' },
@@ -1230,16 +1230,16 @@ await corsair.workos.api.apiKeys.delete({ id: 'doc_8f2k1x9q' });
 
 ---
 
-### expire.create
+### expire
 
-`apiKeys.expire.create`
+`apiKeys.expire`
 
 Expire an API key (POST /api_keys/&#123;id&#125;/expire).
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.workos.api.apiKeys.expire.create({ id: 'doc_8f2k1x9q' });
+await corsair.workos.api.apiKeys.expire({ id: 'doc_8f2k1x9q' });
 ```
 
 **Input**
@@ -1418,16 +1418,16 @@ await corsair.workos.api.auditLogs.actions.list({});
 
 ---
 
-### actions.schemas.create
+### actionsSchemas.create
 
-`auditLogs.actions.schemas.create`
+`auditLogs.actionsSchemas.create`
 
 Create Schema (POST /audit_logs/actions/&#123;actionName&#125;/schemas).
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.auditLogs.actions.schemas.create({
+await corsair.workos.api.auditLogs.actionsSchemas.create({
 	actionName: 'example',
 	targets: [{ type: 'example' }],
 });
@@ -1511,16 +1511,16 @@ await corsair.workos.api.auditLogs.actions.schemas.create({
 
 ---
 
-### actions.schemas.list
+### actionsSchemas.list
 
-`auditLogs.actions.schemas.list`
+`auditLogs.actionsSchemas.list`
 
 List Schemas (GET /audit_logs/actions/&#123;actionName&#125;/schemas).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.auditLogs.actions.schemas.list({ actionName: 'example' });
+await corsair.workos.api.auditLogs.actionsSchemas.list({ actionName: 'example' });
 ```
 
 **Input**
@@ -1657,7 +1657,7 @@ await corsair.workos.api.auditLogs.events.create({
 
 Create Export (POST /audit_logs/exports).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.workos.api.auditLogs.exports.create({ organization_id: 'example', range_start: 'example', range_end: 'example' });
@@ -1779,43 +1779,6 @@ await corsair.workos.api.auth.challenges.verify({ id: 'doc_8f2k1x9q', code: 'exa
 
 ---
 
-### factors.challenge.create
-
-`auth.factors.challenge.create`
-
-Challenge Factor (POST /auth/factors/&#123;id&#125;/challenge).
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.auth.factors.challenge.create({ id: 'doc_8f2k1x9q' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The unique ID of the Authentication Factor to be challenged. |
-| `sms_template` | `string` | No | A custom template for the SMS message. Use the &#123;&#123;code&#125;&#125; placeholder to include the verification code. Must not contain URLs or domain names. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | Distinguishes the authentication challenge object. |
-| `id` | `string \| null` | No | The unique ID of the authentication challenge. |
-| `expires_at` | `string \| null` | No | The timestamp when the challenge will expire. Does not apply to TOTP factors. |
-| `code` | `string \| null` | No | The one-time code for the challenge. |
-| `authentication_factor_id` | `string \| null` | No | The unique ID of the authentication factor the challenge belongs to. |
-| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
-
-
-
----
-
 ### factors.delete
 
 `auth.factors.delete`
@@ -1841,71 +1804,6 @@ await corsair.workos.api.auth.factors.delete({ id: 'doc_8f2k1x9q' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
-
-
-
----
-
-### factors.enroll.create
-
-`auth.factors.enroll.create`
-
-Enroll Factor (POST /auth/factors/enroll).
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.auth.factors.enroll.create({ type: 'generic_otp' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `type` | `generic_otp \| sms \| totp` | Yes | The type of factor to enroll. |
-| `phone_number` | `string` | No | Required when type is 'sms'. |
-| `totp_issuer` | `string` | No | Required when type is 'totp'. |
-| `totp_user` | `string` | No | Required when type is 'totp'. |
-| `user_id` | `string` | No | The ID of the user to associate the factor with. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | Distinguishes the authentication factor object. |
-| `id` | `string \| null` | No | The unique ID of the factor. |
-| `type` | `string \| null` | No | The type of the factor to enroll. |
-| `user_id` | `string \| null` | No | The ID of the [user](/reference/authkit/user). |
-| `sms` | `object \| null` | No | SMS-based authentication factor details. |
-| `totp` | `object \| null` | No | TOTP-based authentication factor details. Includes enrollment secrets only available at creation time. |
-| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
-
-<AccordionGroup>
-<Accordion title="sms full type">
-
-```ts
-{
-  phone_number?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="totp full type">
-
-```ts
-{
-  issuer?: string | null,
-  user?: string | null,
-  secret?: string | null,
-  qr_code?: string | null,
-  uri?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -1969,6 +1867,108 @@ await corsair.workos.api.auth.factors.get({ id: 'doc_8f2k1x9q' });
 
 ---
 
+### factorsChallenge.create
+
+`auth.factorsChallenge.create`
+
+Challenge Factor (POST /auth/factors/&#123;id&#125;/challenge).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.auth.factorsChallenge.create({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the Authentication Factor to be challenged. |
+| `sms_template` | `string` | No | A custom template for the SMS message. Use the &#123;&#123;code&#125;&#125; placeholder to include the verification code. Must not contain URLs or domain names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the authentication challenge object. |
+| `id` | `string \| null` | No | The unique ID of the authentication challenge. |
+| `expires_at` | `string \| null` | No | The timestamp when the challenge will expire. Does not apply to TOTP factors. |
+| `code` | `string \| null` | No | The one-time code for the challenge. |
+| `authentication_factor_id` | `string \| null` | No | The unique ID of the authentication factor the challenge belongs to. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+### factorsEnroll.create
+
+`auth.factorsEnroll.create`
+
+Enroll Factor (POST /auth/factors/enroll).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.auth.factorsEnroll.create({ type: 'generic_otp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `generic_otp \| sms \| totp` | Yes | The type of factor to enroll. |
+| `phone_number` | `string` | No | Required when type is 'sms'. |
+| `totp_issuer` | `string` | No | Required when type is 'totp'. |
+| `totp_user` | `string` | No | Required when type is 'totp'. |
+| `user_id` | `string` | No | The ID of the user to associate the factor with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the authentication factor object. |
+| `id` | `string \| null` | No | The unique ID of the factor. |
+| `type` | `string \| null` | No | The type of the factor to enroll. |
+| `user_id` | `string \| null` | No | The ID of the [user](/reference/authkit/user). |
+| `sms` | `object \| null` | No | SMS-based authentication factor details. |
+| `totp` | `object \| null` | No | TOTP-based authentication factor details. Includes enrollment secrets only available at creation time. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="sms full type">
+
+```ts
+{
+  phone_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```ts
+{
+  issuer?: string | null,
+  user?: string | null,
+  secret?: string | null,
+  qr_code?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Authenticate
 
 ### create
@@ -1977,7 +1977,7 @@ await corsair.workos.api.auth.factors.get({ id: 'doc_8f2k1x9q' });
 
 Authenticate (POST /user_management/authenticate).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.workos.api.authenticate.create({ client_id: 'example', grant_type: 'authorization_code' });
@@ -2078,16 +2078,16 @@ await corsair.workos.api.authenticate.create({ client_id: 'example', grant_type:
 
 ## Authkit
 
-### oauth2.complete.create
+### oauth2Complete.create
 
-`authkit.oauth2.complete.create`
+`authkit.oauth2Complete.create`
 
 Complete external authentication.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authkit.oauth2.complete.create({
+await corsair.workos.api.authkit.oauth2Complete.create({
 	external_auth_id: 'example',
 	user: { id: 'doc_8f2k1x9q', email: 'ada@example.com' },
 });
@@ -2276,81 +2276,16 @@ await corsair.workos.api.authkitOauthResources.list({});
 
 ## Authorization
 
-### groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment
+### groupsRoleAssignments.create
 
-`authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment`
-
-Remove a group role assignment.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.workos.api.authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignment({ group_id: 'example', role_assignment_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `group_id` | `string` | Yes | The ID of the group. |
-| `role_assignment_id` | `string` | Yes | The ID of the group role assignment to remove. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
-
-
-
----
-
-### groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments
-
-`authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments`
-
-Remove group role assignments by criteria.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.workos.api.authorization.groups.roleAssignments.authorizationGroupRoleAssignmentsControllerRemoveGroupRoleAssignments({ group_id: 'example', role_slug: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `group_id` | `string` | Yes | The ID of the group. |
-| `role_slug` | `string` | Yes | The slug of the role to remove assignments for. |
-| `resource_id` | `string` | No | The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`. |
-| `resource_external_id` | `string` | No | The external ID of the resource. |
-| `resource_type_slug` | `string` | No | The resource type slug. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
-
-
-
----
-
-### groups.roleAssignments.create
-
-`authorization.groups.roleAssignments.create`
+`authorization.groupsRoleAssignments.create`
 
 Assign a role to a group.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.groups.roleAssignments.create({ group_id: 'example', role_slug: 'example' });
+await corsair.workos.api.authorization.groupsRoleAssignments.create({ group_id: 'example', role_slug: 'example' });
 ```
 
 **Input**
@@ -2403,16 +2338,81 @@ await corsair.workos.api.authorization.groups.roleAssignments.create({ group_id:
 
 ---
 
-### groups.roleAssignments.get
+### groupsRoleAssignments.delete
 
-`authorization.groups.roleAssignments.get`
+`authorization.groupsRoleAssignments.delete`
+
+Remove a group role assignment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.authorization.groupsRoleAssignments.delete({ group_id: 'example', role_assignment_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the group. |
+| `role_assignment_id` | `string` | Yes | The ID of the group role assignment to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+### groupsRoleAssignments.deleteMany
+
+`authorization.groupsRoleAssignments.deleteMany`
+
+Remove group role assignments by criteria.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.authorization.groupsRoleAssignments.deleteMany({ group_id: 'example', role_slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The ID of the group. |
+| `role_slug` | `string` | Yes | The slug of the role to remove assignments for. |
+| `resource_id` | `string` | No | The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`. |
+| `resource_external_id` | `string` | No | The external ID of the resource. |
+| `resource_type_slug` | `string` | No | The resource type slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+### groupsRoleAssignments.get
+
+`authorization.groupsRoleAssignments.get`
 
 Get a group role assignment.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.groups.roleAssignments.get({ group_id: 'example', role_assignment_id: 'example' });
+await corsair.workos.api.authorization.groupsRoleAssignments.get({ group_id: 'example', role_assignment_id: 'example' });
 ```
 
 **Input**
@@ -2462,16 +2462,16 @@ await corsair.workos.api.authorization.groups.roleAssignments.get({ group_id: 'e
 
 ---
 
-### groups.roleAssignments.list
+### groupsRoleAssignments.list
 
-`authorization.groups.roleAssignments.list`
+`authorization.groupsRoleAssignments.list`
 
 List role assignments for a group.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.groups.roleAssignments.list({ group_id: 'example' });
+await corsair.workos.api.authorization.groupsRoleAssignments.list({ group_id: 'example' });
 ```
 
 **Input**
@@ -2531,16 +2531,16 @@ await corsair.workos.api.authorization.groups.roleAssignments.list({ group_id: '
 
 ---
 
-### groups.roleAssignments.replace
+### groupsRoleAssignments.replace
 
-`authorization.groups.roleAssignments.replace`
+`authorization.groupsRoleAssignments.replace`
 
 Replace all role assignments for a group.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.groups.roleAssignments.replace({
+await corsair.workos.api.authorization.groupsRoleAssignments.replace({
 	group_id: 'example',
 	role_assignments: [{ role_slug: 'example' }],
 });
@@ -2614,16 +2614,16 @@ await corsair.workos.api.authorization.groups.roleAssignments.replace({
 
 ---
 
-### groups.roleAssignments.update
+### groupsRoleAssignments.update
 
-`authorization.groups.roleAssignments.update`
+`authorization.groupsRoleAssignments.update`
 
 Update role assignments for a group.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.groups.roleAssignments.update({ group_id: 'example' });
+await corsair.workos.api.authorization.groupsRoleAssignments.update({ group_id: 'example' });
 ```
 
 **Input**
@@ -2672,16 +2672,149 @@ await corsair.workos.api.authorization.groups.roleAssignments.update({ group_id:
 
 ---
 
-### organizationMemberships.check.create
+### membershipResourcePermissions.list
 
-`authorization.organizationMemberships.check.create`
+`authorization.membershipResourcePermissions.list`
+
+List effective permissions for an organization membership on a resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.authorization.membershipResourcePermissions.list({ organization_membership_id: 'example', resource_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_membership_id` | `string` | Yes | The ID of the organization membership. |
+| `resource_id` | `string` | Yes | The ID of the authorization resource. |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: string | null,
+  id?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  system?: boolean | null,
+  resource_type_slug?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```ts
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### membershipResourcePermissions.listByExternalId
+
+`authorization.membershipResourcePermissions.listByExternalId`
+
+List effective permissions for an organization membership on a resource by external ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.authorization.membershipResourcePermissions.listByExternalId({ organization_membership_id: 'example', resource_type_slug: 'example', external_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_membership_id` | `string` | Yes | The ID of the organization membership. |
+| `resource_type_slug` | `string` | Yes | The slug of the resource type. |
+| `external_id` | `string` | Yes | An identifier you provide to reference the resource in your system. |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: string | null,
+  id?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  system?: boolean | null,
+  resource_type_slug?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```ts
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### organizationMembershipsCheck.create
+
+`authorization.organizationMembershipsCheck.create`
 
 Check authorization (POST /authorization/organization_memberships/&#123;organization_membership_id&#125;/check).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.organizationMemberships.check.create({ organization_membership_id: 'example', permission_slug: 'example' });
+await corsair.workos.api.authorization.organizationMembershipsCheck.create({ organization_membership_id: 'example', permission_slug: 'example' });
 ```
 
 **Input**
@@ -2706,16 +2839,16 @@ await corsair.workos.api.authorization.organizationMemberships.check.create({ or
 
 ---
 
-### organizationMemberships.resources.list
+### organizationMembershipsResources.list
 
-`authorization.organizationMemberships.resources.list`
+`authorization.organizationMembershipsResources.list`
 
 List resources for organization membership.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.organizationMemberships.resources.list({ organization_membership_id: 'example', permission_slug: 'example' });
+await corsair.workos.api.authorization.organizationMembershipsResources.list({ organization_membership_id: 'example', permission_slug: 'example' });
 ```
 
 **Input**
@@ -2776,214 +2909,16 @@ await corsair.workos.api.authorization.organizationMemberships.resources.list({ 
 
 ---
 
-### organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions
+### organizationMembershipsRoleAssignments.create
 
-`authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions`
-
-List effective permissions for an organization membership on a resource.
-
-**Risk:** `read`
-
-```ts
-await corsair.workos.api.authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissions({ organization_membership_id: 'example', resource_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organization_membership_id` | `string` | Yes | The ID of the organization membership. |
-| `resource_id` | `string` | Yes | The ID of the authorization resource. |
-| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
-| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
-| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
-| `order` | `normal \| desc \| asc` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | Indicates this is a list response. |
-| `data` | `object[] \| null` | No | The list of records for the current page. |
-| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  object?: string | null,
-  id?: string | null,
-  slug?: string | null,
-  name?: string | null,
-  description?: string | null | null,
-  system?: boolean | null,
-  resource_type_slug?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="list_metadata full type">
-
-```ts
-{
-  before?: string | null | null,
-  after?: string | null | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId
-
-`authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId`
-
-List effective permissions for an organization membership on a resource by external ID.
-
-**Risk:** `read`
-
-```ts
-await corsair.workos.api.authorization.organizationMemberships.resources.permissions.authorizationControllerListEffectivePermissionsByExternalId({ organization_membership_id: 'example', resource_type_slug: 'example', external_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organization_membership_id` | `string` | Yes | The ID of the organization membership. |
-| `resource_type_slug` | `string` | Yes | The slug of the resource type. |
-| `external_id` | `string` | Yes | An identifier you provide to reference the resource in your system. |
-| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
-| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
-| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
-| `order` | `normal \| desc \| asc` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | Indicates this is a list response. |
-| `data` | `object[] \| null` | No | The list of records for the current page. |
-| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  object?: string | null,
-  id?: string | null,
-  slug?: string | null,
-  name?: string | null,
-  description?: string | null | null,
-  system?: boolean | null,
-  resource_type_slug?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="list_metadata full type">
-
-```ts
-{
-  before?: string | null | null,
-  after?: string | null | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria
-
-`authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria`
-
-Remove a role assignment.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.workos.api.authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleByCriteria({ organization_membership_id: 'example', role_slug: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organization_membership_id` | `string` | Yes | The ID of the organization membership. |
-| `role_slug` | `string` | Yes | The slug of the role to remove. |
-| `resource_id` | `string` | No | The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`. |
-| `resource_external_id` | `string` | No | The external ID of the resource. Required with `resource_type_slug`. Mutually exclusive with `resource_id`. |
-| `resource_type_slug` | `string` | No | The resource type slug. Required with `resource_external_id`. Mutually exclusive with `resource_id`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
-
-
-
----
-
-### organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById
-
-`authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById`
-
-Remove a role assignment by ID.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.workos.api.authorization.organizationMemberships.roleAssignments.authorizationRoleAssignmentsControllerRemoveRoleById({ organization_membership_id: 'example', role_assignment_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organization_membership_id` | `string` | Yes | The ID of the organization membership. |
-| `role_assignment_id` | `string` | Yes | The ID of the role assignment to remove. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
-
-
-
----
-
-### organizationMemberships.roleAssignments.create
-
-`authorization.organizationMemberships.roleAssignments.create`
+`authorization.organizationMembershipsRoleAssignments.create`
 
 Assign a role (POST /authorization/organization_memberships/&#123;organization_membership_id&#125;/role_assignments).
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.organizationMemberships.roleAssignments.create({ organization_membership_id: 'example', role_slug: 'example' });
+await corsair.workos.api.authorization.organizationMembershipsRoleAssignments.create({ organization_membership_id: 'example', role_slug: 'example' });
 ```
 
 **Input**
@@ -3051,16 +2986,81 @@ await corsair.workos.api.authorization.organizationMemberships.roleAssignments.c
 
 ---
 
-### organizationMemberships.roleAssignments.list
+### organizationMembershipsRoleAssignments.delete
 
-`authorization.organizationMemberships.roleAssignments.list`
+`authorization.organizationMembershipsRoleAssignments.delete`
+
+Remove a role assignment by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.authorization.organizationMembershipsRoleAssignments.delete({ organization_membership_id: 'example', role_assignment_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_membership_id` | `string` | Yes | The ID of the organization membership. |
+| `role_assignment_id` | `string` | Yes | The ID of the role assignment to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+### organizationMembershipsRoleAssignments.deleteMany
+
+`authorization.organizationMembershipsRoleAssignments.deleteMany`
+
+Remove a role assignment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.authorization.organizationMembershipsRoleAssignments.deleteMany({ organization_membership_id: 'example', role_slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_membership_id` | `string` | Yes | The ID of the organization membership. |
+| `role_slug` | `string` | Yes | The slug of the role to remove. |
+| `resource_id` | `string` | No | The ID of the resource. Mutually exclusive with `resource_external_id` and `resource_type_slug`. |
+| `resource_external_id` | `string` | No | The external ID of the resource. Required with `resource_type_slug`. Mutually exclusive with `resource_id`. |
+| `resource_type_slug` | `string` | No | The resource type slug. Required with `resource_external_id`. Mutually exclusive with `resource_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+### organizationMembershipsRoleAssignments.list
+
+`authorization.organizationMembershipsRoleAssignments.list`
 
 List role assignments.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.organizationMemberships.roleAssignments.list({ organization_membership_id: 'example' });
+await corsair.workos.api.authorization.organizationMembershipsRoleAssignments.list({ organization_membership_id: 'example' });
 ```
 
 **Input**
@@ -3131,16 +3131,16 @@ await corsair.workos.api.authorization.organizationMemberships.roleAssignments.l
 
 ---
 
-### organizationMemberships.roleAssignments.update
+### organizationMembershipsRoleAssignments.update
 
-`authorization.organizationMemberships.roleAssignments.update`
+`authorization.organizationMembershipsRoleAssignments.update`
 
 Update role assignments for an organization membership.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.organizationMemberships.roleAssignments.update({ organization_membership_id: 'example' });
+await corsair.workos.api.authorization.organizationMembershipsRoleAssignments.update({ organization_membership_id: 'example' });
 ```
 
 **Input**
@@ -3201,16 +3201,16 @@ await corsair.workos.api.authorization.organizationMemberships.roleAssignments.u
 
 ---
 
-### organizations.resources.delete
+### organizationsResources.delete
 
-`authorization.organizations.resources.delete`
+`authorization.organizationsResources.delete`
 
 Delete an authorization resource by external ID.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.workos.api.authorization.organizations.resources.delete({ organization_id: 'example', resource_type_slug: 'example', external_id: 'example' });
+await corsair.workos.api.authorization.organizationsResources.delete({ organization_id: 'example', resource_type_slug: 'example', external_id: 'example' });
 ```
 
 **Input**
@@ -3234,16 +3234,16 @@ await corsair.workos.api.authorization.organizations.resources.delete({ organiza
 
 ---
 
-### organizations.resources.get
+### organizationsResources.get
 
-`authorization.organizations.resources.get`
+`authorization.organizationsResources.get`
 
 Get a resource by external ID.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.organizations.resources.get({ organization_id: 'example', resource_type_slug: 'example', external_id: 'example' });
+await corsair.workos.api.authorization.organizationsResources.get({ organization_id: 'example', resource_type_slug: 'example', external_id: 'example' });
 ```
 
 **Input**
@@ -3275,16 +3275,62 @@ await corsair.workos.api.authorization.organizations.resources.get({ organizatio
 
 ---
 
-### organizations.resources.organizationMemberships.list
+### organizationsResources.update
 
-`authorization.organizations.resources.organizationMemberships.list`
+`authorization.organizationsResources.update`
+
+Update a resource by external ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.authorization.organizationsResources.update({ organization_id: 'example', resource_type_slug: 'example', external_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the organization that owns the resource. |
+| `resource_type_slug` | `string` | Yes | The slug of the resource type. |
+| `external_id` | `string` | Yes | An identifier you provide to reference the resource in your system. |
+| `name` | `string` | No | A display name for the resource. |
+| `description` | `string \| null` | No | An optional description of the resource. |
+| `parent_resource_id` | `string` | No | The ID of the parent resource. Mutually exclusive with `parent_resource_external_id` and `parent_resource_type_slug`. |
+| `parent_resource_external_id` | `string` | No | The external ID of the parent resource. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. |
+| `parent_resource_type_slug` | `string` | No | The resource type slug of the parent resource. Required with `parent_resource_external_id`. Mutually exclusive with `parent_resource_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Resource object. |
+| `name` | `string \| null` | No | A human-readable name for the Resource. |
+| `description` | `string \| null \| null` | No | An optional description of the Resource. |
+| `organization_id` | `string \| null` | No | The ID of the organization that owns the resource. |
+| `parent_resource_id` | `string \| null \| null` | No | The ID of the parent resource, if this resource is nested. |
+| `id` | `string \| null` | No | The unique ID of the Resource. |
+| `external_id` | `string \| null` | No | An identifier you provide to reference the resource in your system. |
+| `resource_type_slug` | `string \| null` | No | The slug of the resource type this resource belongs to. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+### organizationsResourcesOrganizationMemberships.list
+
+`authorization.organizationsResourcesOrganizationMemberships.list`
 
 List memberships for a resource by external ID.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.organizations.resources.organizationMemberships.list({
+await corsair.workos.api.authorization.organizationsResourcesOrganizationMemberships.list({
 	organization_id: 'example',
 	resource_type_slug: 'example',
 	external_id: 'example',
@@ -3366,16 +3412,16 @@ await corsair.workos.api.authorization.organizations.resources.organizationMembe
 
 ---
 
-### organizations.resources.roleAssignments.list
+### organizationsResourcesRoleAssignments.list
 
-`authorization.organizations.resources.roleAssignments.list`
+`authorization.organizationsResourcesRoleAssignments.list`
 
 List role assignments for a resource by external ID.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.organizations.resources.roleAssignments.list({ organization_id: 'example', resource_type_slug: 'example', external_id: 'example' });
+await corsair.workos.api.authorization.organizationsResourcesRoleAssignments.list({ organization_id: 'example', resource_type_slug: 'example', external_id: 'example' });
 ```
 
 **Input**
@@ -3446,62 +3492,16 @@ await corsair.workos.api.authorization.organizations.resources.roleAssignments.l
 
 ---
 
-### organizations.resources.update
+### organizationsRoles.create
 
-`authorization.organizations.resources.update`
-
-Update a resource by external ID.
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.authorization.organizations.resources.update({ organization_id: 'example', resource_type_slug: 'example', external_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organization_id` | `string` | Yes | The ID of the organization that owns the resource. |
-| `resource_type_slug` | `string` | Yes | The slug of the resource type. |
-| `external_id` | `string` | Yes | An identifier you provide to reference the resource in your system. |
-| `name` | `string` | No | A display name for the resource. |
-| `description` | `string \| null` | No | An optional description of the resource. |
-| `parent_resource_id` | `string` | No | The ID of the parent resource. Mutually exclusive with `parent_resource_external_id` and `parent_resource_type_slug`. |
-| `parent_resource_external_id` | `string` | No | The external ID of the parent resource. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. |
-| `parent_resource_type_slug` | `string` | No | The resource type slug of the parent resource. Required with `parent_resource_external_id`. Mutually exclusive with `parent_resource_id`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | Distinguishes the Resource object. |
-| `name` | `string \| null` | No | A human-readable name for the Resource. |
-| `description` | `string \| null \| null` | No | An optional description of the Resource. |
-| `organization_id` | `string \| null` | No | The ID of the organization that owns the resource. |
-| `parent_resource_id` | `string \| null \| null` | No | The ID of the parent resource, if this resource is nested. |
-| `id` | `string \| null` | No | The unique ID of the Resource. |
-| `external_id` | `string \| null` | No | An identifier you provide to reference the resource in your system. |
-| `resource_type_slug` | `string \| null` | No | The slug of the resource type this resource belongs to. |
-| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
-
-
-
----
-
-### organizations.roles.create
-
-`authorization.organizations.roles.create`
+`authorization.organizationsRoles.create`
 
 Create a custom role.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.organizations.roles.create({ organizationId: 'example', name: 'example' });
+await corsair.workos.api.authorization.organizationsRoles.create({ organizationId: 'example', name: 'Foo Corporation' });
 ```
 
 **Input**
@@ -3535,16 +3535,16 @@ await corsair.workos.api.authorization.organizations.roles.create({ organization
 
 ---
 
-### organizations.roles.delete
+### organizationsRoles.delete
 
-`authorization.organizations.roles.delete`
+`authorization.organizationsRoles.delete`
 
 Delete a custom role.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.workos.api.authorization.organizations.roles.delete({ organizationId: 'example', slug: 'example' });
+await corsair.workos.api.authorization.organizationsRoles.delete({ organizationId: 'example', slug: 'example' });
 ```
 
 **Input**
@@ -3566,16 +3566,16 @@ await corsair.workos.api.authorization.organizations.roles.delete({ organization
 
 ---
 
-### organizations.roles.get
+### organizationsRoles.get
 
-`authorization.organizations.roles.get`
+`authorization.organizationsRoles.get`
 
 Get a custom role (GET /authorization/organizations/&#123;organizationId&#125;/roles/&#123;slug&#125;).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.organizations.roles.get({ organizationId: 'example', slug: 'example' });
+await corsair.workos.api.authorization.organizationsRoles.get({ organizationId: 'example', slug: 'example' });
 ```
 
 **Input**
@@ -3606,16 +3606,16 @@ await corsair.workos.api.authorization.organizations.roles.get({ organizationId:
 
 ---
 
-### organizations.roles.list
+### organizationsRoles.list
 
-`authorization.organizations.roles.list`
+`authorization.organizationsRoles.list`
 
 List custom roles (GET /authorization/organizations/&#123;organizationId&#125;/roles).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.organizations.roles.list({ organizationId: 'example' });
+await corsair.workos.api.authorization.organizationsRoles.list({ organizationId: 'example' });
 ```
 
 **Input**
@@ -3657,16 +3657,58 @@ await corsair.workos.api.authorization.organizations.roles.list({ organizationId
 
 ---
 
-### organizations.roles.permissions.create
+### organizationsRoles.update
 
-`authorization.organizations.roles.permissions.create`
+`authorization.organizationsRoles.update`
+
+Update a custom role.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.authorization.organizationsRoles.update({ organizationId: 'example', slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The ID of the organization. |
+| `slug` | `string` | Yes | The slug of the role. |
+| `name` | `string` | No | A descriptive name for the role. |
+| `description` | `string \| null` | No | An optional description of the role's purpose. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | A unique slug for the role. |
+| `object` | `string \| null` | No | Distinguishes the role object. |
+| `id` | `string \| null` | No | Unique identifier of the role. |
+| `name` | `string \| null` | No | A descriptive name for the role. |
+| `description` | `string \| null \| null` | No | An optional description of the role. |
+| `type` | `string \| null` | No | Whether the role is scoped to the environment or an organization (custom role). |
+| `resource_type_slug` | `string \| null` | No | The slug of the resource type the role is scoped to. |
+| `permissions` | `string[] \| null` | No | The permission slugs assigned to the role. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+### organizationsRolesPermissions.create
+
+`authorization.organizationsRolesPermissions.create`
 
 Add a permission to a custom role.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.organizations.roles.permissions.create({ organizationId: 'example', slug: 'example' });
+await corsair.workos.api.authorization.organizationsRolesPermissions.create({ organizationId: 'example', slug: 'example' });
 ```
 
 **Input**
@@ -3697,16 +3739,16 @@ await corsair.workos.api.authorization.organizations.roles.permissions.create({ 
 
 ---
 
-### organizations.roles.permissions.delete
+### organizationsRolesPermissions.delete
 
-`authorization.organizations.roles.permissions.delete`
+`authorization.organizationsRolesPermissions.delete`
 
 Remove a permission from a custom role.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.workos.api.authorization.organizations.roles.permissions.delete({ organizationId: 'example', slug: 'example', permissionSlug: 'example' });
+await corsair.workos.api.authorization.organizationsRolesPermissions.delete({ organizationId: 'example', slug: 'example', permissionSlug: 'example' });
 ```
 
 **Input**
@@ -3738,16 +3780,16 @@ await corsair.workos.api.authorization.organizations.roles.permissions.delete({ 
 
 ---
 
-### organizations.roles.permissions.replace
+### organizationsRolesPermissions.replace
 
-`authorization.organizations.roles.permissions.replace`
+`authorization.organizationsRolesPermissions.replace`
 
 Set permissions for a custom role.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.organizations.roles.permissions.replace({
+await corsair.workos.api.authorization.organizationsRolesPermissions.replace({
 	organizationId: 'example',
 	slug: 'example',
 	permissions: ['example'],
@@ -3783,48 +3825,6 @@ await corsair.workos.api.authorization.organizations.roles.permissions.replace({
 
 ---
 
-### organizations.roles.update
-
-`authorization.organizations.roles.update`
-
-Update a custom role.
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.authorization.organizations.roles.update({ organizationId: 'example', slug: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organizationId` | `string` | Yes | The ID of the organization. |
-| `slug` | `string` | Yes | The slug of the role. |
-| `name` | `string` | No | A descriptive name for the role. |
-| `description` | `string \| null` | No | An optional description of the role's purpose. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string \| null` | No | A unique slug for the role. |
-| `object` | `string \| null` | No | Distinguishes the role object. |
-| `id` | `string \| null` | No | Unique identifier of the role. |
-| `name` | `string \| null` | No | A descriptive name for the role. |
-| `description` | `string \| null \| null` | No | An optional description of the role. |
-| `type` | `string \| null` | No | Whether the role is scoped to the environment or an organization (custom role). |
-| `resource_type_slug` | `string \| null` | No | The slug of the resource type the role is scoped to. |
-| `permissions` | `string[] \| null` | No | The permission slugs assigned to the role. |
-| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
-
-
-
----
-
 ### permissions.create
 
 `authorization.permissions.create`
@@ -3834,7 +3834,7 @@ Create a permission (POST /authorization/permissions).
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.permissions.create({ slug: 'example', name: 'example' });
+await corsair.workos.api.authorization.permissions.create({ slug: 'example', name: 'Foo Corporation' });
 ```
 
 **Input**
@@ -4049,7 +4049,7 @@ Create an authorization resource.
 ```ts
 await corsair.workos.api.authorization.resources.create({
 	external_id: 'example',
-	name: 'example',
+	name: 'Foo Corporation',
 	resource_type_slug: 'example',
 	organization_id: 'example',
 });
@@ -4230,16 +4230,60 @@ await corsair.workos.api.authorization.resources.list({});
 
 ---
 
-### resources.organizationMemberships.list
+### resources.update
 
-`authorization.resources.organizationMemberships.list`
+`authorization.resources.update`
+
+Update a resource (PATCH /authorization/resources/&#123;resource_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.authorization.resources.update({ resource_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The ID of the authorization resource. |
+| `name` | `string` | No | A display name for the resource. |
+| `description` | `string \| null` | No | An optional description of the resource. |
+| `parent_resource_id` | `string` | No | The ID of the parent resource. Mutually exclusive with `parent_resource_external_id` and `parent_resource_type_slug`. |
+| `parent_resource_external_id` | `string` | No | The external ID of the parent resource. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. |
+| `parent_resource_type_slug` | `string` | No | The resource type slug of the parent resource. Required with `parent_resource_external_id`. Mutually exclusive with `parent_resource_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Resource object. |
+| `name` | `string \| null` | No | A human-readable name for the Resource. |
+| `description` | `string \| null \| null` | No | An optional description of the Resource. |
+| `organization_id` | `string \| null` | No | The ID of the organization that owns the resource. |
+| `parent_resource_id` | `string \| null \| null` | No | The ID of the parent resource, if this resource is nested. |
+| `id` | `string \| null` | No | The unique ID of the Resource. |
+| `external_id` | `string \| null` | No | An identifier you provide to reference the resource in your system. |
+| `resource_type_slug` | `string \| null` | No | The slug of the resource type this resource belongs to. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+### resourcesOrganizationMemberships.list
+
+`authorization.resourcesOrganizationMemberships.list`
 
 List organization memberships for resource.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.resources.organizationMemberships.list({ resource_id: 'example', permission_slug: 'example' });
+await corsair.workos.api.authorization.resourcesOrganizationMemberships.list({ resource_id: 'example', permission_slug: 'example' });
 ```
 
 **Input**
@@ -4314,16 +4358,16 @@ await corsair.workos.api.authorization.resources.organizationMemberships.list({ 
 
 ---
 
-### resources.roleAssignments.list
+### resourcesRoleAssignments.list
 
-`authorization.resources.roleAssignments.list`
+`authorization.resourcesRoleAssignments.list`
 
 List role assignments for a resource.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.authorization.resources.roleAssignments.list({ resource_id: 'example' });
+await corsair.workos.api.authorization.resourcesRoleAssignments.list({ resource_id: 'example' });
 ```
 
 **Input**
@@ -4392,50 +4436,6 @@ await corsair.workos.api.authorization.resources.roleAssignments.list({ resource
 
 ---
 
-### resources.update
-
-`authorization.resources.update`
-
-Update a resource (PATCH /authorization/resources/&#123;resource_id&#125;).
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.authorization.resources.update({ resource_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `resource_id` | `string` | Yes | The ID of the authorization resource. |
-| `name` | `string` | No | A display name for the resource. |
-| `description` | `string \| null` | No | An optional description of the resource. |
-| `parent_resource_id` | `string` | No | The ID of the parent resource. Mutually exclusive with `parent_resource_external_id` and `parent_resource_type_slug`. |
-| `parent_resource_external_id` | `string` | No | The external ID of the parent resource. Required with `parent_resource_type_slug`. Mutually exclusive with `parent_resource_id`. |
-| `parent_resource_type_slug` | `string` | No | The resource type slug of the parent resource. Required with `parent_resource_external_id`. Mutually exclusive with `parent_resource_id`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | Distinguishes the Resource object. |
-| `name` | `string \| null` | No | A human-readable name for the Resource. |
-| `description` | `string \| null \| null` | No | An optional description of the Resource. |
-| `organization_id` | `string \| null` | No | The ID of the organization that owns the resource. |
-| `parent_resource_id` | `string \| null \| null` | No | The ID of the parent resource, if this resource is nested. |
-| `id` | `string \| null` | No | The unique ID of the Resource. |
-| `external_id` | `string \| null` | No | An identifier you provide to reference the resource in your system. |
-| `resource_type_slug` | `string \| null` | No | The slug of the resource type this resource belongs to. |
-| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
-
-
-
----
-
 ### roles.create
 
 `authorization.roles.create`
@@ -4445,7 +4445,7 @@ Create an environment role.
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.authorization.roles.create({ slug: 'example', name: 'example' });
+await corsair.workos.api.authorization.roles.create({ slug: 'example', name: 'Foo Corporation' });
 ```
 
 **Input**
@@ -4563,88 +4563,6 @@ await corsair.workos.api.authorization.roles.list({});
 
 ---
 
-### roles.permissions.create
-
-`authorization.roles.permissions.create`
-
-Add a permission to an environment role.
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.authorization.roles.permissions.create({ slug: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | The slug of the environment role. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string \| null` | No | A unique slug for the role. |
-| `object` | `string \| null` | No | Distinguishes the role object. |
-| `id` | `string \| null` | No | Unique identifier of the role. |
-| `name` | `string \| null` | No | A descriptive name for the role. |
-| `description` | `string \| null \| null` | No | An optional description of the role. |
-| `type` | `string \| null` | No | Whether the role is scoped to the environment or an organization (custom role). |
-| `resource_type_slug` | `string \| null` | No | The slug of the resource type the role is scoped to. |
-| `permissions` | `string[] \| null` | No | The permission slugs assigned to the role. |
-| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
-
-
-
----
-
-### roles.permissions.replace
-
-`authorization.roles.permissions.replace`
-
-Set permissions for an environment role.
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.authorization.roles.permissions.replace({
-	slug: 'example',
-	permissions: ['example'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | The slug of the environment role. |
-| `permissions` | `string[]` | Yes | The permission slugs to assign to the role. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string \| null` | No | A unique slug for the role. |
-| `object` | `string \| null` | No | Distinguishes the role object. |
-| `id` | `string \| null` | No | Unique identifier of the role. |
-| `name` | `string \| null` | No | A descriptive name for the role. |
-| `description` | `string \| null \| null` | No | An optional description of the role. |
-| `type` | `string \| null` | No | Whether the role is scoped to the environment or an organization (custom role). |
-| `resource_type_slug` | `string \| null` | No | The slug of the resource type the role is scoped to. |
-| `permissions` | `string[] \| null` | No | The permission slugs assigned to the role. |
-| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
-
-
-
----
-
 ### roles.update
 
 `authorization.roles.update`
@@ -4664,6 +4582,88 @@ await corsair.workos.api.authorization.roles.update({ slug: 'example' });
 | `slug` | `string` | Yes | The slug of the environment role. |
 | `name` | `string` | No | A descriptive name for the role. |
 | `description` | `string \| null` | No | An optional description of the role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | A unique slug for the role. |
+| `object` | `string \| null` | No | Distinguishes the role object. |
+| `id` | `string \| null` | No | Unique identifier of the role. |
+| `name` | `string \| null` | No | A descriptive name for the role. |
+| `description` | `string \| null \| null` | No | An optional description of the role. |
+| `type` | `string \| null` | No | Whether the role is scoped to the environment or an organization (custom role). |
+| `resource_type_slug` | `string \| null` | No | The slug of the resource type the role is scoped to. |
+| `permissions` | `string[] \| null` | No | The permission slugs assigned to the role. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+### rolesPermissions.create
+
+`authorization.rolesPermissions.create`
+
+Add a permission to an environment role.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.authorization.rolesPermissions.create({ slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug of the environment role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | A unique slug for the role. |
+| `object` | `string \| null` | No | Distinguishes the role object. |
+| `id` | `string \| null` | No | Unique identifier of the role. |
+| `name` | `string \| null` | No | A descriptive name for the role. |
+| `description` | `string \| null \| null` | No | An optional description of the role. |
+| `type` | `string \| null` | No | Whether the role is scoped to the environment or an organization (custom role). |
+| `resource_type_slug` | `string \| null` | No | The slug of the resource type the role is scoped to. |
+| `permissions` | `string[] \| null` | No | The permission slugs assigned to the role. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+### rolesPermissions.replace
+
+`authorization.rolesPermissions.replace`
+
+Set permissions for an environment role.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.authorization.rolesPermissions.replace({
+	slug: 'example',
+	permissions: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug of the environment role. |
+| `permissions` | `string[]` | Yes | The permission slugs to assign to the role. |
 
 
 
@@ -4721,83 +4721,6 @@ await corsair.workos.api.client.token.create({ organization_id: 'example', user_
 
 ## Connect
 
-### applications.clientSecrets.create
-
-`connect.applications.clientSecrets.create`
-
-Create a new client secret for a Connect Application.
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.connect.applications.clientSecrets.create({ id: 'doc_8f2k1x9q' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The application ID or client ID of the Connect Application. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | Distinguishes the connect application secret object. |
-| `id` | `string \| null` | No | The unique ID of the client secret. |
-| `secret_hint` | `string \| null` | No | A hint showing the last few characters of the secret value. |
-| `last_used_at` | `string \| null \| null` | No | The timestamp when the client secret was last used, or null if never used. |
-| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `secret` | `string \| null` | No | The plaintext secret value. Only returned at creation time and cannot be retrieved later. |
-
-
-
----
-
-### applications.clientSecrets.list
-
-`connect.applications.clientSecrets.list`
-
-List Client Secrets for a Connect Application.
-
-**Risk:** `read`
-
-```ts
-await corsair.workos.api.connect.applications.clientSecrets.list({ id: 'doc_8f2k1x9q' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The application ID or client ID of the Connect Application. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  object?: string | null,
-  id?: string | null,
-  secret_hint?: string | null,
-  last_used_at?: string | null | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
 ### applications.create
 
 `connect.applications.create`
@@ -4807,7 +4730,7 @@ Create a Connect Application.
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.connect.applications.create({ name: 'example', application_type: 'oauth' });
+await corsair.workos.api.connect.applications.create({ name: 'Foo Corporation', application_type: 'oauth' });
 ```
 
 **Input**
@@ -5150,6 +5073,83 @@ await corsair.workos.api.connect.applications.replace({ id: 'doc_8f2k1x9q' });
     organization_id?: string | null
   }
 )
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### applicationsClientSecrets.create
+
+`connect.applicationsClientSecrets.create`
+
+Create a new client secret for a Connect Application.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.connect.applicationsClientSecrets.create({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The application ID or client ID of the Connect Application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the connect application secret object. |
+| `id` | `string \| null` | No | The unique ID of the client secret. |
+| `secret_hint` | `string \| null` | No | A hint showing the last few characters of the secret value. |
+| `last_used_at` | `string \| null \| null` | No | The timestamp when the client secret was last used, or null if never used. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `secret` | `string \| null` | No | The plaintext secret value. Only returned at creation time and cannot be retrieved later. |
+
+
+
+---
+
+### applicationsClientSecrets.list
+
+`connect.applicationsClientSecrets.list`
+
+List Client Secrets for a Connect Application.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.connect.applicationsClientSecrets.list({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The application ID or client ID of the Connect Application. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  object?: string | null,
+  id?: string | null,
+  secret_hint?: string | null,
+  last_used_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -5500,84 +5500,6 @@ await corsair.workos.api.connections.samlIdpSigningCerts.create({ connectionId: 
 
 ---
 
-### samlIdpSigningCerts.delete
-
-`connections.samlIdpSigningCerts.delete`
-
-Delete an IdP signing certificate.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.workos.api.connections.samlIdpSigningCerts.delete({ connectionId: 'example', certificateId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | Unique identifier for the Connection. |
-| `certificateId` | `string` | Yes | Unique identifier for the Identity Provider signing certificate. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
-
-
-
----
-
-### samlIdpSigningCerts.list
-
-`connections.samlIdpSigningCerts.list`
-
-List IdP signing certificates.
-
-**Risk:** `read`
-
-```ts
-await corsair.workos.api.connections.samlIdpSigningCerts.list({ connectionId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | Unique identifier for the Connection. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | Every Identity Provider signing certificate on the Connection, including expired ones, oldest first. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  object?: string | null,
-  id?: string | null,
-  value?: string | null,
-  not_before?: string | null | null,
-  not_after?: string | null | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### samlSpEncryptionCerts.create
 
 `connections.samlSpEncryptionCerts.create`
@@ -5608,84 +5530,6 @@ await corsair.workos.api.connections.samlSpEncryptionCerts.create({ connectionId
 | `not_before` | `string \| null \| null` | No | When the certificate becomes valid. |
 | `not_after` | `string \| null \| null` | No | When the certificate expires. |
 | `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-
-
-
----
-
-### samlSpEncryptionCerts.delete
-
-`connections.samlSpEncryptionCerts.delete`
-
-Delete an SP encryption certificate.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.workos.api.connections.samlSpEncryptionCerts.delete({ connectionId: 'example', certificateId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | Unique identifier for the Connection. |
-| `certificateId` | `string` | Yes | Unique identifier for the Service Provider encryption key pair. WorkOS holds the corresponding private key, which is never exposed. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
-
-
-
----
-
-### samlSpEncryptionCerts.list
-
-`connections.samlSpEncryptionCerts.list`
-
-List SP encryption certificates.
-
-**Risk:** `read`
-
-```ts
-await corsair.workos.api.connections.samlSpEncryptionCerts.list({ connectionId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | Unique identifier for the Connection. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | Every Service Provider encryption certificate on the Connection, including expired ones. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  object?: string | null,
-  id?: string | null,
-  value?: string | null,
-  not_before?: string | null | null,
-  not_after?: string | null | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -12978,16 +12822,16 @@ await corsair.workos.api.events.list({
 
 ## Feature Flags
 
-### disable.replace
+### disable
 
-`featureFlags.disable.replace`
+`featureFlags.disable`
 
 Disable a feature flag.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.featureFlags.disable.replace({ slug: 'example' });
+await corsair.workos.api.featureFlags.disable({ slug: 'example' });
 ```
 
 **Input**
@@ -13031,16 +12875,16 @@ await corsair.workos.api.featureFlags.disable.replace({ slug: 'example' });
 
 ---
 
-### enable.replace
+### enable
 
-`featureFlags.enable.replace`
+`featureFlags.enable`
 
 Enable a feature flag.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.featureFlags.enable.replace({ slug: 'example' });
+await corsair.workos.api.featureFlags.enable({ slug: 'example' });
 ```
 
 **Input**
@@ -13524,16 +13368,16 @@ await corsair.workos.api.invitations.list({});
 
 ---
 
-### resend.create
+### resend
 
-`invitations.resend.create`
+`invitations.resend`
 
 Resend an invitation.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.workos.api.invitations.resend.create({ id: 'doc_8f2k1x9q' });
+await corsair.workos.api.invitations.resend({ id: 'doc_8f2k1x9q' });
 ```
 
 **Input**
@@ -13615,16 +13459,16 @@ await corsair.workos.api.invitations.revoke({ id: 'doc_8f2k1x9q' });
 
 ## Jwt Template
 
-### list
+### get
 
-`jwtTemplate.list`
+`jwtTemplate.get`
 
 Get JWT template (GET /user_management/jwt_template).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.jwtTemplate.list({});
+await corsair.workos.api.jwtTemplate.get({});
 ```
 
 **Input:** _empty object_
@@ -14126,16 +13970,16 @@ await corsair.workos.api.organizationMemberships.create({ user_id: 'example', or
 
 ---
 
-### deactivate.replace
+### deactivate
 
-`organizationMemberships.deactivate.replace`
+`organizationMemberships.deactivate`
 
 Deactivate an organization membership.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.organizationMemberships.deactivate.replace({ id: 'doc_8f2k1x9q' });
+await corsair.workos.api.organizationMemberships.deactivate({ id: 'doc_8f2k1x9q' });
 ```
 
 **Input**
@@ -14658,7 +14502,7 @@ Create an API key for an organization.
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.organizations.apiKeys.create({ organizationId: 'example', name: 'example' });
+await corsair.workos.api.organizations.apiKeys.create({ organizationId: 'example', name: 'Foo Corporation' });
 ```
 
 **Input**
@@ -14984,7 +14828,7 @@ await corsair.workos.api.organizations.authorizedApplications.list({ organizatio
 
 Import an organization connected account.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.workos.api.organizations.connectedAccounts.create({ organization_id: 'example', slug: 'example', user_id: 'example' });
@@ -15239,7 +15083,12 @@ Create an Organization.
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.organizations.create({ name: 'example' });
+await corsair.workos.api.organizations.create({
+	name: 'Foo Corp',
+	domain_data: [{ domain: 'foo-corp.com', state: 'pending' }],
+	external_id: '2fe01467-f7ea-4dd2-8b79-c2b4f56d0191',
+	metadata: { tier: 'diamond' },
+});
 ```
 
 **Input**
@@ -15770,7 +15619,7 @@ Create a group (POST /organizations/&#123;organizationId&#125;/groups).
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.organizations.groups.create({ organizationId: 'example', name: 'example' });
+await corsair.workos.api.organizations.groups.create({ organizationId: 'example', name: 'Foo Corporation' });
 ```
 
 **Input**
@@ -15931,16 +15780,55 @@ await corsair.workos.api.organizations.groups.list({ organizationId: 'example' }
 
 ---
 
-### groups.organizationMemberships.create
+### groups.update
 
-`organizations.groups.organizationMemberships.create`
+`organizations.groups.update`
+
+Update a group (PATCH /organizations/&#123;organizationId&#125;/groups/&#123;groupId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.organizations.groups.update({ organizationId: 'example', groupId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The ID of the organization. |
+| `groupId` | `string` | Yes | The ID of the group. |
+| `name` | `string` | No | The name of the Group. |
+| `description` | `string \| null` | No | An optional description of the Group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The Group object. |
+| `id` | `string \| null` | No | The unique ID of the Group. |
+| `organization_id` | `string \| null` | No | The ID of the Organization the Group belongs to. |
+| `name` | `string \| null` | No | The name of the Group. |
+| `description` | `string \| null \| null` | No | An optional description of the Group. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+### groupsOrganizationMemberships.create
+
+`organizations.groupsOrganizationMemberships.create`
 
 Add a member to a Group.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.organizations.groups.organizationMemberships.create({ organizationId: 'example', groupId: 'example', organization_membership_id: 'example' });
+await corsair.workos.api.organizations.groupsOrganizationMemberships.create({ organizationId: 'example', groupId: 'example', organization_membership_id: 'example' });
 ```
 
 **Input**
@@ -15969,16 +15857,16 @@ await corsair.workos.api.organizations.groups.organizationMemberships.create({ o
 
 ---
 
-### groups.organizationMemberships.delete
+### groupsOrganizationMemberships.delete
 
-`organizations.groups.organizationMemberships.delete`
+`organizations.groupsOrganizationMemberships.delete`
 
 Remove a member from a Group.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.workos.api.organizations.groups.organizationMemberships.delete({ organizationId: 'example', groupId: 'example', omId: 'example' });
+await corsair.workos.api.organizations.groupsOrganizationMemberships.delete({ organizationId: 'example', groupId: 'example', omId: 'example' });
 ```
 
 **Input**
@@ -16001,16 +15889,16 @@ await corsair.workos.api.organizations.groups.organizationMemberships.delete({ o
 
 ---
 
-### groups.organizationMemberships.list
+### groupsOrganizationMemberships.list
 
-`organizations.groups.organizationMemberships.list`
+`organizations.groupsOrganizationMemberships.list`
 
 List Group members (GET /organizations/&#123;organizationId&#125;/groups/&#123;groupId&#125;/organization-memberships).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.organizations.groups.organizationMemberships.list({ organizationId: 'example', groupId: 'example' });
+await corsair.workos.api.organizations.groupsOrganizationMemberships.list({ organizationId: 'example', groupId: 'example' });
 ```
 
 **Input**
@@ -16068,16 +15956,16 @@ await corsair.workos.api.organizations.groups.organizationMemberships.list({ org
 
 ---
 
-### groups.organizationMemberships.update
+### groupsOrganizationMemberships.update
 
-`organizations.groups.organizationMemberships.update`
+`organizations.groupsOrganizationMemberships.update`
 
 Update Group members.
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.organizations.groups.organizationMemberships.update({ organizationId: 'example', groupId: 'example' });
+await corsair.workos.api.organizations.groupsOrganizationMemberships.update({ organizationId: 'example', groupId: 'example' });
 ```
 
 **Input**
@@ -16096,45 +15984,6 @@ await corsair.workos.api.organizations.groups.organizationMemberships.update({ o
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
-
-
-
----
-
-### groups.update
-
-`organizations.groups.update`
-
-Update a group (PATCH /organizations/&#123;organizationId&#125;/groups/&#123;groupId&#125;).
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.organizations.groups.update({ organizationId: 'example', groupId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organizationId` | `string` | Yes | The ID of the organization. |
-| `groupId` | `string` | Yes | The ID of the group. |
-| `name` | `string` | No | The name of the Group. |
-| `description` | `string \| null` | No | An optional description of the Group. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | The Group object. |
-| `id` | `string \| null` | No | The unique ID of the Group. |
-| `organization_id` | `string \| null` | No | The ID of the Organization the Group belongs to. |
-| `name` | `string \| null` | No | The name of the Group. |
-| `description` | `string \| null \| null` | No | An optional description of the Group. |
-| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
-| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
 
 
 
@@ -16353,7 +16202,7 @@ await corsair.workos.api.organizations.issuerTrusts.update({ organization_id: 'e
 
 Create an IT contact.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.workos.api.organizations.itContacts.create({ organization_id: 'example', email: 'ada@example.com' });
@@ -16400,42 +16249,6 @@ await corsair.workos.api.organizations.itContacts.delete({ organization_id: 'exa
 |------|------|----------|-------------|
 | `organization_id` | `string` | Yes | The ID of the organization. |
 | `contact_id` | `string` | Yes | The ID of the IT contact. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
-
-
-
----
-
-### itContacts.invite.create
-
-`organizations.itContacts.invite.create`
-
-Invite an IT contact.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.workos.api.organizations.itContacts.invite.create({
-	organization_id: 'example',
-	contact_id: 'example',
-	intents: ['sso'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organization_id` | `string` | Yes | The ID of the organization. |
-| `contact_id` | `string` | Yes | The ID of the IT contact. |
-| `intents` | `(sso \| directory_sync \| log_streams \| domain_verification \| bring_your_own_key)[]` | Yes | The Admin Portal features that the IT contact can configure. |
 
 
 
@@ -16524,6 +16337,42 @@ await corsair.workos.api.organizations.itContacts.revoke({ organization_id: 'exa
 |------|------|----------|-------------|
 | `organization_id` | `string` | Yes | The ID of the organization. |
 | `contact_id` | `string` | Yes | The ID of the IT contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+### itContactsInvite.create
+
+`organizations.itContactsInvite.create`
+
+Invite an IT contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.organizations.itContactsInvite.create({
+	organization_id: 'example',
+	contact_id: 'example',
+	intents: ['sso'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the organization. |
+| `contact_id` | `string` | Yes | The ID of the IT contact. |
+| `intents` | `(sso \| directory_sync \| log_streams \| domain_verification \| bring_your_own_key)[]` | Yes | The Admin Portal features that the IT contact can configure. |
 
 
 
@@ -16695,16 +16544,16 @@ await corsair.workos.api.organizations.replace({ id: 'doc_8f2k1x9q' });
 
 ## Password Reset
 
-### confirm.create
+### confirm
 
-`passwordReset.confirm.create`
+`passwordReset.confirm`
 
 Reset the password (POST /user_management/password_reset/confirm).
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.workos.api.passwordReset.confirm.create({ token: 'example', new_password: 'example' });
+await corsair.workos.api.passwordReset.confirm({ token: 'example', new_password: 'example' });
 ```
 
 **Input**
@@ -16833,10 +16682,10 @@ await corsair.workos.api.passwordReset.get({ id: 'doc_8f2k1x9q' });
 
 Create a team (POST /platform/teams).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.workos.api.platform.teams.create({ admin_email: 'ada@example.com', name: 'example' });
+await corsair.workos.api.platform.teams.create({ admin_email: 'ada@example.com', name: 'Foo Corporation' });
 ```
 
 **Input**
@@ -17041,7 +16890,7 @@ Create a Protected Resource.
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.protectedResources.create({ name: 'example', kind: 'mcp' });
+await corsair.workos.api.protectedResources.create({ name: 'Foo Corporation', kind: 'mcp' });
 ```
 
 **Input**
@@ -17514,7 +17363,7 @@ Update a Protected Resource.
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.protectedResources.update({ id: 'doc_8f2k1x9q', name: 'example' });
+await corsair.workos.api.protectedResources.update({ id: 'doc_8f2k1x9q', name: 'Foo Corporation' });
 ```
 
 **Input**
@@ -17895,41 +17744,6 @@ await corsair.workos.api.radar.lists.delete({ type: 'ip_address', action: 'block
 
 ## Radar Challenges
 
-### create
-
-`radarChallenges.create`
-
-Send a Radar SMS challenge.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.workos.api.radarChallenges.create({ user_id: 'example', pending_authentication_token: 'example', phone_number: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | The ID of the user to send the SMS challenge to. |
-| `pending_authentication_token` | `string` | Yes | The pending authentication token from a previous authentication attempt that triggered the Radar challenge. |
-| `phone_number` | `string` | Yes | The phone number to send the SMS verification code to. |
-| `ip_address` | `string` | No | The IP address of the user's request. |
-| `user_agent` | `string` | No | The user agent string from the user's request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `verification_id` | `string \| null` | No | The ID of the SMS verification. Pass this to the authenticate endpoint to verify the code. |
-| `phone_number` | `string \| null` | No | The phone number the verification code was sent to. |
-
-
-
----
-
 ### get
 
 `radarChallenges.get`
@@ -17963,6 +17777,41 @@ await corsair.workos.api.radarChallenges.get({ id: 'doc_8f2k1x9q' });
 | `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
 | `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
 | `code` | `string \| null` | No | The code used to verify the Radar Challenge. |
+
+
+
+---
+
+### send
+
+`radarChallenges.send`
+
+Send a Radar SMS challenge.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.radarChallenges.send({ user_id: 'example', pending_authentication_token: 'example', phone_number: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user to send the SMS challenge to. |
+| `pending_authentication_token` | `string` | Yes | The pending authentication token from a previous authentication attempt that triggered the Radar challenge. |
+| `phone_number` | `string` | Yes | The phone number to send the SMS verification code to. |
+| `ip_address` | `string` | No | The IP address of the user's request. |
+| `user_agent` | `string` | No | The user agent string from the user's request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verification_id` | `string \| null` | No | The ID of the SMS verification. Pass this to the authenticate endpoint to verify the code. |
+| `phone_number` | `string \| null` | No | The phone number the verification code was sent to. |
 
 
 
@@ -18201,16 +18050,16 @@ await corsair.workos.api.sessions.revoke({ session_id: 'example' });
 
 ## Sso
 
-### logout.authorize.create
+### logoutAuthorize.create
 
-`sso.logout.authorize.create`
+`sso.logoutAuthorize.create`
 
 Logout Authorize (POST /sso/logout/authorize).
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.sso.logout.authorize.create({ profile_id: 'example' });
+await corsair.workos.api.sso.logoutAuthorize.create({ profile_id: 'example' });
 ```
 
 **Input**
@@ -18251,7 +18100,7 @@ Create an API key for a user.
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.users.apiKeys.create({ userId: 'example', name: 'example', organization_id: 'example' });
+await corsair.workos.api.users.apiKeys.create({ userId: 'example', name: 'Foo Corporation', organization_id: 'example' });
 ```
 
 **Input**
@@ -18646,7 +18495,7 @@ await corsair.workos.api.users.authorizedApplications.list({ user_id: 'example' 
 
 Import a connected account.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.workos.api.users.connectedAccounts.create({ user_id: 'example', slug: 'example' });
@@ -18900,7 +18749,7 @@ await corsair.workos.api.users.connectedAccounts.replace({ user_id: 'example', s
 
 Create a user (POST /user_management/users).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.workos.api.users.create({ email: 'ada@example.com' });
@@ -19097,62 +18946,6 @@ await corsair.workos.api.users.delete({ id: 'doc_8f2k1x9q' });
 
 ---
 
-### emailChange.confirm.create
-
-`users.emailChange.confirm.create`
-
-Confirm email change.
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.users.emailChange.confirm.create({ id: 'doc_8f2k1x9q', code: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The unique ID of the user. |
-| `code` | `string` | Yes | The one-time code used to confirm the email change. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | Distinguishes the email change confirmation object. |
-| `user` | `object \| null` | No | The user object. |
-
-<AccordionGroup>
-<Accordion title="user full type">
-
-```ts
-{
-  object?: string | null,
-  id?: string | null,
-  first_name?: string | null | null,
-  last_name?: string | null | null,
-  name?: string | null | null,
-  profile_picture_url?: string | null | null,
-  email?: string | null,
-  email_verified?: boolean | null,
-  external_id?: string | null | null,
-  metadata?: Record<string, string> | null,
-  last_sign_in_at?: string | null | null,
-  locale?: string | null | null,
-  created_at?: string | null,
-  updated_at?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### emailChange.send
 
 `users.emailChange.send`
@@ -19213,24 +19006,24 @@ await corsair.workos.api.users.emailChange.send({ id: 'doc_8f2k1x9q', new_email:
 
 ---
 
-### emailVerification.confirm.create
+### emailChangeConfirm.create
 
-`users.emailVerification.confirm.create`
+`users.emailChangeConfirm.create`
 
-Verify email (POST /user_management/users/&#123;id&#125;/email_verification/confirm).
+Confirm email change.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.workos.api.users.emailVerification.confirm.create({ id: 'doc_8f2k1x9q', code: 'example' });
+await corsair.workos.api.users.emailChangeConfirm.create({ id: 'doc_8f2k1x9q', code: 'example' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The ID of the user. |
-| `code` | `string` | Yes | The one-time email verification code. |
+| `id` | `string` | Yes | The unique ID of the user. |
+| `code` | `string` | Yes | The one-time code used to confirm the email change. |
 
 
 
@@ -19238,6 +19031,7 @@ await corsair.workos.api.users.emailVerification.confirm.create({ id: 'doc_8f2k1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the email change confirmation object. |
 | `user` | `object \| null` | No | The user object. |
 
 <AccordionGroup>
@@ -19286,6 +19080,61 @@ await corsair.workos.api.users.emailVerification.send({ id: 'doc_8f2k1x9q' });
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The ID of the user. |
 | `locale` | `af \| am \| ar \| bg \| bn \| bs \| ca \| cs \| da \| de \| de-DE \| el \| en \| en-AU \| en-CA \| en-GB \| en-US \| es \| es-419 \| es-ES \| es-US \| et \| fa \| fi \| fil \| fr \| fr-BE \| fr-CA \| fr-FR \| fy \| gl \| gu \| ha \| he \| hi \| hr \| hu \| hy \| id \| is \| it \| it-IT \| ja \| jv \| ka \| kk \| km \| kn \| ko \| lt \| lv \| mk \| ml \| mn \| mr \| ms \| my \| nb \| ne \| nl \| nl-BE \| nl-NL \| nn \| no \| pa \| pl \| pt \| pt-BR \| pt-PT \| ro \| ru \| sk \| sl \| sq \| sr \| sv \| sw \| ta \| te \| th \| tr \| uk \| ur \| uz \| vi \| zh \| zh-CN \| zh-HK \| zh-TW \| zu` | No | The locale to use when rendering the verification email. Defaults to the environment's default locale. See [supported locales](/authkit/hosted-ui#localization). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | The user object. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  object?: string | null,
+  id?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  name?: string | null | null,
+  profile_picture_url?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  external_id?: string | null | null,
+  metadata?: Record<string, string> | null,
+  last_sign_in_at?: string | null | null,
+  locale?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### emailVerificationConfirm.create
+
+`users.emailVerificationConfirm.create`
+
+Verify email (POST /user_management/users/&#123;id&#125;/email_verification/confirm).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.users.emailVerificationConfirm.create({ id: 'doc_8f2k1x9q', code: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the user. |
+| `code` | `string` | Yes | The one-time email verification code. |
 
 
 
@@ -19480,54 +19329,16 @@ await corsair.workos.api.users.get({ id: 'doc_8f2k1x9q' });
 
 ---
 
-### identities.userlandUserIdentitiesControllerGet
+### identities.getByProvider
 
-`users.identities.userlandUserIdentitiesControllerGet`
-
-Get user identities (GET /user_management/users/&#123;id&#125;/identities).
-
-**Risk:** `read`
-
-```ts
-await corsair.workos.api.users.identities.userlandUserIdentitiesControllerGet({ id: 'doc_8f2k1x9q' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The unique ID of the user. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  idp_id?: string | null,
-  type?: string | null,
-  provider?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### identities.userlandUserIdentitiesControllerGetByIdentity
-
-`users.identities.userlandUserIdentitiesControllerGetByIdentity`
+`users.identities.getByProvider`
 
 Get a user by identity.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.users.identities.userlandUserIdentitiesControllerGetByIdentity({ provider: 'example', idp_id: 'example' });
+await corsair.workos.api.users.identities.getByProvider({ provider: 'example', idp_id: 'example' });
 ```
 
 **Input**
@@ -19558,6 +19369,44 @@ await corsair.workos.api.users.identities.userlandUserIdentitiesControllerGetByI
 | `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
 | `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
 
+
+
+---
+
+### identities.list
+
+`users.identities.list`
+
+Get user identities (GET /user_management/users/&#123;id&#125;/identities).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.identities.list({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the user. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  idp_id?: string | null,
+  type?: string | null,
+  provider?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -19712,7 +19561,7 @@ await corsair.workos.api.users.sessions.list({ id: 'doc_8f2k1x9q' });
 
 Update a user (PUT /user_management/users/&#123;id&#125;).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.workos.api.users.update({ id: 'doc_8f2k1x9q' });
@@ -19763,82 +19612,16 @@ await corsair.workos.api.users.update({ id: 'doc_8f2k1x9q' });
 
 ## Vault
 
-### v1.keys.dataKey.create
+### keys.delete
 
-`vault.v1.keys.dataKey.create`
-
-Create a data key (POST /vault/v1/keys/data-key).
-
-**Risk:** `write`
-
-```ts
-await corsair.workos.api.vault.v1.keys.dataKey.create({
-	context: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `Record<string, string>` | Yes | Map of values used to determine the encryption key. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `Record<string, string> \| null` | No | Map of values used to determine the encryption key. |
-| `data_key` | `string \| null` | No | Base64-encoded data encryption key. |
-| `encrypted_keys` | `string \| null` | No | Base64-encoded encrypted data key blob. |
-| `id` | `string \| null` | No | Unique identifier for the generated data key. |
-
-
-
----
-
-### v1.keys.decrypt.create
-
-`vault.v1.keys.decrypt.create`
-
-Decrypt a data key (POST /vault/v1/keys/decrypt).
-
-**Risk:** `read`
-
-```ts
-await corsair.workos.api.vault.v1.keys.decrypt.create({ keys: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `keys` | `string` | Yes | Base64-encoded encrypted data key to decrypt. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data_key` | `string \| null` | No | Base64-encoded decrypted data key. |
-| `id` | `string \| null` | No | Unique identifier of the decrypted data key. |
-
-
-
----
-
-### v1.keys.delete
-
-`vault.v1.keys.delete`
+`vault.keys.delete`
 
 Delete a key (DELETE /vault/v1/keys/&#123;id&#125;).
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.workos.api.vault.v1.keys.delete({ id: 'doc_8f2k1x9q' });
+await corsair.workos.api.vault.keys.delete({ id: 'doc_8f2k1x9q' });
 ```
 
 **Input**
@@ -19860,16 +19643,16 @@ await corsair.workos.api.vault.v1.keys.delete({ id: 'doc_8f2k1x9q' });
 
 ---
 
-### v1.keys.get
+### keys.get
 
-`vault.v1.keys.get`
+`vault.keys.get`
 
 Get a key (GET /vault/v1/keys/&#123;id&#125;).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.vault.v1.keys.get({ id: 'doc_8f2k1x9q' });
+await corsair.workos.api.vault.keys.get({ id: 'doc_8f2k1x9q' });
 ```
 
 **Input**
@@ -19913,16 +19696,16 @@ await corsair.workos.api.vault.v1.keys.get({ id: 'doc_8f2k1x9q' });
 
 ---
 
-### v1.keys.list
+### keys.list
 
-`vault.v1.keys.list`
+`vault.keys.list`
 
 List keys (GET /vault/v1/keys).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.vault.v1.keys.list({});
+await corsair.workos.api.vault.keys.list({});
 ```
 
 **Input**
@@ -19971,16 +19754,150 @@ await corsair.workos.api.vault.v1.keys.list({});
 
 ---
 
-### v1.keys.metadata.replace
+### keys.rekey
 
-`vault.v1.keys.metadata.replace`
+`vault.keys.rekey`
+
+Re-encrypt a data key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.vault.keys.rekey({
+	context: {},
+	encrypted_keys: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string>` | Yes | Map of values used to determine the new encryption key. |
+| `encrypted_keys` | `string` | Yes | Base64-encoded encrypted data key blob to re-encrypt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string> \| null` | No | Map of values used to determine the encryption key. |
+| `data_key` | `string \| null` | No | Base64-encoded data encryption key. |
+| `encrypted_keys` | `string \| null` | No | Base64-encoded encrypted data key blob. |
+| `id` | `string \| null` | No | Unique identifier for the generated data key. |
+
+
+
+---
+
+### keys.replace
+
+`vault.keys.replace`
+
+Update a key's rotation period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.vault.keys.replace({ id: 'doc_8f2k1x9q', rotation_period: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the key. |
+| `rotation_period` | `number` | Yes | Number of days between automatic rotations, from 90 to 2560. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the rotation period was updated. |
+
+
+
+---
+
+### keysDataKey.create
+
+`vault.keysDataKey.create`
+
+Create a data key (POST /vault/v1/keys/data-key).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.vault.keysDataKey.create({
+	context: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string>` | Yes | Map of values used to determine the encryption key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string> \| null` | No | Map of values used to determine the encryption key. |
+| `data_key` | `string \| null` | No | Base64-encoded data encryption key. |
+| `encrypted_keys` | `string \| null` | No | Base64-encoded encrypted data key blob. |
+| `id` | `string \| null` | No | Unique identifier for the generated data key. |
+
+
+
+---
+
+### keysDecrypt.create
+
+`vault.keysDecrypt.create`
+
+Decrypt a data key (POST /vault/v1/keys/decrypt).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.keysDecrypt.create({ keys: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `string` | Yes | Base64-encoded encrypted data key to decrypt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_key` | `string \| null` | No | Base64-encoded decrypted data key. |
+| `id` | `string \| null` | No | Unique identifier of the decrypted data key. |
+
+
+
+---
+
+### keysMetadata.replace
+
+`vault.keysMetadata.replace`
 
 Get keys by context (PUT /vault/v1/keys/metadata).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.vault.v1.keys.metadata.replace({
+await corsair.workos.api.vault.keysMetadata.replace({
 	key_context: {},
 });
 ```
@@ -20023,86 +19940,18 @@ Record<string, {
 
 ---
 
-### v1.keys.rekey.create
+### kv.create
 
-`vault.v1.keys.rekey.create`
-
-Re-encrypt a data key.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.workos.api.vault.v1.keys.rekey.create({
-	context: {},
-	encrypted_keys: 'example',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `Record<string, string>` | Yes | Map of values used to determine the new encryption key. |
-| `encrypted_keys` | `string` | Yes | Base64-encoded encrypted data key blob to re-encrypt. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `Record<string, string> \| null` | No | Map of values used to determine the encryption key. |
-| `data_key` | `string \| null` | No | Base64-encoded data encryption key. |
-| `encrypted_keys` | `string \| null` | No | Base64-encoded encrypted data key blob. |
-| `id` | `string \| null` | No | Unique identifier for the generated data key. |
-
-
-
----
-
-### v1.keys.replace
-
-`vault.v1.keys.replace`
-
-Update a key's rotation period.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.workos.api.vault.v1.keys.replace({ id: 'doc_8f2k1x9q', rotation_period: 90 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Unique identifier of the key. |
-| `rotation_period` | `number` | Yes | Number of days between automatic rotations, from 90 to 2560. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | Whether the rotation period was updated. |
-
-
-
----
-
-### v1.kv.create
-
-`vault.v1.kv.create`
+`vault.kv.create`
 
 Create an object (POST /vault/v1/kv).
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.vault.v1.kv.create({
+await corsair.workos.api.vault.kv.create({
 	key_context: {},
-	name: 'example',
+	name: 'Foo Corporation',
 	value: 'example',
 });
 ```
@@ -20145,16 +19994,16 @@ await corsair.workos.api.vault.v1.kv.create({
 
 ---
 
-### v1.kv.delete
+### kv.delete
 
-`vault.v1.kv.delete`
+`vault.kv.delete`
 
 Delete an object (DELETE /vault/v1/kv/&#123;id&#125;).
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.workos.api.vault.v1.kv.delete({ id: 'doc_8f2k1x9q' });
+await corsair.workos.api.vault.kv.delete({ id: 'doc_8f2k1x9q' });
 ```
 
 **Input**
@@ -20177,16 +20026,16 @@ await corsair.workos.api.vault.v1.kv.delete({ id: 'doc_8f2k1x9q' });
 
 ---
 
-### v1.kv.get
+### kv.get
 
-`vault.v1.kv.get`
+`vault.kv.get`
 
 Read an object by ID.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.vault.v1.kv.get({ id: 'doc_8f2k1x9q' });
+await corsair.workos.api.vault.kv.get({ id: 'doc_8f2k1x9q' });
 ```
 
 **Input**
@@ -20230,16 +20079,16 @@ await corsair.workos.api.vault.v1.kv.get({ id: 'doc_8f2k1x9q' });
 
 ---
 
-### v1.kv.list
+### kv.list
 
-`vault.v1.kv.list`
+`vault.kv.list`
 
 List objects (GET /vault/v1/kv).
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.vault.v1.kv.list({});
+await corsair.workos.api.vault.kv.list({});
 ```
 
 **Input**
@@ -20289,121 +20138,16 @@ await corsair.workos.api.vault.v1.kv.list({});
 
 ---
 
-### v1.kv.metadata.get
+### kv.replace
 
-`vault.v1.kv.metadata.get`
-
-Describe an object (GET /vault/v1/kv/&#123;id&#125;/metadata).
-
-**Risk:** `read`
-
-```ts
-await corsair.workos.api.vault.v1.kv.metadata.get({ id: 'doc_8f2k1x9q' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Unique identifier of the object. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique identifier of the object. |
-| `metadata` | `object \| null` | No | Metadata for a stored encrypted object. |
-| `name` | `string \| null` | No | Unique name of the object. |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```ts
-{
-  context?: Record<string, string> | null,
-  environment_id?: string | null,
-  id?: string | null,
-  key_id?: string | null,
-  updated_at?: string | null,
-  updated_by?: {
-    id?: string | null,
-    name?: string | null
-  } | null,
-  version_id?: string | null | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### v1.kv.name.get
-
-`vault.v1.kv.name.get`
-
-Read an object by name.
-
-**Risk:** `read`
-
-```ts
-await corsair.workos.api.vault.v1.kv.name.get({ name: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Unique name of the object. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique identifier of the object. |
-| `metadata` | `object \| null` | No | Metadata for a stored encrypted object. |
-| `name` | `string \| null` | No | Unique name of the object. |
-| `value` | `string \| null` | No | Decrypted plaintext value. |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```ts
-{
-  context?: Record<string, string> | null,
-  environment_id?: string | null,
-  id?: string | null,
-  key_id?: string | null,
-  updated_at?: string | null,
-  updated_by?: {
-    id?: string | null,
-    name?: string | null
-  } | null,
-  version_id?: string | null | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### v1.kv.replace
-
-`vault.v1.kv.replace`
+`vault.kv.replace`
 
 Update an object (PUT /vault/v1/kv/&#123;id&#125;).
 
 **Risk:** `write`
 
 ```ts
-await corsair.workos.api.vault.v1.kv.replace({ id: 'doc_8f2k1x9q', value: 'example' });
+await corsair.workos.api.vault.kv.replace({ id: 'doc_8f2k1x9q', value: 'example' });
 ```
 
 **Input**
@@ -20448,16 +20192,121 @@ await corsair.workos.api.vault.v1.kv.replace({ id: 'doc_8f2k1x9q', value: 'examp
 
 ---
 
-### v1.kv.versions.list
+### kvMetadata.get
 
-`vault.v1.kv.versions.list`
+`vault.kvMetadata.get`
+
+Describe an object (GET /vault/v1/kv/&#123;id&#125;/metadata).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.kvMetadata.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the object. |
+| `metadata` | `object \| null` | No | Metadata for a stored encrypted object. |
+| `name` | `string \| null` | No | Unique name of the object. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```ts
+{
+  context?: Record<string, string> | null,
+  environment_id?: string | null,
+  id?: string | null,
+  key_id?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  version_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### kvName.get
+
+`vault.kvName.get`
+
+Read an object by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.kvName.get({ name: 'Foo Corporation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique name of the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the object. |
+| `metadata` | `object \| null` | No | Metadata for a stored encrypted object. |
+| `name` | `string \| null` | No | Unique name of the object. |
+| `value` | `string \| null` | No | Decrypted plaintext value. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```ts
+{
+  context?: Record<string, string> | null,
+  environment_id?: string | null,
+  id?: string | null,
+  key_id?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  version_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### kvVersions.list
+
+`vault.kvVersions.list`
 
 List object versions.
 
 **Risk:** `read`
 
 ```ts
-await corsair.workos.api.vault.v1.kv.versions.list({ id: 'doc_8f2k1x9q' });
+await corsair.workos.api.vault.kvVersions.list({ id: 'doc_8f2k1x9q' });
 ```
 
 **Input**
@@ -20506,16 +20355,16 @@ await corsair.workos.api.vault.v1.kv.versions.list({ id: 'doc_8f2k1x9q' });
 
 ## Waitlist Entries
 
-### approve.create
+### approve
 
-`waitlistEntries.approve.create`
+`waitlistEntries.approve`
 
 Approve a waitlist entry.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.workos.api.waitlistEntries.approve.create({ id: 'doc_8f2k1x9q' });
+await corsair.workos.api.waitlistEntries.approve({ id: 'doc_8f2k1x9q' });
 ```
 
 **Input**
