@@ -198,7 +198,7 @@ describe('envelope handling', () => {
 	it('throws HydraDbApiError with the envelope code and message when success is false on a 2xx', async () => {
 		mockRequest.mockResolvedValue({
 			success: false,
-			error: { code: 'LIMIT_REACHED', message: 'Too many databases' },
+			error: { code: 'LIMIT_REACHED', message: `Unexpected credential ${KEY}` },
 		});
 
 		const error = await makeHydraDbRequest(KEY, {
@@ -209,7 +209,7 @@ describe('envelope handling', () => {
 
 		expect(error).toBeInstanceOf(HydraDbApiError);
 		const hydraError = error as HydraDbApiError;
-		expect(hydraError.message).toBe('Too many databases');
+		expect(hydraError.message).toBe('LIMIT_REACHED');
 		expect(hydraError.code).toBe('LIMIT_REACHED');
 		// An envelope failure inside a 2xx has no HTTP status; the error is
 		// built with 200.
@@ -218,7 +218,7 @@ describe('envelope handling', () => {
 		expect(hydraError.replaySafe).toBe(true);
 		expect(hydraError.body).toEqual({
 			success: false,
-			error: { code: 'LIMIT_REACHED', message: 'Too many databases' },
+			error: { code: 'LIMIT_REACHED', message: 'LIMIT_REACHED' },
 		});
 	});
 });
@@ -249,15 +249,15 @@ describe('error mapping', () => {
 		const hydraError = error as HydraDbApiError;
 		expect(hydraError.status).toBe(404);
 		expect(hydraError.code).toBe('DATABASE_NOT_FOUND');
-		expect(hydraError.message).toBe('Database does not exist');
+		expect(hydraError.message).toBe('DATABASE_NOT_FOUND');
 		// ApiError keeps Retry-After in milliseconds and so does the rebuild.
 		expect(hydraError.retryAfter).toBe(5000);
 		expect(hydraError.method).toBe('GET');
-		expect(hydraError.replaySafe).toBe(false);
+		expect(hydraError.replaySafe).toBe(true);
 		// The body is only the small envelope error object.
 		expect(hydraError.body).toEqual({
 			success: false,
-			error: { code: 'DATABASE_NOT_FOUND', message: 'Database does not exist' },
+			error: { code: 'DATABASE_NOT_FOUND', message: 'DATABASE_NOT_FOUND' },
 		});
 	});
 
@@ -266,7 +266,10 @@ describe('error mapping', () => {
 			status: 404,
 			body: {
 				success: false,
-				error: { code: 'DATABASE_NOT_FOUND', message: 'Not found' },
+				error: {
+					code: 'DATABASE_NOT_FOUND',
+					message: `Unexpected credential ${KEY}`,
+				},
 			},
 		});
 		// Precondition: the failure the client sees does carry the key.
@@ -288,11 +291,11 @@ describe('error mapping', () => {
 		});
 		expect(hydraError.body).toEqual({
 			success: false,
-			error: { code: 'DATABASE_NOT_FOUND', message: 'Not found' },
+			error: { code: 'DATABASE_NOT_FOUND', message: 'DATABASE_NOT_FOUND' },
 		});
 		expect(hydraError.message).not.toContain(KEY);
 		expect(inspect(hydraError)).not.toContain(KEY);
-		expect(inspect(hydraError)).toContain('Not found');
+		expect(inspect(hydraError)).toContain('DATABASE_NOT_FOUND');
 	});
 
 	it('keeps only the origin of the error URL so caller content stays out', async () => {
@@ -330,7 +333,7 @@ describe('error mapping', () => {
 				url: `${HYDRADB_BASE_URL}/context/user%40example.com/subgraph`,
 				body: {
 					success: false,
-					error: { code: 'NOT_FOUND', message: 'Not found' },
+					error: { code: 'NOT_FOUND', message: `Unexpected credential ${KEY}` },
 				},
 			}),
 		);

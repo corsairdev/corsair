@@ -223,6 +223,7 @@ export const discover: HydraDbEndpoints['connectorsDiscover'] = (ctx, input) =>
 			method: 'GET',
 			path: `/connectors/${segment(id)}/discover`,
 			query: { cursor, limit },
+			replaySafe: false,
 			bare: true,
 		}),
 		{

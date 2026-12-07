@@ -670,7 +670,7 @@ describe('byog', () => {
 				database: 'graphs',
 				query: 'MATCH (n) RETURN n LIMIT 1',
 			}),
-		).rejects.toMatchObject({ replaySafe: true, code: 'INTERNAL' });
+		).rejects.toMatchObject({ replaySafe: false, code: 'INTERNAL' });
 	});
 });
 

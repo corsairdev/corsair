@@ -16,7 +16,7 @@ pnpm add @corsair-dev/hydradb
 | `byog.deleteCollection` | `hydradb.api.byog.deleteCollection` | `destructive` | Delete a graph collection and its graph data |
 | `byog.deleteDatabase` | `hydradb.api.byog.deleteDatabase` | `destructive` | Delete a BYOG graph database, its collections and their graph data |
 | `byog.listCollections` | `hydradb.api.byog.listCollections` | `read` | List the graph collections created by writes in a database, empty when none exist |
-| `byog.query` | `hydradb.api.byog.query` | `read` | Run a read-only Cypher query over a graph database you bring and manage, with named parameters |
+| `byog.query` | `hydradb.api.byog.query` | `destructive` | Run Cypher on your graph database, including reads, writes and schema changes |
 | `byog.queryManaged` | `hydradb.api.byog.queryManaged` | `read` | Run a read-only Cypher query over a managed graph collection, with named parameters |
 | `connectors.configure` | `hydradb.api.connectors.configure` | `write` | Set the resources a connector syncs, with per-resource ACLs, targets and sync modes |
 | `connectors.create` | `hydradb.api.connectors.create` | `write` | Create a connector for a provider such as Slack, Gmail or GitHub, with credentials and a sync target |
@@ -34,7 +34,7 @@ pnpm add @corsair-dev/hydradb
 | `connectors.sync` | `hydradb.api.connectors.sync` | `write` | Trigger a sync now; the response carries the run and workflow IDs |
 | `connectors.update` | `hydradb.api.connectors.update` | `write` | Update a connector credentials, indexing instructions, ACL enforcement or sync interval |
 | `connectors.updateResource` | `hydradb.api.connectors.updateResource` | `write` | Update a resource's ACL rule or its custom indexing instructions |
-| `context.delete` | `hydradb.api.context.delete` | `destructive` | Delete contexts by ID. The default legacy mode answers 200 even when nothing was deleted, so check deleted_count; deleteStatus strict returns an error instead |
+| `context.delete` | `hydradb.api.context.delete` | `destructive` | Delete contexts by ID. The default legacy mode answers 200 even when nothing was deleted, so check deleted_count; delete_status strict returns an error instead |
 | `context.get` | `hydradb.api.context.get` | `read` | Return the stored content of one context, its enrichment, and a time-limited download URL |
 | `context.getSubgraph` | `hydradb.api.context.getSubgraph` | `read` | Connected subgraph of one context, addressed by path segment; use context.subgraph for IDs containing a slash |
 | `context.ingest` | `hydradb.api.context.ingest` | `write` | Ingest up to 100 text or conversation contexts, or document files, into a database; processing is asynchronous, so follow the returned IDs with context.status |

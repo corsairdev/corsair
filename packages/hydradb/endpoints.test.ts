@@ -213,6 +213,15 @@ describe('context', () => {
 		await expectRejected(Context.ingest, { database: 'acme_corp', context });
 	});
 
+	it('includes conversation turn bytes in the per-context limit', async () => {
+		await expectRejected(Context.ingest, {
+			database: 'support_kb',
+			context: [
+				{ conversation: [{ role: 'user', content: 'x'.repeat(1_048_577) }] },
+			],
+		});
+	});
+
 	it('rejects ingest with content over the 1 MiB per-context cap', async () => {
 		await expectRejected(Context.ingest, {
 			database: 'acme_corp',
@@ -588,12 +597,15 @@ describe('webhooks', () => {
 		});
 	});
 
-	it.each([
-		['a non-boolean generate flag', { generate_signing_secret: 'yes' }],
-		['an empty delivery id', { delivery_id: '' }],
-	])('rejects webhook calls with %s', (_label, input) =>
-		expectRejected(Webhooks.getDelivery, input),
-	);
+	it('rejects a non-boolean secret generation flag', async () => {
+		await expectRejected(Webhooks.register, {
+			url: 'https://example.com/hooks',
+			generate_signing_secret: 'yes',
+		});
+	});
+	it('rejects an empty delivery ID', async () => {
+		await expectRejected(Webhooks.getDelivery, { delivery_id: '' });
+	});
 });
 
 // Inputs never model the deprecated v1 aliases; z.object strips them, so

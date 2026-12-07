@@ -44,22 +44,32 @@ export function segment(value: string): string {
 	return encodeURIComponent(value);
 }
 
-// unknown: the error half of an envelope body, until readString narrows it.
-function readEnvelopeError(body: unknown): { code?: string; message?: string } {
-	const error = asRecord(asRecord(body)?.error);
-	return {
-		code: readString(error, 'code'),
-		message: readString(error, 'message'),
-	};
-}
+// Only provider error codes known to the plugin can leave the client. Free-form
+// envelope messages may include credentials, webhook signing secrets or context.
+const providerErrorCodes = new Set([
+	'DATABASE_ALREADY_EXISTS',
+	'DATABASE_NOT_FOUND',
+	'FILE_NOT_FOUND',
+	'FORBIDDEN',
+	'INTERNAL',
+	'INVALID_INPUT',
+	'LIMIT_REACHED',
+	'NOT_FOUND',
+	'PARSE_ERROR',
+	'PROCESSING_FAILED',
+	'RATE_LIMITED',
+	'SOURCE_PROCESSING',
+	'TENANT_INFRA_NOT_READY',
+	'UNAUTHORIZED',
+	'VALIDATION_ERROR',
+]);
 
-// unknown: the record is an untyped error body; read one field at a time.
-function readString(
-	record: Record<string, unknown> | null | undefined,
-	key: string,
-): string | undefined {
-	const value = record?.[key];
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
+// An HTTP response body has no trustworthy type before its fields are checked.
+function readEnvelopeCode(body: unknown): string | undefined {
+	const code = asRecord(asRecord(body)?.error)?.code;
+	return typeof code === 'string' && providerErrorCodes.has(code)
+		? code
+		: undefined;
 }
 
 /**
@@ -88,10 +98,10 @@ function shape(
 	const record = asRecord(raw);
 	if (!record || typeof record.success !== 'boolean') return raw;
 	if (record.success === false) {
-		const { code, message } = readEnvelopeError(record);
+		const code = readEnvelopeCode(record);
 		// An envelope failure inside a 2xx has no HTTP status; the error is
 		// built with 200.
-		throw new HydraDbApiError(message ?? 'HydraDB request failed', {
+		throw new HydraDbApiError(code ?? 'HydraDB request failed', {
 			status: 200,
 			code,
 			method,
@@ -155,8 +165,8 @@ export async function makeHydraDbRequest(
 			// Rebuild on the sanitized subclass: same status and millisecond
 			// Retry-After, the request stripped to method and URL, and the body
 			// shrunk to the envelope error by the constructor.
-			const { code, message } = readEnvelopeError(error.body);
-			throw new HydraDbApiError(message || error.statusText || error.message, {
+			const code = readEnvelopeCode(error.body);
+			throw new HydraDbApiError(code ?? `HydraDB HTTP ${error.status}`, {
 				status: error.status,
 				url: error.url,
 				code,

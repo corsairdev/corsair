@@ -6,7 +6,7 @@ import {
 } from './types';
 
 // POST /byog is a read, not a create: it runs read-only Cypher over the
-// managed graph, the same job as POST /byog/query on a BYOG database.
+// managed graph. POST /byog/query on a BYOG database also accepts writes.
 // Idempotent POST reads: replayable after a 5xx.
 export const queryManaged: HydraDbEndpoints['byogQueryManaged'] = (
 	ctx,
@@ -144,7 +144,6 @@ export const query: HydraDbEndpoints['byogQuery'] = (ctx, input) =>
 			method: 'POST',
 			path: '/byog/query',
 			body: { database, query, collection, params },
-			replaySafe: true,
 		}),
 		{
 			log: ({ database }, result) => ({

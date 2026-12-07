@@ -143,9 +143,9 @@ await corsair.hydradb.api.byog.listCollections({ database: 'graph_kb' });
 
 `byog.query`
 
-Run a read-only Cypher query over a graph database you bring and manage, with named parameters
+Run Cypher on your graph database, including reads, writes and schema changes
 
-**Risk:** `read`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.hydradb.api.byog.query({ database: 'graph_kb', query: 'MATCH (p:PERSON) RETURN p.name LIMIT 10' });
@@ -155,8 +155,8 @@ await corsair.hydradb.api.byog.query({ database: 'graph_kb', query: 'MATCH (p:PE
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `database` | `string` | Yes | Database whose graph to read. Required. |
-| `query` | `string` | Yes | Read-only Cypher. Node patterns are scoped to the requested database and collection. |
+| `database` | `string` | Yes | Database on which to run the query. Required. |
+| `query` | `string` | Yes | Cypher read, write or schema statement. |
 | `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
 | `params` | `Record<string, any>` | No | Named Cypher parameters. Pass user values here instead of interpolating them into the query. |
 
@@ -183,7 +183,7 @@ await corsair.hydradb.api.byog.queryManaged({ database: 'support_kb', type: 'kno
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `database` | `string` | Yes | Database whose graph to read. Required. |
+| `database` | `string` | Yes | Database on which to run the query. Required. |
 | `query` | `string` | Yes | Read-only Cypher. Node patterns are scoped to the requested database and collection. |
 | `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
 | `params` | `Record<string, any>` | No | Named Cypher parameters. Pass user values here instead of interpolating them into the query. |
@@ -1267,7 +1267,7 @@ await corsair.hydradb.api.connectors.updateResource({ id: 'con_01h8x2m4', resour
 
 `context.delete`
 
-Delete contexts by ID. The default legacy mode answers 200 even when nothing was deleted, so check deleted_count; deleteStatus strict returns an error instead
+Delete contexts by ID. The default legacy mode answers 200 even when nothing was deleted, so check deleted_count; delete_status strict returns an error instead
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -2414,7 +2414,7 @@ await corsair.hydradb.api.databases.list({});
 
 **Input:** _empty object_
 
-HydraDB rate limits answer 429 with a `Retry-After` header, and the HTTP layer waits for that delay and retries up to three times before the call fails with a `HydraDbApiError`. The same retry covers 500, 502 and 503 on reads, meaning GET calls and the idempotent POST reads `query.search` and `context.list`. Writes are never replayed, because a retried write could run twice.
+HydraDB rate limits answer 429 with a `Retry-After` header, and the HTTP layer waits for that delay and retries up to three times before the call fails with a `HydraDbApiError`. After 500, 502, 503 or a network failure, the plugin retries safe reads. It does not replay writes, connector discovery or BYOG read/write queries after these failures.
 
 
 **Output**

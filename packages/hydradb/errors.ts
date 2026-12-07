@@ -61,7 +61,7 @@ export class HydraDbApiError extends ApiError {
 		this.name = 'HydraDbApiError';
 		this.code = options.code;
 		this.method = options.method;
-		this.replaySafe = options.replaySafe ?? false;
+		this.replaySafe = options.replaySafe ?? options.method === 'GET';
 	}
 }
 
@@ -90,6 +90,6 @@ export class HydraDbTransportError extends Error {
 		);
 		this.name = 'HydraDbTransportError';
 		this.method = options.method;
-		this.replaySafe = options.replaySafe ?? false;
+		this.replaySafe = options.replaySafe ?? options.method === 'GET';
 	}
 }

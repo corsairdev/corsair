@@ -625,11 +625,16 @@ const ContextIngestInputSchema = z
 		}
 		let total = 0;
 		for (const item of input.context ?? []) {
-			const size = byteLength(item.text ?? '');
+			const size =
+				byteLength(item.text ?? '') +
+				(item.conversation ?? []).reduce(
+					(bytes, turn) => bytes + byteLength(turn.content),
+					0,
+				);
 			if (size > HYDRADB_MAX_CONTEXT_BYTES) {
 				ctx.addIssue({
 					code: 'custom',
-					message: `Context "${item.context_id ?? item.title ?? ''}" is over the 1 MiB of text per context.`,
+					message: 'Context exceeds the 1 MiB text limit.',
 				});
 			}
 			total += size;
@@ -1483,10 +1488,10 @@ export type QuerySearchResponse = z.infer<typeof QuerySearchResponseSchema>;
 
 // ── byog.queryManaged (POST /byog) ────────────────────────────────────────
 
-// Shared shape of the two Cypher reads; queryManaged adds the corpus type.
+// Both Cypher endpoints take named parameters. Only managed queries are read-only.
 const ByogCypherFieldsSchema = {
 	database: DatabaseNameSchema.describe(
-		'Database whose graph to read. Required.',
+		'Database on which to run the query. Required.',
 	),
 	query: z
 		.string()
@@ -1526,6 +1531,7 @@ export type ByogQueryResponse = z.infer<typeof ByogQueryResponseSchema>;
 
 const ByogQueryInputSchema = z.object({
 	...ByogCypherFieldsSchema,
+	query: z.string().min(1).describe('Cypher read, write or schema statement.'),
 });
 
 export type ByogQueryInput = z.input<typeof ByogQueryInputSchema>;

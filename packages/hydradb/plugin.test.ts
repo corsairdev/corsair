@@ -125,18 +125,19 @@ describe('hydradb plugin', () => {
 		expect(Object.keys(hydraDbEndpointSchemas).sort()).toEqual([...OPERATIONS]);
 	});
 
-	it('marks all eight deletes destructive and irreversible', () => {
-		const deletes = Object.entries(meta)
+	it('marks deletes and read/write Cypher as irreversible', () => {
+		const irreversible = Object.entries(meta)
 			.filter(
 				([, entry]) =>
 					entry.riskLevel === 'destructive' && entry.irreversible === true,
 			)
 			.map(([name]) => name);
 
-		expect(deletes.sort()).toEqual(
+		expect(irreversible.sort()).toEqual(
 			[
 				'byog.deleteCollection',
 				'byog.deleteDatabase',
+				'byog.query',
 				'connectors.delete',
 				'connectors.deleteResource',
 				'context.delete',
@@ -145,7 +146,7 @@ describe('hydradb plugin', () => {
 				'webhooks.delete',
 			].sort(),
 		);
-		for (const name of deletes) {
+		for (const name of irreversible) {
 			expect(meta[name]?.irreversible).toBe(true);
 		}
 	});

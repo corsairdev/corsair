@@ -452,7 +452,7 @@ const hydraDbEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete contexts by ID. The default legacy mode answers 200 even when nothing was deleted, so check deleted_count; deleteStatus strict returns an error instead',
+			'Delete contexts by ID. The default legacy mode answers 200 even when nothing was deleted, so check deleted_count; delete_status strict returns an error instead',
 	},
 	'context.relations': {
 		riskLevel: 'read',
@@ -511,9 +511,10 @@ const hydraDbEndpointMeta = {
 			'Delete a BYOG graph database, its collections and their graph data',
 	},
 	'byog.query': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Run a read-only Cypher query over a graph database you bring and manage, with named parameters',
+			'Run Cypher on your graph database, including reads, writes and schema changes',
 	},
 	'connectors.list': {
 		riskLevel: 'read',
