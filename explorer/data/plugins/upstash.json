@@ -1,0 +1,4424 @@
+{
+  "id": "upstash",
+  "displayName": "Upstash",
+  "description": "Manage Redis databases and backups, Vector and Search indexes, QStash accounts, team members and audit logs with the Upstash Developer API.",
+  "npmPackageName": "@corsair-dev/upstash",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 64,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://upstash.com/docs/devops/developer-api/introduction",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "email"]
+    }
+  ],
+  "api": [
+    {
+      "path": "upstash.api.auditLogs.list",
+      "shortPath": "auditLogs.list",
+      "description": "Read the account audit log",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ log_id: string, customer_id?: string | null, actor?: string | null, timestamp?: number | null, action?: number | null, action_string?: string | null, source?: string | null, entity?: string | null, secondary_entity?: string | null, third_entity?: string | null, readable_format?: string | null, ip?: string | null, ttl?: number | null, reason?: string | null, notes?: string | null }[]"
+      }
+    },
+    {
+      "path": "upstash.api.backups.analyze",
+      "shortPath": "backups.analyze",
+      "description": "Start the offline analysis of a completed Redis backup",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "backupid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "analysis_state",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.backups.create",
+      "shortPath": "backups.create",
+      "description": "Create a named backup of a Redis database",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.backups.delete",
+      "shortPath": "backups.delete",
+      "description": "Delete a Redis backup",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "backup_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.backups.disableDaily",
+      "shortPath": "backups.disableDaily",
+      "description": "Stop daily backups for a Redis database",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.backups.enableDaily",
+      "shortPath": "backups.enableDaily",
+      "description": "Enable daily backups for a Redis database",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.backups.getAnalysis",
+      "shortPath": "backups.getAnalysis",
+      "description": "Get the status and report of a Redis backup analysis",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "backupid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "analysis_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "report",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.backups.list",
+      "shortPath": "backups.list",
+      "description": "List backups for a Redis database",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ database_id?: string | null, customer_id?: string | null, name?: string | null, backup_id: string, creation_time?: number | null, state?: string | null, backup_size?: number | null, analysis_state?: string | null, daily_backup?: boolean | true | false | null, hourly_backup?: boolean | true | false | null, internal_backup_tag?: string | null }[]"
+      }
+    },
+    {
+      "path": "upstash.api.backups.restore",
+      "shortPath": "backups.restore",
+      "description": "Restore data from a Redis backup into a database",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "backup_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.qstash.disableProdPack",
+      "shortPath": "qstash.disableProdPack",
+      "description": "Disable the QStash production pack",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.qstash.enableProdPack",
+      "shortPath": "qstash.enableProdPack",
+      "description": "Enable the QStash production pack",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.qstash.get",
+      "shortPath": "qstash.get",
+      "description": "Get the configuration and limits for one QStash account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "has_next_token",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifying_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_plan_upgrade_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_message_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_requests_per_day",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_requests_per_day_hard",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_endpoints_per_topic",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_requests_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_dlq_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_retries",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_topics",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_schedules",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_events_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_dlq_retention_time_milis",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_delay",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_parallelism",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_global_parallelism",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_queues",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_bandwidth_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "prod_pack_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "prometheus_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reserved_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reserved_price",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deletion_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "enterprise",
+            "optional": true,
+            "type": "{ enabled?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.qstash.ipv4",
+      "shortPath": "qstash.ipv4",
+      "description": "List QStash outbound IPv4 address ranges",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "upstash.api.qstash.list",
+      "shortPath": "qstash.list",
+      "description": "List QStash accounts and their limits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ customer_id?: string | null, id: string, has_next_token?: boolean | null, active?: boolean | null, state?: string | null, modifying_state?: string | null, last_plan_upgrade_time?: number | null, max_message_size?: number | null, max_requests_per_day?: number | null, max_requests_per_day_hard?: number | null, max_endpoints_per_topic?: number | null, max_requests_per_second?: number | null, max_dlq_size?: number | null, max_retries?: number | null, max_topics?: number | null, max_schedules?: number | null, max_events_size?: number | null, max_dlq_retention_time_milis?: number | null, max_delay?: number | null, max_parallelism?: number | null, max_global_parallelism?: number | null, max_queues?: number | null, max_bandwidth_per_second?: number | null, prod_pack_enabled?: boolean | null, prometheus_enabled?: boolean | true | false | null, timeout?: number | null, type?: string | null, region?: string | null, reserved_type?: string | null, reserved_price?: number | null, created_by?: string | null, creation_time?: number | null, deletion_time?: number | null, budget?: number | null, enterprise?: { enabled?: boolean | null } | null }[]"
+      }
+    },
+    {
+      "path": "upstash.api.qstash.moveToTeam",
+      "shortPath": "qstash.moveToTeam",
+      "description": "Transfer a QStash account to a team",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "qstash_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_team_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.qstash.nextToken",
+      "shortPath": "qstash.nextToken",
+      "description": "Create or retrieve the next QStash token pair for rotation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next_token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "next_read_only_token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.qstash.resetToken",
+      "shortPath": "qstash.resetToken",
+      "description": "Immediately replace the current QStash tokens",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "has_next_token",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifying_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_plan_upgrade_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_message_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_requests_per_day",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_requests_per_day_hard",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_endpoints_per_topic",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_requests_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_dlq_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_retries",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_topics",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_schedules",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_events_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_dlq_retention_time_milis",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_delay",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_parallelism",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_global_parallelism",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_queues",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_bandwidth_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "prod_pack_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "prometheus_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reserved_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reserved_price",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deletion_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "enterprise",
+            "optional": true,
+            "type": "{ enabled?: boolean | null } | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "read_only_token",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.qstash.rollToken",
+      "shortPath": "qstash.rollToken",
+      "description": "Activate the next QStash token pair and invalidate the current tokens",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "next_token_hash",
+            "optional": false,
+            "type": "string",
+            "description": "Hex-encoded SHA-256 digest of the next token or next read-only token deployed to your application."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "has_next_token",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifying_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_plan_upgrade_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_message_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_requests_per_day",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_requests_per_day_hard",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_endpoints_per_topic",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_requests_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_dlq_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_retries",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_topics",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_schedules",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_events_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_dlq_retention_time_milis",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_delay",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_parallelism",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_global_parallelism",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_queues",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_bandwidth_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "prod_pack_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "prometheus_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reserved_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reserved_price",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deletion_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "enterprise",
+            "optional": true,
+            "type": "{ enabled?: boolean | null } | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "read_only_token",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.qstash.setPlan",
+      "shortPath": "qstash.setPlan",
+      "description": "Change the pricing plan for a QStash account",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "plan_name",
+            "optional": false,
+            "type": "paid | qstash_fixed_1m | qstash_fixed_10m | qstash_fixed_100m"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.qstash.stats",
+      "shortPath": "qstash.stats",
+      "description": "Read usage statistics for a QStash account over a time period",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "1h | 3h | 12h | 1d | 3d | 7d | 30d"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "daily_requests",
+            "optional": true,
+            "type": "{ x?: string | null, y?: number | null, workflow_message?: number | null, workflow_run?: number | null }[] | null"
+          },
+          {
+            "key": "daily_billings",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_bandwidths",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_used",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_used_workflow",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_qstash_messages",
+            "optional": true,
+            "type": "{ id?: string | null, data_points?: { x: string, y: number }[] | null }[] | null"
+          },
+          {
+            "key": "daily_workflow_messages",
+            "optional": true,
+            "type": "{ id?: string | null, data_points?: { x: string, y: number }[] | null }[] | null"
+          },
+          {
+            "key": "dlq_message_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_bandwidth_used",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "total_monthly_billing",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.qstash.updateBudget",
+      "shortPath": "qstash.updateBudget",
+      "description": "Set the monthly spending limit for a QStash account",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "budget",
+            "optional": false,
+            "type": "0 | number",
+            "description": "Monthly limit in whole US dollars, from 20 through 10,000. Set to 0 to remove the spending limit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.redis.changePlan",
+      "shortPath": "redis.changePlan",
+      "description": "Change the pricing plan for a Redis database",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "database_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "plan_name",
+            "optional": false,
+            "type": "free | payg | fixed_250mb | fixed_1gb | fixed_5gb | fixed_10gb | fixed_50gb | fixed_100gb | fixed_500gb"
+          },
+          {
+            "key": "auto_upgrade",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "prod_pack_enabled",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.redis.create",
+      "shortPath": "redis.create",
+      "description": "Provision a Redis database in the selected region and plan",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "database_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "aws | gcp"
+          },
+          {
+            "key": "primary_region",
+            "optional": false,
+            "type": "us-east-1 | us-east-2 | us-west-1 | us-west-2 | ca-central-1 | eu-central-1 | eu-west-1 | eu-west-2 | sa-east-1 | ap-south-1 | ap-northeast-1 | ap-southeast-1 | ap-southeast-2 | af-south-1 | us-central1 | us-east4 | europe-west1 | asia-northeast1"
+          },
+          {
+            "key": "read_regions",
+            "optional": true,
+            "type": "(us-east-1 | us-east-2 | us-west-1 | us-west-2 | ca-central-1 | eu-central-1 | eu-west-1 | eu-west-2 | sa-east-1 | ap-south-1 | ap-northeast-1 | ap-southeast-1 | ap-southeast-2)[]"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "free | payg | fixed_250mb | fixed_1gb | fixed_5gb | fixed_10gb | fixed_50gb | fixed_100gb | fixed_500gb"
+          },
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "eviction",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tls",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "database_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "database_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "database_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tls",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "db_daily_bandwidth_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_clients",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_request_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_disk_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_entry_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_memory_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_commands_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_request_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "primary_region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "primary_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "all_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "auto_upgrade",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "consistent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "modifying_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_resource_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_conn_idle_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_credits_per_min",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_store_max_idle",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_loads_per_sec",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_acl_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_acl_default_user_status",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_plan_upgrade_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "replicas",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "daily_backup_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "read_regions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "securityAddons",
+            "optional": true,
+            "type": "{ ipWhitelisting?: boolean | null, vpcPeering?: boolean | null, privateLink?: boolean | null, tlsMutualAuth?: boolean | null, encryptionAtRest?: boolean | null } | null"
+          },
+          {
+            "key": "prometheus_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "prod_pack_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.redis.delete",
+      "shortPath": "redis.delete",
+      "description": "Delete a Redis database and its data",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.redis.disableAutoUpgrade",
+      "shortPath": "redis.disableAutoUpgrade",
+      "description": "Turn off automatic Redis database plan upgrades",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.redis.disableEviction",
+      "shortPath": "redis.disableEviction",
+      "description": "Disable key eviction when the Redis database reaches its memory limit",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.redis.enableAutoUpgrade",
+      "shortPath": "redis.enableAutoUpgrade",
+      "description": "Allow Upstash to upgrade the Redis database plan automatically",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.redis.enableEviction",
+      "shortPath": "redis.enableEviction",
+      "description": "Enable Redis eviction, allowing keys to be removed at the memory limit",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.redis.enableTls",
+      "shortPath": "redis.enableTls",
+      "description": "Enable TLS for connections to a Redis database",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "database_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "database_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "database_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tls",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "db_daily_bandwidth_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_clients",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_request_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_disk_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_entry_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_memory_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_commands_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_request_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "primary_region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "primary_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "all_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "auto_upgrade",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "consistent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "modifying_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_resource_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_conn_idle_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_credits_per_min",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_store_max_idle",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_loads_per_sec",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_acl_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_acl_default_user_status",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_plan_upgrade_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "replicas",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "daily_backup_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "read_regions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "securityAddons",
+            "optional": true,
+            "type": "{ ipWhitelisting?: boolean | null, vpcPeering?: boolean | null, privateLink?: boolean | null, tlsMutualAuth?: boolean | null, encryptionAtRest?: boolean | null } | null"
+          },
+          {
+            "key": "prometheus_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "prod_pack_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.redis.get",
+      "shortPath": "redis.get",
+      "description": "Get Redis database details with credentials hidden",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "credentials",
+            "optional": true,
+            "type": "hide",
+            "description": "Defaults to \"hide\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "database_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "database_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "database_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tls",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "db_daily_bandwidth_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_clients",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_request_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_disk_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_entry_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_memory_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_commands_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_request_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "primary_region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "primary_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "all_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "auto_upgrade",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "consistent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "modifying_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_resource_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_conn_idle_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_credits_per_min",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_store_max_idle",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_loads_per_sec",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_acl_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_acl_default_user_status",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_plan_upgrade_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "replicas",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "daily_backup_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "read_regions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "securityAddons",
+            "optional": true,
+            "type": "{ ipWhitelisting?: boolean | null, vpcPeering?: boolean | null, privateLink?: boolean | null, tlsMutualAuth?: boolean | null, encryptionAtRest?: boolean | null } | null"
+          },
+          {
+            "key": "prometheus_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "prod_pack_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.redis.insights",
+      "shortPath": "redis.insights",
+      "description": "Read Redis latency, throughput and replication metrics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "replica",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "by",
+            "optional": true,
+            "type": "region"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{ key?: string | null, label?: string | null, kind?: string | null }[] | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "Record<string, Record<string, { x?: string | null, y?: number | null }[]>> | null"
+          },
+          {
+            "key": "comparison_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comparison",
+            "optional": true,
+            "type": "Record<string, Record<string, { current?: number | null, previous?: number | null }>> | null"
+          },
+          {
+            "key": "counters",
+            "optional": true,
+            "type": "Record<string, { total?: number | null, last_at?: string | null, series?: { x?: string | null, y?: number | null }[] | null }> | null"
+          },
+          {
+            "key": "anomalies",
+            "optional": true,
+            "type": "Record<string, { start?: string | null, end?: string | null, peak?: string | null, peak_value?: number | null, baseline?: number | null, change?: number | null }[]> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.redis.list",
+      "shortPath": "redis.list",
+      "description": "List the account’s Redis databases and their metadata",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ database_id: string, database_name?: string | null, database_type?: string | null, region?: string | null, port?: number | null, creation_time?: number | null, state?: string | null, endpoint?: string | null, tls?: boolean | null, db_daily_bandwidth_limit?: number | null, db_max_clients?: number | null, db_max_request_size?: number | null, db_disk_threshold?: number | null, db_max_entry_size?: number | null, db_memory_threshold?: number | null, db_max_commands_per_second?: number | null, db_request_limit?: number | null, type?: string | null, budget?: number | null, primary_region?: string | null, primary_members?: string[] | null, all_members?: string[] | null, eviction?: boolean | null, auto_upgrade?: boolean | null, consistent?: boolean | null, modifying_state?: string | null, db_resource_size?: string | null, db_type?: string | null, db_conn_idle_timeout?: number | null, db_lua_timeout?: number | null, db_lua_credits_per_min?: number | null, db_store_max_idle?: number | null, db_max_loads_per_sec?: number | null, db_acl_enabled?: boolean | true | false | null, db_acl_default_user_status?: boolean | true | false | null, db_eviction?: boolean | null, last_plan_upgrade_time?: number | null, replicas?: number | null, user_email?: string | null, daily_backup_enabled?: boolean | null, read_regions?: string[] | null, securityAddons?: { ipWhitelisting?: boolean | null, vpcPeering?: boolean | null, privateLink?: boolean | null, tlsMutualAuth?: boolean | null, encryptionAtRest?: boolean | null } | null, prometheus_enabled?: boolean | true | false | null, prod_pack_enabled?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "upstash.api.redis.moveToTeam",
+      "shortPath": "redis.moveToTeam",
+      "description": "Transfer a Redis database to a team",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "database_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.redis.rename",
+      "shortPath": "redis.rename",
+      "description": "Rename a Redis database",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "database_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "database_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "database_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tls",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "db_daily_bandwidth_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_clients",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_request_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_disk_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_entry_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_memory_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_commands_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_request_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "primary_region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "primary_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "all_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "auto_upgrade",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "consistent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "modifying_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_resource_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_conn_idle_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_credits_per_min",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_store_max_idle",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_loads_per_sec",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_acl_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_acl_default_user_status",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_plan_upgrade_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "replicas",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "daily_backup_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "read_regions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "securityAddons",
+            "optional": true,
+            "type": "{ ipWhitelisting?: boolean | null, vpcPeering?: boolean | null, privateLink?: boolean | null, tlsMutualAuth?: boolean | null, encryptionAtRest?: boolean | null } | null"
+          },
+          {
+            "key": "prometheus_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "prod_pack_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.redis.resetPassword",
+      "shortPath": "redis.resetPassword",
+      "description": "Reset a Redis database password and return the credentials Upstash makes available",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "database_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "database_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "database_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tls",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "db_daily_bandwidth_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_clients",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_request_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_disk_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_entry_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_memory_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_commands_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_request_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "primary_region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "primary_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "all_members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "auto_upgrade",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "consistent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "modifying_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_resource_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_conn_idle_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_timeout",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_lua_credits_per_min",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_store_max_idle",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_max_loads_per_sec",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "db_acl_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_acl_default_user_status",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "db_eviction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_plan_upgrade_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "replicas",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "daily_backup_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "read_regions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "securityAddons",
+            "optional": true,
+            "type": "{ ipWhitelisting?: boolean | null, vpcPeering?: boolean | null, privateLink?: boolean | null, tlsMutualAuth?: boolean | null, encryptionAtRest?: boolean | null } | null"
+          },
+          {
+            "key": "prometheus_enabled",
+            "optional": true,
+            "type": "boolean | true | false | null"
+          },
+          {
+            "key": "prod_pack_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "rest_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "read_only_rest_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.redis.stats",
+      "shortPath": "redis.stats",
+      "description": "Read Redis usage and performance statistics for a period",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_count",
+            "optional": true,
+            "type": "{ x: string, y: number } | null"
+          },
+          {
+            "key": "daily_net_commands",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_read_requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_write_requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "connection_count",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "keyspace",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "throughput",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "diskusage",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "latency_p50",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "latencymean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "read_latency_p50",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "read_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "read_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "write_latency_p50",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "write_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "write_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "misses",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "write",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "dailyrequests",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "dailybilling",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "dailybandwidth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bandwidths",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "total_monthly_bandwidth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_monthly_requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_monthly_read_requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_monthly_write_requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_monthly_script_requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "queue_optimized",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total_monthly_storage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current_storage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_monthly_billing",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rest_conn_count",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "latency_p90",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "command_latency_p50",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "command_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "wait_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "disk_load_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "disk_loads",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "lua_latency_p50",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "lua_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "lua_scripts",
+            "optional": true,
+            "type": "{ sha?: string | null, script_name?: string | null, count?: number | null, failures?: number | null, timeouts?: number | null, memory_limits?: number | null, command_count?: number | null, avg_duration_ns?: number | null, max_duration_ns?: number | null, avg_lua_duration_ns?: number | null, avg_command_duration_ns?: number | null, avg_allocated_bytes?: number | null, max_allocated_bytes?: number | null }[] | null"
+          },
+          {
+            "key": "lua_script_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "slow_commands",
+            "optional": true,
+            "type": "{ command?: string | null, count?: number | null, max_ms?: number | null }[] | null"
+          },
+          {
+            "key": "acl_user_logins",
+            "optional": true,
+            "type": "{ username?: string | null, logins?: number | null }[] | null"
+          },
+          {
+            "key": "command_counts",
+            "optional": true,
+            "type": "{ metric_identifier?: string | null, data_points?: { x: string, y: number }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.redis.traffic",
+      "shortPath": "redis.traffic",
+      "description": "Read traffic by source and destination for a Redis database",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "database_region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client_network_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client_networks",
+            "optional": true,
+            "type": "{ prefix?: string | null, entry_region?: string | null, provider?: string | null, region?: string | null, count?: number | null, weight?: number | null, share?: number | null, idle_seconds?: number | null }[] | null"
+          },
+          {
+            "key": "client_network_evictions",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "telemetry_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "telemetry",
+            "optional": true,
+            "type": "{ sdks?: { name?: string | null, count?: number | null, share?: number | null }[] | null, platforms?: { name?: string | null, count?: number | null, share?: number | null }[] | null, runtimes?: { name?: string | null, count?: number | null, share?: number | null }[] | null, retries?: { requests?: number | null, retried?: number | null, rate?: number | null } | null } | null"
+          },
+          {
+            "key": "routes_window",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "routes",
+            "optional": true,
+            "type": "{ proxy_region?: string | null, member_region?: string | null, http_requests?: number | null, tcp_connections_opened?: number | null, tcp_connections?: number | null, ingress_bytes?: number | null, egress_bytes?: number | null, errors?: number | null, cross_region?: boolean | null }[] | null"
+          },
+          {
+            "key": "entry_regions",
+            "optional": true,
+            "type": "{ region?: string | null, share?: number | null }[] | null"
+          },
+          {
+            "key": "cross_region_share",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "commands",
+            "optional": true,
+            "type": "{ rest_commands?: number | null, script_commands?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.redis.updateBudget",
+      "shortPath": "redis.updateBudget",
+      "description": "Set the monthly spending limit for a Redis database",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "budget",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.redis.updateRegions",
+      "shortPath": "redis.updateRegions",
+      "description": "Replace the read regions for a Redis database",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "read_regions",
+            "optional": false,
+            "type": "(us-east-1 | us-east-2 | us-west-1 | us-west-2 | ca-central-1 | eu-central-1 | eu-west-1 | eu-west-2 | sa-east-1 | ap-south-1 | ap-northeast-1 | ap-southeast-1 | ap-southeast-2)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.search.create",
+      "shortPath": "search.create",
+      "description": "Provision a Search index in the selected region and plan",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "eu-west-1 | us-central1"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "free | payg | fixed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vercel_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_vector_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_monthly_reranks",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_daily_updates",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_daily_queries",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_monthly_bandwidth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_writes_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_query_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_reads_per_request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_writes_per_request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "input_enrichment_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "throughput_vector",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.search.delete",
+      "shortPath": "search.delete",
+      "description": "Delete a Search index and its data",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.search.get",
+      "shortPath": "search.get",
+      "description": "Get a Search index’s configuration and limits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vercel_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_vector_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_monthly_reranks",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_daily_updates",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_daily_queries",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_monthly_bandwidth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_writes_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_query_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_reads_per_request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_writes_per_request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "input_enrichment_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "throughput_vector",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.search.globalStats",
+      "shortPath": "search.globalStats",
+      "description": "Read account-wide Search usage statistics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bandwidth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rerank_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.search.list",
+      "shortPath": "search.list",
+      "description": "List the account’s Search indexes",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ customer_id?: string | null, id: string, name?: string | null, endpoint?: string | null, type?: string | null, region?: string | null, vercel_email?: string | null, max_vector_count?: number | null, max_monthly_reranks?: number | null, max_daily_updates?: number | null, max_daily_queries?: number | null, max_monthly_bandwidth?: number | null, max_writes_per_second?: number | null, max_query_per_second?: number | null, max_reads_per_request?: number | null, max_writes_per_request?: number | null, creation_time?: number | null, input_enrichment_enabled?: boolean | null, throughput_vector?: { x: string, y: number }[] | null }[]"
+      }
+    },
+    {
+      "path": "upstash.api.search.rename",
+      "shortPath": "search.rename",
+      "description": "Rename a Search index",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.search.resetPassword",
+      "shortPath": "search.resetPassword",
+      "description": "Reset the regular and read-only tokens for a Search index",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.search.stats",
+      "shortPath": "search.stats",
+      "description": "Read usage and performance statistics for one Search index",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "1h | 3h | 12h | 1d | 3d | 7d | 30d"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_index_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current_vector_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_query_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_update_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_query_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_update_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_bandwidth_usage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "storage_usage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_cost",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_update_requests",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_query_requests",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_bandwidths",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "query_throughput",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "update_throughput",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "query_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "query_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "update_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "update_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "embeds_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "embeds_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "vector_count",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "data_size",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_rerank_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_rerank_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_rerank_requests",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "rerank_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "rerank_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.search.transfer",
+      "shortPath": "search.transfer",
+      "description": "Transfer a Search index to a team",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_account",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.teams.addMember",
+      "shortPath": "teams.addMember",
+      "description": "Add a team member with the specified role",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_role",
+            "optional": false,
+            "type": "admin | dev | finance"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "team_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "member_email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "copy_cc",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.teams.create",
+      "shortPath": "teams.create",
+      "description": "Create a team and choose whether to copy the account’s billing information",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "copy_cc",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "copy_cc",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.teams.delete",
+      "shortPath": "teams.delete",
+      "description": "Delete a team",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List the teams accessible to the connected account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ team_id: string, team_name?: string | null, copy_cc?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "upstash.api.teams.members",
+      "shortPath": "teams.members",
+      "description": "List a team’s members and their roles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ team_id?: string | null, team_name?: string | null, member_email: string, member_role?: string | null, copy_cc?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "upstash.api.teams.removeMember",
+      "shortPath": "teams.removeMember",
+      "description": "Remove a member from a team",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "member_email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.vector.create",
+      "shortPath": "vector.create",
+      "description": "Provision a Vector index with a region, dimension count and similarity function",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "eu-west-1 | us-east-1 | us-central1"
+          },
+          {
+            "key": "similarity_function",
+            "optional": false,
+            "type": "COSINE | EUCLIDEAN | DOT_PRODUCT"
+          },
+          {
+            "key": "dimension_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "payg | fixed | paid"
+          },
+          {
+            "key": "embedding_model",
+            "optional": true,
+            "type": "BGE_SMALL_EN_V1_5 | BGE_BASE_EN_V1_5 | BGE_LARGE_EN_V1_5 | BGE_M3"
+          },
+          {
+            "key": "index_type",
+            "optional": true,
+            "type": "DENSE | SPARSE | HYBRID"
+          },
+          {
+            "key": "sparse_embedding_model",
+            "optional": true,
+            "type": "BM25 | BGE_M3"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "similarity_function",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dimension_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "embedding_model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sparse_embedding_model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_vector_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_daily_updates",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_daily_queries",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_monthly_bandwidth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_writes_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_query_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_reads_per_request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_writes_per_request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_total_metadata_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reserved_price",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "index_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "throughput_vector",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.vector.delete",
+      "shortPath": "vector.delete",
+      "description": "Delete a Vector index and its data",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.vector.get",
+      "shortPath": "vector.get",
+      "description": "Get a Vector index’s configuration and limits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "similarity_function",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dimension_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "embedding_model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sparse_embedding_model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_vector_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_daily_updates",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_daily_queries",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_monthly_bandwidth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_writes_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_query_per_second",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_reads_per_request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_writes_per_request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_total_metadata_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reserved_price",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "index_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "throughput_vector",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.vector.globalStats",
+      "shortPath": "vector.globalStats",
+      "description": "Read account-wide Vector usage statistics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bandwidth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rerank_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.vector.list",
+      "shortPath": "vector.list",
+      "description": "List the account’s Vector indexes",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ customer_id?: string | null, id: string, name?: string | null, similarity_function?: string | null, dimension_count?: number | null, embedding_model?: string | null, sparse_embedding_model?: string | null, endpoint?: string | null, type?: string | null, region?: string | null, max_vector_count?: number | null, max_daily_updates?: number | null, max_daily_queries?: number | null, max_monthly_bandwidth?: number | null, max_writes_per_second?: number | null, max_query_per_second?: number | null, max_reads_per_request?: number | null, max_writes_per_request?: number | null, max_total_metadata_size?: number | null, reserved_price?: number | null, creation_time?: number | null, index_type?: string | null, throughput_vector?: { x: string, y: number }[] | null }[]"
+      }
+    },
+    {
+      "path": "upstash.api.vector.rename",
+      "shortPath": "vector.rename",
+      "description": "Rename a Vector index",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.vector.resetPasswords",
+      "shortPath": "vector.resetPasswords",
+      "description": "Reset the regular and read-only tokens for a Vector index",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.vector.setPlan",
+      "shortPath": "vector.setPlan",
+      "description": "Change the pricing plan for a Vector index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_plan",
+            "optional": false,
+            "type": "free | payg | fixed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "upstash.api.vector.stats",
+      "shortPath": "vector.stats",
+      "description": "Read usage and performance statistics for one Vector index",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "1h | 3h | 12h | 1d | 3d | 7d | 30d"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_index_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current_vector_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_query_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_update_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_query_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_update_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_bandwidth_usage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "storage_usage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_cost",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_update_requests",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_query_requests",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_bandwidths",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "query_throughput",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "update_throughput",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "query_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "query_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "update_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "update_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "embeds_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "embeds_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "vector_count",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "data_size",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "daily_rerank_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "monthly_rerank_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "daily_rerank_requests",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "rerank_latency_mean",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          },
+          {
+            "key": "rerank_latency_99",
+            "optional": true,
+            "type": "{ x: string, y: number }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "upstash.api.vector.transfer",
+      "shortPath": "vector.transfer",
+      "description": "Transfer a Vector index to another team",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_account",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
