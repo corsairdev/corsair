@@ -4,7 +4,9 @@ import { printful } from './index';
 const key = process.env.PRINTFUL_API_TOKEN;
 const live = key ? describe : describe.skip;
 if (!key) {
-	console.warn('Skipping Printful live tests. Set PRINTFUL_API_TOKEN.');
+	it('reports why the live API cases are skipped', () => {
+		console.warn('Skipping Printful live tests. Set PRINTFUL_API_TOKEN.');
+	});
 }
 
 live('Printful site API', () => {
