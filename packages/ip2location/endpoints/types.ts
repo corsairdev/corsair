@@ -205,20 +205,27 @@ const GeolocationFields = {
 		.describe(
 			'Sent on keyless calls: the daily limit and how to get a key. Not part of the lookup data.',
 		),
-	// Free plan, keyless
+	// Free plan, keyless. Reserved, private and loopback addresses (for
+	// example 127.0.0.1, 10.0.0.1, ::1) still return HTTP 200, with these
+	// ten fields set to null. `ip` and `is_proxy` stay set.
 	country_code: z
 		.string()
+		.nullable()
 		.optional()
 		.describe('Two-character ISO 3166 country code.'),
-	country_name: z.string().optional(),
-	region_name: z.string().optional(),
-	city_name: z.string().optional(),
-	latitude: z.number().optional(),
-	longitude: z.number().optional(),
-	zip_code: z.string().optional(),
-	time_zone: z.string().optional().describe('UTC offset, e.g. -07:00.'),
-	asn: z.string().optional().describe('Autonomous system number.'),
-	as: z.string().optional().describe('Autonomous system name.'),
+	country_name: z.string().nullable().optional(),
+	region_name: z.string().nullable().optional(),
+	city_name: z.string().nullable().optional(),
+	latitude: z.number().nullable().optional(),
+	longitude: z.number().nullable().optional(),
+	zip_code: z.string().nullable().optional(),
+	time_zone: z
+		.string()
+		.nullable()
+		.optional()
+		.describe('UTC offset, e.g. -07:00.'),
+	asn: z.string().nullable().optional().describe('Autonomous system number.'),
+	as: z.string().nullable().optional().describe('Autonomous system name.'),
 	is_proxy: z
 		.boolean()
 		.optional()
@@ -294,16 +301,16 @@ export const LookupResponseSchema = z
 	.object({
 		ip: z.string().describe('The address that was looked up.'),
 		...GeolocationFields,
-		country_code: z.string(),
-		country_name: z.string(),
-		region_name: z.string(),
-		city_name: z.string(),
-		latitude: z.number(),
-		longitude: z.number(),
-		zip_code: z.string(),
-		time_zone: z.string(),
-		asn: z.string(),
-		as: z.string(),
+		country_code: z.string().nullable(),
+		country_name: z.string().nullable(),
+		region_name: z.string().nullable(),
+		city_name: z.string().nullable(),
+		latitude: z.number().nullable(),
+		longitude: z.number().nullable(),
+		zip_code: z.string().nullable(),
+		time_zone: z.string().nullable(),
+		asn: z.string().nullable(),
+		as: z.string().nullable(),
 		is_proxy: z.boolean(),
 	})
 	.passthrough();

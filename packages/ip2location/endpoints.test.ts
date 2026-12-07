@@ -38,6 +38,22 @@ const FREE_SAMPLE = {
 	is_proxy: false,
 };
 
+// Live keyless body for 127.0.0.1 (also 10.0.0.1 and ::1): HTTP 200, no location.
+const NULL_SAMPLE = {
+	ip: '127.0.0.1',
+	country_code: null,
+	country_name: null,
+	region_name: null,
+	city_name: null,
+	latitude: null,
+	longitude: null,
+	zip_code: null,
+	time_zone: null,
+	asn: null,
+	as: null,
+	is_proxy: false,
+};
+
 const SECURITY_EXTRAS = {
 	district: 'Santa Clara County',
 	as_info: {
@@ -203,6 +219,23 @@ describe('ip.lookup', () => {
 		expect(mockLog).not.toHaveBeenCalled();
 	});
 
+	it('accepts a 200 body whose location fields are null', async () => {
+		mockRequest.mockResolvedValue(NULL_SAMPLE);
+		const result = await lookup(context('test-key'), { ip: '127.0.0.1' });
+		expect(result).toEqual(NULL_SAMPLE);
+		expect(result.country_code).toBeNull();
+		expect(result.latitude).toBeNull();
+		expect(result.as).toBeNull();
+		expect(result.is_proxy).toBe(false);
+	});
+
+	it('saves a named lookup whose location fields are null', async () => {
+		mockRequest.mockResolvedValue(NULL_SAMPLE);
+		const upsert = jest.fn().mockResolvedValue(undefined);
+		await lookup(context('test-key', upsert), { ip: '127.0.0.1' });
+		expect(upsert).toHaveBeenCalledWith('127.0.0.1', NULL_SAMPLE);
+	});
+
 	it('logs the event without the address', async () => {
 		mockRequest.mockResolvedValue(FREE_SAMPLE);
 		await lookup(context('test-key'), { ip: '8.8.8.8', lang: 'fr' });
@@ -341,6 +374,17 @@ describe('ip.lookupBulk', () => {
 			ips: ['8.8.8.8', 'not-an-ip'],
 		});
 		expect(Object.keys(result)).toEqual(['8.8.8.8']);
+	});
+
+	it('accepts a bulk record whose location fields are null', async () => {
+		const { ip: _ip, ...nullRecord } = NULL_SAMPLE;
+		mockRequest.mockResolvedValue({ '127.0.0.1': nullRecord });
+		const result = await lookupBulk(context('test-key'), {
+			ips: ['127.0.0.1'],
+		});
+		expect(result['127.0.0.1']?.country_code).toBeNull();
+		expect(result['127.0.0.1']?.latitude).toBeNull();
+		expect(result['127.0.0.1']?.is_proxy).toBe(false);
 	});
 
 	it('accepts the numeric string the bulk API uses for country.numeric_code', async () => {

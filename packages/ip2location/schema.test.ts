@@ -35,4 +35,36 @@ describe('IP2Location.io schema', () => {
 			ip: '1.1.1.1',
 		});
 	});
+
+	it('accepts null location fields on a saved row', () => {
+		expect(
+			Ip2locationLookupEntity.parse({
+				ip: '127.0.0.1',
+				country_code: null,
+				country_name: null,
+				region_name: null,
+				city_name: null,
+				latitude: null,
+				longitude: null,
+				zip_code: null,
+				time_zone: null,
+				asn: null,
+				as: null,
+				is_proxy: false,
+			}),
+		).toEqual({
+			ip: '127.0.0.1',
+			country_code: null,
+			country_name: null,
+			region_name: null,
+			city_name: null,
+			latitude: null,
+			longitude: null,
+			zip_code: null,
+			time_zone: null,
+			asn: null,
+			as: null,
+			is_proxy: false,
+		});
+	});
 });
