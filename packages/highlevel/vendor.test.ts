@@ -262,3 +262,13 @@ it('retries a burst 429 after the provider delay', async () => {
 	});
 	expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+it('requires approval for appointment writes because notifications are on by default', () => {
+	const metadata = highlevel().endpointMeta;
+	expect(metadata?.['calendars.eventsAppointments.create']?.riskLevel).toBe(
+		'destructive',
+	);
+	expect(metadata?.['calendars.eventsAppointments.update']?.riskLevel).toBe(
+		'destructive',
+	);
+});

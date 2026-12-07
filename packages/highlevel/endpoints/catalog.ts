@@ -2604,7 +2604,7 @@ export const highlevelEndpointMeta = {
 		description: 'Execute Agent (POST /agent-studio/agent/{agentId}/execute).',
 	},
 	'agentStudio.agentVersions.publish': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Promote to Production.',
 	},
 	'agentStudio.agentVersions.update': {
@@ -2769,7 +2769,7 @@ export const highlevelEndpointMeta = {
 		description: 'Get Calendar Events.',
 	},
 	'calendars.eventsAppointments.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create appointment (POST /calendars/events/appointments).',
 	},
 	'calendars.eventsAppointments.get': {
@@ -2778,7 +2778,7 @@ export const highlevelEndpointMeta = {
 			'Get Appointment (GET /calendars/events/appointments/{eventId}).',
 	},
 	'calendars.eventsAppointments.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update Appointment (PUT /calendars/events/appointments/{eventId}).',
 	},
