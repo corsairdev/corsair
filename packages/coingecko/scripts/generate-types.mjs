@@ -1,5 +1,8 @@
 // Run pnpm generate:types in this package after editing the provider manifest.
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const prefix = 'CoinGecko';
 const name = prefix.toLowerCase();
@@ -76,11 +79,15 @@ function objectType(schema, input) {
 			: undefined;
 	if (!entries.length)
 		return 'Record<string, ' + (extraType ?? jsonValue) + '>';
+	const indexTypes = new Set();
+	if (extraType)
+		indexTypes.add(render({ ...additional, nullable: false }, input));
 	const fields = entries.map(([name, field]) => {
 		const optional = !input || !schema.required?.includes(name);
 		let type = render(field, input);
 		if (!input && !type.endsWith(' | null') && type !== 'null')
 			type += ' | null';
+		if (extraType) indexTypes.add(render({ ...field, nullable: false }, input));
 		return (
 			doc(field.description) +
 			propertiesKey(name) +
@@ -90,7 +97,16 @@ function objectType(schema, input) {
 			';'
 		);
 	});
-	if (extraType) fields.push('[key: string]: ' + extraType + ' | undefined;');
+	if (extraType) {
+		if (
+			!input ||
+			additional.nullable ||
+			entries.some(([, field]) => field.nullable)
+		)
+			indexTypes.add('null');
+		indexTypes.add('undefined');
+		fields.push('[key: string]: ' + [...indexTypes].join(' | ') + ';');
+	}
 	return '{\n' + fields.join('\n') + '\n}';
 }
 const operations = manifest.operations;
@@ -104,8 +120,14 @@ const sections = [
 
 for (const name of Object.keys(manifest.definitions).sort()) {
 	const schema = manifest.definitions[name];
+	const type = render(schema, false);
+	// A lookup can omit a requested ID or symbol that the provider does not recognize.
+	const output =
+		schema.additionalProperties && !schema.properties
+			? `Partial<${type}>`
+			: type;
 	sections.push(
-		`${doc(schema.description)}export type ${prefix}${name} = ${render(schema, false)};`,
+		`${doc(schema.description)}export type ${prefix}${name} = ${output};`,
 	);
 }
 for (const input of [true, false]) {
@@ -122,7 +144,25 @@ for (const input of [true, false]) {
 		`export type ${prefix}Operation${direction} = {\n${fields.join('\n')}\n};`,
 	);
 }
-writeFileSync(
-	new URL('endpoints/operation-types.ts', root),
-	sections.join('\n\n') + '\n',
+const destination = new URL('endpoints/operation-types.ts', root);
+const biome = createRequire(import.meta.url).resolve(
+	'@biomejs/biome/bin/biome',
 );
+const formatted = execFileSync(
+	process.execPath,
+	[biome, 'format', '--stdin-file-path', fileURLToPath(destination)],
+	{
+		cwd: root,
+		input: sections.join('\n\n') + '\n',
+		encoding: 'utf8',
+	},
+);
+if (process.argv.includes('--check')) {
+	if (readFileSync(destination, 'utf8') !== formatted) {
+		throw new Error(
+			'Generated endpoint types are stale. Run pnpm generate:types.',
+		);
+	}
+} else {
+	writeFileSync(destination, formatted);
+}

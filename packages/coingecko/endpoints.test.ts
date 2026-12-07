@@ -175,11 +175,42 @@ it('preserves each requested asset and currency in a public price lookup', async
 		vs_currencies: 'usd,eur',
 	});
 	expect(result).toEqual(prices);
-	const eur: number | null | undefined = result.bitcoin?.eur;
+	const quote = result.bitcoin;
+	if (Array.isArray(quote))
+		throw new Error('ID lookup returned symbol matches');
+	const eur: number | null | undefined = quote?.eur;
 	expect(eur).toBe(95);
 	const url = new URL(calls[0]!.url);
 	expect(url.pathname).toBe('/api/v3/simple/price');
 	expect(url.searchParams.get('ids')).toBe('bitcoin,ethereum');
 	expect(url.searchParams.get('vs_currencies')).toBe('usd,eur');
 	expect(calls[0]?.headers['x-cg-demo-api-key']).toBeUndefined();
+});
+
+it('returns every asset matching a symbol with its native ID, name and prices', async () => {
+	const matches = {
+		btc: [
+			{ id: 'bitcoin', name: 'Bitcoin', usd: 100, eur: 95 },
+			{ id: 'another-btc', name: 'Another BTC', usd: 0.2, eur: null },
+		],
+		other: [],
+	};
+	reply(200, matches);
+	const api = createCorsair({ plugins: [coingecko()] }).coingecko.api;
+	const result = await api.prices.simple({
+		symbols: 'btc,other',
+		vs_currencies: 'usd,eur',
+		include_tokens: 'all',
+	});
+	expect(result).toEqual(matches);
+	const rows = result.btc;
+	if (!Array.isArray(rows)) throw new Error('Expected symbol matches');
+	expect(rows[0]?.id).toBe('bitcoin');
+	const url = new URL(calls[0]!.url);
+	expect(url.pathname).toBe('/api/v3/simple/price');
+	expect(Object.fromEntries(url.searchParams)).toEqual({
+		symbols: 'btc,other',
+		vs_currencies: 'usd,eur',
+		include_tokens: 'all',
+	});
 });

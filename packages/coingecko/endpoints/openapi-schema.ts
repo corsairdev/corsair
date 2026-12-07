@@ -73,6 +73,7 @@ function openScalarSchema(type: unknown, members: unknown[]): z.ZodType {
 	if (kinds.has('string')) options.push(z.string());
 	if (kinds.has('number')) options.push(z.number());
 	if (kinds.has('boolean')) options.push(z.boolean());
+	// Without a scalar type or a usable enum member, the provider leaves the value untyped.
 	return options.length > 0 ? unionOf(options) : z.unknown();
 }
 
@@ -396,9 +397,8 @@ function schemaFromOpenApi(
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
 			if (alternatives.length > 0) {
 				objectSchema = objectSchema.superRefine((input, ctx) => {
-					const given = input as Record<string, unknown>;
 					const met = alternatives.some((names) =>
-						names.every((name) => given[name] !== undefined),
+						names.every((name) => input[name] !== undefined),
 					);
 					if (!met) {
 						ctx.addIssue({

@@ -31,7 +31,7 @@ export function createCoinGeckoOperation<Id extends CoinGeckoOperationId>(
 			);
 		const values = parsed.data;
 		const path: Record<string, string> = {};
-		// Each operation has its own parsed query fields. The transport serializes their values.
+		// The manifest selects the query fields at runtime. Their validated values can be strings, numbers or booleans.
 		const query: Record<string, unknown> = {};
 
 		for (const field of coingeckoInputFields(id)) {

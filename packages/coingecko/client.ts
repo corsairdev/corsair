@@ -29,7 +29,7 @@ export async function sendRequest(
 	options: ApiRequestOptions,
 ): Promise<unknown> {
 	try {
-		return await request<unknown>(
+		return await request(
 			{
 				BASE: COINGECKO_API_BASE,
 				VERSION: '1',

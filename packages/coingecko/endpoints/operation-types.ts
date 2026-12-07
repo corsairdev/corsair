@@ -2614,24 +2614,38 @@ export type CoinGeckoSearch = {
 	}> | null;
 };
 
-export type CoinGeckoSimplePrice = Record<
-	string,
-	{
-		/** Price in the target currency */
-		usd?: number | null;
-		/** Market capitalization in the target currency */
-		usd_market_cap?: number | null;
-		/** 24-hour trading volume in the target currency */
-		usd_24h_vol?: number | null;
-		/** 24-hour price change percentage in the target currency */
-		usd_24h_change?: number | null;
-		/** Last updated timestamp in UNIX seconds */
-		last_updated_at?: number | null;
-		[key: string]: number | null | undefined;
-	}
+export type CoinGeckoSimplePrice = Partial<
+	Record<
+		string,
+		{
+			/** Price in the target currency */
+			usd?: number | null;
+			/** Market capitalization in the target currency */
+			usd_market_cap?: number | null;
+			/** 24-hour trading volume in the target currency */
+			usd_24h_vol?: number | null;
+			/** 24-hour price change percentage in the target currency */
+			usd_24h_change?: number | null;
+			/** Last updated timestamp in UNIX seconds */
+			last_updated_at?: number | null;
+			[key: string]: number | null | undefined;
+		}
+	>
 >;
 
 export type CoinGeckoSupportedCurrencies = Array<string>;
+
+/** With symbols and include_tokens=all, each symbol maps to a list of matching assets. */
+export type CoinGeckoSymbolPriceMatches = Partial<
+	Record<
+		string,
+		Array<{
+			id?: string | null;
+			name?: string | null;
+			[key: string]: number | string | null | undefined;
+		}>
+	>
+>;
 
 export type CoinGeckoTokenData = {
 	data?: CoinGeckoTokenItem | null;
@@ -4083,7 +4097,7 @@ export type CoinGeckoOperationOutputs = {
 	'platforms.list': CoinGeckoAssetPlatforms;
 	'platforms.tokenList': CoinGeckoTokenLists;
 	'prices.currencies': CoinGeckoSupportedCurrencies;
-	'prices.simple': CoinGeckoSimplePrice;
+	'prices.simple': CoinGeckoSimplePrice | CoinGeckoSymbolPriceMatches;
 	'prices.tokens': CoinGeckoSimplePrice;
 	'realWorldAssets.get': CoinGeckoRwasID;
 	'realWorldAssets.getIssuer': CoinGeckoRwasIssuersID;

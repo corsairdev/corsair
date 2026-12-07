@@ -1,12 +1,13 @@
 import { coingeckoOperations } from './endpoints/manifest';
 import { getCoinGeckoInputSchema } from './endpoints/openapi-schema';
 
-// jest-yaml-transform turns the yaml into a plain object.
+// YAML example arguments have different shapes. The matching endpoint schema validates them below.
+type ExampleArgs = Record<string, unknown>;
+
 const docs = require('./plugin-docs.yaml') as {
 	domain: string;
-	examples: Record<string, { path: string; args: Record<string, unknown> }>;
-	// `unknown` because example args are free-form YAML values.
-	apiExamples: Record<string, { args: Record<string, unknown> }>;
+	examples: Record<string, { path: string; args: ExampleArgs }>;
+	apiExamples: Record<string, { args: ExampleArgs }>;
 };
 
 describe('plugin-docs.yaml', () => {

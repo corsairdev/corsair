@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { coingeckoEndpointMeta } from './endpoints/catalog';
 import {
 	CoinGeckoManifestSchema,
@@ -15,6 +17,12 @@ const ids = coingeckoOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 67;
 
 describe('coingecko-manifest.json', () => {
+	it('matches the committed TypeScript declarations', () => {
+		execFileSync(process.execPath, [
+			resolve(__dirname, 'scripts/generate-types.mjs'),
+			'--check',
+		]);
+	});
 	it('matches the manifest schema', () => {
 		expect(
 			CoinGeckoManifestSchema.safeParse(coingeckoManifest).error?.issues ?? [],
@@ -219,4 +227,30 @@ it('checks treasury lists even when the other list is absent', () => {
 			false,
 		);
 	}
+});
+
+it('validates symbol metadata and quote values and keeps token-address lookups object-only', () => {
+	const simple = getCoinGeckoOutputSchema('prices.simple');
+	const tokens = getCoinGeckoOutputSchema('prices.tokens');
+	const entry = { id: 'bitcoin', name: 'Bitcoin', eur: 95 };
+	expect(simple.parse({ btc: [entry] })).toEqual({ btc: [entry] });
+	expect(tokens.safeParse({ btc: [entry] }).success).toBe(false);
+	for (const malformed of [
+		{ ...entry, id: 1 },
+		{ ...entry, name: false },
+		{ ...entry, eur: '95' },
+	]) {
+		expect(simple.safeParse({ btc: [malformed] }).success).toBe(false);
+	}
+	expect(simple.parse({})).toEqual({});
+	expect(tokens.parse({})).toEqual({});
+	type Outputs =
+		import('./endpoints/operation-types').CoinGeckoOperationOutputs;
+	const simpleMayOmitAnAsset: undefined extends Outputs['prices.simple'][string]
+		? true
+		: false = true;
+	const tokensMayOmitAnAsset: undefined extends Outputs['prices.tokens'][string]
+		? true
+		: false = true;
+	expect(simpleMayOmitAnAsset && tokensMayOmitAnAsset).toBe(true);
 });
