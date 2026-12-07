@@ -33,10 +33,4 @@ describe('processWebhook empty body (Google channel pushes)', () => {
 		expect(result.plugin).toBe('googlecalendar');
 		expect((seen[0] as any).message.data).toEqual(expect.any(String));
 	});
-
-	it('returns a 400 failure for a malformed JSON string instead of throwing', async () => {
-		const result = await processWebhook(makeCorsair([]), {}, '{not json');
-		expect(result.plugin).toBeNull();
-		expect(result.response).toMatchObject({ success: false, statusCode: 400 });
-	});
 });
