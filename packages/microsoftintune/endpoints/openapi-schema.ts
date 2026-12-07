@@ -472,6 +472,41 @@ function buildInputSchema(
 	operation: MicrosoftIntuneOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'mobileApps.assign') {
+		return schema.superRefine((input, ctx) => {
+			if (!isRecord(input) || !Array.isArray(input.mobileAppAssignments))
+				return;
+			for (const [index, assignment] of input.mobileAppAssignments.entries()) {
+				if (
+					!isRecord(assignment) ||
+					assignment.intent !== 'available' ||
+					!isRecord(assignment.settings)
+				)
+					continue;
+				const settings = assignment.settings;
+				const type = settings['@odata.type'];
+				if (
+					settings.useDeviceContext === true &&
+					typeof type === 'string' &&
+					type.replace(/^#/, '') ===
+						'microsoft.graph.windowsUniversalAppXAppAssignmentSettings'
+				) {
+					ctx.addIssue({
+						code: 'custom',
+						path: [
+							'mobileAppAssignments',
+							index,
+							'settings',
+							'useDeviceContext',
+						],
+						message:
+							'Device context is unavailable for Windows Universal AppX assignments with available intent',
+					});
+				}
+			}
+		});
+	}
+
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

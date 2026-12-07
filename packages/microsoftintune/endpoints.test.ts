@@ -628,6 +628,7 @@ describe('Intune Graph request and response contracts', () => {
 		const assignments = [
 			{
 				'@odata.type': '#microsoft.graph.deviceCompliancePolicyAssignment',
+				id: '92dc3fef-3fef-92dc-ef3f-dc92ef3fdc92',
 				target: {
 					'@odata.type': 'microsoft.graph.scopeTagGroupAssignmentTarget',
 					targetType: 'user',
@@ -685,10 +686,20 @@ describe('Intune Graph request and response contracts', () => {
 				{
 					id: 'assignment-1',
 					intent: 'required',
+					target: {
+						'@odata.type': 'microsoft.graph.groupAssignmentTarget',
+						groupId: 'group-1',
+					},
 					settings: { useDeviceContext: true },
 				},
 			],
 		};
+		const groupId: string | null | undefined =
+			output.assignments?.[0]?.target?.groupId;
+		const deviceContext: boolean | null | undefined =
+			output.assignments?.[0]?.settings?.useDeviceContext;
+		expect(groupId).toBe('group-1');
+		expect(deviceContext).toBe(true);
 		reply(200, output);
 		await expect(
 			endpointFor('mobileApps.get')(ctx(), {
@@ -768,4 +779,35 @@ it('redacts provider email addresses that overlap with a request value', async (
 		body: { message: 'Cannot use [REDACTED] for [REDACTED]' },
 		message: 'MicrosoftIntune 400: Cannot use [REDACTED] for [REDACTED]',
 	});
+});
+
+it('validates Windows Universal AppX device-context assignments against the intent', () => {
+	const schema = getMicrosoftIntuneInputSchema('mobileApps.assign');
+	const input = (intent: string, type: string, useDeviceContext: boolean) => ({
+		mobileAppId: 'app-1',
+		mobileAppAssignments: [
+			{
+				intent,
+				target: {
+					'@odata.type': 'microsoft.graph.allLicensedUsersAssignmentTarget',
+				},
+				settings: { '@odata.type': type, useDeviceContext },
+			},
+		],
+	});
+	for (const prefix of ['', '#']) {
+		const type = `${prefix}microsoft.graph.windowsUniversalAppXAppAssignmentSettings`;
+		expect(
+			schema.safeParse(input('available', type, true)).error?.issues[0]?.path,
+		).toEqual(['mobileAppAssignments', 0, 'settings', 'useDeviceContext']);
+		expect(schema.safeParse(input('available', type, false)).success).toBe(
+			true,
+		);
+		expect(schema.safeParse(input('required', type, true)).success).toBe(true);
+	}
+	expect(
+		schema.safeParse(
+			input('available', 'microsoft.graph.otherAppSettings', true),
+		).success,
+	).toBe(true);
 });

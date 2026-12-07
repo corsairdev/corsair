@@ -154,6 +154,7 @@ export type MicrosoftIntuneMicrosoftGraphDeviceActionResult = {
 /** Base type for assignment targets. */
 export type MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTarget =
 	{
+		groupId?: string | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -373,11 +374,17 @@ export type MicrosoftIntuneMicrosoftGraphManagementAgentType = string;
 /** Management state of device in Microsoft Intune. */
 export type MicrosoftIntuneMicrosoftGraphManagementState = string;
 
+export type MicrosoftIntuneMicrosoftGraphMobileAppAssignmentSettings = {
+	[key: string]: MicrosoftIntuneJsonValue | undefined;
+	'@odata.type'?: string | null;
+	useDeviceContext?: boolean | null;
+};
+
 export type MicrosoftIntuneMicrosoftGraphMobileAppAssignment =
 	MicrosoftIntuneMicrosoftGraphEntity & {
 		intent?: string | null;
 		target?: MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTarget | null;
-		settings?: Record<string, MicrosoftIntuneJsonValue | undefined> | null;
+		settings?: MicrosoftIntuneMicrosoftGraphMobileAppAssignmentSettings | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -568,6 +575,7 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The unique identifier of deviceCompliancePolicy */
 		deviceCompliancePolicyId: string;
 		assignments: Array<{
+			id?: string;
 			'@odata.type'?:
 				| '#microsoft.graph.deviceCompliancePolicyAssignment'
 				| 'microsoft.graph.deviceCompliancePolicyAssignment';
@@ -635,6 +643,7 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The unique identifier of deviceConfiguration */
 		deviceConfigurationId: string;
 		assignments: Array<{
+			id?: string;
 			'@odata.type'?:
 				| '#microsoft.graph.deviceConfigurationAssignment'
 				| 'microsoft.graph.deviceConfigurationAssignment';
@@ -702,6 +711,7 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The unique identifier of deviceEnrollmentConfiguration */
 		deviceEnrollmentConfigurationId: string;
 		enrollmentConfigurationAssignments: Array<{
+			id?: string;
 			'@odata.type'?:
 				| '#microsoft.graph.enrollmentConfigurationAssignment'
 				| 'microsoft.graph.enrollmentConfigurationAssignment';
@@ -841,6 +851,7 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The unique identifier of managedDeviceMobileAppConfiguration */
 		managedDeviceMobileAppConfigurationId: string;
 		assignments: Array<{
+			id?: string;
 			'@odata.type'?:
 				| '#microsoft.graph.managedDeviceMobileAppConfigurationAssignment'
 				| 'microsoft.graph.managedDeviceMobileAppConfigurationAssignment';
