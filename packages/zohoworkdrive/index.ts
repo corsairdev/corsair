@@ -46,6 +46,7 @@ export type ZohoWorkDrivePluginOptions = {
 	/** Use the connected account or a regional OAuth access token. */
 	key?: string;
 	webhookCredential?: string;
+	webhookHooks?: InternalZohoWorkDrivePlugin['webhookHooks'];
 	/**
 	 * Optional HTTPS proxy. Upload and download use the regional file hosts.
 	 */
@@ -199,10 +200,11 @@ export function zohoworkdrive<const T extends ZohoWorkDrivePluginOptions>(
 		webhooks: { workflows: { event: workflowEvent } },
 		webhookSchemas: {
 			'workflows.event': {
-				description: 'Signed Zoho workflow event.',
+				description: 'Authenticated Zoho workflow event.',
 				payload: workflowPayloadSchema,
 			},
 		},
+		webhookHooks: options.webhookHooks,
 		authConfig: zohoworkdriveAuthConfig,
 		oauthConfig: {
 			providerName: 'Zoho WorkDrive',

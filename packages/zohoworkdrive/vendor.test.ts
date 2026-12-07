@@ -174,3 +174,27 @@ test('authenticates the WorkDrive compact JWS and routes by webhook ID', async (
 		workflowEvent.handler(ctx, { payload, rawBody: rawBody + ' ', headers }),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
+
+test('forwards the configured workflow hook', () => {
+	const after = jest.fn();
+	const plugin = zohoworkdrive({
+		webhookHooks: { workflows: { event: { after } } },
+	});
+	expect(plugin.webhookHooks?.workflows?.event?.after).toBe(after);
+});
+
+test('accepts a payload already verified by Hub without a local key', async () => {
+	const payload = {
+		data: [
+			{ webhook_id: 'workdrive-fixture-webhook', event_type: 'file_create' },
+		],
+	};
+	await expect(
+		workflowEvent.handler({} as ZohoWorkDriveContext, {
+			headers: {},
+			payload,
+			rawBody: JSON.stringify(payload),
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
+});

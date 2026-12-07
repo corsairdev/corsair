@@ -82,10 +82,9 @@ export const workflowEvent: CorsairWebhook<
 		const { rawBody } = request;
 		const signature = getHeader(request.headers, signatureHeader);
 		if (
-			!ctx.key ||
 			!rawBody ||
-			!signature ||
-			!authentic(ctx.key, rawBody, signature)
+			(!request.hubVerified &&
+				(!ctx.key || !signature || !authentic(ctx.key, rawBody, signature)))
 		) {
 			return {
 				success: false,

@@ -104,11 +104,12 @@ export type ZohoWorkDriveApiDomainKeys = {
  * that fails throws.
  */
 export async function resolveZohoWorkDriveRegion(ctx: {
-	options: { region?: ZohoWorkDriveRegion };
+	options: { region?: ZohoWorkDriveRegion; key?: string };
 	keys?: ZohoWorkDriveApiDomainKeys;
 }): Promise<ZohoWorkDriveRegion | undefined> {
 	// A read that fails throws: falling back would send this call to another
 	// data center than a read that worked elsewhere in the same operation.
+	if (ctx.options.key) return ctx.options.region;
 	const readDomain = ctx.keys?.get_api_domain;
 	const stored = readDomain
 		? await tryGetStoredKey(() => readDomain.call(ctx.keys))
@@ -181,7 +182,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type ZohoWorkDriveCallContext = {
 	key: string;
-	options: { baseUrl?: string; region?: ZohoWorkDriveRegion };
+	options: { baseUrl?: string; region?: ZohoWorkDriveRegion; key?: string };
 	keys?: ZohoWorkDriveApiDomainKeys;
 };
 
@@ -260,6 +261,11 @@ export function baseUrlOf(
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return zohoworkdriveApiBase(ctx.options.region);
 	const url = new URL(configured);
+	if (url.search || url.hash || url.username || url.password) {
+		throw new Error(
+			'ZohoWorkDrive baseUrl must not include credentials, a query or a fragment',
+		);
+	}
 	// The token travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -343,6 +349,7 @@ export async function makeZohoWorkDriveRequest(
 		options.rawPathValues,
 		options.noAuth,
 	);
+	const readRawIds = Boolean(false) && !options.responseType;
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -351,11 +358,13 @@ export async function makeZohoWorkDriveRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
+		...(options.responseType || readRawIds
+			? { responseType: 'binary' as const }
+			: {}),
 	};
 	const rateLimitConfig = ZOHOWORKDRIVE_RATE_LIMIT_CONFIG;
 	const temporaryRateCodes: readonly string[] = [];
-	const inspectQuotaCode = temporaryRateCodes.length > 0;
+	const inspectQuotaCode = temporaryRateCodes.length > 0 || Boolean(false);
 	const transportConfig =
 		options.singleAttempt || inspectQuotaCode
 			? { ...rateLimitConfig, maxRetries: 0 }
@@ -367,8 +376,15 @@ export async function makeZohoWorkDriveRequest(
 			const raw = await request<unknown>(config, requestOptions, {
 				rateLimitConfig: transportConfig,
 			});
-			const result = options.responseType ? raw : decodeJsonText(raw);
+			const result = readRawIds
+				? decodeExactIds(raw)
+				: options.responseType
+					? raw
+					: decodeJsonText(raw);
 			checkProviderResult(result, requestOptions, base);
+			if (false && options.responseType === 'binary') {
+				checkProviderResult(jsonErrorCandidate(result), requestOptions, base);
+			}
 			return result;
 		} catch (error) {
 			if (!(error instanceof ApiError)) throw error;
@@ -377,11 +393,13 @@ export async function makeZohoWorkDriveRequest(
 				body && typeof body === 'object' && 'code' in body
 					? body.code
 					: undefined;
-			if (
-				error.status === 429 &&
-				attempt < retryBudget &&
-				temporaryRateCodes.includes(String(code))
-			) {
+			const retryable =
+				temporaryRateCodes.length > 0
+					? temporaryRateCodes.includes(String(code))
+					: !/\b(?:daily|monthly)\b.{0,80}\b(?:limit|quota|exhausted)\b/i.test(
+							zohoworkdriveErrorMessage(error.status, error.statusText, body),
+						);
+			if (error.status === 429 && attempt < retryBudget && retryable) {
 				const delay =
 					error.retryAfter ??
 					rateLimitConfig.initialRetryDelay *
@@ -391,10 +409,18 @@ export async function makeZohoWorkDriveRequest(
 				);
 				continue;
 			}
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				requestOptions,
+			);
 		}
 	}
 }
+
+const providerErrorStatuses: Readonly<Record<string, number>> = {};
 
 function checkProviderResult(
 	result: unknown,
@@ -421,8 +447,7 @@ function checkProviderResult(
 		(typeof code !== 'string' || !/^[A-Z0-9_]{1,50}$/.test(code))
 	)
 		return;
-	const statuses: Readonly<Record<string, number>> = {};
-	const status = statuses[String(code)] ?? 400;
+	const status = providerErrorStatuses[String(code)] ?? 400;
 	throw new ApiError(
 		requestOptions,
 		{
@@ -434,6 +459,78 @@ function checkProviderResult(
 		},
 		zohoworkdriveErrorMessage(status, 'API error', result),
 	);
+}
+
+const idField = /(^id$|_id$|Id$)/i;
+
+function decodeExactIds(value: unknown): unknown {
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		!('bytes' in value) ||
+		!(value.bytes instanceof Uint8Array)
+	) {
+		return value;
+	}
+	if (value.bytes.length === 0) return undefined;
+	const body = new TextDecoder().decode(value.bytes);
+	try {
+		return JSON.parse(
+			body,
+			(key: string, value: unknown, context?: { source?: string }) => {
+				const raw = context?.source;
+				return typeof value === 'number' &&
+					Number.isInteger(value) &&
+					!Number.isSafeInteger(value) &&
+					idField.test(key) &&
+					raw &&
+					/^-?\d+$/.test(raw)
+					? raw
+					: value;
+			},
+		);
+	} catch {
+		throw new Error('ZohoWorkDrive returned invalid JSON');
+	}
+}
+
+function jsonErrorCandidate(value: unknown): unknown {
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		!('bytes' in value) ||
+		!('contentType' in value)
+	)
+		return undefined;
+	const { bytes, contentType } = value;
+	if (
+		!(bytes instanceof Uint8Array) ||
+		bytes.length > 65536 ||
+		typeof contentType !== 'string' ||
+		!/^(application\/json|application\/problem\+json)(?:;|$)/i.test(contentType)
+	)
+		return undefined;
+	try {
+		const document: unknown = JSON.parse(new TextDecoder().decode(bytes));
+		if (!document || typeof document !== 'object') return undefined;
+		const payload = document as Record<string, unknown>;
+		const errorKey: string | undefined = undefined;
+		const envelope = errorKey ? payload[errorKey] : payload;
+		if (!envelope || typeof envelope !== 'object') return undefined;
+		const fields = envelope as Record<string, unknown>;
+		const code = fields['code'];
+		const recognized =
+			typeof code === 'string' || typeof code === 'number'
+				? Object.hasOwn(providerErrorStatuses, String(code))
+				: false;
+		return recognized ||
+			(Boolean(errorKey) && typeof fields.message === 'string') ||
+			fields.status === 'error'
+			? document
+			: undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 function decodeJsonText(value: unknown): unknown {
@@ -465,13 +562,14 @@ export function withoutRequestData(
 	key?: string,
 	base: string = ZOHOWORKDRIVE_API_BASE,
 	sensitive: readonly string[] = [],
+	originalRequest: ApiError['request'] = error.request,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(originalRequest),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(decodeJsonText(error.body)), sent);
 	const message = zohoworkdriveErrorMessage(
@@ -693,7 +791,24 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false);
+	if (
+		typeof request.body === 'string' &&
+		request.mediaType?.startsWith('application/x-www-form-urlencoded')
+	) {
+		new URLSearchParams(request.body).forEach((value, key) =>
+			visit(value, 0, SECRET_KEY.test(key)),
+		);
+	}
 	visit(request.query, 0, false);
+	for (const value of Object.values(request.query ?? {})) {
+		if (typeof value !== 'string' || !/^[{[]/.test(value)) continue;
+		try {
+			visit(JSON.parse(value), 0, true);
+		} catch {
+			// The original query value is already included above.
+		}
+	}
+	visit(request.headers, 0, true);
 	visit(request.path, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
@@ -707,10 +822,12 @@ function escapeRegExp(text: string): string {
 /** Replaces every sent string inside an error body with [REDACTED]. */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		let text = value.replace(
+			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
+			REDACTED,
+		);
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -840,9 +957,10 @@ export function zohoworkdriveRequestUrl(
 
 function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	const header = value.trim();
+	if (/^\d+$/.test(header)) return Number(header) * 1000;
+	const date = Date.parse(header);
+	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
 
 /**
@@ -951,7 +1069,13 @@ export async function makeZohoWorkDriveHeaderPagedRequest(
 			checkProviderResult(body, requestOptions, base);
 		} catch (error) {
 			if (error instanceof ApiError)
-				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+				throw withoutRequestData(
+					error,
+					ctx.key,
+					base,
+					options.sensitive,
+					requestOptions,
+				);
 			throw error;
 		}
 		return { body, header: response.headers.get(header) };
