@@ -44,10 +44,13 @@ describe('googlesearchconsole plugin definition', () => {
 	const plugin = googlesearchconsole();
 	const meta = metaOf(plugin);
 
-	it('registers as googlesearchconsole with oauth_2 auth only', () => {
+	it('registers as googlesearchconsole with oauth_2 by default, plus managed', () => {
 		expect(plugin.id).toBe('googlesearchconsole');
 		expect(plugin.options?.authType).toBe('oauth_2');
-		expect(Object.keys(googleSearchConsoleAuthConfig)).toEqual(['oauth_2']);
+		expect(Object.keys(googleSearchConsoleAuthConfig)).toEqual([
+			'oauth_2',
+			'managed',
+		]);
 	});
 
 	it('requests the webmasters scope, which covers reads and the sitemap writes', () => {

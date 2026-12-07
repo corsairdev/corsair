@@ -1,0 +1,94 @@
+# Display copy for the generated docs and the catalog, plus one call example
+# per operation. docs-examples.test.ts parses every example with its input schema.
+displayName: Pocket
+domain: heypocket.com
+description: "Read and search your Pocket AI recorder's recordings, transcripts and summaries, upload audio, list tags and folders, receive signed recording webhooks, and administer a Pocket organization: members, invites, API keys, shared templates, recordings, analytics and webhooks (35 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Pocket (heypocket.com) is an AI voice recorder: the device and app record conversations and Pocket writes the transcript, summary, action items and mind map. Create an API key in the Pocket app under **Settings > Developers > API Keys** (`pk_...`). Things to know before you write:
+
+  - **Which key.** A personal key (read only, or read and write) reaches your own recordings, transcripts, search, tags and folders, and `recordings.createUploadUrl` with write access. The `organization.*` and `users.*` operations need an organization API key, which comes with Pocket Enterprise; a personal key gets 401 or 403 there. `orgId` is the Workspace ID under Settings > Developers.
+  - **Transcripts and summaries.** `recordings.list` returns recordings without content; `recordings.get` adds the transcript segments and the summarizations (keyed by summarization ID, each with the summary markdown, action items and mind maps). `recordings.search` searches all of it.
+  - **Uploading audio.** `recordings.createUploadUrl` creates a recording and returns a pre-signed `upload_url`; PUT the audio file there with its content type. Pocket then transcribes and summarizes it and sends `transcription.completed` and `summary.completed`.
+  - **Webhooks.** Add a webhook in Settings > Developers > Webhooks (or `organization.webhooks.create`) and store its signing secret as the account's webhook signature. Pocket signs each delivery with HMAC-SHA256 over `{timestamp}.{body}` (`X-HeyPocket-Signature`, `X-HeyPocket-Timestamp`); the plugin refuses unsigned or stale deliveries.
+  - **Paging.** `recordings.list` and `users.list` take `page` and `limit`; `organization.recordings.list` also takes `cursor` (`pagination.next_cursor`).
+examples:
+  read:
+    path: recordings.list
+    title: List recent recordings
+    args: {"start_date": "2026-11-01", "limit": 10}
+  write:
+    path: recordings.createUploadUrl
+    title: Upload a recording
+    args: {"file_name": "standup.mp3", "content_type": "audio/mpeg", "title": "Team standup"}
+apiExamples:
+  folders.list:
+    args: {}
+  organization.apiKeys.create:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "name": "CI pipeline", "scopes": ["recordings:read", "templates:read"]}
+  organization.apiKeys.delete:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "keyId": "key_abc123"}
+  organization.apiKeys.get:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "keyId": "key_abc123"}
+  organization.apiKeys.list:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6"}
+  organization.getAnalytics:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "start_date": "2026-11-01", "end_date": "2026-11-30"}
+  organization.invites.accept:
+    args: {"token": "inv_token_example"}
+  organization.invites.resend:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "inviteId": "inv_abc123"}
+  organization.invites.revoke:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "inviteId": "inv_abc123"}
+  organization.invites.send:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "email": "ada@example.com", "role": "viewer"}
+  organization.members.update:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "userId": "usr_002", "role": "admin"}
+  organization.recordings.delete:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "recordingId": "rec_abc123"}
+  organization.recordings.get:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "recordingId": "rec_abc123", "include": ["transcript", "summary"]}
+  organization.recordings.list:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "startDate": "2026-11-01", "endDate": "2026-11-30", "limit": 20}
+  organization.recordings.update:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "recordingId": "rec_abc123", "title": "Team standup, week 48"}
+  organization.templates.create:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "name": "Sales call debrief", "sections": [{"title": "Key takeaways", "prompt": "List the main outcomes"}, {"title": "Action items", "prompt": "Extract follow-up tasks"}]}
+  organization.templates.delete:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "templateId": "tpl_abc123"}
+  organization.templates.get:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "templateId": "tpl_abc123"}
+  organization.templates.list:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6"}
+  organization.templates.update:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "templateId": "tpl_abc123", "name": "Sales call debrief v2"}
+  organization.webhooks.create:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "webhook": {"url": "https://example.com/hooks/pocket", "events": ["summary.completed"]}}
+  organization.webhooks.delete:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "webhookId": "wh_abc123"}
+  organization.webhooks.get:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "webhookId": "wh_abc123"}
+  organization.webhooks.list:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6"}
+  organization.webhooks.test:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "webhookId": "wh_abc123"}
+  organization.webhooks.update:
+    args: {"orgId": "d8a4dd6f-6457-41a9-9c12-cfe27f35b8e6", "webhookId": "wh_abc123", "webhook": {"events": ["summary.completed", "recording.created"]}}
+  recordings.createUploadUrl:
+    args: {"file_name": "standup.mp3", "content_type": "audio/mpeg", "title": "Team standup", "duration": 900}
+  recordings.get:
+    args: {"id": "31096f39-ab79-4ffa-b746-d96aaff39122", "include_summarizations": false}
+  recordings.getAudioUrl:
+    args: {"id": "31096f39-ab79-4ffa-b746-d96aaff39122", "expires_in": 300}
+  recordings.list:
+    args: {"start_date": "2026-11-01", "end_date": "2026-11-30", "limit": 10}
+  recordings.search:
+    args: {"query": "launch date decisions", "limit": 5}
+  tags.list:
+    args: {}
+  users.getSettings:
+    args: {"user_id": "usr_001", "include": ["profile", "preferences"]}
+  users.list:
+    args: {"q": "ada", "limit": 25}
+  users.updateSettings:
+    args: {"user_id": "usr_001", "settings": {"conversation_language": "English (US)"}}

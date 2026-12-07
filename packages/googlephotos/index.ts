@@ -12,6 +12,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { AlbumsEndpoints, MediaItemsEndpoints } from './endpoints';
 import type {
 	GooglePhotosEndpointInputs,
@@ -25,7 +26,7 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { GooglePhotosSchema } from './schema';
 
 export type GooglePhotosPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	hooks?: InternalGooglePhotosPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof googlePhotosEndpointsNested>;
@@ -40,6 +41,9 @@ export type GooglePhotosPluginOptions = {
  */
 export const googlePhotosAuthConfig = {
 	oauth_2: {
+		account: [] as const,
+	},
+	managed: {
 		account: [] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -261,6 +265,9 @@ export function googlephotos<const T extends GooglePhotosPluginOptions>(
 		// The Library API has no key auth and does not support service accounts:
 		// every call is made as a signed-in user.
 		keyBuilder: async (ctx: GooglePhotosKeyBuilderContext) => {
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'googlephotos');
+			}
 			if (ctx.authType !== 'oauth_2') {
 				throw new AuthMissingError('googlephotos', 'oauth_2');
 			}

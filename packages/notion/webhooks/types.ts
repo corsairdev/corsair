@@ -162,6 +162,9 @@ export function verifyNotionWebhookSignature(
 	request: WebhookRequest<unknown>,
 	secret: string,
 ): { valid: boolean; error?: string } {
+	if (request.hubVerified === true) {
+		return { valid: true };
+	}
 	if (!secret) {
 		return { valid: false, error: 'Missing webhook secret' };
 	}

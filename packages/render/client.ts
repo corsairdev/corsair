@@ -19,18 +19,6 @@ export class RenderAPIError extends Error {
 	}
 }
 
-// Render explains most 4xx answers in the body's `message` field
-// (for example which filter or plan was rejected); keep it in the error.
-// unknown: the error body is untyped JSON or text; narrowed below.
-const renderErrorDetail = (body: unknown): string | undefined => {
-	if (typeof body === 'string') return body.trim().slice(0, 500) || undefined;
-	if (body && typeof body === 'object' && 'message' in body) {
-		const { message } = body;
-		if (typeof message === 'string' && message) return message.slice(0, 500);
-	}
-	return undefined;
-};
-
 const RENDER_API_BASE = 'https://api.render.com';
 
 // A JSON request body: an object for most writes, an array for replace
@@ -104,9 +92,10 @@ export async function makeRenderRequest<T>(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			const detail = renderErrorDetail(error.body);
+			// Core already puts Render's reason after the status word, redacted;
+			// the raw body stays on `body`.
 			throw new RenderAPIError(
-				detail ? `${error.message}: ${detail}` : error.message,
+				error.message,
 				error.status,
 				undefined,
 				error.retryAfter,

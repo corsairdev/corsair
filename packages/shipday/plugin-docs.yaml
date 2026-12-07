@@ -1,0 +1,98 @@
+displayName: Shipday
+description: Shipday delivery management API integration covering active delivery orders, takeout pickup orders, carriers, on-demand third-party dispatch, partner reporting, and real-time status and driver location webhooks.
+domain: shipday.com
+recommendedAuth: api_key
+overviewNote: |
+  Shipday authenticates requests with `Authorization: Basic <API_KEY>` using your raw Shipday API key (not base64-encoded).
+
+  Use a company API key for dispatch operations. The three `partners.*` operations require a separate partner API key. Put that key in the API key slot of a separate connection. Corsair sends it as `PARTNER-API-KEY` for those routes.
+
+  `orders.query` and `partners.queryOrders` accept inclusive `startCursor` and `endCursor` row positions. Shipday returns the newest matching orders first.
+
+  Key integration notes:
+  - **`orders.progress`** (`/order/progress/{trackingId}`) requires a premium Shipday plan and is rate-limited to 3 requests per minute per `trackingId`.
+  - **Delivery vs. pickup orders**: Delivery orders use `orderNo`, `orderItems`, `tip`, and `totalCost` on `orders.update`, whereas `orders.create` uses `orderNumber`, `orderItem`, `tips`, and `totalOrderCost`. Pickup (takeout) orders live under `/pickup-orders` and return HTTP 204 No Content on `pickupOrders.delete`.
+  - **Webhooks**: Shipday sends `orders.statusUpdated` (`POST` on order lifecycle changes, including `ORDER_PIKEDUP` with Shipday's wire spelling) and `carriers.locationUpdated` (Beta `LOCATION_UPDATE` events). Configure an optional validation token (up to 32 characters) via `webhookSecret` or `keys.set_webhook_signature` to verify the `token` header in constant time.
+examples:
+  read:
+    path: orders.list
+    title: Retrieve active delivery orders
+    args: {}
+  write:
+    path: orders.create
+    title: Insert a delivery order
+    args:
+      orderNumber: "99qT5A"
+      customerName: "John Mason"
+      customerAddress: "556 Crestlake Dr, San Francisco, CA 94132, USA"
+      customerPhoneNumber: "+14152392212"
+      restaurantName: "Popeyes Louisiana Kitchen"
+      restaurantAddress: "890 Geneva Ave, San Francisco, CA 94112, United States"
+exampleWebhook:
+  path: orders.statusUpdated
+  note: "Fires when an order is assigned, started, picked up, delivered, failed, or has POD uploaded."
+  after: |
+    console.log('Order event:', result.data?.event, result.data?.order_status);
+apiExamples:
+  orders.list:
+    call: "{}"
+  orders.create:
+    call: "{ orderNumber: '99qT5A', customerName: 'John Mason', customerAddress: '556 Crestlake Dr, San Francisco, CA 94132, USA', customerPhoneNumber: '+14152392212', restaurantName: 'Popeyes Louisiana Kitchen', restaurantAddress: '890 Geneva Ave, San Francisco, CA 94112, United States' }"
+  orders.get:
+    call: "{ orderNumber: 'TEST-01' }"
+  orders.query:
+    call: "{ startCursor: 1, endCursor: 25 }"
+  orders.assign:
+    call: "{ orderId: 6355523, carrierId: 100 }"
+  orders.delete:
+    call: "{ orderId: 6355523 }"
+  orders.setStatus:
+    call: "{ orderId: 6355523, status: 'READY_TO_DELIVER' }"
+  orders.setReadyToPickup:
+    call: "{ orderId: 6355523, readyToPickup: true }"
+  orders.update:
+    call: "{ orderId: 6355523, orderNo: '99', customerName: 'John Mason', customerAddress: '556 Crestlake Dr, San Francisco, CA 94132, USA', customerEmail: 'john@example.com', customerPhoneNumber: '+14152392212', restaurantName: 'Popeyes Louisiana Kitchen', restaurantAddress: '890 Geneva Ave, San Francisco, CA 94112, United States' }"
+  orders.progress:
+    call: "{ trackingId: 'bHZu1221w', isStaticDataRequired: true }"
+  orders.unassign:
+    call: "{ orderId: 6355523 }"
+  pickupOrders.create:
+    call: "{ orderNumber: '99qT5A', restaurant: { name: 'Popeyes Louisiana Kitchen', address: '890 Geneva Ave, San Francisco, CA 94112, United States' }, customer: { name: 'John Mason', phone: '+14152392212' } }"
+  pickupOrders.get:
+    call: "{ orderId: 643528 }"
+  pickupOrders.update:
+    call: "{ orderId: 643528, orderNumber: '99qT5A', restaurant: { name: 'Popeyes Louisiana Kitchen', address: '890 Geneva Ave, San Francisco, CA 94112, United States' }, customer: { name: 'John Mason', phone: '+14152392212' }, status: 'READY' }"
+  pickupOrders.delete:
+    call: "{ orderId: 643528 }"
+  carriers.list:
+    call: "{}"
+  carriers.create:
+    call: "{ name: 'Test Driver', email: 'driver@example.com', phoneNumber: '+14155550100' }"
+  carriers.delete:
+    call: "{ carrierId: 100 }"
+  onDemand.listServices:
+    call: "{}"
+  onDemand.estimate:
+    call: "{ orderId: 6355523 }"
+  onDemand.getDetails:
+    call: "{ orderId: 6355523 }"
+  onDemand.cancel:
+    call: "{ orderId: 6355523 }"
+  partners.queryOrders:
+    call: "{ companyId: '100, 101', startCursor: 1, endCursor: 25 }"
+  partners.listMembers:
+    call: "{}"
+  partners.listMemberOrders:
+    call: "{ companyId: 100 }"
+  onDemand.availability:
+    call: "{ pickupAddress: '1 Wall St, New York, NY 10005, USA', deliveryAddress: '1000 5th Ave, New York, NY 10028, USA' }"
+  onDemand.assign:
+    call: "{ name: 'DoorDash', orderId: 1234, estimateReference: '1', podType: 'PHOTO' }"
+apiNotes:
+  orders.progress: "Requires a Shipday premium plan and is limited to 3 requests per minute per `trackingId`. When `isStaticDataRequired` is `false`, `fixedData` is returned as `null`."
+  orders.update: "Uses `orderNo`, `orderItems`, `tip`, and `totalCost` (matching Shipday's `/order/edit/{orderId}` schema), and requires `customerEmail`."
+  pickupOrders.delete: "Returns HTTP 204 No Content on success and permanently deletes the pickup order."
+  pickupOrders.create: "Accounts without the pickup feature get HTTP 400 with `Pickup order feature is not available.`"
+  onDemand.estimate: "Returns one row per delivery service. A service that can't take the order comes back as a row with `error: true` and a `failureCode` such as `TPD_OUTSIDE_SERVICE_AREA`."
+  onDemand.getDetails: "Returns `null` when the order has no third-party delivery (Shipday answers 200 with an empty body)."
+  carriers.list: "Shipday returns carrier coordinates under `carrrierLocationLat` and `carrrierLocationLng` (triple `r`)."

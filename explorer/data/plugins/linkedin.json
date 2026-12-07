@@ -6,10 +6,11 @@
   "authTypes": ["oauth_2"],
   "defaultAuthType": "oauth_2",
   "counts": {
-    "api": 22,
+    "api": 28,
     "webhooks": 0,
     "db": 1
   },
+  "docsUrl": "https://learn.microsoft.com/linkedin",
   "auth": [
     {
       "authType": "oauth_2",
@@ -25,18 +26,54 @@
   ],
   "api": [
     {
-      "path": "linkedin.api.ads.getAudienceCounts",
-      "shortPath": "ads.getAudienceCounts",
-      "description": "Retrieve audience size counts for targeting criteria.",
+      "path": "linkedin.api.ads.getAnalytics",
+      "shortPath": "ads.getAnalytics",
+      "description": "Retrieve ad performance (impressions, clicks, spend) for accounts, campaign groups or campaigns. Scope: r_ads_reporting.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "target",
+            "key": "pivot",
             "optional": false,
-            "type": "Record<string, any>",
-            "description": "Targeting criteria to estimate audience size for, as a LinkedIn targeting object (e.g. { and: [ { or: [...] }] })."
+            "type": "COMPANY | ACCOUNT | SHARE | CAMPAIGN | CREATIVE | CAMPAIGN_GROUP | CONVERSION | CONVERSATION_NODE | CONVERSATION_NODE_OPTION_INDEX | SERVING_LOCATION | CARD_INDEX | MEMBER_COMPANY_SIZE | MEMBER_INDUSTRY | MEMBER_SENIORITY | MEMBER_JOB_TITLE | MEMBER_JOB_FUNCTION | MEMBER_COUNTRY_V2 | MEMBER_REGION_V2 | MEMBER_COUNTY | MEMBER_COMPANY | MEMBER_DESIGNATED_MARKET_AREA | PLACEMENT_NAME | IMPRESSION_DEVICE_TYPE | EVENT_STAGE",
+            "description": "What each row is grouped by, e.g. CAMPAIGN or CREATIVE."
+          },
+          {
+            "key": "time_granularity",
+            "optional": false,
+            "type": "ALL | DAILY | MONTHLY | YEARLY",
+            "description": "ALL for one row per pivot value, or DAILY/MONTHLY/YEARLY rows."
+          },
+          {
+            "key": "date_range",
+            "optional": false,
+            "type": "{ start: { year: number, month: number, day: number }, end?: { year: number, month: number, day: number } }",
+            "description": "Reporting date range."
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "string[]",
+            "description": "Ad account IDs or URNs (urn:li:sponsoredAccount:...) to report on."
+          },
+          {
+            "key": "campaigns",
+            "optional": true,
+            "type": "string[]",
+            "description": "Campaign IDs or URNs (urn:li:sponsoredCampaign:...) to report on."
+          },
+          {
+            "key": "campaign_groups",
+            "optional": true,
+            "type": "string[]",
+            "description": "Campaign group IDs or URNs (urn:li:sponsoredCampaignGroup:...) to report on."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Metrics to return, up to 20 (e.g. impressions, clicks, costInLocalCurrency, dateRange, pivotValues). Without it LinkedIn returns impressions and clicks; list dateRange and pivotValues to keep them."
           }
         ]
       },
@@ -45,9 +82,40 @@
         "fields": [
           {
             "key": "elements",
+            "optional": false,
+            "type": "{ pivotValues?: string[], dateRange?: { start?: { year?: number, month?: number, day?: number }, end?: { year?: number, month?: number, day?: number } }, impressions?: number, clicks?: number, costInLocalCurrency?: string }[]"
+          },
+          {
+            "key": "paging",
             "optional": true,
-            "type": "Record<string, any>[]",
-            "description": "Audience size entries for the given targeting criteria."
+            "type": "{ start?: number, count?: number, total?: number, links?: Record<string, any>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "linkedin.api.ads.getAudienceCounts",
+      "shortPath": "ads.getAudienceCounts",
+      "description": "Estimate the audience size for ad targeting criteria. Needs the Advertising API product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "{ include: { and: { or: Record<string, string[]> }[] }, exclude?: { or: Record<string, string[]> } }",
+            "description": "A targetingCriteria object, e.g. { include: { and: [ { or: { \"urn:li:adTargetingFacet:locations\": [\"urn:li:geo:102221843\"] } } ] } }."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ total?: number, active?: number }[]"
           },
           {
             "key": "paging",
@@ -60,7 +128,7 @@
     {
       "path": "linkedin.api.ads.getTargetingFacets",
       "shortPath": "ads.getTargetingFacets",
-      "description": "Retrieve available LinkedIn ad targeting facets.",
+      "description": "List LinkedIn ad targeting facets. Needs the Advertising API product.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -70,38 +138,55 @@
         "kind": "object",
         "fields": [
           {
-            "key": "facets",
-            "optional": true,
-            "type": "Record<string, any>[]",
-            "description": "Available targeting facets."
+            "key": "elements",
+            "optional": false,
+            "type": "{ facetName?: string, adTargetingFacetUrn?: string, entityTypes?: string[], availableEntityFinders?: string[] }[]"
           },
           {
-            "key": "elements",
+            "key": "paging",
             "optional": true,
-            "type": "Record<string, any>[]"
+            "type": "{ start?: number, count?: number, total?: number, links?: Record<string, any>[] }"
           }
         ]
       }
     },
     {
-      "path": "linkedin.api.ads.searchTargetingEntities",
-      "shortPath": "ads.searchTargetingEntities",
-      "description": "Search LinkedIn ad targeting entities via typeahead.",
+      "path": "linkedin.api.ads.listAccounts",
+      "shortPath": "ads.listAccounts",
+      "description": "List the ad accounts the authenticated member can access. Scope: r_ads.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "query",
-            "optional": false,
-            "type": "string",
-            "description": "Typeahead search query for targeting entities."
+            "key": "status",
+            "optional": true,
+            "type": "(ACTIVE | DRAFT | CANCELED | PENDING_DELETION | REMOVED)[]",
+            "description": "Only return accounts in these statuses."
           },
           {
             "key": "type",
             "optional": true,
+            "type": "(BUSINESS | ENTERPRISE)[]",
+            "description": "Only return accounts of these types."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, up to 1,000."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
             "type": "string",
-            "description": "Optional facet type to scope the search (e.g. locations, titles, industries)."
+            "description": "metadata.nextPageToken from the previous page."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "ASCENDING | DESCENDING",
+            "description": "Sort by ID. LinkedIn defaults to ASCENDING."
           }
         ]
       },
@@ -110,9 +195,132 @@
         "fields": [
           {
             "key": "elements",
+            "optional": false,
+            "type": "{ id?: number, name?: string, currency?: string, status?: string, type?: string, reference?: string, test?: boolean, servingStatuses?: string[], changeAuditStamps?: Record<string, any>, version?: Record<string, any> }[]"
+          },
+          {
+            "key": "metadata",
             "optional": true,
-            "type": "Record<string, any>[]",
-            "description": "Matching targeting entities."
+            "type": "{ nextPageToken?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "linkedin.api.ads.listCampaigns",
+      "shortPath": "ads.listCampaigns",
+      "description": "List the campaigns in an ad account. Scope: r_ads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ad_account",
+            "optional": false,
+            "type": "string",
+            "description": "Ad account ID (e.g. 507404993) or URN (urn:li:sponsoredAccount:507404993)."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(ACTIVE | PAUSED | ARCHIVED | COMPLETED | CANCELED | DRAFT | PENDING_DELETION | REMOVED)[]",
+            "description": "Only return campaigns in these statuses. Defaults to every status except PENDING_DELETION and REMOVED, since LinkedIn requires a search criterion."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(TEXT_AD | SPONSORED_UPDATES | SPONSORED_INMAILS | DYNAMIC)[]",
+            "description": "Only return campaigns of these types."
+          },
+          {
+            "key": "campaign_group",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only return campaigns in these campaign groups (urn:li:sponsoredCampaignGroup:...)."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, up to 1,000."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "metadata.nextPageToken from the previous page."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "ASCENDING | DESCENDING",
+            "description": "Sort by ID. LinkedIn defaults to ASCENDING."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ id?: number, name?: string, account?: string, campaignGroup?: string, status?: string, type?: string, costType?: string, dailyBudget?: { amount?: string, currencyCode?: string }, totalBudget?: { amount?: string, currencyCode?: string }, unitCost?: { amount?: string, currencyCode?: string }, runSchedule?: { start?: number, end?: number }, targetingCriteria?: Record<string, any>, locale?: Record<string, any>, servingStatuses?: string[], test?: boolean, changeAuditStamps?: Record<string, any> }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ nextPageToken?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "linkedin.api.ads.searchTargetingEntities",
+      "shortPath": "ads.searchTargetingEntities",
+      "description": "Search ad targeting entities in one facet by typeahead. Needs the Advertising API product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Partial text to match, e.g. \"softw\"."
+          },
+          {
+            "key": "facet",
+            "optional": true,
+            "type": "string",
+            "description": "Facet to search: a facet name such as locations, titles, industries or skills, or a facet URN (urn:li:adTargetingFacet:locations). Required unless type is set."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Older name for facet, kept for existing callers. Used only when facet is not set."
+          },
+          {
+            "key": "entity_type",
+            "optional": true,
+            "type": "AGE | COMPANY | COMPANY_SIZE | DEGREE | FIELD_OF_STUDY | FUNCTION | GENDER | GROUP | INDUSTRY | INTEREST | LOCALE | SCHOOL | SENIORITY | SKILL | TITLE | YEARS_OF_EXPERIENCE | MEMBER_BEHAVIOR",
+            "description": "Only return entities of this type."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ language: string, country: string }",
+            "description": "Language for entity names. LinkedIn defaults to en_US."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ urn?: string, name?: string, facetUrn?: string }[]"
           },
           {
             "key": "paging",
@@ -125,7 +333,7 @@
     {
       "path": "linkedin.api.comments.create",
       "shortPath": "comments.create",
-      "description": "Create a comment on a LinkedIn share, UGC post, or comment.",
+      "description": "Comment on a LinkedIn post, or reply to a comment. Scopes: w_member_social or w_organization_social per the Posts API. The 202611 Comments reference lists the Community Management *_feed scopes instead; which it enforces is unconfirmed.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -134,7 +342,7 @@
             "key": "commented_on_urn",
             "optional": false,
             "type": "string",
-            "description": "URN of the object being commented on: a share, UGC post, or parent comment."
+            "description": "URN of what is being commented on: a post (urn:li:share:..., urn:li:ugcPost:..., urn:li:activity:...) or, for a reply, the parent comment URN (urn:li:comment:(...))."
           },
           {
             "key": "actor",
@@ -146,7 +354,7 @@
             "key": "message",
             "optional": false,
             "type": "string",
-            "description": "The text of the comment (max 3000 characters)."
+            "description": "The text of the comment."
           }
         ]
       },
@@ -157,22 +365,58 @@
             "key": "id",
             "optional": true,
             "type": "string",
-            "description": "The URN of the created comment."
+            "description": "The comment ID."
           },
           {
-            "key": "message",
+            "key": "commentUrn",
             "optional": true,
             "type": "string",
-            "description": "The comment text."
+            "description": "Comment URN, usable as the parent of a reply."
+          },
+          {
+            "key": "actor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "string"
           },
           {
             "key": "object",
             "optional": true,
             "type": "string",
-            "description": "The URN the comment was posted on."
+            "description": "URN of the post that holds the comment."
+          },
+          {
+            "key": "parentComment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ text?: string, attributes?: Record<string, any>[] }",
+            "description": "The comment text and any mentions."
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "{ actor?: string, impersonator?: string, time?: number }"
           },
           {
             "key": "lastModified",
+            "optional": true,
+            "type": "{ actor?: string, impersonator?: string, time?: number }"
+          },
+          {
+            "key": "likesSummary",
             "optional": true,
             "type": "Record<string, any>"
           }
@@ -180,9 +424,53 @@
       }
     },
     {
+      "path": "linkedin.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "List comments on a LinkedIn post or comment. Scope: r_organization_social per the Posts API. The 202611 Comments reference lists the Community Management *_feed scopes instead; which it enforces is unconfirmed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_urn",
+            "optional": false,
+            "type": "string",
+            "description": "URN of the post (urn:li:share:..., urn:li:ugcPost:..., urn:li:activity:...) or comment whose comments to list."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based index of the first result to return."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ id?: string, commentUrn?: string, actor?: string, agent?: string, object?: string, parentComment?: string, message?: { text?: string, attributes?: Record<string, any>[] }, content?: Record<string, any>[], created?: { actor?: string, impersonator?: string, time?: number }, lastModified?: { actor?: string, impersonator?: string, time?: number }, likesSummary?: Record<string, any> }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ start?: number, count?: number, total?: number, links?: Record<string, any>[] }"
+          }
+        ]
+      }
+    },
+    {
       "path": "linkedin.api.images.get",
       "shortPath": "images.get",
-      "description": "Retrieve details of a single LinkedIn image by URN.",
+      "description": "Retrieve a LinkedIn image (status, download URL) by URN. Scopes: w_organization_social or rw_ads.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -191,7 +479,7 @@
             "key": "image_urn",
             "optional": false,
             "type": "string",
-            "description": "The image URN (e.g. urn:li:image:C4D22...) whose details to retrieve."
+            "description": "The image URN (e.g. urn:li:image:C4E10AQFn10iWtKexVA) whose details to retrieve."
           }
         ]
       },
@@ -213,7 +501,7 @@
             "key": "status",
             "optional": true,
             "type": "string",
-            "description": "UPLOADING, AVAILABLE, WAITING_UPLOAD, etc."
+            "description": "WAITING_UPLOAD, PROCESSING, AVAILABLE or PROCESSING_FAILED."
           },
           {
             "key": "downloadUrl",
@@ -221,9 +509,29 @@
             "type": "string | null"
           },
           {
-            "key": "original",
+            "key": "downloadUrlExpiresAt",
             "optional": true,
-            "type": "{ size?: string, width?: number, height?: number }"
+            "type": "number"
+          },
+          {
+            "key": "altText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "aspectRatioHeight",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "aspectRatioWidth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mediaLibraryMetadata",
+            "optional": true,
+            "type": "{ associatedAccount?: string, assetName?: string, mediaLibraryStatus?: string }"
           }
         ]
       }
@@ -231,7 +539,7 @@
     {
       "path": "linkedin.api.images.initializeUpload",
       "shortPath": "images.initializeUpload",
-      "description": "Initialize a LinkedIn image upload and return an upload URL.",
+      "description": "Start a LinkedIn image upload: returns an upload URL and the image URN to attach to a post. Scopes: w_member_social, w_organization_social or rw_ads.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -258,34 +566,34 @@
     {
       "path": "linkedin.api.images.list",
       "shortPath": "images.list",
-      "description": "Retrieve LinkedIn image metadata.",
+      "description": "Retrieve LinkedIn images by URN, or an ad account's media-library images. Scopes: w_organization_social or rw_ads.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "owner",
-            "optional": true,
-            "type": "string",
-            "description": "Owner URN. Returns images owned by this member/org."
-          },
-          {
             "key": "urns",
             "optional": true,
             "type": "string[]",
-            "description": "Specific image URNs to fetch in a single batch request."
+            "description": "Image URNs to fetch in one batch request."
+          },
+          {
+            "key": "associated_account",
+            "optional": true,
+            "type": "string",
+            "description": "Ad account URN (urn:li:sponsoredAccount:...) whose media-library images to list, newest first. LinkedIn has no finder by member or organization owner."
           },
           {
             "key": "start",
             "optional": true,
             "type": "number",
-            "description": "Pagination start index."
+            "description": "Zero-based index of the first result to return."
           },
           {
             "key": "count",
             "optional": true,
             "type": "number",
-            "description": "Number of images per page."
+            "description": "Images per page with associated_account, up to 1,000. LinkedIn defaults to 10."
           }
         ]
       },
@@ -295,7 +603,25 @@
           {
             "key": "elements",
             "optional": false,
-            "type": "{ id: string, owner?: string, status?: string, downloadUrl?: string | null, original?: { size?: string, width?: number, height?: number } }[]"
+            "type": "{ id: string, owner?: string, status?: string, downloadUrl?: string | null, downloadUrlExpiresAt?: number, altText?: string, aspectRatioHeight?: number, aspectRatioWidth?: number, mediaLibraryMetadata?: { associatedAccount?: string, assetName?: string, mediaLibraryStatus?: string } }[]",
+            "description": "The images found, in request order for a urns lookup, newest first for an ad account."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "Record<string, { id: string, owner?: string, status?: string, downloadUrl?: string | null, downloadUrlExpiresAt?: number, altText?: string, aspectRatioHeight?: number, aspectRatioWidth?: number, mediaLibraryMetadata?: { associatedAccount?: string, assetName?: string, mediaLibraryStatus?: string } }>"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "Per-URN HTTP status from the batch lookup."
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "Record<string, Record<string, any>>",
+            "description": "Per-URN errors from the batch lookup, e.g. NOT_FOUND."
           },
           {
             "key": "paging",
@@ -308,7 +634,7 @@
     {
       "path": "linkedin.api.images.registerUpload",
       "shortPath": "images.registerUpload",
-      "description": "Register a native image upload for feed shares.",
+      "description": "Start an image upload. Now the same Images API call as images.initializeUpload, which LinkedIn says replaces the Assets API registerUpload; returns value.image and value.uploadUrl.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -317,7 +643,7 @@
             "key": "owner",
             "optional": false,
             "type": "string",
-            "description": "Owner URN for the media asset, e.g. urn:li:person:... or urn:li:organization:...."
+            "description": "Owner URN for the image, e.g. urn:li:person:... or urn:li:organization:...."
           }
         ]
       },
@@ -327,7 +653,7 @@
           {
             "key": "value",
             "optional": false,
-            "type": "{ asset: string, mediaArtifact?: string, uploadMechanism?: Record<string, any> }"
+            "type": "{ image: string, uploadUrl?: string, uploadUrlExpiresAt?: number }"
           }
         ]
       }
@@ -335,127 +661,28 @@
     {
       "path": "linkedin.api.organizations.getCompanyInfo",
       "shortPath": "organizations.getCompanyInfo",
-      "description": "Retrieve organizations where the user has roles.",
+      "description": "List the organizations where the authenticated member holds a role. Scopes: r_organization_admin or rw_organization_admin.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "role_assignee",
-            "optional": true,
-            "type": "string",
-            "description": "Person URN whose organization roles to list. Defaults to the authenticated member."
-          },
-          {
             "key": "role",
             "optional": true,
-            "type": "(ADMINISTRATOR | DIRECT_SPONSORED_CONTENT_POSTER | RECRUITING_POSTER | LEAD_GEN_FORMS_MANAGER | CONTENT_ADMIN | ANALYTICS_ROLE)[]",
-            "description": "Filter to specific organization roles."
+            "type": "ADMINISTRATOR | DIRECT_SPONSORED_CONTENT_POSTER | RECRUITING_POSTER | LEAD_CAPTURE_ADMINISTRATOR | LEAD_GEN_FORMS_MANAGER | ANALYST | CURATOR | CONTENT_ADMINISTRATOR | (ADMINISTRATOR | DIRECT_SPONSORED_CONTENT_POSTER | RECRUITING_POSTER | LEAD_CAPTURE_ADMINISTRATOR | LEAD_GEN_FORMS_MANAGER | ANALYST | CURATOR | CONTENT_ADMINISTRATOR)[]",
+            "description": "Only return this role, e.g. ADMINISTRATOR. LinkedIn filters on one role per request; a one-item array is accepted."
           },
           {
             "key": "state",
             "optional": true,
-            "type": "APPROVED | PENDING | REVOKED",
-            "description": "Filter to ACLs in a given state. Defaults to APPROVED."
+            "type": "APPROVED | REQUESTED | REJECTED | REVOKED",
+            "description": "Only return roles in this state. Defaults to APPROVED."
           },
           {
             "key": "start",
             "optional": true,
             "type": "number",
-            "description": "Zero-based pagination offset into the role list."
-          },
-          {
-            "key": "count",
-            "optional": true,
-            "type": "number",
-            "description": "Maximum number of roles to return per page."
-          }
-        ]
-      },
-      "output": {
-        "kind": "object",
-        "fields": [
-          {
-            "key": "elements",
-            "optional": false,
-            "type": "{ organization?: string, organizationRoleAssignee?: string, role?: string, state?: string }[]"
-          },
-          {
-            "key": "paging",
-            "optional": true,
-            "type": "{ start?: number, count?: number, total?: number, links?: Record<string, any>[] }"
-          }
-        ]
-      }
-    },
-    {
-      "path": "linkedin.api.organizations.getNetworkSize",
-      "shortPath": "organizations.getNetworkSize",
-      "description": "Retrieve the follower count for a LinkedIn organization.",
-      "riskLevel": "read",
-      "input": {
-        "kind": "object",
-        "fields": [
-          {
-            "key": "organization_urn",
-            "optional": false,
-            "type": "string",
-            "description": "The organization URN (e.g. urn:li:organization:2414183) whose follower count to retrieve."
-          }
-        ]
-      },
-      "output": {
-        "kind": "object",
-        "fields": [
-          {
-            "key": "totalFollowerCount",
-            "optional": true,
-            "type": "number",
-            "description": "Total followers of the organization."
-          },
-          {
-            "key": "organizationFollowerCount",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "elements",
-            "optional": true,
-            "type": "Record<string, any>[]"
-          },
-          {
-            "key": "paging",
-            "optional": true,
-            "type": "{ start?: number, count?: number, total?: number, links?: Record<string, any>[] }"
-          }
-        ]
-      }
-    },
-    {
-      "path": "linkedin.api.organizations.getPageStats",
-      "shortPath": "organizations.getPageStats",
-      "description": "Retrieve page statistics for a LinkedIn organization.",
-      "riskLevel": "read",
-      "input": {
-        "kind": "object",
-        "fields": [
-          {
-            "key": "organization_urn",
-            "optional": false,
-            "type": "string",
-            "description": "The organization URN whose page statistics to retrieve."
-          },
-          {
-            "key": "time_integrated",
-            "optional": true,
-            "type": "{ start?: number, end?: number }",
-            "description": "Optional time range for time-bound (aggregate) statistics."
-          },
-          {
-            "key": "start",
-            "optional": true,
-            "type": "number",
-            "description": "Pagination start index."
+            "description": "Zero-based index of the first result to return."
           },
           {
             "key": "count",
@@ -471,7 +698,141 @@
           {
             "key": "elements",
             "optional": false,
-            "type": "Record<string, any>[]",
+            "type": "{ organization?: string, roleAssignee?: string, role?: string, state?: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ start?: number, count?: number, total?: number, links?: Record<string, any>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "linkedin.api.organizations.getFollowerStats",
+      "shortPath": "organizations.getFollowerStats",
+      "description": "Retrieve an organization's follower demographics, or follower gains over time. Scope: rw_organization_admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_urn",
+            "optional": false,
+            "type": "string",
+            "description": "The organization URN, e.g. urn:li:organization:2414183."
+          },
+          {
+            "key": "time_integrated",
+            "optional": true,
+            "type": "{ start?: number, end?: number }",
+            "description": "Optional time range. Without it, LinkedIn returns lifetime follower counts by seniority, industry, function, region and more; with it, daily, weekly or monthly follower gains (last 12 months, up to 2 days ago)."
+          },
+          {
+            "key": "time_granularity",
+            "optional": true,
+            "type": "DAY | WEEK | MONTH",
+            "description": "Bucket size for a time range. Defaults to DAY."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ organizationalEntity?: string, timeRange?: { start?: number, end?: number }, followerGains?: { organicFollowerGain?: number, paidFollowerGain?: number }, followerCountsByAssociationType?: { followerCounts?: { organicFollowerCount?: number, paidFollowerCount?: number } }[], followerCountsBySeniority?: { followerCounts?: { organicFollowerCount?: number, paidFollowerCount?: number } }[], followerCountsByIndustry?: { followerCounts?: { organicFollowerCount?: number, paidFollowerCount?: number } }[], followerCountsByFunction?: { followerCounts?: { organicFollowerCount?: number, paidFollowerCount?: number } }[], followerCountsByStaffCountRange?: { followerCounts?: { organicFollowerCount?: number, paidFollowerCount?: number } }[], followerCountsByGeo?: { followerCounts?: { organicFollowerCount?: number, paidFollowerCount?: number } }[], followerCountsByGeoCountry?: { followerCounts?: { organicFollowerCount?: number, paidFollowerCount?: number } }[] }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ start?: number, count?: number, total?: number, links?: Record<string, any>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "linkedin.api.organizations.getNetworkSize",
+      "shortPath": "organizations.getNetworkSize",
+      "description": "Retrieve an organization's total follower count (networkSizes API). Scope: rw_organization_admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_urn",
+            "optional": false,
+            "type": "string",
+            "description": "The organization URN, e.g. urn:li:organization:2414183."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstDegreeSize",
+            "optional": true,
+            "type": "number",
+            "description": "Total followers of the organization, as LinkedIn returns it."
+          },
+          {
+            "key": "totalFollowerCount",
+            "optional": true,
+            "type": "number",
+            "description": "Same value as firstDegreeSize, kept for existing callers."
+          }
+        ]
+      }
+    },
+    {
+      "path": "linkedin.api.organizations.getPageStats",
+      "shortPath": "organizations.getPageStats",
+      "description": "Retrieve page view and click statistics for an organization. Scope: rw_organization_admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_urn",
+            "optional": false,
+            "type": "string",
+            "description": "The organization URN, e.g. urn:li:organization:2414183."
+          },
+          {
+            "key": "time_integrated",
+            "optional": true,
+            "type": "{ start?: number, end?: number }",
+            "description": "Optional time range. Without it, LinkedIn returns lifetime statistics broken down by region, industry, function and more."
+          },
+          {
+            "key": "time_granularity",
+            "optional": true,
+            "type": "DAY | MONTH",
+            "description": "Bucket size for a time range. Defaults to DAY."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based index of the first result to return."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ organization?: string, timeRange?: { start?: number, end?: number }, totalPageStatistics?: Record<string, any> }[]",
             "description": "Page statistics entries."
           },
           {
@@ -485,7 +846,7 @@
     {
       "path": "linkedin.api.organizations.getShareStats",
       "shortPath": "organizations.getShareStats",
-      "description": "Retrieve share statistics for an organization.",
+      "description": "Retrieve organic post statistics for an organization or specific posts. Scope: rw_organization_admin.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -494,25 +855,31 @@
             "key": "organization_urn",
             "optional": false,
             "type": "string",
-            "description": "The organization URN whose share statistics to retrieve."
+            "description": "The organization URN, e.g. urn:li:organization:2414183."
           },
           {
             "key": "time_integrated",
             "optional": true,
             "type": "{ start?: number, end?: number }",
-            "description": "Optional time range to filter statistics."
+            "description": "Optional time range. Without it, LinkedIn returns lifetime totals (organic only, rolling 12 months). Cannot be combined with shares or ugc_posts."
           },
           {
-            "key": "start",
+            "key": "time_granularity",
             "optional": true,
-            "type": "number",
-            "description": "Pagination start index."
+            "type": "DAY | MONTH",
+            "description": "Bucket size for a time range. Defaults to DAY."
           },
           {
-            "key": "count",
+            "key": "shares",
             "optional": true,
-            "type": "number",
-            "description": "Number of results per page."
+            "type": "string[]",
+            "description": "Share URNs (urn:li:share:...) to return per-post statistics for."
+          },
+          {
+            "key": "ugc_posts",
+            "optional": true,
+            "type": "string[]",
+            "description": "UGC post URNs (urn:li:ugcPost:...) to return per-post statistics for."
           }
         ]
       },
@@ -522,8 +889,8 @@
           {
             "key": "elements",
             "optional": false,
-            "type": "Record<string, any>[]",
-            "description": "Share statistics entries."
+            "type": "{ organizationalEntity?: string, share?: string, ugcPost?: string, timeRange?: { start?: number, end?: number }, totalShareStatistics?: { impressionCount?: number, uniqueImpressionsCount?: number, clickCount?: number, likeCount?: number, commentCount?: number, shareCount?: number, engagement?: number } }[]",
+            "description": "Share statistics entries. Posts with no activity are left out and have counts of 0."
           },
           {
             "key": "paging",
@@ -536,7 +903,7 @@
     {
       "path": "linkedin.api.posts.create",
       "shortPath": "posts.create",
-      "description": "Create a new LinkedIn post for a member or organization.",
+      "description": "Create a LinkedIn post (text, article or image) as a member (w_member_social) or organization (w_organization_social).",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -545,7 +912,7 @@
             "key": "author",
             "optional": false,
             "type": "string",
-            "description": "Author URN. Use urn:li:person:... to post as a person (w_member_social) or urn:li:organization:... to post as an organization (w_organization_social)."
+            "description": "Author URN. Use urn:li:person:... to post as a member (w_member_social) or urn:li:organization:... to post as an organization (w_organization_social)."
           },
           {
             "key": "commentary",
@@ -556,14 +923,14 @@
           {
             "key": "visibility",
             "optional": true,
-            "type": "PUBLIC | CONNECTIONS | LOGGED_IN_MEMBERS",
-            "description": "Who can see the post. Defaults to PUBLIC."
+            "type": "PUBLIC | CONNECTIONS | LOGGED_IN",
+            "description": "Who can see the post: PUBLIC (anyone), CONNECTIONS (1st-degree network) or LOGGED_IN (signed-in members). Defaults to PUBLIC."
           },
           {
             "key": "lifecycleState",
             "optional": true,
-            "type": "PUBLISHED | DRAFT",
-            "description": "PUBLISHED to post immediately, DRAFT to save as a draft."
+            "type": "PUBLISHED",
+            "description": "PUBLISHED is the only lifecycle state LinkedIn accepts when creating a post. Defaults to PUBLISHED."
           },
           {
             "key": "isReshareDisabledByAuthor",
@@ -581,7 +948,7 @@
             "key": "article_title",
             "optional": true,
             "type": "string",
-            "description": "Title for the attached article. Requires article_url."
+            "description": "Title for the attached article, under 400 characters. Required with article_url: LinkedIn does not scrape the URL."
           },
           {
             "key": "article_description",
@@ -590,10 +957,22 @@
             "description": "Description for the attached article. Requires article_url."
           },
           {
+            "key": "article_thumbnail",
+            "optional": true,
+            "type": "string",
+            "description": "Image URN (urn:li:image:...) for the article thumbnail, from images.initializeUpload. Requires article_url."
+          },
+          {
             "key": "image_urn",
             "optional": true,
             "type": "string",
-            "description": "Optional image URN to attach as media."
+            "description": "Optional media URN to attach (urn:li:image:... from images.initializeUpload)."
+          },
+          {
+            "key": "image_alt_text",
+            "optional": true,
+            "type": "string",
+            "description": "Alt text for the attached image. Requires image_urn."
           }
         ]
       },
@@ -604,7 +983,7 @@
             "key": "id",
             "optional": false,
             "type": "string",
-            "description": "The URN of the newly created post."
+            "description": "URN of the new post (urn:li:share:... or urn:li:ugcPost:...), from the x-restli-id header."
           }
         ]
       }
@@ -612,7 +991,7 @@
     {
       "path": "linkedin.api.posts.createArticleShare",
       "shortPath": "posts.createArticleShare",
-      "description": "Create an article or URL share on LinkedIn.",
+      "description": "Share a URL as an article post. Now uses the Posts API (/rest/posts) instead of the legacy /v2/ugcPosts; article_title is required. Scopes: w_member_social or w_organization_social.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -621,7 +1000,7 @@
             "key": "authorUrn",
             "optional": false,
             "type": "string",
-            "description": "Author URN, e.g. urn:li:person:... or urn:li:organization:...."
+            "description": "Author URN, e.g. urn:li:person:... (w_member_social) or urn:li:organization:... (w_organization_social)."
           },
           {
             "key": "text",
@@ -637,9 +1016,9 @@
           },
           {
             "key": "article_title",
-            "optional": true,
+            "optional": false,
             "type": "string",
-            "description": "Optional title for the article."
+            "description": "Title for the article, under 400 characters. Required: the Posts API does not scrape the URL."
           },
           {
             "key": "article_description",
@@ -651,7 +1030,7 @@
             "key": "article_thumbnail",
             "optional": true,
             "type": "string",
-            "description": "Optional thumbnail URL for the article."
+            "description": "Optional thumbnail as an image URN (urn:li:image:...) from images.initializeUpload. The Posts API does not accept a thumbnail URL."
           },
           {
             "key": "visibility",
@@ -662,8 +1041,8 @@
           {
             "key": "lifecycleState",
             "optional": true,
-            "type": "PUBLISHED | DRAFT",
-            "description": "PUBLISHED to post immediately, DRAFT to save as a draft."
+            "type": "PUBLISHED",
+            "description": "PUBLISHED is the only lifecycle state LinkedIn accepts when creating a post. Defaults to PUBLISHED."
           }
         ]
       },
@@ -674,12 +1053,7 @@
             "key": "id",
             "optional": false,
             "type": "string",
-            "description": "The URN of the newly created UGC post."
-          },
-          {
-            "key": "activity",
-            "optional": true,
-            "type": "string"
+            "description": "URN of the new post (urn:li:share:... or urn:li:ugcPost:...), from the x-restli-id header."
           }
         ]
       }
@@ -687,7 +1061,7 @@
     {
       "path": "linkedin.api.posts.delete",
       "shortPath": "posts.delete",
-      "description": "Delete a LinkedIn post via the Posts API.",
+      "description": "Delete a LinkedIn post via the Posts API. Scopes: w_member_social or w_organization_social.",
       "riskLevel": "destructive",
       "irreversible": true,
       "input": {
@@ -697,7 +1071,7 @@
             "key": "post_id",
             "optional": false,
             "type": "string",
-            "description": "The post URN or ID to delete via the Posts API (idempotent, returns 204)."
+            "description": "The post URN (urn:li:share:... or urn:li:ugcPost:...) to delete. Idempotent: LinkedIn returns 204 even if already deleted."
           }
         ]
       },
@@ -716,7 +1090,7 @@
     {
       "path": "linkedin.api.posts.deleteShare",
       "shortPath": "posts.deleteShare",
-      "description": "Delete a LinkedIn post (share) by its share_id.",
+      "description": "Delete a LinkedIn share by ID or URN. Now uses the Posts API; the /v2/shares endpoint is retired. Scopes: w_member_social or w_organization_social.",
       "riskLevel": "destructive",
       "irreversible": true,
       "input": {
@@ -726,7 +1100,7 @@
             "key": "share_id",
             "optional": false,
             "type": "string",
-            "description": "The share ID of the LinkedIn share to delete."
+            "description": "The share ID (e.g. 6844785523593134080) or share URN (urn:li:share:...) to delete."
           }
         ]
       },
@@ -745,7 +1119,7 @@
     {
       "path": "linkedin.api.posts.deleteUgc",
       "shortPath": "posts.deleteUgc",
-      "description": "Delete a UGC post via the legacy v2/ugcPosts endpoint.",
+      "description": "Delete a UGC post by URN. Now uses the Posts API instead of the legacy /v2/ugcPosts. Scopes: w_member_social or w_organization_social.",
       "riskLevel": "destructive",
       "irreversible": true,
       "input": {
@@ -755,7 +1129,7 @@
             "key": "ugc_post_urn",
             "optional": false,
             "type": "string",
-            "description": "The UGC post URN (e.g. urn:li:ugcPost:12345) to delete."
+            "description": "The UGC post URN (e.g. urn:li:ugcPost:12345) or its numeric ID to delete."
           }
         ]
       },
@@ -774,7 +1148,7 @@
     {
       "path": "linkedin.api.posts.getContent",
       "shortPath": "posts.getContent",
-      "description": "Retrieve detailed content of a specific LinkedIn post.",
+      "description": "Retrieve a LinkedIn post by URN. Scope: r_organization_social for organization posts.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -783,7 +1157,13 @@
             "key": "post_urn",
             "optional": false,
             "type": "string",
-            "description": "The post URN (e.g. urn:li:post:1234567890) whose content to retrieve."
+            "description": "The post URN (urn:li:share:... or urn:li:ugcPost:...) whose content to retrieve."
+          },
+          {
+            "key": "view_context",
+            "optional": true,
+            "type": "READER | AUTHOR",
+            "description": "READER (default) returns the post as a reader sees it; AUTHOR includes the author's view, e.g. drafts and failed publishes."
           }
         ]
       },
@@ -793,7 +1173,8 @@
           {
             "key": "id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "The post URN (urn:li:share:... or urn:li:ugcPost:...)."
           },
           {
             "key": "author",
@@ -808,17 +1189,45 @@
           {
             "key": "visibility",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "PUBLIC, CONNECTIONS, LOGGED_IN or CONTAINER."
           },
           {
             "key": "lifecycleState",
             "optional": true,
+            "type": "string",
+            "description": "PUBLISHED, DRAFT, PUBLISH_REQUESTED or PUBLISH_FAILED."
+          },
+          {
+            "key": "lifecycleStateInfo",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "distribution",
+            "optional": true,
+            "type": "{ feedDistribution?: string, targetEntities?: Record<string, any>[], thirdPartyDistributionChannels?: any[] }"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "media, article, multiImage, poll, ... depending on the post."
+          },
+          {
+            "key": "container",
+            "optional": true,
             "type": "string"
           },
           {
-            "key": "createdAt",
+            "key": "contentLandingPage",
             "optional": true,
-            "type": "Record<string, any>"
+            "type": "string"
+          },
+          {
+            "key": "contentCallToActionLabel",
+            "optional": true,
+            "type": "string"
           },
           {
             "key": "isReshareDisabledByAuthor",
@@ -826,14 +1235,88 @@
             "type": "boolean"
           },
           {
-            "key": "media",
+            "key": "reshareContext",
+            "optional": true,
+            "type": "{ parent?: string, root?: string }"
+          },
+          {
+            "key": "adContext",
             "optional": true,
             "type": "Record<string, any>"
           },
           {
-            "key": "content",
+            "key": "createdAt",
             "optional": true,
-            "type": "Record<string, any>"
+            "type": "number",
+            "description": "Epoch milliseconds."
+          },
+          {
+            "key": "publishedAt",
+            "optional": true,
+            "type": "number",
+            "description": "Epoch milliseconds."
+          },
+          {
+            "key": "lastModifiedAt",
+            "optional": true,
+            "type": "number",
+            "description": "Epoch milliseconds."
+          }
+        ]
+      }
+    },
+    {
+      "path": "linkedin.api.posts.list",
+      "shortPath": "posts.list",
+      "description": "List an organization's posts, newest first, with paging. Scope: r_organization_social.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author",
+            "optional": false,
+            "type": "string",
+            "description": "Author URN whose posts to list, e.g. urn:li:organization:2414183."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based index of the first result to return."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Posts per page, up to 100. LinkedIn defaults to 10."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "LAST_MODIFIED | CREATED",
+            "description": "Sort order. LinkedIn defaults to LAST_MODIFIED."
+          },
+          {
+            "key": "view_context",
+            "optional": true,
+            "type": "READER | AUTHOR",
+            "description": "READER (default) returns the post as a reader sees it; AUTHOR includes the author's view, e.g. drafts and failed publishes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ id: string, author?: string, commentary?: string, visibility?: string, lifecycleState?: string, lifecycleStateInfo?: Record<string, any>, distribution?: { feedDistribution?: string, targetEntities?: Record<string, any>[], thirdPartyDistributionChannels?: any[] }, content?: Record<string, any>, container?: string, contentLandingPage?: string, contentCallToActionLabel?: string, isReshareDisabledByAuthor?: boolean, reshareContext?: { parent?: string, root?: string }, adContext?: Record<string, any>, createdAt?: number, publishedAt?: number, lastModifiedAt?: number }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ start?: number, count?: number, total?: number, links?: Record<string, any>[] }"
           }
         ]
       }
@@ -841,7 +1324,7 @@
     {
       "path": "linkedin.api.profile.getMyInfo",
       "shortPath": "profile.getMyInfo",
-      "description": "Fetch the authenticated LinkedIn member's profile.",
+      "description": "Fetch the authenticated member's profile (id, name, picture, email). Scopes: openid, profile, email.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -860,7 +1343,8 @@
           {
             "key": "sub",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "The member ID (OIDC subject)."
           },
           {
             "key": "id",
@@ -893,9 +1377,15 @@
             "type": "string | null"
           },
           {
+            "key": "email_verified",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
             "key": "locale",
             "optional": true,
-            "type": "string | null"
+            "type": "string | null",
+            "description": "e.g. \"en-US\"."
           },
           {
             "key": "vanityName",
@@ -913,7 +1403,7 @@
     {
       "path": "linkedin.api.profile.getPerson",
       "shortPath": "profile.getPerson",
-      "description": "Retrieve a LinkedIn member profile by person ID.",
+      "description": "Retrieve a LinkedIn member profile by person ID. Scope: r_basicprofile; LinkedIn limits lookups of other members to approved developers.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -922,7 +1412,7 @@
             "key": "person_id",
             "optional": false,
             "type": "string",
-            "description": "The LinkedIn member ID of the person whose profile to retrieve."
+            "description": "The member ID, or a person URN (urn:li:person:{id}), of the profile to retrieve."
           },
           {
             "key": "projection",
@@ -964,22 +1454,22 @@
           {
             "key": "firstName",
             "optional": true,
-            "type": "Record<string, any>"
+            "type": "{ localized?: Record<string, string>, preferredLocale?: { country?: string, language?: string } }"
           },
           {
             "key": "lastName",
             "optional": true,
-            "type": "Record<string, any>"
+            "type": "{ localized?: Record<string, string>, preferredLocale?: { country?: string, language?: string } }"
           },
           {
             "key": "headline",
             "optional": true,
-            "type": "Record<string, any>"
+            "type": "{ localized?: Record<string, string>, preferredLocale?: { country?: string, language?: string } }"
           },
           {
             "key": "profilePicture",
             "optional": true,
-            "type": "{ displayImage~?: string, displayImage~:playableStreams?: Record<string, any>[] }"
+            "type": "{ displayImage?: string }"
           }
         ]
       }
@@ -987,7 +1477,7 @@
     {
       "path": "linkedin.api.reactions.list",
       "shortPath": "reactions.list",
-      "description": "List reactions on a LinkedIn entity.",
+      "description": "List reactions on a LinkedIn post or comment via the Reactions API. Scope: r_organization_social.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -996,19 +1486,25 @@
             "key": "entity_urn",
             "optional": false,
             "type": "string",
-            "description": "URN of the entity (share, post, or comment) whose reactions to list."
+            "description": "URN of the entity (share, UGC post, activity or comment) whose reactions to list."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "REVERSE_CHRONOLOGICAL | CHRONOLOGICAL | RELEVANCE",
+            "description": "Sort order. Defaults to REVERSE_CHRONOLOGICAL (newest first)."
           },
           {
             "key": "start",
             "optional": true,
             "type": "number",
-            "description": "Pagination start index. Defaults to 0."
+            "description": "Zero-based index of the first result to return."
           },
           {
             "key": "count",
             "optional": true,
             "type": "number",
-            "description": "Number of reactions to return per page."
+            "description": "Number of results per page."
           }
         ]
       },
@@ -1018,8 +1514,7 @@
           {
             "key": "elements",
             "optional": false,
-            "type": "{ actor?: string, type?: string, created?: Record<string, any> }[]",
-            "description": "The reactions on the entity."
+            "type": "{ id?: string, reactionType?: string, root?: string, created?: { actor?: string, impersonator?: string, time?: number }, lastModified?: { actor?: string, impersonator?: string, time?: number }, deleted?: { actor?: string, impersonator?: string, time?: number } }[]"
           },
           {
             "key": "paging",
@@ -1032,7 +1527,7 @@
     {
       "path": "linkedin.api.videos.list",
       "shortPath": "videos.list",
-      "description": "Retrieve LinkedIn video metadata.",
+      "description": "Retrieve LinkedIn videos by URN, or an ad account's media-library videos. Scopes: w_organization_social, r_ads or rw_ads.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1044,28 +1539,28 @@
             "description": "A single video URN to retrieve."
           },
           {
-            "key": "owner",
-            "optional": true,
-            "type": "string",
-            "description": "Owner URN. Returns videos owned by this account."
-          },
-          {
             "key": "urns",
             "optional": true,
             "type": "string[]",
-            "description": "Specific video URNs to fetch in a batch."
+            "description": "Video URNs to fetch in one batch request."
+          },
+          {
+            "key": "associated_account",
+            "optional": true,
+            "type": "string",
+            "description": "Ad account URN (urn:li:sponsoredAccount:...) whose media-library videos to list, newest first. LinkedIn has no finder by member or organization owner."
           },
           {
             "key": "start",
             "optional": true,
             "type": "number",
-            "description": "Pagination start index."
+            "description": "Zero-based index of the first result to return."
           },
           {
             "key": "count",
             "optional": true,
             "type": "number",
-            "description": "Number of videos per page."
+            "description": "Videos per page with associated_account, up to 1,000. LinkedIn defaults to 10."
           }
         ]
       },
@@ -1075,7 +1570,25 @@
           {
             "key": "elements",
             "optional": false,
-            "type": "{ id: string, owner?: string, status?: string, downloadUrl?: string | null, durationMilliseconds?: number, original?: { width?: number, height?: number } }[]"
+            "type": "{ id: string, owner?: string, status?: string, processingFailureReason?: string, downloadUrl?: string | null, downloadUrlExpiresAt?: number, duration?: number, aspectRatioWidth?: number, aspectRatioHeight?: number, thumbnail?: string, captions?: string, mediaLibraryMetadata?: { associatedAccount?: string, assetName?: string, mediaLibraryStatus?: string } }[]",
+            "description": "The videos found, in request order for a URN lookup, newest first for an ad account."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "Record<string, { id: string, owner?: string, status?: string, processingFailureReason?: string, downloadUrl?: string | null, downloadUrlExpiresAt?: number, duration?: number, aspectRatioWidth?: number, aspectRatioHeight?: number, thumbnail?: string, captions?: string, mediaLibraryMetadata?: { associatedAccount?: string, assetName?: string, mediaLibraryStatus?: string } }>"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "Per-URN HTTP status from the batch lookup."
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "Record<string, Record<string, any>>",
+            "description": "Per-URN errors from the batch lookup, e.g. NOT_FOUND."
           },
           {
             "key": "paging",

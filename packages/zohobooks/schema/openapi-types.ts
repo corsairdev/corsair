@@ -22,7 +22,9 @@ export type ZohoBooksRegion =
 	| 'ca'
 	| 'sa'
 	| 'ae'
-	| 'cn';
+	| 'cn'
+	| 'uk'
+	| 'sg';
 
 export type ZohoBooksOperationParameter = {
 	name: string;

@@ -249,8 +249,8 @@ describe('makeFomoRequest client', () => {
 	});
 
 	it("keeps customer fields out of core's 422 fallback message", async () => {
-		// Core's real request(): a 422 body with no message, error or detail is
-		// copied whole into ApiError.message.
+		// Core's real request(): a 422 body with Rails-style field errors. Core
+		// reads only the field errors into ApiError.message, never the event.
 		mockRequest.mockImplementation(jest.requireActual('corsair/http').request);
 		const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 			new Response(
@@ -277,8 +277,7 @@ describe('makeFomoRequest client', () => {
 			expect(caught).toBeInstanceOf(ApiError);
 			if (caught instanceof ApiError) {
 				expect(caught.status).toBe(422);
-				expect(caught.message).toContain('Generic Error: status: 422');
-				expect(caught.message).toContain('is too long');
+				expect(caught.message).toBe('title is too long');
 				const exposed = `${caught.message} ${String(caught.stack)}`;
 				for (const value of ['jane', 'Jane', '203.0.113.7', 'my-token-123']) {
 					expect(exposed).not.toContain(value);

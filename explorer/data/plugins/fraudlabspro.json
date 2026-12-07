@@ -1,0 +1,799 @@
+{
+  "id": "fraudlabspro",
+  "displayName": "FraudLabs Pro",
+  "description": "Fraud detection and SMS verification with FraudLabs Pro - screen orders and users for fraud, retrieve screening results, submit order, payment, and user feedback, and run SMS OTP verification.",
+  "npmPackageName": "@corsair-dev/fraudlabspro",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 9,
+    "webhooks": 1,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "fraudlabspro.api.orders.feedback",
+      "shortPath": "orders.feedback",
+      "description": "Update an order transaction review status to APPROVE, REJECT or REJECT_BLACKLIST",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "FraudLabs Pro transaction ID to update."
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "APPROVE | REJECT | REJECT_BLACKLIST",
+            "description": "Review decision for the transaction."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Optional note for the feedback request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fraudlabspro_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fraudlabspro.api.orders.getResult",
+      "shortPath": "orders.getResult",
+      "description": "Retrieve an existing order screening transaction result by FraudLabs Pro transaction ID or merchant order ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "FraudLabs Pro transaction ID or merchant order ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip_geolocation",
+            "optional": true,
+            "type": "{ ip?: string | null, continent?: string | null, country_code?: string | null, country_name?: string | null, region?: string | null, city?: string | null, latitude?: number | string | null, longitude?: number | string | null, zip_code?: string | null, timezone?: string | null, isp_name?: string | null, domain?: string | null, netspeed?: string | null, mobile_mnc?: string | null, mobile_mcc?: string | null, mobile_brand?: string | null, elevation?: number | string | null, usage_type?: string | string[] | null, is_proxy?: boolean | null, proxy_type?: string | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "billing_address",
+            "optional": true,
+            "type": "{ ip_distance_in_km?: number | string | null, ip_distance_in_mile?: number | string | null, distance_in_km?: number | string | null, distance_in_mile?: number | string | null, is_ip_country_match?: boolean | null } | null"
+          },
+          {
+            "key": "shipping_address",
+            "optional": true,
+            "type": "{ is_address_ship_forward?: boolean | null, is_bill_city_match?: boolean | null, is_bill_state_match?: boolean | null, is_bill_country_match?: boolean | null, is_bill_postcode_match?: boolean | null, is_export_controlled_country?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "{ is_free?: boolean | null, is_disposable?: boolean | null, is_domain_exist?: boolean | null, is_domain_exists?: boolean | null, is_new_domain_name?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "{ is_disposable?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "{ is_high_risk?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "credit_card",
+            "optional": true,
+            "type": "{ card_brand?: string | null, card_type?: string | null, card_subtype?: string | null, card_issuing_bank?: string | null, card_issuing_country?: string | null, is_prepaid?: boolean | null, is_bin_exist?: boolean | null, is_bin_country_match?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "{ browser?: string | null, device_type?: string | null, operating_system?: string | null, is_malware_exploit?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "user_order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fraudlabspro_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fraudlabspro_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fraudlabspro_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fraudlabspro_rules",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "remaining_credits",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fraudlabspro.api.orders.screen",
+      "shortPath": "orders.screen",
+      "description": "Screen an order transaction for payment fraud and create a scored FraudLabs Pro transaction record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string",
+            "description": "IPv4 or IPv6 address of the online transaction."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bill_to",
+            "optional": true,
+            "type": "string",
+            "description": "Billing recipient or company name."
+          },
+          {
+            "key": "bill_addr",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bill_city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bill_state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bill_country",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 billing country code, such as US."
+          },
+          {
+            "key": "bill_zip_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ship_last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ship_first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ship_addr",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ship_city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ship_state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ship_country",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 shipping country code, such as US."
+          },
+          {
+            "key": "ship_zip_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ship_method",
+            "optional": true,
+            "type": "standard_delivery | local_pickup",
+            "description": "Order shipping method."
+          },
+          {
+            "key": "user_phone",
+            "optional": true,
+            "type": "string",
+            "description": "User phone number in international format, such as +11234567890."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "User email address."
+          },
+          {
+            "key": "email_hash",
+            "optional": true,
+            "type": "string",
+            "description": "SHA2 hash of the user email address when email is omitted."
+          },
+          {
+            "key": "email_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Domain of the user email address when email is omitted."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bin_no",
+            "optional": true,
+            "type": "string",
+            "description": "First 6 or 8 digits of the credit card number."
+          },
+          {
+            "key": "card_hash",
+            "optional": true,
+            "type": "string",
+            "description": "SHA2 hash of the credit card number."
+          },
+          {
+            "key": "avs_result",
+            "optional": true,
+            "type": "string",
+            "description": "Single-character AVS result from the card processor."
+          },
+          {
+            "key": "cvv_result",
+            "optional": true,
+            "type": "string",
+            "description": "Single-character CVV2 result from the card processor (not the card CVV code)."
+          },
+          {
+            "key": "user_order_id",
+            "optional": true,
+            "type": "string",
+            "description": "Merchant order identifier (maximum 15 characters)."
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number",
+            "description": "Transaction amount (maximum 10,000,000)."
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number",
+            "description": "Total item quantity (maximum 100,000)."
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-4217 3-letter currency code, such as USD."
+          },
+          {
+            "key": "department",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ sku: string, quantity: number, price: number, type?: string, name?: string, purchase_type?: string }[]",
+            "description": "Items purchased in the order. Free Micro plan supports up to 3 items."
+          },
+          {
+            "key": "payment_gateway",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "payment_mode",
+            "optional": true,
+            "type": "creditcard | paypal | cod | bankdeposit | giftcard | crypto | wired | others",
+            "description": "Payment method used for the transaction."
+          },
+          {
+            "key": "coupon_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "flp_checksum",
+            "optional": true,
+            "type": "string",
+            "description": "Device validation checksum from FraudLabs Pro Agent JavaScript."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip_geolocation",
+            "optional": true,
+            "type": "{ ip?: string | null, continent?: string | null, country_code?: string | null, country_name?: string | null, region?: string | null, city?: string | null, latitude?: number | string | null, longitude?: number | string | null, zip_code?: string | null, timezone?: string | null, isp_name?: string | null, domain?: string | null, netspeed?: string | null, mobile_mnc?: string | null, mobile_mcc?: string | null, mobile_brand?: string | null, elevation?: number | string | null, usage_type?: string | string[] | null, is_proxy?: boolean | null, proxy_type?: string | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "billing_address",
+            "optional": true,
+            "type": "{ ip_distance_in_km?: number | string | null, ip_distance_in_mile?: number | string | null, distance_in_km?: number | string | null, distance_in_mile?: number | string | null, is_ip_country_match?: boolean | null } | null"
+          },
+          {
+            "key": "shipping_address",
+            "optional": true,
+            "type": "{ is_address_ship_forward?: boolean | null, is_bill_city_match?: boolean | null, is_bill_state_match?: boolean | null, is_bill_country_match?: boolean | null, is_bill_postcode_match?: boolean | null, is_export_controlled_country?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "{ is_free?: boolean | null, is_disposable?: boolean | null, is_domain_exist?: boolean | null, is_domain_exists?: boolean | null, is_new_domain_name?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "{ is_disposable?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "{ is_high_risk?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "credit_card",
+            "optional": true,
+            "type": "{ card_brand?: string | null, card_type?: string | null, card_subtype?: string | null, card_issuing_bank?: string | null, card_issuing_country?: string | null, is_prepaid?: boolean | null, is_bin_exist?: boolean | null, is_bin_country_match?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "{ browser?: string | null, device_type?: string | null, operating_system?: string | null, is_malware_exploit?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "user_order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fraudlabspro_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fraudlabspro_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fraudlabspro_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fraudlabspro_rules",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "remaining_credits",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fraudlabspro.api.payments.feedback",
+      "shortPath": "payments.feedback",
+      "description": "Report the final payment gateway status and message for an order to improve fraud scoring",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address associated with the payment order."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "Final payment status from the payment gateway, such as declined or approved."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "Message returned by the payment gateway."
+          },
+          {
+            "key": "fraudlabspro_id",
+            "optional": true,
+            "type": "string",
+            "description": "FraudLabs Pro transaction ID generated by orders.screen."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fraudlabspro.api.users.feedback",
+      "shortPath": "users.feedback",
+      "description": "Update a user screening transaction status to APPROVE, REJECT, or REJECT_BLACKLIST with a reason (Medium plan and above)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique user screening transaction ID returned by users.screen."
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "APPROVE | REJECT | REJECT_BLACKLIST",
+            "description": "Review decision for the user transaction."
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "string",
+            "description": "Reason for the feedback decision."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_transaction_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fraudlabspro.api.users.getResult",
+      "shortPath": "users.getResult",
+      "description": "Retrieve an existing user screening transaction result by user transaction ID (Medium plan and above)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique user screening transaction ID returned by users.screen."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip_geolocation",
+            "optional": true,
+            "type": "{ ip?: string | null, continent?: string | null, country_code?: string | null, country_name?: string | null, region?: string | null, city?: string | null, latitude?: number | string | null, longitude?: number | string | null, zip_code?: string | null, timezone?: string | null, isp_name?: string | null, domain?: string | null, netspeed?: string | null, mobile_mnc?: string | null, mobile_mcc?: string | null, mobile_brand?: string | null, elevation?: number | string | null, usage_type?: string | string[] | null, is_proxy?: boolean | null, proxy_type?: string | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "{ is_free?: boolean | null, is_disposable?: boolean | null, is_domain_exist?: boolean | null, is_domain_exists?: boolean | null, is_new_domain_name?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "{ is_disposable?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "{ browser?: string | null, device_type?: string | null, operating_system?: string | null, is_malware_exploit?: boolean | null, is_in_blacklist?: boolean | null } | null"
+          },
+          {
+            "key": "user_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_transaction_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_transaction_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_transaction_rules",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fraudlabspro.api.users.screen",
+      "shortPath": "users.screen",
+      "description": "Screen a user account event for account takeover fraud and create a scored user transaction record (Medium plan and above)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "User email address."
+          },
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string",
+            "description": "IPv4 or IPv6 address of the user."
+          },
+          {
+            "key": "flp_checksum",
+            "optional": true,
+            "type": "string",
+            "description": "Device validation checksum from FraudLabs Pro Agent JavaScript."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "User phone number in international format, such as +11234567890."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_transaction_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_transaction_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fraudlabspro.api.verification.getResult",
+      "shortPath": "verification.getResult",
+      "description": "Verify whether a submitted OTP matches an active SMS verification transaction",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tran_id",
+            "optional": false,
+            "type": "string",
+            "description": "20-character transaction ID returned by verification.send."
+          },
+          {
+            "key": "otp",
+            "optional": false,
+            "type": "string",
+            "description": "OTP code entered by the recipient."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fraudlabspro.api.verification.send",
+      "shortPath": "verification.send",
+      "description": "Send an SMS one-time passcode verification message to a recipient phone number and consume SMS credits",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tel",
+            "optional": false,
+            "type": "string",
+            "description": "Recipient mobile phone number in E.164 format, such as +12015550123. Use +11 for sandbox testing."
+          },
+          {
+            "key": "mesg",
+            "optional": false,
+            "type": "string",
+            "description": "SMS message template containing the <otp> placeholder (max 140 characters, no URLs)."
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string",
+            "description": "Optional ISO-3166 alpha-2 country code for phone validation."
+          },
+          {
+            "key": "otp_timeout",
+            "optional": true,
+            "type": "number",
+            "description": "OTP expiration in seconds (15 to 86400). Defaults to 3600."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tran_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "fraudlabspro.webhooks.orders.statusChanged",
+      "shortPath": "orders.statusChanged",
+      "description": "FraudLabs Pro changed an existing order screening decision to approve or reject.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fraudlabspro_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fraudlabspro_status",
+            "optional": false,
+            "type": "APPROVE | REJECT"
+          },
+          {
+            "key": "user_order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ fraudlabspro_id: string, fraudlabspro_status: APPROVE | REJECT, user_order_id?: string | null, full_name?: string | null, email?: string | null, currency?: string | null, amount?: number | string | null }",
+      "usageExample": "fraudlabspro({\n    webhookHooks: {\n        orders: {\n            statusChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

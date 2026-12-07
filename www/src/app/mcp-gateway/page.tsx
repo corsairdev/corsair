@@ -28,7 +28,7 @@ import { socialMetadata } from '@/lib/social-metadata';
 const PATH = '/mcp-gateway';
 const TITLE = 'MCP gateway: one URL for every app and agent';
 const DESCRIPTION =
-	"Corsair's hosted MCP gateway: connect 700+ apps once, then give Claude, ChatGPT, Cursor and Codex one URL, with approvals and a 19-tool cap. Nothing to run.";
+	"Corsair's hosted MCP gateway: connect 700+ apps once, then give Claude, ChatGPT, Cursor and Codex one URL, with approvals and a 22-tool cap. Nothing to run.";
 
 export const metadata: Metadata = {
 	title: TITLE,
@@ -78,7 +78,7 @@ const DOES = [
 	},
 	{
 		title: 'A short tool list',
-		body: "An agent that loads every server's tools fills its context window before it starts. Through Corsair it sees at most 19 tools however many apps are connected, and looks up an app's operations only when it needs them.",
+		body: "An agent that loads every server's tools fills its context window before it starts. Through Corsair it sees at most 22 tools however many apps are connected, and looks up an app's operations only when it needs them.",
 	},
 	{
 		title: '700+ apps, nothing to install',
@@ -97,7 +97,7 @@ const STEPS = [
 	},
 	{
 		title: 'Paste the URL into each agent',
-		body: 'Claude, ChatGPT, Cursor, Codex, OpenCode, VS Code, Windsurf, Zed, or any client that accepts a remote MCP URL.',
+		body: 'Claude, ChatGPT, Cursor, Grok Build, Codex, OpenCode, VS Code, Devin Desktop, Zed, or any client that accepts a remote MCP URL.',
 	},
 ] as const;
 
@@ -141,11 +141,11 @@ const ADD: {
 	},
 ];
 
-// Screenshots of our listings, taken 2026-11-23 (public/listings). Retake when a listing changes.
+// Screenshots of our listings (public/listings): ChatGPT taken 2026-12-02 (plugin 0.1.13), cursor.directory 2026-11-23. Retake when a listing changes.
 const LISTINGS = [
 	{
 		src: '/listings/chatgpt-corsair-dev.webp',
-		alt: "The corsair.dev plugin page in ChatGPT's plugin directory: By Corsair Dev, Projects, CRM and routines, with example prompts.",
+		alt: "The corsair.dev plugin page in ChatGPT's plugin directory: By Corsair Dev, Memories, files and routines, with example prompts.",
 		caption: "corsair.dev in ChatGPT's plugin directory",
 		href: CHATGPT_LISTING_URL,
 	},
@@ -199,7 +199,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'How many tools does my agent see through Corsair?',
-		a: "At most 19, such as search, list_operations and run_script, however many apps you connect. The agent asks for an app's operations when it needs them, so connected apps don't fill its context window.",
+		a: "At most 22, such as search, list_operations and run_script, however many apps you connect. The agent asks for an app's operations when it needs them, so connected apps don't fill its context window.",
 	},
 	{
 		q: 'How do I add my MCP URL to Claude?',
@@ -299,7 +299,7 @@ export default function McpGatewayPage() {
 					))}
 				</CardGrid>
 				<Body className="mt-6">
-					Using Claude Code, VS Code, Codex, Hermes, OpenClaw, Windsurf or
+					Using Claude Code, VS Code, Codex, Hermes, OpenClaw, Devin Desktop or
 					another agent?{' '}
 					<a href="/connect" className={textLink}>
 						Setup for every client
