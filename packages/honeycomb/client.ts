@@ -4,7 +4,7 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import type { HoneycombAuthOptions, HoneycombStoredKeys } from './auth';
 import { resolveHoneycombTarget } from './auth';
 
@@ -149,50 +149,12 @@ function mediaTypeFor(options: HoneycombRequest): string | undefined {
 	return 'application/json';
 }
 
-/**
- * Sends one Honeycomb call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
- */
+/** Send Honeycomb JSON and JSON:API through the date-aware transport. */
 export async function makeHoneycombRequest(
 	ctx: HoneycombCallContext,
 	options: HoneycombRequest,
 ): Promise<unknown> {
-	if (!ctx.key) {
-		throw new AuthMissingError('honeycomb', 'api_key');
-	}
-	const target = await resolveHoneycombTarget(ctx, options.path);
-	const base = target.base;
-	const config = configFor(
-		base,
-		target.headers,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
-	const requestOptions: ApiRequestOptions = {
-		method: options.method,
-		url: options.path,
-		path: options.pathParameters,
-		query: { ...options.query, ...target.query },
-		headers: options.headers,
-		body: options.body,
-		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
-	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...HONEYCOMB_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: HONEYCOMB_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, [
-				...(options.sensitive ?? []),
-				...target.secrets,
-			]);
-		}
-		throw error;
-	}
+	return (await makeHoneycombHeaderRequest(ctx, options, 'RateLimit')).body;
 }
 
 const REDACTED = '[REDACTED]';
@@ -261,7 +223,8 @@ function textOf(value: unknown): string | undefined {
 			textOf(inner.message) ??
 			textOf(inner.Message) ??
 			textOf(inner.msg) ??
-			textOf(inner.detail)
+			textOf(inner.detail) ??
+			textOf(inner.reason)
 		);
 	}
 	if (Array.isArray(value)) {
@@ -408,6 +371,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -573,9 +537,9 @@ export function honeycombRequestUrl(
 
 function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	if (/^\d+$/.test(value)) return Number(value) * 1000;
+	const date = Date.parse(value);
+	return Number.isFinite(date) ? Math.max(0, date - Date.now()) : undefined;
 }
 
 /**
@@ -583,7 +547,7 @@ function retryAfterMs(value: string | null): number | undefined {
  * `headerCursor` routes, such as a `Next-Cursor` header). Core's `request()` returns the body or
  * one header, never both, so this sends the call with `fetch` and keeps the
  * header. Everything else matches `makeHoneycombRequest`: the same URL, API key
- * header and timeout, a 429 retried three times (Retry-After in seconds, else
+ * header and timeout, a 429 retried three times (Retry-After in seconds or an HTTP date, else
  * 1, 2 and 4 s), and failures raised as the same scrubbed `ApiError`.
  */
 export async function makeHoneycombHeaderPagedRequest(
@@ -655,6 +619,7 @@ export async function makeHoneycombHeaderRequest(
 				...options.headers,
 			},
 			...(sent === undefined ? {} : { body: JSON.stringify(sent) }),
+			redirect: 'error',
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
 		const retryAfter = retryAfterMs(response.headers.get('retry-after'));

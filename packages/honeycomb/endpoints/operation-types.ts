@@ -2599,6 +2599,7 @@ export type HoneycombOperationInputs = {
 		eventTime?: number;
 		/** Optional. Defaults to 1. */
 		sampleRate?: number;
+		body: Record<string, HoneycombJsonValue>;
 	};
 	'events.createMany': {
 		/** The dataset slug. */

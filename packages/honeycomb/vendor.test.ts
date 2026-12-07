@@ -137,8 +137,9 @@ it('deletes a marker and returns the removed representation', async () => {
 	).resolves.toEqual(marker);
 	expect(fetch).toHaveBeenCalledWith(
 		'https://api.honeycomb.io/1/markers/backend/d1c84ec0',
-		expect.objectContaining({ method: 'DELETE', body: undefined }),
+		expect.objectContaining({ method: 'DELETE' }),
 	);
+	expect(fetch.mock.calls[0]?.[1]?.body).toBeUndefined();
 });
 
 it('sends the management key to the account region using the v2 bearer header', async () => {
@@ -169,4 +170,62 @@ it('sends the management key to the account region using the v2 bearer header', 
 	const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers);
 	expect(headers.get('Authorization')).toBe('Bearer key-id:key-secret');
 	expect(headers.get('Accept')).toBe('application/vnd.api+json');
+});
+
+it('decodes a JSON:API response using Honeycomb’s media type', async () => {
+	const body = { data: [], links: { next: null } };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(body, {
+			headers: { 'Content-Type': 'application/vnd.api+json' },
+		}),
+	);
+	await expect(
+		createHoneycombOperation('environments.list')(
+			{ ...ctx, key: 'management-key' },
+			{ teamSlug: 'my-team' },
+		),
+	).resolves.toEqual(body);
+});
+
+it('waits until the HTTP-date Retry-After before retrying a 429', async () => {
+	jest.useFakeTimers({ now: new Date('2026-12-08T10:00:00Z') });
+	try {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ error: 'Rate Limited' },
+					{
+						status: 429,
+						headers: { 'Retry-After': 'Tue, 08 Dec 2026 10:00:03 GMT' },
+					},
+				),
+			)
+			.mockResolvedValueOnce(Response.json([]));
+		const call = createHoneycombOperation('datasets.list')(ctx, {});
+		await jest.advanceTimersByTimeAsync(2500);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(500);
+		await expect(call).resolves.toEqual([]);
+		expect(fetch).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
+it('sends the event attributes in the raw Honeycomb event JSON body', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(new Response(null, { status: 200 }));
+	await createHoneycombOperation('events.create')(ctx, {
+		datasetSlug: 'backend',
+		body: { duration_ms: 170, service_name: 'checkout' },
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.honeycomb.io/1/events/backend',
+		expect.objectContaining({
+			method: 'POST',
+			body: '{"duration_ms":170,"service_name":"checkout"}',
+		}),
+	);
 });

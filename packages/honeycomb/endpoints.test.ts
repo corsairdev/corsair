@@ -195,9 +195,12 @@ describe('every operation', () => {
 				}
 			}
 			if (operation.request === 'json' && operation.bodyField) {
-				const body = operation.bodyMediaType?.startsWith('text/')
-					? calls[0]?.body
-					: JSON.parse(String(calls[0]?.body ?? 'null'));
+				const rawText =
+					operation.bodyMediaType?.startsWith('text/') ||
+					operation.bodyMediaType === 'application/x-ndjson';
+				const sent = calls[0]?.body;
+				const body =
+					rawText || sent === undefined ? sent : JSON.parse(String(sent));
 				expect(body).toEqual(args[operation.bodyField]);
 			}
 			if (operation.request === 'multipart') {
