@@ -3,8 +3,8 @@ import { vimeo } from './index';
 
 const key = process.env.VIMEO_ACCESS_TOKEN;
 if (!key)
-	console.warn(
-		'Skipping Vimeo live tests. Set VIMEO_ACCESS_TOKEN to run them.',
+	process.stderr.write(
+		'Skipping Vimeo live tests. Set VIMEO_ACCESS_TOKEN to run them.\n',
 	);
 
 (key ? describe : describe.skip)('Vimeo live', () => {
