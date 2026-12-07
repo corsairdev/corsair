@@ -32,6 +32,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { ZohoProjectsSchema } from './schema';
 import {
+	matchZohoProjectsTenantWebhook,
 	matchZohoProjectsWebhook,
 	zohoprojectsWebhookSchemas,
 	zohoprojectsWebhooks,
@@ -40,7 +41,6 @@ import {
 export type ZohoProjectsPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 	region?: ZohoProjectsRegion;
-	webhookSecret?: string;
 	webhookHooks?: InternalZohoProjectsPlugin['webhookHooks'];
 	hooks?: InternalZohoProjectsPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -92,7 +92,7 @@ export type BaseZohoProjectsPlugin<T extends ZohoProjectsPluginOptions> =
 		'zohoprojects',
 		typeof ZohoProjectsSchema,
 		typeof zohoprojectsEndpointsNested,
-		{},
+		typeof zohoprojectsWebhooks,
 		T,
 		typeof defaultAuthType,
 		typeof zohoprojectsAuthConfig
@@ -134,6 +134,7 @@ export function zohoprojects<const T extends ZohoProjectsPluginOptions>(
 		endpointMeta: zohoprojectsEndpointMeta,
 		endpointSchemas: zohoprojectsEndpointSchemas,
 		pluginWebhookMatcher: matchZohoProjectsWebhook,
+		pluginTenantWebhookMatcher: matchZohoProjectsTenantWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -149,9 +150,9 @@ export function zohoprojects<const T extends ZohoProjectsPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ZohoProjectsKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				const secret =
-					options.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature()));
+				const secret = await tryGetStoredKey(() =>
+					ctx.keys.get_webhook_signature(),
+				);
 				if (!secret?.trim())
 					throw new AuthMissingError('zohoprojects', 'webhook_signature');
 				return secret;

@@ -41,16 +41,17 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'budget.list',
 	'budget.update',
 	'budget.updateBudgetSetting',
-	'bugAssociation.associateBugs2',
+	'bugAssociation.addLinks',
+	'bugAssociation.associateIssues',
 	'bugAssociation.disassociateBug',
 	'bugAssociation.getAssociatedBugs',
 	'bulkRead.createBulkReadJob',
 	'bulkRead.getBulkReadFields',
 	'bulkTimeLogs.addBulkTimeLog',
-	'bulkTimeLogs.bulkDeleteTimeLogsV31',
-	'bulkTimeLogs.bulkUpdateTimeLogsV31',
+	'bulkTimeLogs.deleteMany',
 	'bulkTimeLogs.list',
-	'bulkTimeLogs.listV3',
+	'bulkTimeLogs.listByPortal',
+	'bulkTimeLogs.updateMany',
 	'businessHours.associateOrDisassociateUser',
 	'businessHours.create',
 	'businessHours.delete',
@@ -62,7 +63,7 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'businessHours.updateBusinessHours',
 	'clientsAndCustomers.addCustomersByPortal',
 	'clientsAndCustomers.delete',
-	'clientsAndCustomers.deleteV3',
+	'clientsAndCustomers.deleteUser',
 	'clientsAndCustomers.getCustomersAll',
 	'clientsAndCustomers.getCustomersByClientUser',
 	'clientsAndCustomers.list',
@@ -136,8 +137,8 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'forumComments.addComment',
 	'forumComments.delete',
 	'forumComments.get',
+	'forumComments.getByProject',
 	'forumComments.getComments',
-	'forumComments.getV3',
 	'forumComments.markBestAnswer',
 	'forumComments.unmarkBestAnswer',
 	'forumComments.update',
@@ -172,7 +173,7 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'issueFollowers.addIssueFollowers',
 	'issueFollowers.followanIssue',
 	'issueFollowers.getFollowersOfAnIssue',
-	'issueFollowers.getFollowersofanIssueV31',
+	'issueFollowers.list',
 	'issueFollowers.removeFollowers',
 	'issueFollowers.unfollowanIssue',
 	'issueLinkTypes.createorUpdateLinkType',
@@ -180,21 +181,17 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'issueLinkTypes.getLinkTypes',
 	'issueLinking.bulkLinkIssues',
 	'issueLinking.changeLinkType',
-	'issueLinking.createIssueLinkV31',
-	'issueLinking.deleteIssueLinksV31',
+	'issueLinking.create',
+	'issueLinking.deleteMany',
 	'issueLinking.getLinkedIssues',
-	'issueLinking.getLinkedIssuesV31',
 	'issueLinking.linkIssues',
+	'issueLinking.list',
 	'issueLinking.unlinkIssues',
 	'issueLinking.update',
-	'issueResolution.addResolution',
-	'issueResolution.addResolutionV31',
-	'issueResolution.deleteResolution',
-	'issueResolution.deleteResolutionV31',
-	'issueResolution.getResolution',
-	'issueResolution.getResolutionV31',
-	'issueResolution.updateResolution',
-	'issueResolution.updateResolutionV31',
+	'issueResolution.create',
+	'issueResolution.delete',
+	'issueResolution.get',
+	'issueResolution.update',
 	'issueTaskMapping.associateTasksForAnIssue',
 	'issueTaskMapping.bulkAssociateTasks',
 	'issueTaskMapping.dissociateTask',
@@ -210,10 +207,10 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'issues.get',
 	'issues.getIssueActivities',
 	'issues.getIssueDescription',
-	'issues.getStatusTimelineV31',
 	'issues.getStatusTransition',
 	'issues.list',
-	'issues.listV3',
+	'issues.listByPortal',
+	'issues.listStatusTransitions',
 	'issues.moveAnIssue',
 	'issues.update',
 	'leaves.addLeaves',
@@ -260,19 +257,19 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'modules.moveAModuleToTrash',
 	'modules.recoverAModule',
 	'modules.update',
-	'modules.updateV3',
+	'modules.updateStatus',
 	'myPermissions.getCurrentUserFieldPermissionDetails',
 	'myPermissions.getCurrentUserFieldPermissions',
 	'myPermissions.getCurrentUserFieldPermissionsInProject',
 	'myPermissions.getCurrentUserPermissionsInProject',
 	'payments.getLicenseDetails',
+	'permissions.getFields',
+	'permissions.getRecords',
 	'permissions.grantAccessForAProfile',
 	'permissions.grantFieldAccessForAProfile',
 	'permissions.list',
-	'permissions.listV3',
-	'permissions.listV3Getfieldpermissionforprofiles',
-	'permissions.listV3Getpermissionforaprofile',
-	'permissions.listV3Getpermissionforprofiles',
+	'permissions.listFields',
+	'permissions.listRecords',
 	'permissions.revokeAccessForAProfile',
 	'permissions.revokeFieldAccessForAProfile',
 	'phaseComments.addComment',
@@ -289,7 +286,7 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'phases.getPhaseActivities',
 	'phases.getStatusTransition',
 	'phases.list',
-	'phases.listV31',
+	'phases.listByPortal',
 	'phases.movePhase',
 	'phases.update',
 	'pins.createTimeLogPin',
@@ -321,7 +318,7 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'projectCustomers.addCustomersByProject',
 	'projectCustomers.associateCustomersToProject',
 	'projectCustomers.delete',
-	'projectCustomers.deleteV3',
+	'projectCustomers.deleteCustomer',
 	'projectCustomers.getCrmAccountsOfAProject',
 	'projectCustomers.getCrmContactsOfAProject',
 	'projectCustomers.getCrmDealsAssociatedWithAProject',
@@ -399,7 +396,7 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'roles.setDefaultRole',
 	'roles.update',
 	'search.list',
-	'search.listV3',
+	'search.listByProject',
 	'settings.getTimeLogSettings',
 	'settings.getTimeLogSettingsMetaData',
 	'settings.updateTimeLogSettings',
@@ -437,8 +434,8 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'taskComments.update',
 	'taskCustomView.delete',
 	'taskCustomView.get',
+	'taskCustomView.getByPortal',
 	'taskCustomView.getTaskCustomViewsInProject',
-	'taskCustomView.getV3',
 	'taskCustomView.markViewAsFavouritePortal',
 	'taskCustomView.markViewAsFavouriteProject',
 	'taskCustomView.setViewAsDefaultPortal',
@@ -473,7 +470,6 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'taskLists.getTaskListsByPortal',
 	'taskLists.list',
 	'taskLists.update',
-	'tasks.associateBugs',
 	'tasks.bulkUpdateTasks',
 	'tasks.cloneATask',
 	'tasks.convertToSubtask',
@@ -484,7 +480,7 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'tasks.get',
 	'tasks.getTasksAttachments',
 	'tasks.list',
-	'tasks.listV3',
+	'tasks.listByPortal',
 	'tasks.makeAsTasklist',
 	'tasks.moveTask',
 	'tasks.reorderTasks',
@@ -528,9 +524,9 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'trash.moveRecordsToTrash',
 	'trash.restoreRecordsFromTrash',
 	'userExports.get',
+	'userExports.getByPortal',
 	'userExports.getPortalUserExportHistory',
 	'userExports.getProjectUserExportHistory',
-	'userExports.getV3',
 	'userExports.initiatePortalUserExport',
 	'userExports.initiateProjectUserExport',
 	'userHierarchy.getSubordinatesOfTheUser',
@@ -553,9 +549,9 @@ export const ZOHOPROJECTS_OPERATION_IDS = [
 	'users.getUserTeamsById',
 	'users.getUsersLicenseDetails',
 	'users.list',
-	'users.listV3',
+	'users.listProjects',
 	'users.update',
-	'users.updateUsersV31',
+	'users.updateMany',
 	'usersInvitationTemplates.createInvitationTemplate',
 	'usersInvitationTemplates.delete',
 	'usersInvitationTemplates.get',
@@ -955,7 +951,17 @@ export type ZohoProjectsOperationInputs = {
 		/** Specify whether to include non-billable hours in budget calculations. Accepted values: true or false. */
 		is_nonbillable_hours_included: boolean;
 	};
-	'bugAssociation.associateBugs2': {
+	'bugAssociation.addLinks': {
+		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
+		portal_id: string;
+		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
+		project_id: string;
+		/** Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). */
+		task_id: string;
+		/** ID of the bugs to be associated You can obtain it from the [Get Bugs API](issues#issues-get_project_issues) (the "id" field in the response). */
+		bug_ids?: Array<string>;
+	};
+	'bugAssociation.associateIssues': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -1066,7 +1072,7 @@ export type ZohoProjectsOperationInputs = {
 			is_draft?: boolean;
 		}>;
 	};
-	'bulkTimeLogs.bulkDeleteTimeLogsV31': {
+	'bulkTimeLogs.deleteMany': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Enter the details of the time logs to delete. */
@@ -1075,59 +1081,6 @@ export type ZohoProjectsOperationInputs = {
 			id: string;
 			/** Enter the log type. Accepted values: task, issue, general */
 			module: 'task' | 'issue' | 'general';
-		}>;
-	};
-	'bulkTimeLogs.bulkUpdateTimeLogsV31': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Enter the details of the time logs to update. */
-		time_logs: Array<{
-			/** Enter the ID of the time log to update. */
-			id: string;
-			/** Enter the date of the time log. Format: YYYY-MM-DD */
-			date?: string;
-			/** Enter the billing status of the time log. Accepted values: Billable, Non Billable */
-			bill_status?: string;
-			/** Enter the approval status of the time log. Accepted values: Approved, Unapproved, Rejected */
-			approval_status?: string;
-			/** Enter the number of hours to log. */
-			hours?: string;
-			/** Enter any additional notes for the time log. */
-			notes?: string;
-			/** Enter the owner of the time log. */
-			owner?: {
-				/** Enter the ZPUID of the time log owner. You can obtain it from the [Get Portal Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "id" field in the response). */
-				zpuid?: string;
-			};
-			/** Enter the approver of the time log. */
-			approver?: {
-				/** Enter the ZPUID of the approver for the time log. You can obtain it from the [Get Portal Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "id" field in the response). */
-				zpuid?: string;
-			};
-			/** Enter the start time of the time log in 24-hour format. Example: 13:00 */
-			start_time?: string;
-			/** Enter the end time of the time log in 24-hour format. Example: 14:00 */
-			end_time?: string;
-			/** Enter the module associated with the time log. Accepted values: task, issue, general */
-			module: 'task' | 'issue' | 'general';
-			/** Enter the name of the numeric custom field used during creation. */
-			cf_number?: number;
-			/** Enter the name of the user picklist custom field used during creation. */
-			cf_user_picklist?: number;
-			/** Enter the name of the single-line custom field used during creation. */
-			cf_single_line?: string;
-			/** Enter the name of the multi-line text custom field used during creation. */
-			cf_multi_line?: string;
-			/** Enter the name of the email custom field used during creation. */
-			cf_email?: string;
-			/** Enter the name of the date custom field used during creation. */
-			cf_date?: string;
-			/** Enter the name of the decimal custom field used during creation. */
-			cf_decimal?: string;
-			/** Enter the name of the checkbox custom field used during creation. */
-			cf_check_box?: 'true' | 'false';
-			/** Enter the cost per hour for the time log. */
-			cost_rate_per_hour?: number;
 		}>;
 	};
 	'bulkTimeLogs.list': {
@@ -1214,7 +1167,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Specify whether to fetch records based on the last modified date instead of log date. Accepted values: true or false. */
 		fetch_by_modified_time?: string;
 	};
-	'bulkTimeLogs.listV3': {
+	'bulkTimeLogs.listByPortal': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Enter the page number. */
@@ -1290,6 +1243,59 @@ export type ZohoProjectsOperationInputs = {
 		log_ids?: Array<string>;
 		/** Specify whether to fetch records based on the last modified date instead of log date. Accepted values: true or false. */
 		fetch_by_modified_time?: string;
+	};
+	'bulkTimeLogs.updateMany': {
+		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
+		portal_id: string;
+		/** Enter the details of the time logs to update. */
+		time_logs: Array<{
+			/** Enter the ID of the time log to update. */
+			id: string;
+			/** Enter the date of the time log. Format: YYYY-MM-DD */
+			date?: string;
+			/** Enter the billing status of the time log. Accepted values: Billable, Non Billable */
+			bill_status?: string;
+			/** Enter the approval status of the time log. Accepted values: Approved, Unapproved, Rejected */
+			approval_status?: string;
+			/** Enter the number of hours to log. */
+			hours?: string;
+			/** Enter any additional notes for the time log. */
+			notes?: string;
+			/** Enter the owner of the time log. */
+			owner?: {
+				/** Enter the ZPUID of the time log owner. You can obtain it from the [Get Portal Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "id" field in the response). */
+				zpuid?: string;
+			};
+			/** Enter the approver of the time log. */
+			approver?: {
+				/** Enter the ZPUID of the approver for the time log. You can obtain it from the [Get Portal Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "id" field in the response). */
+				zpuid?: string;
+			};
+			/** Enter the start time of the time log in 24-hour format. Example: 13:00 */
+			start_time?: string;
+			/** Enter the end time of the time log in 24-hour format. Example: 14:00 */
+			end_time?: string;
+			/** Enter the module associated with the time log. Accepted values: task, issue, general */
+			module: 'task' | 'issue' | 'general';
+			/** Enter the name of the numeric custom field used during creation. */
+			cf_number?: number;
+			/** Enter the name of the user picklist custom field used during creation. */
+			cf_user_picklist?: number;
+			/** Enter the name of the single-line custom field used during creation. */
+			cf_single_line?: string;
+			/** Enter the name of the multi-line text custom field used during creation. */
+			cf_multi_line?: string;
+			/** Enter the name of the email custom field used during creation. */
+			cf_email?: string;
+			/** Enter the name of the date custom field used during creation. */
+			cf_date?: string;
+			/** Enter the name of the decimal custom field used during creation. */
+			cf_decimal?: string;
+			/** Enter the name of the checkbox custom field used during creation. */
+			cf_check_box?: 'true' | 'false';
+			/** Enter the cost per hour for the time log. */
+			cost_rate_per_hour?: number;
+		}>;
 	};
 	'businessHours.associateOrDisassociateUser': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
@@ -1470,7 +1476,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Specify whether to notify the user.</br><b>Accepted values</b> : True or False */
 		notify?: boolean;
 	};
-	'clientsAndCustomers.deleteV3': {
+	'clientsAndCustomers.deleteUser': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Identifier of an user. Obtained from the [Get Users API](users#users-get_all_portal_users_client_users_and_contacts) - the "id" field in the response corresponds to user_id. */
@@ -2635,6 +2641,14 @@ export type ZohoProjectsOperationInputs = {
 		/** Unique, immutable identifier of the comment within the specified forum post. You can obtain it from the [Get Comments API](forums/forum_comments#forums-forum_comments-get_comments) (the "id" field in the response). */
 		comment_id: string;
 	};
+	'forumComments.getByProject': {
+		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
+		portal_id: string;
+		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
+		project_id: string;
+		/** Identifier of the forum comment. */
+		forumcomment_id: string;
+	};
 	'forumComments.getComments': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
@@ -2650,14 +2664,6 @@ export type ZohoProjectsOperationInputs = {
 		page?: number;
 		/** Enter the number of entries to be displayed per page. */
 		per_page?: number;
-	};
-	'forumComments.getV3': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
-		project_id: string;
-		/** Identifier of the forum comment. */
-		forumcomment_id: string;
 	};
 	'forumComments.markBestAnswer': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
@@ -3153,7 +3159,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. */
 		bug_id: string;
 	};
-	'issueFollowers.getFollowersofanIssueV31': {
+	'issueFollowers.list': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -3233,7 +3239,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Enter the IDs of the issues to link to this issue. Maximum 100 issues allowed. You can obtain it from the [Get Issues API](issues#issues-get_project_issues) (the "id" field in the response). */
 		issue_ids?: Array<string>;
 	};
-	'issueLinking.createIssueLinkV31': {
+	'issueLinking.create': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -3250,7 +3256,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Enter the issue IDs that are to be linked. You can obtain it from the [Get Issues API](issues#issues-get_project_issues) (the "id" field in the response). */
 		linking_issue_ids: Array<string>;
 	};
-	'issueLinking.deleteIssueLinksV31': {
+	'issueLinking.deleteMany': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -3266,18 +3272,6 @@ export type ZohoProjectsOperationInputs = {
 		/** Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. */
 		bug_id: string;
 	};
-	'issueLinking.getLinkedIssuesV31': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
-		project_id: string;
-		/** Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. */
-		issue_id: string;
-		/** Page number for pagination */
-		page?: number;
-		/** Number of records per page */
-		per_page?: number;
-	};
 	'issueLinking.linkIssues': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
@@ -3289,6 +3283,18 @@ export type ZohoProjectsOperationInputs = {
 		link_type: string;
 		/** Enter the IDs of the issues to link to this issue. Maximum 100 issues allowed. You can obtain it from the [Get Issues API](issues#issues-get_project_issues) (the "id" field in the response). */
 		issue_ids?: Array<string>;
+	};
+	'issueLinking.list': {
+		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
+		portal_id: string;
+		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
+		project_id: string;
+		/** Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. */
+		issue_id: string;
+		/** Page number for pagination */
+		page?: number;
+		/** Number of records per page */
+		per_page?: number;
 	};
 	'issueLinking.unlinkIssues': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
@@ -3313,27 +3319,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Enter the name of the new link type. */
 		name?: string;
 	};
-	'issueResolution.addResolution': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
-		project_id: string;
-		/** Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. */
-		bug_id: string;
-		/** Enter the resolution details describing how the issue was resolved. */
-		resolution: string;
-		/** Enter the status ID. You can obtain it from the [Get Global Statuses API](module_meta/modules#module_meta-modules-get_global_statuses). */
-		status_id?: string;
-		/** Enter the value for a character-type custom field. The field name must follow the UDF_NCHAR naming convention. */
-		UDF_NCHAR?: string;
-		/** Enter the user ID for a user-type custom field. The field name must follow the UDF_NUSER naming convention. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). */
-		UDF_NUSER?: string;
-		/** Enter the IDs of attachments to include with the resolution. Maximum 100 attachments allowed. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). */
-		attachment_ids?: Array<string>;
-		/** Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File… */
-		thirdparty_id?: Array<string>;
-	};
-	'issueResolution.addResolutionV31': {
+	'issueResolution.create': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -3347,15 +3333,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Enter the attachment IDs. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). */
 		attachment_ids?: Array<string>;
 	};
-	'issueResolution.deleteResolution': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
-		project_id: string;
-		/** Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. */
-		bug_id: string;
-	};
-	'issueResolution.deleteResolutionV31': {
+	'issueResolution.delete': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -3363,15 +3341,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. */
 		issue_id: string;
 	};
-	'issueResolution.getResolution': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
-		project_id: string;
-		/** Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. */
-		bug_id: string;
-	};
-	'issueResolution.getResolutionV31': {
+	'issueResolution.get': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -3379,27 +3349,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. */
 		issue_id: string;
 	};
-	'issueResolution.updateResolution': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
-		project_id: string;
-		/** Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. */
-		bug_id: string;
-		/** Enter the updated resolution details for this issue. */
-		resolution: string;
-		/** Enter the status ID. You can obtain it from the [Get Global Statuses API](module_meta/modules#module_meta-modules-get_global_statuses). */
-		status_id?: string;
-		/** Enter the value for a character-type custom field. The field name must follow the UDF_NCHAR naming convention. */
-		UDF_NCHAR?: string;
-		/** Enter the user ID for a user-type custom field. The field name must follow the UDF_NUSER naming convention. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). */
-		UDF_NUSER?: string;
-		/** Enter the IDs of attachments to include with the updated resolution. Maximum 100 attachments allowed. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). */
-		attachment_ids?: Array<string>;
-		/** Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File… */
-		thirdparty_id?: Array<string>;
-	};
-	'issueResolution.updateResolutionV31': {
+	'issueResolution.update': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -3734,14 +3684,6 @@ export type ZohoProjectsOperationInputs = {
 		/** Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. */
 		bug_id: string;
 	};
-	'issues.getStatusTimelineV31': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
-		project_id: string;
-		/** Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. */
-		issue_id: string;
-	};
 	'issues.getStatusTransition': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
@@ -3799,7 +3741,7 @@ export type ZohoProjectsOperationInputs = {
 			pattern?: string;
 		};
 	};
-	'issues.listV3': {
+	'issues.listByPortal': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Enter a page number */
@@ -3845,6 +3787,14 @@ export type ZohoProjectsOperationInputs = {
 			/** Enter the logical pattern to combine the filter conditions. Example: 1 AND 2 OR 3 */
 			pattern?: string;
 		};
+	};
+	'issues.listStatusTransitions': {
+		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
+		portal_id: string;
+		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
+		project_id: string;
+		/** Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. */
+		issue_id: string;
 	};
 	'issues.moveAnIssue': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
@@ -4831,7 +4781,7 @@ export type ZohoProjectsOperationInputs = {
 			default_layout_type?: 'private' | 'public';
 		};
 	};
-	'modules.updateV3': {
+	'modules.updateStatus': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Identifier of a module. Obtained from the [Get Module API](module_meta/modules#module_meta-modules-get_modules) - the "id" field in the response corresponds to module_id. */
@@ -4905,6 +4855,39 @@ export type ZohoProjectsOperationInputs = {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 	};
+	'permissions.getFields': {
+		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
+		portal_id: string;
+		/** Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. */
+		profile_id: string;
+		/** Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". */
+		access_fields: 'fields' | 'bugfields' | 'flp';
+		/** Enter the module name. */
+		modules: string;
+	};
+	'permissions.getRecords': {
+		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
+		portal_id: string;
+		/** Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. */
+		profile_id: string;
+		/** Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". */
+		access_records:
+			| 'records'
+			| 'others'
+			| 'portal'
+			| 'settings'
+			| 'integrations'
+			| 'globalreport'
+			| 'projectreport'
+			| 'custom'
+			| 'project'
+			| 'task'
+			| 'timelog'
+			| 'milestone'
+			| 'issue'
+			| 'dashboard'
+			| 'any';
+	};
 	'permissions.grantAccessForAProfile': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
@@ -4958,17 +4941,7 @@ export type ZohoProjectsOperationInputs = {
 		/** IDs of the profiles to fetch. You can obtain it from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) (the "id" field in the response). */
 		profile_ids: string;
 	};
-	'permissions.listV3': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. */
-		profile_id: string;
-		/** Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". */
-		access_fields: 'fields' | 'bugfields' | 'flp';
-		/** Enter the module name. */
-		modules: string;
-	};
-	'permissions.listV3Getfieldpermissionforprofiles': {
+	'permissions.listFields': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". */
@@ -4978,30 +4951,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Enter the module name. */
 		modules: string;
 	};
-	'permissions.listV3Getpermissionforaprofile': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. */
-		profile_id: string;
-		/** Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". */
-		access_records:
-			| 'records'
-			| 'others'
-			| 'portal'
-			| 'settings'
-			| 'integrations'
-			| 'globalreport'
-			| 'projectreport'
-			| 'custom'
-			| 'project'
-			| 'task'
-			| 'timelog'
-			| 'milestone'
-			| 'issue'
-			| 'dashboard'
-			| 'any';
-	};
-	'permissions.listV3Getpermissionforprofiles': {
+	'permissions.listRecords': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". */
@@ -5321,7 +5271,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Enter the specific phase IDs to fetch. */
 		phase_ids?: string;
 	};
-	'phases.listV31': {
+	'phases.listByPortal': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Enter the page number. */
@@ -5767,7 +5717,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Specify whether to notify the user.</br><b>Accepted values</b> : True or False */
 		notify?: boolean;
 	};
-	'projectCustomers.deleteV3': {
+	'projectCustomers.deleteCustomer': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -7430,7 +7380,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Specify the module status. </br> Accepted values: <code>all</code>,<code>active</code>,<code>archived</code>,<code>template</code> */
 		status: 'all' | 'active' | 'archived' | 'template';
 	};
-	'search.listV3': {
+	'search.listByProject': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
@@ -8060,6 +8010,12 @@ export type ZohoProjectsOperationInputs = {
 		/** Identifier of a customview. Obtained from the [Get Custom Views (Project) API](tasks/task_custom_view#tasks-task_custom_view-get_task_custom_views_in_project) - the "id" field in the response corresponds to customview_id. */
 		customview_id: string;
 	};
+	'taskCustomView.getByPortal': {
+		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
+		portal_id: string;
+		/** Identifier of a customview. Obtained from the [Get Custom Views (Project) API](tasks/task_custom_view#tasks-task_custom_view-get_task_custom_views_in_project) - the "id" field in the response corresponds to customview_id. */
+		customview_id: string;
+	};
 	'taskCustomView.getTaskCustomViewsInProject': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
@@ -8080,12 +8036,6 @@ export type ZohoProjectsOperationInputs = {
 			| 'default_view'
 			| 'i_created'
 			| 'shared_with_me';
-	};
-	'taskCustomView.getV3': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Identifier of a customview. Obtained from the [Get Custom Views (Project) API](tasks/task_custom_view#tasks-task_custom_view-get_task_custom_views_in_project) - the "id" field in the response corresponds to customview_id. */
-		customview_id: string;
 	};
 	'taskCustomView.markViewAsFavouritePortal': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
@@ -8607,16 +8557,6 @@ export type ZohoProjectsOperationInputs = {
 		}>;
 		/** Enter the color of the tasklist. */
 		color?: string;
-	};
-	'tasks.associateBugs': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). */
-		project_id: string;
-		/** Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). */
-		task_id: string;
-		/** ID of the bugs to be associated You can obtain it from the [Get Bugs API](issues#issues-get_project_issues) (the "id" field in the response). */
-		bug_ids?: Array<string>;
 	};
 	'tasks.bulkUpdateTasks': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
@@ -9379,7 +9319,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Enter the start date of the task */
 		last_modified_time?: string;
 	};
-	'tasks.listV3': {
+	'tasks.listByPortal': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Enter the page number to retrieve. */
@@ -10834,6 +10774,12 @@ export type ZohoProjectsOperationInputs = {
 		/** Identifier of an export. Obtained from the [Get Portal User Export History API](users/user_exports#users-user_exports-get_portal_user_export_history) - the "id" field in the response corresponds to export_id. */
 		export_id: string;
 	};
+	'userExports.getByPortal': {
+		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
+		portal_id: string;
+		/** Identifier of an export. Obtained from the [Get Portal User Export History API](users/user_exports#users-user_exports-get_portal_user_export_history) - the "id" field in the response corresponds to export_id. */
+		export_id: string;
+	};
 	'userExports.getPortalUserExportHistory': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
@@ -10869,12 +10815,6 @@ export type ZohoProjectsOperationInputs = {
 		page?: number;
 		/** Specify the number of entries per page. */
 		per_page?: number;
-	};
-	'userExports.getV3': {
-		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
-		portal_id: string;
-		/** Identifier of an export. Obtained from the [Get Portal User Export History API](users/user_exports#users-user_exports-get_portal_user_export_history) - the "id" field in the response corresponds to export_id. */
-		export_id: string;
 	};
 	'userExports.initiatePortalUserExport': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
@@ -11302,7 +11242,7 @@ export type ZohoProjectsOperationInputs = {
 		/** Enter the sort criteria. Accepted values: ASC(field_name) or DESC(field_name). Available fields: first_name, last_name, portal_profile, role, rate_per_hour, cost_rate_per_hour, business_hours, added_time, updated_time, last_accessed_on, and the api_name of a custom field. */
 		sort_by?: string;
 	};
-	'users.listV3': {
+	'users.listProjects': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Identifier of an user. Obtained from the [Get Users API](users#users-get_all_portal_users_client_users_and_contacts) - the "id" field in the response corresponds to user_id. */
@@ -11399,7 +11339,7 @@ export type ZohoProjectsOperationInputs = {
 			}>;
 		}>;
 	};
-	'users.updateUsersV31': {
+	'users.updateMany': {
 		/** Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). */
 		portal_id: string;
 		/** Enter the user details. */
@@ -12318,7 +12258,8 @@ export type ZohoProjectsOperationOutputs = {
 		| {
 				/** ZohoProjects accepted the call; it answered with no body. */ success: true;
 		  };
-	'bugAssociation.associateBugs2': {
+	'bugAssociation.addLinks': ZohoProjectsJsonValue;
+	'bugAssociation.associateIssues': {
 		is_task_bug_mapped?: boolean | null;
 	};
 	'bugAssociation.disassociateBug': {
@@ -12356,13 +12297,13 @@ export type ZohoProjectsOperationOutputs = {
 		}> | null;
 	};
 	'bulkTimeLogs.addBulkTimeLog': Record<string, ZohoProjectsJsonValue>;
-	'bulkTimeLogs.bulkDeleteTimeLogsV31': {
+	'bulkTimeLogs.deleteMany': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
-	'bulkTimeLogs.bulkUpdateTimeLogsV31': Record<string, ZohoProjectsJsonValue>;
 	'bulkTimeLogs.list': Record<string, ZohoProjectsJsonValue>;
-	'bulkTimeLogs.listV3': Record<string, ZohoProjectsJsonValue>;
+	'bulkTimeLogs.listByPortal': Record<string, ZohoProjectsJsonValue>;
+	'bulkTimeLogs.updateMany': Record<string, ZohoProjectsJsonValue>;
 	'businessHours.associateOrDisassociateUser': Record<
 		string,
 		ZohoProjectsJsonValue
@@ -12440,7 +12381,7 @@ export type ZohoProjectsOperationOutputs = {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
-	'clientsAndCustomers.deleteV3': {
+	'clientsAndCustomers.deleteUser': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -13349,8 +13290,7 @@ export type ZohoProjectsOperationOutputs = {
 		success: true;
 	};
 	'forumComments.get': Record<string, ZohoProjectsJsonValue>;
-	'forumComments.getComments': Record<string, ZohoProjectsJsonValue>;
-	'forumComments.getV3': {
+	'forumComments.getByProject': {
 		status_code?: number | null;
 		response?: {
 			forum_comments?: Array<{
@@ -13386,6 +13326,7 @@ export type ZohoProjectsOperationOutputs = {
 			}> | null;
 		} | null;
 	};
+	'forumComments.getComments': Record<string, ZohoProjectsJsonValue>;
 	'forumComments.markBestAnswer': Record<string, ZohoProjectsJsonValue>;
 	'forumComments.unmarkBestAnswer': Record<string, ZohoProjectsJsonValue>;
 	'forumComments.update': Record<string, ZohoProjectsJsonValue>;
@@ -13615,7 +13556,7 @@ export type ZohoProjectsOperationOutputs = {
 		success: true;
 	};
 	'issueFollowers.getFollowersOfAnIssue': ZohoProjectsJsonValue;
-	'issueFollowers.getFollowersofanIssueV31': ZohoProjectsJsonValue;
+	'issueFollowers.list': ZohoProjectsJsonValue;
 	'issueFollowers.removeFollowers': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
@@ -13639,17 +13580,17 @@ export type ZohoProjectsOperationOutputs = {
 		| {
 				/** ZohoProjects accepted the call; it answered with no body. */ success: true;
 		  };
-	'issueLinking.createIssueLinkV31': {
+	'issueLinking.create': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
-	'issueLinking.deleteIssueLinksV31': {
+	'issueLinking.deleteMany': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
 	'issueLinking.getLinkedIssues': ZohoProjectsJsonValue;
-	'issueLinking.getLinkedIssuesV31': ZohoProjectsJsonValue;
 	'issueLinking.linkIssues': ZohoProjectsJsonValue;
+	'issueLinking.list': ZohoProjectsJsonValue;
 	'issueLinking.unlinkIssues': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
@@ -13658,26 +13599,13 @@ export type ZohoProjectsOperationOutputs = {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
-	'issueResolution.addResolution': {
+	'issueResolution.create': ZohoProjectsJsonValue;
+	'issueResolution.delete': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
-	'issueResolution.addResolutionV31': ZohoProjectsJsonValue;
-	'issueResolution.deleteResolution': {
-		/** ZohoProjects accepted the call; it answered with no body. */
-		success: true;
-	};
-	'issueResolution.deleteResolutionV31': {
-		/** ZohoProjects accepted the call; it answered with no body. */
-		success: true;
-	};
-	'issueResolution.getResolution': ZohoProjectsJsonValue;
-	'issueResolution.getResolutionV31': ZohoProjectsJsonValue;
-	'issueResolution.updateResolution': {
-		/** ZohoProjects accepted the call; it answered with no body. */
-		success: true;
-	};
-	'issueResolution.updateResolutionV31': ZohoProjectsJsonValue;
+	'issueResolution.get': ZohoProjectsJsonValue;
+	'issueResolution.update': ZohoProjectsJsonValue;
 	'issueTaskMapping.associateTasksForAnIssue': ZohoProjectsJsonValue;
 	'issueTaskMapping.bulkAssociateTasks': {
 		/** ZohoProjects accepted the call; it answered with no body. */
@@ -13780,7 +13708,6 @@ export type ZohoProjectsOperationOutputs = {
 	'issues.get': ZohoProjectsJsonValue;
 	'issues.getIssueActivities': ZohoProjectsJsonValue;
 	'issues.getIssueDescription': ZohoProjectsJsonValue;
-	'issues.getStatusTimelineV31': ZohoProjectsJsonValue;
 	'issues.getStatusTransition': ZohoProjectsJsonValue;
 	'issues.list': {
 		page_info?: {
@@ -13843,7 +13770,7 @@ export type ZohoProjectsOperationOutputs = {
 			added_via?: string | null;
 		}> | null;
 	};
-	'issues.listV3': {
+	'issues.listByPortal': {
 		page_info?: {
 			per_page?: number | null;
 			has_next_page?: boolean | null;
@@ -13904,6 +13831,7 @@ export type ZohoProjectsOperationOutputs = {
 			added_via?: string | null;
 		}> | null;
 	};
+	'issues.listStatusTransitions': ZohoProjectsJsonValue;
 	'issues.moveAnIssue': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
@@ -14280,7 +14208,7 @@ export type ZohoProjectsOperationOutputs = {
 	};
 	'modules.recoverAModule': ZohoProjectsJsonValue;
 	'modules.update': Record<string, ZohoProjectsJsonValue>;
-	'modules.updateV3': {
+	'modules.updateStatus': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -14382,18 +14310,7 @@ export type ZohoProjectsOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'permissions.grantAccessForAProfile':
-		| ZohoProjectsJsonValue
-		| {
-				/** ZohoProjects accepted the call; it answered with no body. */ success: true;
-		  };
-	'permissions.grantFieldAccessForAProfile':
-		| ZohoProjectsJsonValue
-		| {
-				/** ZohoProjects accepted the call; it answered with no body. */ success: true;
-		  };
-	'permissions.list': ZohoProjectsJsonValue;
-	'permissions.listV3': Array<{
+	'permissions.getFields': Array<{
 		module?: string | null;
 		api_name?: string | null;
 		module_display_name?: string | null;
@@ -14407,7 +14324,22 @@ export type ZohoProjectsOperationOutputs = {
 		field_type?: string | null;
 		module_type?: string | null;
 	}>;
-	'permissions.listV3Getfieldpermissionforprofiles': Record<
+	'permissions.getRecords': Array<{
+		module?: string | null;
+		actions?: Array<ZohoProjectsJsonValue> | null;
+	}>;
+	'permissions.grantAccessForAProfile':
+		| ZohoProjectsJsonValue
+		| {
+				/** ZohoProjects accepted the call; it answered with no body. */ success: true;
+		  };
+	'permissions.grantFieldAccessForAProfile':
+		| ZohoProjectsJsonValue
+		| {
+				/** ZohoProjects accepted the call; it answered with no body. */ success: true;
+		  };
+	'permissions.list': ZohoProjectsJsonValue;
+	'permissions.listFields': Record<
 		string,
 		Array<{
 			module?: string | null;
@@ -14424,11 +14356,7 @@ export type ZohoProjectsOperationOutputs = {
 			module_type?: string | null;
 		}>
 	>;
-	'permissions.listV3Getpermissionforaprofile': Array<{
-		module?: string | null;
-		actions?: Array<ZohoProjectsJsonValue> | null;
-	}>;
-	'permissions.listV3Getpermissionforprofiles': {
+	'permissions.listRecords': {
 		number?: Array<{
 			module?: string | null;
 			actions?: string | null;
@@ -14497,7 +14425,7 @@ export type ZohoProjectsOperationOutputs = {
 		} | null;
 	}>;
 	'phases.list': ZohoProjectsJsonValue;
-	'phases.listV31': ZohoProjectsJsonValue;
+	'phases.listByPortal': ZohoProjectsJsonValue;
 	'phases.movePhase': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
@@ -14720,7 +14648,7 @@ export type ZohoProjectsOperationOutputs = {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
-	'projectCustomers.deleteV3': {
+	'projectCustomers.deleteCustomer': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -15861,7 +15789,7 @@ export type ZohoProjectsOperationOutputs = {
 		/** Matching records, one object per result. */
 		results?: Array<Record<string, ZohoProjectsJsonValue>> | null;
 	};
-	'search.listV3': ZohoProjectsJsonValue;
+	'search.listByProject': ZohoProjectsJsonValue;
 	'settings.getTimeLogSettings': Record<string, ZohoProjectsJsonValue>;
 	'settings.getTimeLogSettingsMetaData': Record<string, ZohoProjectsJsonValue>;
 	'settings.updateTimeLogSettings': Record<string, ZohoProjectsJsonValue>;
@@ -16311,6 +16239,7 @@ export type ZohoProjectsOperationOutputs = {
 		success: true;
 	};
 	'taskCustomView.get': ZohoProjectsJsonValue;
+	'taskCustomView.getByPortal': ZohoProjectsJsonValue;
 	'taskCustomView.getTaskCustomViewsInProject': {
 		page_info?: {
 			page?: number | null;
@@ -16331,7 +16260,6 @@ export type ZohoProjectsOperationOutputs = {
 			has_edit_permission?: boolean | null;
 		}> | null;
 	};
-	'taskCustomView.getV3': ZohoProjectsJsonValue;
 	'taskCustomView.markViewAsFavouritePortal': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
@@ -16861,7 +16789,6 @@ export type ZohoProjectsOperationOutputs = {
 		/** Color code of the task list, in hexadecimal. */
 		color?: string | null;
 	};
-	'tasks.associateBugs': ZohoProjectsJsonValue;
 	'tasks.bulkUpdateTasks': ZohoProjectsJsonValue;
 	'tasks.cloneATask': ZohoProjectsJsonValue;
 	'tasks.convertToSubtask': {
@@ -17310,7 +17237,7 @@ export type ZohoProjectsOperationOutputs = {
 			} | null;
 		}> | null;
 	};
-	'tasks.listV3': {
+	'tasks.listByPortal': {
 		page_info?: {
 			page?: number | null;
 			per_page?: number | null;
@@ -17887,6 +17814,7 @@ export type ZohoProjectsOperationOutputs = {
 				/** ZohoProjects accepted the call; it answered with no body. */ success: true;
 		  };
 	'userExports.get': Record<string, ZohoProjectsJsonValue>;
+	'userExports.getByPortal': Record<string, ZohoProjectsJsonValue>;
 	'userExports.getPortalUserExportHistory': {
 		exports?: Array<{
 			created_time?: string | null;
@@ -17938,7 +17866,6 @@ export type ZohoProjectsOperationOutputs = {
 			page?: number | null;
 		} | null;
 	};
-	'userExports.getV3': Record<string, ZohoProjectsJsonValue>;
 	'userExports.initiatePortalUserExport': {
 		id?: string | null;
 		message?: string | null;
@@ -18239,12 +18166,12 @@ export type ZohoProjectsOperationOutputs = {
 			} | null;
 		}> | null;
 	};
-	'users.listV3': Record<string, ZohoProjectsJsonValue>;
+	'users.listProjects': Record<string, ZohoProjectsJsonValue>;
 	'users.update': {
 		/** ZohoProjects accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.updateUsersV31': Record<string, ZohoProjectsJsonValue>;
+	'users.updateMany': Record<string, ZohoProjectsJsonValue>;
 	'usersInvitationTemplates.createInvitationTemplate': {
 		id?: string | null;
 		name?: string | null;

@@ -9,7 +9,7 @@ import type { ZohoProjectsApiDomainKeys, ZohoProjectsRegion } from './auth';
 import { resolveZohoProjectsRegion, zohoprojectsApiBase } from './auth';
 
 /**
- * ZohoProjects's HTTP API (https://projects.zoho.com/api-docs). Every route takes the account's API key in
+ * ZohoProjects's HTTP API (https://projects.zoho.com/api-docs). Requests carry the account's OAuth access token in
  * the `Authorization` header.
  */
 export const ZOHOPROJECTS_API_BASE = 'https://projects.zoho.com';
@@ -137,10 +137,9 @@ export const ZOHOPROJECTS_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
-		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
+		retryAfter: 'Retry-After',
+		remaining: 'RateLimit-Remaining',
+		limit: 'RateLimit',
 	},
 };
 
@@ -208,7 +207,7 @@ const REDACTED = '[REDACTED]';
 const MAX_ERROR_DEPTH = 6;
 
 /**
- * Core keeps the sent body on `ApiError.request`.  so the error
+ * Core keeps the sent body on `ApiError.request`. The error
  * is rebuilt without it (and without request headers, which carry the API
  * key), keeping the status and rate-limit fields the error handlers and
  * core's retries read. Strings the call sent are also scrubbed from the error
@@ -268,7 +267,12 @@ function textOf(value: unknown): string | undefined {
 	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
 		// `unknown` because the nested error object's fields are narrowed one by one.
 		const inner = value as Record<string, unknown>;
-		return textOf(inner.message) ?? textOf(inner.msg) ?? textOf(inner.detail);
+		return (
+			textOf(inner.message) ??
+			textOf(inner.msg) ??
+			textOf(inner.detail) ??
+			textOf(inner.details)
+		);
 	}
 	if (Array.isArray(value)) {
 		const parts = value

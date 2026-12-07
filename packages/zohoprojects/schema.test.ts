@@ -12,7 +12,7 @@ import {
 import { ZOHOPROJECTS_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = zohoprojectsOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 557;
+const OPERATION_COUNT = 553;
 
 describe('zohoprojects-manifest.json', () => {
 	it('matches the manifest schema', () => {

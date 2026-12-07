@@ -25,45 +25,6 @@ import type {
 	ZohoProjectsOperationOutputs,
 } from './operation-types';
 
-/**
- * A server-sent event stream can answer 200 and still end in an `error`
- * event (Zep's graph query does: `{ type: 'error', status, error }`). Such a
- * stream is a failure, not a completed call. Returns what is safe to show
- * (the event's status only: its message can quote the query back), or
- * undefined when no event says error.
- */
-export function streamError(text: string): string | undefined {
-	let event = '';
-	for (const line of text.split(/\r?\n/)) {
-		if (line.startsWith('event:')) {
-			event = line.slice(6).trim();
-			continue;
-		}
-		if (!line.startsWith('data:')) {
-			if (line.trim() === '') event = '';
-			continue;
-		}
-		// `unknown` because each event's data is the vendor's own JSON.
-		let parsed: unknown;
-		try {
-			parsed = JSON.parse(line.slice(5).trim());
-		} catch {
-			parsed = undefined;
-		}
-		const record =
-			parsed && typeof parsed === 'object'
-				? (parsed as Record<string, unknown>)
-				: undefined;
-		if (event === 'error' || record?.type === 'error') {
-			const status = record?.status;
-			return typeof status === 'number' || typeof status === 'string'
-				? `status ${String(status).slice(0, 12)}`
-				: 'no status';
-		}
-	}
-	return undefined;
-}
-
 export type ZohoProjectsOperationEndpoint<Id extends ZohoProjectsOperationId> =
 	CorsairEndpoint<
 		ZohoProjectsContext,
@@ -212,13 +173,10 @@ const EXTENSIONS: Record<string, string> = {
 	'image/jpeg': 'jpg',
 	'image/webp': 'webp',
 	'video/mp4': 'mp4',
-	'application/vnd.apple.mpegurl': 'm3u8',
-	'application/x-mpegurl': 'm3u8',
 };
 
 /**
  * What to call a downloaded file, from the operation and the content type:
- * `zohoprojects-sessions-downloads-list.zip`.
  */
 export function fileNameFor(id: string, contentType?: string | null): string {
 	const what = id
@@ -485,14 +443,6 @@ export function createZohoProjectsOperation<Id extends ZohoProjectsOperationId>(
 				text: new TextDecoder().decode(binary.bytes),
 				contentType: binary.contentType ?? null,
 			};
-			if (type.startsWith('text/event-stream')) {
-				const failure = streamError((response as { text: string }).text);
-				if (failure) {
-					throw new Error(
-						`ZohoProjects ${id} stream ended with an error event (${failure})`,
-					);
-				}
-			}
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: JSON is fine, but bytes that aren't JSON point at
@@ -535,7 +485,7 @@ export function createZohoProjectsOperation<Id extends ZohoProjectsOperationId>(
 			);
 		}
 
-		// Inputs and results hold : log only which operation ran.
+		// Log the operation ID without attaching request or response data.
 		await logEventFromContext(
 			ctx,
 			'zohoprojects.operation',

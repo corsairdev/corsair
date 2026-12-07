@@ -50,7 +50,8 @@ export const zohoprojectsEndpointsNested = {
 		updateBudgetSetting: op('budget.updateBudgetSetting'),
 	},
 	bugAssociation: {
-		associateBugs2: op('bugAssociation.associateBugs2'),
+		addLinks: op('bugAssociation.addLinks'),
+		associateIssues: op('bugAssociation.associateIssues'),
 		disassociateBug: op('bugAssociation.disassociateBug'),
 		getAssociatedBugs: op('bugAssociation.getAssociatedBugs'),
 	},
@@ -60,10 +61,10 @@ export const zohoprojectsEndpointsNested = {
 	},
 	bulkTimeLogs: {
 		addBulkTimeLog: op('bulkTimeLogs.addBulkTimeLog'),
-		bulkDeleteTimeLogsV31: op('bulkTimeLogs.bulkDeleteTimeLogsV31'),
-		bulkUpdateTimeLogsV31: op('bulkTimeLogs.bulkUpdateTimeLogsV31'),
+		deleteMany: op('bulkTimeLogs.deleteMany'),
 		list: op('bulkTimeLogs.list'),
-		listV3: op('bulkTimeLogs.listV3'),
+		listByPortal: op('bulkTimeLogs.listByPortal'),
+		updateMany: op('bulkTimeLogs.updateMany'),
 	},
 	businessHours: {
 		associateOrDisassociateUser: op(
@@ -81,7 +82,7 @@ export const zohoprojectsEndpointsNested = {
 	clientsAndCustomers: {
 		addCustomersByPortal: op('clientsAndCustomers.addCustomersByPortal'),
 		delete: op('clientsAndCustomers.delete'),
-		deleteV3: op('clientsAndCustomers.deleteV3'),
+		deleteUser: op('clientsAndCustomers.deleteUser'),
 		getCustomersAll: op('clientsAndCustomers.getCustomersAll'),
 		getCustomersByClientUser: op(
 			'clientsAndCustomers.getCustomersByClientUser',
@@ -193,8 +194,8 @@ export const zohoprojectsEndpointsNested = {
 		addComment: op('forumComments.addComment'),
 		delete: op('forumComments.delete'),
 		get: op('forumComments.get'),
+		getByProject: op('forumComments.getByProject'),
 		getComments: op('forumComments.getComments'),
-		getV3: op('forumComments.getV3'),
 		markBestAnswer: op('forumComments.markBestAnswer'),
 		unmarkBestAnswer: op('forumComments.unmarkBestAnswer'),
 		update: op('forumComments.update'),
@@ -243,7 +244,7 @@ export const zohoprojectsEndpointsNested = {
 		addIssueFollowers: op('issueFollowers.addIssueFollowers'),
 		followanIssue: op('issueFollowers.followanIssue'),
 		getFollowersOfAnIssue: op('issueFollowers.getFollowersOfAnIssue'),
-		getFollowersofanIssueV31: op('issueFollowers.getFollowersofanIssueV31'),
+		list: op('issueFollowers.list'),
 		removeFollowers: op('issueFollowers.removeFollowers'),
 		unfollowanIssue: op('issueFollowers.unfollowanIssue'),
 	},
@@ -255,23 +256,19 @@ export const zohoprojectsEndpointsNested = {
 	issueLinking: {
 		bulkLinkIssues: op('issueLinking.bulkLinkIssues'),
 		changeLinkType: op('issueLinking.changeLinkType'),
-		createIssueLinkV31: op('issueLinking.createIssueLinkV31'),
-		deleteIssueLinksV31: op('issueLinking.deleteIssueLinksV31'),
+		create: op('issueLinking.create'),
+		deleteMany: op('issueLinking.deleteMany'),
 		getLinkedIssues: op('issueLinking.getLinkedIssues'),
-		getLinkedIssuesV31: op('issueLinking.getLinkedIssuesV31'),
 		linkIssues: op('issueLinking.linkIssues'),
+		list: op('issueLinking.list'),
 		unlinkIssues: op('issueLinking.unlinkIssues'),
 		update: op('issueLinking.update'),
 	},
 	issueResolution: {
-		addResolution: op('issueResolution.addResolution'),
-		addResolutionV31: op('issueResolution.addResolutionV31'),
-		deleteResolution: op('issueResolution.deleteResolution'),
-		deleteResolutionV31: op('issueResolution.deleteResolutionV31'),
-		getResolution: op('issueResolution.getResolution'),
-		getResolutionV31: op('issueResolution.getResolutionV31'),
-		updateResolution: op('issueResolution.updateResolution'),
-		updateResolutionV31: op('issueResolution.updateResolutionV31'),
+		create: op('issueResolution.create'),
+		delete: op('issueResolution.delete'),
+		get: op('issueResolution.get'),
+		update: op('issueResolution.update'),
 	},
 	issueTaskMapping: {
 		associateTasksForAnIssue: op('issueTaskMapping.associateTasksForAnIssue'),
@@ -297,10 +294,10 @@ export const zohoprojectsEndpointsNested = {
 		get: op('issues.get'),
 		getIssueActivities: op('issues.getIssueActivities'),
 		getIssueDescription: op('issues.getIssueDescription'),
-		getStatusTimelineV31: op('issues.getStatusTimelineV31'),
 		getStatusTransition: op('issues.getStatusTransition'),
 		list: op('issues.list'),
-		listV3: op('issues.listV3'),
+		listByPortal: op('issues.listByPortal'),
+		listStatusTransitions: op('issues.listStatusTransitions'),
 		moveAnIssue: op('issues.moveAnIssue'),
 		update: op('issues.update'),
 	},
@@ -377,7 +374,7 @@ export const zohoprojectsEndpointsNested = {
 		moveAModuleToTrash: op('modules.moveAModuleToTrash'),
 		recoverAModule: op('modules.recoverAModule'),
 		update: op('modules.update'),
-		updateV3: op('modules.updateV3'),
+		updateStatus: op('modules.updateStatus'),
 	},
 	myPermissions: {
 		getCurrentUserFieldPermissionDetails: op(
@@ -397,19 +394,13 @@ export const zohoprojectsEndpointsNested = {
 		getLicenseDetails: op('payments.getLicenseDetails'),
 	},
 	permissions: {
+		getFields: op('permissions.getFields'),
+		getRecords: op('permissions.getRecords'),
 		grantAccessForAProfile: op('permissions.grantAccessForAProfile'),
 		grantFieldAccessForAProfile: op('permissions.grantFieldAccessForAProfile'),
 		list: op('permissions.list'),
-		listV3: op('permissions.listV3'),
-		listV3Getfieldpermissionforprofiles: op(
-			'permissions.listV3Getfieldpermissionforprofiles',
-		),
-		listV3Getpermissionforaprofile: op(
-			'permissions.listV3Getpermissionforaprofile',
-		),
-		listV3Getpermissionforprofiles: op(
-			'permissions.listV3Getpermissionforprofiles',
-		),
+		listFields: op('permissions.listFields'),
+		listRecords: op('permissions.listRecords'),
 		revokeAccessForAProfile: op('permissions.revokeAccessForAProfile'),
 		revokeFieldAccessForAProfile: op(
 			'permissions.revokeFieldAccessForAProfile',
@@ -434,7 +425,7 @@ export const zohoprojectsEndpointsNested = {
 		getPhaseActivities: op('phases.getPhaseActivities'),
 		getStatusTransition: op('phases.getStatusTransition'),
 		list: op('phases.list'),
-		listV31: op('phases.listV31'),
+		listByPortal: op('phases.listByPortal'),
 		movePhase: op('phases.movePhase'),
 		update: op('phases.update'),
 	},
@@ -490,7 +481,7 @@ export const zohoprojectsEndpointsNested = {
 			'projectCustomers.associateCustomersToProject',
 		),
 		delete: op('projectCustomers.delete'),
-		deleteV3: op('projectCustomers.deleteV3'),
+		deleteCustomer: op('projectCustomers.deleteCustomer'),
 		getCrmAccountsOfAProject: op('projectCustomers.getCrmAccountsOfAProject'),
 		getCrmContactsOfAProject: op('projectCustomers.getCrmContactsOfAProject'),
 		getCrmDealsAssociatedWithAProject: op(
@@ -604,7 +595,7 @@ export const zohoprojectsEndpointsNested = {
 	},
 	search: {
 		list: op('search.list'),
-		listV3: op('search.listV3'),
+		listByProject: op('search.listByProject'),
 	},
 	settings: {
 		getTimeLogSettings: op('settings.getTimeLogSettings'),
@@ -678,10 +669,10 @@ export const zohoprojectsEndpointsNested = {
 	taskCustomView: {
 		delete: op('taskCustomView.delete'),
 		get: op('taskCustomView.get'),
+		getByPortal: op('taskCustomView.getByPortal'),
 		getTaskCustomViewsInProject: op(
 			'taskCustomView.getTaskCustomViewsInProject',
 		),
-		getV3: op('taskCustomView.getV3'),
 		markViewAsFavouritePortal: op('taskCustomView.markViewAsFavouritePortal'),
 		markViewAsFavouriteProject: op('taskCustomView.markViewAsFavouriteProject'),
 		setViewAsDefaultPortal: op('taskCustomView.setViewAsDefaultPortal'),
@@ -738,7 +729,6 @@ export const zohoprojectsEndpointsNested = {
 		update: op('taskLists.update'),
 	},
 	tasks: {
-		associateBugs: op('tasks.associateBugs'),
 		bulkUpdateTasks: op('tasks.bulkUpdateTasks'),
 		cloneATask: op('tasks.cloneATask'),
 		convertToSubtask: op('tasks.convertToSubtask'),
@@ -749,7 +739,7 @@ export const zohoprojectsEndpointsNested = {
 		get: op('tasks.get'),
 		getTasksAttachments: op('tasks.getTasksAttachments'),
 		list: op('tasks.list'),
-		listV3: op('tasks.listV3'),
+		listByPortal: op('tasks.listByPortal'),
 		makeAsTasklist: op('tasks.makeAsTasklist'),
 		moveTask: op('tasks.moveTask'),
 		reorderTasks: op('tasks.reorderTasks'),
@@ -821,9 +811,9 @@ export const zohoprojectsEndpointsNested = {
 	},
 	userExports: {
 		get: op('userExports.get'),
+		getByPortal: op('userExports.getByPortal'),
 		getPortalUserExportHistory: op('userExports.getPortalUserExportHistory'),
 		getProjectUserExportHistory: op('userExports.getProjectUserExportHistory'),
-		getV3: op('userExports.getV3'),
 		initiatePortalUserExport: op('userExports.initiatePortalUserExport'),
 		initiateProjectUserExport: op('userExports.initiateProjectUserExport'),
 	},
@@ -864,9 +854,9 @@ export const zohoprojectsEndpointsNested = {
 		getUserTeamsById: op('users.getUserTeamsById'),
 		getUsersLicenseDetails: op('users.getUsersLicenseDetails'),
 		list: op('users.list'),
-		listV3: op('users.listV3'),
+		listProjects: op('users.listProjects'),
 		update: op('users.update'),
-		updateUsersV31: op('users.updateUsersV31'),
+		updateMany: op('users.updateMany'),
 	},
 	usersInvitationTemplates: {
 		createInvitationTemplate: op(
@@ -959,8 +949,9 @@ export const zohoprojectsEndpointSchemas = {
 	'budget.updateBudgetSetting': zohoprojectsSchemaEntry(
 		'budget.updateBudgetSetting',
 	),
-	'bugAssociation.associateBugs2': zohoprojectsSchemaEntry(
-		'bugAssociation.associateBugs2',
+	'bugAssociation.addLinks': zohoprojectsSchemaEntry('bugAssociation.addLinks'),
+	'bugAssociation.associateIssues': zohoprojectsSchemaEntry(
+		'bugAssociation.associateIssues',
 	),
 	'bugAssociation.disassociateBug': zohoprojectsSchemaEntry(
 		'bugAssociation.disassociateBug',
@@ -977,14 +968,12 @@ export const zohoprojectsEndpointSchemas = {
 	'bulkTimeLogs.addBulkTimeLog': zohoprojectsSchemaEntry(
 		'bulkTimeLogs.addBulkTimeLog',
 	),
-	'bulkTimeLogs.bulkDeleteTimeLogsV31': zohoprojectsSchemaEntry(
-		'bulkTimeLogs.bulkDeleteTimeLogsV31',
-	),
-	'bulkTimeLogs.bulkUpdateTimeLogsV31': zohoprojectsSchemaEntry(
-		'bulkTimeLogs.bulkUpdateTimeLogsV31',
-	),
+	'bulkTimeLogs.deleteMany': zohoprojectsSchemaEntry('bulkTimeLogs.deleteMany'),
 	'bulkTimeLogs.list': zohoprojectsSchemaEntry('bulkTimeLogs.list'),
-	'bulkTimeLogs.listV3': zohoprojectsSchemaEntry('bulkTimeLogs.listV3'),
+	'bulkTimeLogs.listByPortal': zohoprojectsSchemaEntry(
+		'bulkTimeLogs.listByPortal',
+	),
+	'bulkTimeLogs.updateMany': zohoprojectsSchemaEntry('bulkTimeLogs.updateMany'),
 	'businessHours.associateOrDisassociateUser': zohoprojectsSchemaEntry(
 		'businessHours.associateOrDisassociateUser',
 	),
@@ -1010,8 +999,8 @@ export const zohoprojectsEndpointSchemas = {
 	'clientsAndCustomers.delete': zohoprojectsSchemaEntry(
 		'clientsAndCustomers.delete',
 	),
-	'clientsAndCustomers.deleteV3': zohoprojectsSchemaEntry(
-		'clientsAndCustomers.deleteV3',
+	'clientsAndCustomers.deleteUser': zohoprojectsSchemaEntry(
+		'clientsAndCustomers.deleteUser',
 	),
 	'clientsAndCustomers.getCustomersAll': zohoprojectsSchemaEntry(
 		'clientsAndCustomers.getCustomersAll',
@@ -1180,10 +1169,12 @@ export const zohoprojectsEndpointSchemas = {
 	),
 	'forumComments.delete': zohoprojectsSchemaEntry('forumComments.delete'),
 	'forumComments.get': zohoprojectsSchemaEntry('forumComments.get'),
+	'forumComments.getByProject': zohoprojectsSchemaEntry(
+		'forumComments.getByProject',
+	),
 	'forumComments.getComments': zohoprojectsSchemaEntry(
 		'forumComments.getComments',
 	),
-	'forumComments.getV3': zohoprojectsSchemaEntry('forumComments.getV3'),
 	'forumComments.markBestAnswer': zohoprojectsSchemaEntry(
 		'forumComments.markBestAnswer',
 	),
@@ -1254,9 +1245,7 @@ export const zohoprojectsEndpointSchemas = {
 	'issueFollowers.getFollowersOfAnIssue': zohoprojectsSchemaEntry(
 		'issueFollowers.getFollowersOfAnIssue',
 	),
-	'issueFollowers.getFollowersofanIssueV31': zohoprojectsSchemaEntry(
-		'issueFollowers.getFollowersofanIssueV31',
-	),
+	'issueFollowers.list': zohoprojectsSchemaEntry('issueFollowers.list'),
 	'issueFollowers.removeFollowers': zohoprojectsSchemaEntry(
 		'issueFollowers.removeFollowers',
 	),
@@ -1276,47 +1265,21 @@ export const zohoprojectsEndpointSchemas = {
 	'issueLinking.changeLinkType': zohoprojectsSchemaEntry(
 		'issueLinking.changeLinkType',
 	),
-	'issueLinking.createIssueLinkV31': zohoprojectsSchemaEntry(
-		'issueLinking.createIssueLinkV31',
-	),
-	'issueLinking.deleteIssueLinksV31': zohoprojectsSchemaEntry(
-		'issueLinking.deleteIssueLinksV31',
-	),
+	'issueLinking.create': zohoprojectsSchemaEntry('issueLinking.create'),
+	'issueLinking.deleteMany': zohoprojectsSchemaEntry('issueLinking.deleteMany'),
 	'issueLinking.getLinkedIssues': zohoprojectsSchemaEntry(
 		'issueLinking.getLinkedIssues',
 	),
-	'issueLinking.getLinkedIssuesV31': zohoprojectsSchemaEntry(
-		'issueLinking.getLinkedIssuesV31',
-	),
 	'issueLinking.linkIssues': zohoprojectsSchemaEntry('issueLinking.linkIssues'),
+	'issueLinking.list': zohoprojectsSchemaEntry('issueLinking.list'),
 	'issueLinking.unlinkIssues': zohoprojectsSchemaEntry(
 		'issueLinking.unlinkIssues',
 	),
 	'issueLinking.update': zohoprojectsSchemaEntry('issueLinking.update'),
-	'issueResolution.addResolution': zohoprojectsSchemaEntry(
-		'issueResolution.addResolution',
-	),
-	'issueResolution.addResolutionV31': zohoprojectsSchemaEntry(
-		'issueResolution.addResolutionV31',
-	),
-	'issueResolution.deleteResolution': zohoprojectsSchemaEntry(
-		'issueResolution.deleteResolution',
-	),
-	'issueResolution.deleteResolutionV31': zohoprojectsSchemaEntry(
-		'issueResolution.deleteResolutionV31',
-	),
-	'issueResolution.getResolution': zohoprojectsSchemaEntry(
-		'issueResolution.getResolution',
-	),
-	'issueResolution.getResolutionV31': zohoprojectsSchemaEntry(
-		'issueResolution.getResolutionV31',
-	),
-	'issueResolution.updateResolution': zohoprojectsSchemaEntry(
-		'issueResolution.updateResolution',
-	),
-	'issueResolution.updateResolutionV31': zohoprojectsSchemaEntry(
-		'issueResolution.updateResolutionV31',
-	),
+	'issueResolution.create': zohoprojectsSchemaEntry('issueResolution.create'),
+	'issueResolution.delete': zohoprojectsSchemaEntry('issueResolution.delete'),
+	'issueResolution.get': zohoprojectsSchemaEntry('issueResolution.get'),
+	'issueResolution.update': zohoprojectsSchemaEntry('issueResolution.update'),
 	'issueTaskMapping.associateTasksForAnIssue': zohoprojectsSchemaEntry(
 		'issueTaskMapping.associateTasksForAnIssue',
 	),
@@ -1354,14 +1317,14 @@ export const zohoprojectsEndpointSchemas = {
 	'issues.getIssueDescription': zohoprojectsSchemaEntry(
 		'issues.getIssueDescription',
 	),
-	'issues.getStatusTimelineV31': zohoprojectsSchemaEntry(
-		'issues.getStatusTimelineV31',
-	),
 	'issues.getStatusTransition': zohoprojectsSchemaEntry(
 		'issues.getStatusTransition',
 	),
 	'issues.list': zohoprojectsSchemaEntry('issues.list'),
-	'issues.listV3': zohoprojectsSchemaEntry('issues.listV3'),
+	'issues.listByPortal': zohoprojectsSchemaEntry('issues.listByPortal'),
+	'issues.listStatusTransitions': zohoprojectsSchemaEntry(
+		'issues.listStatusTransitions',
+	),
 	'issues.moveAnIssue': zohoprojectsSchemaEntry('issues.moveAnIssue'),
 	'issues.update': zohoprojectsSchemaEntry('issues.update'),
 	'leaves.addLeaves': zohoprojectsSchemaEntry('leaves.addLeaves'),
@@ -1462,7 +1425,7 @@ export const zohoprojectsEndpointSchemas = {
 	),
 	'modules.recoverAModule': zohoprojectsSchemaEntry('modules.recoverAModule'),
 	'modules.update': zohoprojectsSchemaEntry('modules.update'),
-	'modules.updateV3': zohoprojectsSchemaEntry('modules.updateV3'),
+	'modules.updateStatus': zohoprojectsSchemaEntry('modules.updateStatus'),
 	'myPermissions.getCurrentUserFieldPermissionDetails': zohoprojectsSchemaEntry(
 		'myPermissions.getCurrentUserFieldPermissionDetails',
 	),
@@ -1479,6 +1442,8 @@ export const zohoprojectsEndpointSchemas = {
 	'payments.getLicenseDetails': zohoprojectsSchemaEntry(
 		'payments.getLicenseDetails',
 	),
+	'permissions.getFields': zohoprojectsSchemaEntry('permissions.getFields'),
+	'permissions.getRecords': zohoprojectsSchemaEntry('permissions.getRecords'),
 	'permissions.grantAccessForAProfile': zohoprojectsSchemaEntry(
 		'permissions.grantAccessForAProfile',
 	),
@@ -1486,16 +1451,8 @@ export const zohoprojectsEndpointSchemas = {
 		'permissions.grantFieldAccessForAProfile',
 	),
 	'permissions.list': zohoprojectsSchemaEntry('permissions.list'),
-	'permissions.listV3': zohoprojectsSchemaEntry('permissions.listV3'),
-	'permissions.listV3Getfieldpermissionforprofiles': zohoprojectsSchemaEntry(
-		'permissions.listV3Getfieldpermissionforprofiles',
-	),
-	'permissions.listV3Getpermissionforaprofile': zohoprojectsSchemaEntry(
-		'permissions.listV3Getpermissionforaprofile',
-	),
-	'permissions.listV3Getpermissionforprofiles': zohoprojectsSchemaEntry(
-		'permissions.listV3Getpermissionforprofiles',
-	),
+	'permissions.listFields': zohoprojectsSchemaEntry('permissions.listFields'),
+	'permissions.listRecords': zohoprojectsSchemaEntry('permissions.listRecords'),
 	'permissions.revokeAccessForAProfile': zohoprojectsSchemaEntry(
 		'permissions.revokeAccessForAProfile',
 	),
@@ -1530,7 +1487,7 @@ export const zohoprojectsEndpointSchemas = {
 		'phases.getStatusTransition',
 	),
 	'phases.list': zohoprojectsSchemaEntry('phases.list'),
-	'phases.listV31': zohoprojectsSchemaEntry('phases.listV31'),
+	'phases.listByPortal': zohoprojectsSchemaEntry('phases.listByPortal'),
 	'phases.movePhase': zohoprojectsSchemaEntry('phases.movePhase'),
 	'phases.update': zohoprojectsSchemaEntry('phases.update'),
 	'pins.createTimeLogPin': zohoprojectsSchemaEntry('pins.createTimeLogPin'),
@@ -1591,8 +1548,8 @@ export const zohoprojectsEndpointSchemas = {
 		'projectCustomers.associateCustomersToProject',
 	),
 	'projectCustomers.delete': zohoprojectsSchemaEntry('projectCustomers.delete'),
-	'projectCustomers.deleteV3': zohoprojectsSchemaEntry(
-		'projectCustomers.deleteV3',
+	'projectCustomers.deleteCustomer': zohoprojectsSchemaEntry(
+		'projectCustomers.deleteCustomer',
 	),
 	'projectCustomers.getCrmAccountsOfAProject': zohoprojectsSchemaEntry(
 		'projectCustomers.getCrmAccountsOfAProject',
@@ -1755,7 +1712,7 @@ export const zohoprojectsEndpointSchemas = {
 	'roles.setDefaultRole': zohoprojectsSchemaEntry('roles.setDefaultRole'),
 	'roles.update': zohoprojectsSchemaEntry('roles.update'),
 	'search.list': zohoprojectsSchemaEntry('search.list'),
-	'search.listV3': zohoprojectsSchemaEntry('search.listV3'),
+	'search.listByProject': zohoprojectsSchemaEntry('search.listByProject'),
 	'settings.getTimeLogSettings': zohoprojectsSchemaEntry(
 		'settings.getTimeLogSettings',
 	),
@@ -1833,10 +1790,12 @@ export const zohoprojectsEndpointSchemas = {
 	'taskComments.update': zohoprojectsSchemaEntry('taskComments.update'),
 	'taskCustomView.delete': zohoprojectsSchemaEntry('taskCustomView.delete'),
 	'taskCustomView.get': zohoprojectsSchemaEntry('taskCustomView.get'),
+	'taskCustomView.getByPortal': zohoprojectsSchemaEntry(
+		'taskCustomView.getByPortal',
+	),
 	'taskCustomView.getTaskCustomViewsInProject': zohoprojectsSchemaEntry(
 		'taskCustomView.getTaskCustomViewsInProject',
 	),
-	'taskCustomView.getV3': zohoprojectsSchemaEntry('taskCustomView.getV3'),
 	'taskCustomView.markViewAsFavouritePortal': zohoprojectsSchemaEntry(
 		'taskCustomView.markViewAsFavouritePortal',
 	),
@@ -1921,7 +1880,6 @@ export const zohoprojectsEndpointSchemas = {
 	),
 	'taskLists.list': zohoprojectsSchemaEntry('taskLists.list'),
 	'taskLists.update': zohoprojectsSchemaEntry('taskLists.update'),
-	'tasks.associateBugs': zohoprojectsSchemaEntry('tasks.associateBugs'),
 	'tasks.bulkUpdateTasks': zohoprojectsSchemaEntry('tasks.bulkUpdateTasks'),
 	'tasks.cloneATask': zohoprojectsSchemaEntry('tasks.cloneATask'),
 	'tasks.convertToSubtask': zohoprojectsSchemaEntry('tasks.convertToSubtask'),
@@ -1936,7 +1894,7 @@ export const zohoprojectsEndpointSchemas = {
 		'tasks.getTasksAttachments',
 	),
 	'tasks.list': zohoprojectsSchemaEntry('tasks.list'),
-	'tasks.listV3': zohoprojectsSchemaEntry('tasks.listV3'),
+	'tasks.listByPortal': zohoprojectsSchemaEntry('tasks.listByPortal'),
 	'tasks.makeAsTasklist': zohoprojectsSchemaEntry('tasks.makeAsTasklist'),
 	'tasks.moveTask': zohoprojectsSchemaEntry('tasks.moveTask'),
 	'tasks.reorderTasks': zohoprojectsSchemaEntry('tasks.reorderTasks'),
@@ -2022,13 +1980,13 @@ export const zohoprojectsEndpointSchemas = {
 		'trash.restoreRecordsFromTrash',
 	),
 	'userExports.get': zohoprojectsSchemaEntry('userExports.get'),
+	'userExports.getByPortal': zohoprojectsSchemaEntry('userExports.getByPortal'),
 	'userExports.getPortalUserExportHistory': zohoprojectsSchemaEntry(
 		'userExports.getPortalUserExportHistory',
 	),
 	'userExports.getProjectUserExportHistory': zohoprojectsSchemaEntry(
 		'userExports.getProjectUserExportHistory',
 	),
-	'userExports.getV3': zohoprojectsSchemaEntry('userExports.getV3'),
 	'userExports.initiatePortalUserExport': zohoprojectsSchemaEntry(
 		'userExports.initiatePortalUserExport',
 	),
@@ -2081,9 +2039,9 @@ export const zohoprojectsEndpointSchemas = {
 		'users.getUsersLicenseDetails',
 	),
 	'users.list': zohoprojectsSchemaEntry('users.list'),
-	'users.listV3': zohoprojectsSchemaEntry('users.listV3'),
+	'users.listProjects': zohoprojectsSchemaEntry('users.listProjects'),
 	'users.update': zohoprojectsSchemaEntry('users.update'),
-	'users.updateUsersV31': zohoprojectsSchemaEntry('users.updateUsersV31'),
+	'users.updateMany': zohoprojectsSchemaEntry('users.updateMany'),
 	'usersInvitationTemplates.createInvitationTemplate': zohoprojectsSchemaEntry(
 		'usersInvitationTemplates.createInvitationTemplate',
 	),
@@ -2208,6 +2166,7 @@ export const zohoprojectsEndpointMeta = {
 	},
 	'blueprints.executeBlueprintTransition': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Execute transition in a blueprint.',
 	},
 	'blueprints.getNextTransitions': {
@@ -2253,7 +2212,11 @@ export const zohoprojectsEndpointMeta = {
 		description:
 			'Update the budget settings configured for the Zoho Projects portal.',
 	},
-	'bugAssociation.associateBugs2': {
+	'bugAssociation.addLinks': {
+		riskLevel: 'write',
+		description: 'Associate bugs to a task.',
+	},
+	'bugAssociation.associateIssues': {
 		riskLevel: 'write',
 		description: 'Associate bugs to a task.',
 	},
@@ -2280,23 +2243,23 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Add multiple time log entries to a specific portal.',
 	},
-	'bulkTimeLogs.bulkDeleteTimeLogsV31': {
+	'bulkTimeLogs.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove multiple time log entries from a specific portal.',
-	},
-	'bulkTimeLogs.bulkUpdateTimeLogsV31': {
-		riskLevel: 'write',
-		description:
-			'Update multiple time log entries in the Zoho Projects portal.',
 	},
 	'bulkTimeLogs.list': {
 		riskLevel: 'read',
 		description: 'Retrieve all time logs from a project.',
 	},
-	'bulkTimeLogs.listV3': {
+	'bulkTimeLogs.listByPortal': {
 		riskLevel: 'read',
 		description: 'Retrieve all time logs from the Zoho Projects portal.',
+	},
+	'bulkTimeLogs.updateMany': {
+		riskLevel: 'write',
+		description:
+			'Update multiple time log entries in the Zoho Projects portal.',
 	},
 	'businessHours.associateOrDisassociateUser': {
 		riskLevel: 'write',
@@ -2348,7 +2311,7 @@ export const zohoprojectsEndpointMeta = {
 		irreversible: true,
 		description: 'Remove the client company from the Zoho Projects portal.',
 	},
-	'clientsAndCustomers.deleteV3': {
+	'clientsAndCustomers.deleteUser': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a client user from the Zoho Projects portal.',
@@ -2426,6 +2389,7 @@ export const zohoprojectsEndpointMeta = {
 	},
 	'customFunctions.executeACustomFunction': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Execute a custom function in the Zoho Projects portal.',
 	},
 	'customModuleRecords.createARecord': {
@@ -2657,7 +2621,7 @@ export const zohoprojectsEndpointMeta = {
 		description: 'Update a forum category in a specific project.',
 	},
 	'forumComments.addComment': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a comment to a specific forum in a project.',
 	},
 	'forumComments.delete': {
@@ -2669,14 +2633,14 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve a specific comment from a forum in a project.',
 	},
-	'forumComments.getComments': {
-		riskLevel: 'read',
-		description: 'Retrieve all comments from a specific forum in a project.',
-	},
-	'forumComments.getV3': {
+	'forumComments.getByProject': {
 		riskLevel: 'read',
 		description:
 			'Retrieve the details of a specific forum comment using its comment ID.',
+	},
+	'forumComments.getComments': {
+		riskLevel: 'read',
+		description: 'Retrieve all comments from a specific forum in a project.',
 	},
 	'forumComments.markBestAnswer': {
 		riskLevel: 'write',
@@ -2707,7 +2671,7 @@ export const zohoprojectsEndpointMeta = {
 			'Unfollow a specific forum in a project to stop receiving notifications.',
 	},
 	'forums.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a new forum to a specific project.',
 	},
 	'forums.delete': {
@@ -2777,7 +2741,7 @@ export const zohoprojectsEndpointMeta = {
 		description: 'Retrieve all attachments of an issue.',
 	},
 	'issueComments.addComment': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a comment to an issue.',
 	},
 	'issueComments.delete': {
@@ -2798,7 +2762,7 @@ export const zohoprojectsEndpointMeta = {
 		description: 'Retrieve all comments of an issue.',
 	},
 	'issueComments.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a comment on an issue.',
 	},
 	'issueCustomViews.get': {
@@ -2826,7 +2790,7 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve the followers of an issue in a project.',
 	},
-	'issueFollowers.getFollowersofanIssueV31': {
+	'issueFollowers.list': {
 		riskLevel: 'read',
 		description: 'Retrieve followers of an issue in a project.',
 	},
@@ -2860,11 +2824,11 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Modify the link type between two linked issues.',
 	},
-	'issueLinking.createIssueLinkV31': {
+	'issueLinking.create': {
 		riskLevel: 'write',
 		description: 'Link multiple issues at once in a project.',
 	},
-	'issueLinking.deleteIssueLinksV31': {
+	'issueLinking.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Unlink multiple issues at once in a project.',
@@ -2873,13 +2837,13 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve all linked issues of an issue.',
 	},
-	'issueLinking.getLinkedIssuesV31': {
-		riskLevel: 'read',
-		description: 'Retrieve all the linked issues to a specific issue.',
-	},
 	'issueLinking.linkIssues': {
 		riskLevel: 'write',
 		description: 'Establish a link between multiple issues.',
+	},
+	'issueLinking.list': {
+		riskLevel: 'read',
+		description: 'Retrieve all the linked issues to a specific issue.',
 	},
 	'issueLinking.unlinkIssues': {
 		riskLevel: 'destructive',
@@ -2890,37 +2854,20 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Change the link type between two issues.',
 	},
-	'issueResolution.addResolution': {
-		riskLevel: 'write',
-		description: 'Add the resolution to an issue.',
-	},
-	'issueResolution.addResolutionV31': {
+	'issueResolution.create': {
 		riskLevel: 'write',
 		description: 'Add resolution of an issue.',
 	},
-	'issueResolution.deleteResolution': {
+	'issueResolution.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove the resolution of an issue.',
 	},
-	'issueResolution.deleteResolutionV31': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Remove the resolution of an issue.',
-	},
-	'issueResolution.getResolution': {
-		riskLevel: 'read',
-		description: 'Retrieve the resolution of an issue.',
-	},
-	'issueResolution.getResolutionV31': {
+	'issueResolution.get': {
 		riskLevel: 'read',
 		description: 'Get resolution of an issue.',
 	},
-	'issueResolution.updateResolution': {
-		riskLevel: 'write',
-		description: 'Modify the resolution of an issue.',
-	},
-	'issueResolution.updateResolutionV31': {
+	'issueResolution.update': {
 		riskLevel: 'write',
 		description: 'Update resolution of an issue.',
 	},
@@ -2967,7 +2914,7 @@ export const zohoprojectsEndpointMeta = {
 		description: 'Clone an issue in a project.',
 	},
 	'issues.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create an issue in a project.',
 	},
 	'issues.delete': {
@@ -2987,10 +2934,6 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve the description of the issue in a project.',
 	},
-	'issues.getStatusTimelineV31': {
-		riskLevel: 'read',
-		description: 'Retrieve the status transitions history of an issue.',
-	},
 	'issues.getStatusTransition': {
 		riskLevel: 'read',
 		description: 'Retrieve the status transitions history of an issue.',
@@ -2999,9 +2942,13 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve all issues from a project.',
 	},
-	'issues.listV3': {
+	'issues.listByPortal': {
 		riskLevel: 'read',
 		description: 'Retrieve all issues from the portal.',
+	},
+	'issues.listStatusTransitions': {
+		riskLevel: 'read',
+		description: 'Retrieve the status transitions history of an issue.',
 	},
 	'issues.moveAnIssue': {
 		riskLevel: 'write',
@@ -3207,7 +3154,7 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Modify the configuration of an existing module.',
 	},
-	'modules.updateV3': {
+	'modules.updateStatus': {
 		riskLevel: 'write',
 		description: 'Activate or deactivate a module.',
 	},
@@ -3232,6 +3179,14 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve the license details for the current portal.',
 	},
+	'permissions.getFields': {
+		riskLevel: 'read',
+		description: 'Retrieve field permission details of a profile.',
+	},
+	'permissions.getRecords': {
+		riskLevel: 'read',
+		description: 'Retrieve module permission details of a profile.',
+	},
 	'permissions.grantAccessForAProfile': {
 		riskLevel: 'write',
 		description: 'Grant module permission for a profile.',
@@ -3244,19 +3199,11 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get permissions on a module for many Profile.',
 	},
-	'permissions.listV3': {
-		riskLevel: 'read',
-		description: 'Retrieve field permission details of a profile.',
-	},
-	'permissions.listV3Getfieldpermissionforprofiles': {
+	'permissions.listFields': {
 		riskLevel: 'read',
 		description: 'Retrieve field permission details of multiple profiles.',
 	},
-	'permissions.listV3Getpermissionforaprofile': {
-		riskLevel: 'read',
-		description: 'Retrieve module permission details of a profile.',
-	},
-	'permissions.listV3Getpermissionforprofiles': {
+	'permissions.listRecords': {
 		riskLevel: 'read',
 		description: 'Retrieve module permission details of multiple profiles.',
 	},
@@ -3269,7 +3216,7 @@ export const zohoprojectsEndpointMeta = {
 		description: 'Remove module field permission for a profile.',
 	},
 	'phaseComments.addComment': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a comment to a phase.',
 	},
 	'phaseComments.delete': {
@@ -3282,7 +3229,7 @@ export const zohoprojectsEndpointMeta = {
 		description: 'Get all the comments on a phase.',
 	},
 	'phaseComments.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a comment on a phase.',
 	},
 	'phaseFollowers.addFollowers': {
@@ -3327,7 +3274,7 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve phases from a project.',
 	},
-	'phases.listV31': {
+	'phases.listByPortal': {
 		riskLevel: 'read',
 		description: 'Retrieve all phases from the portal.',
 	},
@@ -3467,7 +3414,7 @@ export const zohoprojectsEndpointMeta = {
 		irreversible: true,
 		description: 'Remove a client user from the project.',
 	},
-	'projectCustomers.deleteV3': {
+	'projectCustomers.deleteCustomer': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a customer from the project.',
@@ -3806,7 +3753,7 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve search results from the Zoho Projects portal.',
 	},
-	'search.listV3': {
+	'search.listByProject': {
 		riskLevel: 'read',
 		description: 'Retrieve search results from a project.',
 	},
@@ -3975,13 +3922,13 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve the details of a custom task view.',
 	},
+	'taskCustomView.getByPortal': {
+		riskLevel: 'read',
+		description: 'Get portal Custom View Details.',
+	},
 	'taskCustomView.getTaskCustomViewsInProject': {
 		riskLevel: 'read',
 		description: 'Retrieve all task custom views available in a project.',
-	},
-	'taskCustomView.getV3': {
-		riskLevel: 'read',
-		description: 'Get portal Custom View Details.',
 	},
 	'taskCustomView.markViewAsFavouritePortal': {
 		riskLevel: 'write',
@@ -4124,10 +4071,6 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Modify details of the task list in a project.',
 	},
-	'tasks.associateBugs': {
-		riskLevel: 'write',
-		description: 'Associate bugs to a task.',
-	},
 	'tasks.bulkUpdateTasks': {
 		riskLevel: 'write',
 		description: 'Modify multiple tasks at once in the Zoho Projects portal.',
@@ -4171,7 +4114,7 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve all tasks from a specific project.',
 	},
-	'tasks.listV3': {
+	'tasks.listByPortal': {
 		riskLevel: 'read',
 		description: 'Retrieve all tasks across the Zoho Projects portal.',
 	},
@@ -4228,7 +4171,7 @@ export const zohoprojectsEndpointMeta = {
 		description: 'Modify the settings of a team folder in a project.',
 	},
 	'teams.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a new team in a specific portal.',
 	},
 	'teams.delete': {
@@ -4250,7 +4193,7 @@ export const zohoprojectsEndpointMeta = {
 		description: 'Retrieve all teams in a specific portal.',
 	},
 	'teams.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Modify the details of a specific team in a portal.',
 	},
 	'timeLogOperations.addTimeLog': {
@@ -4360,6 +4303,11 @@ export const zohoprojectsEndpointMeta = {
 		description:
 			'Retrieve the details of a specific project user export using its export ID.',
 	},
+	'userExports.getByPortal': {
+		riskLevel: 'read',
+		description:
+			'Retrieve the details of a specific portal user export using its export ID.',
+	},
 	'userExports.getPortalUserExportHistory': {
 		riskLevel: 'read',
 		description:
@@ -4369,11 +4317,6 @@ export const zohoprojectsEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'Retrieve the export history of project users from the past 15 days.',
-	},
-	'userExports.getV3': {
-		riskLevel: 'read',
-		description:
-			'Retrieve the details of a specific portal user export using its export ID.',
 	},
 	'userExports.initiatePortalUserExport': {
 		riskLevel: 'write',
@@ -4427,11 +4370,13 @@ export const zohoprojectsEndpointMeta = {
 		description: 'Activate a specific client user in a portal.',
 	},
 	'users.addClientUserToPortal': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Add a new client user to the Zoho Projects portal.',
 	},
 	'users.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Add a new user to the Zoho Projects portal.',
 	},
 	'users.deactivateClientUser': {
@@ -4470,17 +4415,17 @@ export const zohoprojectsEndpointMeta = {
 		description:
 			'Retrieve all users, client users, and contacts from the Zoho Projects portal.',
 	},
-	'users.listV3': {
+	'users.listProjects': {
 		riskLevel: 'read',
 		description:
 			'Retrieve all projects associated with a specific user in a portal.',
 	},
 	'users.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Modify the details of an existing user in the Zoho Projects portal.',
 	},
-	'users.updateUsersV31': {
+	'users.updateMany': {
 		riskLevel: 'write',
 		description:
 			'Modify the details of existing users in the Zoho Projects portal.',

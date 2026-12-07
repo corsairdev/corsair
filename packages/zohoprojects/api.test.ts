@@ -5,9 +5,11 @@ const accessToken = process.env.ZOHOPROJECTS_ACCESS_TOKEN;
 const apiDomain = process.env.ZOHOPROJECTS_API_DOMAIN;
 const region = apiDomain ? zohoprojectsRegionFromApiDomain(apiDomain) : 'us';
 if (!accessToken || !region) {
-	console.warn(
-		'Skipping the Zoho Projects live test. Set ZOHOPROJECTS_ACCESS_TOKEN and, outside the US, ZOHOPROJECTS_API_DOMAIN.',
-	);
+	test('reports why the Zoho Projects live test was skipped', () => {
+		console.warn(
+			'Skipping the Zoho Projects live test. Set ZOHOPROJECTS_ACCESS_TOKEN and, outside the US, ZOHOPROJECTS_API_DOMAIN.',
+		);
+	});
 }
 const live = accessToken && region ? test : test.skip;
 

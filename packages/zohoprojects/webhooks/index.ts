@@ -4,8 +4,9 @@ import type {
 	RawWebhookRequest,
 	RequiredPluginWebhookSchemas,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
-import { getHeader } from 'corsair/core';
+import { getHeader, readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
 import type { ZohoProjectsContext } from '../index';
 
@@ -14,9 +15,10 @@ const signatureHeader = 'X-ZP-WEBHOOK-SIGNATURE';
 function eventSchema<const Resource extends 'project' | 'task' | 'issue'>(
 	resource: Resource,
 ) {
-	return z.object({
+	return z.looseObject({
 		resource: z.literal(resource),
 		id: z.string().regex(/^[0-9]+$/),
+		portal_id: z.string().regex(/^[0-9]+$/),
 	});
 }
 
@@ -49,12 +51,13 @@ export function verifyZohoProjectsSignature(
 function makeWebhook<const Resource extends 'project' | 'task' | 'issue'>(
 	resource: Resource,
 ) {
-	const schema = eventSchema(resource);
-	type Event = z.infer<typeof schema>;
+	let cached: ReturnType<typeof eventSchema<Resource>> | undefined;
+	const schema = () => (cached ??= eventSchema(resource));
+	type Event = z.infer<ReturnType<typeof schema>>;
 	const webhook: CorsairWebhook<ZohoProjectsContext, Event, Event> = {
 		match: (request) =>
 			matchZohoProjectsWebhook(request) &&
-			schema.safeParse(
+			schema().safeParse(
 				typeof request.body === 'string' ? payload(request.body) : request.body,
 			).success,
 		handler: async (ctx, request: WebhookRequest<Event>) => {
@@ -65,7 +68,7 @@ function makeWebhook<const Resource extends 'project' | 'task' | 'issue'>(
 					error: 'Invalid Zoho Projects webhook signature',
 				};
 			}
-			const parsed = schema.safeParse(payload(request.rawBody));
+			const parsed = schema().safeParse(payload(request.rawBody));
 			if (!parsed.success) {
 				return {
 					success: false,
@@ -76,32 +79,43 @@ function makeWebhook<const Resource extends 'project' | 'task' | 'issue'>(
 			return { success: true, data: parsed.data };
 		},
 	};
-	return webhook;
+	return {
+		webhook,
+		schemas: {
+			get payload() {
+				return schema();
+			},
+			get response() {
+				return schema();
+			},
+		},
+	};
 }
 
 export function matchZohoProjectsWebhook(request: RawWebhookRequest): boolean {
 	return getHeader(request.headers, signatureHeader) !== undefined;
 }
 
-// Zoho lets each workflow author choose the JSON body. Configure resource
-// and id as shown in the plugin documentation.
+export function matchZohoProjectsTenantWebhook(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	if (!matchZohoProjectsWebhook(request)) return null;
+	const portalId = readBodyRecord(request)?.portal_id;
+	if (typeof portalId !== 'string' || !/^[0-9]+$/.test(portalId)) return null;
+	return { linkType: 'portal_id', externalId: portalId };
+}
+
+const projects = makeWebhook('project');
+const tasks = makeWebhook('task');
+const issues = makeWebhook('issue');
 export const zohoprojectsWebhooks = {
-	projects: { changed: makeWebhook('project') },
-	tasks: { changed: makeWebhook('task') },
-	issues: { changed: makeWebhook('issue') },
+	projects: { changed: projects.webhook },
+	tasks: { changed: tasks.webhook },
+	issues: { changed: issues.webhook },
 };
 
 export const zohoprojectsWebhookSchemas = {
-	'projects.changed': {
-		payload: eventSchema('project'),
-		response: eventSchema('project'),
-	},
-	'tasks.changed': {
-		payload: eventSchema('task'),
-		response: eventSchema('task'),
-	},
-	'issues.changed': {
-		payload: eventSchema('issue'),
-		response: eventSchema('issue'),
-	},
+	'projects.changed': projects.schemas,
+	'tasks.changed': tasks.schemas,
+	'issues.changed': issues.schemas,
 } satisfies RequiredPluginWebhookSchemas<typeof zohoprojectsWebhooks>;

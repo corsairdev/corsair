@@ -8,14 +8,9 @@ recommendedAuth: oauth_2
 overviewNote: |
   Zoho Projects uses OAuth 2.0. For a custom OAuth client, enable Multi DC support if you serve multiple regions. Corsair resolves the Projects host from the account’s stored Zoho API domain or the plugin’s region option. List endpoints that return page_info expose page and per_page.
 
-  In Zoho Projects, configure a POST webhook for a project, task, or issue workflow.
-  Choose a user-defined JSON body, set `resource` to `project`, `task`, or `issue`,
-  and map `id` to the corresponding record ID as a string. Enable HMAC security
-  and set the same secret on the Corsair account as `webhook_signature` or via the
-  plugin's `webhookSecret` option. Zoho signs the raw body with HMAC-SHA256.
+  In Zoho Projects, configure a POST webhook for a project, task, or issue workflow. Choose a user-defined JSON body. Set `resource` to `project`, `task`, or `issue`, and map `id` and `portal_id` to the record and portal IDs as strings. Add any other workflow fields you need. Enable Zoho's HMAC security and store that workflow's secret as `webhook_signature` on the Corsair account. Link the portal to the tenant with link type `portal_id`.
 
-  The V3 API reference includes V3.1 routes. Older routes marked deprecated
-  are omitted. A data center applies to both the OAuth account and API requests.
+  The V3 API reference includes V3.1 routes. A data center applies to both the OAuth account and API requests.
 examples:
   read:
     path: projects.list
@@ -78,7 +73,9 @@ apiExamples:
     args: {"portal_id": "123456789", "currency_id": "123456789", "decimal_places": "0", "format": "example"}
   budget.updateBudgetSetting:
     args: {"portal_id": "123456789", "is_budget_enabled": true, "schedule_hour": "24", "is_threshold_enabled": true, "is_budget_exceed_enabled": true, "profiles": [{}], "is_evm_enabled": true, "evm_chart_view": "weekly", "evm_eac_type": "atypical", "is_revenue_budget_enabled": true, "is_nonbillable_hours_included": true}
-  bugAssociation.associateBugs2:
+  bugAssociation.addLinks:
+    args: {"portal_id": "123456789", "project_id": "123456789", "task_id": "123456789"}
+  bugAssociation.associateIssues:
     args: {"portal_id": "123456789", "project_id": "123456789", "task_id": "123456789", "bug_ids": ["123456789"]}
   bugAssociation.disassociateBug:
     args: {"portal_id": "123456789", "project_id": "123456789", "task_id": "123456789", "bug_id": "123456789"}
@@ -90,14 +87,14 @@ apiExamples:
     args: {"portal_id": "123456789", "module": "example"}
   bulkTimeLogs.addBulkTimeLog:
     args: {"portal_id": "123456789", "log_object": [{"project_id": "123456789", "type": "task", "date": "example", "bill_status": "example"}]}
-  bulkTimeLogs.bulkDeleteTimeLogsV31:
-    args: {"portal_id": "123456789", "time_logs": [{"id": "123456789", "module": "task"}]}
-  bulkTimeLogs.bulkUpdateTimeLogsV31:
+  bulkTimeLogs.deleteMany:
     args: {"portal_id": "123456789", "time_logs": [{"id": "123456789", "module": "task"}]}
   bulkTimeLogs.list:
     args: {"portal_id": "123456789", "project_id": "123456789", "module": {"type": "task"}}
-  bulkTimeLogs.listV3:
+  bulkTimeLogs.listByPortal:
     args: {"portal_id": "123456789", "module": {"type": "task"}}
+  bulkTimeLogs.updateMany:
+    args: {"portal_id": "123456789", "time_logs": [{"id": "123456789", "module": "task"}]}
   businessHours.associateOrDisassociateUser:
     args: {"portal_id": "123456789", "business_hour_id": "123456789"}
   businessHours.create:
@@ -120,7 +117,7 @@ apiExamples:
     args: {"portal_id": "123456789"}
   clientsAndCustomers.delete:
     args: {"portal_id": "123456789", "client_id": "123456789"}
-  clientsAndCustomers.deleteV3:
+  clientsAndCustomers.deleteUser:
     args: {"portal_id": "123456789", "user_id": "123456789"}
   clientsAndCustomers.getCustomersAll:
     args: {"portal_id": "123456789"}
@@ -268,10 +265,10 @@ apiExamples:
     args: {"portal_id": "123456789", "project_id": "123456789", "forum_id": "123456789", "comment_id": "123456789"}
   forumComments.get:
     args: {"portal_id": "123456789", "project_id": "123456789", "forum_id": "123456789", "comment_id": "123456789"}
+  forumComments.getByProject:
+    args: {"portal_id": "123456789", "project_id": "123456789", "forumcomment_id": "123456789"}
   forumComments.getComments:
     args: {"portal_id": "123456789", "project_id": "123456789", "forum_id": "123456789"}
-  forumComments.getV3:
-    args: {"portal_id": "123456789", "project_id": "123456789", "forumcomment_id": "123456789"}
   forumComments.markBestAnswer:
     args: {"portal_id": "123456789", "project_id": "123456789", "forum_id": "123456789", "comment_id": "123456789"}
   forumComments.unmarkBestAnswer:
@@ -340,7 +337,7 @@ apiExamples:
     args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789"}
   issueFollowers.getFollowersOfAnIssue:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789"}
-  issueFollowers.getFollowersofanIssueV31:
+  issueFollowers.list:
     args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789"}
   issueFollowers.removeFollowers:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789"}
@@ -356,35 +353,27 @@ apiExamples:
     args: {"portal_id": "123456789", "project_id": "123456789", "link_type": "example", "issue_ids": ["123456789"], "linking_issue_ids": ["example"]}
   issueLinking.changeLinkType:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789", "link_id": "123456789", "link_type": "example"}
-  issueLinking.createIssueLinkV31:
+  issueLinking.create:
     args: {"portal_id": "123456789", "project_id": "123456789", "link_type": {}, "source_issue_ids": ["example"], "linking_issue_ids": ["example"]}
-  issueLinking.deleteIssueLinksV31:
+  issueLinking.deleteMany:
     args: {"portal_id": "123456789", "project_id": "123456789", "link_ids": ["123456789"]}
   issueLinking.getLinkedIssues:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789"}
-  issueLinking.getLinkedIssuesV31:
-    args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789"}
   issueLinking.linkIssues:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789", "link_type": "example"}
+  issueLinking.list:
+    args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789"}
   issueLinking.unlinkIssues:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789", "link_id": "123456789"}
   issueLinking.update:
     args: {"portal_id": "123456789", "project_id": "123456789", "link_id": "123456789"}
-  issueResolution.addResolution:
-    args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789", "resolution": "example"}
-  issueResolution.addResolutionV31:
+  issueResolution.create:
     args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789", "resolution": "example"}
-  issueResolution.deleteResolution:
-    args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789"}
-  issueResolution.deleteResolutionV31:
+  issueResolution.delete:
     args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789"}
-  issueResolution.getResolution:
-    args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789"}
-  issueResolution.getResolutionV31:
+  issueResolution.get:
     args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789"}
-  issueResolution.updateResolution:
-    args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789", "resolution": "example"}
-  issueResolution.updateResolutionV31:
+  issueResolution.update:
     args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789", "resolution": "example"}
   issueTaskMapping.associateTasksForAnIssue:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789", "task_ids": ["123456789"]}
@@ -416,14 +405,14 @@ apiExamples:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789"}
   issues.getIssueDescription:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789"}
-  issues.getStatusTimelineV31:
-    args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789"}
   issues.getStatusTransition:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789"}
   issues.list:
     args: {"portal_id": "123456789", "project_id": "123456789", "page": 1, "per_page": 1}
-  issues.listV3:
+  issues.listByPortal:
     args: {"portal_id": "123456789", "page": 1, "per_page": 1}
+  issues.listStatusTransitions:
+    args: {"portal_id": "123456789", "project_id": "123456789", "issue_id": "123456789"}
   issues.moveAnIssue:
     args: {"portal_id": "123456789", "project_id": "123456789", "bug_id": "123456789", "to_project": "example"}
   issues.update:
@@ -516,7 +505,7 @@ apiExamples:
     args: {"portal_id": "123456789", "bin_id": "123456789"}
   modules.update:
     args: {"portal_id": "123456789", "module_id": "example"}
-  modules.updateV3:
+  modules.updateStatus:
     args: {"portal_id": "123456789", "module_id": "example", "status": "activate"}
   myPermissions.getCurrentUserFieldPermissionDetails:
     args: {"portal_id": "123456789", "access_fields": "fields", "modules": "example"}
@@ -528,19 +517,19 @@ apiExamples:
     args: {"portal_id": "123456789", "project_id": "123456789", "access_records": "records"}
   payments.getLicenseDetails:
     args: {"portal_id": "123456789"}
+  permissions.getFields:
+    args: {"portal_id": "123456789", "profile_id": "123456789", "access_fields": "fields", "modules": "example"}
+  permissions.getRecords:
+    args: {"portal_id": "123456789", "profile_id": "123456789", "access_records": "records"}
   permissions.grantAccessForAProfile:
     args: {"portal_id": "123456789", "profile_id": "123456789", "access_records": "records"}
   permissions.grantFieldAccessForAProfile:
     args: {"portal_id": "123456789", "profile_id": "123456789", "access_fields": "fields"}
   permissions.list:
     args: {"portal_id": "123456789", "cm_access_records": "custom", "profile_ids": "example"}
-  permissions.listV3:
-    args: {"portal_id": "123456789", "profile_id": "123456789", "access_fields": "fields", "modules": "example"}
-  permissions.listV3Getfieldpermissionforprofiles:
+  permissions.listFields:
     args: {"portal_id": "123456789", "access_fields": "fields", "profile_ids": "example", "modules": "example"}
-  permissions.listV3Getpermissionforaprofile:
-    args: {"portal_id": "123456789", "profile_id": "123456789", "access_records": "records"}
-  permissions.listV3Getpermissionforprofiles:
+  permissions.listRecords:
     args: {"portal_id": "123456789", "access_records": "records", "profile_ids": "example"}
   permissions.revokeAccessForAProfile:
     args: {"portal_id": "123456789", "profile_id": "123456789", "access_records": "records"}
@@ -574,7 +563,7 @@ apiExamples:
     args: {"portal_id": "123456789", "project_id": "123456789", "milestone_id": "123456789"}
   phases.list:
     args: {"portal_id": "123456789", "project_id": "123456789"}
-  phases.listV31:
+  phases.listByPortal:
     args: {"portal_id": "123456789"}
   phases.movePhase:
     args: {"portal_id": "123456789", "project_id": "123456789", "milestone_id": "123456789"}
@@ -638,7 +627,7 @@ apiExamples:
     args: {"portal_id": "123456789", "project_id": "123456789", "id": "123456789"}
   projectCustomers.delete:
     args: {"portal_id": "123456789", "project_id": "123456789", "user_id": "123456789"}
-  projectCustomers.deleteV3:
+  projectCustomers.deleteCustomer:
     args: {"portal_id": "123456789", "project_id": "123456789", "client_id": "123456789"}
   projectCustomers.getCrmAccountsOfAProject:
     args: {"portal_id": "123456789", "project_id": "123456789"}
@@ -794,7 +783,7 @@ apiExamples:
     args: {"portal_id": "123456789", "role_id": "123456789", "name": "example"}
   search.list:
     args: {"portal_id": "123456789", "search_term": "example", "module": "example", "status": "all"}
-  search.listV3:
+  search.listByProject:
     args: {"portal_id": "123456789", "project_id": "123456789", "search_term": "example", "module": "example"}
   settings.getTimeLogSettings:
     args: {"portal_id": "123456789"}
@@ -870,10 +859,10 @@ apiExamples:
     args: {"portal_id": "123456789", "customview_id": "123456789"}
   taskCustomView.get:
     args: {"portal_id": "123456789", "customview_id": "123456789"}
+  taskCustomView.getByPortal:
+    args: {"portal_id": "123456789", "customview_id": "123456789"}
   taskCustomView.getTaskCustomViewsInProject:
     args: {"portal_id": "123456789", "project_id": "123456789"}
-  taskCustomView.getV3:
-    args: {"portal_id": "123456789", "customview_id": "123456789"}
   taskCustomView.markViewAsFavouritePortal:
     args: {"portal_id": "123456789", "customview_id": "123456789"}
   taskCustomView.markViewAsFavouriteProject:
@@ -942,8 +931,6 @@ apiExamples:
     args: {"portal_id": "123456789", "project_id": "123456789"}
   taskLists.update:
     args: {"portal_id": "123456789", "project_id": "123456789", "tasklist_id": "123456789"}
-  tasks.associateBugs:
-    args: {"portal_id": "123456789", "project_id": "123456789", "task_id": "123456789"}
   tasks.bulkUpdateTasks:
     args: {"portal_id": "123456789"}
   tasks.cloneATask:
@@ -964,7 +951,7 @@ apiExamples:
     args: {"portal_id": "123456789"}
   tasks.list:
     args: {"portal_id": "123456789", "project_id": "123456789"}
-  tasks.listV3:
+  tasks.listByPortal:
     args: {"portal_id": "123456789"}
   tasks.makeAsTasklist:
     args: {"portal_id": "123456789", "project_id": "123456789", "task_id": "123456789", "name": "example"}
@@ -1052,12 +1039,12 @@ apiExamples:
     args: {"portal_id": "123456789"}
   userExports.get:
     args: {"portal_id": "123456789", "project_id": "123456789", "export_id": "123456789"}
+  userExports.getByPortal:
+    args: {"portal_id": "123456789", "export_id": "123456789"}
   userExports.getPortalUserExportHistory:
     args: {"portal_id": "123456789", "type": "portal_users"}
   userExports.getProjectUserExportHistory:
     args: {"portal_id": "123456789", "project_id": "123456789", "type": "project_users"}
-  userExports.getV3:
-    args: {"portal_id": "123456789", "export_id": "123456789"}
   userExports.initiatePortalUserExport:
     args: {"portal_id": "123456789", "type": "portal_users", "format": "csv"}
   userExports.initiateProjectUserExport:
@@ -1102,11 +1089,11 @@ apiExamples:
     args: {"portal_id": "123456789"}
   users.list:
     args: {"portal_id": "123456789"}
-  users.listV3:
+  users.listProjects:
     args: {"portal_id": "123456789", "user_id": "123456789"}
   users.update:
     args: {"portal_id": "123456789", "user_id": "123456789"}
-  users.updateUsersV31:
+  users.updateMany:
     args: {"portal_id": "123456789", "users": [{"id": "123456789"}]}
   usersInvitationTemplates.createInvitationTemplate:
     args: {"portal_id": "123456789"}

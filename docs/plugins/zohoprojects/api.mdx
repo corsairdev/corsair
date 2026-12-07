@@ -857,7 +857,7 @@ await corsair.zohoprojects.api.baseline.getTaskDetailsFromBaseline({ portal_id: 
 
 Execute transition in a blueprint.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.zohoprojects.api.blueprints.executeBlueprintTransition({
@@ -1489,16 +1489,44 @@ any | {
 
 ## Bug Association
 
-### associateBugs2
+### addLinks
 
-`bugAssociation.associateBugs2`
+`bugAssociation.addLinks`
 
 Associate bugs to a task.
 
 **Risk:** `write`
 
 ```ts
-await corsair.zohoprojects.api.bugAssociation.associateBugs2({
+await corsair.zohoprojects.api.bugAssociation.addLinks({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `bug_ids` | `string[]` | No | ID of the bugs to be associated You can obtain it from the [Get Bugs API](issues#issues-get_project_issues) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+### associateIssues
+
+`bugAssociation.associateIssues`
+
+Associate bugs to a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.bugAssociation.associateIssues({
 	portal_id: '123456789',
 	project_id: '123456789',
 	task_id: '123456789',
@@ -1796,16 +1824,16 @@ await corsair.zohoprojects.api.bulkTimeLogs.addBulkTimeLog({
 
 ---
 
-### bulkDeleteTimeLogsV31
+### deleteMany
 
-`bulkTimeLogs.bulkDeleteTimeLogsV31`
+`bulkTimeLogs.deleteMany`
 
 Remove multiple time log entries from a specific portal.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zohoprojects.api.bulkTimeLogs.bulkDeleteTimeLogsV31({
+await corsair.zohoprojects.api.bulkTimeLogs.deleteMany({
 	portal_id: '123456789',
 	time_logs: [{ id: '123456789', module: 'task' }],
 });
@@ -1838,69 +1866,6 @@ await corsair.zohoprojects.api.bulkTimeLogs.bulkDeleteTimeLogsV31({
 |------|------|----------|-------------|
 | `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
 
-
-
----
-
-### bulkUpdateTimeLogsV31
-
-`bulkTimeLogs.bulkUpdateTimeLogsV31`
-
-Update multiple time log entries in the Zoho Projects portal.
-
-**Risk:** `write`
-
-```ts
-await corsair.zohoprojects.api.bulkTimeLogs.bulkUpdateTimeLogsV31({
-	portal_id: '123456789',
-	time_logs: [{ id: '123456789', module: 'task' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `time_logs` | `object[]` | Yes | Enter the details of the time logs to update. |
-
-<AccordionGroup>
-<Accordion title="time_logs full type">
-
-```ts
-{
-  id: string,
-  date?: string,
-  bill_status?: string,
-  approval_status?: string,
-  hours?: string,
-  notes?: string,
-  owner?: {
-    zpuid?: string
-  },
-  approver?: {
-    zpuid?: string
-  },
-  start_time?: string,
-  end_time?: string,
-  module: task | issue | general,
-  cf_number?: number,
-  cf_user_picklist?: number,
-  cf_single_line?: string,
-  cf_multi_line?: string,
-  cf_email?: string,
-  cf_date?: string,
-  cf_decimal?: string,
-  cf_check_box?: true | false,
-  cost_rate_per_hour?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** _empty object_
 
 
 ---
@@ -1990,16 +1955,16 @@ await corsair.zohoprojects.api.bulkTimeLogs.list({
 
 ---
 
-### listV3
+### listByPortal
 
-`bulkTimeLogs.listV3`
+`bulkTimeLogs.listByPortal`
 
 Retrieve all time logs from the Zoho Projects portal.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.bulkTimeLogs.listV3({
+await corsair.zohoprojects.api.bulkTimeLogs.listByPortal({
 	portal_id: '123456789',
 	module: { type: 'task' },
 });
@@ -2061,6 +2026,69 @@ await corsair.zohoprojects.api.bulkTimeLogs.listV3({
   id?: string,
   type: task | issue | general
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### updateMany
+
+`bulkTimeLogs.updateMany`
+
+Update multiple time log entries in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.bulkTimeLogs.updateMany({
+	portal_id: '123456789',
+	time_logs: [{ id: '123456789', module: 'task' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `time_logs` | `object[]` | Yes | Enter the details of the time logs to update. |
+
+<AccordionGroup>
+<Accordion title="time_logs full type">
+
+```ts
+{
+  id: string,
+  date?: string,
+  bill_status?: string,
+  approval_status?: string,
+  hours?: string,
+  notes?: string,
+  owner?: {
+    zpuid?: string
+  },
+  approver?: {
+    zpuid?: string
+  },
+  start_time?: string,
+  end_time?: string,
+  module: task | issue | general,
+  cf_number?: number,
+  cf_user_picklist?: number,
+  cf_single_line?: string,
+  cf_multi_line?: string,
+  cf_email?: string,
+  cf_date?: string,
+  cf_decimal?: string,
+  cf_check_box?: true | false,
+  cost_rate_per_hour?: number
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -2629,16 +2657,16 @@ await corsair.zohoprojects.api.clientsAndCustomers.delete({ portal_id: '12345678
 
 ---
 
-### deleteV3
+### deleteUser
 
-`clientsAndCustomers.deleteV3`
+`clientsAndCustomers.deleteUser`
 
 Remove a client user from the Zoho Projects portal.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zohoprojects.api.clientsAndCustomers.deleteV3({ portal_id: '123456789', user_id: '123456789' });
+await corsair.zohoprojects.api.clientsAndCustomers.deleteUser({ portal_id: '123456789', user_id: '123456789' });
 ```
 
 **Input**
@@ -3507,7 +3535,7 @@ any | {
 
 Execute a custom function in the Zoho Projects portal.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.zohoprojects.api.customFunctions.executeACustomFunction({ portal_id: '123456789', customfunction_id: '123456789' });
@@ -6434,7 +6462,7 @@ await corsair.zohoprojects.api.forumCategories.update({
 
 Add a comment to a specific forum in a project.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.forumComments.addComment({
@@ -6538,47 +6566,16 @@ await corsair.zohoprojects.api.forumComments.get({
 
 ---
 
-### getComments
+### getByProject
 
-`forumComments.getComments`
-
-Retrieve all comments from a specific forum in a project.
-
-**Risk:** `read`
-
-```ts
-await corsair.zohoprojects.api.forumComments.getComments({ portal_id: '123456789', project_id: '123456789', forum_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
-| `forum_id` | `string` | Yes | Identifier of a forum. Obtained from the [Get Forums API](forums#forums-get_forums_in_a_project) - the "id" field in the response corresponds to forum_id. |
-| `sort_by` | `created_time \| updated_time` | No | Enter the sort criteria &lt;/br&gt; Accepted values: &lt;code&gt;created_time&lt;/code&gt;,&lt;code&gt;updated_time&lt;/code&gt; |
-| `sort_order` | `asc \| desc` | No | Enter the sort order &lt;/br&gt; Accepted values: &lt;code&gt;asc&lt;/code&gt;,&lt;code&gt;desc&lt;/code&gt; |
-| `page` | `number` | No | Enter the page number. |
-| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
-
-
-
-**Output:** _empty object_
-
-
----
-
-### getV3
-
-`forumComments.getV3`
+`forumComments.getByProject`
 
 Retrieve the details of a specific forum comment using its comment ID.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.forumComments.getV3({ portal_id: '123456789', project_id: '123456789', forumcomment_id: '123456789' });
+await corsair.zohoprojects.api.forumComments.getByProject({ portal_id: '123456789', project_id: '123456789', forumcomment_id: '123456789' });
 ```
 
 **Input**
@@ -6639,6 +6636,37 @@ await corsair.zohoprojects.api.forumComments.getV3({ portal_id: '123456789', pro
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+### getComments
+
+`forumComments.getComments`
+
+Retrieve all comments from a specific forum in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.forumComments.getComments({ portal_id: '123456789', project_id: '123456789', forum_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `forum_id` | `string` | Yes | Identifier of a forum. Obtained from the [Get Forums API](forums#forums-get_forums_in_a_project) - the "id" field in the response corresponds to forum_id. |
+| `sort_by` | `created_time \| updated_time` | No | Enter the sort criteria &lt;/br&gt; Accepted values: &lt;code&gt;created_time&lt;/code&gt;,&lt;code&gt;updated_time&lt;/code&gt; |
+| `sort_order` | `asc \| desc` | No | Enter the sort order &lt;/br&gt; Accepted values: &lt;code&gt;asc&lt;/code&gt;,&lt;code&gt;desc&lt;/code&gt; |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+
+
+**Output:** _empty object_
 
 
 ---
@@ -6848,7 +6876,7 @@ await corsair.zohoprojects.api.forumFollowers.unfollowForum({ portal_id: '123456
 
 Add a new forum to a specific project.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.forums.create({
@@ -7615,7 +7643,7 @@ await corsair.zohoprojects.api.issueAttachment.getAttachments({ portal_id: '1234
 
 Add a comment to an issue.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.issueComments.addComment({
@@ -7806,7 +7834,7 @@ await corsair.zohoprojects.api.issueComments.getComments({ portal_id: '123456789
 
 Update a comment on an issue.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.issueComments.update({
@@ -8117,16 +8145,16 @@ await corsair.zohoprojects.api.issueFollowers.getFollowersOfAnIssue({ portal_id:
 
 ---
 
-### getFollowersofanIssueV31
+### list
 
-`issueFollowers.getFollowersofanIssueV31`
+`issueFollowers.list`
 
 Retrieve followers of an issue in a project.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.issueFollowers.getFollowersofanIssueV31({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
+await corsair.zohoprojects.api.issueFollowers.list({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
 ```
 
 **Input**
@@ -8298,16 +8326,16 @@ any | {
 
 ---
 
-### createIssueLinkV31
+### create
 
-`issueLinking.createIssueLinkV31`
+`issueLinking.create`
 
 Link multiple issues at once in a project.
 
 **Risk:** `write`
 
 ```ts
-await corsair.zohoprojects.api.issueLinking.createIssueLinkV31({
+await corsair.zohoprojects.api.issueLinking.create({
 	portal_id: '123456789',
 	project_id: '123456789',
 	link_type: {},
@@ -8350,16 +8378,16 @@ await corsair.zohoprojects.api.issueLinking.createIssueLinkV31({
 
 ---
 
-### deleteIssueLinksV31
+### deleteMany
 
-`issueLinking.deleteIssueLinksV31`
+`issueLinking.deleteMany`
 
 Unlink multiple issues at once in a project.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zohoprojects.api.issueLinking.deleteIssueLinksV31({
+await corsair.zohoprojects.api.issueLinking.deleteMany({
 	portal_id: '123456789',
 	project_id: '123456789',
 	link_ids: ['123456789'],
@@ -8413,35 +8441,6 @@ await corsair.zohoprojects.api.issueLinking.getLinkedIssues({ portal_id: '123456
 
 ---
 
-### getLinkedIssuesV31
-
-`issueLinking.getLinkedIssuesV31`
-
-Retrieve all the linked issues to a specific issue.
-
-**Risk:** `read`
-
-```ts
-await corsair.zohoprojects.api.issueLinking.getLinkedIssuesV31({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
-| `issue_id` | `string` | Yes | Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. |
-| `page` | `number` | No | Page number for pagination |
-| `per_page` | `number` | No | Number of records per page |
-
-
-
-**Output:** `any`
-
-
----
-
 ### linkIssues
 
 `issueLinking.linkIssues`
@@ -8468,6 +8467,35 @@ await corsair.zohoprojects.api.issueLinking.linkIssues({
 | `bug_id` | `string` | Yes | Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. |
 | `link_type` | `string` | Yes | Enter the type of relationship between the issues. Example: duplicates, blocks, or is blocked by. |
 | `issue_ids` | `string[]` | No | Enter the IDs of the issues to link to this issue. Maximum 100 issues allowed. You can obtain it from the [Get Issues API](issues#issues-get_project_issues) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+### list
+
+`issueLinking.list`
+
+Retrieve all the linked issues to a specific issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.issueLinking.list({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `issue_id` | `string` | Yes | Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Number of records per page |
 
 
 
@@ -8646,59 +8674,16 @@ await corsair.zohoprojects.api.issueLinkTypes.getLinkTypes({ portal_id: '1234567
 
 ## Issue Resolution
 
-### addResolution
+### create
 
-`issueResolution.addResolution`
-
-Add the resolution to an issue.
-
-**Risk:** `write`
-
-```ts
-await corsair.zohoprojects.api.issueResolution.addResolution({
-	portal_id: '123456789',
-	project_id: '123456789',
-	bug_id: '123456789',
-	resolution: 'example',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
-| `bug_id` | `string` | Yes | Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. |
-| `resolution` | `string` | Yes | Enter the resolution details describing how the issue was resolved. |
-| `status_id` | `string` | No | Enter the status ID. You can obtain it from the [Get Global Statuses API](module_meta/modules#module_meta-modules-get_global_statuses). |
-| `UDF_NCHAR` | `string` | No | Enter the value for a character-type custom field. The field name must follow the UDF_NCHAR naming convention. |
-| `UDF_NUSER` | `string` | No | Enter the user ID for a user-type custom field. The field name must follow the UDF_NUSER naming convention. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
-| `attachment_ids` | `string[]` | No | Enter the IDs of attachments to include with the resolution. Maximum 100 attachments allowed. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
-| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
-
-
-
----
-
-### addResolutionV31
-
-`issueResolution.addResolutionV31`
+`issueResolution.create`
 
 Add resolution of an issue.
 
 **Risk:** `write`
 
 ```ts
-await corsair.zohoprojects.api.issueResolution.addResolutionV31({
+await corsair.zohoprojects.api.issueResolution.create({
 	portal_id: '123456789',
 	project_id: '123456789',
 	issue_id: '123456789',
@@ -8724,48 +8709,16 @@ await corsair.zohoprojects.api.issueResolution.addResolutionV31({
 
 ---
 
-### deleteResolution
+### delete
 
-`issueResolution.deleteResolution`
-
-Remove the resolution of an issue.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.zohoprojects.api.issueResolution.deleteResolution({ portal_id: '123456789', project_id: '123456789', bug_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
-| `bug_id` | `string` | Yes | Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
-
-
-
----
-
-### deleteResolutionV31
-
-`issueResolution.deleteResolutionV31`
+`issueResolution.delete`
 
 Remove the resolution of an issue.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zohoprojects.api.issueResolution.deleteResolutionV31({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
+await corsair.zohoprojects.api.issueResolution.delete({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
 ```
 
 **Input**
@@ -8788,43 +8741,16 @@ await corsair.zohoprojects.api.issueResolution.deleteResolutionV31({ portal_id: 
 
 ---
 
-### getResolution
+### get
 
-`issueResolution.getResolution`
-
-Retrieve the resolution of an issue.
-
-**Risk:** `read`
-
-```ts
-await corsair.zohoprojects.api.issueResolution.getResolution({ portal_id: '123456789', project_id: '123456789', bug_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
-| `bug_id` | `string` | Yes | Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. |
-
-
-
-**Output:** `any`
-
-
----
-
-### getResolutionV31
-
-`issueResolution.getResolutionV31`
+`issueResolution.get`
 
 Get resolution of an issue.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.issueResolution.getResolutionV31({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
+await corsair.zohoprojects.api.issueResolution.get({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
 ```
 
 **Input**
@@ -8842,59 +8768,16 @@ await corsair.zohoprojects.api.issueResolution.getResolutionV31({ portal_id: '12
 
 ---
 
-### updateResolution
+### update
 
-`issueResolution.updateResolution`
-
-Modify the resolution of an issue.
-
-**Risk:** `write`
-
-```ts
-await corsair.zohoprojects.api.issueResolution.updateResolution({
-	portal_id: '123456789',
-	project_id: '123456789',
-	bug_id: '123456789',
-	resolution: 'example',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
-| `bug_id` | `string` | Yes | Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. |
-| `resolution` | `string` | Yes | Enter the updated resolution details for this issue. |
-| `status_id` | `string` | No | Enter the status ID. You can obtain it from the [Get Global Statuses API](module_meta/modules#module_meta-modules-get_global_statuses). |
-| `UDF_NCHAR` | `string` | No | Enter the value for a character-type custom field. The field name must follow the UDF_NCHAR naming convention. |
-| `UDF_NUSER` | `string` | No | Enter the user ID for a user-type custom field. The field name must follow the UDF_NUSER naming convention. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
-| `attachment_ids` | `string[]` | No | Enter the IDs of attachments to include with the updated resolution. Maximum 100 attachments allowed. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
-| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
-
-
-
----
-
-### updateResolutionV31
-
-`issueResolution.updateResolutionV31`
+`issueResolution.update`
 
 Update resolution of an issue.
 
 **Risk:** `write`
 
 ```ts
-await corsair.zohoprojects.api.issueResolution.updateResolutionV31({
+await corsair.zohoprojects.api.issueResolution.update({
 	portal_id: '123456789',
 	project_id: '123456789',
 	issue_id: '123456789',
@@ -8955,7 +8838,7 @@ await corsair.zohoprojects.api.issues.cloneAnIssue({ portal_id: '123456789', pro
 
 Create an issue in a project.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.issues.create({ portal_id: '123456789', project_id: '123456789', name: 'example' });
@@ -9411,33 +9294,6 @@ await corsair.zohoprojects.api.issues.getIssueDescription({ portal_id: '12345678
 
 ---
 
-### getStatusTimelineV31
-
-`issues.getStatusTimelineV31`
-
-Retrieve the status transitions history of an issue.
-
-**Risk:** `read`
-
-```ts
-await corsair.zohoprojects.api.issues.getStatusTimelineV31({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
-| `issue_id` | `string` | Yes | Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. |
-
-
-
-**Output:** `any`
-
-
----
-
 ### getStatusTransition
 
 `issues.getStatusTransition`
@@ -9607,16 +9463,16 @@ await corsair.zohoprojects.api.issues.list({
 
 ---
 
-### listV3
+### listByPortal
 
-`issues.listV3`
+`issues.listByPortal`
 
 Retrieve all issues from the portal.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.issues.listV3({ portal_id: '123456789', page: 1, per_page: 1 });
+await corsair.zohoprojects.api.issues.listByPortal({ portal_id: '123456789', page: 1, per_page: 1 });
 ```
 
 **Input**
@@ -9739,6 +9595,33 @@ await corsair.zohoprojects.api.issues.listV3({ portal_id: '123456789', page: 1, 
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+### listStatusTransitions
+
+`issues.listStatusTransitions`
+
+Retrieve the status transitions history of an issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.issues.listStatusTransitions({ portal_id: '123456789', project_id: '123456789', issue_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `issue_id` | `string` | Yes | Identifier of an issue. Obtained from the [Get Issues API](issues#issues-get_project_issues) - the "id" field in the response corresponds to issue_id. |
+
+
+
+**Output:** `any`
 
 
 ---
@@ -12596,16 +12479,16 @@ await corsair.zohoprojects.api.modules.update({ portal_id: '123456789', module_i
 
 ---
 
-### updateV3
+### updateStatus
 
-`modules.updateV3`
+`modules.updateStatus`
 
 Activate or deactivate a module.
 
 **Risk:** `write`
 
 ```ts
-await corsair.zohoprojects.api.modules.updateV3({ portal_id: '123456789', module_id: 'example', status: 'activate' });
+await corsair.zohoprojects.api.modules.updateStatus({ portal_id: '123456789', module_id: 'example', status: 'activate' });
 ```
 
 **Input**
@@ -13009,6 +12892,100 @@ await corsair.zohoprojects.api.payments.getLicenseDetails({ portal_id: '12345678
 
 ## Permissions
 
+### getFields
+
+`permissions.getFields`
+
+Retrieve field permission details of a profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.permissions.getFields({
+	portal_id: '123456789',
+	profile_id: '123456789',
+	access_fields: 'fields',
+	modules: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `access_fields` | `fields \| bugfields \| flp` | Yes | Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". |
+| `modules` | `string` | Yes | Enter the module name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  module?: string | null,
+  api_name?: string | null,
+  module_display_name?: string | null,
+  field_id?: string | null,
+  actions?: any[] | null,
+  is_hidden?: boolean | null,
+  module_id?: string | null,
+  key_ref?: string | null,
+  display_name?: string | null,
+  field_category?: string | null,
+  field_type?: string | null,
+  module_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getRecords
+
+`permissions.getRecords`
+
+Retrieve module permission details of a profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.permissions.getRecords({ portal_id: '123456789', profile_id: '123456789', access_records: 'records' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `access_records` | `records \| others \| portal \| settings \| integrations \| globalreport \| projectreport \| custom \| project \| task \| timelog \| milestone \| issue \| dashboard \| any` | Yes | Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  module?: string | null,
+  actions?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### grantAccessForAProfile
 
 `permissions.grantAccessForAProfile`
@@ -13139,71 +13116,16 @@ await corsair.zohoprojects.api.permissions.list({ portal_id: '123456789', cm_acc
 
 ---
 
-### listV3
+### listFields
 
-`permissions.listV3`
-
-Retrieve field permission details of a profile.
-
-**Risk:** `read`
-
-```ts
-await corsair.zohoprojects.api.permissions.listV3({
-	portal_id: '123456789',
-	profile_id: '123456789',
-	access_fields: 'fields',
-	modules: 'example',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
-| `access_fields` | `fields \| bugfields \| flp` | Yes | Category of field level permissions to retrieve or change. Use "fields" for task and general module fields, "bugfields" for issue fields, and "flp" for the field level permission summary. The "modules" query parameter is required for "fields" and "bugfields", and optional for "flp". |
-| `modules` | `string` | Yes | Enter the module name. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  module?: string | null,
-  api_name?: string | null,
-  module_display_name?: string | null,
-  field_id?: string | null,
-  actions?: any[] | null,
-  is_hidden?: boolean | null,
-  module_id?: string | null,
-  key_ref?: string | null,
-  display_name?: string | null,
-  field_category?: string | null,
-  field_type?: string | null,
-  module_type?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### listV3Getfieldpermissionforprofiles
-
-`permissions.listV3Getfieldpermissionforprofiles`
+`permissions.listFields`
 
 Retrieve field permission details of multiple profiles.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.permissions.listV3Getfieldpermissionforprofiles({
+await corsair.zohoprojects.api.permissions.listFields({
 	portal_id: '123456789',
 	access_fields: 'fields',
 	profile_ids: 'example',
@@ -13249,55 +13171,16 @@ Record<string, {
 
 ---
 
-### listV3Getpermissionforaprofile
+### listRecords
 
-`permissions.listV3Getpermissionforaprofile`
-
-Retrieve module permission details of a profile.
-
-**Risk:** `read`
-
-```ts
-await corsair.zohoprojects.api.permissions.listV3Getpermissionforaprofile({ portal_id: '123456789', profile_id: '123456789', access_records: 'records' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
-| `access_records` | `records \| others \| portal \| settings \| integrations \| globalreport \| projectreport \| custom \| project \| task \| timelog \| milestone \| issue \| dashboard \| any` | Yes | Category of module permissions to retrieve or change. Use "any" for every category, "records" for record level modules, or a single module name such as "task", "issue", "timelog", "milestone" or "dashboard". |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  module?: string | null,
-  actions?: any[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### listV3Getpermissionforprofiles
-
-`permissions.listV3Getpermissionforprofiles`
+`permissions.listRecords`
 
 Retrieve module permission details of multiple profiles.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.permissions.listV3Getpermissionforprofiles({ portal_id: '123456789', access_records: 'records', profile_ids: 'example' });
+await corsair.zohoprojects.api.permissions.listRecords({ portal_id: '123456789', access_records: 'records', profile_ids: 'example' });
 ```
 
 **Input**
@@ -13443,7 +13326,7 @@ any | {
 
 Add a comment to a phase.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.phaseComments.addComment({
@@ -13547,7 +13430,7 @@ await corsair.zohoprojects.api.phaseComments.getComments({ portal_id: '123456789
 
 Update a comment on a phase.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.phaseComments.update({
@@ -14049,16 +13932,16 @@ await corsair.zohoprojects.api.phases.list({ portal_id: '123456789', project_id:
 
 ---
 
-### listV31
+### listByPortal
 
-`phases.listV31`
+`phases.listByPortal`
 
 Retrieve all phases from the portal.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.phases.listV31({ portal_id: '123456789' });
+await corsair.zohoprojects.api.phases.listByPortal({ portal_id: '123456789' });
 ```
 
 **Input**
@@ -15282,16 +15165,16 @@ await corsair.zohoprojects.api.projectCustomers.delete({ portal_id: '123456789',
 
 ---
 
-### deleteV3
+### deleteCustomer
 
-`projectCustomers.deleteV3`
+`projectCustomers.deleteCustomer`
 
 Remove a customer from the project.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zohoprojects.api.projectCustomers.deleteV3({ portal_id: '123456789', project_id: '123456789', client_id: '123456789' });
+await corsair.zohoprojects.api.projectCustomers.deleteCustomer({ portal_id: '123456789', project_id: '123456789', client_id: '123456789' });
 ```
 
 **Input**
@@ -20131,16 +20014,16 @@ await corsair.zohoprojects.api.search.list({
 
 ---
 
-### listV3
+### listByProject
 
-`search.listV3`
+`search.listByProject`
 
 Retrieve search results from a project.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.search.listV3({
+await corsair.zohoprojects.api.search.listByProject({
 	portal_id: '123456789',
 	project_id: '123456789',
 	search_term: 'example',
@@ -22158,6 +22041,32 @@ await corsair.zohoprojects.api.taskCustomView.get({ portal_id: '123456789', cust
 
 ---
 
+### getByPortal
+
+`taskCustomView.getByPortal`
+
+Get portal Custom View Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.taskCustomView.getByPortal({ portal_id: '123456789', customview_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `customview_id` | `string` | Yes | Identifier of a customview. Obtained from the [Get Custom Views (Project) API](tasks/task_custom_view#tasks-task_custom_view-get_task_custom_views_in_project) - the "id" field in the response corresponds to customview_id. |
+
+
+
+**Output:** `any`
+
+
+---
+
 ### getTaskCustomViewsInProject
 
 `taskCustomView.getTaskCustomViewsInProject`
@@ -22222,32 +22131,6 @@ await corsair.zohoprojects.api.taskCustomView.getTaskCustomViewsInProject({ port
 </Accordion>
 </AccordionGroup>
 
-
-
----
-
-### getV3
-
-`taskCustomView.getV3`
-
-Get portal Custom View Details.
-
-**Risk:** `read`
-
-```ts
-await corsair.zohoprojects.api.taskCustomView.getV3({ portal_id: '123456789', customview_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `customview_id` | `string` | Yes | Identifier of a customview. Obtained from the [Get Custom Views (Project) API](tasks/task_custom_view#tasks-task_custom_view-get_task_custom_views_in_project) - the "id" field in the response corresponds to customview_id. |
-
-
-
-**Output:** `any`
 
 
 ---
@@ -24355,34 +24238,6 @@ await corsair.zohoprojects.api.taskListTemplates.makeTaskListATemplate({ portal_
 
 ## Tasks
 
-### associateBugs
-
-`tasks.associateBugs`
-
-Associate bugs to a task.
-
-**Risk:** `write`
-
-```ts
-await corsair.zohoprojects.api.tasks.associateBugs({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
-| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
-| `bug_ids` | `string[]` | No | ID of the bugs to be associated You can obtain it from the [Get Bugs API](issues#issues-get_project_issues) (the "id" field in the response). |
-
-
-
-**Output:** `any`
-
-
----
-
 ### bulkUpdateTasks
 
 `tasks.bulkUpdateTasks`
@@ -25812,16 +25667,16 @@ await corsair.zohoprojects.api.tasks.list({ portal_id: '123456789', project_id: 
 
 ---
 
-### listV3
+### listByPortal
 
-`tasks.listV3`
+`tasks.listByPortal`
 
 Retrieve all tasks across the Zoho Projects portal.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.tasks.listV3({ portal_id: '123456789' });
+await corsair.zohoprojects.api.tasks.listByPortal({ portal_id: '123456789' });
 ```
 
 **Input**
@@ -26983,7 +26838,7 @@ await corsair.zohoprojects.api.teamFolder.update({
 
 Create a new team in a specific portal.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.teams.create({
@@ -27352,7 +27207,7 @@ await corsair.zohoprojects.api.teams.list({ portal_id: '123456789' });
 
 Modify the details of a specific team in a portal.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.teams.update({ portal_id: '123456789', team_id: '123456789' });
@@ -28925,6 +28780,32 @@ await corsair.zohoprojects.api.userExports.get({ portal_id: '123456789', project
 
 ---
 
+### getByPortal
+
+`userExports.getByPortal`
+
+Retrieve the details of a specific portal user export using its export ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userExports.getByPortal({ portal_id: '123456789', export_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `export_id` | `string` | Yes | Identifier of an export. Obtained from the [Get Portal User Export History API](users/user_exports#users-user_exports-get_portal_user_export_history) - the "id" field in the response corresponds to export_id. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
 ### getPortalUserExportHistory
 
 `userExports.getPortalUserExportHistory`
@@ -29065,32 +28946,6 @@ await corsair.zohoprojects.api.userExports.getProjectUserExportHistory({ portal_
 </Accordion>
 </AccordionGroup>
 
-
-
----
-
-### getV3
-
-`userExports.getV3`
-
-Retrieve the details of a specific portal user export using its export ID.
-
-**Risk:** `read`
-
-```ts
-await corsair.zohoprojects.api.userExports.getV3({ portal_id: '123456789', export_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
-| `export_id` | `string` | Yes | Identifier of an export. Obtained from the [Get Portal User Export History API](users/user_exports#users-user_exports-get_portal_user_export_history) - the "id" field in the response corresponds to export_id. |
-
-
-
-**Output:** _empty object_
 
 
 ---
@@ -29564,7 +29419,7 @@ await corsair.zohoprojects.api.users.activateClientUser({ portal_id: '123456789'
 
 Add a new client user to the Zoho Projects portal.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.zohoprojects.api.users.addClientUserToPortal({
@@ -29632,7 +29487,7 @@ await corsair.zohoprojects.api.users.addClientUserToPortal({
 
 Add a new user to the Zoho Projects portal.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.zohoprojects.api.users.create({
@@ -30175,16 +30030,16 @@ await corsair.zohoprojects.api.users.list({ portal_id: '123456789' });
 
 ---
 
-### listV3
+### listProjects
 
-`users.listV3`
+`users.listProjects`
 
 Retrieve all projects associated with a specific user in a portal.
 
 **Risk:** `read`
 
 ```ts
-await corsair.zohoprojects.api.users.listV3({ portal_id: '123456789', user_id: '123456789' });
+await corsair.zohoprojects.api.users.listProjects({ portal_id: '123456789', user_id: '123456789' });
 ```
 
 **Input**
@@ -30211,7 +30066,7 @@ await corsair.zohoprojects.api.users.listV3({ portal_id: '123456789', user_id: '
 
 Modify the details of an existing user in the Zoho Projects portal.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zohoprojects.api.users.update({ portal_id: '123456789', user_id: '123456789' });
@@ -30332,16 +30187,16 @@ await corsair.zohoprojects.api.users.update({ portal_id: '123456789', user_id: '
 
 ---
 
-### updateUsersV31
+### updateMany
 
-`users.updateUsersV31`
+`users.updateMany`
 
 Modify the details of existing users in the Zoho Projects portal.
 
 **Risk:** `write`
 
 ```ts
-await corsair.zohoprojects.api.users.updateUsersV31({
+await corsair.zohoprojects.api.users.updateMany({
 	portal_id: '123456789',
 	users: [{ id: '123456789' }],
 });
@@ -31874,3 +31729,4 @@ await corsair.zohoprojects.api.workload.list({ portal_id: '123456789' });
 
 
 ---
+
