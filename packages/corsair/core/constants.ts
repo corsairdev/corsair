@@ -885,6 +885,7 @@ export const BaseProviders = [
 	'zohobooks',
 	'zohocrm',
 	'zohodesk',
+	'zohofsm',
 	'zohoinventory',
 	'zohoinvoice',
 	'zohomail',
@@ -1765,6 +1766,7 @@ export const ProviderDisplayNames = {
 	zohobooks: 'Zoho Books',
 	zohocrm: 'Zoho CRM',
 	zohodesk: 'Zoho Desk',
+	zohofsm: 'Zoho FSM',
 	zohoinventory: 'Zoho Inventory',
 	zohoinvoice: 'Zoho Invoice',
 	zohomail: 'Zoho Mail',
@@ -2652,6 +2654,7 @@ export type AllProviders =
 	| 'zohobooks'
 	| 'zohocrm'
 	| 'zohodesk'
+	| 'zohofsm'
 	| 'zohoinventory'
 	| 'zohoinvoice'
 	| 'zohomail'
