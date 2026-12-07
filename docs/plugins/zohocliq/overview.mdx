@@ -1,0 +1,154 @@
+---
+title: "Zoho Cliq plugin"
+sidebarTitle: "Overview"
+description: "Manage Zoho Cliq chats, channels, messages, platform components, and user settings."
+---
+
+Use **Zoho Cliq** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use the V3 next_token for list routes that return one. A sync_token asks for updates after an earlier read. Sending or forwarding messages uses destructive permissions. Message formats that share a route use one endpoint with their documented body variants.
+
+Zoho Cliq sends webhook-based extension callbacks when a component is invoked. Set the Cliq extension public key under webhook_signature on the Corsair account. Link the extension ID to its tenant with link type extension_id. The handler verifies X-Cliq-Signature against the raw request body using SHA-256 with RSA.
+
+**What you get:**
+
+- 191 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohocliq better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohocliq better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohocliq better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohocliq better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohocliq } from '@corsair-dev/zohocliq';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohocliq(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Cliq OAuth app.
+
+```ts
+zohocliq()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Cliq** — your tenants connect through Hub when they sign in.
+
+```ts
+zohocliq({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohocliq',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List direct chats**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohocliq.api.chats.list({});
+```
+
+
+**Send a chat message**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohocliq.api.messages.send({ chat_id: '2890538000000012345', text: 'Planning starts at 10.' });
+```
+
+
+See the full list on the [API](/plugins/zohocliq/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zohocliq/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohocliq/api">
+    Every `zohocliq.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zohocliq/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
