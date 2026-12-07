@@ -19,8 +19,32 @@ export const SearchInput = z.object({
 
 export const Hit = z.object({
 	title: z.string().optional(),
-	link: z.string().optional(),
+	link: z
+		.string()
+		.optional()
+		.describe('Result page; for places and maps, the business website'),
 	snippet: z.string().optional(),
+	position: z.number().optional(),
+	date: z.string().optional().describe('News and video date'),
+	source: z.string().optional().describe('Publisher, shop or site name'),
+	imageUrl: z
+		.string()
+		.optional()
+		.describe('The image itself (images), or a thumbnail'),
+	price: z.string().optional().describe('Shopping price as shown'),
+	rating: z.number().optional(),
+	ratingCount: z.number().optional(),
+	address: z.string().optional(),
+	category: z.string().optional(),
+	phoneNumber: z.string().optional(),
+	website: z.string().optional(),
+	latitude: z.number().optional(),
+	longitude: z.number().optional(),
+	year: z.number().optional().describe('Scholar publication year'),
+	citedBy: z.number().optional().describe('Scholar citation count'),
+	publicationInfo: z.string().optional(),
+	duration: z.string().optional().describe('Video length'),
+	channel: z.string().optional().describe('Video channel'),
 });
 
 export const SearchOutput = z.object({
@@ -40,6 +64,7 @@ const names = [
 	'autocomplete.search',
 ] as const;
 
+// The same input and result shapes serve every search type.
 export const EndpointInputSchemas = Object.fromEntries(
 	names.map((name) => [name, SearchInput]),
 );

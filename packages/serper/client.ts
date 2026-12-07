@@ -9,29 +9,44 @@ import { ApiError, request } from 'corsair/http';
 /** Serper Google search API. https://serper.dev */
 export const SERPER_BASE = 'https://google.serper.dev';
 
-const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-	isRateLimitError: (status) => status === 429,
-};
+// A 429 that reports a spent allowance (no credits left) won't clear on retry.
+const QUOTA_PATTERN = /month|quota|trial key|billing|balance|credit/i;
 
-export type SerperBody = Record<string, unknown>;
+/**
+ * Core's own 429 loop: three retries honouring `Retry-After` (R8), so the
+ * plugin's RATE_LIMIT_ERROR handler returns `maxRetries: 0` and nothing
+ * retries twice. A spent allowance is not retried.
+ */
+const RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 3,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: { retryAfter: 'retry-after' },
+	// `any` is core's RateLimitConfig signature: the body is whatever JSON Serper sent.
+	isRateLimitError: (status: number, body: any) =>
+		status === 429 && !QUOTA_PATTERN.test(providerMessage(body) ?? ''),
+};
 
 export async function serperRequest<T>(
 	path: string,
 	key: string,
-	body: SerperBody,
+	// `unknown` because each search sends its own validated input.
+	body: Record<string, unknown>,
 ): Promise<T> {
-	if (!key.trim()) throw new AuthMissingError('serper', 'api_key');
+	const token = key.trim();
+	if (!token) throw new AuthMissingError('serper', 'api_key');
+	// A control character makes the Headers constructor throw a TypeError that
+	// quotes the whole header, key included.
+	if (/[\u0000-\u001f\u007f]/.test(token)) {
+		throw new Error('serper: the API key contains a control character');
+	}
 	const config: OpenAPIConfig = {
 		BASE: SERPER_BASE,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		HEADERS: { Accept: 'application/json', 'X-API-KEY': key },
+		HEADERS: { Accept: 'application/json', 'X-API-KEY': token },
 	};
 	const options: ApiRequestOptions = {
 		method: 'POST',
@@ -41,27 +56,47 @@ export async function serperRequest<T>(
 	};
 	try {
 		return await request<T>(config, options, {
-			rateLimitConfig: TRANSPORT_RETRY_CONFIG,
+			rateLimitConfig: RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
-		if (error instanceof ApiError) throw withoutSecrets(error);
+		if (error instanceof ApiError) throw withoutRequestData(error, token);
 		throw error;
 	}
 }
 
-/** Drop the query, the key, and the provider body. Status and retry fields stay. */
-function withoutSecrets(error: ApiError): ApiError {
-	const url = error.request.url.split('?')[0] ?? '';
+/**
+ * Serper's error body is `{ message, statusCode }`. The message says what
+ * went wrong ("Not enough credits"), so it is kept, with the key scrubbed and the
+ * length capped; the rest of the body is dropped.
+ */
+// `unknown` because an error body is whatever JSON (or text) Serper sent.
+export function providerMessage(body: unknown): string | undefined {
+	if (typeof body === 'string') return body.trim() || undefined;
+	if (!body || typeof body !== 'object') return undefined;
+	const message = (body as { message?: unknown }).message;
+	return typeof message === 'string' && message.trim() ? message : undefined;
+}
+
+function withoutRequestData(error: ApiError, key: string): ApiError {
+	const detail = providerMessage(error.body)
+		?.split(key)
+		.join('[redacted]')
+		.slice(0, 300);
 	return new ApiError(
-		{ method: error.request.method, url },
 		{
-			url: '',
+			method: error.request.method,
+			url: error.request.url.split('?')[0] ?? '',
+		},
+		{
+			url: error.url.split('?')[0] ?? '',
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body: undefined,
+			body: detail ? { message: detail } : undefined,
 		},
-		`Serper HTTP ${error.status}`,
+		detail
+			? `Serper HTTP ${error.status}: ${detail}`
+			: `Serper HTTP ${error.status}`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -71,6 +106,10 @@ function withoutSecrets(error: ApiError): ApiError {
 	);
 }
 
+// Matches only core's "no DEK on this account" error
+// (core/auth/key-manager.ts: `No DEK found for account ...`). An account that
+// was never given a stored key has no DEK, which means "no stored key"; any
+// other failure (decryption, database) is real and propagates.
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
 export async function tryGetStoredKey(
@@ -87,63 +126,124 @@ export async function tryGetStoredKey(
 	}
 }
 
-export type Hit = { title?: string; link?: string; snippet?: string };
+/**
+ * One result row, the same shape for every search type. Each type fills the
+ * fields it has: shopping a price, places an address and rating, news a date,
+ * images an `imageUrl` beside the page `link`, scholar `year` and `citedBy`.
+ */
+export type Hit = {
+	title?: string;
+	link?: string;
+	snippet?: string;
+	position?: number;
+	date?: string;
+	source?: string;
+	imageUrl?: string;
+	price?: string;
+	rating?: number;
+	ratingCount?: number;
+	address?: string;
+	category?: string;
+	phoneNumber?: string;
+	website?: string;
+	latitude?: number;
+	longitude?: number;
+	year?: number;
+	citedBy?: number;
+	publicationInfo?: string;
+	duration?: string;
+	channel?: string;
+};
 
-const LISTS = [
-	'organic',
-	'news',
-	'images',
-	'videos',
-	'places',
-	'shopping',
-	'scholar',
-	'suggestions',
+/** The list each search type answers with. */
+export type SerperList =
+	| 'organic'
+	| 'images'
+	| 'videos'
+	| 'places'
+	| 'news'
+	| 'shopping'
+	| 'suggestions';
+
+const STRING_FIELDS = [
+	'date',
+	'source',
+	'imageUrl',
+	'price',
+	'address',
+	'category',
+	'phoneNumber',
+	'website',
+	'publicationInfo',
+	'duration',
+	'channel',
+] as const;
+const NUMBER_FIELDS = [
+	'position',
+	'rating',
+	'ratingCount',
+	'latitude',
+	'longitude',
+	'year',
+	'citedBy',
 ] as const;
 
-/** Titles, links, and snippets. The query itself is not echoed back. */
-export function project(body: unknown): { credits?: number; results: Hit[] } {
-	const root =
-		body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+// `unknown` because a row is unchecked JSON; each field is read by its type.
+function row(item: Record<string, unknown>): Hit {
+	const hit: Hit = {};
+	const text = (value: unknown) =>
+		typeof value === 'string' && value ? value : undefined;
+	const title = text(item.title) ?? text(item.value);
+	if (title) hit.title = title;
+	// Places and maps rows carry their destination in `website`.
+	const link = text(item.link) ?? text(item.website);
+	if (link) hit.link = link;
+	const snippet = text(item.snippet) ?? text(item.description);
+	if (snippet) hit.snippet = snippet;
+	for (const field of STRING_FIELDS) {
+		const value = text(item[field]);
+		if (value) hit[field] = value;
+	}
+	for (const field of NUMBER_FIELDS) {
+		const value = item[field];
+		if (typeof value === 'number' && Number.isFinite(value)) hit[field] = value;
+	}
+	return hit;
+}
+
+// `unknown` because a value is unchecked JSON until it is shown to be an object.
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * The rows of the search type's list, and the credits Serper charged. Every
+ * Serper answer echoes `searchParameters`; a body without it, or whose list
+ * isn't an array of rows, is an error, not an empty search (R8). A real
+ * search with no matches answers with the list empty or left out.
+ */
+// `unknown` because the reply is unchecked JSON until it is checked here.
+export function project(
+	body: unknown,
+	list: SerperList,
+): { credits?: number; results: Hit[] } {
+	if (!isRecord(body) || !isRecord(body.searchParameters)) {
+		throw new Error('serper: unexpected response from Serper');
+	}
+	const rows = body[list] ?? [];
+	if (!Array.isArray(rows) || !rows.every(isRecord)) {
+		throw new Error(`serper: unexpected \`${list}\` list from Serper`);
+	}
 	const results: Hit[] = [];
-	const graph = root.knowledgeGraph;
-	if (graph && typeof graph === 'object') {
-		const item = graph as Record<string, unknown>;
-		const title = typeof item.title === 'string' ? item.title : undefined;
-		const link =
-			typeof item.website === 'string'
-				? item.website
-				: typeof item.descriptionLink === 'string'
-					? item.descriptionLink
-					: undefined;
-		if (title || link) results.push({ title, link });
+	// A web search can lead with a knowledge-graph card.
+	if (list === 'organic' && isRecord(body.knowledgeGraph)) {
+		const card = row(body.knowledgeGraph);
+		if (card.title || card.link) results.push(card);
 	}
-	for (const key of LISTS) {
-		const rows = root[key];
-		if (!Array.isArray(rows)) continue;
-		for (const row of rows) {
-			if (typeof row === 'string') {
-				results.push({ title: row });
-				continue;
-			}
-			if (!row || typeof row !== 'object') continue;
-			const item = row as Record<string, unknown>;
-			const title =
-				typeof item.title === 'string'
-					? item.title
-					: typeof item.value === 'string'
-						? item.value
-						: undefined;
-			const link =
-				typeof item.link === 'string'
-					? item.link
-					: typeof item.imageUrl === 'string'
-						? item.imageUrl
-						: undefined;
-			const snippet =
-				typeof item.snippet === 'string' ? item.snippet : undefined;
-			if (title || link) results.push({ title, link, snippet });
-		}
+	for (const item of rows) {
+		const hit = row(item);
+		if (hit.title || hit.link) results.push(hit);
 	}
-	const credits = typeof root.credits === 'number' ? root.credits : undefined;
+	const credits = typeof body.credits === 'number' ? body.credits : undefined;
 	return credits === undefined ? { results } : { credits, results };
 }
