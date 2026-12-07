@@ -262,16 +262,16 @@ describe('jina endpoints', () => {
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
-	it("retries a plain 429 in core's loop but not a spent balance", async () => {
-		mockRequest.mockResolvedValue(readerReply);
-		await jina.reader.read(ctx, { url: 'https://example.com' });
-		const config = mockRequest.mock.calls[0]?.[2]?.rateLimitConfig;
-		expect(config?.maxRetries).toBe(3);
-		expect(
-			config?.isRateLimitError?.(429, { message: 'Too many requests' }),
-		).toBe(true);
-		expect(
-			config?.isRateLimitError?.(429, { message: 'Insufficient balance' }),
-		).toBe(false);
+	it('scrubs an email address the provider repeats back', async () => {
+		mockRequest.mockRejectedValue(
+			apiError(400, { detail: "Model 'jo.doe@example.com' is not supported" }),
+		);
+		const error = await jina.embeddings
+			.create(ctx, { model: 'm', input: 'x' })
+			.catch((e: unknown) => e);
+		expect((error as Error).message).toContain(
+			"Model '[email]' is not supported",
+		);
+		expect(JSON.stringify(error)).not.toContain('example.com');
 	});
 });

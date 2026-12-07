@@ -99,6 +99,8 @@ export type InternalJinaPlugin = BaseJinaPlugin<JinaPluginOptions>;
 export type ExternalJinaPlugin<T extends JinaPluginOptions> = BaseJinaPlugin<T>;
 
 export function jina<const T extends JinaPluginOptions>(
+	// `{}` satisfies every option, all optional; the cast only adds the caller's
+	// literal type T, which TypeScript can't infer for a default value.
 	incomingOptions: JinaPluginOptions & T = {} as JinaPluginOptions & T,
 ): ExternalJinaPlugin<T> {
 	const options = {
