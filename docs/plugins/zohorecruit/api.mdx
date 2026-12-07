@@ -1,0 +1,1665 @@
+---
+title: "Zoho Recruit API reference"
+sidebarTitle: "API"
+description: "API reference for the Zoho Recruit plugin in Corsair: every `zohorecruit.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Attachments
+
+### delete
+
+`attachments.delete`
+
+Delete a file attached to a Recruit record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohorecruit.api.attachments.delete({ module_api_name: 'Candidates', record_id: '486812000001224088', attachment_id: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `record_id` | `string` | Yes | — |
+| `attachment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### download
+
+`attachments.download`
+
+Download a file attached to a Recruit record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.attachments.download({ module_api_name: 'Candidates', record_id: '486812000001224088', attachment_id: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `record_id` | `string` | Yes | — |
+| `attachment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### list
+
+`attachments.list`
+
+List attachments for a Recruit record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.attachments.list({ module_api_name: 'Candidates', record_id: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `record_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upload
+
+`attachments.upload`
+
+Upload a file to a Recruit record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohorecruit.api.attachments.upload({
+	module_api_name: 'Candidates',
+	record_id: '486812000001224088',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `record_id` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Custom Views
+
+### get
+
+`customViews.get`
+
+Get a custom view for a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.customViews.get({ custom_view_id: '486812000001224088', module: 'Candidates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_view_id` | `string` | Yes | — |
+| `module` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  custom_views?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`customViews.list`
+
+List custom views for a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.customViews.list({ module: 'Candidates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  custom_views?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Fields
+
+### list
+
+`fields.list`
+
+List fields for a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.fields.list({ module: 'Candidates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  fields?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Modules
+
+### get
+
+`modules.get`
+
+Get the metadata for a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.modules.get({ module_api_name: 'Candidates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  modules?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Notes
+
+### create
+
+`notes.create`
+
+Create notes linked to Recruit records.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohorecruit.api.notes.create({
+	data: [{
+		Note_Title: 'Interview feedback',
+		Note_Content: 'Candidate confirmed the time',
+		Parent_Id: '486812000001224088',
+		se_module: 'Candidates',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Delete one note by its record ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohorecruit.api.notes.delete({ note_id: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteMany
+
+`notes.deleteMany`
+
+Delete notes by a comma-separated list of record IDs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohorecruit.api.notes.deleteMany({ ids: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`notes.list`
+
+List notes in the connected Recruit account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`notes.update`
+
+Update a note by its record ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohorecruit.api.notes.update({
+	note_id: '486812000001224088',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `data` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMany
+
+`notes.updateMany`
+
+Update multiple notes in Recruit.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohorecruit.api.notes.updateMany({
+	data: [{ id: '486812000001224088', Note_Title: 'Interview notes' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Note Types
+
+### list
+
+`noteTypes.list`
+
+List note types available in Recruit.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.noteTypes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  note_types?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Get the connected Recruit organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.organizations.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  org?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Profiles
+
+### get
+
+`profiles.get`
+
+Get one of the profiles in the Recruit organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.profiles.get({ profile_id: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  profiles?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`profiles.list`
+
+List profiles in the Recruit organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.profiles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  profiles?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Records
+
+### create
+
+`records.create`
+
+Create records and run the enabled Recruit workflows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohorecruit.api.records.create({
+	module_api_name: 'Candidates',
+	data: [{ Last_Name: 'Thomas', First_Name: 'Jamie' }],
+	trigger: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `data` | `Record<string, any>[]` | Yes | — |
+| `trigger` | `(workflow \| approval \| blueprint)[]` | No | — |
+| `$state` | `draft \| save` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`records.delete`
+
+Delete one record from a Recruit module.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohorecruit.api.records.delete({ module_api_name: 'Candidates', record_id: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `record_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteMany
+
+`records.deleteMany`
+
+Delete multiple records from a Recruit module.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohorecruit.api.records.deleteMany({ module_api_name: 'Candidates', ids: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `ids` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`records.get`
+
+Get a record from a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.records.get({ module_api_name: 'Candidates', record_id: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `record_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`records.list`
+
+List records from a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.records.list({ module_api_name: 'Candidates', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `fields` | `string` | No | — |
+| `cvid` | `string` | No | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `sort_by` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDeleted
+
+`records.listDeleted`
+
+List record IDs deleted from a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.records.listDeleted({ module_api_name: 'Candidates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `type` | `all \| recycle \| permanent` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRelated
+
+`records.listRelated`
+
+List records linked to an existing record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.records.listRelated({ module_api_name: 'Candidates', record_id: '486812000001224088', related_module: 'Notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `record_id` | `string` | Yes | — |
+| `related_module` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`records.search`
+
+Search for records in a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.records.search({ module_api_name: 'Candidates', criteria: '(Last_Name:contains:Jacky)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `criteria` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `word` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`records.update`
+
+Update records and run the enabled Recruit workflows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohorecruit.api.records.update({
+	module_api_name: 'Candidates',
+	record_id: '486812000001224088',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `record_id` | `string` | Yes | — |
+| `data` | `Record<string, any>[]` | Yes | — |
+| `trigger` | `(workflow \| approval \| blueprint)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMany
+
+`records.updateMany`
+
+Update records and run the enabled Recruit workflows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohorecruit.api.records.updateMany({
+	module_api_name: 'Candidates',
+	data: [{ id: '486812000001224088', Last_Name: 'Thomas' }],
+	trigger: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `data` | `Record<string, any>[]` | Yes | — |
+| `trigger` | `(workflow \| approval \| blueprint)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upsert
+
+`records.upsert`
+
+Insert or update records by a duplicate-check field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohorecruit.api.records.upsert({
+	module_api_name: 'Candidates',
+	data: [{ Last_Name: 'Thomas', Email: 'jamie@example.test' }],
+	duplicate_check_fields: ['Email'],
+	trigger: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_api_name` | `string` | Yes | — |
+| `data` | `Record<string, any>[]` | Yes | — |
+| `duplicate_check_fields` | `string[]` | No | — |
+| `trigger` | `(workflow \| approval \| blueprint)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Related Lists
+
+### list
+
+`relatedLists.list`
+
+List related lists for a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.relatedLists.list({ module: 'Candidates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  related_lists?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Roles
+
+### get
+
+`roles.get`
+
+Get one of the roles in the Recruit organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.roles.get({ role_id: '486812000001224088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  roles?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`roles.list`
+
+List roles in the Recruit organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.roles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  roles?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Submissions
+
+### create
+
+`submissions.create`
+
+Submit candidates to a client or hiring manager.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohorecruit.api.submissions.create({
+	data: [{ Candidate_Name: '486812000001224088', Job_Opening_Name: '486812000001224089' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[] \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```ts
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  more_records?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### list
+
+`tags.list`
+
+List tags for a Recruit module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.tags.list({ module: 'Candidates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  tags?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+List users in the connected Recruit organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohorecruit.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `type` | `AllUsers \| ActiveUsers \| DeactiveUsers \| ConfirmedUsers \| NotConfirmedUsers \| DeletedUsers \| ActiveConfirmedUsers \| AdminUsers \| ActiveConfirmedAdmins \| CurrentUser` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  users?: Record<string, any>[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
