@@ -122,20 +122,19 @@ function webhook(
 	PredictleadsWebhookPayload
 > {
 	return {
-		match: (request) =>
-			Boolean(signatureOf(request.headers)) &&
-			isEvent(parse(request.body), type, state),
+		match: (request) => isEvent(parse(request.body), type, state),
 		handler: async (ctx, request) => {
 			const raw = request.rawBody;
 			const signature = signatureOf(request.headers);
 			if (
-				!raw ||
-				!signature ||
-				!ctx.key ||
-				!timingSafeEqual(
-					createHmac('sha1', ctx.key).update(raw).digest(),
-					Buffer.from(signature, 'hex'),
-				)
+				request.hubVerified !== true &&
+				(!raw ||
+					!signature ||
+					!ctx.key ||
+					!timingSafeEqual(
+						createHmac('sha1', ctx.key).update(raw).digest(),
+						Buffer.from(signature, 'hex'),
+					))
 			) {
 				return {
 					success: false,
@@ -143,7 +142,7 @@ function webhook(
 					error: 'Invalid PredictLeads signature',
 				};
 			}
-			const payload = parse(raw);
+			const payload = parse(raw ?? request.payload);
 			if (!payload || !isEvent(payload, type, state)) {
 				return {
 					success: false,

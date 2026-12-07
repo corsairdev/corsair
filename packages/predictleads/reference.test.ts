@@ -153,6 +153,15 @@ it('routes a deleted job to its linked tenant and validates the raw HMAC', async
 		externalId: 'fixture-trigger',
 	});
 	expect(plugin.webhooks?.jobOpening.updated.match(raw)).toBe(false);
+	const webhook = plugin.webhooks?.jobOpening.deleted;
+	expect(webhook?.match({ body: payload, headers: {} })).toBe(true);
+	await expect(
+		webhook?.handler({} as PredictleadsContext, {
+			payload,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
 	const handler = plugin.webhooks?.jobOpening.deleted.handler;
 	expect(handler).toBeDefined();
 	await expect(
