@@ -1096,7 +1096,7 @@ export type ZohoPeopleOperationOutputs = {
 					end_time?: string | null;
 				}
 			> | null;
-			leave_id?: number | null;
+			leave_id?: string | null;
 			employee?: {
 				zoho_id?: number | null;
 				name?: string | null;
@@ -1127,7 +1127,7 @@ export type ZohoPeopleOperationOutputs = {
 					end_time?: string | null;
 				}
 			> | null;
-			leave_id?: number | null;
+			leave_id?: string | null;
 			employee?: {
 				zoho_id?: number | null;
 				name?: string | null;
