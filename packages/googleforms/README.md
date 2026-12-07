@@ -13,9 +13,9 @@ pnpm add @corsair-dev/googleforms
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `forms.batchUpdate` | `googleforms.api.forms.batchUpdate` | `destructive` | Apply a batch of form changes. A batch can delete questions and other items. |
-| `forms.create` | `googleforms.api.forms.create` | `write` | Create an empty form with a title and optional Drive document title. |
+| `forms.create` | `googleforms.api.forms.create` | `destructive` | Create an empty form with a title and optional Drive document title. |
 | `forms.get` | `googleforms.api.forms.get` | `read` | Get a form. |
-| `forms.setPublishSettings` | `googleforms.api.forms.setPublishSettings` | `write` | Publish or unpublish an existing form and control whether it accepts responses. |
+| `forms.setPublishSettings` | `googleforms.api.forms.setPublishSettings` | `destructive` | Publish or unpublish an existing form and control whether it accepts responses. |
 | `responses.get` | `googleforms.api.responses.get` | `read` | Get one response from the form. |
 | `responses.list` | `googleforms.api.responses.list` | `read` | List a page of form responses, optionally filtered by submission timestamp. |
 | `watches.create` | `googleforms.api.watches.create` | `write` | Create a seven-day watch for form schema or response changes and send notifications to a Pub/Sub topic. |

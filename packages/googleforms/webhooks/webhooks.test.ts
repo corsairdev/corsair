@@ -62,7 +62,7 @@ describe('Google Forms authenticated Pub/Sub delivery', () => {
 			pubsub: (tenant: string | undefined) =>
 				tenant === 'forms-tenant' ? pubsub : other,
 		},
-	} as Parameters<typeof webhooks.forms.schemaChanged.handler>[0];
+	} as unknown as Parameters<typeof webhooks.forms.schemaChanged.handler>[0];
 
 	it('routes two subscriptions to separate account links and validates each tenant independently', async () => {
 		jest
@@ -135,5 +135,21 @@ describe('Google Forms authenticated Pub/Sub delivery', () => {
 			}),
 		).toMatchObject({ success: false, statusCode: 401 });
 		expect(fetchKeys).toHaveBeenCalledTimes(1);
+	});
+	it('rejects a token that expires while Google signing keys are fetched', async () => {
+		const now = Date.now() + 3_600_000;
+		const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
+		const jwt = token('late-key', { exp: Math.floor(now / 1000) + 1 });
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+			clock.mockReturnValue(now + 2_000);
+			return keys('late-key');
+		});
+		const delivery = { message, subscription: pubsub.subscription };
+		await expect(
+			webhooks.forms.schemaChanged.handler(ctx, {
+				headers: { Authorization: `Bearer ${jwt}` },
+				payload: delivery,
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
 	});
 });

@@ -66,9 +66,10 @@ export type In_forms_Image = {
 	altText?: string;
 	properties?: In_forms_MediaProperties;
 	sourceUri?: string;
+	contentUri?: string;
 };
 export type In_forms_ImageItem = { image: In_forms_Image };
-export type In_forms_Info = { title: string; description?: string };
+export type In_forms_Info = { title?: string; description?: string };
 export type In_forms_Item = {
 	description?: string;
 	videoItem?: In_forms_VideoItem;
@@ -100,7 +101,7 @@ export type In_forms_Option = {
 	goToSectionId?: string;
 	image?: In_forms_Image;
 };
-export type In_forms_PageBreakItem = {};
+export type In_forms_PageBreakItem = Record<string, never>;
 export type In_forms_PublishSettings = { publishState?: In_forms_PublishState };
 export type In_forms_PublishState = {
 	isAcceptingResponses: boolean;
@@ -148,7 +149,7 @@ export type In_forms_ScaleQuestion = {
 	low: number;
 	lowLabel?: string;
 };
-export type In_forms_TextItem = {};
+export type In_forms_TextItem = Record<string, never>;
 export type In_forms_TextLink = { displayText: string; uri: string };
 export type In_forms_TextQuestion = { paragraph?: boolean };
 export type In_forms_TimeQuestion = { duration?: boolean };
@@ -212,7 +213,11 @@ export type GoogleFormsEndpointInputs = {
 	};
 	'watches.delete': { formId: string; watchId: string };
 	'watches.list': { formId: string };
-	'watches.renew': { formId: string; watchId: string; body?: {} };
+	'watches.renew': {
+		formId: string;
+		watchId: string;
+		body?: Record<string, never>;
+	};
 };
 
 export type Out_forms_Answer = {

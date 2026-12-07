@@ -146,7 +146,7 @@ it('reports a schema field and preserves Retry-After on a rejected request', asy
 		{
 			error: {
 				status: 'RESOURCE_EXHAUSTED',
-				errors: [{ reason: 'rateLimitExceeded' }],
+				errors: [{ reason: 'dailyLimitExceeded' }],
 			},
 		},
 		{
@@ -164,6 +164,110 @@ it('reports a schema field and preserves Retry-After on a rejected request', asy
 	).rejects.toMatchObject({
 		status: 429,
 		retryAfter: 12000,
-		message: expect.stringContaining('rateLimitExceeded'),
+		message: expect.stringContaining('dailyLimitExceeded'),
 	});
+});
+
+it('accepts a description-only batch and rejects conflicting request kinds or revision IDs', async () => {
+	const request = {
+		updateFormInfo: {
+			info: { description: 'New description' },
+			updateMask: 'description',
+		},
+	};
+	const http = mockHttp().mockResolvedValueOnce(
+		Response.json({ replies: [{}] }),
+	);
+	await expect(
+		execute('forms.batchUpdate', ctx, {
+			formId: 'form-123',
+			body: { requests: [request] },
+		}),
+	).resolves.toEqual({ replies: [{}] });
+	expectRequest(
+		http,
+		0,
+		'POST',
+		'https://forms.googleapis.com/v1/forms/form-123:batchUpdate',
+		{ requests: [request] },
+	);
+	await expect(
+		execute('forms.batchUpdate', ctx, {
+			formId: 'form-123',
+			body: {
+				requests: [request],
+				writeControl: { requiredRevisionId: 'rev1', targetRevisionId: 'rev2' },
+			},
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		execute('forms.batchUpdate', ctx, {
+			formId: 'form-123',
+			body: {
+				requests: [{ ...request, deleteItem: { location: { index: 1 } } }],
+			},
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(http).toHaveBeenCalledTimes(1);
+});
+
+it('rejects malformed JSON on a watch delete instead of reporting an empty success', async () => {
+	const http = mockHttp()
+		.mockResolvedValueOnce(
+			new Response('{', {
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const args = { formId: 'form-123', watchId: 'watch-1' };
+	await expect(execute('watches.delete', ctx, args)).rejects.toThrow(
+		'malformed JSON',
+	);
+	await expect(execute('watches.delete', ctx, args)).resolves.toEqual({});
+	expectRequest(
+		http,
+		1,
+		'DELETE',
+		'https://forms.googleapis.com/v1/forms/form-123/watches/watch-1',
+	);
+});
+
+it('omits the read-only image URL when writing back a fetched item', async () => {
+	const item = {
+		itemId: 'image-1',
+		title: 'Renamed',
+		imageItem: { image: { altText: 'Example' } },
+	};
+	const update = { item, location: { index: 0 }, updateMask: 'title' };
+	const http = mockHttp().mockResolvedValueOnce(
+		Response.json({ replies: [{}] }),
+	);
+	await execute('forms.batchUpdate', ctx, {
+		formId: 'form-123',
+		body: {
+			requests: [
+				{
+					updateItem: {
+						...update,
+						item: {
+							...item,
+							imageItem: {
+								image: {
+									altText: 'Example',
+									contentUri: 'https://example.test/image',
+								},
+							},
+						},
+					},
+				},
+			],
+		},
+	});
+	expectRequest(
+		http,
+		0,
+		'POST',
+		'https://forms.googleapis.com/v1/forms/form-123:batchUpdate',
+		{ requests: [{ updateItem: update }] },
+	);
 });

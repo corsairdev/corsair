@@ -49,7 +49,9 @@ function createWebhook<Type extends 'SCHEMA' | 'RESPONSES'>(
 		match: (request) => schema.safeParse(readPayload(request)).success,
 		handler: async (ctx, request) => {
 			const event = schema.safeParse(request.payload);
-			const expected = await ctx.options.pubsub?.(ctx.tenantId);
+			const expected =
+				event.success &&
+				(await ctx.options.pubsub?.(ctx.tenantId, event.data.subscription));
 			if (
 				!event.success ||
 				!expected ||

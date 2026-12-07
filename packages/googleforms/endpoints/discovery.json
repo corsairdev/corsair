@@ -60,6 +60,12 @@
         "https://www.googleapis.com/auth/drive",
         "https://www.googleapis.com/auth/drive.file",
         "https://www.googleapis.com/auth/forms.body"
+      ],
+      "exclusiveInput": [
+        [
+          "body.writeControl.requiredRevisionId",
+          "body.writeControl.targetRevisionId"
+        ]
       ]
     },
     "forms.create": {
@@ -75,7 +81,7 @@
         "properties": {
           "unpublished": {
             "type": "boolean",
-            "description": "Optional. Whether the form is unpublished. If set to `true`, the form doesn't accept responses. If set to `false` or unset, the form is published and accepts responses."
+            "description": "Create the form unpublished when true. When omitted, Google applies its current default."
           },
           "body": {
             "type": "object",
@@ -676,9 +682,14 @@
         "sourceUri": {
           "type": "string",
           "description": "Input only. The source URI is the URI used to insert the image. The source URI can be empty when fetched."
+        },
+        "contentUri": {
+          "type": "string",
+          "description": "Read-only image URL, accepted in fetched items and omitted from updates."
         }
       },
-      "required": []
+      "required": [],
+      "stripFields": ["contentUri"]
     },
     "forms.ImageItem": {
       "type": "object",
@@ -703,7 +714,7 @@
           "description": "The description of the form."
         }
       },
-      "required": ["title"]
+      "required": []
     },
     "forms.Item": {
       "type": "object",
@@ -973,7 +984,17 @@
           "ref": "forms.DeleteItemRequest"
         }
       },
-      "required": []
+      "required": [],
+      "oneOf": [
+        [
+          "updateSettings",
+          "moveItem",
+          "createItem",
+          "updateItem",
+          "updateFormInfo",
+          "deleteItem"
+        ]
+      ]
     },
     "forms.RowQuestion": {
       "type": "object",
