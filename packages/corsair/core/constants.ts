@@ -857,6 +857,7 @@ export const BaseProviders = [
 	'whoisfreaks',
 	'winstonai',
 	'wisprflow',
+	'wistia',
 	'witai',
 	'wix',
 	'wiza',
@@ -1737,6 +1738,7 @@ export const ProviderDisplayNames = {
 	whoisfreaks: 'Whoisfreaks',
 	winstonai: 'Winston AI',
 	wisprflow: 'Wispr Flow',
+	wistia: 'Wistia',
 	witai: 'WitAi',
 	wix: 'Wix',
 	wiza: 'Wiza',
@@ -2624,6 +2626,7 @@ export type AllProviders =
 	| 'whoisfreaks'
 	| 'winstonai'
 	| 'wisprflow'
+	| 'wistia'
 	| 'witai'
 	| 'wix'
 	| 'wiza'
