@@ -14,7 +14,7 @@ import {
 const ISSUE_RESPONSE_VERSION = 4;
 
 async function saveIssues(ctx: LogBrewContext, issues: LogBrewIssue[]) {
-	if (!ctx.db.issues) return;
+	if (!ctx.database || !ctx.db.issues) return;
 	try {
 		for (const issue of issues) {
 			await ctx.db.issues.upsertByEntityId(issue.id, {

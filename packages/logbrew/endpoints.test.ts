@@ -27,15 +27,16 @@ const TOKEN = 'lbw_pat_test_token';
 let fetchMock: jest.SpyInstance;
 let upserts: { projects: jest.Mock; issues: jest.Mock };
 
-function context(): LogBrewContext {
+function context({ database = true } = {}): LogBrewContext {
 	upserts = {
 		projects: jest.fn().mockResolvedValue({}),
 		issues: jest.fn().mockResolvedValue({}),
 	};
-	// unknown: a real context also carries hooks, the key manager and the event
-	// database; the endpoints read only `key`, `db` and `$getAccountId`.
+	// unknown: a real context also carries hooks and the key manager; the
+	// endpoints read only `key`, `database`, `db` and `$getAccountId`.
 	return {
 		key: TOKEN,
+		database: database ? {} : undefined,
 		db: {
 			projects: { upsertByEntityId: upserts.projects },
 			issues: { upsertByEntityId: upserts.issues },
@@ -110,6 +111,20 @@ describe('projects.list', () => {
 			PROJECT_ID,
 			expect.objectContaining({ id: PROJECT_ID, name: 'checkout-api' }),
 		);
+	});
+
+	it('skips saving without a database', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		respond(PROJECTS);
+		await Projects.list(context({ database: false }), {});
+		expect(upserts.projects).not.toHaveBeenCalled();
+
+		respond(ISSUE_PAGE);
+		await Issues.list(context({ database: false }), {});
+		expect(upserts.issues).not.toHaveBeenCalled();
+
+		expect(warn).not.toHaveBeenCalled();
+		warn.mockRestore();
 	});
 });
 

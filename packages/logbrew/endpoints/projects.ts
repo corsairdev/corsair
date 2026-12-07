@@ -18,7 +18,7 @@ export const list: LogBrewEndpoints['projectsList'] = async (ctx, input) => {
 		(_, projects) => ({ count: projects.length }),
 	);
 
-	if (ctx.db.projects) {
+	if (ctx.database && ctx.db.projects) {
 		try {
 			for (const project of result) {
 				await ctx.db.projects.upsertByEntityId(project.id, {
