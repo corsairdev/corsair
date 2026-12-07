@@ -20,7 +20,6 @@ export const MICROSOFTPLANNER_OPERATION_IDS = [
 	'buckets.create',
 	'buckets.delete',
 	'buckets.get',
-	'buckets.list',
 	'buckets.listForPlan',
 	'buckets.update',
 	'planDetails.get',
@@ -28,7 +27,6 @@ export const MICROSOFTPLANNER_OPERATION_IDS = [
 	'plans.create',
 	'plans.delete',
 	'plans.get',
-	'plans.list',
 	'plans.listForGroup',
 	'plans.listForUser',
 	'plans.listMine',
@@ -40,7 +38,6 @@ export const MICROSOFTPLANNER_OPERATION_IDS = [
 	'tasks.create',
 	'tasks.delete',
 	'tasks.get',
-	'tasks.list',
 	'tasks.listForBucket',
 	'tasks.listForPlan',
 	'tasks.listForUser',
@@ -547,15 +544,11 @@ export type MicrosoftPlannerOperationInputs = {
 	'assignedToTaskBoardFormat.get': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 	};
 	'assignedToTaskBoardFormat.update': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** ETag value. */
+		/** The last known ETag of this resource. */
 		ifMatch: string;
 		prefer?: 'return=representation';
 		/** Dictionary of hints used to order tasks on the AssignedTo view of the Task Board. The key of each entry is one of the users the task is assigned to and the value is the order hint. The format of each value is defined as outlined here. */
@@ -569,15 +562,11 @@ export type MicrosoftPlannerOperationInputs = {
 	'bucketTaskBoardFormat.get': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 	};
 	'bucketTaskBoardFormat.update': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** ETag value. */
+		/** The last known ETag of this resource. */
 		ifMatch: string;
 		prefer?: 'return=representation';
 		/** Hint used to order tasks in the bucket view of the task board. For details about the supported format, see Using order hints in Planner. */
@@ -594,63 +583,23 @@ export type MicrosoftPlannerOperationInputs = {
 	'buckets.delete': {
 		/** The unique identifier of plannerBucket */
 		plannerBucketId: string;
-		/** ETag */
-		ifMatch?: string;
+		/** The last known ETag of this resource. */
+		ifMatch: string;
 	};
 	'buckets.get': {
 		/** The unique identifier of plannerBucket */
 		plannerBucketId: string;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
-	};
-	'buckets.list': {
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
-		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
-		nextLink?: string;
 	};
 	'buckets.listForPlan': {
 		/** The unique identifier of plannerPlan */
 		plannerPlanId: string;
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
 		nextLink?: string;
 	};
 	'buckets.update': {
 		/** The unique identifier of plannerBucket */
 		plannerBucketId: string;
-		/** ETag value. */
+		/** The last known ETag of this resource. */
 		ifMatch: string;
 		prefer?: 'return=representation';
 		/** Name of the bucket. */
@@ -661,15 +610,11 @@ export type MicrosoftPlannerOperationInputs = {
 	'planDetails.get': {
 		/** The unique identifier of plannerPlan */
 		plannerPlanId: string;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 	};
 	'planDetails.update': {
 		/** The unique identifier of plannerPlan */
 		plannerPlanId: string;
-		/** ETag value. */
+		/** The last known ETag of this resource. */
 		ifMatch: string;
 		prefer?: 'return=representation';
 		/** An object that specifies the descriptions of the 25 categories that can be associated with tasks in the plan. */
@@ -696,98 +641,26 @@ export type MicrosoftPlannerOperationInputs = {
 	'plans.delete': {
 		/** The unique identifier of plannerPlan */
 		plannerPlanId: string;
-		/** ETag */
-		ifMatch?: string;
+		/** The last known ETag of this resource. */
+		ifMatch: string;
 	};
 	'plans.get': {
 		/** The unique identifier of plannerPlan */
 		plannerPlanId: string;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
-	};
-	'plans.list': {
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
-		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
-		nextLink?: string;
 	};
 	'plans.listForGroup': {
 		/** The unique identifier of group */
 		groupId: string;
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
 		nextLink?: string;
 	};
 	'plans.listForUser': {
 		/** The unique identifier of user */
 		userId: string;
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
 		nextLink?: string;
 	};
 	'plans.listMine': {
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
 		nextLink?: string;
 	};
@@ -803,15 +676,11 @@ export type MicrosoftPlannerOperationInputs = {
 	'progressTaskBoardFormat.get': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 	};
 	'progressTaskBoardFormat.update': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** ETag value. */
+		/** The last known ETag of this resource. */
 		ifMatch: string;
 		prefer?: 'return=representation';
 		/** Hint value used to order the task on the progress view of the task board. For details about the supported format, see Using order hints in Planner. */
@@ -820,15 +689,11 @@ export type MicrosoftPlannerOperationInputs = {
 	'taskDetails.get': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 	};
 	'taskDetails.update': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** ETag value. */
+		/** The last known ETag of this resource. */
 		ifMatch: string;
 		prefer?: 'return=representation';
 		/** Description of the task. */
@@ -880,127 +745,39 @@ export type MicrosoftPlannerOperationInputs = {
 	'tasks.delete': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** ETag */
-		ifMatch?: string;
+		/** The last known ETag of this resource. */
+		ifMatch: string;
 	};
 	'tasks.get': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
-	};
-	'tasks.list': {
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
-		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
-		nextLink?: string;
 	};
 	'tasks.listForBucket': {
 		/** The unique identifier of plannerBucket */
 		plannerBucketId: string;
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
 		nextLink?: string;
 	};
 	'tasks.listForPlan': {
 		/** The unique identifier of plannerPlan */
 		plannerPlanId: string;
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
 		nextLink?: string;
 	};
 	'tasks.listForUser': {
 		/** The unique identifier of user */
 		userId: string;
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
 		nextLink?: string;
 	};
 	'tasks.listMine': {
-		/** Show only the first n items */
-		top?: number;
-		/** Skip the first n items */
-		skip?: number;
-		/** Search items by search phrases */
-		search?: string;
-		/** Filter items by property values */
-		filter?: string;
-		/** Include count of items */
-		count?: boolean;
-		/** Order items by property values */
-		orderby?: Array<string>;
-		/** Select properties to be returned */
-		select?: Array<string>;
-		/** Expand related entities */
-		expand?: Array<string>;
 		/** Pass the @odata.nextLink returned by this collection to continue the same request. */
 		nextLink?: string;
 	};
 	'tasks.update': {
 		/** The unique identifier of plannerTask */
 		plannerTaskId: string;
-		/** ETag value. */
+		/** The last known ETag of this resource. */
 		ifMatch: string;
 		prefer?: 'return=representation';
 		/** Title of the task. */
@@ -1051,7 +828,6 @@ export type MicrosoftPlannerOperationOutputs = {
 		success: true;
 	};
 	'buckets.get': MicrosoftPlannerMicrosoftGraphPlannerBucket;
-	'buckets.list': MicrosoftPlannerMicrosoftGraphPlannerBucketCollectionResponse;
 	'buckets.listForPlan': MicrosoftPlannerMicrosoftGraphPlannerBucketCollectionResponse;
 	'buckets.update':
 		| MicrosoftPlannerMicrosoftGraphPlannerBucket
@@ -1070,7 +846,6 @@ export type MicrosoftPlannerOperationOutputs = {
 		success: true;
 	};
 	'plans.get': MicrosoftPlannerMicrosoftGraphPlannerPlan;
-	'plans.list': MicrosoftPlannerMicrosoftGraphPlannerPlanCollectionResponse;
 	'plans.listForGroup': MicrosoftPlannerMicrosoftGraphPlannerPlanCollectionResponse;
 	'plans.listForUser': MicrosoftPlannerMicrosoftGraphPlannerPlanCollectionResponse;
 	'plans.listMine': MicrosoftPlannerMicrosoftGraphPlannerPlanCollectionResponse;
@@ -1097,7 +872,6 @@ export type MicrosoftPlannerOperationOutputs = {
 		success: true;
 	};
 	'tasks.get': MicrosoftPlannerMicrosoftGraphPlannerTask;
-	'tasks.list': MicrosoftPlannerMicrosoftGraphPlannerTaskCollectionResponse;
 	'tasks.listForBucket': MicrosoftPlannerMicrosoftGraphPlannerTaskCollectionResponse;
 	'tasks.listForPlan': MicrosoftPlannerMicrosoftGraphPlannerTaskCollectionResponse;
 	'tasks.listForUser': MicrosoftPlannerMicrosoftGraphPlannerTaskCollectionResponse;

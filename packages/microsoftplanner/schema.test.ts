@@ -12,7 +12,7 @@ import {
 import { MICROSOFTPLANNER_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = microsoftplannerOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 33;
+const OPERATION_COUNT = 30;
 
 describe('microsoftplanner-manifest.json', () => {
 	it('matches the manifest schema', () => {

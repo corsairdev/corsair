@@ -470,28 +470,134 @@ describe('errors', () => {
 	});
 });
 
-describe('Graph continuation links', () => {
-	it('reuses the returned query for the same collection', async () => {
-		const nextLink = `${MICROSOFTPLANNER_API_BASE}/planner/plans/sample-plan/tasks?$skiptoken=abc%2Bxyz%3D`;
-		reply(200, {
-			value: [{ title: null, newerField: 1 }],
-			'@odata.nextLink': nextLink,
+describe('Microsoft Learn Planner requests', () => {
+	it('follows a continuation without rebuilding its query', async () => {
+		// plannerplan-list-buckets, with a continuation appended to the sample response.
+		const nextLink =
+			'https://graph.microsoft.com/v1.0/planner/plans/2txjA-BMZEq-bKi6Wfj5aGQAB1OJ/buckets?$skiptoken=abc%2Bxyz%3D';
+		const bucket = {
+			'@odata.etag': 'W/"JzEtQnVja2V0QEBAQEBAQEBAQEBAQEBARCc="',
+			name: 'To do',
+			planId: '2txjA-BMZEq-bKi6Wfj5aGQAB1OJ',
+			orderHint: '85752723360752+',
+			id: 'hsOf2dhOJkqyYYZEtdzDe2QAIUCR',
+		};
+		reply(200, { value: [bucket], '@odata.nextLink': nextLink });
+		const list = endpointFor('buckets.listForPlan');
+		const page = await list(ctx(), {
+			plannerPlanId: '2txjA-BMZEq-bKi6Wfj5aGQAB1OJ',
 		});
-		const list = endpointFor('tasks.listForPlan');
-		const page = await list(ctx(), { plannerPlanId: 'sample-plan', top: 5 });
-		expect(page).toEqual({
-			value: [{ title: null, newerField: 1 }],
-			'@odata.nextLink': nextLink,
+		expect(page).toEqual({ value: [bucket], '@odata.nextLink': nextLink });
+		reply(200, { value: [] });
+		await expect(
+			list(ctx(), { plannerPlanId: '2txjA-BMZEq-bKi6Wfj5aGQAB1OJ', nextLink }),
+		).resolves.toEqual({ value: [] });
+		expect(
+			calls.map(({ method, url, body }) => ({ method, url, body })),
+		).toEqual([
+			{
+				method: 'GET',
+				url: 'https://graph.microsoft.com/v1.0/planner/plans/2txjA-BMZEq-bKi6Wfj5aGQAB1OJ/buckets',
+				body: undefined,
+			},
+			{ method: 'GET', url: nextLink, body: undefined },
+		]);
+	});
+
+	it('preserves the reason in a Graph error response', async () => {
+		reply(400, {
+			error: {
+				code: 'badRequest',
+				message: 'Uploaded fragment overlaps with existing data.',
+				innerError: {
+					code: 'invalidRange',
+					'request-id': 'request-id',
+					date: '2019-08-09T17:57:54',
+				},
+			},
 		});
-		await list(ctx(), { plannerPlanId: 'sample-plan', nextLink });
-		expect(calls[1]?.url).toBe(nextLink);
+		await expect(
+			endpointFor('tasks.listMine')(ctx(), {}),
+		).rejects.toMatchObject({
+			name: 'ApiError',
+			status: 400,
+			message: expect.stringContaining(
+				'Uploaded fragment overlaps with existing data.',
+			),
+		});
+		expect(calls[0]).toMatchObject({
+			method: 'GET',
+			url: 'https://graph.microsoft.com/v1.0/me/planner/tasks',
+		});
+	});
+
+	it('creates a bucket with the documented JSON', async () => {
+		// planner-post-buckets
+		const input = {
+			name: 'Advertising',
+			planId: 'xqQg5FS2LkCp935s-FIFm2QAFkHM',
+			orderHint: ' !',
+		};
+		const output = {
+			name: 'Advertising',
+			planId: 'xqQg5FS2LkCp935s-FIFm2QAFkHM',
+			orderHint: '85752723360752+',
+			id: 'hsOf2dhOJkqyYYZEtdzDe2QAIUCR',
+		};
+		reply(201, output);
+		await expect(endpointFor('buckets.create')(ctx(), input)).resolves.toEqual(
+			output,
+		);
+		expect(calls[0]).toMatchObject({
+			method: 'POST',
+			url: 'https://graph.microsoft.com/v1.0/planner/buckets',
+			body: '{"name":"Advertising","planId":"xqQg5FS2LkCp935s-FIFm2QAFkHM","orderHint":" !"}',
+		});
+	});
+
+	it('deletes a task with If-Match and no body', async () => {
+		// plannertask-delete
+		reply(204, undefined);
+		await expect(
+			endpointFor('tasks.delete')(ctx(), {
+				plannerTaskId: 'K1N3r9c7OE-u0nC9DjxE92QAAMPV',
+				ifMatch: 'W/"JzEtVGFzayAgQEBAQEBAQEBAQEBAQEBAWCc="',
+			}),
+		).resolves.toEqual({ success: true });
+		expect(calls[0]).toMatchObject({
+			method: 'DELETE',
+			url: 'https://graph.microsoft.com/v1.0/planner/tasks/K1N3r9c7OE-u0nC9DjxE92QAAMPV',
+			headers: { 'if-match': 'W/"JzEtVGFzayAgQEBAQEBAQEBAQEBAQEBAWCc="' },
+			body: undefined,
+		});
+	});
+
+	it('uses the delegated bearer token for signed-in tasks', async () => {
+		reply(200, { value: [] });
+		await expect(endpointFor('tasks.listMine')(ctx(), {})).resolves.toEqual({
+			value: [],
+		});
+		expect(calls[0]).toMatchObject({
+			method: 'GET',
+			url: 'https://graph.microsoft.com/v1.0/me/planner/tasks',
+			headers: { authorization: 'Bearer microsoft-test-token' },
+		});
+	});
+
+	it('rejects deletes without If-Match and unsupported list arguments', async () => {
+		await expect(
+			endpointFor('tasks.delete')(ctx(), { plannerTaskId: 'task-id' }),
+		).rejects.toThrow('ifMatch');
+		await expect(
+			endpointFor('tasks.listMine')(ctx(), { top: 5 }),
+		).rejects.toThrow();
+		expect(calls).toHaveLength(0);
 	});
 
 	it.each([
 		'https://example.com/v1.0/planner/plans/sample-plan/tasks?$skiptoken=x',
 		'https://graph.microsoft.com/v1.0/planner/plans/another-plan/tasks?$skiptoken=x',
 	])('rejects a continuation outside the collection: %s', async (nextLink) => {
-		reply(200, {});
 		await expect(
 			endpointFor('tasks.listForPlan')(ctx(), {
 				plannerPlanId: 'sample-plan',

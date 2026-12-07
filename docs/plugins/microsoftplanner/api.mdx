@@ -19,7 +19,7 @@ Get a Planner assigned-to board format by ID.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.assignedToTaskBoardFormat.get({ plannerTaskId: 'example' });
+await corsair.microsoftplanner.api.assignedToTaskBoardFormat.get({ plannerTaskId: 'sample-planner-task-id' });
 ```
 
 **Input**
@@ -27,8 +27,6 @@ await corsair.microsoftplanner.api.assignedToTaskBoardFormat.get({ plannerTaskId
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 
 
 
@@ -66,7 +64,7 @@ Update a Planner assigned-to board format by ID.
 **Risk:** `write`
 
 ```ts
-await corsair.microsoftplanner.api.assignedToTaskBoardFormat.update({ plannerTaskId: 'example', ifMatch: 'W/"example-etag"', unassignedOrderHint: ' !' });
+await corsair.microsoftplanner.api.assignedToTaskBoardFormat.update({ plannerTaskId: 'sample-planner-task-id', ifMatch: 'W/"JzEtVGFzayAgWCc="', unassignedOrderHint: ' !' });
 ```
 
 **Input**
@@ -74,7 +72,7 @@ await corsair.microsoftplanner.api.assignedToTaskBoardFormat.update({ plannerTas
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `ifMatch` | `string` | Yes | ETag value. |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 | `prefer` | `return=representation` | No | — |
 | `orderHintsByAssignee` | `object \| null` | No | Dictionary of hints used to order tasks on the AssignedTo view of the Task Board. The key of each entry is one of the users the task is assigned to and the value is the order hint. The format of each value is defined as outlined here. |
 | `unassignedOrderHint` | `string \| null` | No | Hint value used to order the task on the AssignedTo view of the Task Board when the task isn't assigned to anyone, or if the orderHintsByAssignee dictionary doesn't provide an order hint for the user the task is assigned to. The format is defined as outlined here. |
@@ -128,7 +126,7 @@ Create a Planner bucket.
 **Risk:** `write`
 
 ```ts
-await corsair.microsoftplanner.api.buckets.create({ name: 'example', planId: 'sample-plan' });
+await corsair.microsoftplanner.api.buckets.create({ name: 'Launch checklist', planId: 'sample-plan' });
 ```
 
 **Input**
@@ -285,7 +283,7 @@ Delete a Planner bucket by ID.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftplanner.api.buckets.delete({ plannerBucketId: 'example' });
+await corsair.microsoftplanner.api.buckets.delete({ plannerBucketId: 'sample-planner-bucket-id', ifMatch: 'W/"JzEtVGFzayAgWCc="' });
 ```
 
 **Input**
@@ -293,7 +291,7 @@ await corsair.microsoftplanner.api.buckets.delete({ plannerBucketId: 'example' }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerBucketId` | `string` | Yes | The unique identifier of plannerBucket |
-| `ifMatch` | `string` | No | ETag |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 
 
 
@@ -316,7 +314,7 @@ Get a Planner bucket by ID.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.buckets.get({ plannerBucketId: 'example' });
+await corsair.microsoftplanner.api.buckets.get({ plannerBucketId: 'sample-planner-bucket-id' });
 ```
 
 **Input**
@@ -324,8 +322,6 @@ await corsair.microsoftplanner.api.buckets.get({ plannerBucketId: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerBucketId` | `string` | Yes | The unique identifier of plannerBucket |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 
 
 
@@ -464,173 +460,6 @@ await corsair.microsoftplanner.api.buckets.get({ plannerBucketId: 'example' });
 
 ---
 
-### list
-
-`buckets.list`
-
-List Planner buckets available to the caller.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftplanner.api.buckets.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
-| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `@odata.count` | `number \| null \| null` | No | — |
-| `@odata.nextLink` | `string \| null \| null` | No | — |
-| `value` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="value full type">
-
-```ts
-{
-  id?: string | null,
-  @odata.type?: string & string | null,
-  name?: string | null,
-  orderHint?: string | null | null,
-  planId?: string | null | null,
-  tasks?: {
-    id?: string | null,
-    @odata.type?: string & string | null,
-    activeChecklistItemCount?: number | null | null,
-    appliedCategories?: {
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    assigneePriority?: string | null | null,
-    assignments?: {
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    bucketId?: string | null | null,
-    checklistItemCount?: number | null | null,
-    completedBy?: {
-      application?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      device?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      user?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    completedDateTime?: string | null | null,
-    conversationThreadId?: string | null | null,
-    createdBy?: {
-      application?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      device?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      user?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    createdDateTime?: string | null | null,
-    dueDateTime?: string | null | null,
-    hasDescription?: boolean | null | null,
-    orderHint?: string | null | null,
-    percentComplete?: number | null | null,
-    planId?: string | null | null,
-    previewType?: string | {
-    } | null | null,
-    priority?: number | null | null,
-    referenceCount?: number | null | null,
-    startDateTime?: string | null | null,
-    title?: string | null,
-    assignedToTaskBoardFormat?: {
-      id?: string | null,
-      @odata.type?: string & string | null,
-      orderHintsByAssignee?: {
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      unassignedOrderHint?: string | null | null
-    } | {
-    } | null | null,
-    bucketTaskBoardFormat?: {
-      id?: string | null,
-      @odata.type?: string & string | null,
-      orderHint?: string | null | null
-    } | {
-    } | null | null,
-    details?: {
-      id?: string | null,
-      @odata.type?: string & string | null,
-      checklist?: {
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      description?: string | null | null,
-      previewType?: string | {
-      } | null | null,
-      references?: {
-        @odata.type?: string | null
-      } | {
-      } | null | null
-    } | {
-    } | null | null,
-    progressTaskBoardFormat?: {
-      id?: string | null,
-      @odata.type?: string & string | null,
-      orderHint?: string | null | null
-    } | {
-    } | null | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### listForPlan
 
 `buckets.listForPlan`
@@ -640,7 +469,7 @@ List Planner buckets in a plan.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.buckets.listForPlan({ plannerPlanId: 'example' });
+await corsair.microsoftplanner.api.buckets.listForPlan({ plannerPlanId: 'sample-planner-plan-id' });
 ```
 
 **Input**
@@ -648,14 +477,6 @@ await corsair.microsoftplanner.api.buckets.listForPlan({ plannerPlanId: 'example
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerPlanId` | `string` | Yes | The unique identifier of plannerPlan |
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 | `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
 
 
@@ -808,7 +629,7 @@ Update a Planner bucket by ID.
 **Risk:** `write`
 
 ```ts
-await corsair.microsoftplanner.api.buckets.update({ plannerBucketId: 'example', ifMatch: 'W/"example-etag"', name: 'In progress' });
+await corsair.microsoftplanner.api.buckets.update({ plannerBucketId: 'sample-planner-bucket-id', ifMatch: 'W/"JzEtVGFzayAgWCc="', name: 'In progress' });
 ```
 
 **Input**
@@ -816,7 +637,7 @@ await corsair.microsoftplanner.api.buckets.update({ plannerBucketId: 'example', 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerBucketId` | `string` | Yes | The unique identifier of plannerBucket |
-| `ifMatch` | `string` | Yes | ETag value. |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 | `prefer` | `return=representation` | No | — |
 | `name` | `string` | No | Name of the bucket. |
 | `orderHint` | `string \| null` | No | Hint used to order items of this type in a list view. For details about the supported format, see Using order hints in Planner. |
@@ -968,7 +789,7 @@ Get a Planner bucket board format by ID.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.bucketTaskBoardFormat.get({ plannerTaskId: 'example' });
+await corsair.microsoftplanner.api.bucketTaskBoardFormat.get({ plannerTaskId: 'sample-planner-task-id' });
 ```
 
 **Input**
@@ -976,8 +797,6 @@ await corsair.microsoftplanner.api.bucketTaskBoardFormat.get({ plannerTaskId: 'e
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 
 
 
@@ -1002,7 +821,7 @@ Update a Planner bucket board format by ID.
 **Risk:** `write`
 
 ```ts
-await corsair.microsoftplanner.api.bucketTaskBoardFormat.update({ plannerTaskId: 'example', ifMatch: 'W/"example-etag"', orderHint: ' !' });
+await corsair.microsoftplanner.api.bucketTaskBoardFormat.update({ plannerTaskId: 'sample-planner-task-id', ifMatch: 'W/"JzEtVGFzayAgWCc="', orderHint: ' !' });
 ```
 
 **Input**
@@ -1010,7 +829,7 @@ await corsair.microsoftplanner.api.bucketTaskBoardFormat.update({ plannerTaskId:
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `ifMatch` | `string` | Yes | ETag value. |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 | `prefer` | `return=representation` | No | — |
 | `orderHint` | `string \| null` | No | Hint used to order tasks in the bucket view of the task board. For details about the supported format, see Using order hints in Planner. |
 
@@ -1047,7 +866,7 @@ Get a Planner plan details by ID.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.planDetails.get({ plannerPlanId: 'example' });
+await corsair.microsoftplanner.api.planDetails.get({ plannerPlanId: 'sample-planner-plan-id' });
 ```
 
 **Input**
@@ -1055,8 +874,6 @@ await corsair.microsoftplanner.api.planDetails.get({ plannerPlanId: 'example' })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerPlanId` | `string` | Yes | The unique identifier of plannerPlan |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 
 
 
@@ -1130,8 +947,8 @@ Update a Planner plan details by ID.
 
 ```ts
 await corsair.microsoftplanner.api.planDetails.update({
-	plannerPlanId: 'example',
-	ifMatch: 'W/"example-etag"',
+	plannerPlanId: 'sample-planner-plan-id',
+	ifMatch: 'W/"JzEtVGFzayAgWCc="',
 	categoryDescriptions: { category1: 'Review' },
 });
 ```
@@ -1141,7 +958,7 @@ await corsair.microsoftplanner.api.planDetails.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerPlanId` | `string` | Yes | The unique identifier of plannerPlan |
-| `ifMatch` | `string` | Yes | ETag value. |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 | `prefer` | `return=representation` | No | — |
 | `categoryDescriptions` | `object \| null` | No | An object that specifies the descriptions of the 25 categories that can be associated with tasks in the plan. |
 | `sharedWith` | `object \| null` | No | Set of user IDs that this plan is shared with. If you're using Microsoft 365 groups, use the Groups API to manage group membership to share the group's plan. You can also add existing members of the group to this collection, although it isn't required for them to access the plan owned by the group. |
@@ -1645,7 +1462,7 @@ Delete a Planner plan by ID.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftplanner.api.plans.delete({ plannerPlanId: 'example' });
+await corsair.microsoftplanner.api.plans.delete({ plannerPlanId: 'sample-planner-plan-id', ifMatch: 'W/"JzEtVGFzayAgWCc="' });
 ```
 
 **Input**
@@ -1653,7 +1470,7 @@ await corsair.microsoftplanner.api.plans.delete({ plannerPlanId: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerPlanId` | `string` | Yes | The unique identifier of plannerPlan |
-| `ifMatch` | `string` | No | ETag |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 
 
 
@@ -1676,7 +1493,7 @@ Get a Planner plan by ID.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.plans.get({ plannerPlanId: 'example' });
+await corsair.microsoftplanner.api.plans.get({ plannerPlanId: 'sample-planner-plan-id' });
 ```
 
 **Input**
@@ -1684,8 +1501,6 @@ await corsair.microsoftplanner.api.plans.get({ plannerPlanId: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerPlanId` | `string` | Yes | The unique identifier of plannerPlan |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 
 
 
@@ -2039,360 +1854,6 @@ await corsair.microsoftplanner.api.plans.get({ plannerPlanId: 'example' });
 
 ---
 
-### list
-
-`plans.list`
-
-List Planner plans available to the caller.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftplanner.api.plans.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
-| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `@odata.count` | `number \| null \| null` | No | — |
-| `@odata.nextLink` | `string \| null \| null` | No | — |
-| `value` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="value full type">
-
-```ts
-{
-  id?: string | null,
-  @odata.type?: string & string | null,
-  container?: {
-    containerId?: string | null | null,
-    type?: string | {
-    } | null | null,
-    url?: string | null | null,
-    @odata.type?: string | null
-  } | {
-  } | null | null,
-  createdBy?: {
-    application?: {
-      displayName?: string | null | null,
-      id?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    device?: {
-      displayName?: string | null | null,
-      id?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    user?: {
-      displayName?: string | null | null,
-      id?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    @odata.type?: string | null
-  } | {
-  } | null | null,
-  createdDateTime?: string | null | null,
-  owner?: string | null | null,
-  title?: string | null,
-  buckets?: {
-    id?: string | null,
-    @odata.type?: string & string | null,
-    name?: string | null,
-    orderHint?: string | null | null,
-    planId?: string | null | null,
-    tasks?: {
-      id?: string | null,
-      @odata.type?: string & string | null,
-      activeChecklistItemCount?: number | null | null,
-      appliedCategories?: {
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      assigneePriority?: string | null | null,
-      assignments?: {
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      bucketId?: string | null | null,
-      checklistItemCount?: number | null | null,
-      completedBy?: {
-        application?: {
-          displayName?: string | null | null,
-          id?: string | null | null,
-          @odata.type?: string | null
-        } | {
-        } | null | null,
-        device?: {
-          displayName?: string | null | null,
-          id?: string | null | null,
-          @odata.type?: string | null
-        } | {
-        } | null | null,
-        user?: {
-          displayName?: string | null | null,
-          id?: string | null | null,
-          @odata.type?: string | null
-        } | {
-        } | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      completedDateTime?: string | null | null,
-      conversationThreadId?: string | null | null,
-      createdBy?: {
-        application?: {
-          displayName?: string | null | null,
-          id?: string | null | null,
-          @odata.type?: string | null
-        } | {
-        } | null | null,
-        device?: {
-          displayName?: string | null | null,
-          id?: string | null | null,
-          @odata.type?: string | null
-        } | {
-        } | null | null,
-        user?: {
-          displayName?: string | null | null,
-          id?: string | null | null,
-          @odata.type?: string | null
-        } | {
-        } | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      createdDateTime?: string | null | null,
-      dueDateTime?: string | null | null,
-      hasDescription?: boolean | null | null,
-      orderHint?: string | null | null,
-      percentComplete?: number | null | null,
-      planId?: string | null | null,
-      previewType?: string | {
-      } | null | null,
-      priority?: number | null | null,
-      referenceCount?: number | null | null,
-      startDateTime?: string | null | null,
-      title?: string | null,
-      assignedToTaskBoardFormat?: {
-        id?: string | null,
-        @odata.type?: string & string | null,
-        orderHintsByAssignee?: {
-          @odata.type?: string | null
-        } | {
-        } | null | null,
-        unassignedOrderHint?: string | null | null
-      } | {
-      } | null | null,
-      bucketTaskBoardFormat?: {
-        id?: string | null,
-        @odata.type?: string & string | null,
-        orderHint?: string | null | null
-      } | {
-      } | null | null,
-      details?: {
-        id?: string | null,
-        @odata.type?: string & string | null,
-        checklist?: {
-          @odata.type?: string | null
-        } | {
-        } | null | null,
-        description?: string | null | null,
-        previewType?: string | {
-        } | null | null,
-        references?: {
-          @odata.type?: string | null
-        } | {
-        } | null | null
-      } | {
-      } | null | null,
-      progressTaskBoardFormat?: {
-        id?: string | null,
-        @odata.type?: string & string | null,
-        orderHint?: string | null | null
-      } | {
-      } | null | null
-    }[] | null
-  }[] | null,
-  details?: {
-    id?: string | null,
-    @odata.type?: string & string | null,
-    categoryDescriptions?: {
-      category1?: string | null | null,
-      category10?: string | null | null,
-      category11?: string | null | null,
-      category12?: string | null | null,
-      category13?: string | null | null,
-      category14?: string | null | null,
-      category15?: string | null | null,
-      category16?: string | null | null,
-      category17?: string | null | null,
-      category18?: string | null | null,
-      category19?: string | null | null,
-      category2?: string | null | null,
-      category20?: string | null | null,
-      category21?: string | null | null,
-      category22?: string | null | null,
-      category23?: string | null | null,
-      category24?: string | null | null,
-      category25?: string | null | null,
-      category3?: string | null | null,
-      category4?: string | null | null,
-      category5?: string | null | null,
-      category6?: string | null | null,
-      category7?: string | null | null,
-      category8?: string | null | null,
-      category9?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    sharedWith?: {
-      @odata.type?: string | null
-    } | {
-    } | null | null
-  } | {
-  } | null | null,
-  tasks?: {
-    id?: string | null,
-    @odata.type?: string & string | null,
-    activeChecklistItemCount?: number | null | null,
-    appliedCategories?: {
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    assigneePriority?: string | null | null,
-    assignments?: {
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    bucketId?: string | null | null,
-    checklistItemCount?: number | null | null,
-    completedBy?: {
-      application?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      device?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      user?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    completedDateTime?: string | null | null,
-    conversationThreadId?: string | null | null,
-    createdBy?: {
-      application?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      device?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      user?: {
-        displayName?: string | null | null,
-        id?: string | null | null,
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    createdDateTime?: string | null | null,
-    dueDateTime?: string | null | null,
-    hasDescription?: boolean | null | null,
-    orderHint?: string | null | null,
-    percentComplete?: number | null | null,
-    planId?: string | null | null,
-    previewType?: string | {
-    } | null | null,
-    priority?: number | null | null,
-    referenceCount?: number | null | null,
-    startDateTime?: string | null | null,
-    title?: string | null,
-    assignedToTaskBoardFormat?: {
-      id?: string | null,
-      @odata.type?: string & string | null,
-      orderHintsByAssignee?: {
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      unassignedOrderHint?: string | null | null
-    } | {
-    } | null | null,
-    bucketTaskBoardFormat?: {
-      id?: string | null,
-      @odata.type?: string & string | null,
-      orderHint?: string | null | null
-    } | {
-    } | null | null,
-    details?: {
-      id?: string | null,
-      @odata.type?: string & string | null,
-      checklist?: {
-        @odata.type?: string | null
-      } | {
-      } | null | null,
-      description?: string | null | null,
-      previewType?: string | {
-      } | null | null,
-      references?: {
-        @odata.type?: string | null
-      } | {
-      } | null | null
-    } | {
-    } | null | null,
-    progressTaskBoardFormat?: {
-      id?: string | null,
-      @odata.type?: string & string | null,
-      orderHint?: string | null | null
-    } | {
-    } | null | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### listForGroup
 
 `plans.listForGroup`
@@ -2402,7 +1863,7 @@ List Planner plans owned by a Microsoft 365 group.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.plans.listForGroup({ groupId: 'example' });
+await corsair.microsoftplanner.api.plans.listForGroup({ groupId: 'sample-group-id' });
 ```
 
 **Input**
@@ -2410,14 +1871,6 @@ await corsair.microsoftplanner.api.plans.listForGroup({ groupId: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `groupId` | `string` | Yes | The unique identifier of group |
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 | `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
 
 
@@ -2757,7 +2210,7 @@ List Planner plans for a user.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.plans.listForUser({ userId: 'example' });
+await corsair.microsoftplanner.api.plans.listForUser({ userId: 'sample-user-id' });
 ```
 
 **Input**
@@ -2765,14 +2218,6 @@ await corsair.microsoftplanner.api.plans.listForUser({ userId: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `string` | Yes | The unique identifier of user |
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 | `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
 
 
@@ -3119,14 +2564,6 @@ await corsair.microsoftplanner.api.plans.listMine({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 | `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
 
 
@@ -3466,7 +2903,7 @@ Update a Planner plan by ID.
 **Risk:** `write`
 
 ```ts
-await corsair.microsoftplanner.api.plans.update({ plannerPlanId: 'example', ifMatch: 'W/"example-etag"', title: 'Launch checklist' });
+await corsair.microsoftplanner.api.plans.update({ plannerPlanId: 'sample-planner-plan-id', ifMatch: 'W/"JzEtVGFzayAgWCc="', title: 'Launch checklist' });
 ```
 
 **Input**
@@ -3812,7 +3249,7 @@ Get a Planner progress board format by ID.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.progressTaskBoardFormat.get({ plannerTaskId: 'example' });
+await corsair.microsoftplanner.api.progressTaskBoardFormat.get({ plannerTaskId: 'sample-planner-task-id' });
 ```
 
 **Input**
@@ -3820,8 +3257,6 @@ await corsair.microsoftplanner.api.progressTaskBoardFormat.get({ plannerTaskId: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 
 
 
@@ -3846,7 +3281,7 @@ Update a Planner progress board format by ID.
 **Risk:** `write`
 
 ```ts
-await corsair.microsoftplanner.api.progressTaskBoardFormat.update({ plannerTaskId: 'example', ifMatch: 'W/"example-etag"', orderHint: ' !' });
+await corsair.microsoftplanner.api.progressTaskBoardFormat.update({ plannerTaskId: 'sample-planner-task-id', ifMatch: 'W/"JzEtVGFzayAgWCc="', orderHint: ' !' });
 ```
 
 **Input**
@@ -3854,7 +3289,7 @@ await corsair.microsoftplanner.api.progressTaskBoardFormat.update({ plannerTaskI
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `ifMatch` | `string` | Yes | ETag value. |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 | `prefer` | `return=representation` | No | — |
 | `orderHint` | `string \| null` | No | Hint value used to order the task on the progress view of the task board. For details about the supported format, see Using order hints in Planner. |
 
@@ -3891,7 +3326,7 @@ Get a Planner task details by ID.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.taskDetails.get({ plannerTaskId: 'example' });
+await corsair.microsoftplanner.api.taskDetails.get({ plannerTaskId: 'sample-planner-task-id' });
 ```
 
 **Input**
@@ -3899,8 +3334,6 @@ await corsair.microsoftplanner.api.taskDetails.get({ plannerTaskId: 'example' })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 
 
 
@@ -3958,7 +3391,7 @@ Update a Planner task details by ID.
 **Risk:** `write`
 
 ```ts
-await corsair.microsoftplanner.api.taskDetails.update({ plannerTaskId: 'example', ifMatch: 'W/"example-etag"', description: 'Review all launch tasks.' });
+await corsair.microsoftplanner.api.taskDetails.update({ plannerTaskId: 'sample-planner-task-id', ifMatch: 'W/"JzEtVGFzayAgWCc="', description: 'Review all launch tasks.' });
 ```
 
 **Input**
@@ -3966,7 +3399,7 @@ await corsair.microsoftplanner.api.taskDetails.update({ plannerTaskId: 'example'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `ifMatch` | `string` | Yes | ETag value. |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 | `prefer` | `return=representation` | No | — |
 | `description` | `string \| null` | No | Description of the task. |
 | `checklist` | `object \| null` | No | The collection of checklist items on the task. |
@@ -4043,7 +3476,7 @@ automatic | noPreview | checklist | description | reference | {
 
 Create a Planner task.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.microsoftplanner.api.tasks.create({ title: 'Review the launch checklist', planId: 'sample-plan' });
@@ -4281,7 +3714,7 @@ Delete a Planner task by ID.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftplanner.api.tasks.delete({ plannerTaskId: 'example' });
+await corsair.microsoftplanner.api.tasks.delete({ plannerTaskId: 'sample-planner-task-id', ifMatch: 'W/"JzEtVGFzayAgWCc="' });
 ```
 
 **Input**
@@ -4289,7 +3722,7 @@ await corsair.microsoftplanner.api.tasks.delete({ plannerTaskId: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `ifMatch` | `string` | No | ETag |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 
 
 
@@ -4312,7 +3745,7 @@ Get a Planner task by ID.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.tasks.get({ plannerTaskId: 'example' });
+await corsair.microsoftplanner.api.tasks.get({ plannerTaskId: 'sample-planner-task-id' });
 ```
 
 **Input**
@@ -4320,8 +3753,6 @@ await corsair.microsoftplanner.api.tasks.get({ plannerTaskId: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 
 
 
@@ -4509,166 +3940,6 @@ string | {
 
 ---
 
-### list
-
-`tasks.list`
-
-List Planner tasks available to the caller.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftplanner.api.tasks.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
-| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `@odata.count` | `number \| null \| null` | No | — |
-| `@odata.nextLink` | `string \| null \| null` | No | — |
-| `value` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="value full type">
-
-```ts
-{
-  id?: string | null,
-  @odata.type?: string & string | null,
-  activeChecklistItemCount?: number | null | null,
-  appliedCategories?: {
-    @odata.type?: string | null
-  } | {
-  } | null | null,
-  assigneePriority?: string | null | null,
-  assignments?: {
-    @odata.type?: string | null
-  } | {
-  } | null | null,
-  bucketId?: string | null | null,
-  checklistItemCount?: number | null | null,
-  completedBy?: {
-    application?: {
-      displayName?: string | null | null,
-      id?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    device?: {
-      displayName?: string | null | null,
-      id?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    user?: {
-      displayName?: string | null | null,
-      id?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    @odata.type?: string | null
-  } | {
-  } | null | null,
-  completedDateTime?: string | null | null,
-  conversationThreadId?: string | null | null,
-  createdBy?: {
-    application?: {
-      displayName?: string | null | null,
-      id?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    device?: {
-      displayName?: string | null | null,
-      id?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    user?: {
-      displayName?: string | null | null,
-      id?: string | null | null,
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    @odata.type?: string | null
-  } | {
-  } | null | null,
-  createdDateTime?: string | null | null,
-  dueDateTime?: string | null | null,
-  hasDescription?: boolean | null | null,
-  orderHint?: string | null | null,
-  percentComplete?: number | null | null,
-  planId?: string | null | null,
-  previewType?: string | {
-  } | null | null,
-  priority?: number | null | null,
-  referenceCount?: number | null | null,
-  startDateTime?: string | null | null,
-  title?: string | null,
-  assignedToTaskBoardFormat?: {
-    id?: string | null,
-    @odata.type?: string & string | null,
-    orderHintsByAssignee?: {
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    unassignedOrderHint?: string | null | null
-  } | {
-  } | null | null,
-  bucketTaskBoardFormat?: {
-    id?: string | null,
-    @odata.type?: string & string | null,
-    orderHint?: string | null | null
-  } | {
-  } | null | null,
-  details?: {
-    id?: string | null,
-    @odata.type?: string & string | null,
-    checklist?: {
-      @odata.type?: string | null
-    } | {
-    } | null | null,
-    description?: string | null | null,
-    previewType?: string | {
-    } | null | null,
-    references?: {
-      @odata.type?: string | null
-    } | {
-    } | null | null
-  } | {
-  } | null | null,
-  progressTaskBoardFormat?: {
-    id?: string | null,
-    @odata.type?: string & string | null,
-    orderHint?: string | null | null
-  } | {
-  } | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### listForBucket
 
 `tasks.listForBucket`
@@ -4678,7 +3949,7 @@ List Planner tasks in a bucket.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.tasks.listForBucket({ plannerBucketId: 'example' });
+await corsair.microsoftplanner.api.tasks.listForBucket({ plannerBucketId: 'sample-planner-bucket-id' });
 ```
 
 **Input**
@@ -4686,14 +3957,6 @@ await corsair.microsoftplanner.api.tasks.listForBucket({ plannerBucketId: 'examp
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerBucketId` | `string` | Yes | The unique identifier of plannerBucket |
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 | `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
 
 
@@ -4839,7 +4102,7 @@ List Planner tasks in a plan.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.tasks.listForPlan({ plannerPlanId: 'example', top: 5 });
+await corsair.microsoftplanner.api.tasks.listForPlan({ plannerPlanId: 'sample-planner-plan-id' });
 ```
 
 **Input**
@@ -4847,14 +4110,6 @@ await corsair.microsoftplanner.api.tasks.listForPlan({ plannerPlanId: 'example',
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerPlanId` | `string` | Yes | The unique identifier of plannerPlan |
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 | `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
 
 
@@ -5000,7 +4255,7 @@ List Planner tasks for a user.
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftplanner.api.tasks.listForUser({ userId: 'example' });
+await corsair.microsoftplanner.api.tasks.listForUser({ userId: 'sample-user-id' });
 ```
 
 **Input**
@@ -5008,14 +4263,6 @@ await corsair.microsoftplanner.api.tasks.listForUser({ userId: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `string` | Yes | The unique identifier of user |
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 | `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
 
 
@@ -5168,14 +4415,6 @@ await corsair.microsoftplanner.api.tasks.listMine({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `top` | `number` | No | Show only the first n items |
-| `skip` | `number` | No | Skip the first n items |
-| `search` | `string` | No | Search items by search phrases |
-| `filter` | `string` | No | Filter items by property values |
-| `count` | `boolean` | No | Include count of items |
-| `orderby` | `string[]` | No | Order items by property values |
-| `select` | `string[]` | No | Select properties to be returned |
-| `expand` | `string[]` | No | Expand related entities |
 | `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
 
 
@@ -5318,10 +4557,10 @@ await corsair.microsoftplanner.api.tasks.listMine({});
 
 Update a Planner task by ID.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftplanner.api.tasks.update({ plannerTaskId: 'example', ifMatch: 'W/"example-etag"', percentComplete: 50 });
+await corsair.microsoftplanner.api.tasks.update({ plannerTaskId: 'sample-planner-task-id', ifMatch: 'W/"JzEtVGFzayAgWCc="', percentComplete: 50 });
 ```
 
 **Input**
@@ -5329,7 +4568,7 @@ await corsair.microsoftplanner.api.tasks.update({ plannerTaskId: 'example', ifMa
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `plannerTaskId` | `string` | Yes | The unique identifier of plannerTask |
-| `ifMatch` | `string` | Yes | ETag value. |
+| `ifMatch` | `string` | Yes | The last known ETag of this resource. |
 | `prefer` | `return=representation` | No | — |
 | `title` | `string` | No | Title of the task. |
 | `bucketId` | `string \| null` | No | Bucket ID to which the task belongs. The bucket needs to be in the plan that the task is in. It's 28 characters long and case-sensitive. Format validation is done on the service. |

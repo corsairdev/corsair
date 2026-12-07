@@ -75,8 +75,7 @@ const microsoftplannerEndpointMeta =
 	>;
 
 const defaultAuthType = 'oauth_2' as const;
-const tokenUrl =
-	'https://login.microsoftonline.com/organizations/oauth2/v2.0/token';
+const tokenUrl = 'https://login.microsoftonline.com/common/oauth2/v2.0/token';
 
 export type BaseMicrosoftPlannerPlugin<
 	T extends MicrosoftPlannerPluginOptions,
@@ -116,8 +115,7 @@ export function microsoftplanner<const T extends MicrosoftPlannerPluginOptions>(
 		authConfig: microsoftplannerAuthConfig,
 		oauthConfig: {
 			providerName: 'Microsoft',
-			authUrl:
-				'https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize',
+			authUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
 			tokenUrl,
 			scopes: ['offline_access', 'Tasks.ReadWrite'],
 		},

@@ -21,7 +21,6 @@ export const microsoftplannerEndpointsNested = {
 		create: op('buckets.create'),
 		delete: op('buckets.delete'),
 		get: op('buckets.get'),
-		list: op('buckets.list'),
 		listForPlan: op('buckets.listForPlan'),
 		update: op('buckets.update'),
 	},
@@ -33,7 +32,6 @@ export const microsoftplannerEndpointsNested = {
 		create: op('plans.create'),
 		delete: op('plans.delete'),
 		get: op('plans.get'),
-		list: op('plans.list'),
 		listForGroup: op('plans.listForGroup'),
 		listForUser: op('plans.listForUser'),
 		listMine: op('plans.listMine'),
@@ -51,7 +49,6 @@ export const microsoftplannerEndpointsNested = {
 		create: op('tasks.create'),
 		delete: op('tasks.delete'),
 		get: op('tasks.get'),
-		list: op('tasks.list'),
 		listForBucket: op('tasks.listForBucket'),
 		listForPlan: op('tasks.listForPlan'),
 		listForUser: op('tasks.listForUser'),
@@ -76,7 +73,6 @@ export const microsoftplannerEndpointSchemas = {
 	'buckets.create': microsoftplannerSchemaEntry('buckets.create'),
 	'buckets.delete': microsoftplannerSchemaEntry('buckets.delete'),
 	'buckets.get': microsoftplannerSchemaEntry('buckets.get'),
-	'buckets.list': microsoftplannerSchemaEntry('buckets.list'),
 	'buckets.listForPlan': microsoftplannerSchemaEntry('buckets.listForPlan'),
 	'buckets.update': microsoftplannerSchemaEntry('buckets.update'),
 	'planDetails.get': microsoftplannerSchemaEntry('planDetails.get'),
@@ -84,7 +80,6 @@ export const microsoftplannerEndpointSchemas = {
 	'plans.create': microsoftplannerSchemaEntry('plans.create'),
 	'plans.delete': microsoftplannerSchemaEntry('plans.delete'),
 	'plans.get': microsoftplannerSchemaEntry('plans.get'),
-	'plans.list': microsoftplannerSchemaEntry('plans.list'),
 	'plans.listForGroup': microsoftplannerSchemaEntry('plans.listForGroup'),
 	'plans.listForUser': microsoftplannerSchemaEntry('plans.listForUser'),
 	'plans.listMine': microsoftplannerSchemaEntry('plans.listMine'),
@@ -100,7 +95,6 @@ export const microsoftplannerEndpointSchemas = {
 	'tasks.create': microsoftplannerSchemaEntry('tasks.create'),
 	'tasks.delete': microsoftplannerSchemaEntry('tasks.delete'),
 	'tasks.get': microsoftplannerSchemaEntry('tasks.get'),
-	'tasks.list': microsoftplannerSchemaEntry('tasks.list'),
 	'tasks.listForBucket': microsoftplannerSchemaEntry('tasks.listForBucket'),
 	'tasks.listForPlan': microsoftplannerSchemaEntry('tasks.listForPlan'),
 	'tasks.listForUser': microsoftplannerSchemaEntry('tasks.listForUser'),
@@ -140,10 +134,6 @@ export const microsoftplannerEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get a Planner bucket by ID.',
 	},
-	'buckets.list': {
-		riskLevel: 'read',
-		description: 'List Planner buckets available to the caller.',
-	},
 	'buckets.listForPlan': {
 		riskLevel: 'read',
 		description: 'List Planner buckets in a plan.',
@@ -172,10 +162,6 @@ export const microsoftplannerEndpointMeta = {
 	'plans.get': {
 		riskLevel: 'read',
 		description: 'Get a Planner plan by ID.',
-	},
-	'plans.list': {
-		riskLevel: 'read',
-		description: 'List Planner plans available to the caller.',
 	},
 	'plans.listForGroup': {
 		riskLevel: 'read',
@@ -210,7 +196,8 @@ export const microsoftplannerEndpointMeta = {
 		description: 'Update a Planner task details by ID.',
 	},
 	'tasks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Create a Planner task.',
 	},
 	'tasks.delete': {
@@ -221,10 +208,6 @@ export const microsoftplannerEndpointMeta = {
 	'tasks.get': {
 		riskLevel: 'read',
 		description: 'Get a Planner task by ID.',
-	},
-	'tasks.list': {
-		riskLevel: 'read',
-		description: 'List Planner tasks available to the caller.',
 	},
 	'tasks.listForBucket': {
 		riskLevel: 'read',
@@ -243,7 +226,8 @@ export const microsoftplannerEndpointMeta = {
 		description: 'List Planner tasks for the signed-in user.',
 	},
 	'tasks.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Update a Planner task by ID.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
