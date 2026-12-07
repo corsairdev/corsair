@@ -152,6 +152,22 @@ describe('schemas', () => {
 		}
 		expect(failed).toEqual([]);
 	});
+
+	it('validates every declared field in a post validation response', () => {
+		const schema = getZernioOutputSchema('validation.post');
+		expect(
+			schema.safeParse({ valid: false, errors: 'unavailable' }).success,
+		).toBe(false);
+		expect(schema.safeParse({ valid: true, message: 42 }).success).toBe(false);
+		const invalid = {
+			valid: false,
+			errors: [{ error: 'Missing media' }],
+			traceId: 'abc',
+		};
+		expect(schema.parse(invalid)).toEqual(invalid);
+		const valid = { valid: true, message: 'Ready', warnings: [] };
+		expect(schema.parse(valid)).toEqual(valid);
+	});
 });
 
 describe('risk levels (R8)', () => {

@@ -3195,28 +3195,20 @@ export type ZernioOperationOutputs = {
 			}
 		> | null;
 	};
-	'validation.post':
-		| {
-				valid?: boolean | null;
-				message?: string | null;
-				warnings?: Array<{
-					platform?: string | null;
-					warning?: string | null;
-				}> | null;
-		  }
-		| {
-				valid?: boolean | null;
-				errors?: Array<{
-					platform?: string | null;
-					error?: string | null;
-					/** Present on media errors. MEDIA_UNDECODABLE means the bytes at the URL are not a valid image, video or PDF. */
-					code?: string | null;
-				}> | null;
-				warnings?: Array<{
-					platform?: string | null;
-					warning?: string | null;
-				}> | null;
-		  };
+	'validation.post': {
+		valid?: boolean | null;
+		message?: string | null;
+		errors?: Array<{
+			platform?: string | null;
+			error?: string | null;
+			/** Present on media errors. MEDIA_UNDECODABLE means the bytes at the URL are not a valid image, video or PDF. */
+			code?: string | null;
+		}> | null;
+		warnings?: Array<{
+			platform?: string | null;
+			warning?: string | null;
+		}> | null;
+	};
 	'validation.postLength': {
 		text?: string | null;
 		platforms?: Record<
