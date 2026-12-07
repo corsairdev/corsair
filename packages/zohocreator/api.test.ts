@@ -4,8 +4,8 @@ import { zohocreator } from './index';
 
 const key = process.env.ZOHO_CREATOR_ACCESS_TOKEN;
 if (!key)
-	console.warn(
-		'Skipping Zoho Creator live tests. Set ZOHO_CREATOR_ACCESS_TOKEN.',
+	process.stderr.write(
+		'api.test.ts: Skipping Zoho Creator live tests. Set ZOHO_CREATOR_ACCESS_TOKEN.\n',
 	);
 
 (key ? describe : describe.skip)('Zoho Creator live API', () => {
