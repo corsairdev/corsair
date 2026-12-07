@@ -1,0 +1,269 @@
+import { createPrivateKey, randomUUID, sign } from 'node:crypto';
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import { tryGetStoredKey } from './client';
+
+export const oktaAccountFields = [
+	'instance_url',
+	'client_id',
+	'private_key',
+	'key_id',
+	'oauth_scopes',
+] as const;
+
+export type OktaAuthOptions = {
+	instanceUrl?: string;
+	clientId?: string;
+	privateKey?: string;
+	keyId?: string;
+	scopes?: readonly string[];
+};
+
+type StoredGetter = () => Promise<string | null | undefined>;
+export type OktaStoredKeys = {
+	[K in (typeof oktaAccountFields)[number] as `get_${K}`]?: StoredGetter;
+};
+
+const read = (get?: StoredGetter) => tryGetStoredKey(async () => get?.());
+
+function authError(reason: string) {
+	return new AuthMissingError('okta', 'api_key', reason);
+}
+
+function orgOrigin(input?: string) {
+	const value = input?.trim();
+	const url =
+		value && URL.parse(value.includes('://') ? value : `https://${value}`);
+	if (
+		!url ||
+		url.protocol !== 'https:' ||
+		url.username ||
+		url.password ||
+		url.port ||
+		url.search ||
+		url.hash ||
+		url.pathname !== '/' ||
+		!/^[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)+$/i.test(url.hostname) ||
+		!/[a-z]$/i.test(url.hostname)
+	) {
+		throw authError('Set the HTTPS origin of your Okta organization.');
+	}
+	return url.origin;
+}
+
+export async function checkOktaStoredPairing(
+	options: OktaAuthOptions,
+	keys?: OktaStoredKeys,
+) {
+	if (
+		options.instanceUrl &&
+		orgOrigin(options.instanceUrl) !==
+			orgOrigin(await read(keys?.get_instance_url))
+	) {
+		throw authError(
+			'The stored credential belongs to a different Okta organization.',
+		);
+	}
+}
+
+export async function resolveOktaTarget(
+	ctx: { key: string; options: OktaAuthOptions; keys?: OktaStoredKeys },
+	_host?: string,
+) {
+	const base = orgOrigin(
+		ctx.options.instanceUrl ?? (await read(ctx.keys?.get_instance_url)),
+	);
+	const auth = /^Bearer \S+$/.test(ctx.key) ? ctx.key : `SSWS ${ctx.key}`;
+	return {
+		base,
+		headers: { Authorization: auth },
+		query: {},
+		secrets: [auth, ctx.key.replace(/^Bearer /, '')],
+	};
+}
+
+type Credential = {
+	origin: string;
+	clientId: string;
+	privateKey: string;
+	kid: string;
+	scope: string;
+};
+type Token = { accessToken: string; renewAt: number };
+const tokenSchema = z.object({
+	access_token: z.string().regex(/^\S+$/),
+	expires_in: z.number().positive(),
+	token_type: z.string().toLowerCase().pipe(z.literal('bearer')),
+});
+
+const encode = (value: object) =>
+	Buffer.from(JSON.stringify(value)).toString('base64url');
+
+function assertion(credential: Credential, audience: string) {
+	const now = Math.floor(Date.now() / 1000);
+	const header = encode({ alg: 'RS256', typ: 'JWT', kid: credential.kid });
+	const claims = encode({
+		aud: audience,
+		iss: credential.clientId,
+		sub: credential.clientId,
+		iat: now,
+		exp: now + 300,
+		jti: randomUUID(),
+	});
+	const unsigned = `${header}.${claims}`;
+	try {
+		const key = createPrivateKey(credential.privateKey);
+		if (key.asymmetricKeyType !== 'rsa') throw new Error('RSA key required');
+		return `${unsigned}.${sign('RSA-SHA256', Buffer.from(unsigned), key).toString('base64url')}`;
+	} catch {
+		throw authError('Set the service app RSA private key in PEM format.');
+	}
+}
+
+async function mint(credential: Credential): Promise<Token> {
+	const tokenUrl = `${credential.origin}/oauth2/v1/token`;
+	const body = new URLSearchParams({
+		grant_type: 'client_credentials',
+		scope: credential.scope,
+		client_assertion_type:
+			'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
+		client_assertion: assertion(credential, tokenUrl),
+	});
+	const response = await fetch(tokenUrl, {
+		method: 'POST',
+		headers: {
+			accept: 'application/json',
+			'content-type': 'application/x-www-form-urlencoded',
+		},
+		body: body.toString(),
+		redirect: 'error',
+		signal: AbortSignal.timeout(15_000),
+	}).catch(() => {
+		throw new Error('Could not reach the Okta token endpoint');
+	});
+	if (!response.ok) {
+		await response.body?.cancel().catch(() => undefined);
+		if ([400, 401, 403].includes(response.status)) {
+			throw authError(
+				'Okta refused the service app assertion or its requested scopes.',
+			);
+		}
+		const seconds = response.headers.get('retry-after');
+		const retryAfter =
+			seconds && /^\d+$/.test(seconds) ? Number(seconds) * 1000 : undefined;
+		throw new ApiError(
+			{ method: 'POST', url: '/oauth2/v1/token' },
+			{
+				url: tokenUrl,
+				status: response.status,
+				statusText: response.statusText,
+				ok: false,
+				body: undefined,
+			},
+			'Okta service app token exchange failed',
+			{ retryAfter },
+		);
+	}
+	const parsed = tokenSchema.safeParse(
+		await response.json().catch(() => undefined),
+	);
+	if (!parsed.success) {
+		throw new Error(
+			`Invalid Okta token response at ${parsed.error.issues[0]?.path.join('.') || 'body'}`,
+		);
+	}
+	const lifetime = parsed.data.expires_in * 1000;
+	return {
+		accessToken: parsed.data.access_token,
+		renewAt: Date.now() + lifetime - Math.min(30_000, lifetime / 10),
+	};
+}
+
+function sameCredential(a: Credential, b: Credential) {
+	return (
+		a.origin === b.origin &&
+		a.clientId === b.clientId &&
+		a.kid === b.kid &&
+		a.privateKey === b.privateKey &&
+		a.scope === b.scope
+	);
+}
+
+export function createOktaTokenResolver() {
+	const cache = new Map<
+		string,
+		{ credential: Credential; pending: Promise<Token> }
+	>();
+
+	async function resolve(
+		tenant: string,
+		credential: Credential,
+	): Promise<string> {
+		const current = cache.get(tenant);
+		if (current && sameCredential(current.credential, credential)) {
+			const token = await current.pending;
+			if (token.renewAt > Date.now()) return token.accessToken;
+			if (cache.get(tenant) !== current) return resolve(tenant, credential);
+		}
+		const pending = mint(credential);
+		cache.delete(tenant);
+		cache.set(tenant, { credential, pending });
+		if (cache.size > 256) {
+			const oldest = cache.keys().next().value;
+			if (oldest !== undefined) cache.delete(oldest);
+		}
+		try {
+			return (await pending).accessToken;
+		} catch (error) {
+			if (cache.get(tenant)?.pending === pending) cache.delete(tenant);
+			throw error;
+		}
+	}
+
+	return async (
+		tenant: string,
+		options: OktaAuthOptions & { key?: string },
+		keys?: OktaStoredKeys & { get_api_key?: StoredGetter },
+		defaultScopes: readonly string[] = ['okta.users.read'],
+	) => {
+		const useAppOptions = Boolean(
+			options.clientId || options.privateKey || options.keyId || options.scopes,
+		);
+		if (useAppOptions || options.key) orgOrigin(options.instanceUrl);
+		else await checkOktaStoredPairing(options, keys);
+		const origin = orgOrigin(
+			options.instanceUrl ?? (await read(keys?.get_instance_url)),
+		);
+		if (options.key && !useAppOptions) return options.key;
+		const [clientId, privateKey, kid, storedScope] = useAppOptions
+			? [options.clientId, options.privateKey, options.keyId, undefined]
+			: await Promise.all([
+					read(keys?.get_client_id),
+					read(keys?.get_private_key),
+					read(keys?.get_key_id),
+					read(keys?.get_oauth_scopes),
+				]);
+		if (!useAppOptions && !clientId && !privateKey && !kid) {
+			const key = await read(keys?.get_api_key);
+			if (key) return key;
+		}
+		if (!clientId || !privateKey || !kid) {
+			throw authError(
+				'Set the SSWS token or the service app client ID, RSA private key and key ID.',
+			);
+		}
+		const scopes =
+			options.scopes ?? storedScope?.trim().split(/\s+/) ?? defaultScopes;
+		if (
+			!scopes.length ||
+			scopes.some((scope) => !/^okta\.[A-Za-z0-9.]+$/.test(scope))
+		) {
+			throw authError(
+				'Set valid Okta Management API scopes for the service app.',
+			);
+		}
+		const scope = [...new Set(scopes)].sort().join(' ');
+		return `Bearer ${await resolve(tenant, { origin, clientId, privateKey, kid, scope })}`;
+	};
+}
