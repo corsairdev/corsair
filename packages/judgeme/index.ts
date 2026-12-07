@@ -34,6 +34,7 @@ import {
 	judgemeWebhooks,
 	matchJudgeMeTenantWebhook,
 	matchJudgeMeWebhook,
+	protectJudgeMeWebhookHooks,
 } from './webhooks';
 
 export type JudgeMePluginOptions = JudgeMeAuthOptions & {
@@ -121,7 +122,7 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 		endpoints: judgemeEndpointsNested,
 		webhooks: judgemeWebhooks,
 		webhookSchemas: judgemeWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectJudgeMeWebhookHooks(options.webhookHooks),
 		authConfig: judgemeAuthConfig,
 		endpointMeta: judgemeEndpointMeta,
 		endpointSchemas: judgemeEndpointSchemas,
@@ -142,13 +143,11 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: JudgeMeKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				const secret =
-					options.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature()));
 				const signingKey =
-					secret ??
-					options.key ??
-					(await tryGetStoredKey(() => ctx.keys?.get_api_key()));
+					(await tryGetStoredKey(() => ctx.keys?.get_api_key())) ??
+					(!ctx.tenantId || ctx.tenantId === 'default'
+						? options.key
+						: undefined);
 				if (!signingKey)
 					throw new AuthMissingError('judgeme', 'webhook_signature');
 				return signingKey;

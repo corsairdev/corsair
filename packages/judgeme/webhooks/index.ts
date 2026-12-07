@@ -5,7 +5,7 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { JudgeMeContext } from '../index';
+import type { InternalJudgeMePlugin, JudgeMeContext } from '../index';
 
 const delivery = z.looseObject({
 	shop_domain: z.string().nullish(),
@@ -91,3 +91,34 @@ export const judgemeWebhookSchemas = {
 		response: delivery,
 	},
 };
+
+type Hooks = InternalJudgeMePlugin['webhookHooks'];
+
+export function protectJudgeMeWebhookHooks(hooks: Hooks): Hooks {
+	const receiveHook = hooks?.events?.receive;
+	const before = receiveHook?.before;
+	if (!before) return hooks;
+	return {
+		events: {
+			receive: {
+				...receiveHook,
+				before(ctx, request) {
+					const signed = signature(request.headers);
+					if (
+						request.hubVerified === true ||
+						(signed &&
+							ctx.key &&
+							request.rawBody &&
+							timingSafeEqual(
+								signed,
+								createHmac('sha256', ctx.key).update(request.rawBody).digest(),
+							))
+					) {
+						return before(ctx, request);
+					}
+					return { ctx, args: request, continue: true };
+				},
+			},
+		},
+	};
+}

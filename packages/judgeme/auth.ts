@@ -5,7 +5,6 @@ export const judgemeAccountFields = ['shop_domain'] as const;
 
 export type JudgeMeAuthOptions = {
 	shopDomain?: string;
-	webhookSecret?: string;
 };
 
 export type JudgeMeStoredKeys = {
@@ -16,7 +15,7 @@ function checkedStore(value: string | undefined): string {
 	if (!value || !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(value)) {
 		throw new AuthMissingError('judgeme', 'api_key');
 	}
-	return value;
+	return value.toLowerCase();
 }
 
 async function storedStore(keys?: JudgeMeStoredKeys) {
@@ -32,7 +31,10 @@ export async function checkJudgeMeStoredPairing(
 	keys?: JudgeMeStoredKeys,
 ) {
 	const store = checkedStore(await storedStore(keys));
-	if (options.shopDomain !== undefined && options.shopDomain !== store) {
+	if (
+		options.shopDomain !== undefined &&
+		checkedStore(options.shopDomain) !== store
+	) {
 		throw new AuthMissingError('judgeme', 'api_key');
 	}
 }

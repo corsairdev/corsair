@@ -421,7 +421,9 @@ describe('errors', () => {
 	});
 
 	it('refuses an HTML page on a text route', async () => {
-		const operation = judgemeOperations.find((o) => o.response === 'text');
+		const operation = judgemeOperations.find(
+			(o) => o.response === 'text' && !o.id.startsWith('widgets.'),
+		);
 		if (!operation) return;
 		reply(200, '<html>login</html>', 'text/html');
 		await expect(

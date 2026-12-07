@@ -52,22 +52,19 @@ export const JUDGEME_OPERATION_IDS = [
 
 export type JudgeMeOperationId = (typeof JUDGEME_OPERATION_IDS)[number];
 
-export type JudgeMeRequestReviewerInput = JudgeMeReviewerInput & {
+export type JudgeMeRequestReviewerInput = {
+	id: JudgeMeInternalIdInput;
+	email: JudgeMeEmailInput;
+	name: JudgeMePersonNameInput;
+	phone?: JudgeMePhoneInput;
+	accepts_marketing?: boolean;
+	unsubscribed_at?: JudgeMeUnsubscribedAtInput;
+} & {
 	id?: JudgeMeExternalIdInput;
 	tags?: JudgeMeTagsInput;
 };
 
 export type JudgeMeRequestWebhookInput = JudgeMeWebhookInput;
-
-export type JudgeMeReviewerInput = {
-	id: JudgeMeInternalIdInput;
-	email: JudgeMeEmailInput;
-	name: JudgeMePersonNameInput;
-	phone?: JudgeMePhoneInput;
-	tags?: JudgeMeTagsArrayInput;
-	accepts_marketing?: boolean;
-	unsubscribed_at?: JudgeMeUnsubscribedAtInput;
-};
 
 /** After a webhook consumer (i.e. a 3rd-party app) create a webhook in Judge.me with a `key` and a `url`, Judge.me will send a POST request to the webhook's `url` when an event associated with `key` happens. */
 export type JudgeMeWebhookInput = {
@@ -92,8 +89,6 @@ export type JudgeMeRatingInput = 1 | 2 | 3 | 4 | 5;
 
 /** Comma-separated tags */
 export type JudgeMeTagsInput = string;
-
-export type JudgeMeTagsArrayInput = Array<string>;
 
 /** The time when user has unsubscribed to marketing emails. Blank if user still subscribes. */
 export type JudgeMeUnsubscribedAtInput = string;
@@ -236,6 +231,8 @@ export type JudgeMeOperationInputs = {
 		shopify_product_id: string;
 		product_handle: string;
 		fulfilled_at: string;
+		/** Optional send date in dd/mm/yyyy format. Blank uses the default schedule. */
+		processed_at?: string;
 		quantity: number;
 	};
 	'reviewers.get': {
@@ -403,8 +400,7 @@ export type JudgeMeOperationOutputs = {
 		reviewer?: JudgeMeResponseReviewer | null;
 	};
 	'reviews.count': {
-		/** Judge.me accepted the call; it answered with no body. */
-		success: true;
+		count?: number | null;
 	};
 	'reviews.create': {
 		/** Judge.me accepted the call; it answered with no body. */
@@ -459,16 +455,22 @@ export type JudgeMeOperationOutputs = {
 	'widgets.getAllReviewsRating': JudgeMeJsonValue;
 	'widgets.getFeaturedCarousel': JudgeMeJsonValue;
 	'widgets.getPreviewBadge': {
-		/** Judge.me accepted the call; it answered with no body. */
-		success: true;
+		/** The response body as text. */
+		text: string;
+		/** The content type Judge.me answered with. */
+		contentType: string | null;
 	};
 	'widgets.getProductReviews': {
-		/** Judge.me accepted the call; it answered with no body. */
-		success: true;
+		/** The response body as text. */
+		text: string;
+		/** The content type Judge.me answered with. */
+		contentType: string | null;
 	};
 	'widgets.getReviewsTab': {
-		/** Judge.me accepted the call; it answered with no body. */
-		success: true;
+		/** The response body as text. */
+		text: string;
+		/** The content type Judge.me answered with. */
+		contentType: string | null;
 	};
 	'widgets.getSettings': JudgeMeJsonValue;
 	'widgets.getShopReviewsRating': JudgeMeJsonValue;

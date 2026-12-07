@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'node:http';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -231,7 +232,8 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
-	const message = judgemeErrorMessage(error.status, error.statusText, body);
+	const statusText = STATUS_CODES[error.status] ?? '';
+	const message = judgemeErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -245,7 +247,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -336,7 +338,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/name$|pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -436,11 +438,11 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				? text.replace(
 						new RegExp(
 							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
+							'gi',
 						),
 						REDACTED,
 					)
-				: text.split(item.text).join(REDACTED);
+				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
 		return text;
 	}

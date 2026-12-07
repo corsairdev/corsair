@@ -463,7 +463,14 @@ export function createJudgeMeOperation<Id extends JudgeMeOperationId>(
 			const type = (binary.contentType ?? '').toLowerCase();
 			const textual =
 				type.startsWith('text/') || type.startsWith('application/x-ndjson');
-			if (!textual || type.startsWith('text/html')) {
+			const widget =
+				id === 'widgets.getPreviewBadge' ||
+				id === 'widgets.getProductReviews' ||
+				id === 'widgets.getReviewsTab';
+			if (
+				(!textual && !(widget && type.startsWith('application/json'))) ||
+				(type.startsWith('text/html') && !widget)
+			) {
 				throw new Error(
 					`Judge.me ${id} answered with ${type || 'no content type'}, not text`,
 				);

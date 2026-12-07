@@ -10,6 +10,7 @@
       "summary": "Create",
       "request": "json",
       "response": "empty",
+      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -81,6 +82,7 @@
       "request": "json",
       "response": "json",
       "host": "judge.me",
+      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -98,6 +100,10 @@
           },
           "fulfilled_at": {
             "type": "string"
+          },
+          "processed_at": {
+            "type": "string",
+            "description": "Optional send date in dd/mm/yyyy format. Blank uses the default schedule."
           },
           "quantity": {
             "type": "integer",
@@ -218,7 +224,7 @@
       "tag": "Reviews",
       "summary": "Count",
       "request": "none",
-      "response": "empty",
+      "response": "json",
       "input": {
         "type": "object",
         "properties": {
@@ -240,6 +246,14 @@
           }
         },
         "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          }
+        }
       }
     },
     {
@@ -810,7 +824,7 @@
       "tag": "Main Widgets",
       "summary": "Product Preview Badge",
       "request": "none",
-      "response": "empty",
+      "response": "text",
       "input": {
         "type": "object",
         "properties": {
@@ -839,7 +853,7 @@
       "tag": "Main Widgets",
       "summary": "Product Review Widget",
       "request": "none",
-      "response": "empty",
+      "response": "text",
       "input": {
         "type": "object",
         "properties": {
@@ -878,7 +892,7 @@
       "tag": "Main Widgets",
       "summary": "Floating Reviews Tab",
       "request": "none",
-      "response": "empty",
+      "response": "text",
       "input": {
         "type": "object",
         "properties": {
@@ -967,7 +981,28 @@
     "RequestReviewer": {
       "allOf": [
         {
-          "$ref": "Reviewer"
+          "type": "object",
+          "required": ["id", "email", "name"],
+          "properties": {
+            "id": {
+              "$ref": "internal_id"
+            },
+            "email": {
+              "$ref": "email"
+            },
+            "name": {
+              "$ref": "person_name"
+            },
+            "phone": {
+              "$ref": "phone"
+            },
+            "accepts_marketing": {
+              "type": "boolean"
+            },
+            "unsubscribed_at": {
+              "$ref": "unsubscribed_at"
+            }
+          }
         },
         {
           "type": "object",

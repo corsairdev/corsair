@@ -123,3 +123,18 @@ it('binds the X-Api-Token header to the configured shop query', async () => {
 	);
 	expect(new Headers(init?.headers).has('authorization')).toBe(false);
 });
+
+it('returns the review count and encoded widget markup', async () => {
+	const markup = '<div class="jdgm-widget">Review widget</div>';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ count: 111 }))
+		.mockResolvedValueOnce(
+			new Response(markup, { headers: { 'content-type': 'text/html' } }),
+		);
+	await expect(api.reviews.count({})).resolves.toEqual({ count: 111 });
+	await expect(api.widgets.getPreviewBadge({ id: 123 })).resolves.toEqual({
+		text: markup,
+		contentType: 'text/html',
+	});
+});
