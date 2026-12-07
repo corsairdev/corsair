@@ -203,6 +203,7 @@ export const BaseProviders = [
 	'conversiontools',
 	'convex',
 	'convoloai',
+	'copper',
 	'cosmic',
 	'countdownapi',
 	'craftmypdf',
@@ -1083,6 +1084,7 @@ export const ProviderDisplayNames = {
 	conversiontools: 'Conversion Tools',
 	convex: 'Convex',
 	convoloai: 'ConvoloAi',
+	copper: 'Copper',
 	cosmic: 'Cosmic',
 	countdownapi: 'Countdown API',
 	craftmypdf: 'CraftMyPDF',
@@ -1970,6 +1972,7 @@ export type AllProviders =
 	| 'conversiontools'
 	| 'convex'
 	| 'convoloai'
+	| 'copper'
 	| 'cosmic'
 	| 'countdownapi'
 	| 'craftmypdf'
