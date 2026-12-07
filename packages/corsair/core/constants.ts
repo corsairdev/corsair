@@ -497,6 +497,7 @@ export const BaseProviders = [
 	'metaads',
 	'metabase',
 	'microsoftclarity',
+	'microsofttodo',
 	'minerstat',
 	'minimax',
 	'mireye',
@@ -1377,6 +1378,7 @@ export const ProviderDisplayNames = {
 	metaads: 'Meta Ads',
 	metabase: 'Metabase',
 	microsoftclarity: 'Microsoft Clarity',
+	microsofttodo: 'Microsoft To Do',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
 	mireye: 'Mireye',
@@ -2264,6 +2266,7 @@ export type AllProviders =
 	| 'metaads'
 	| 'metabase'
 	| 'microsoftclarity'
+	| 'microsofttodo'
 	| 'minerstat'
 	| 'minimax'
 	| 'mireye'
