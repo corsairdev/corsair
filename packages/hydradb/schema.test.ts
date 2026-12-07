@@ -9,7 +9,7 @@ describe('HydraDb schema', () => {
 	it('declares an entities map', () => {
 		expect(typeof HydraDbSchema.entities).toBe('object');
 		expect(HydraDbSchema.entities).not.toBeNull();
-		expect(Array.isArray(Object.keys(HydraDbSchema.entities))).toBe(true);
+		expect(Array.isArray(HydraDbSchema.entities)).toBe(false);
 		for (const entity of Object.values(HydraDbSchema.entities)) {
 			expect(entity).toBeDefined();
 		}
