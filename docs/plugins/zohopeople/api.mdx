@@ -1,0 +1,2362 @@
+---
+title: "Zoho People API reference"
+sidebarTitle: "API"
+description: "API reference for the Zoho People plugin in Corsair: every `zohopeople.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Attendance
+
+### createMany
+
+`attendance.createMany`
+
+Add Entries in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.attendance.createMany({
+	datetime_format: 'yyyy-MM-dd HH:mm:ss',
+	punch_details: [{ employee_id: 'HRM3', punch_in: '2025-09-22 10:00:00', punch_out: '2025-09-22 18:00:00' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `punch_details` | `object[]` | Yes | [Mandatory value] [&#123;"employee_id":"HRM3","punch_in":"2025-09-22 10:00:00","punch_out":"2025-09-22 18:00:00"&#125;,&#123;"employee_mail_id":"HRM2","punch_in":"2025-09-22 10:00:00"&#125;,&#123;"employee_biometric_mapper_id":"HRM2","punch_in":"2025-09-22 10:00:00"&#125;] |
+| `datetime_format` | `string` | Yes | [Mandatory value] yyyy-MM-dd HH:mm:ss |
+| `entries_timezone` | `string` | No | Timezone of entries stored/noted in biometric etc. Punch at 10:00 in Asia/Karachi is stored as 11:00 in Asia/Dhaka |
+| `storage_timezone` | `string` | No | Timezone of entries to be stored. Punch stored as 11:00 in Asia/Dhaka when pushed to people should be stored in Asia/Karachi. |
+
+<AccordionGroup>
+<Accordion title="punch_details full type">
+
+```ts
+{
+  employee_id?: string,
+  employee_mail_id?: string,
+  employee_biometric_mapper_id?: string,
+  employee_zoho_id?: string,
+  punch_in?: string,
+  punch_out?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  maximum_entry_date?: string | null,
+  total_count?: number | null,
+  success_count?: number | null,
+  minimmun_entry_date?: string | null,
+  skipped_empolyee_info?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`attendance.delete`
+
+Delete Specific Entry in Zoho People.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohopeople.api.attendance.delete({ entry_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | — |
+| `date` | `string` | No | Only when origin day doesn't fall within current year |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### deleteMany
+
+`attendance.deleteMany`
+
+Delete Entries in Zoho People.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohopeople.api.attendance.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_zoho_id` | `string` | No | - |
+| `date` | `string` | No | - |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`attendance.get`
+
+Get Specific Entry in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.attendance.get({ entry_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | — |
+| `date` | `string` | No | Only when origin day doesn't fall within current year |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  punch_out?: {
+    source?: string | null,
+    punch?: string | null
+  } | null,
+  punch_in?: {
+    source?: string | null,
+    punch?: string | null
+  } | null,
+  is_break?: boolean | null,
+  is_hourly_permission?: boolean | null,
+  on_duty?: {
+    record_id?: string | null
+  } | null,
+  origin_day?: string | null,
+  employee?: {
+    zoho_id?: string | null,
+    mail_id?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    first_name?: string | null
+  } | null,
+  entry_id?: string | null,
+  is_on_duty?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`attendance.list`
+
+Get Entries in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.attendance.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_email_id` | `string` | No | Specify the employee email id for whom attendance entries needs to be fetched. Any one of the mentioned id is enough. |
+| `employee_biometric_mapper_id` | `string` | No | Specify the employee biometric id for whom attendance entries needs to be fetched. Any one of the mentioned id is enough. |
+| `employee_id` | `string` | No | Specify the employee id for whom attendance entries needs to be fetched. Any one of the mentioned id is enough. |
+| `employee_zoho_id` | `string` | No | Specify the employee zoho id for whom attendance entries needs to be fetched. Any one of the mentioned id is enough. |
+| `from_date` | `string` | No | Either date or last_modified_within is enough. |
+| `to_date` | `string` | No | Either date or last_modified_within is enough. |
+| `last_modified_within` | `number` | No | Fetch data added/modified within the mentioned minutes. Either date or last_modified_within is enough. |
+| `group_entries_by_date` | `boolean` | No | Groups entries based on dates. |
+| `group_entries_by_employee` | `boolean` | No | Groups entries based on employee. When both group_entries_by_employee and group_entries_by_date is passed date grouping is done inside employee grouping |
+| `offset` | `number` | No | Specify from which employee record the response should be fetched |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: {
+    punch_out?: {
+      source?: string | null,
+      punch?: string | null
+    } | null,
+    created_time?: string | null,
+    modified_time?: string | null,
+    punch_in?: {
+      source?: string | null,
+      punch?: string | null
+    } | null,
+    hourly_permission?: {
+      rule_id?: string | null,
+      record_id?: string | null,
+      minutes?: number | null
+    } | null,
+    is_break?: boolean | null,
+    is_hourly_permission?: boolean | null,
+    origin_day?: string | null,
+    employee?: {
+      zoho_id?: string | null,
+      mail_id?: string | null,
+      last_name?: string | null,
+      id?: string | null,
+      first_name?: string | null
+    } | null,
+    entry_id?: string | null,
+    created_by?: string | null,
+    is_on_duty?: boolean | null
+  }[] | null,
+  message?: string | null,
+  status?: string | null
+} | {
+  data?: {
+    100002000000040456?: {
+      17-Sep-2025?: {
+        punch_out?: {
+          source?: string | null,
+          punch?: string | null
+        } | null,
+        punch_in?: {
+          source?: string | null,
+          punch?: string | null
+        } | null,
+        is_break?: boolean | null,
+        is_hourly_permission?: boolean | null,
+        on_duty?: {
+          record_id?: string | null
+        } | null,
+        origin_day?: string | null,
+        employee?: {
+          zoho_id?: string | null,
+          mail_id?: string | null,
+          last_name?: string | null,
+          id?: string | null,
+          first_name?: string | null
+        } | null,
+        entry_id?: string | null,
+        is_on_duty?: boolean | null
+      }[] | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+} | {
+  data?: {
+    100002000000040456?: {
+      punch_out?: {
+        source?: string | null,
+        punch?: string | null
+      } | null,
+      punch_in?: {
+        source?: string | null,
+        punch?: string | null
+      } | null,
+      is_break?: boolean | null,
+      is_hourly_permission?: boolean | null,
+      on_duty?: {
+        record_id?: string | null
+      } | null,
+      origin_day?: string | null,
+      employee?: {
+        zoho_id?: string | null,
+        mail_id?: string | null,
+        last_name?: string | null,
+        id?: string | null,
+        first_name?: string | null
+      } | null,
+      entry_id?: string | null,
+      is_on_duty?: boolean | null
+    }[] | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+} | {
+  data?: {
+    punch_out?: {
+      source?: string | null,
+      punch?: string | null
+    } | null,
+    created_time?: string | null,
+    modified_time?: string | null,
+    punch_in?: {
+      source?: string | null,
+      punch?: string | null
+    } | null,
+    origin_day?: string | null,
+    modified_by?: string | null,
+    employee?: {
+      zoho_id?: string | null,
+      mail_id?: string | null,
+      last_name?: string | null,
+      id?: string | null,
+      first_name?: string | null
+    } | null,
+    created_by?: string | null
+  }[] | null,
+  message?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`attendance.update`
+
+Edit Entry in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.attendance.update({ entry_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string` | Yes | — |
+| `date` | `string` | No | only when origin day doesn't fall within current year |
+| `punch_in` | `string` | No | "2025-09-22 10:00:00" in organization date and time format |
+| `punch_out` | `string` | No | "2025-09-22 10:00:00" in organization date and time format |
+| `punch_in_note` | `string` | No | — |
+| `punch_out_note` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## Clients
+
+### deleteMany
+
+`clients.deleteMany`
+
+Delete Clients in Zoho People.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohopeople.api.clients.deleteMany({
+	client_ids: ['100002000000023773'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_ids` | `string[]` | Yes | [Mandatory] Specify the client Ids to be deleted Note: The maximum number of Ids allowed is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`clients.get`
+
+Get Client Details in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.clients.get({ client_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string` | Yes | — |
+| `include_record_permissions` | `boolean` | No | This key fetches whether there is delete permission for the individual record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  email_id?: string | null,
+  owner?: {
+    employee_zoho_id?: string | null
+  } | null,
+  country?: string | null,
+  street_address?: string | null,
+  billing_method?: string | null,
+  city?: string | null,
+  last_name?: string | null,
+  description?: string | null,
+  industry_type?: string | null,
+  fax_number?: string | null,
+  is_delete_allowed?: boolean | null,
+  currency_code?: string | null,
+  name?: string | null,
+  phone_number?: string | null,
+  id?: string | null,
+  state?: string | null,
+  postal_code?: string | null,
+  mobile_number?: string | null,
+  first_name?: string | null,
+  company_size?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`clients.list`
+
+Get Clients in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.clients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Specify from which record the response should be fetched |
+| `limit` | `number` | No | Specify the number of records to be fetched. Maximum value is 200 |
+| `search_match_type` | `EQUAL \| NOT_EQUAL \| STARTS_WITH \| ENDS_WITH \| CONTAINS \| NOT_CONTAINS` | No | Specify the condition to get the clients whose names match the value given in 'search_match_type' |
+| `search_text` | `string` | No | Only the clients whose names match this value based on the condition given in 'search_match_type' will be listed ('search_match_type' must always accompany 'search_text' parameter) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `is_next_available` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  email_id?: string | null,
+  owner?: {
+    employee_zoho_id?: string | null
+  } | null,
+  country?: string | null,
+  street_address?: string | null,
+  billing_method?: string | null,
+  city?: string | null,
+  last_name?: string | null,
+  description?: string | null,
+  industry_type?: string | null,
+  fax_number?: string | null,
+  currency_code?: string | null,
+  name?: string | null,
+  phone_number?: string | null,
+  id?: string | null,
+  state?: string | null,
+  postal_code?: string | null,
+  mobile_number?: string | null,
+  first_name?: string | null,
+  company_size?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Holidays
+
+### create
+
+`holidays.create`
+
+Add Holiday in Zoho People.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohopeople.api.holidays.create({ holiday_name: 'Company holiday', from_date: '14-Jan-2026', to_date: '14-Jan-2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holiday_name` | `string` | Yes | name of the holiday |
+| `from_date` | `string` | Yes | from date to be specified |
+| `to_date` | `string` | Yes | to date to be specified |
+| `days` | `Record<string, any>` | No | Json object with date and session details. format: &#123;&lt;date&gt;:&#123;"holiday_count":&lt;1\|0.5&gt;, "session":&lt;0\|1\|2&gt;&#125;&#125; |
+| `employee_location_ids` | `string[]` | No | Array of location ids |
+| `employee_shift_ids` | `string[]` | No | Array of shift ids |
+| `apply_location_holidays_to_shift_employees` | `boolean` | No | Boolean for opting location enforce option |
+| `holiday_classification_id` | `string` | No | holiday classification id |
+| `description` | `string` | No | holiday description |
+| `email_reminder` | `Record<string, any>` | No | Json Object for email reminder format.: &#123;"template": &lt;string&gt;, "lead_days":&lt;1-30&gt;&#125; |
+| `notify_via_feeds` | `boolean` | No | set true or false to notify via feeds |
+| `recalculate_impacted_leaves` | `boolean` | No | set true or false to reprocess already applied leaves for the day |
+| `is_restricted_holiday` | `boolean` | No | set true or false if it is a restricted holiday |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`holidays.delete`
+
+Delete Holiday in Zoho People.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohopeople.api.holidays.delete({ holiday_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holiday_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`holidays.get`
+
+Get Specific Holiday in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.holidays.get({ holiday_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holiday_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  holiday_id?: string | null,
+  apply_location_holidays_to_shift_employees?: boolean | null,
+  from_date?: string | null,
+  to_date?: string | null,
+  notify_via_feeds?: boolean | null,
+  days?: {
+    03-Apr-2026?: {
+      session?: number | null,
+      holiday_count?: number | null
+    } | null
+  } | null,
+  description?: string | null,
+  applicability?: {
+    shifts?: any[] | null,
+    locations?: any[] | null
+  } | null,
+  email_reminder?: {
+    is_enabled?: boolean | null,
+    template?: string | null,
+    lead_days?: number | null
+  } | null,
+  holiday_classification?: {
+    classification_name?: string | null,
+    id?: string | null
+  } | null,
+  is_restricted_holiday?: number | null,
+  holiday_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`holidays.list`
+
+Get Holidays List in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.holidays.list({ offset: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | No | from date to be specified |
+| `to_date` | `string` | No | to date to be specified |
+| `employee_location_ids` | `string[]` | No | Array of location ids |
+| `employee_shift_ids` | `string[]` | No | Array of shift ids |
+| `holiday_classification_ids` | `string[]` | No | Array of Holiday classification ids |
+| `offset` | `number` | No | Start index of the record fetch |
+| `limit` | `number` | No | - |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  holiday_id?: string | null,
+  apply_location_holidays_to_shift_employees?: boolean | null,
+  from_date?: string | null,
+  to_date?: string | null,
+  days?: {
+    14-Jan-2026?: {
+      session?: number | null,
+      holiday_count?: number | null
+    } | null,
+    15-Jan-2026?: {
+      session?: number | null,
+      holiday_count?: number | null
+    } | null
+  } | null,
+  description?: string | null,
+  applicability?: {
+    shifts?: any[] | null,
+    locations?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null
+  } | null,
+  email_reminder?: {
+    is_enabled?: boolean | null
+  } | null,
+  holiday_classification?: {
+    classification_name?: string | null,
+    id?: string | null
+  } | null,
+  is_restricted_holiday?: number | null,
+  holiday_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`holidays.update`
+
+Edit Holiday in Zoho People.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohopeople.api.holidays.update({ holiday_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holiday_id` | `string` | Yes | — |
+| `holiday_name` | `string` | No | name of the holiday |
+| `from_date` | `string` | No | from date to be specified |
+| `to_date` | `string` | No | to date to be specified |
+| `days` | `Record<string, any>` | No | Json object with date and session details. format: &#123;&lt;date&gt;:&#123;"holiday_count":&lt;1\|0.5&gt;, "session":&lt;0\|1\|2&gt;&#125;&#125; |
+| `employee_location_ids` | `string[]` | No | Array of location ids |
+| `employee_shift_ids` | `string[]` | No | Array of shift ids |
+| `apply_location_holidays_to_shift_employees` | `boolean` | No | Boolean for opting location enforce option |
+| `holiday_classification_id` | `string` | No | holiday classification id |
+| `description` | `string` | No | holiday description |
+| `email_reminder` | `Record<string, any>` | No | Json Object for email reminder format.: &#123;"template": &lt;string&gt;, "leave_days":&lt;1-30&gt;&#125; |
+| `notify_via_feeds` | `boolean` | No | set true or false to notify via feeds |
+| `recalculate_impacted_leaves` | `boolean` | No | set true or false to reprocess already applied leaves for the day |
+| `is_restricted_holiday` | `boolean` | No | set true or false if it is a restricted holiday |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### deleteMany
+
+`jobs.deleteMany`
+
+Delete Jobs in Zoho People.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohopeople.api.jobs.deleteMany({
+	job_ids: ['100002000000023773'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_ids` | `string[]` | Yes | [Mandatory] Specify the job Ids to be deleted Note: The maximum number of Ids allowed is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Get Jobs Details in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.jobs.get({ job_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `date_format` | `string` | No | Specify the format in which the dates should be provided |
+| `include_departments` | `boolean` | No | To get the departments that are assigned to the job |
+| `include_logged_hours` | `boolean` | No | Fetches the total hours logged for the jobs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  end_date?: string | null,
+  owner?: {
+    employee_zoho_id?: string | null,
+    name?: string | null
+  } | null,
+  is_active?: boolean | null,
+  total_logged_hours?: string | null,
+  color?: number | null,
+  description?: string | null,
+  assignees?: {
+    rate_per_hour?: number | null,
+    employee_zoho_id?: string | null,
+    total_logged_hours?: string | null,
+    estimated_hours?: string | null,
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  project?: {
+    project_managers?: {
+      employee_zoho_id?: string | null
+    }[] | null,
+    name?: string | null,
+    id?: string | null,
+    project_head?: string | null
+  } | null,
+  job_departments?: {
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  is_delete_allowed?: boolean | null,
+  rate_per_hour?: number | null,
+  billable_status?: string | null,
+  name?: string | null,
+  estimated_hours?: string | null,
+  client?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  id?: string | null,
+  status?: string | null,
+  start_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+Get Jobs List in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigned_users` | `string[]` | No | Specify the users whose projects should be listed. The maximum number of Ids allowed is 10. |
+| `owners` | `string[]` | No | Specify the users by whom the jobs are assigned. The maximum number of Ids allowed is 10. |
+| `client_ids` | `string[]` | No | Specify the client Ids. Maximum allowed is 1. |
+| `project_ids` | `string[]` | No | Specify the project Ids which the jobs are associated with. Maximum allowed is 1. |
+| `job_status` | `IN_PROGRESS \| COMPLETED` | No | Specify the job status |
+| `date_format` | `string` | No | Specify the format in which the dates should be provided |
+| `include_user_count` | `boolean` | No | Fetches the number of users mapped to the jobs |
+| `include_logged_hours` | `boolean` | No | Fetches the total hours logged for the jobs |
+| `include_client_details` | `boolean` | No | Specify whether to include client details of jobs or not |
+| `offset` | `number` | No | Specify from which record the response should be fetched |
+| `limit` | `number` | No | Specify the number of records to be fetched. The maximum value is 200 |
+| `search_text` | `string` | No | Only the jobs whose names match this value based on the condition given in 'search_match_type' will be listed ('search_match_type' must always accompany 'search_text' parameter) |
+| `search_match_type` | `EQUAL \| NOT_EQUAL \| STARTS_WITH \| ENDS_WITH \| CONTAINS \| NOT_CONTAINS` | No | Specify the condition to get the jobs whose names match the value given in 'search_match_type' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `is_next_available` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  end_date?: string | null,
+  owner?: {
+    employee_zoho_id?: string | null,
+    name?: string | null
+  } | null,
+  users_count?: number | null,
+  is_active?: boolean | null,
+  total_logged_hours?: string | null,
+  color?: number | null,
+  description?: string | null,
+  project?: {
+    project_managers?: {
+      employee_zoho_id?: string | null
+    }[] | null,
+    name?: string | null,
+    id?: string | null,
+    project_head?: string | null
+  } | null,
+  is_delete_allowed?: boolean | null,
+  rate_per_hour?: number | null,
+  billable_status?: string | null,
+  name?: string | null,
+  estimated_hours?: string | null,
+  client?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  id?: string | null,
+  status?: string | null,
+  start_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateStatus
+
+`jobs.updateStatus`
+
+Change Job Status in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.jobs.updateStatus({ job_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `job_status` | `IN_PROGRESS \| COMPLETED` | No | Specify the job status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Leave Grants
+
+### cancel
+
+`leaveGrants.cancel`
+
+Cancel Leave Grant Request in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.leaveGrants.cancel({ record_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`leaveGrants.create`
+
+Add Leave Grant Requests in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.leaveGrants.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_zoho_id` | `string` | No | erecno of employee |
+| `leave_type_id` | `string` | No | id of grant leave type |
+| `grant_count` | `number` | No | no. of days/ hours |
+| `effective_from_date` | `string` | No | Effective from date for grant request |
+| `reason` | `string` | No | grant request reason |
+| `supporting_document` | `Record<string, any>` | No | &#123;"file_id": &lt;file id&gt;, "source": &lt;file source&gt;, "file_name": &lt;file name&gt;&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`leaveGrants.delete`
+
+Delete Leave Grant Requests in Zoho People.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohopeople.api.leaveGrants.delete({ record_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`leaveGrants.get`
+
+Get Specific Leave Grant Requests in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.leaveGrants.get({ record_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  created_time?: string | null,
+  grant_count?: number | null,
+  modified_time?: string | null,
+  leave_type?: {
+    name?: string | null,
+    id?: string | null,
+    day?: boolean | null
+  } | null,
+  approval_status?: string | null,
+  grant_id?: string | null,
+  modified_by?: {
+    record_id?: number | null,
+    name?: string | null,
+    photo?: string | null
+  } | null,
+  effective_from_date?: string | null,
+  employee?: {
+    record_id?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null,
+  created_by?: {
+    record_id?: number | null,
+    name?: string | null,
+    photo?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`leaveGrants.list`
+
+Get Leave Grant Request in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.leaveGrants.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | No | From date to be specified |
+| `to_date` | `string` | No | To date to be specified |
+| `leave_type_ids` | `string[]` | No | Array of leave type ids |
+| `employee_zoho_ids` | `string[]` | No | Array of employee erecnos |
+| `employee_department_ids` | `string[]` | No | Array of department ids |
+| `employee_location_ids` | `string[]` | No | Array of location ids |
+| `approval_status` | `APPROVED \| PENDING \| REJECTED \| CANCELLED \| CANCEL_PENDING \| ALL` | No | Approval status of records |
+| `data_select` | `MINE \| SUBORDINATES \| DIRECT_SUBORDINATES \| MINE,SUBORDINATES \| ALL` | No | MINE - Fetches only my data SUBORDINATES - Fetches all reportees under the employee DIRECT_SUBORDINATES - Fetches only direct reportees under the employee MINE,SUBORDINATES - Fetches both mydata and all the reportees data ALL - Fetches all applicable data |
+| `sort` | `string` | No | Sort based on effective date/ leave type/ employee - should be appended in front for descending order |
+| `offset` | `number` | No | Start index of the record fetch |
+| `limit` | `number` | No | Limit of leave grant requests to be fetched |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  grant_count?: number | null,
+  leave_type?: {
+    name?: string | null,
+    id?: string | null,
+    day?: boolean | null
+  } | null,
+  approval_status?: string | null,
+  grant_id?: string | null,
+  effective_from_date?: string | null,
+  employee?: {
+    zoho_id?: string | null,
+    name?: string | null,
+    id?: string | null,
+    avatar?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`leaveGrants.update`
+
+Edit Leave Grant Requests in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.leaveGrants.update({ record_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_id` | `string` | Yes | — |
+| `employee_zoho_id` | `string` | No | erecno of employee |
+| `leave_type_id` | `string` | No | id of grant leave type |
+| `grant_count` | `number` | No | no. of days/ hours |
+| `effective_from_date` | `string` | No | Effective from date for grant request |
+| `reason` | `string` | No | grant request reason |
+| `supporting_document` | `Record<string, any>` | No | &#123;"file_id": &lt;file id&gt;, "source": &lt;file source&gt;, "file_name": &lt;file name&gt;&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Leaves
+
+### cancel
+
+`leaves.cancel`
+
+Cancel Leave Request in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.leaves.cancel({ record_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_id` | `string` | Yes | — |
+| `reason` | `string` | No | leave cancel reason |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`leaves.create`
+
+Add Leave Request in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.leaves.create({
+	employee_id: 'HRM3',
+	leave_type_id: '100002000000051005',
+	from_date: '05-Sep-2025',
+	to_date: '05-Sep-2025',
+	unit: 'Days',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_zoho_id` | `string` | No | The 'erecno' field value which represents the employee's unique record identifier |
+| `employee_email_id` | `string` | No | Mail ID of the employee |
+| `employee_id` | `string` | No | Employee id of the employee |
+| `leave_type_id` | `string` | Yes | ID of the leave type |
+| `from_date` | `string` | Yes | From date |
+| `to_date` | `string` | Yes | To date |
+| `reason` | `string` | No | Leave request reason |
+| `unit` | `Days \| Hours` | Yes | Leave applied in days or hours |
+| `days` | `Record<string, any>` | No | &#123;&lt;date&gt;: &#123;"leave_count":&lt;count&gt;, "session":&lt;session&gt;, "start_time":&lt;start time&gt;, "end_time":&lt;end time&gt;&#125;&#125; |
+| `approver_id` | `string` | No | erecno of the approver (in case where employees have to choose the approver) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`leaves.delete`
+
+Delete Leave Requests in Zoho People.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohopeople.api.leaves.delete({ record_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`leaves.get`
+
+Get Specific Leave Request in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.leaves.get({ record_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  created_time?: string | null,
+  modified_time?: string | null,
+  from_date?: string | null,
+  to_date?: string | null,
+  date_of_request?: string | null,
+  leave_type?: {
+    unit?: string | null,
+    name?: string | null,
+    id?: number | null,
+    type?: string | null
+  } | null,
+  approval_status?: string | null,
+  days?: {
+    01-Oct-2025?: {
+      leave_count?: string | null,
+      start_time?: string | null,
+      end_time?: string | null
+    } | null
+  } | null,
+  leave_id?: number | null,
+  employee?: {
+    zoho_id?: number | null,
+    name?: string | null,
+    avatar?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`leaves.list`
+
+Get Leave Requests in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.leaves.list({ from_date: '14-Jan-2026', to_date: '14-Jan-2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | From date to be specified |
+| `to_date` | `string` | Yes | To date to be specified |
+| `employee_zoho_ids` | `string[]` | No | Array of employee erecnos |
+| `employee_department_ids` | `string[]` | No | Array of department ids |
+| `employee_location_ids` | `string[]` | No | Array of location ids |
+| `employee_status` | `string[]` | No | Array with values ACTIVE_USERS\|ACTIVE_EMPLOYEE_PROFILES\|EX_EMPLOYEES\|LOGIN_DISABLED |
+| `leave_type_ids` | `string[]` | No | Array of leave type ids |
+| `type_of_leave` | `string[]` | No | Array with values PAID\|UNPAID\|ON_DUTY\|RESTRICTED_HOLIDAY\|COMPENSATORY_OFF |
+| `approval_status` | `APPROVED \| PENDING \| REJECTED \| CANCELLED \| CANCEL_PENDING \| ALL` | No | Approval status of records |
+| `data_select` | `MINE \| SUBORDINATES \| DIRECT_SUBORDINATES \| MINE,SUBORDINATES \| ALL` | No | MINE - Fetches only my data SUBORDINATES - Fetches all reportees under the employee DIRECT_SUBORDINATES - Fetches only direct reportees under the employee MINE,SUBORDINATES - Fetches both my data and all the reportees data ALL - Fetches all applicable data |
+| `offset` | `number` | No | Start index of the record fetch |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | Sort based on leave type/ employee/ from date/ to date - should be appended in front for descending order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  from_date?: string | null,
+  to_date?: string | null,
+  date_of_request?: string | null,
+  leave_type?: {
+    unit?: string | null,
+    name?: string | null,
+    id?: number | null,
+    type?: string | null
+  } | null,
+  approval_status?: string | null,
+  days?: {
+    05-Sep-2025?: {
+      leave_count?: string | null,
+      start_time?: string | null,
+      end_time?: string | null
+    } | null
+  } | null,
+  leave_id?: number | null,
+  employee?: {
+    zoho_id?: number | null,
+    name?: string | null,
+    avatar?: string | null,
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`leaves.update`
+
+Edit Leave Request in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.leaves.update({
+	record_id: '100002000000068001',
+	employee_zoho_id: '100002000000068001',
+	leave_type_id: '100002000000068001',
+	from_date: '14-Jan-2026',
+	to_date: '14-Jan-2026',
+	unit: 'Days',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_id` | `string` | Yes | — |
+| `employee_zoho_id` | `string` | Yes | erecno of the employee |
+| `leave_type_id` | `string` | Yes | Id of the leave type |
+| `from_date` | `string` | Yes | from date |
+| `to_date` | `string` | Yes | to date |
+| `reason` | `string` | No | leave request reason |
+| `unit` | `Days \| Hours` | Yes | leave applied in days or hours |
+| `days` | `Record<string, any>` | No | &#123;&lt;date&gt;: &#123;"leave_count":&lt;count&gt;, "session":&lt;session&gt;, "start_time":&lt;start time&gt;, "end_time":&lt;end time&gt;&#125;&#125; |
+| `approver_id` | `string` | No | erecno of the approver (in case where employees have to choose the approver) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### deleteMany
+
+`projects.deleteMany`
+
+Delete Projects in Zoho People.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohopeople.api.projects.deleteMany({
+	project_Ids: ['100002000000023773'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_Ids` | `string[]` | Yes | Specify the project Ids to be deleted Note: The maximum number of Ids allowed is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Get Project Details in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.projects.get({ project_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `include_departments` | `boolean` | No | To get the departments that are assigned to the project |
+| `include_job_count` | `boolean` | No | Fetches the number of jobs mapped to the project |
+| `include_user_count` | `boolean` | No | Fetches the number of users assigned to the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  owner?: {
+    employee_zoho_id?: string | null,
+    name?: string | null
+  } | null,
+  users_count?: number | null,
+  cost?: number | null,
+  project_users?: {
+    rate_per_hour?: number | null,
+    employee_zoho_id?: string | null,
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  is_delete_allowed?: boolean | null,
+  project_managers?: {
+    rate_per_hour?: number | null,
+    employee_zoho_id?: string | null,
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  project_departments?: {
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  name?: string | null,
+  client?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  id?: string | null,
+  project_head?: {
+    rate_per_hour?: number | null,
+    employee_zoho_id?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null,
+  jobs_count?: number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+Get Projects List in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigned_users` | `string[]` | No | Specify the users whose projects should be listed. The maximum number of Ids allowed is 10. |
+| `client_ids` | `string[]` | No | Specify the client Ids to get the projects associated with it. The maximum number of Ids allowed is 10. |
+| `project_status` | `IN_PROGRESS \| COMPLETED` | No | Specify the project status |
+| `project_heads` | `string[]` | No | Specify the project heads. The maximum number of Ids allowed is 10. |
+| `project_managers` | `string[]` | No | Specify the project managers. The maximum number of Ids allowed is 10. |
+| `search_text` | `string` | No | Only the projects whose names match this value based on the condition given in 'search_match_type' will be listed ('search_match_type' must always accompany 'search_text' parameter) |
+| `search_match_type` | `EQUAL \| NOT_EQUAL \| STARTS_WITH \| ENDS_WITH \| CONTAINS \| NOT_CONTAINS` | No | Specify the condition to get the projects whose names match the value given in 'search_match_type' |
+| `include_job_count` | `boolean` | No | Fetches the number of jobs mapped to the project |
+| `include_user_count` | `boolean` | No | Fetches the number of users assigned to the project |
+| `offset` | `number` | No | Specify from which record the response should be fetched |
+| `limit` | `number` | No | Specify the number of records to be fetched. The maximum value is 200 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `is_next_available` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  owner?: {
+    employee_zoho_id?: string | null,
+    name?: string | null
+  } | null,
+  users_count?: number | null,
+  project_managers?: {
+    rate_per_hour?: number | null,
+    employee_zoho_id?: string | null,
+    name?: string | null,
+    id?: string | null
+  }[] | null,
+  cost?: number | null,
+  name?: string | null,
+  client?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  id?: string | null,
+  is_delete_allowed?: boolean | null,
+  project_head?: {
+    rate_per_hour?: number | null,
+    employee_zoho_id?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null,
+  jobs_count?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateStatus
+
+`projects.updateStatus`
+
+Change Project Status in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.projects.updateStatus({ project_id: '100002000000068001', project_status: 'IN_PROGRESS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `project_status` | `IN_PROGRESS \| COMPLETED` | Yes | Specify the status to be marked |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Shift Mappings
+
+### create
+
+`shiftMappings.create`
+
+Map Shift in Zoho People.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohopeople.api.shiftMappings.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | No | — |
+| `update_from_date` | `string` | No | Mandatory |
+| `update_to_date` | `string` | No | — |
+| `shift_name` | `string` | No | Updates shift without considering conflicts with existing shift mapping |
+| `shift_id` | `string` | No | — |
+| `ignore_conflict` | `string` | No | Map's shift ignoring conflicts with existing shift mapping |
+| `update_attendance` | `string` | No | Updates attendance data based on new shift |
+| `description` | `string` | No | — |
+| `approver` | `string` | No | employee_zoho_id of the approver. Applicable only "Allow employees to choose the approver" is enabled in approval configuration |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: {
+    employee_zoho_id?: number | null,
+    conflict_list?: {
+      from_date?: string | null,
+      to_date?: string | null,
+      shift_id?: string | null,
+      is_modified?: boolean | null
+    }[] | null,
+    new_list?: {
+      is_added?: boolean | null,
+      is_input_interval?: boolean | null,
+      from_date?: string | null,
+      to_date?: string | null,
+      shift_id?: string | null
+    }[] | null,
+    employee?: {
+      mail_id?: string | null,
+      name?: string | null,
+      photo?: string | null,
+      id?: string | null,
+      zuid?: number | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+} | {
+  data?: {
+    msg?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`shiftMappings.delete`
+
+Delete Shift Mapping in Zoho People.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohopeople.api.shiftMappings.delete({ map_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `employee_id` | `string` | No | — |
+| `update_from_date` | `string` | No | Mandatory |
+| `update_to_date` | `string` | No | — |
+| `shift_name` | `string` | No | Updates shift without considering conflicts with existing shift mapping |
+| `shift_id` | `string` | No | — |
+| `ignore_conflict` | `string` | No | Map's shift ignoring conflicts with existing shift mapping |
+| `update_attendance` | `string` | No | Updates attendance data based on new shift |
+| `description` | `string` | No | — |
+| `approver` | `string` | No | employee_zoho_id of the approver. Applicable only "Allow employees to choose the approver" is enabled in approval configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  msg?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`shiftMappings.get`
+
+Get Specific Mapping in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.shiftMappings.get({ map_id: '100002000000068001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  mapping?: {
+    from_date?: string | null,
+    to_date?: string | null,
+    map_id?: string | null,
+    shift?: {
+      start_time?: string | null,
+      color?: string | null,
+      name?: string | null,
+      end_time?: string | null,
+      id?: string | null
+    } | null,
+    mapped_time?: string | null,
+    mapped_by?: string | null
+  }[] | null,
+  employee?: {
+    zoho_id?: string | null,
+    mail_id?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    first_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`shiftMappings.list`
+
+Get Mapping in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.shiftMappings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_zoho_id` | `string` | No | - |
+| `from_date` | `string` | No | Mandatory |
+| `to_date` | `string` | No | Mandatory |
+| `offset` | `number` | No | Offset for number of employee reocrds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  mapping?: {
+    from_date?: string | null,
+    to_date?: string | null,
+    map_id?: string | null,
+    shift?: {
+      start_time?: string | null,
+      color?: string | null,
+      name?: string | null,
+      end_time?: string | null,
+      id?: string | null
+    } | null,
+    mapped_time?: string | null,
+    mapped_by?: string | null
+  }[] | null,
+  employee?: {
+    zoho_id?: string | null,
+    mail_id?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    first_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Shifts
+
+### listSchedules
+
+`shifts.listSchedules`
+
+Get Schedule in Zoho People.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohopeople.api.shifts.listSchedules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_email_id` | `string` | No | — |
+| `employee_biometric_mapper_id` | `string` | No | — |
+| `employee_id` | `string` | No | — |
+| `from_date` | `string` | No | Mandatory |
+| `to_date` | `string` | No | Mandatory |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  01-Sep-2025?: {
+    start_time?: string | null,
+    color?: string | null,
+    name?: string | null,
+    end_time?: string | null,
+    id?: string | null
+  } | null,
+  02-Sep-2025?: {
+    start_time?: string | null,
+    color?: string | null,
+    name?: string | null,
+    end_time?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
