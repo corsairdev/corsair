@@ -319,7 +319,11 @@ export function createZohoSignOperation<Id extends ZohoSignOperationId>(
 		) {
 			try {
 				const host = new URL(parsedInput.data.host);
-				if (!host.hostname) throw new Error();
+				if (
+					!/^https?:\/\/[^/\\?#\s]/i.test(parsedInput.data.host) ||
+					!host.hostname
+				)
+					throw new Error();
 			} catch {
 				throw new Error(
 					'The embedded signing host must be a valid HTTP or HTTPS URL.',

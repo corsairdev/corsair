@@ -71,7 +71,10 @@ export async function resolveZohoSignRegion(ctx: {
 	// A read that fails throws: falling back would send this call to another
 	// data center than a read that worked elsewhere in the same operation.
 	const stored = await ctx.keys?.get_api_domain?.().catch((error: unknown) => {
-		if (error instanceof Error && /no dek found/i.test(error.message))
+		if (
+			error instanceof Error &&
+			/^No DEK found for (?:account|integration)\b/i.test(error.message)
+		)
 			return undefined;
 		throw error;
 	});

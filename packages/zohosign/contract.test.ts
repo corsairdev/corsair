@@ -511,13 +511,66 @@ it('redacts short passwords inside a longer string without renaming error fields
 });
 
 it('rejects an iframe host without a URL authority', async () => {
-	const fetch = jest.spyOn(globalThis, 'fetch');
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected fetch'));
 	await expect(
 		endpoints.documents.createSigningLink(ctx, {
 			request_id: '2000000492177',
 			action_id: '2000000492180',
-			host: 'https:///',
+			host: 'https:///example.test',
 		}),
 	).rejects.toThrow(/host/);
 	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps redaction markers intact when the password is one letter', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			code: 1002,
+			message: 'Document 2000000492177 rejected.',
+		}),
+	);
+	await expect(
+		endpoints.documents.download(ctx, {
+			request_id: '2000000492177',
+			password: 'T',
+		}),
+	).rejects.toMatchObject({
+		body: { message: 'Document [REDACTED] rejected.' },
+	});
+});
+
+it('masks a password used as a provider error-map key', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			code: 1002,
+			message: 'Document rejected.',
+			details: { errorMessage: 'invalid', unrelated: 'retained' },
+		}),
+	);
+	const result = await endpoints.documents
+		.download(ctx, {
+			request_id: '2000000492177',
+			password: 'errorMessage',
+		})
+		.catch((error: unknown) => error);
+	expect(JSON.stringify(result)).not.toContain('errorMessage');
+	expect(result).toMatchObject({
+		body: { details: { unrelated: 'retained' } },
+	});
+});
+
+it('does not discard account lookups whose tenant name mentions a missing DEK', async () => {
+	const { resolveZohoSignRegion } = await import('./auth');
+	await expect(
+		resolveZohoSignRegion({
+			options: { region: 'eu' },
+			keys: {
+				get_api_domain: async () => {
+					throw new Error('Account not found for tenant "no dek found"');
+				},
+			},
+		}),
+	).rejects.toThrow('Account not found');
 });

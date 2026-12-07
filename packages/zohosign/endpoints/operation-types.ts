@@ -67,7 +67,7 @@ export type ZohoSignOperationInputs = {
 	'documentTypes.list': Record<string, never>;
 	'documentTypes.update': {
 		/** Request Type ID which is to be updated. */
-		request_type_id: string;
+		request_type_id: string | number;
 		data: {
 			request_types: {
 				request_type_name: string;
@@ -1234,6 +1234,11 @@ export type ZohoSignOperationOutputs = {
 				is_editable?: boolean | null;
 				total_pages?: number | null;
 				document_id?: string | null;
+				pages?: Array<{
+					image_string?: string | null;
+					page?: number | null;
+					is_thumbnail?: boolean | null;
+				}> | null;
 			}> | null;
 			self_sign?: boolean | null;
 			in_process?: boolean | null;
@@ -1253,7 +1258,18 @@ export type ZohoSignOperationOutputs = {
 				recipient_name?: string | null;
 				allow_signing?: boolean | null;
 				action_status?: string | null;
+				fields?: Array<{
+					field_id?: string | null;
+					field_name?: string | null;
+					field_category?: string | null;
+					field_label?: string | null;
+					document_id?: string | null;
+					action_id?: string | null;
+					page_no?: number | null;
+					is_mandatory?: boolean | null;
+				}> | null;
 			}> | null;
+			expire_by?: number | null;
 			attachment_size?: number | null;
 		} | null;
 	};
