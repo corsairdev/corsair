@@ -12,8 +12,8 @@ export const endpoints = {
 		list: createEndpoint('appRecovery.list'),
 	},
 	appSigning: {
-		enrollApp: createEndpoint('appSigning.enrollApp'),
-		rotateAppSigningKey: createEndpoint('appSigning.rotateAppSigningKey'),
+		enroll: createEndpoint('appSigning.enroll'),
+		rotateKey: createEndpoint('appSigning.rotateKey'),
 	},
 	applications: {
 		dataSafety: createEndpoint('applications.dataSafety'),
@@ -22,15 +22,23 @@ export const endpoints = {
 			get: createEndpoint('applications.deviceTierConfigs.get'),
 			list: createEndpoint('applications.deviceTierConfigs.list'),
 		},
-		tracks: {
-			releases: {
-				list: createEndpoint('applications.tracks.releases.list'),
-			},
+	},
+	basePlans: {
+		offers: {
+			activate: createEndpoint('basePlans.offers.activate'),
+			batchGet: createEndpoint('basePlans.offers.batchGet'),
+			batchUpdate: createEndpoint('basePlans.offers.batchUpdate'),
+			batchUpdateStates: createEndpoint('basePlans.offers.batchUpdateStates'),
+			create: createEndpoint('basePlans.offers.create'),
+			deactivate: createEndpoint('basePlans.offers.deactivate'),
+			delete: createEndpoint('basePlans.offers.delete'),
+			get: createEndpoint('basePlans.offers.get'),
+			list: createEndpoint('basePlans.offers.list'),
+			patch: createEndpoint('basePlans.offers.patch'),
 		},
 	},
 	edits: {
 		apks: {
-			addexternallyhosted: createEndpoint('edits.apks.addexternallyhosted'),
 			list: createEndpoint('edits.apks.list'),
 			upload: createEndpoint('edits.apks.upload'),
 		},
@@ -39,8 +47,8 @@ export const endpoints = {
 			upload: createEndpoint('edits.bundles.upload'),
 		},
 		commit: createEndpoint('edits.commit'),
-		countryavailability: {
-			get: createEndpoint('edits.countryavailability.get'),
+		countryAvailability: {
+			get: createEndpoint('edits.countryAvailability.get'),
 		},
 		delete: createEndpoint('edits.delete'),
 		deobfuscationFiles: {
@@ -101,16 +109,16 @@ export const endpoints = {
 		delete: createEndpoint('grants.delete'),
 		patch: createEndpoint('grants.patch'),
 	},
-	inappproducts: {
-		batchDelete: createEndpoint('inappproducts.batchDelete'),
-		batchGet: createEndpoint('inappproducts.batchGet'),
-		batchUpdate: createEndpoint('inappproducts.batchUpdate'),
-		delete: createEndpoint('inappproducts.delete'),
-		get: createEndpoint('inappproducts.get'),
-		insert: createEndpoint('inappproducts.insert'),
-		list: createEndpoint('inappproducts.list'),
-		patch: createEndpoint('inappproducts.patch'),
-		update: createEndpoint('inappproducts.update'),
+	inAppProducts: {
+		batchGet: createEndpoint('inAppProducts.batchGet'),
+		batchUpdate: createEndpoint('inAppProducts.batchUpdate'),
+		delete: createEndpoint('inAppProducts.delete'),
+		deleteMany: createEndpoint('inAppProducts.deleteMany'),
+		get: createEndpoint('inAppProducts.get'),
+		insert: createEndpoint('inAppProducts.insert'),
+		list: createEndpoint('inAppProducts.list'),
+		patch: createEndpoint('inAppProducts.patch'),
+		update: createEndpoint('inAppProducts.update'),
 	},
 	internalAppSharingArtifacts: {
 		uploadApk: createEndpoint('internalAppSharingArtifacts.uploadApk'),
@@ -119,99 +127,15 @@ export const endpoints = {
 	monetization: {
 		convertRegionPrices: createEndpoint('monetization.convertRegionPrices'),
 		oneTimeProducts: {
-			batchDelete: createEndpoint('monetization.oneTimeProducts.batchDelete'),
 			batchGet: createEndpoint('monetization.oneTimeProducts.batchGet'),
 			batchUpdate: createEndpoint('monetization.oneTimeProducts.batchUpdate'),
 			delete: createEndpoint('monetization.oneTimeProducts.delete'),
+			deleteMany: createEndpoint('monetization.oneTimeProducts.deleteMany'),
 			get: createEndpoint('monetization.oneTimeProducts.get'),
 			list: createEndpoint('monetization.oneTimeProducts.list'),
 			patch: createEndpoint('monetization.oneTimeProducts.patch'),
-			purchaseOptions: {
-				batchDelete: createEndpoint(
-					'monetization.oneTimeProducts.purchaseOptions.batchDelete',
-				),
-				batchUpdateStates: createEndpoint(
-					'monetization.oneTimeProducts.purchaseOptions.batchUpdateStates',
-				),
-				offers: {
-					activate: createEndpoint(
-						'monetization.oneTimeProducts.purchaseOptions.offers.activate',
-					),
-					batchDelete: createEndpoint(
-						'monetization.oneTimeProducts.purchaseOptions.offers.batchDelete',
-					),
-					batchGet: createEndpoint(
-						'monetization.oneTimeProducts.purchaseOptions.offers.batchGet',
-					),
-					batchUpdate: createEndpoint(
-						'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdate',
-					),
-					batchUpdateStates: createEndpoint(
-						'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdateStates',
-					),
-					cancel: createEndpoint(
-						'monetization.oneTimeProducts.purchaseOptions.offers.cancel',
-					),
-					deactivate: createEndpoint(
-						'monetization.oneTimeProducts.purchaseOptions.offers.deactivate',
-					),
-					list: createEndpoint(
-						'monetization.oneTimeProducts.purchaseOptions.offers.list',
-					),
-				},
-			},
 		},
 		subscriptions: {
-			basePlans: {
-				activate: createEndpoint(
-					'monetization.subscriptions.basePlans.activate',
-				),
-				batchMigratePrices: createEndpoint(
-					'monetization.subscriptions.basePlans.batchMigratePrices',
-				),
-				batchUpdateStates: createEndpoint(
-					'monetization.subscriptions.basePlans.batchUpdateStates',
-				),
-				deactivate: createEndpoint(
-					'monetization.subscriptions.basePlans.deactivate',
-				),
-				delete: createEndpoint('monetization.subscriptions.basePlans.delete'),
-				migratePrices: createEndpoint(
-					'monetization.subscriptions.basePlans.migratePrices',
-				),
-				offers: {
-					activate: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.activate',
-					),
-					batchGet: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.batchGet',
-					),
-					batchUpdate: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.batchUpdate',
-					),
-					batchUpdateStates: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.batchUpdateStates',
-					),
-					create: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.create',
-					),
-					deactivate: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.deactivate',
-					),
-					delete: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.delete',
-					),
-					get: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.get',
-					),
-					list: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.list',
-					),
-					patch: createEndpoint(
-						'monetization.subscriptions.basePlans.offers.patch',
-					),
-				},
-			},
 			batchGet: createEndpoint('monetization.subscriptions.batchGet'),
 			batchUpdate: createEndpoint('monetization.subscriptions.batchUpdate'),
 			create: createEndpoint('monetization.subscriptions.create'),
@@ -221,41 +145,63 @@ export const endpoints = {
 			patch: createEndpoint('monetization.subscriptions.patch'),
 		},
 	},
+	oneTimeProducts: {
+		purchaseOptions: {
+			batchUpdateStates: createEndpoint(
+				'oneTimeProducts.purchaseOptions.batchUpdateStates',
+			),
+			deleteMany: createEndpoint('oneTimeProducts.purchaseOptions.deleteMany'),
+		},
+	},
 	orders: {
 		batchGet: createEndpoint('orders.batchGet'),
 		get: createEndpoint('orders.get'),
 		refund: createEndpoint('orders.refund'),
 		reviewRefund: createEndpoint('orders.reviewRefund'),
 	},
+	purchaseOptions: {
+		offers: {
+			activate: createEndpoint('purchaseOptions.offers.activate'),
+			batchGet: createEndpoint('purchaseOptions.offers.batchGet'),
+			batchUpdate: createEndpoint('purchaseOptions.offers.batchUpdate'),
+			batchUpdateStates: createEndpoint(
+				'purchaseOptions.offers.batchUpdateStates',
+			),
+			cancel: createEndpoint('purchaseOptions.offers.cancel'),
+			deactivate: createEndpoint('purchaseOptions.offers.deactivate'),
+			deleteMany: createEndpoint('purchaseOptions.offers.deleteMany'),
+			list: createEndpoint('purchaseOptions.offers.list'),
+		},
+	},
 	purchases: {
+		oneTimePurchases: {
+			get: createEndpoint('purchases.oneTimePurchases.get'),
+		},
 		products: {
 			acknowledge: createEndpoint('purchases.products.acknowledge'),
 			consume: createEndpoint('purchases.products.consume'),
 			get: createEndpoint('purchases.products.get'),
 		},
-		productsV2: {
-			get: createEndpoint('purchases.productsV2.get'),
+		subscriptionPurchases: {
+			activateOfferTargeting: createEndpoint(
+				'purchases.subscriptionPurchases.activateOfferTargeting',
+			),
+			cancel: createEndpoint('purchases.subscriptionPurchases.cancel'),
+			cancelPlanTransition: createEndpoint(
+				'purchases.subscriptionPurchases.cancelPlanTransition',
+			),
+			deactivateOfferTargeting: createEndpoint(
+				'purchases.subscriptionPurchases.deactivateOfferTargeting',
+			),
+			defer: createEndpoint('purchases.subscriptionPurchases.defer'),
+			get: createEndpoint('purchases.subscriptionPurchases.get'),
+			revoke: createEndpoint('purchases.subscriptionPurchases.revoke'),
+			schedulePlanTransition: createEndpoint(
+				'purchases.subscriptionPurchases.schedulePlanTransition',
+			),
 		},
 		subscriptions: {
 			acknowledge: createEndpoint('purchases.subscriptions.acknowledge'),
-		},
-		subscriptionsV2: {
-			activateoffertargeting: createEndpoint(
-				'purchases.subscriptionsV2.activateoffertargeting',
-			),
-			cancel: createEndpoint('purchases.subscriptionsV2.cancel'),
-			cancelplantransition: createEndpoint(
-				'purchases.subscriptionsV2.cancelplantransition',
-			),
-			deactivateoffertargeting: createEndpoint(
-				'purchases.subscriptionsV2.deactivateoffertargeting',
-			),
-			defer: createEndpoint('purchases.subscriptionsV2.defer'),
-			get: createEndpoint('purchases.subscriptionsV2.get'),
-			revoke: createEndpoint('purchases.subscriptionsV2.revoke'),
-			scheduleplantransition: createEndpoint(
-				'purchases.subscriptionsV2.scheduleplantransition',
-			),
 		},
 		voidedPurchases: {
 			list: createEndpoint('purchases.voidedPurchases.list'),
@@ -266,12 +212,31 @@ export const endpoints = {
 		list: createEndpoint('reviews.list'),
 		reply: createEndpoint('reviews.reply'),
 	},
+	subscriptions: {
+		basePlans: {
+			activate: createEndpoint('subscriptions.basePlans.activate'),
+			batchMigratePrices: createEndpoint(
+				'subscriptions.basePlans.batchMigratePrices',
+			),
+			batchUpdateStates: createEndpoint(
+				'subscriptions.basePlans.batchUpdateStates',
+			),
+			deactivate: createEndpoint('subscriptions.basePlans.deactivate'),
+			delete: createEndpoint('subscriptions.basePlans.delete'),
+			migratePrices: createEndpoint('subscriptions.basePlans.migratePrices'),
+		},
+	},
 	systemApks: {
 		variants: {
 			create: createEndpoint('systemApks.variants.create'),
 			download: createEndpoint('systemApks.variants.download'),
 			get: createEndpoint('systemApks.variants.get'),
 			list: createEndpoint('systemApks.variants.list'),
+		},
+	},
+	tracks: {
+		releases: {
+			list: createEndpoint('tracks.releases.list'),
 		},
 	},
 	users: {
@@ -288,8 +253,8 @@ export const endpointMeta = {
 	'appRecovery.create': metaFor('appRecovery.create'),
 	'appRecovery.deploy': metaFor('appRecovery.deploy'),
 	'appRecovery.list': metaFor('appRecovery.list'),
-	'appSigning.enrollApp': metaFor('appSigning.enrollApp'),
-	'appSigning.rotateAppSigningKey': metaFor('appSigning.rotateAppSigningKey'),
+	'appSigning.enroll': metaFor('appSigning.enroll'),
+	'appSigning.rotateKey': metaFor('appSigning.rotateKey'),
 	'applications.dataSafety': metaFor('applications.dataSafety'),
 	'applications.deviceTierConfigs.create': metaFor(
 		'applications.deviceTierConfigs.create',
@@ -300,16 +265,24 @@ export const endpointMeta = {
 	'applications.deviceTierConfigs.list': metaFor(
 		'applications.deviceTierConfigs.list',
 	),
-	'applications.tracks.releases.list': metaFor(
-		'applications.tracks.releases.list',
+	'basePlans.offers.activate': metaFor('basePlans.offers.activate'),
+	'basePlans.offers.batchGet': metaFor('basePlans.offers.batchGet'),
+	'basePlans.offers.batchUpdate': metaFor('basePlans.offers.batchUpdate'),
+	'basePlans.offers.batchUpdateStates': metaFor(
+		'basePlans.offers.batchUpdateStates',
 	),
-	'edits.apks.addexternallyhosted': metaFor('edits.apks.addexternallyhosted'),
+	'basePlans.offers.create': metaFor('basePlans.offers.create'),
+	'basePlans.offers.deactivate': metaFor('basePlans.offers.deactivate'),
+	'basePlans.offers.delete': metaFor('basePlans.offers.delete'),
+	'basePlans.offers.get': metaFor('basePlans.offers.get'),
+	'basePlans.offers.list': metaFor('basePlans.offers.list'),
+	'basePlans.offers.patch': metaFor('basePlans.offers.patch'),
 	'edits.apks.list': metaFor('edits.apks.list'),
 	'edits.apks.upload': metaFor('edits.apks.upload'),
 	'edits.bundles.list': metaFor('edits.bundles.list'),
 	'edits.bundles.upload': metaFor('edits.bundles.upload'),
 	'edits.commit': metaFor('edits.commit'),
-	'edits.countryavailability.get': metaFor('edits.countryavailability.get'),
+	'edits.countryAvailability.get': metaFor('edits.countryAvailability.get'),
 	'edits.delete': metaFor('edits.delete'),
 	'edits.deobfuscationFiles.upload': metaFor('edits.deobfuscationFiles.upload'),
 	'edits.details.get': metaFor('edits.details.get'),
@@ -348,15 +321,15 @@ export const endpointMeta = {
 	'grants.create': metaFor('grants.create'),
 	'grants.delete': metaFor('grants.delete'),
 	'grants.patch': metaFor('grants.patch'),
-	'inappproducts.batchDelete': metaFor('inappproducts.batchDelete'),
-	'inappproducts.batchGet': metaFor('inappproducts.batchGet'),
-	'inappproducts.batchUpdate': metaFor('inappproducts.batchUpdate'),
-	'inappproducts.delete': metaFor('inappproducts.delete'),
-	'inappproducts.get': metaFor('inappproducts.get'),
-	'inappproducts.insert': metaFor('inappproducts.insert'),
-	'inappproducts.list': metaFor('inappproducts.list'),
-	'inappproducts.patch': metaFor('inappproducts.patch'),
-	'inappproducts.update': metaFor('inappproducts.update'),
+	'inAppProducts.batchGet': metaFor('inAppProducts.batchGet'),
+	'inAppProducts.batchUpdate': metaFor('inAppProducts.batchUpdate'),
+	'inAppProducts.delete': metaFor('inAppProducts.delete'),
+	'inAppProducts.deleteMany': metaFor('inAppProducts.deleteMany'),
+	'inAppProducts.get': metaFor('inAppProducts.get'),
+	'inAppProducts.insert': metaFor('inAppProducts.insert'),
+	'inAppProducts.list': metaFor('inAppProducts.list'),
+	'inAppProducts.patch': metaFor('inAppProducts.patch'),
+	'inAppProducts.update': metaFor('inAppProducts.update'),
 	'internalAppSharingArtifacts.uploadApk': metaFor(
 		'internalAppSharingArtifacts.uploadApk',
 	),
@@ -365,9 +338,6 @@ export const endpointMeta = {
 	),
 	'monetization.convertRegionPrices': metaFor(
 		'monetization.convertRegionPrices',
-	),
-	'monetization.oneTimeProducts.batchDelete': metaFor(
-		'monetization.oneTimeProducts.batchDelete',
 	),
 	'monetization.oneTimeProducts.batchGet': metaFor(
 		'monetization.oneTimeProducts.batchGet',
@@ -378,6 +348,9 @@ export const endpointMeta = {
 	'monetization.oneTimeProducts.delete': metaFor(
 		'monetization.oneTimeProducts.delete',
 	),
+	'monetization.oneTimeProducts.deleteMany': metaFor(
+		'monetization.oneTimeProducts.deleteMany',
+	),
 	'monetization.oneTimeProducts.get': metaFor(
 		'monetization.oneTimeProducts.get',
 	),
@@ -386,85 +359,6 @@ export const endpointMeta = {
 	),
 	'monetization.oneTimeProducts.patch': metaFor(
 		'monetization.oneTimeProducts.patch',
-	),
-	'monetization.oneTimeProducts.purchaseOptions.batchDelete': metaFor(
-		'monetization.oneTimeProducts.purchaseOptions.batchDelete',
-	),
-	'monetization.oneTimeProducts.purchaseOptions.batchUpdateStates': metaFor(
-		'monetization.oneTimeProducts.purchaseOptions.batchUpdateStates',
-	),
-	'monetization.oneTimeProducts.purchaseOptions.offers.activate': metaFor(
-		'monetization.oneTimeProducts.purchaseOptions.offers.activate',
-	),
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchDelete': metaFor(
-		'monetization.oneTimeProducts.purchaseOptions.offers.batchDelete',
-	),
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchGet': metaFor(
-		'monetization.oneTimeProducts.purchaseOptions.offers.batchGet',
-	),
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdate': metaFor(
-		'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdate',
-	),
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdateStates':
-		metaFor(
-			'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdateStates',
-		),
-	'monetization.oneTimeProducts.purchaseOptions.offers.cancel': metaFor(
-		'monetization.oneTimeProducts.purchaseOptions.offers.cancel',
-	),
-	'monetization.oneTimeProducts.purchaseOptions.offers.deactivate': metaFor(
-		'monetization.oneTimeProducts.purchaseOptions.offers.deactivate',
-	),
-	'monetization.oneTimeProducts.purchaseOptions.offers.list': metaFor(
-		'monetization.oneTimeProducts.purchaseOptions.offers.list',
-	),
-	'monetization.subscriptions.basePlans.activate': metaFor(
-		'monetization.subscriptions.basePlans.activate',
-	),
-	'monetization.subscriptions.basePlans.batchMigratePrices': metaFor(
-		'monetization.subscriptions.basePlans.batchMigratePrices',
-	),
-	'monetization.subscriptions.basePlans.batchUpdateStates': metaFor(
-		'monetization.subscriptions.basePlans.batchUpdateStates',
-	),
-	'monetization.subscriptions.basePlans.deactivate': metaFor(
-		'monetization.subscriptions.basePlans.deactivate',
-	),
-	'monetization.subscriptions.basePlans.delete': metaFor(
-		'monetization.subscriptions.basePlans.delete',
-	),
-	'monetization.subscriptions.basePlans.migratePrices': metaFor(
-		'monetization.subscriptions.basePlans.migratePrices',
-	),
-	'monetization.subscriptions.basePlans.offers.activate': metaFor(
-		'monetization.subscriptions.basePlans.offers.activate',
-	),
-	'monetization.subscriptions.basePlans.offers.batchGet': metaFor(
-		'monetization.subscriptions.basePlans.offers.batchGet',
-	),
-	'monetization.subscriptions.basePlans.offers.batchUpdate': metaFor(
-		'monetization.subscriptions.basePlans.offers.batchUpdate',
-	),
-	'monetization.subscriptions.basePlans.offers.batchUpdateStates': metaFor(
-		'monetization.subscriptions.basePlans.offers.batchUpdateStates',
-	),
-	'monetization.subscriptions.basePlans.offers.create': metaFor(
-		'monetization.subscriptions.basePlans.offers.create',
-	),
-	'monetization.subscriptions.basePlans.offers.deactivate': metaFor(
-		'monetization.subscriptions.basePlans.offers.deactivate',
-	),
-	'monetization.subscriptions.basePlans.offers.delete': metaFor(
-		'monetization.subscriptions.basePlans.offers.delete',
-	),
-	'monetization.subscriptions.basePlans.offers.get': metaFor(
-		'monetization.subscriptions.basePlans.offers.get',
-	),
-	'monetization.subscriptions.basePlans.offers.list': metaFor(
-		'monetization.subscriptions.basePlans.offers.list',
-	),
-	'monetization.subscriptions.basePlans.offers.patch': metaFor(
-		'monetization.subscriptions.basePlans.offers.patch',
 	),
 	'monetization.subscriptions.batchGet': metaFor(
 		'monetization.subscriptions.batchGet',
@@ -483,45 +377,88 @@ export const endpointMeta = {
 	'monetization.subscriptions.patch': metaFor(
 		'monetization.subscriptions.patch',
 	),
+	'oneTimeProducts.purchaseOptions.batchUpdateStates': metaFor(
+		'oneTimeProducts.purchaseOptions.batchUpdateStates',
+	),
+	'oneTimeProducts.purchaseOptions.deleteMany': metaFor(
+		'oneTimeProducts.purchaseOptions.deleteMany',
+	),
 	'orders.batchGet': metaFor('orders.batchGet'),
 	'orders.get': metaFor('orders.get'),
 	'orders.refund': metaFor('orders.refund'),
 	'orders.reviewRefund': metaFor('orders.reviewRefund'),
+	'purchaseOptions.offers.activate': metaFor('purchaseOptions.offers.activate'),
+	'purchaseOptions.offers.batchGet': metaFor('purchaseOptions.offers.batchGet'),
+	'purchaseOptions.offers.batchUpdate': metaFor(
+		'purchaseOptions.offers.batchUpdate',
+	),
+	'purchaseOptions.offers.batchUpdateStates': metaFor(
+		'purchaseOptions.offers.batchUpdateStates',
+	),
+	'purchaseOptions.offers.cancel': metaFor('purchaseOptions.offers.cancel'),
+	'purchaseOptions.offers.deactivate': metaFor(
+		'purchaseOptions.offers.deactivate',
+	),
+	'purchaseOptions.offers.deleteMany': metaFor(
+		'purchaseOptions.offers.deleteMany',
+	),
+	'purchaseOptions.offers.list': metaFor('purchaseOptions.offers.list'),
+	'purchases.oneTimePurchases.get': metaFor('purchases.oneTimePurchases.get'),
 	'purchases.products.acknowledge': metaFor('purchases.products.acknowledge'),
 	'purchases.products.consume': metaFor('purchases.products.consume'),
 	'purchases.products.get': metaFor('purchases.products.get'),
-	'purchases.productsV2.get': metaFor('purchases.productsV2.get'),
+	'purchases.subscriptionPurchases.activateOfferTargeting': metaFor(
+		'purchases.subscriptionPurchases.activateOfferTargeting',
+	),
+	'purchases.subscriptionPurchases.cancel': metaFor(
+		'purchases.subscriptionPurchases.cancel',
+	),
+	'purchases.subscriptionPurchases.cancelPlanTransition': metaFor(
+		'purchases.subscriptionPurchases.cancelPlanTransition',
+	),
+	'purchases.subscriptionPurchases.deactivateOfferTargeting': metaFor(
+		'purchases.subscriptionPurchases.deactivateOfferTargeting',
+	),
+	'purchases.subscriptionPurchases.defer': metaFor(
+		'purchases.subscriptionPurchases.defer',
+	),
+	'purchases.subscriptionPurchases.get': metaFor(
+		'purchases.subscriptionPurchases.get',
+	),
+	'purchases.subscriptionPurchases.revoke': metaFor(
+		'purchases.subscriptionPurchases.revoke',
+	),
+	'purchases.subscriptionPurchases.schedulePlanTransition': metaFor(
+		'purchases.subscriptionPurchases.schedulePlanTransition',
+	),
 	'purchases.subscriptions.acknowledge': metaFor(
 		'purchases.subscriptions.acknowledge',
-	),
-	'purchases.subscriptionsV2.activateoffertargeting': metaFor(
-		'purchases.subscriptionsV2.activateoffertargeting',
-	),
-	'purchases.subscriptionsV2.cancel': metaFor(
-		'purchases.subscriptionsV2.cancel',
-	),
-	'purchases.subscriptionsV2.cancelplantransition': metaFor(
-		'purchases.subscriptionsV2.cancelplantransition',
-	),
-	'purchases.subscriptionsV2.deactivateoffertargeting': metaFor(
-		'purchases.subscriptionsV2.deactivateoffertargeting',
-	),
-	'purchases.subscriptionsV2.defer': metaFor('purchases.subscriptionsV2.defer'),
-	'purchases.subscriptionsV2.get': metaFor('purchases.subscriptionsV2.get'),
-	'purchases.subscriptionsV2.revoke': metaFor(
-		'purchases.subscriptionsV2.revoke',
-	),
-	'purchases.subscriptionsV2.scheduleplantransition': metaFor(
-		'purchases.subscriptionsV2.scheduleplantransition',
 	),
 	'purchases.voidedPurchases.list': metaFor('purchases.voidedPurchases.list'),
 	'reviews.get': metaFor('reviews.get'),
 	'reviews.list': metaFor('reviews.list'),
 	'reviews.reply': metaFor('reviews.reply'),
+	'subscriptions.basePlans.activate': metaFor(
+		'subscriptions.basePlans.activate',
+	),
+	'subscriptions.basePlans.batchMigratePrices': metaFor(
+		'subscriptions.basePlans.batchMigratePrices',
+	),
+	'subscriptions.basePlans.batchUpdateStates': metaFor(
+		'subscriptions.basePlans.batchUpdateStates',
+	),
+	'subscriptions.basePlans.deactivate': metaFor(
+		'subscriptions.basePlans.deactivate',
+	),
+	'subscriptions.basePlans.delete': metaFor('subscriptions.basePlans.delete'),
+	'subscriptions.basePlans.migratePrices': metaFor(
+		'subscriptions.basePlans.migratePrices',
+	),
 	'systemApks.variants.create': metaFor('systemApks.variants.create'),
 	'systemApks.variants.download': metaFor('systemApks.variants.download'),
 	'systemApks.variants.get': metaFor('systemApks.variants.get'),
 	'systemApks.variants.list': metaFor('systemApks.variants.list'),
+	'tracks.releases.list': metaFor('tracks.releases.list'),
 	'users.create': metaFor('users.create'),
 	'users.delete': metaFor('users.delete'),
 	'users.list': metaFor('users.list'),

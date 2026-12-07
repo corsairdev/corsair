@@ -200,7 +200,7 @@
       "description": "List all app recovery action resources associated with a particular package name and app version.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "appSigning.enrollApp": {
+    "appSigning.enroll": {
       "specId": "androidpublisher.appsigning.enrollApp",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -244,7 +244,7 @@
       "description": "Enrolls an app in Play App Signing using a self-hosted Google Cloud KMS key. Warning: Do not use this method for standard Play App Signing enrollment. * Standard enrollment with Google-generated or Google-managed keys cannot be done via API. * This advanced API is strictly for enterprise organizations with mandatory compliance, regulatory, or policy requirements to retain key custody in an external Google Cloud KMS instance. * Prerequisites: Requires an active, properly configured Google Cloud KMS key with appropriate IAM permissions granted to Google Play before calling this method. See Help Center: https://support.google.com/googleplay/android-developer/answer/9842756",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "appSigning.rotateAppSigningKey": {
+    "appSigning.rotateKey": {
       "specId": "androidpublisher.appsigning.rotateAppSigningKey",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -325,7 +325,7 @@
       "output": {
         "ref": "androidpublisher.SafetyLabelsUpdateResponse"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Writes the Safety Labels declaration of an app.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
@@ -454,73 +454,729 @@
       "description": "Returns created device tier configs, ordered by descending creation time.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "applications.tracks.releases.list": {
-      "specId": "androidpublisher.applications.tracks.releases.list",
-      "method": "GET",
+    "basePlans.offers.activate": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.activate",
+      "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/{+parent}/releases",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}:activate",
       "params": {
-        "parent": "path"
+        "basePlanId": "path",
+        "productId": "path",
+        "offerId": "path",
+        "packageName": "path"
       },
       "input": {
         "type": "object",
         "properties": {
-          "parent": {
+          "basePlanId": {
             "type": "string",
-            "pattern": "^applications/[^/]+/tracks/[^/]+$",
-            "description": "Required. The parent track, which owns this collection of releases. Format: applications/{package_name}/tracks/{track}",
+            "description": "Required. The parent base plan (ID) of the offer to activate.",
             "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent subscription (ID) of the offer to activate.",
+            "minLength": 1
+          },
+          "offerId": {
+            "type": "string",
+            "description": "Required. The unique offer ID of the offer to activate.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the offer to activate.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for ActivateSubscriptionOffer.",
+            "properties": {
+              "latencyTolerance": {
+                "type": "string",
+                "enum": [
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
+                ],
+                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
+              },
+              "packageName": {
+                "type": "string",
+                "description": "Required. The parent app (package name) of the offer to activate."
+              },
+              "productId": {
+                "type": "string",
+                "description": "Required. The parent subscription (ID) of the offer to activate."
+              },
+              "offerId": {
+                "type": "string",
+                "description": "Required. The unique offer ID of the offer to activate."
+              },
+              "basePlanId": {
+                "type": "string",
+                "description": "Required. The parent base plan (ID) of the offer to activate."
+              }
+            },
+            "required": ["packageName", "productId", "offerId", "basePlanId"]
           }
         },
-        "required": ["parent"]
+        "required": [
+          "basePlanId",
+          "productId",
+          "offerId",
+          "packageName",
+          "body"
+        ]
       },
       "output": {
-        "ref": "androidpublisher.ListReleaseSummariesResponse"
+        "ref": "androidpublisher.SubscriptionOffer"
       },
-      "risk": "read",
-      "description": "Returns the list of all releases for a given track. This excludes any releases that are obsolete.",
+      "risk": "destructive",
+      "description": "Activates a subscription offer. Once activated, subscription offers will be available to new subscribers.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "edits.apks.addexternallyhosted": {
-      "specId": "androidpublisher.edits.apks.addexternallyhosted",
+    "basePlans.offers.batchGet": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.batchGet",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/edits/{editId}/apks/externallyHosted",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers:batchGet",
       "params": {
         "packageName": "path",
-        "editId": "path"
+        "productId": "path",
+        "basePlanId": "path"
       },
       "input": {
         "type": "object",
         "properties": {
           "packageName": {
             "type": "string",
-            "description": "Package name of the app.",
+            "description": "Required. The parent app (package name) for which the subscriptions should be created or updated. Must be equal to the package_name field on all the requests.",
             "minLength": 1
           },
-          "editId": {
+          "productId": {
             "type": "string",
-            "description": "Identifier of the edit.",
+            "description": "Required. The product ID of the parent subscription, if all updated offers belong to the same subscription. If this request spans multiple subscriptions, set this field to \"-\". Must be set.",
+            "minLength": 1
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The parent base plan (ID) for which the offers should be read. May be specified as '-' to read offers from multiple base plans.",
             "minLength": 1
           },
           "body": {
             "type": "object",
-            "description": "Request to create a new externally hosted APK.",
+            "description": "Request message for BatchGetSubscriptionOffers endpoint.",
             "properties": {
-              "externallyHostedApk": {
-                "ref": "androidpublisher.ExternallyHostedApk"
+              "requests": {
+                "type": "array",
+                "description": "Required. A list of update requests of up to 100 elements. All requests must update different subscriptions.",
+                "items": {
+                  "ref": "androidpublisher.GetSubscriptionOfferRequest"
+                }
               }
             },
-            "required": []
+            "required": ["requests"]
           }
         },
-        "required": ["packageName", "editId", "body"]
+        "required": ["packageName", "productId", "basePlanId", "body"]
       },
       "output": {
-        "ref": "androidpublisher.ApksAddExternallyHostedResponse"
+        "ref": "androidpublisher.BatchGetSubscriptionOffersResponse"
+      },
+      "risk": "read",
+      "description": "Reads one or more subscription offers.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "basePlans.offers.batchUpdate": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.batchUpdate",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers:batchUpdate",
+      "params": {
+        "packageName": "path",
+        "productId": "path",
+        "basePlanId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the updated subscription offers. Must be equal to the package_name field on all the updated SubscriptionOffer resources.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent subscription, if all updated offers belong to the same subscription. If this request spans multiple subscriptions, set this field to \"-\". Must be set.",
+            "minLength": 1
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The parent base plan (ID) for which the offers should be updated. May be specified as '-' to update offers from multiple base plans.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchUpdateSubscriptionOffers.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. A list of update requests of up to 100 elements. All requests must update different subscription offers.",
+                "items": {
+                  "ref": "androidpublisher.UpdateSubscriptionOfferRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["packageName", "productId", "basePlanId", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.BatchUpdateSubscriptionOffersResponse"
       },
       "risk": "write",
-      "description": "Creates a new APK without uploading the APK itself to Google Play, instead hosting the APK at a specified URL. This function is only available to organizations using Managed Play whose application is configured to restrict distribution to the organizations.",
+      "description": "Updates a batch of subscription offers. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "basePlans.offers.batchUpdateStates": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.batchUpdateStates",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers:batchUpdateStates",
+      "params": {
+        "packageName": "path",
+        "productId": "path",
+        "basePlanId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the updated subscription offers. Must be equal to the package_name field on all the updated SubscriptionOffer resources.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent subscription, if all updated offers belong to the same subscription. If this request spans multiple subscriptions, set this field to \"-\". Must be set.",
+            "minLength": 1
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The parent base plan (ID) for which the offers should be updated. May be specified as '-' to update offers from multiple base plans.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchUpdateSubscriptionOfferStates.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. The update request list of up to 100 elements. All requests must update different offers.",
+                "items": {
+                  "ref": "androidpublisher.UpdateSubscriptionOfferStateRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["packageName", "productId", "basePlanId", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.BatchUpdateSubscriptionOfferStatesResponse"
+      },
+      "risk": "destructive",
+      "description": "Updates a batch of subscription offer states. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "basePlans.offers.create": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.create",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers",
+      "params": {
+        "regionsVersion.version": "query",
+        "offerId": "query",
+        "productId": "path",
+        "packageName": "path",
+        "basePlanId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "regionsVersion.version": {
+            "type": "string",
+            "description": "Required. A string representing the version of available regions being used for the specified resource. Regional prices and latest supported version for the resource have to be specified according to the information published in [this article](https://support.google.com/googleplay/android-developer/answer/10532353). Each time the supported locations substantially change, the version will be incremented. Using this field will ensure that creating and updating the resource with an older region's version and set of regional prices and currencies will succeed even though a new version is available."
+          },
+          "offerId": {
+            "type": "string",
+            "description": "Required. The ID to use for the offer. For the requirements on this format, see the documentation of the offer_id field on the SubscriptionOffer resource."
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent subscription (ID) for which the offer should be created. Must be equal to the product_id field on the SubscriptionOffer resource.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) for which the offer should be created. Must be equal to the package_name field on the Subscription resource.",
+            "minLength": 1
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The parent base plan (ID) for which the offer should be created. Must be equal to the base_plan_id field on the SubscriptionOffer resource.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "A single, temporary offer",
+            "properties": {
+              "targeting": {
+                "ref": "androidpublisher.SubscriptionOfferTargeting"
+              },
+              "startTime": {
+                "type": "string",
+                "format": "google-datetime",
+                "description": "Optional. The timestamp when this subscription offer becomes available to eligible users. Optional. If unset, it becomes active depending on the state of the offer."
+              },
+              "regionalConfigs": {
+                "type": "array",
+                "description": "Required. The region-specific configuration of this offer. Must contain at least one entry.",
+                "items": {
+                  "ref": "androidpublisher.RegionalSubscriptionOfferConfig"
+                }
+              },
+              "packageName": {
+                "type": "string",
+                "description": "Required. Immutable. The package name of the app the parent subscription belongs to."
+              },
+              "phases": {
+                "type": "array",
+                "description": "Required. The phases of this subscription offer. Must contain at least one and at most two entries. Users will always receive all these phases in the specified order.",
+                "items": {
+                  "ref": "androidpublisher.SubscriptionOfferPhase"
+                }
+              },
+              "endTime": {
+                "type": "string",
+                "format": "google-datetime",
+                "description": "Optional. The timestamp when this subscription offer ceases to be available regardless of the state of the offer. If unset, the offer has no end date."
+              },
+              "basePlanId": {
+                "type": "string",
+                "description": "Required. Immutable. The ID of the base plan to which this offer is an extension."
+              },
+              "otherRegionsConfig": {
+                "ref": "androidpublisher.OtherRegionsSubscriptionOfferConfig"
+              },
+              "offerId": {
+                "type": "string",
+                "description": "Required. Immutable. Unique ID of this subscription offer. Must be unique within the base plan."
+              },
+              "productId": {
+                "type": "string",
+                "description": "Required. Immutable. The ID of the parent subscription this offer belongs to."
+              },
+              "offerTags": {
+                "type": "array",
+                "description": "List of up to 20 custom tags specified for this offer, and returned to the app through the billing library.",
+                "items": {
+                  "ref": "androidpublisher.OfferTag"
+                }
+              }
+            },
+            "required": [
+              "regionalConfigs",
+              "packageName",
+              "phases",
+              "basePlanId",
+              "offerId",
+              "productId"
+            ]
+          }
+        },
+        "required": [
+          "regionsVersion.version",
+          "offerId",
+          "productId",
+          "packageName",
+          "basePlanId",
+          "body"
+        ]
+      },
+      "output": {
+        "ref": "androidpublisher.SubscriptionOffer"
+      },
+      "risk": "write",
+      "description": "Creates a new subscription offer. Only auto-renewing base plans can have subscription offers. The offer state will be DRAFT until it is activated.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "basePlans.offers.deactivate": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.deactivate",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}:deactivate",
+      "params": {
+        "productId": "path",
+        "basePlanId": "path",
+        "offerId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent subscription (ID) of the offer to deactivate.",
+            "minLength": 1
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The parent base plan (ID) of the offer to deactivate.",
+            "minLength": 1
+          },
+          "offerId": {
+            "type": "string",
+            "description": "Required. The unique offer ID of the offer to deactivate.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the offer to deactivate.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for DeactivateSubscriptionOffer.",
+            "properties": {
+              "productId": {
+                "type": "string",
+                "description": "Required. The parent subscription (ID) of the offer to deactivate."
+              },
+              "latencyTolerance": {
+                "type": "string",
+                "enum": [
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
+                ],
+                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
+              },
+              "packageName": {
+                "type": "string",
+                "description": "Required. The parent app (package name) of the offer to deactivate."
+              },
+              "offerId": {
+                "type": "string",
+                "description": "Required. The unique offer ID of the offer to deactivate."
+              },
+              "basePlanId": {
+                "type": "string",
+                "description": "Required. The parent base plan (ID) of the offer to deactivate."
+              }
+            },
+            "required": ["productId", "packageName", "offerId", "basePlanId"]
+          }
+        },
+        "required": [
+          "productId",
+          "basePlanId",
+          "offerId",
+          "packageName",
+          "body"
+        ]
+      },
+      "output": {
+        "ref": "androidpublisher.SubscriptionOffer"
+      },
+      "risk": "destructive",
+      "description": "Deactivates a subscription offer. Once deactivated, existing subscribers will maintain their subscription, but the offer will become unavailable to new subscribers.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "basePlans.offers.delete": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.delete",
+      "method": "DELETE",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}",
+      "params": {
+        "basePlanId": "path",
+        "productId": "path",
+        "packageName": "path",
+        "offerId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The parent base plan (ID) of the offer to delete.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent subscription (ID) of the offer to delete.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the offer to delete.",
+            "minLength": 1
+          },
+          "offerId": {
+            "type": "string",
+            "description": "Required. The unique offer ID of the offer to delete.",
+            "minLength": 1
+          }
+        },
+        "required": ["basePlanId", "productId", "packageName", "offerId"]
+      },
+      "output": {
+        "type": "object"
+      },
+      "risk": "destructive",
+      "description": "Deletes a subscription offer. Can only be done for draft offers. This action is irreversible.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
+    },
+    "basePlans.offers.get": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.get",
+      "method": "GET",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}",
+      "params": {
+        "productId": "path",
+        "offerId": "path",
+        "basePlanId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent subscription (ID) of the offer to get.",
+            "minLength": 1
+          },
+          "offerId": {
+            "type": "string",
+            "description": "Required. The unique offer ID of the offer to get.",
+            "minLength": 1
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The parent base plan (ID) of the offer to get.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the offer to get.",
+            "minLength": 1
+          }
+        },
+        "required": ["productId", "offerId", "basePlanId", "packageName"]
+      },
+      "output": {
+        "ref": "androidpublisher.SubscriptionOffer"
+      },
+      "risk": "read",
+      "description": "Reads a single offer",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "basePlans.offers.list": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.list",
+      "method": "GET",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers",
+      "params": {
+        "packageName": "path",
+        "pageToken": "query",
+        "productId": "path",
+        "pageSize": "query",
+        "basePlanId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) for which the subscriptions should be read.",
+            "minLength": 1
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "A page token, received from a previous `ListSubscriptionsOffers` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListSubscriptionOffers` must match the call that provided the page token."
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent subscription (ID) for which the offers should be read. May be specified as '-' to read all offers under an app.",
+            "minLength": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The maximum number of subscriptions to return. The service may return fewer than this value. If unspecified, at most 50 subscriptions will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000."
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The parent base plan (ID) for which the offers should be read. May be specified as '-' to read all offers under a subscription or an app. Must be specified as '-' if product_id is specified as '-'.",
+            "minLength": 1
+          }
+        },
+        "required": ["packageName", "productId", "basePlanId"]
+      },
+      "output": {
+        "ref": "androidpublisher.ListSubscriptionOffersResponse"
+      },
+      "risk": "read",
+      "description": "Lists all offers under a given subscription.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "basePlans.offers.patch": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.patch",
+      "method": "PATCH",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}",
+      "params": {
+        "productId": "path",
+        "latencyTolerance": "query",
+        "regionsVersion.version": "query",
+        "allowMissing": "query",
+        "updateMask": "query",
+        "basePlanId": "path",
+        "offerId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Required. Immutable. The ID of the parent subscription this offer belongs to.",
+            "minLength": 1
+          },
+          "latencyTolerance": {
+            "type": "string",
+            "enum": [
+              "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
+              "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
+              "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
+            ],
+            "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
+          },
+          "regionsVersion.version": {
+            "type": "string",
+            "description": "Required. A string representing the version of available regions being used for the specified resource. Regional prices and latest supported version for the resource have to be specified according to the information published in [this article](https://support.google.com/googleplay/android-developer/answer/10532353). Each time the supported locations substantially change, the version will be incremented. Using this field will ensure that creating and updating the resource with an older region's version and set of regional prices and currencies will succeed even though a new version is available."
+          },
+          "allowMissing": {
+            "type": "boolean",
+            "description": "Optional. If set to true, and the subscription offer with the given package_name, product_id, base_plan_id and offer_id doesn't exist, an offer will be created. If a new offer is created, update_mask is ignored."
+          },
+          "updateMask": {
+            "type": "string",
+            "format": "google-fieldmask",
+            "description": "Required. The list of fields to be updated."
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. Immutable. The ID of the base plan to which this offer is an extension.",
+            "minLength": 1
+          },
+          "offerId": {
+            "type": "string",
+            "description": "Required. Immutable. Unique ID of this subscription offer. Must be unique within the base plan.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. Immutable. The package name of the app the parent subscription belongs to.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "A single, temporary offer",
+            "properties": {
+              "targeting": {
+                "ref": "androidpublisher.SubscriptionOfferTargeting"
+              },
+              "startTime": {
+                "type": "string",
+                "format": "google-datetime",
+                "description": "Optional. The timestamp when this subscription offer becomes available to eligible users. Optional. If unset, it becomes active depending on the state of the offer."
+              },
+              "regionalConfigs": {
+                "type": "array",
+                "description": "Required. The region-specific configuration of this offer. Must contain at least one entry.",
+                "items": {
+                  "ref": "androidpublisher.RegionalSubscriptionOfferConfig"
+                }
+              },
+              "packageName": {
+                "type": "string",
+                "description": "Required. Immutable. The package name of the app the parent subscription belongs to."
+              },
+              "phases": {
+                "type": "array",
+                "description": "Required. The phases of this subscription offer. Must contain at least one and at most two entries. Users will always receive all these phases in the specified order.",
+                "items": {
+                  "ref": "androidpublisher.SubscriptionOfferPhase"
+                }
+              },
+              "endTime": {
+                "type": "string",
+                "format": "google-datetime",
+                "description": "Optional. The timestamp when this subscription offer ceases to be available regardless of the state of the offer. If unset, the offer has no end date."
+              },
+              "basePlanId": {
+                "type": "string",
+                "description": "Required. Immutable. The ID of the base plan to which this offer is an extension."
+              },
+              "otherRegionsConfig": {
+                "ref": "androidpublisher.OtherRegionsSubscriptionOfferConfig"
+              },
+              "offerId": {
+                "type": "string",
+                "description": "Required. Immutable. Unique ID of this subscription offer. Must be unique within the base plan."
+              },
+              "productId": {
+                "type": "string",
+                "description": "Required. Immutable. The ID of the parent subscription this offer belongs to."
+              },
+              "offerTags": {
+                "type": "array",
+                "description": "List of up to 20 custom tags specified for this offer, and returned to the app through the billing library.",
+                "items": {
+                  "ref": "androidpublisher.OfferTag"
+                }
+              }
+            },
+            "required": [
+              "regionalConfigs",
+              "packageName",
+              "phases",
+              "basePlanId",
+              "offerId",
+              "productId"
+            ]
+          }
+        },
+        "required": [
+          "productId",
+          "regionsVersion.version",
+          "updateMask",
+          "basePlanId",
+          "offerId",
+          "packageName",
+          "body"
+        ]
+      },
+      "output": {
+        "ref": "androidpublisher.SubscriptionOffer"
+      },
+      "risk": "write",
+      "description": "Updates an existing subscription offer.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
     "edits.apks.list": {
@@ -597,7 +1253,7 @@
       "output": {
         "ref": "androidpublisher.Apk"
       },
-      "risk": "destructive",
+      "risk": "write",
       "description": "Uploads an APK and adds to the current edit.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
@@ -689,7 +1345,7 @@
       "output": {
         "ref": "androidpublisher.Bundle"
       },
-      "risk": "destructive",
+      "risk": "write",
       "description": "Uploads a new Android App Bundle to this edit. If you are using the Google API client libraries, please increase the timeout of the http request before calling this endpoint (a timeout of 2 minutes is recommended). See [Timeouts and Errors](https://developers.google.com/api-client-library/java/google-api-java-client/errors) for an example in java.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
@@ -744,7 +1400,7 @@
       "description": "Commits an app edit.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "edits.countryavailability.get": {
+    "edits.countryAvailability.get": {
       "specId": "androidpublisher.edits.countryavailability.get",
       "method": "GET",
       "base": "https://androidpublisher.googleapis.com/",
@@ -881,7 +1537,7 @@
       "output": {
         "ref": "androidpublisher.DeobfuscationFilesUploadResponse"
       },
-      "risk": "destructive",
+      "risk": "write",
       "description": "Uploads a new deobfuscation file and attaches to the specified APK.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
@@ -1282,7 +1938,7 @@
       "output": {
         "ref": "androidpublisher.ExpansionFilesUploadResponse"
       },
-      "risk": "destructive",
+      "risk": "write",
       "description": "Uploads a new expansion file and attaches to the specified APK.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
@@ -1575,7 +2231,7 @@
       "output": {
         "ref": "androidpublisher.ImagesUploadResponse"
       },
-      "risk": "destructive",
+      "risk": "write",
       "description": "Uploads an image of the specified language and image type, and adds to the edit.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
@@ -2697,48 +3353,7 @@
       "description": "Updates access for the user to the given package.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "inappproducts.batchDelete": {
-      "specId": "androidpublisher.inappproducts.batchDelete",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/inappproducts:batchDelete",
-      "params": {
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Package name of the app.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request to delete multiple in-app products.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Individual delete requests. At least one request is required. Can contain up to 100 requests. All requests must correspond to different in-app products.",
-                "items": {
-                  "ref": "androidpublisher.InappproductsDeleteRequest"
-                }
-              }
-            },
-            "required": []
-          }
-        },
-        "required": ["packageName", "body"]
-      },
-      "output": {
-        "type": "object"
-      },
-      "risk": "write",
-      "description": "Deletes in-app products (managed products or subscriptions). Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput. This method should not be used to delete subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
-      "empty": true
-    },
-    "inappproducts.batchGet": {
+    "inAppProducts.batchGet": {
       "specId": "androidpublisher.inappproducts.batchGet",
       "method": "GET",
       "base": "https://androidpublisher.googleapis.com/",
@@ -2773,7 +3388,7 @@
       "description": "Reads multiple in-app products, which can be managed products or subscriptions. This method should not be used to retrieve subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "inappproducts.batchUpdate": {
+    "inAppProducts.batchUpdate": {
       "specId": "androidpublisher.inappproducts.batchUpdate",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -2809,11 +3424,11 @@
       "output": {
         "ref": "androidpublisher.InappproductsBatchUpdateResponse"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Updates or inserts one or more in-app products (managed products or subscriptions). Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput. This method should no longer be used to update subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "inappproducts.delete": {
+    "inAppProducts.delete": {
       "specId": "androidpublisher.inappproducts.delete",
       "method": "DELETE",
       "base": "https://androidpublisher.googleapis.com/",
@@ -2856,7 +3471,48 @@
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "empty": true
     },
-    "inappproducts.get": {
+    "inAppProducts.deleteMany": {
+      "specId": "androidpublisher.inappproducts.batchDelete",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/inappproducts:batchDelete",
+      "params": {
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Package name of the app.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request to delete multiple in-app products.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Individual delete requests. At least one request is required. Can contain up to 100 requests. All requests must correspond to different in-app products.",
+                "items": {
+                  "ref": "androidpublisher.InappproductsDeleteRequest"
+                }
+              }
+            },
+            "required": []
+          }
+        },
+        "required": ["packageName", "body"]
+      },
+      "output": {
+        "type": "object"
+      },
+      "risk": "destructive",
+      "description": "Deletes in-app products (managed products or subscriptions). Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput. This method should not be used to delete subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
+    },
+    "inAppProducts.get": {
       "specId": "androidpublisher.inappproducts.get",
       "method": "GET",
       "base": "https://androidpublisher.googleapis.com/",
@@ -2888,7 +3544,7 @@
       "description": "Gets an in-app product, which can be a managed product or a subscription. This method should no longer be used to retrieve subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "inappproducts.insert": {
+    "inAppProducts.insert": {
       "specId": "androidpublisher.inappproducts.insert",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -2983,11 +3639,11 @@
       "output": {
         "ref": "androidpublisher.InAppProduct"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Creates an in-app product (a managed product or a subscription). This method should no longer be used to create subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "inappproducts.list": {
+    "inAppProducts.list": {
       "specId": "androidpublisher.inappproducts.list",
       "method": "GET",
       "base": "https://androidpublisher.googleapis.com/",
@@ -3030,7 +3686,7 @@
       "description": "Lists all in-app products - both managed products and subscriptions. If an app has a large number of in-app products, the response may be paginated. In this case the response field `tokenPagination.nextPageToken` will be set and the caller should provide its value as a `token` request parameter to retrieve the next page. This method should no longer be used to retrieve subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "inappproducts.patch": {
+    "inAppProducts.patch": {
       "specId": "androidpublisher.inappproducts.patch",
       "method": "PATCH",
       "base": "https://androidpublisher.googleapis.com/",
@@ -3141,11 +3797,11 @@
       "output": {
         "ref": "androidpublisher.InAppProduct"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Patches an in-app product (a managed product or a subscription). This method should no longer be used to update subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "inappproducts.update": {
+    "inAppProducts.update": {
       "specId": "androidpublisher.inappproducts.update",
       "method": "PUT",
       "base": "https://androidpublisher.googleapis.com/",
@@ -3261,7 +3917,7 @@
       "output": {
         "ref": "androidpublisher.InAppProduct"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Updates an in-app product (a managed product or a subscription). This method should no longer be used to update subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
@@ -3393,47 +4049,6 @@
       "description": "Calculates the region prices, using today's exchange rate and country-specific pricing patterns, based on the price in the request for a set of regions.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "monetization.oneTimeProducts.batchDelete": {
-      "specId": "androidpublisher.monetization.onetimeproducts.batchDelete",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts:batchDelete",
-      "params": {
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) for which the one-time products should be deleted. Must be equal to the package_name field on all the requests.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchDeleteOneTimeProduct.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. A list of delete requests of up to 100 elements. All requests must delete different one-time products.",
-                "items": {
-                  "ref": "androidpublisher.DeleteOneTimeProductRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["packageName", "body"]
-      },
-      "output": {
-        "type": "object"
-      },
-      "risk": "destructive",
-      "description": "Deletes one or more one-time products.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
-      "empty": true
-    },
     "monetization.oneTimeProducts.batchGet": {
       "specId": "androidpublisher.monetization.onetimeproducts.batchGet",
       "method": "GET",
@@ -3549,6 +4164,47 @@
       },
       "risk": "destructive",
       "description": "Deletes a one-time product.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
+    },
+    "monetization.oneTimeProducts.deleteMany": {
+      "specId": "androidpublisher.monetization.onetimeproducts.batchDelete",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts:batchDelete",
+      "params": {
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) for which the one-time products should be deleted. Must be equal to the package_name field on all the requests.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchDeleteOneTimeProduct.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. A list of delete requests of up to 100 elements. All requests must delete different one-time products.",
+                "items": {
+                  "ref": "androidpublisher.DeleteOneTimeProductRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["packageName", "body"]
+      },
+      "output": {
+        "type": "object"
+      },
+      "risk": "destructive",
+      "description": "Deletes one or more one-time products.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "empty": true
     },
@@ -3730,1688 +4386,6 @@
       },
       "risk": "write",
       "description": "Creates or updates a one-time product.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.oneTimeProducts.purchaseOptions.batchDelete": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.batchDelete",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions:batchDelete",
-      "params": {
-        "packageName": "path",
-        "productId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the purchase options to delete.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent one-time product, if all purchase options to delete belong to the same one-time product. If this batch delete spans multiple one-time products, set this field to \"-\".",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchDeletePurchaseOption.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. A list of delete requests of up to 100 elements. All requests must delete purchase options from different one-time products.",
-                "items": {
-                  "ref": "androidpublisher.DeletePurchaseOptionRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["packageName", "productId", "body"]
-      },
-      "output": {
-        "type": "object"
-      },
-      "risk": "destructive",
-      "description": "Deletes purchase options across one or multiple one-time products. By default this operation will fail if there are any existing offers under the deleted purchase options. Use the force parameter to override the default behavior.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
-      "empty": true
-    },
-    "monetization.oneTimeProducts.purchaseOptions.batchUpdateStates": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.batchUpdateStates",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions:batchUpdateStates",
-      "params": {
-        "packageName": "path",
-        "productId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the updated purchase options.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent one-time product, if all updated purchase options belong to the same one-time product. If this batch update spans multiple one-time products, set this field to \"-\".",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchUpdatePurchaseOptionStates.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. The update request list of up to 100 elements. All requests must update different purchase options.",
-                "items": {
-                  "ref": "androidpublisher.UpdatePurchaseOptionStateRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["packageName", "productId", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.BatchUpdatePurchaseOptionStatesResponse"
-      },
-      "risk": "write",
-      "description": "Activates or deactivates purchase options across one or multiple one-time products.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.oneTimeProducts.purchaseOptions.offers.activate": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.activate",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers/{offerId}:activate",
-      "params": {
-        "packageName": "path",
-        "offerId": "path",
-        "purchaseOptionId": "path",
-        "productId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the offer to activate.",
-            "minLength": 1
-          },
-          "offerId": {
-            "type": "string",
-            "description": "Required. The offer ID of the offer to activate.",
-            "minLength": 1
-          },
-          "purchaseOptionId": {
-            "type": "string",
-            "description": "Required. The parent purchase option (ID) of the offer to activate.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent one-time product (ID) of the offer to activate.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for ActivateOneTimeProductOffer.",
-            "properties": {
-              "packageName": {
-                "type": "string",
-                "description": "Required. The parent app (package name) of the offer to activate."
-              },
-              "latencyTolerance": {
-                "type": "string",
-                "enum": [
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
-                ],
-                "description": "Optional. The latency tolerance for the propagation of this update. Defaults to latency-sensitive."
-              },
-              "productId": {
-                "type": "string",
-                "description": "Required. The parent one-time product (ID) of the offer to activate."
-              },
-              "offerId": {
-                "type": "string",
-                "description": "Required. The offer ID of the offer to activate."
-              },
-              "purchaseOptionId": {
-                "type": "string",
-                "description": "Required. The parent purchase option (ID) of the offer to activate."
-              }
-            },
-            "required": [
-              "packageName",
-              "productId",
-              "offerId",
-              "purchaseOptionId"
-            ]
-          }
-        },
-        "required": [
-          "packageName",
-          "offerId",
-          "purchaseOptionId",
-          "productId",
-          "body"
-        ]
-      },
-      "output": {
-        "ref": "androidpublisher.OneTimeProductOffer"
-      },
-      "risk": "write",
-      "description": "Activates a one-time product offer.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.oneTimeProducts.purchaseOptions.offers.batchDelete": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.batchDelete",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers:batchDelete",
-      "params": {
-        "purchaseOptionId": "path",
-        "productId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "purchaseOptionId": {
-            "type": "string",
-            "description": "Required. The parent purchase option (ID) for which the offers should be deleted. May be specified as '-' to delete offers from multiple purchase options.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent one-time product, if all offers to delete belong to the same product. If this request spans multiple one-time products, set this field to \"-\".",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the offers to delete. Must be equal to the package_name field on all the requests.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchDeleteOneTimeProductOffers.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. A list of delete requests of up to 100 elements. All requests must correspond to different offers.",
-                "items": {
-                  "ref": "androidpublisher.DeleteOneTimeProductOfferRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["purchaseOptionId", "productId", "packageName", "body"]
-      },
-      "output": {
-        "type": "object"
-      },
-      "risk": "destructive",
-      "description": "Deletes one or more one-time product offers.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
-      "empty": true
-    },
-    "monetization.oneTimeProducts.purchaseOptions.offers.batchGet": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.batchGet",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers:batchGet",
-      "params": {
-        "purchaseOptionId": "path",
-        "productId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "purchaseOptionId": {
-            "type": "string",
-            "description": "Required. The parent purchase option (ID) for which the offers should be retrieved. May be specified as '-' to retrieve offers from multiple purchase options.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent one-time product, if all offers belong to the same product. If this request spans multiple one-time products, set this field to \"-\".",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the offers to retrieve. Must be equal to the package_name field on all the requests.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for the BatchGetOneTimeProductOffers endpoint.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. A list of get requests of up to 100 elements. All requests must retrieve different offers.",
-                "items": {
-                  "ref": "androidpublisher.GetOneTimeProductOfferRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["purchaseOptionId", "productId", "packageName", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.BatchGetOneTimeProductOffersResponse"
-      },
-      "risk": "read",
-      "description": "Reads one or more one-time product offers.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.oneTimeProducts.purchaseOptions.offers.batchUpdate": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.batchUpdate",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers:batchUpdate",
-      "params": {
-        "purchaseOptionId": "path",
-        "productId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "purchaseOptionId": {
-            "type": "string",
-            "description": "Required. The parent purchase option (ID) for which the offers should be updated. May be specified as '-' to update offers from multiple purchase options.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent one-time product, if all updated offers belong to the same product. If this request spans multiple one-time products, set this field to \"-\".",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the updated offers. Must be equal to the package_name field on all the updated OneTimeProductOffer resources.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchUpdateOneTimeProductOffers.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. A list of update requests of up to 100 elements. All requests must update different offers.",
-                "items": {
-                  "ref": "androidpublisher.UpdateOneTimeProductOfferRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["purchaseOptionId", "productId", "packageName", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.BatchUpdateOneTimeProductOffersResponse"
-      },
-      "risk": "write",
-      "description": "Creates or updates one or more one-time product offers.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.oneTimeProducts.purchaseOptions.offers.batchUpdateStates": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.batchUpdateStates",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers:batchUpdateStates",
-      "params": {
-        "productId": "path",
-        "purchaseOptionId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent one-time product, if all updated offers belong to the same one-time product. If this batch update spans multiple one-time products, set this field to \"-\".",
-            "minLength": 1
-          },
-          "purchaseOptionId": {
-            "type": "string",
-            "description": "Required. The purchase option ID of the parent purchase option, if all updated offers belong to the same purchase option. If this batch update spans multiple purchase options, set this field to \"-\".",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the updated one-time product offers.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchUpdateOneTimeProductOfferStates.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. The update request list of up to 100 elements. All requests must update different offers.",
-                "items": {
-                  "ref": "androidpublisher.UpdateOneTimeProductOfferStateRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["productId", "purchaseOptionId", "packageName", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.BatchUpdateOneTimeProductOfferStatesResponse"
-      },
-      "risk": "write",
-      "description": "Updates a batch of one-time product offer states.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.oneTimeProducts.purchaseOptions.offers.cancel": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.cancel",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers/{offerId}:cancel",
-      "params": {
-        "packageName": "path",
-        "productId": "path",
-        "offerId": "path",
-        "purchaseOptionId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the offer to cancel.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent one-time product (ID) of the offer to cancel.",
-            "minLength": 1
-          },
-          "offerId": {
-            "type": "string",
-            "description": "Required. The offer ID of the offer to cancel.",
-            "minLength": 1
-          },
-          "purchaseOptionId": {
-            "type": "string",
-            "description": "Required. The parent purchase option (ID) of the offer to cancel.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for CancelOneTimeProductOffer.",
-            "properties": {
-              "offerId": {
-                "type": "string",
-                "description": "Required. The offer ID of the offer to cancel."
-              },
-              "latencyTolerance": {
-                "type": "string",
-                "enum": [
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
-                ],
-                "description": "Optional. The latency tolerance for the propagation of this update. Defaults to latency-sensitive."
-              },
-              "purchaseOptionId": {
-                "type": "string",
-                "description": "Required. The parent purchase option (ID) of the offer to cancel."
-              },
-              "productId": {
-                "type": "string",
-                "description": "Required. The parent one-time product (ID) of the offer to cancel."
-              },
-              "packageName": {
-                "type": "string",
-                "description": "Required. The parent app (package name) of the offer to cancel."
-              }
-            },
-            "required": [
-              "offerId",
-              "purchaseOptionId",
-              "productId",
-              "packageName"
-            ]
-          }
-        },
-        "required": [
-          "packageName",
-          "productId",
-          "offerId",
-          "purchaseOptionId",
-          "body"
-        ]
-      },
-      "output": {
-        "ref": "androidpublisher.OneTimeProductOffer"
-      },
-      "risk": "destructive",
-      "description": "Cancels a one-time product offer.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.oneTimeProducts.purchaseOptions.offers.deactivate": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.deactivate",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers/{offerId}:deactivate",
-      "params": {
-        "offerId": "path",
-        "purchaseOptionId": "path",
-        "productId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "offerId": {
-            "type": "string",
-            "description": "Required. The offer ID of the offer to deactivate.",
-            "minLength": 1
-          },
-          "purchaseOptionId": {
-            "type": "string",
-            "description": "Required. The parent purchase option (ID) of the offer to deactivate.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent one-time product (ID) of the offer to deactivate.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the offer to deactivate.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for DeactivateOneTimeProductOffer.",
-            "properties": {
-              "purchaseOptionId": {
-                "type": "string",
-                "description": "Required. The parent purchase option (ID) of the offer to deactivate."
-              },
-              "offerId": {
-                "type": "string",
-                "description": "Required. The offer ID of the offer to deactivate."
-              },
-              "latencyTolerance": {
-                "type": "string",
-                "enum": [
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
-                ],
-                "description": "Optional. The latency tolerance for the propagation of this update. Defaults to latency-sensitive."
-              },
-              "productId": {
-                "type": "string",
-                "description": "Required. The parent one-time product (ID) of the offer to deactivate."
-              },
-              "packageName": {
-                "type": "string",
-                "description": "Required. The parent app (package name) of the offer to deactivate."
-              }
-            },
-            "required": [
-              "purchaseOptionId",
-              "offerId",
-              "productId",
-              "packageName"
-            ]
-          }
-        },
-        "required": [
-          "offerId",
-          "purchaseOptionId",
-          "productId",
-          "packageName",
-          "body"
-        ]
-      },
-      "output": {
-        "ref": "androidpublisher.OneTimeProductOffer"
-      },
-      "risk": "write",
-      "description": "Deactivates a one-time product offer.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.oneTimeProducts.purchaseOptions.offers.list": {
-      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.list",
-      "method": "GET",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers",
-      "params": {
-        "packageName": "path",
-        "productId": "path",
-        "pageToken": "query",
-        "pageSize": "query",
-        "purchaseOptionId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) for which the offers should be read.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent one-time product (ID) for which the offers should be read. May be specified as '-' to read all offers under an app.",
-            "minLength": 1
-          },
-          "pageToken": {
-            "type": "string",
-            "description": "Optional. A page token, received from a previous `ListOneTimeProductOffers` call. Provide this to retrieve the subsequent page. When paginating, product_id, package_name and purchase_option_id provided to `ListOneTimeProductOffersRequest` must match the call that provided the page token."
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Optional. The maximum number of offers to return. The service may return fewer than this value. If unspecified, at most 50 offers will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000."
-          },
-          "purchaseOptionId": {
-            "type": "string",
-            "description": "Required. The parent purchase option (ID) for which the offers should be read. May be specified as '-' to read all offers under a one-time product or an app. Must be specified as '-' if product_id is specified as '-'.",
-            "minLength": 1
-          }
-        },
-        "required": ["packageName", "productId", "purchaseOptionId"]
-      },
-      "output": {
-        "ref": "androidpublisher.ListOneTimeProductOffersResponse"
-      },
-      "risk": "read",
-      "description": "Lists all offers under a given app, product, or purchase option.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.activate": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.activate",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}:activate",
-      "params": {
-        "basePlanId": "path",
-        "packageName": "path",
-        "productId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The unique base plan ID of the base plan to activate.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the base plan to activate.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent subscription (ID) of the base plan to activate.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for ActivateBasePlan.",
-            "properties": {
-              "latencyTolerance": {
-                "type": "string",
-                "enum": [
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
-                ],
-                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
-              },
-              "productId": {
-                "type": "string",
-                "description": "Required. The parent subscription (ID) of the base plan to activate."
-              },
-              "basePlanId": {
-                "type": "string",
-                "description": "Required. The unique base plan ID of the base plan to activate."
-              },
-              "packageName": {
-                "type": "string",
-                "description": "Required. The parent app (package name) of the base plan to activate."
-              }
-            },
-            "required": ["productId", "basePlanId", "packageName"]
-          }
-        },
-        "required": ["basePlanId", "packageName", "productId", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.Subscription"
-      },
-      "risk": "write",
-      "description": "Activates a base plan. Once activated, base plans will be available to new subscribers.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.batchMigratePrices": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.batchMigratePrices",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans:batchMigratePrices",
-      "params": {
-        "packageName": "path",
-        "productId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) for which the subscriptions should be created or updated. Must be equal to the package_name field on all the Subscription resources.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent subscription, if all updated offers belong to the same subscription. If this batch update spans multiple subscriptions, set this field to \"-\". Must be set.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchMigrateBasePlanPrices.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. Up to 100 price migration requests. All requests must update different base plans.",
-                "items": {
-                  "ref": "androidpublisher.MigrateBasePlanPricesRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["packageName", "productId", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.BatchMigrateBasePlanPricesResponse"
-      },
-      "risk": "destructive",
-      "description": "Batch variant of the MigrateBasePlanPrices endpoint. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.batchUpdateStates": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.batchUpdateStates",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans:batchUpdateStates",
-      "params": {
-        "productId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent subscription, if all updated base plans belong to the same subscription. If this batch update spans multiple subscriptions, set this field to \"-\". Must be set.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the updated base plans.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchUpdateBasePlanStates.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. The update request list of up to 100 elements. All requests must update different base plans.",
-                "items": {
-                  "ref": "androidpublisher.UpdateBasePlanStateRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["productId", "packageName", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.BatchUpdateBasePlanStatesResponse"
-      },
-      "risk": "write",
-      "description": "Activates or deactivates base plans across one or multiple subscriptions. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.deactivate": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.deactivate",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}:deactivate",
-      "params": {
-        "productId": "path",
-        "basePlanId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent subscription (ID) of the base plan to deactivate.",
-            "minLength": 1
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The unique base plan ID of the base plan to deactivate.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the base plan to deactivate.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for DeactivateBasePlan.",
-            "properties": {
-              "productId": {
-                "type": "string",
-                "description": "Required. The parent subscription (ID) of the base plan to deactivate."
-              },
-              "latencyTolerance": {
-                "type": "string",
-                "enum": [
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
-                ],
-                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
-              },
-              "packageName": {
-                "type": "string",
-                "description": "Required. The parent app (package name) of the base plan to deactivate."
-              },
-              "basePlanId": {
-                "type": "string",
-                "description": "Required. The unique base plan ID of the base plan to deactivate."
-              }
-            },
-            "required": ["productId", "packageName", "basePlanId"]
-          }
-        },
-        "required": ["productId", "basePlanId", "packageName", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.Subscription"
-      },
-      "risk": "write",
-      "description": "Deactivates a base plan. Once deactivated, the base plan will become unavailable to new subscribers, but existing subscribers will maintain their subscription",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.delete": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.delete",
-      "method": "DELETE",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}",
-      "params": {
-        "basePlanId": "path",
-        "packageName": "path",
-        "productId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The unique offer ID of the base plan to delete.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the base plan to delete.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent subscription (ID) of the base plan to delete.",
-            "minLength": 1
-          }
-        },
-        "required": ["basePlanId", "packageName", "productId"]
-      },
-      "output": {
-        "type": "object"
-      },
-      "risk": "destructive",
-      "description": "Deletes a base plan. Can only be done for draft base plans. This action is irreversible.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
-      "empty": true
-    },
-    "monetization.subscriptions.basePlans.migratePrices": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.migratePrices",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}:migratePrices",
-      "params": {
-        "productId": "path",
-        "basePlanId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "string",
-            "description": "Required. The ID of the subscription to update. Must be equal to the product_id field on the Subscription resource.",
-            "minLength": 1
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The unique base plan ID of the base plan to update prices on.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. Package name of the parent app. Must be equal to the package_name field on the Subscription resource.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for MigrateBasePlanPrices.",
-            "properties": {
-              "basePlanId": {
-                "type": "string",
-                "description": "Required. The unique base plan ID of the base plan to update prices on."
-              },
-              "productId": {
-                "type": "string",
-                "description": "Required. The ID of the subscription to update. Must be equal to the product_id field on the Subscription resource."
-              },
-              "latencyTolerance": {
-                "type": "string",
-                "enum": [
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
-                ],
-                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
-              },
-              "regionalPriceMigrations": {
-                "type": "array",
-                "description": "Required. The regional prices to update.",
-                "items": {
-                  "ref": "androidpublisher.RegionalPriceMigrationConfig"
-                }
-              },
-              "packageName": {
-                "type": "string",
-                "description": "Required. Package name of the parent app. Must be equal to the package_name field on the Subscription resource."
-              },
-              "regionsVersion": {
-                "ref": "androidpublisher.RegionsVersion"
-              }
-            },
-            "required": [
-              "basePlanId",
-              "productId",
-              "regionalPriceMigrations",
-              "packageName",
-              "regionsVersion"
-            ]
-          }
-        },
-        "required": ["productId", "basePlanId", "packageName", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.MigrateBasePlanPricesResponse"
-      },
-      "risk": "destructive",
-      "description": "Migrates subscribers from one or more legacy price cohorts to the current price. Requests result in Google Play notifying affected subscribers. Only up to 250 simultaneous legacy price cohorts are supported.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.offers.activate": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.activate",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}:activate",
-      "params": {
-        "basePlanId": "path",
-        "productId": "path",
-        "offerId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The parent base plan (ID) of the offer to activate.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent subscription (ID) of the offer to activate.",
-            "minLength": 1
-          },
-          "offerId": {
-            "type": "string",
-            "description": "Required. The unique offer ID of the offer to activate.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the offer to activate.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for ActivateSubscriptionOffer.",
-            "properties": {
-              "latencyTolerance": {
-                "type": "string",
-                "enum": [
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
-                ],
-                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
-              },
-              "packageName": {
-                "type": "string",
-                "description": "Required. The parent app (package name) of the offer to activate."
-              },
-              "productId": {
-                "type": "string",
-                "description": "Required. The parent subscription (ID) of the offer to activate."
-              },
-              "offerId": {
-                "type": "string",
-                "description": "Required. The unique offer ID of the offer to activate."
-              },
-              "basePlanId": {
-                "type": "string",
-                "description": "Required. The parent base plan (ID) of the offer to activate."
-              }
-            },
-            "required": ["packageName", "productId", "offerId", "basePlanId"]
-          }
-        },
-        "required": [
-          "basePlanId",
-          "productId",
-          "offerId",
-          "packageName",
-          "body"
-        ]
-      },
-      "output": {
-        "ref": "androidpublisher.SubscriptionOffer"
-      },
-      "risk": "write",
-      "description": "Activates a subscription offer. Once activated, subscription offers will be available to new subscribers.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.offers.batchGet": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.batchGet",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers:batchGet",
-      "params": {
-        "packageName": "path",
-        "productId": "path",
-        "basePlanId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) for which the subscriptions should be created or updated. Must be equal to the package_name field on all the requests.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent subscription, if all updated offers belong to the same subscription. If this request spans multiple subscriptions, set this field to \"-\". Must be set.",
-            "minLength": 1
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The parent base plan (ID) for which the offers should be read. May be specified as '-' to read offers from multiple base plans.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchGetSubscriptionOffers endpoint.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. A list of update requests of up to 100 elements. All requests must update different subscriptions.",
-                "items": {
-                  "ref": "androidpublisher.GetSubscriptionOfferRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["packageName", "productId", "basePlanId", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.BatchGetSubscriptionOffersResponse"
-      },
-      "risk": "read",
-      "description": "Reads one or more subscription offers.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.offers.batchUpdate": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.batchUpdate",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers:batchUpdate",
-      "params": {
-        "packageName": "path",
-        "productId": "path",
-        "basePlanId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the updated subscription offers. Must be equal to the package_name field on all the updated SubscriptionOffer resources.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent subscription, if all updated offers belong to the same subscription. If this request spans multiple subscriptions, set this field to \"-\". Must be set.",
-            "minLength": 1
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The parent base plan (ID) for which the offers should be updated. May be specified as '-' to update offers from multiple base plans.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchUpdateSubscriptionOffers.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. A list of update requests of up to 100 elements. All requests must update different subscription offers.",
-                "items": {
-                  "ref": "androidpublisher.UpdateSubscriptionOfferRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["packageName", "productId", "basePlanId", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.BatchUpdateSubscriptionOffersResponse"
-      },
-      "risk": "write",
-      "description": "Updates a batch of subscription offers. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.offers.batchUpdateStates": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.batchUpdateStates",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers:batchUpdateStates",
-      "params": {
-        "packageName": "path",
-        "productId": "path",
-        "basePlanId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the updated subscription offers. Must be equal to the package_name field on all the updated SubscriptionOffer resources.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The product ID of the parent subscription, if all updated offers belong to the same subscription. If this request spans multiple subscriptions, set this field to \"-\". Must be set.",
-            "minLength": 1
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The parent base plan (ID) for which the offers should be updated. May be specified as '-' to update offers from multiple base plans.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for BatchUpdateSubscriptionOfferStates.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. The update request list of up to 100 elements. All requests must update different offers.",
-                "items": {
-                  "ref": "androidpublisher.UpdateSubscriptionOfferStateRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["packageName", "productId", "basePlanId", "body"]
-      },
-      "output": {
-        "ref": "androidpublisher.BatchUpdateSubscriptionOfferStatesResponse"
-      },
-      "risk": "write",
-      "description": "Updates a batch of subscription offer states. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.offers.create": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.create",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers",
-      "params": {
-        "regionsVersion.version": "query",
-        "offerId": "query",
-        "productId": "path",
-        "packageName": "path",
-        "basePlanId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "regionsVersion.version": {
-            "type": "string",
-            "description": "Required. A string representing the version of available regions being used for the specified resource. Regional prices and latest supported version for the resource have to be specified according to the information published in [this article](https://support.google.com/googleplay/android-developer/answer/10532353). Each time the supported locations substantially change, the version will be incremented. Using this field will ensure that creating and updating the resource with an older region's version and set of regional prices and currencies will succeed even though a new version is available."
-          },
-          "offerId": {
-            "type": "string",
-            "description": "Required. The ID to use for the offer. For the requirements on this format, see the documentation of the offer_id field on the SubscriptionOffer resource."
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent subscription (ID) for which the offer should be created. Must be equal to the product_id field on the SubscriptionOffer resource.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) for which the offer should be created. Must be equal to the package_name field on the Subscription resource.",
-            "minLength": 1
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The parent base plan (ID) for which the offer should be created. Must be equal to the base_plan_id field on the SubscriptionOffer resource.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "A single, temporary offer",
-            "properties": {
-              "targeting": {
-                "ref": "androidpublisher.SubscriptionOfferTargeting"
-              },
-              "startTime": {
-                "type": "string",
-                "format": "google-datetime",
-                "description": "Optional. The timestamp when this subscription offer becomes available to eligible users. Optional. If unset, it becomes active depending on the state of the offer."
-              },
-              "regionalConfigs": {
-                "type": "array",
-                "description": "Required. The region-specific configuration of this offer. Must contain at least one entry.",
-                "items": {
-                  "ref": "androidpublisher.RegionalSubscriptionOfferConfig"
-                }
-              },
-              "packageName": {
-                "type": "string",
-                "description": "Required. Immutable. The package name of the app the parent subscription belongs to."
-              },
-              "phases": {
-                "type": "array",
-                "description": "Required. The phases of this subscription offer. Must contain at least one and at most two entries. Users will always receive all these phases in the specified order.",
-                "items": {
-                  "ref": "androidpublisher.SubscriptionOfferPhase"
-                }
-              },
-              "endTime": {
-                "type": "string",
-                "format": "google-datetime",
-                "description": "Optional. The timestamp when this subscription offer ceases to be available regardless of the state of the offer. If unset, the offer has no end date."
-              },
-              "basePlanId": {
-                "type": "string",
-                "description": "Required. Immutable. The ID of the base plan to which this offer is an extension."
-              },
-              "otherRegionsConfig": {
-                "ref": "androidpublisher.OtherRegionsSubscriptionOfferConfig"
-              },
-              "offerId": {
-                "type": "string",
-                "description": "Required. Immutable. Unique ID of this subscription offer. Must be unique within the base plan."
-              },
-              "productId": {
-                "type": "string",
-                "description": "Required. Immutable. The ID of the parent subscription this offer belongs to."
-              },
-              "offerTags": {
-                "type": "array",
-                "description": "List of up to 20 custom tags specified for this offer, and returned to the app through the billing library.",
-                "items": {
-                  "ref": "androidpublisher.OfferTag"
-                }
-              }
-            },
-            "required": [
-              "regionalConfigs",
-              "packageName",
-              "phases",
-              "basePlanId",
-              "offerId",
-              "productId"
-            ]
-          }
-        },
-        "required": [
-          "regionsVersion.version",
-          "offerId",
-          "productId",
-          "packageName",
-          "basePlanId",
-          "body"
-        ]
-      },
-      "output": {
-        "ref": "androidpublisher.SubscriptionOffer"
-      },
-      "risk": "write",
-      "description": "Creates a new subscription offer. Only auto-renewing base plans can have subscription offers. The offer state will be DRAFT until it is activated.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.offers.deactivate": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.deactivate",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}:deactivate",
-      "params": {
-        "productId": "path",
-        "basePlanId": "path",
-        "offerId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent subscription (ID) of the offer to deactivate.",
-            "minLength": 1
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The parent base plan (ID) of the offer to deactivate.",
-            "minLength": 1
-          },
-          "offerId": {
-            "type": "string",
-            "description": "Required. The unique offer ID of the offer to deactivate.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the offer to deactivate.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for DeactivateSubscriptionOffer.",
-            "properties": {
-              "productId": {
-                "type": "string",
-                "description": "Required. The parent subscription (ID) of the offer to deactivate."
-              },
-              "latencyTolerance": {
-                "type": "string",
-                "enum": [
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
-                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
-                ],
-                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
-              },
-              "packageName": {
-                "type": "string",
-                "description": "Required. The parent app (package name) of the offer to deactivate."
-              },
-              "offerId": {
-                "type": "string",
-                "description": "Required. The unique offer ID of the offer to deactivate."
-              },
-              "basePlanId": {
-                "type": "string",
-                "description": "Required. The parent base plan (ID) of the offer to deactivate."
-              }
-            },
-            "required": ["productId", "packageName", "offerId", "basePlanId"]
-          }
-        },
-        "required": [
-          "productId",
-          "basePlanId",
-          "offerId",
-          "packageName",
-          "body"
-        ]
-      },
-      "output": {
-        "ref": "androidpublisher.SubscriptionOffer"
-      },
-      "risk": "write",
-      "description": "Deactivates a subscription offer. Once deactivated, existing subscribers will maintain their subscription, but the offer will become unavailable to new subscribers.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.offers.delete": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.delete",
-      "method": "DELETE",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}",
-      "params": {
-        "basePlanId": "path",
-        "productId": "path",
-        "packageName": "path",
-        "offerId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The parent base plan (ID) of the offer to delete.",
-            "minLength": 1
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent subscription (ID) of the offer to delete.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the offer to delete.",
-            "minLength": 1
-          },
-          "offerId": {
-            "type": "string",
-            "description": "Required. The unique offer ID of the offer to delete.",
-            "minLength": 1
-          }
-        },
-        "required": ["basePlanId", "productId", "packageName", "offerId"]
-      },
-      "output": {
-        "type": "object"
-      },
-      "risk": "destructive",
-      "description": "Deletes a subscription offer. Can only be done for draft offers. This action is irreversible.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
-      "empty": true
-    },
-    "monetization.subscriptions.basePlans.offers.get": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.get",
-      "method": "GET",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}",
-      "params": {
-        "productId": "path",
-        "offerId": "path",
-        "basePlanId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent subscription (ID) of the offer to get.",
-            "minLength": 1
-          },
-          "offerId": {
-            "type": "string",
-            "description": "Required. The unique offer ID of the offer to get.",
-            "minLength": 1
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The parent base plan (ID) of the offer to get.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) of the offer to get.",
-            "minLength": 1
-          }
-        },
-        "required": ["productId", "offerId", "basePlanId", "packageName"]
-      },
-      "output": {
-        "ref": "androidpublisher.SubscriptionOffer"
-      },
-      "risk": "read",
-      "description": "Reads a single offer",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.offers.list": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.list",
-      "method": "GET",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers",
-      "params": {
-        "packageName": "path",
-        "pageToken": "query",
-        "productId": "path",
-        "pageSize": "query",
-        "basePlanId": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "packageName": {
-            "type": "string",
-            "description": "Required. The parent app (package name) for which the subscriptions should be read.",
-            "minLength": 1
-          },
-          "pageToken": {
-            "type": "string",
-            "description": "A page token, received from a previous `ListSubscriptionsOffers` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListSubscriptionOffers` must match the call that provided the page token."
-          },
-          "productId": {
-            "type": "string",
-            "description": "Required. The parent subscription (ID) for which the offers should be read. May be specified as '-' to read all offers under an app.",
-            "minLength": 1
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32",
-            "description": "The maximum number of subscriptions to return. The service may return fewer than this value. If unspecified, at most 50 subscriptions will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000."
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. The parent base plan (ID) for which the offers should be read. May be specified as '-' to read all offers under a subscription or an app. Must be specified as '-' if product_id is specified as '-'.",
-            "minLength": 1
-          }
-        },
-        "required": ["packageName", "productId", "basePlanId"]
-      },
-      "output": {
-        "ref": "androidpublisher.ListSubscriptionOffersResponse"
-      },
-      "risk": "read",
-      "description": "Lists all offers under a given subscription.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "monetization.subscriptions.basePlans.offers.patch": {
-      "specId": "androidpublisher.monetization.subscriptions.basePlans.offers.patch",
-      "method": "PATCH",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers/{offerId}",
-      "params": {
-        "productId": "path",
-        "latencyTolerance": "query",
-        "regionsVersion.version": "query",
-        "allowMissing": "query",
-        "updateMask": "query",
-        "basePlanId": "path",
-        "offerId": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "string",
-            "description": "Required. Immutable. The ID of the parent subscription this offer belongs to.",
-            "minLength": 1
-          },
-          "latencyTolerance": {
-            "type": "string",
-            "enum": [
-              "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
-              "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
-              "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
-            ],
-            "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
-          },
-          "regionsVersion.version": {
-            "type": "string",
-            "description": "Required. A string representing the version of available regions being used for the specified resource. Regional prices and latest supported version for the resource have to be specified according to the information published in [this article](https://support.google.com/googleplay/android-developer/answer/10532353). Each time the supported locations substantially change, the version will be incremented. Using this field will ensure that creating and updating the resource with an older region's version and set of regional prices and currencies will succeed even though a new version is available."
-          },
-          "allowMissing": {
-            "type": "boolean",
-            "description": "Optional. If set to true, and the subscription offer with the given package_name, product_id, base_plan_id and offer_id doesn't exist, an offer will be created. If a new offer is created, update_mask is ignored."
-          },
-          "updateMask": {
-            "type": "string",
-            "format": "google-fieldmask",
-            "description": "Required. The list of fields to be updated."
-          },
-          "basePlanId": {
-            "type": "string",
-            "description": "Required. Immutable. The ID of the base plan to which this offer is an extension.",
-            "minLength": 1
-          },
-          "offerId": {
-            "type": "string",
-            "description": "Required. Immutable. Unique ID of this subscription offer. Must be unique within the base plan.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "Required. Immutable. The package name of the app the parent subscription belongs to.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "A single, temporary offer",
-            "properties": {
-              "targeting": {
-                "ref": "androidpublisher.SubscriptionOfferTargeting"
-              },
-              "startTime": {
-                "type": "string",
-                "format": "google-datetime",
-                "description": "Optional. The timestamp when this subscription offer becomes available to eligible users. Optional. If unset, it becomes active depending on the state of the offer."
-              },
-              "regionalConfigs": {
-                "type": "array",
-                "description": "Required. The region-specific configuration of this offer. Must contain at least one entry.",
-                "items": {
-                  "ref": "androidpublisher.RegionalSubscriptionOfferConfig"
-                }
-              },
-              "packageName": {
-                "type": "string",
-                "description": "Required. Immutable. The package name of the app the parent subscription belongs to."
-              },
-              "phases": {
-                "type": "array",
-                "description": "Required. The phases of this subscription offer. Must contain at least one and at most two entries. Users will always receive all these phases in the specified order.",
-                "items": {
-                  "ref": "androidpublisher.SubscriptionOfferPhase"
-                }
-              },
-              "endTime": {
-                "type": "string",
-                "format": "google-datetime",
-                "description": "Optional. The timestamp when this subscription offer ceases to be available regardless of the state of the offer. If unset, the offer has no end date."
-              },
-              "basePlanId": {
-                "type": "string",
-                "description": "Required. Immutable. The ID of the base plan to which this offer is an extension."
-              },
-              "otherRegionsConfig": {
-                "ref": "androidpublisher.OtherRegionsSubscriptionOfferConfig"
-              },
-              "offerId": {
-                "type": "string",
-                "description": "Required. Immutable. Unique ID of this subscription offer. Must be unique within the base plan."
-              },
-              "productId": {
-                "type": "string",
-                "description": "Required. Immutable. The ID of the parent subscription this offer belongs to."
-              },
-              "offerTags": {
-                "type": "array",
-                "description": "List of up to 20 custom tags specified for this offer, and returned to the app through the billing library.",
-                "items": {
-                  "ref": "androidpublisher.OfferTag"
-                }
-              }
-            },
-            "required": [
-              "regionalConfigs",
-              "packageName",
-              "phases",
-              "basePlanId",
-              "offerId",
-              "productId"
-            ]
-          }
-        },
-        "required": [
-          "productId",
-          "regionsVersion.version",
-          "updateMask",
-          "basePlanId",
-          "offerId",
-          "packageName",
-          "body"
-        ]
-      },
-      "output": {
-        "ref": "androidpublisher.SubscriptionOffer"
-      },
-      "risk": "write",
-      "description": "Updates an existing subscription offer.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
     "monetization.subscriptions.batchGet": {
@@ -5771,6 +4745,99 @@
       "description": "Updates an existing subscription.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
+    "oneTimeProducts.purchaseOptions.batchUpdateStates": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.batchUpdateStates",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions:batchUpdateStates",
+      "params": {
+        "packageName": "path",
+        "productId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the updated purchase options.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent one-time product, if all updated purchase options belong to the same one-time product. If this batch update spans multiple one-time products, set this field to \"-\".",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchUpdatePurchaseOptionStates.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. The update request list of up to 100 elements. All requests must update different purchase options.",
+                "items": {
+                  "ref": "androidpublisher.UpdatePurchaseOptionStateRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["packageName", "productId", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.BatchUpdatePurchaseOptionStatesResponse"
+      },
+      "risk": "destructive",
+      "description": "Activates or deactivates purchase options across one or multiple one-time products.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "oneTimeProducts.purchaseOptions.deleteMany": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.batchDelete",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions:batchDelete",
+      "params": {
+        "packageName": "path",
+        "productId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the purchase options to delete.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent one-time product, if all purchase options to delete belong to the same one-time product. If this batch delete spans multiple one-time products, set this field to \"-\".",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchDeletePurchaseOption.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. A list of delete requests of up to 100 elements. All requests must delete purchase options from different one-time products.",
+                "items": {
+                  "ref": "androidpublisher.DeletePurchaseOptionRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["packageName", "productId", "body"]
+      },
+      "output": {
+        "type": "object"
+      },
+      "risk": "destructive",
+      "description": "Deletes purchase options across one or multiple one-time products. By default this operation will fail if there are any existing offers under the deleted purchase options. Use the force parameter to override the default behavior.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
+    },
     "orders.batchGet": {
       "specId": "androidpublisher.orders.batchget",
       "method": "GET",
@@ -5950,6 +5017,557 @@
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "empty": true
     },
+    "purchaseOptions.offers.activate": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.activate",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers/{offerId}:activate",
+      "params": {
+        "packageName": "path",
+        "offerId": "path",
+        "purchaseOptionId": "path",
+        "productId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the offer to activate.",
+            "minLength": 1
+          },
+          "offerId": {
+            "type": "string",
+            "description": "Required. The offer ID of the offer to activate.",
+            "minLength": 1
+          },
+          "purchaseOptionId": {
+            "type": "string",
+            "description": "Required. The parent purchase option (ID) of the offer to activate.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent one-time product (ID) of the offer to activate.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for ActivateOneTimeProductOffer.",
+            "properties": {
+              "packageName": {
+                "type": "string",
+                "description": "Required. The parent app (package name) of the offer to activate."
+              },
+              "latencyTolerance": {
+                "type": "string",
+                "enum": [
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
+                ],
+                "description": "Optional. The latency tolerance for the propagation of this update. Defaults to latency-sensitive."
+              },
+              "productId": {
+                "type": "string",
+                "description": "Required. The parent one-time product (ID) of the offer to activate."
+              },
+              "offerId": {
+                "type": "string",
+                "description": "Required. The offer ID of the offer to activate."
+              },
+              "purchaseOptionId": {
+                "type": "string",
+                "description": "Required. The parent purchase option (ID) of the offer to activate."
+              }
+            },
+            "required": [
+              "packageName",
+              "productId",
+              "offerId",
+              "purchaseOptionId"
+            ]
+          }
+        },
+        "required": [
+          "packageName",
+          "offerId",
+          "purchaseOptionId",
+          "productId",
+          "body"
+        ]
+      },
+      "output": {
+        "ref": "androidpublisher.OneTimeProductOffer"
+      },
+      "risk": "destructive",
+      "description": "Activates a one-time product offer.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "purchaseOptions.offers.batchGet": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.batchGet",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers:batchGet",
+      "params": {
+        "purchaseOptionId": "path",
+        "productId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "purchaseOptionId": {
+            "type": "string",
+            "description": "Required. The parent purchase option (ID) for which the offers should be retrieved. May be specified as '-' to retrieve offers from multiple purchase options.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent one-time product, if all offers belong to the same product. If this request spans multiple one-time products, set this field to \"-\".",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the offers to retrieve. Must be equal to the package_name field on all the requests.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for the BatchGetOneTimeProductOffers endpoint.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. A list of get requests of up to 100 elements. All requests must retrieve different offers.",
+                "items": {
+                  "ref": "androidpublisher.GetOneTimeProductOfferRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["purchaseOptionId", "productId", "packageName", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.BatchGetOneTimeProductOffersResponse"
+      },
+      "risk": "read",
+      "description": "Reads one or more one-time product offers.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "purchaseOptions.offers.batchUpdate": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.batchUpdate",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers:batchUpdate",
+      "params": {
+        "purchaseOptionId": "path",
+        "productId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "purchaseOptionId": {
+            "type": "string",
+            "description": "Required. The parent purchase option (ID) for which the offers should be updated. May be specified as '-' to update offers from multiple purchase options.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent one-time product, if all updated offers belong to the same product. If this request spans multiple one-time products, set this field to \"-\".",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the updated offers. Must be equal to the package_name field on all the updated OneTimeProductOffer resources.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchUpdateOneTimeProductOffers.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. A list of update requests of up to 100 elements. All requests must update different offers.",
+                "items": {
+                  "ref": "androidpublisher.UpdateOneTimeProductOfferRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["purchaseOptionId", "productId", "packageName", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.BatchUpdateOneTimeProductOffersResponse"
+      },
+      "risk": "write",
+      "description": "Creates or updates one or more one-time product offers.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "purchaseOptions.offers.batchUpdateStates": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.batchUpdateStates",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers:batchUpdateStates",
+      "params": {
+        "productId": "path",
+        "purchaseOptionId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent one-time product, if all updated offers belong to the same one-time product. If this batch update spans multiple one-time products, set this field to \"-\".",
+            "minLength": 1
+          },
+          "purchaseOptionId": {
+            "type": "string",
+            "description": "Required. The purchase option ID of the parent purchase option, if all updated offers belong to the same purchase option. If this batch update spans multiple purchase options, set this field to \"-\".",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the updated one-time product offers.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchUpdateOneTimeProductOfferStates.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. The update request list of up to 100 elements. All requests must update different offers.",
+                "items": {
+                  "ref": "androidpublisher.UpdateOneTimeProductOfferStateRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["productId", "purchaseOptionId", "packageName", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.BatchUpdateOneTimeProductOfferStatesResponse"
+      },
+      "risk": "destructive",
+      "description": "Updates a batch of one-time product offer states.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "purchaseOptions.offers.cancel": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.cancel",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers/{offerId}:cancel",
+      "params": {
+        "packageName": "path",
+        "productId": "path",
+        "offerId": "path",
+        "purchaseOptionId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the offer to cancel.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent one-time product (ID) of the offer to cancel.",
+            "minLength": 1
+          },
+          "offerId": {
+            "type": "string",
+            "description": "Required. The offer ID of the offer to cancel.",
+            "minLength": 1
+          },
+          "purchaseOptionId": {
+            "type": "string",
+            "description": "Required. The parent purchase option (ID) of the offer to cancel.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for CancelOneTimeProductOffer.",
+            "properties": {
+              "offerId": {
+                "type": "string",
+                "description": "Required. The offer ID of the offer to cancel."
+              },
+              "latencyTolerance": {
+                "type": "string",
+                "enum": [
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
+                ],
+                "description": "Optional. The latency tolerance for the propagation of this update. Defaults to latency-sensitive."
+              },
+              "purchaseOptionId": {
+                "type": "string",
+                "description": "Required. The parent purchase option (ID) of the offer to cancel."
+              },
+              "productId": {
+                "type": "string",
+                "description": "Required. The parent one-time product (ID) of the offer to cancel."
+              },
+              "packageName": {
+                "type": "string",
+                "description": "Required. The parent app (package name) of the offer to cancel."
+              }
+            },
+            "required": [
+              "offerId",
+              "purchaseOptionId",
+              "productId",
+              "packageName"
+            ]
+          }
+        },
+        "required": [
+          "packageName",
+          "productId",
+          "offerId",
+          "purchaseOptionId",
+          "body"
+        ]
+      },
+      "output": {
+        "ref": "androidpublisher.OneTimeProductOffer"
+      },
+      "risk": "destructive",
+      "description": "Cancels a one-time product offer.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "purchaseOptions.offers.deactivate": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.deactivate",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers/{offerId}:deactivate",
+      "params": {
+        "offerId": "path",
+        "purchaseOptionId": "path",
+        "productId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string",
+            "description": "Required. The offer ID of the offer to deactivate.",
+            "minLength": 1
+          },
+          "purchaseOptionId": {
+            "type": "string",
+            "description": "Required. The parent purchase option (ID) of the offer to deactivate.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent one-time product (ID) of the offer to deactivate.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the offer to deactivate.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for DeactivateOneTimeProductOffer.",
+            "properties": {
+              "purchaseOptionId": {
+                "type": "string",
+                "description": "Required. The parent purchase option (ID) of the offer to deactivate."
+              },
+              "offerId": {
+                "type": "string",
+                "description": "Required. The offer ID of the offer to deactivate."
+              },
+              "latencyTolerance": {
+                "type": "string",
+                "enum": [
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
+                ],
+                "description": "Optional. The latency tolerance for the propagation of this update. Defaults to latency-sensitive."
+              },
+              "productId": {
+                "type": "string",
+                "description": "Required. The parent one-time product (ID) of the offer to deactivate."
+              },
+              "packageName": {
+                "type": "string",
+                "description": "Required. The parent app (package name) of the offer to deactivate."
+              }
+            },
+            "required": [
+              "purchaseOptionId",
+              "offerId",
+              "productId",
+              "packageName"
+            ]
+          }
+        },
+        "required": [
+          "offerId",
+          "purchaseOptionId",
+          "productId",
+          "packageName",
+          "body"
+        ]
+      },
+      "output": {
+        "ref": "androidpublisher.OneTimeProductOffer"
+      },
+      "risk": "destructive",
+      "description": "Deactivates a one-time product offer.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "purchaseOptions.offers.deleteMany": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.batchDelete",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers:batchDelete",
+      "params": {
+        "purchaseOptionId": "path",
+        "productId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "purchaseOptionId": {
+            "type": "string",
+            "description": "Required. The parent purchase option (ID) for which the offers should be deleted. May be specified as '-' to delete offers from multiple purchase options.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent one-time product, if all offers to delete belong to the same product. If this request spans multiple one-time products, set this field to \"-\".",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the offers to delete. Must be equal to the package_name field on all the requests.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchDeleteOneTimeProductOffers.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. A list of delete requests of up to 100 elements. All requests must correspond to different offers.",
+                "items": {
+                  "ref": "androidpublisher.DeleteOneTimeProductOfferRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["purchaseOptionId", "productId", "packageName", "body"]
+      },
+      "output": {
+        "type": "object"
+      },
+      "risk": "destructive",
+      "description": "Deletes one or more one-time product offers.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
+    },
+    "purchaseOptions.offers.list": {
+      "specId": "androidpublisher.monetization.onetimeproducts.purchaseOptions.offers.list",
+      "method": "GET",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/oneTimeProducts/{productId}/purchaseOptions/{purchaseOptionId}/offers",
+      "params": {
+        "packageName": "path",
+        "productId": "path",
+        "pageToken": "query",
+        "pageSize": "query",
+        "purchaseOptionId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) for which the offers should be read.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent one-time product (ID) for which the offers should be read. May be specified as '-' to read all offers under an app.",
+            "minLength": 1
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Optional. A page token, received from a previous `ListOneTimeProductOffers` call. Provide this to retrieve the subsequent page. When paginating, product_id, package_name and purchase_option_id provided to `ListOneTimeProductOffersRequest` must match the call that provided the page token."
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Optional. The maximum number of offers to return. The service may return fewer than this value. If unspecified, at most 50 offers will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000."
+          },
+          "purchaseOptionId": {
+            "type": "string",
+            "description": "Required. The parent purchase option (ID) for which the offers should be read. May be specified as '-' to read all offers under a one-time product or an app. Must be specified as '-' if product_id is specified as '-'.",
+            "minLength": 1
+          }
+        },
+        "required": ["packageName", "productId", "purchaseOptionId"]
+      },
+      "output": {
+        "ref": "androidpublisher.ListOneTimeProductOffersResponse"
+      },
+      "risk": "read",
+      "description": "Lists all offers under a given app, product, or purchase option.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "purchases.oneTimePurchases.get": {
+      "specId": "androidpublisher.purchases.productsv2.getproductpurchasev2",
+      "method": "GET",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/purchases/productsv2/tokens/{token}",
+      "params": {
+        "token": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token provided to the user's device when the inapp product was purchased.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "The package name of the application the inapp product was sold in (for example, 'com.some.thing').",
+            "minLength": 1
+          }
+        },
+        "required": ["token", "packageName"]
+      },
+      "output": {
+        "ref": "androidpublisher.ProductPurchaseV2"
+      },
+      "risk": "read",
+      "description": "Checks the purchase and consumption status of an inapp item.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
     "purchases.products.acknowledge": {
       "specId": "androidpublisher.purchases.products.acknowledge",
       "method": "POST",
@@ -5995,7 +5613,7 @@
       "output": {
         "type": "object"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Acknowledges a purchase of an inapp item.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "empty": true
@@ -6077,92 +5695,7 @@
       "description": "Checks the purchase and consumption status of an inapp item.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "purchases.productsV2.get": {
-      "specId": "androidpublisher.purchases.productsv2.getproductpurchasev2",
-      "method": "GET",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/purchases/productsv2/tokens/{token}",
-      "params": {
-        "token": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "description": "The token provided to the user's device when the inapp product was purchased.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "The package name of the application the inapp product was sold in (for example, 'com.some.thing').",
-            "minLength": 1
-          }
-        },
-        "required": ["token", "packageName"]
-      },
-      "output": {
-        "ref": "androidpublisher.ProductPurchaseV2"
-      },
-      "risk": "read",
-      "description": "Checks the purchase and consumption status of an inapp item.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
-    },
-    "purchases.subscriptions.acknowledge": {
-      "specId": "androidpublisher.purchases.subscriptions.acknowledge",
-      "method": "POST",
-      "base": "https://androidpublisher.googleapis.com/",
-      "path": "androidpublisher/v3/applications/{packageName}/purchases/subscriptions/{subscriptionId}/tokens/{token}:acknowledge",
-      "params": {
-        "subscriptionId": "path",
-        "token": "path",
-        "packageName": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "subscriptionId": {
-            "type": "string",
-            "description": "Note: Since May 21, 2025, subscription_id is not required, and not recommended for subscription with add-ons. The purchased subscription ID (for example, 'monthly001').",
-            "minLength": 1
-          },
-          "token": {
-            "type": "string",
-            "description": "The token provided to the user's device when the subscription was purchased.",
-            "minLength": 1
-          },
-          "packageName": {
-            "type": "string",
-            "description": "The package name of the application for which this subscription was purchased (for example, 'com.some.thing').",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request for the purchases.subscriptions.acknowledge API.",
-            "properties": {
-              "externalAccountIds": {
-                "ref": "androidpublisher.ExternalAccountIds"
-              },
-              "developerPayload": {
-                "type": "string",
-                "description": "Payload to attach to the purchase."
-              }
-            },
-            "required": []
-          }
-        },
-        "required": ["subscriptionId", "token", "packageName"]
-      },
-      "output": {
-        "type": "object"
-      },
-      "risk": "write",
-      "description": "Acknowledges a subscription purchase.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
-      "empty": true
-    },
-    "purchases.subscriptionsV2.activateoffertargeting": {
+    "purchases.subscriptionPurchases.activateOfferTargeting": {
       "specId": "androidpublisher.purchases.subscriptionsv2.activateoffertargeting",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -6205,7 +5738,7 @@
       "description": "Activates targeting for a specific offer.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "purchases.subscriptionsV2.cancel": {
+    "purchases.subscriptionPurchases.cancel": {
       "specId": "androidpublisher.purchases.subscriptionsv2.cancel",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -6247,7 +5780,7 @@
       "description": "Cancel a subscription purchase for the user.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "purchases.subscriptionsV2.cancelplantransition": {
+    "purchases.subscriptionPurchases.cancelPlanTransition": {
       "specId": "androidpublisher.purchases.subscriptionsv2.cancelplantransition",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -6294,7 +5827,7 @@
       "description": "Cancel a plan transition for a subscription.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "purchases.subscriptionsV2.deactivateoffertargeting": {
+    "purchases.subscriptionPurchases.deactivateOfferTargeting": {
       "specId": "androidpublisher.purchases.subscriptionsv2.deactivateoffertargeting",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -6337,7 +5870,7 @@
       "description": "Deactivates targeting for a specific offer.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "purchases.subscriptionsV2.defer": {
+    "purchases.subscriptionPurchases.defer": {
       "specId": "androidpublisher.purchases.subscriptionsv2.defer",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -6375,11 +5908,11 @@
       "output": {
         "ref": "androidpublisher.DeferSubscriptionPurchaseResponse"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Defers the renewal of a subscription.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "purchases.subscriptionsV2.get": {
+    "purchases.subscriptionPurchases.get": {
       "specId": "androidpublisher.purchases.subscriptionsv2.get",
       "method": "GET",
       "base": "https://androidpublisher.googleapis.com/",
@@ -6411,7 +5944,7 @@
       "description": "Get metadata about a subscription",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "purchases.subscriptionsV2.revoke": {
+    "purchases.subscriptionPurchases.revoke": {
       "specId": "androidpublisher.purchases.subscriptionsv2.revoke",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -6453,7 +5986,7 @@
       "description": "Revoke a subscription purchase for the user.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
-    "purchases.subscriptionsV2.scheduleplantransition": {
+    "purchases.subscriptionPurchases.schedulePlanTransition": {
       "specId": "androidpublisher.purchases.subscriptionsv2.scheduleplantransition",
       "method": "POST",
       "base": "https://androidpublisher.googleapis.com/",
@@ -6507,9 +6040,62 @@
       "output": {
         "ref": "androidpublisher.SchedulePlanTransitionResponse"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Schedule a plan transition for a subscription.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "purchases.subscriptions.acknowledge": {
+      "specId": "androidpublisher.purchases.subscriptions.acknowledge",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/purchases/subscriptions/{subscriptionId}/tokens/{token}:acknowledge",
+      "params": {
+        "subscriptionId": "path",
+        "token": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "description": "Note: Since May 21, 2025, subscription_id is not required, and not recommended for subscription with add-ons. The purchased subscription ID (for example, 'monthly001').",
+            "minLength": 1
+          },
+          "token": {
+            "type": "string",
+            "description": "The token provided to the user's device when the subscription was purchased.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "The package name of the application for which this subscription was purchased (for example, 'com.some.thing').",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request for the purchases.subscriptions.acknowledge API.",
+            "properties": {
+              "externalAccountIds": {
+                "ref": "androidpublisher.ExternalAccountIds"
+              },
+              "developerPayload": {
+                "type": "string",
+                "description": "Payload to attach to the purchase."
+              }
+            },
+            "required": []
+          }
+        },
+        "required": ["subscriptionId", "token", "packageName"]
+      },
+      "output": {
+        "type": "object"
+      },
+      "risk": "destructive",
+      "description": "Acknowledges a subscription purchase.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
     },
     "purchases.voidedPurchases.list": {
       "specId": "androidpublisher.purchases.voidedpurchases.list",
@@ -6705,6 +6291,351 @@
       "description": "Replies to a single review, or updates an existing reply.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
+    "subscriptions.basePlans.activate": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.activate",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}:activate",
+      "params": {
+        "basePlanId": "path",
+        "packageName": "path",
+        "productId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The unique base plan ID of the base plan to activate.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the base plan to activate.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent subscription (ID) of the base plan to activate.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for ActivateBasePlan.",
+            "properties": {
+              "latencyTolerance": {
+                "type": "string",
+                "enum": [
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
+                ],
+                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
+              },
+              "productId": {
+                "type": "string",
+                "description": "Required. The parent subscription (ID) of the base plan to activate."
+              },
+              "basePlanId": {
+                "type": "string",
+                "description": "Required. The unique base plan ID of the base plan to activate."
+              },
+              "packageName": {
+                "type": "string",
+                "description": "Required. The parent app (package name) of the base plan to activate."
+              }
+            },
+            "required": ["productId", "basePlanId", "packageName"]
+          }
+        },
+        "required": ["basePlanId", "packageName", "productId", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.Subscription"
+      },
+      "risk": "destructive",
+      "description": "Activates a base plan. Once activated, base plans will be available to new subscribers.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "subscriptions.basePlans.batchMigratePrices": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.batchMigratePrices",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans:batchMigratePrices",
+      "params": {
+        "packageName": "path",
+        "productId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) for which the subscriptions should be created or updated. Must be equal to the package_name field on all the Subscription resources.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent subscription, if all updated offers belong to the same subscription. If this batch update spans multiple subscriptions, set this field to \"-\". Must be set.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchMigrateBasePlanPrices.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. Up to 100 price migration requests. All requests must update different base plans.",
+                "items": {
+                  "ref": "androidpublisher.MigrateBasePlanPricesRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["packageName", "productId", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.BatchMigrateBasePlanPricesResponse"
+      },
+      "risk": "destructive",
+      "description": "Batch variant of the MigrateBasePlanPrices endpoint. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "subscriptions.basePlans.batchUpdateStates": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.batchUpdateStates",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans:batchUpdateStates",
+      "params": {
+        "productId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Required. The product ID of the parent subscription, if all updated base plans belong to the same subscription. If this batch update spans multiple subscriptions, set this field to \"-\". Must be set.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the updated base plans.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for BatchUpdateBasePlanStates.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. The update request list of up to 100 elements. All requests must update different base plans.",
+                "items": {
+                  "ref": "androidpublisher.UpdateBasePlanStateRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["productId", "packageName", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.BatchUpdateBasePlanStatesResponse"
+      },
+      "risk": "destructive",
+      "description": "Activates or deactivates base plans across one or multiple subscriptions. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "subscriptions.basePlans.deactivate": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.deactivate",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}:deactivate",
+      "params": {
+        "productId": "path",
+        "basePlanId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent subscription (ID) of the base plan to deactivate.",
+            "minLength": 1
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The unique base plan ID of the base plan to deactivate.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the base plan to deactivate.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for DeactivateBasePlan.",
+            "properties": {
+              "productId": {
+                "type": "string",
+                "description": "Required. The parent subscription (ID) of the base plan to deactivate."
+              },
+              "latencyTolerance": {
+                "type": "string",
+                "enum": [
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
+                ],
+                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
+              },
+              "packageName": {
+                "type": "string",
+                "description": "Required. The parent app (package name) of the base plan to deactivate."
+              },
+              "basePlanId": {
+                "type": "string",
+                "description": "Required. The unique base plan ID of the base plan to deactivate."
+              }
+            },
+            "required": ["productId", "packageName", "basePlanId"]
+          }
+        },
+        "required": ["productId", "basePlanId", "packageName", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.Subscription"
+      },
+      "risk": "destructive",
+      "description": "Deactivates a base plan. Once deactivated, the base plan will become unavailable to new subscribers, but existing subscribers will maintain their subscription",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
+    "subscriptions.basePlans.delete": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.delete",
+      "method": "DELETE",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}",
+      "params": {
+        "basePlanId": "path",
+        "packageName": "path",
+        "productId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The unique offer ID of the base plan to delete.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. The parent app (package name) of the base plan to delete.",
+            "minLength": 1
+          },
+          "productId": {
+            "type": "string",
+            "description": "Required. The parent subscription (ID) of the base plan to delete.",
+            "minLength": 1
+          }
+        },
+        "required": ["basePlanId", "packageName", "productId"]
+      },
+      "output": {
+        "type": "object"
+      },
+      "risk": "destructive",
+      "description": "Deletes a base plan. Can only be done for draft base plans. This action is irreversible.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
+    },
+    "subscriptions.basePlans.migratePrices": {
+      "specId": "androidpublisher.monetization.subscriptions.basePlans.migratePrices",
+      "method": "POST",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}:migratePrices",
+      "params": {
+        "productId": "path",
+        "basePlanId": "path",
+        "packageName": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Required. The ID of the subscription to update. Must be equal to the product_id field on the Subscription resource.",
+            "minLength": 1
+          },
+          "basePlanId": {
+            "type": "string",
+            "description": "Required. The unique base plan ID of the base plan to update prices on.",
+            "minLength": 1
+          },
+          "packageName": {
+            "type": "string",
+            "description": "Required. Package name of the parent app. Must be equal to the package_name field on the Subscription resource.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for MigrateBasePlanPrices.",
+            "properties": {
+              "basePlanId": {
+                "type": "string",
+                "description": "Required. The unique base plan ID of the base plan to update prices on."
+              },
+              "productId": {
+                "type": "string",
+                "description": "Required. The ID of the subscription to update. Must be equal to the product_id field on the Subscription resource."
+              },
+              "latencyTolerance": {
+                "type": "string",
+                "enum": [
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE",
+                  "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"
+                ],
+                "description": "Optional. The latency tolerance for the propagation of this product update. Defaults to latency-sensitive."
+              },
+              "regionalPriceMigrations": {
+                "type": "array",
+                "description": "Required. The regional prices to update.",
+                "items": {
+                  "ref": "androidpublisher.RegionalPriceMigrationConfig"
+                }
+              },
+              "packageName": {
+                "type": "string",
+                "description": "Required. Package name of the parent app. Must be equal to the package_name field on the Subscription resource."
+              },
+              "regionsVersion": {
+                "ref": "androidpublisher.RegionsVersion"
+              }
+            },
+            "required": [
+              "basePlanId",
+              "productId",
+              "regionalPriceMigrations",
+              "packageName",
+              "regionsVersion"
+            ]
+          }
+        },
+        "required": ["productId", "basePlanId", "packageName", "body"]
+      },
+      "output": {
+        "ref": "androidpublisher.MigrateBasePlanPricesResponse"
+      },
+      "risk": "destructive",
+      "description": "Migrates subscribers from one or more legacy price cohorts to the current price. Requests result in Google Play notifying affected subscribers. Only up to 250 simultaneous legacy price cohorts are supported.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
     "systemApks.variants.create": {
       "specId": "androidpublisher.systemapks.variants.create",
       "method": "POST",
@@ -6875,6 +6806,33 @@
       "description": "Returns the list of previously created system APK variants.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
+    "tracks.releases.list": {
+      "specId": "androidpublisher.applications.tracks.releases.list",
+      "method": "GET",
+      "base": "https://androidpublisher.googleapis.com/",
+      "path": "androidpublisher/v3/{+parent}/releases",
+      "params": {
+        "parent": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "parent": {
+            "type": "string",
+            "pattern": "^applications/[^/]+/tracks/[^/]+$",
+            "description": "Required. The parent track, which owns this collection of releases. Format: applications/{package_name}/tracks/{track}",
+            "minLength": 1
+          }
+        },
+        "required": ["parent"]
+      },
+      "output": {
+        "ref": "androidpublisher.ListReleaseSummariesResponse"
+      },
+      "risk": "read",
+      "description": "Returns the list of all releases for a given track. This excludes any releases that are obsolete.",
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+    },
     "users.create": {
       "specId": "androidpublisher.users.create",
       "method": "POST",
@@ -6948,7 +6906,7 @@
       "output": {
         "ref": "androidpublisher.User"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Grant access for a user to the given developer account.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
     },
@@ -8029,89 +7987,6 @@
         }
       },
       "required": ["regionCode"]
-    },
-    "androidpublisher.ExternallyHostedApk": {
-      "type": "object",
-      "description": "Defines an APK available for this application that is hosted externally and not uploaded to Google Play. This function is only available to organizations using Managed Play whose application is configured to restrict distribution to the organizations.",
-      "properties": {
-        "usesPermissions": {
-          "type": "array",
-          "description": "The permissions requested by this APK.",
-          "items": {
-            "ref": "androidpublisher.UsesPermission"
-          }
-        },
-        "iconBase64": {
-          "type": "string",
-          "description": "The icon image from the APK, as a base64 encoded byte array."
-        },
-        "packageName": {
-          "type": "string",
-          "description": "The package name."
-        },
-        "minimumSdk": {
-          "type": "integer",
-          "format": "int32",
-          "description": "The minimum SDK targeted by this APK."
-        },
-        "externallyHostedUrl": {
-          "type": "string",
-          "description": "The URL at which the APK is hosted. This must be an https URL."
-        },
-        "versionCode": {
-          "type": "integer",
-          "format": "int32",
-          "description": "The version code of this APK."
-        },
-        "versionName": {
-          "type": "string",
-          "description": "The version name of this APK."
-        },
-        "usesFeatures": {
-          "type": "array",
-          "description": "The features required by this APK (optional).",
-          "items": {
-            "type": "string"
-          }
-        },
-        "certificateBase64s": {
-          "type": "array",
-          "description": "A certificate (or array of certificates if a certificate-chain is used) used to sign this APK, represented as a base64 encoded byte array.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "maximumSdk": {
-          "type": "integer",
-          "format": "int32",
-          "description": "The maximum SDK supported by this APK (optional)."
-        },
-        "fileSha1Base64": {
-          "type": "string",
-          "description": "The sha1 checksum of this APK, represented as a base64 encoded byte array."
-        },
-        "nativeCodes": {
-          "type": "array",
-          "description": "The native code environments supported by this APK (optional).",
-          "items": {
-            "type": "string"
-          }
-        },
-        "applicationLabel": {
-          "type": "string",
-          "description": "The application label."
-        },
-        "fileSize": {
-          "type": "string",
-          "format": "int64",
-          "description": "The file size in bytes of this APK."
-        },
-        "fileSha256Base64": {
-          "type": "string",
-          "description": "The sha256 checksum of this APK, represented as a base64 encoded byte array."
-        }
-      },
-      "required": []
     },
     "androidpublisher.FullRefund": {
       "type": "object",
@@ -9957,22 +9832,6 @@
         }
       },
       "required": []
-    },
-    "androidpublisher.UsesPermission": {
-      "type": "object",
-      "description": "A permission used by this APK.",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "The name of the permission requested."
-        },
-        "maxSdkVersion": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Optionally, the maximum SDK version for which the permission is required."
-        }
-      },
-      "required": []
     }
   },
   "outputDefinitions": {
@@ -10139,15 +9998,6 @@
         },
         "sdkVersionTargeting": {
           "ref": "androidpublisher.SdkVersionTargeting"
-        }
-      }
-    },
-    "androidpublisher.ApksAddExternallyHostedResponse": {
-      "type": "object",
-      "description": "Response for creating a new externally hosted APK.",
-      "properties": {
-        "externallyHostedApk": {
-          "ref": "androidpublisher.ExternallyHostedApk"
         }
       }
     },
@@ -11345,88 +11195,6 @@
       "type": "object",
       "description": "Represents a transaction performed using a test account. These transactions will not be charged by Google.",
       "properties": {}
-    },
-    "androidpublisher.ExternallyHostedApk": {
-      "type": "object",
-      "description": "Defines an APK available for this application that is hosted externally and not uploaded to Google Play. This function is only available to organizations using Managed Play whose application is configured to restrict distribution to the organizations.",
-      "properties": {
-        "usesPermissions": {
-          "type": "array",
-          "description": "The permissions requested by this APK.",
-          "items": {
-            "ref": "androidpublisher.UsesPermission"
-          }
-        },
-        "iconBase64": {
-          "type": "string",
-          "description": "The icon image from the APK, as a base64 encoded byte array."
-        },
-        "packageName": {
-          "type": "string",
-          "description": "The package name."
-        },
-        "minimumSdk": {
-          "type": "integer",
-          "format": "int32",
-          "description": "The minimum SDK targeted by this APK."
-        },
-        "externallyHostedUrl": {
-          "type": "string",
-          "description": "The URL at which the APK is hosted. This must be an https URL."
-        },
-        "versionCode": {
-          "type": "integer",
-          "format": "int32",
-          "description": "The version code of this APK."
-        },
-        "versionName": {
-          "type": "string",
-          "description": "The version name of this APK."
-        },
-        "usesFeatures": {
-          "type": "array",
-          "description": "The features required by this APK (optional).",
-          "items": {
-            "type": "string"
-          }
-        },
-        "certificateBase64s": {
-          "type": "array",
-          "description": "A certificate (or array of certificates if a certificate-chain is used) used to sign this APK, represented as a base64 encoded byte array.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "maximumSdk": {
-          "type": "integer",
-          "format": "int32",
-          "description": "The maximum SDK supported by this APK (optional)."
-        },
-        "fileSha1Base64": {
-          "type": "string",
-          "description": "The sha1 checksum of this APK, represented as a base64 encoded byte array."
-        },
-        "nativeCodes": {
-          "type": "array",
-          "description": "The native code environments supported by this APK (optional).",
-          "items": {
-            "type": "string"
-          }
-        },
-        "applicationLabel": {
-          "type": "string",
-          "description": "The application label."
-        },
-        "fileSize": {
-          "type": "string",
-          "format": "int64",
-          "description": "The file size in bytes of this APK."
-        },
-        "fileSha256Base64": {
-          "type": "string",
-          "description": "The sha256 checksum of this APK, represented as a base64 encoded byte array."
-        }
-      }
     },
     "androidpublisher.FreeTrialDetails": {
       "type": "object",
@@ -14797,21 +14565,6 @@
           "type": "string",
           "format": "google-datetime",
           "description": "The time at which the subscription was canceled by the user. The user might still have access to the subscription after this time. Use line_items.expiry_time to determine if a user still has access."
-        }
-      }
-    },
-    "androidpublisher.UsesPermission": {
-      "type": "object",
-      "description": "A permission used by this APK.",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "The name of the permission requested."
-        },
-        "maxSdkVersion": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Optionally, the maximum SDK version for which the permission is required."
         }
       }
     },

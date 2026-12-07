@@ -8,8 +8,8 @@ const variables = {
 };
 const enabled = Boolean(token && Object.values(variables).every(Boolean));
 if (!enabled)
-	console.warn(
-		'Set GOOGLEPLAY_ACCESS_TOKEN, GOOGLEPLAY_PACKAGE_NAME to run the live Google Play smoke test.',
+	process.stderr.write(
+		'Skipping the live Google Play smoke test. Set GOOGLEPLAY_ACCESS_TOKEN, GOOGLEPLAY_PACKAGE_NAME.\n',
 	);
 const liveTest = enabled ? it : it.skip;
 

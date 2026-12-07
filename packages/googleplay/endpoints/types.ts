@@ -260,23 +260,6 @@ export type In_androidpublisher_ExternalTransactionAddress = {
 	administrativeArea?: string;
 	regionCode: string;
 };
-export type In_androidpublisher_ExternallyHostedApk = {
-	usesPermissions?: Array<In_androidpublisher_UsesPermission>;
-	iconBase64?: string;
-	packageName?: string;
-	minimumSdk?: number;
-	externallyHostedUrl?: string;
-	versionCode?: number;
-	versionName?: string;
-	usesFeatures?: Array<string>;
-	certificateBase64s?: Array<string>;
-	maximumSdk?: number;
-	fileSha1Base64?: string;
-	nativeCodes?: Array<string>;
-	applicationLabel?: string;
-	fileSize?: string;
-	fileSha256Base64?: string;
-};
 export type In_androidpublisher_FullRefund = {};
 export type In_androidpublisher_GetOneTimeProductOfferRequest = {
 	productId: string;
@@ -798,10 +781,6 @@ export type In_androidpublisher_UserCountrySet = {
 	countryCodes?: Array<string>;
 	name?: string;
 };
-export type In_androidpublisher_UsesPermission = {
-	name?: string;
-	maxSdkVersion?: number;
-};
 
 export type GooglePlayEndpointInputs = {
 	'appRecovery.addTargeting': {
@@ -827,7 +806,7 @@ export type GooglePlayEndpointInputs = {
 		body?: {};
 	};
 	'appRecovery.list': { packageName: string; versionCode: string };
-	'appSigning.enrollApp': {
+	'appSigning.enroll': {
 		name: string;
 		body: {
 			enrollNewApp?: In_androidpublisher_EnrollNewApp;
@@ -835,7 +814,7 @@ export type GooglePlayEndpointInputs = {
 			pemUploadCertificate?: string;
 		};
 	};
-	'appSigning.rotateAppSigningKey': {
+	'appSigning.rotateKey': {
 		name: string;
 		body: {
 			rotatedCloudKmsKey: In_androidpublisher_RotatedCloudKmsKey;
@@ -870,11 +849,124 @@ export type GooglePlayEndpointInputs = {
 		packageName: string;
 		pageToken?: string;
 	};
-	'applications.tracks.releases.list': { parent: string };
-	'edits.apks.addexternallyhosted': {
+	'basePlans.offers.activate': {
+		basePlanId: string;
+		productId: string;
+		offerId: string;
 		packageName: string;
-		editId: string;
-		body: { externallyHostedApk?: In_androidpublisher_ExternallyHostedApk };
+		body: {
+			latencyTolerance?:
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+			packageName: string;
+			productId: string;
+			offerId: string;
+			basePlanId: string;
+		};
+	};
+	'basePlans.offers.batchGet': {
+		packageName: string;
+		productId: string;
+		basePlanId: string;
+		body: { requests: Array<In_androidpublisher_GetSubscriptionOfferRequest> };
+	};
+	'basePlans.offers.batchUpdate': {
+		packageName: string;
+		productId: string;
+		basePlanId: string;
+		body: {
+			requests: Array<In_androidpublisher_UpdateSubscriptionOfferRequest>;
+		};
+	};
+	'basePlans.offers.batchUpdateStates': {
+		packageName: string;
+		productId: string;
+		basePlanId: string;
+		body: {
+			requests: Array<In_androidpublisher_UpdateSubscriptionOfferStateRequest>;
+		};
+	};
+	'basePlans.offers.create': {
+		'regionsVersion.version': string;
+		offerId: string;
+		productId: string;
+		packageName: string;
+		basePlanId: string;
+		body: {
+			targeting?: In_androidpublisher_SubscriptionOfferTargeting;
+			startTime?: string;
+			regionalConfigs: Array<In_androidpublisher_RegionalSubscriptionOfferConfig>;
+			packageName: string;
+			phases: Array<In_androidpublisher_SubscriptionOfferPhase>;
+			endTime?: string;
+			basePlanId: string;
+			otherRegionsConfig?: In_androidpublisher_OtherRegionsSubscriptionOfferConfig;
+			offerId: string;
+			productId: string;
+			offerTags?: Array<In_androidpublisher_OfferTag>;
+		};
+	};
+	'basePlans.offers.deactivate': {
+		productId: string;
+		basePlanId: string;
+		offerId: string;
+		packageName: string;
+		body: {
+			productId: string;
+			latencyTolerance?:
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+			packageName: string;
+			offerId: string;
+			basePlanId: string;
+		};
+	};
+	'basePlans.offers.delete': {
+		basePlanId: string;
+		productId: string;
+		packageName: string;
+		offerId: string;
+	};
+	'basePlans.offers.get': {
+		productId: string;
+		offerId: string;
+		basePlanId: string;
+		packageName: string;
+	};
+	'basePlans.offers.list': {
+		packageName: string;
+		pageToken?: string;
+		productId: string;
+		pageSize?: number;
+		basePlanId: string;
+	};
+	'basePlans.offers.patch': {
+		productId: string;
+		latencyTolerance?:
+			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+		'regionsVersion.version': string;
+		allowMissing?: boolean;
+		updateMask: string;
+		basePlanId: string;
+		offerId: string;
+		packageName: string;
+		body: {
+			targeting?: In_androidpublisher_SubscriptionOfferTargeting;
+			startTime?: string;
+			regionalConfigs: Array<In_androidpublisher_RegionalSubscriptionOfferConfig>;
+			packageName: string;
+			phases: Array<In_androidpublisher_SubscriptionOfferPhase>;
+			endTime?: string;
+			basePlanId: string;
+			otherRegionsConfig?: In_androidpublisher_OtherRegionsSubscriptionOfferConfig;
+			offerId: string;
+			productId: string;
+			offerTags?: Array<In_androidpublisher_OfferTag>;
+		};
 	};
 	'edits.apks.list': { packageName: string; editId: string };
 	'edits.apks.upload': {
@@ -899,7 +991,7 @@ export type GooglePlayEndpointInputs = {
 			| 'CANCEL_IN_REVIEW_AND_SUBMIT'
 			| 'ERROR_IF_IN_REVIEW';
 	};
-	'edits.countryavailability.get': {
+	'edits.countryAvailability.get': {
 		track: string;
 		packageName: string;
 		editId: string;
@@ -1190,16 +1282,12 @@ export type GooglePlayEndpointInputs = {
 			>;
 		};
 	};
-	'inappproducts.batchDelete': {
-		packageName: string;
-		body: { requests?: Array<In_androidpublisher_InappproductsDeleteRequest> };
-	};
-	'inappproducts.batchGet': { packageName: string; sku?: Array<string> };
-	'inappproducts.batchUpdate': {
+	'inAppProducts.batchGet': { packageName: string; sku?: Array<string> };
+	'inAppProducts.batchUpdate': {
 		packageName: string;
 		body: { requests: Array<In_androidpublisher_InappproductsUpdateRequest> };
 	};
-	'inappproducts.delete': {
+	'inAppProducts.delete': {
 		packageName: string;
 		sku: string;
 		latencyTolerance?:
@@ -1207,8 +1295,12 @@ export type GooglePlayEndpointInputs = {
 			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
 			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
 	};
-	'inappproducts.get': { sku: string; packageName: string };
-	'inappproducts.insert': {
+	'inAppProducts.deleteMany': {
+		packageName: string;
+		body: { requests?: Array<In_androidpublisher_InappproductsDeleteRequest> };
+	};
+	'inAppProducts.get': { sku: string; packageName: string };
+	'inAppProducts.insert': {
 		autoConvertMissingPrices?: boolean;
 		packageName: string;
 		body: {
@@ -1227,13 +1319,13 @@ export type GooglePlayEndpointInputs = {
 			purchaseType?: 'purchaseTypeUnspecified' | 'managedUser' | 'subscription';
 		};
 	};
-	'inappproducts.list': {
+	'inAppProducts.list': {
 		maxResults?: number;
 		packageName: string;
 		startIndex?: number;
 		token?: string;
 	};
-	'inappproducts.patch': {
+	'inAppProducts.patch': {
 		autoConvertMissingPrices?: boolean;
 		latencyTolerance?:
 			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
@@ -1257,7 +1349,7 @@ export type GooglePlayEndpointInputs = {
 			purchaseType?: 'purchaseTypeUnspecified' | 'managedUser' | 'subscription';
 		};
 	};
-	'inappproducts.update': {
+	'inAppProducts.update': {
 		sku: string;
 		latencyTolerance?:
 			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
@@ -1297,10 +1389,6 @@ export type GooglePlayEndpointInputs = {
 			price?: In_androidpublisher_Money;
 		};
 	};
-	'monetization.oneTimeProducts.batchDelete': {
-		packageName: string;
-		body: { requests: Array<In_androidpublisher_DeleteOneTimeProductRequest> };
-	};
 	'monetization.oneTimeProducts.batchGet': {
 		packageName: string;
 		productIds: Array<string>;
@@ -1316,6 +1404,10 @@ export type GooglePlayEndpointInputs = {
 			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
 		packageName: string;
 		productId: string;
+	};
+	'monetization.oneTimeProducts.deleteMany': {
+		packageName: string;
+		body: { requests: Array<In_androidpublisher_DeleteOneTimeProductRequest> };
 	};
 	'monetization.oneTimeProducts.get': {
 		productId: string;
@@ -1344,283 +1436,6 @@ export type GooglePlayEndpointInputs = {
 			taxAndComplianceSettings?: In_androidpublisher_OneTimeProductTaxAndComplianceSettings;
 			packageName: string;
 			restrictedPaymentCountries?: In_androidpublisher_RestrictedPaymentCountries;
-		};
-	};
-	'monetization.oneTimeProducts.purchaseOptions.batchDelete': {
-		packageName: string;
-		productId: string;
-		body: { requests: Array<In_androidpublisher_DeletePurchaseOptionRequest> };
-	};
-	'monetization.oneTimeProducts.purchaseOptions.batchUpdateStates': {
-		packageName: string;
-		productId: string;
-		body: {
-			requests: Array<In_androidpublisher_UpdatePurchaseOptionStateRequest>;
-		};
-	};
-	'monetization.oneTimeProducts.purchaseOptions.offers.activate': {
-		packageName: string;
-		offerId: string;
-		purchaseOptionId: string;
-		productId: string;
-		body: {
-			packageName: string;
-			latencyTolerance?:
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-			productId: string;
-			offerId: string;
-			purchaseOptionId: string;
-		};
-	};
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchDelete': {
-		purchaseOptionId: string;
-		productId: string;
-		packageName: string;
-		body: {
-			requests: Array<In_androidpublisher_DeleteOneTimeProductOfferRequest>;
-		};
-	};
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchGet': {
-		purchaseOptionId: string;
-		productId: string;
-		packageName: string;
-		body: {
-			requests: Array<In_androidpublisher_GetOneTimeProductOfferRequest>;
-		};
-	};
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdate': {
-		purchaseOptionId: string;
-		productId: string;
-		packageName: string;
-		body: {
-			requests: Array<In_androidpublisher_UpdateOneTimeProductOfferRequest>;
-		};
-	};
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdateStates': {
-		productId: string;
-		purchaseOptionId: string;
-		packageName: string;
-		body: {
-			requests: Array<In_androidpublisher_UpdateOneTimeProductOfferStateRequest>;
-		};
-	};
-	'monetization.oneTimeProducts.purchaseOptions.offers.cancel': {
-		packageName: string;
-		productId: string;
-		offerId: string;
-		purchaseOptionId: string;
-		body: {
-			offerId: string;
-			latencyTolerance?:
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-			purchaseOptionId: string;
-			productId: string;
-			packageName: string;
-		};
-	};
-	'monetization.oneTimeProducts.purchaseOptions.offers.deactivate': {
-		offerId: string;
-		purchaseOptionId: string;
-		productId: string;
-		packageName: string;
-		body: {
-			purchaseOptionId: string;
-			offerId: string;
-			latencyTolerance?:
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-			productId: string;
-			packageName: string;
-		};
-	};
-	'monetization.oneTimeProducts.purchaseOptions.offers.list': {
-		packageName: string;
-		productId: string;
-		pageToken?: string;
-		pageSize?: number;
-		purchaseOptionId: string;
-	};
-	'monetization.subscriptions.basePlans.activate': {
-		basePlanId: string;
-		packageName: string;
-		productId: string;
-		body: {
-			latencyTolerance?:
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-			productId: string;
-			basePlanId: string;
-			packageName: string;
-		};
-	};
-	'monetization.subscriptions.basePlans.batchMigratePrices': {
-		packageName: string;
-		productId: string;
-		body: { requests: Array<In_androidpublisher_MigrateBasePlanPricesRequest> };
-	};
-	'monetization.subscriptions.basePlans.batchUpdateStates': {
-		productId: string;
-		packageName: string;
-		body: { requests: Array<In_androidpublisher_UpdateBasePlanStateRequest> };
-	};
-	'monetization.subscriptions.basePlans.deactivate': {
-		productId: string;
-		basePlanId: string;
-		packageName: string;
-		body: {
-			productId: string;
-			latencyTolerance?:
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-			packageName: string;
-			basePlanId: string;
-		};
-	};
-	'monetization.subscriptions.basePlans.delete': {
-		basePlanId: string;
-		packageName: string;
-		productId: string;
-	};
-	'monetization.subscriptions.basePlans.migratePrices': {
-		productId: string;
-		basePlanId: string;
-		packageName: string;
-		body: {
-			basePlanId: string;
-			productId: string;
-			latencyTolerance?:
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-			regionalPriceMigrations: Array<In_androidpublisher_RegionalPriceMigrationConfig>;
-			packageName: string;
-			regionsVersion: In_androidpublisher_RegionsVersion;
-		};
-	};
-	'monetization.subscriptions.basePlans.offers.activate': {
-		basePlanId: string;
-		productId: string;
-		offerId: string;
-		packageName: string;
-		body: {
-			latencyTolerance?:
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-			packageName: string;
-			productId: string;
-			offerId: string;
-			basePlanId: string;
-		};
-	};
-	'monetization.subscriptions.basePlans.offers.batchGet': {
-		packageName: string;
-		productId: string;
-		basePlanId: string;
-		body: { requests: Array<In_androidpublisher_GetSubscriptionOfferRequest> };
-	};
-	'monetization.subscriptions.basePlans.offers.batchUpdate': {
-		packageName: string;
-		productId: string;
-		basePlanId: string;
-		body: {
-			requests: Array<In_androidpublisher_UpdateSubscriptionOfferRequest>;
-		};
-	};
-	'monetization.subscriptions.basePlans.offers.batchUpdateStates': {
-		packageName: string;
-		productId: string;
-		basePlanId: string;
-		body: {
-			requests: Array<In_androidpublisher_UpdateSubscriptionOfferStateRequest>;
-		};
-	};
-	'monetization.subscriptions.basePlans.offers.create': {
-		'regionsVersion.version': string;
-		offerId: string;
-		productId: string;
-		packageName: string;
-		basePlanId: string;
-		body: {
-			targeting?: In_androidpublisher_SubscriptionOfferTargeting;
-			startTime?: string;
-			regionalConfigs: Array<In_androidpublisher_RegionalSubscriptionOfferConfig>;
-			packageName: string;
-			phases: Array<In_androidpublisher_SubscriptionOfferPhase>;
-			endTime?: string;
-			basePlanId: string;
-			otherRegionsConfig?: In_androidpublisher_OtherRegionsSubscriptionOfferConfig;
-			offerId: string;
-			productId: string;
-			offerTags?: Array<In_androidpublisher_OfferTag>;
-		};
-	};
-	'monetization.subscriptions.basePlans.offers.deactivate': {
-		productId: string;
-		basePlanId: string;
-		offerId: string;
-		packageName: string;
-		body: {
-			productId: string;
-			latencyTolerance?:
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-			packageName: string;
-			offerId: string;
-			basePlanId: string;
-		};
-	};
-	'monetization.subscriptions.basePlans.offers.delete': {
-		basePlanId: string;
-		productId: string;
-		packageName: string;
-		offerId: string;
-	};
-	'monetization.subscriptions.basePlans.offers.get': {
-		productId: string;
-		offerId: string;
-		basePlanId: string;
-		packageName: string;
-	};
-	'monetization.subscriptions.basePlans.offers.list': {
-		packageName: string;
-		pageToken?: string;
-		productId: string;
-		pageSize?: number;
-		basePlanId: string;
-	};
-	'monetization.subscriptions.basePlans.offers.patch': {
-		productId: string;
-		latencyTolerance?:
-			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-		'regionsVersion.version': string;
-		allowMissing?: boolean;
-		updateMask: string;
-		basePlanId: string;
-		offerId: string;
-		packageName: string;
-		body: {
-			targeting?: In_androidpublisher_SubscriptionOfferTargeting;
-			startTime?: string;
-			regionalConfigs: Array<In_androidpublisher_RegionalSubscriptionOfferConfig>;
-			packageName: string;
-			phases: Array<In_androidpublisher_SubscriptionOfferPhase>;
-			endTime?: string;
-			basePlanId: string;
-			otherRegionsConfig?: In_androidpublisher_OtherRegionsSubscriptionOfferConfig;
-			offerId: string;
-			productId: string;
-			offerTags?: Array<In_androidpublisher_OfferTag>;
 		};
 	};
 	'monetization.subscriptions.batchGet': {
@@ -1674,6 +1489,18 @@ export type GooglePlayEndpointInputs = {
 			restrictedPaymentCountries?: In_androidpublisher_RestrictedPaymentCountries;
 		};
 	};
+	'oneTimeProducts.purchaseOptions.batchUpdateStates': {
+		packageName: string;
+		productId: string;
+		body: {
+			requests: Array<In_androidpublisher_UpdatePurchaseOptionStateRequest>;
+		};
+	};
+	'oneTimeProducts.purchaseOptions.deleteMany': {
+		packageName: string;
+		productId: string;
+		body: { requests: Array<In_androidpublisher_DeletePurchaseOptionRequest> };
+	};
 	'orders.batchGet': { orderIds: Array<string>; packageName: string };
 	'orders.get': { packageName: string; orderId: string };
 	'orders.refund': { orderId: string; revoke?: boolean; packageName: string };
@@ -1692,6 +1519,94 @@ export type GooglePlayEndpointInputs = {
 			consumptionUsageEvents?: Array<In_androidpublisher_ConsumptionUsageEvent>;
 		};
 	};
+	'purchaseOptions.offers.activate': {
+		packageName: string;
+		offerId: string;
+		purchaseOptionId: string;
+		productId: string;
+		body: {
+			packageName: string;
+			latencyTolerance?:
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+			productId: string;
+			offerId: string;
+			purchaseOptionId: string;
+		};
+	};
+	'purchaseOptions.offers.batchGet': {
+		purchaseOptionId: string;
+		productId: string;
+		packageName: string;
+		body: {
+			requests: Array<In_androidpublisher_GetOneTimeProductOfferRequest>;
+		};
+	};
+	'purchaseOptions.offers.batchUpdate': {
+		purchaseOptionId: string;
+		productId: string;
+		packageName: string;
+		body: {
+			requests: Array<In_androidpublisher_UpdateOneTimeProductOfferRequest>;
+		};
+	};
+	'purchaseOptions.offers.batchUpdateStates': {
+		productId: string;
+		purchaseOptionId: string;
+		packageName: string;
+		body: {
+			requests: Array<In_androidpublisher_UpdateOneTimeProductOfferStateRequest>;
+		};
+	};
+	'purchaseOptions.offers.cancel': {
+		packageName: string;
+		productId: string;
+		offerId: string;
+		purchaseOptionId: string;
+		body: {
+			offerId: string;
+			latencyTolerance?:
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+			purchaseOptionId: string;
+			productId: string;
+			packageName: string;
+		};
+	};
+	'purchaseOptions.offers.deactivate': {
+		offerId: string;
+		purchaseOptionId: string;
+		productId: string;
+		packageName: string;
+		body: {
+			purchaseOptionId: string;
+			offerId: string;
+			latencyTolerance?:
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+			productId: string;
+			packageName: string;
+		};
+	};
+	'purchaseOptions.offers.deleteMany': {
+		purchaseOptionId: string;
+		productId: string;
+		packageName: string;
+		body: {
+			requests: Array<In_androidpublisher_DeleteOneTimeProductOfferRequest>;
+		};
+	};
+	'purchaseOptions.offers.list': {
+		packageName: string;
+		productId: string;
+		pageToken?: string;
+		pageSize?: number;
+		purchaseOptionId: string;
+	};
+	'purchases.oneTimePurchases.get': { token: string; packageName: string };
 	'purchases.products.acknowledge': {
 		productId: string;
 		token: string;
@@ -1708,48 +1623,38 @@ export type GooglePlayEndpointInputs = {
 		token: string;
 		packageName: string;
 	};
-	'purchases.productsV2.get': { token: string; packageName: string };
-	'purchases.subscriptions.acknowledge': {
-		subscriptionId: string;
-		token: string;
-		packageName: string;
-		body?: {
-			externalAccountIds?: In_androidpublisher_ExternalAccountIds;
-			developerPayload?: string;
-		};
-	};
-	'purchases.subscriptionsV2.activateoffertargeting': {
+	'purchases.subscriptionPurchases.activateOfferTargeting': {
 		packageName: string;
 		purchaseToken: string;
 		body: { offerId: string };
 	};
-	'purchases.subscriptionsV2.cancel': {
+	'purchases.subscriptionPurchases.cancel': {
 		packageName: string;
 		token: string;
 		body: { cancellationContext: In_androidpublisher_CancellationContext };
 	};
-	'purchases.subscriptionsV2.cancelplantransition': {
+	'purchases.subscriptionPurchases.cancelPlanTransition': {
 		token: string;
 		packageName: string;
 		body: { productId: string; etag?: string };
 	};
-	'purchases.subscriptionsV2.deactivateoffertargeting': {
+	'purchases.subscriptionPurchases.deactivateOfferTargeting': {
 		purchaseToken: string;
 		packageName: string;
 		body: { offerId: string };
 	};
-	'purchases.subscriptionsV2.defer': {
+	'purchases.subscriptionPurchases.defer': {
 		packageName: string;
 		token: string;
 		body: { deferralContext: In_androidpublisher_DeferralContext };
 	};
-	'purchases.subscriptionsV2.get': { packageName: string; token: string };
-	'purchases.subscriptionsV2.revoke': {
+	'purchases.subscriptionPurchases.get': { packageName: string; token: string };
+	'purchases.subscriptionPurchases.revoke': {
 		packageName: string;
 		token: string;
 		body: { revocationContext: In_androidpublisher_RevocationContext };
 	};
-	'purchases.subscriptionsV2.scheduleplantransition': {
+	'purchases.subscriptionPurchases.schedulePlanTransition': {
 		packageName: string;
 		token: string;
 		body: {
@@ -1758,6 +1663,15 @@ export type GooglePlayEndpointInputs = {
 			etag?: string;
 			tentativeTransition?: In_androidpublisher_TentativeTransition;
 			definiteTransition?: In_androidpublisher_DefiniteTransition;
+		};
+	};
+	'purchases.subscriptions.acknowledge': {
+		subscriptionId: string;
+		token: string;
+		packageName: string;
+		body?: {
+			externalAccountIds?: In_androidpublisher_ExternalAccountIds;
+			developerPayload?: string;
 		};
 	};
 	'purchases.voidedPurchases.list': {
@@ -1787,6 +1701,65 @@ export type GooglePlayEndpointInputs = {
 		packageName: string;
 		body: { replyText?: string };
 	};
+	'subscriptions.basePlans.activate': {
+		basePlanId: string;
+		packageName: string;
+		productId: string;
+		body: {
+			latencyTolerance?:
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+			productId: string;
+			basePlanId: string;
+			packageName: string;
+		};
+	};
+	'subscriptions.basePlans.batchMigratePrices': {
+		packageName: string;
+		productId: string;
+		body: { requests: Array<In_androidpublisher_MigrateBasePlanPricesRequest> };
+	};
+	'subscriptions.basePlans.batchUpdateStates': {
+		productId: string;
+		packageName: string;
+		body: { requests: Array<In_androidpublisher_UpdateBasePlanStateRequest> };
+	};
+	'subscriptions.basePlans.deactivate': {
+		productId: string;
+		basePlanId: string;
+		packageName: string;
+		body: {
+			productId: string;
+			latencyTolerance?:
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+			packageName: string;
+			basePlanId: string;
+		};
+	};
+	'subscriptions.basePlans.delete': {
+		basePlanId: string;
+		packageName: string;
+		productId: string;
+	};
+	'subscriptions.basePlans.migratePrices': {
+		productId: string;
+		basePlanId: string;
+		packageName: string;
+		body: {
+			basePlanId: string;
+			productId: string;
+			latencyTolerance?:
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+				| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+			regionalPriceMigrations: Array<In_androidpublisher_RegionalPriceMigrationConfig>;
+			packageName: string;
+			regionsVersion: In_androidpublisher_RegionsVersion;
+		};
+	};
 	'systemApks.variants.create': {
 		packageName: string;
 		versionCode: string;
@@ -1806,6 +1779,7 @@ export type GooglePlayEndpointInputs = {
 		variantId: number;
 	};
 	'systemApks.variants.list': { versionCode: string; packageName: string };
+	'tracks.releases.list': { parent: string };
 	'users.create': {
 		parent: string;
 		body: {
@@ -1931,10 +1905,6 @@ export type Out_androidpublisher_ApkTargeting = {
 	abiTargeting?: Out_androidpublisher_AbiTargeting | null;
 	multiAbiTargeting?: Out_androidpublisher_MultiAbiTargeting | null;
 	sdkVersionTargeting?: Out_androidpublisher_SdkVersionTargeting | null;
-	[key: string]: unknown;
-};
-export type Out_androidpublisher_ApksAddExternallyHostedResponse = {
-	externallyHostedApk?: Out_androidpublisher_ExternallyHostedApk | null;
 	[key: string]: unknown;
 };
 export type Out_androidpublisher_ApksListResponse = {
@@ -2326,24 +2296,6 @@ export type Out_androidpublisher_ExternalTransactionAddress = {
 	[key: string]: unknown;
 };
 export type Out_androidpublisher_ExternalTransactionTestPurchase = {
-	[key: string]: unknown;
-};
-export type Out_androidpublisher_ExternallyHostedApk = {
-	usesPermissions?: Array<Out_androidpublisher_UsesPermission | null> | null;
-	iconBase64?: string | null;
-	packageName?: string | null;
-	minimumSdk?: number | null;
-	externallyHostedUrl?: string | null;
-	versionCode?: number | null;
-	versionName?: string | null;
-	usesFeatures?: Array<string | null> | null;
-	certificateBase64s?: Array<string | null> | null;
-	maximumSdk?: number | null;
-	fileSha1Base64?: string | null;
-	nativeCodes?: Array<string | null> | null;
-	applicationLabel?: string | null;
-	fileSize?: string | null;
-	fileSha256Base64?: string | null;
 	[key: string]: unknown;
 };
 export type Out_androidpublisher_FreeTrialDetails = { [key: string]: unknown };
@@ -3408,11 +3360,6 @@ export type Out_androidpublisher_UserInitiatedCancellation = {
 	cancelTime?: string | null;
 	[key: string]: unknown;
 };
-export type Out_androidpublisher_UsesPermission = {
-	name?: string | null;
-	maxSdkVersion?: number | null;
-	[key: string]: unknown;
-};
 export type Out_androidpublisher_VanityCode = {
 	promotionCode?: string | null;
 	[key: string]: unknown;
@@ -3455,20 +3402,28 @@ export type GooglePlayEndpointOutputs = {
 	'appRecovery.create': Out_androidpublisher_AppRecoveryAction | null;
 	'appRecovery.deploy': Out_androidpublisher_DeployAppRecoveryResponse | null;
 	'appRecovery.list': Out_androidpublisher_ListAppRecoveriesResponse | null;
-	'appSigning.enrollApp': Out_androidpublisher_EnrollAppResponse | null;
-	'appSigning.rotateAppSigningKey': Out_androidpublisher_RotateAppSigningKeyResponse | null;
+	'appSigning.enroll': Out_androidpublisher_EnrollAppResponse | null;
+	'appSigning.rotateKey': Out_androidpublisher_RotateAppSigningKeyResponse | null;
 	'applications.dataSafety': Out_androidpublisher_SafetyLabelsUpdateResponse | null;
 	'applications.deviceTierConfigs.create': Out_androidpublisher_DeviceTierConfig | null;
 	'applications.deviceTierConfigs.get': Out_androidpublisher_DeviceTierConfig | null;
 	'applications.deviceTierConfigs.list': Out_androidpublisher_ListDeviceTierConfigsResponse | null;
-	'applications.tracks.releases.list': Out_androidpublisher_ListReleaseSummariesResponse | null;
-	'edits.apks.addexternallyhosted': Out_androidpublisher_ApksAddExternallyHostedResponse | null;
+	'basePlans.offers.activate': Out_androidpublisher_SubscriptionOffer | null;
+	'basePlans.offers.batchGet': Out_androidpublisher_BatchGetSubscriptionOffersResponse | null;
+	'basePlans.offers.batchUpdate': Out_androidpublisher_BatchUpdateSubscriptionOffersResponse | null;
+	'basePlans.offers.batchUpdateStates': Out_androidpublisher_BatchUpdateSubscriptionOfferStatesResponse | null;
+	'basePlans.offers.create': Out_androidpublisher_SubscriptionOffer | null;
+	'basePlans.offers.deactivate': Out_androidpublisher_SubscriptionOffer | null;
+	'basePlans.offers.delete': { [key: string]: unknown };
+	'basePlans.offers.get': Out_androidpublisher_SubscriptionOffer | null;
+	'basePlans.offers.list': Out_androidpublisher_ListSubscriptionOffersResponse | null;
+	'basePlans.offers.patch': Out_androidpublisher_SubscriptionOffer | null;
 	'edits.apks.list': Out_androidpublisher_ApksListResponse | null;
 	'edits.apks.upload': Out_androidpublisher_Apk | null;
 	'edits.bundles.list': Out_androidpublisher_BundlesListResponse | null;
 	'edits.bundles.upload': Out_androidpublisher_Bundle | null;
 	'edits.commit': Out_androidpublisher_AppEdit | null;
-	'edits.countryavailability.get': Out_androidpublisher_TrackCountryAvailability | null;
+	'edits.countryAvailability.get': Out_androidpublisher_TrackCountryAvailability | null;
 	'edits.delete': { [key: string]: unknown };
 	'edits.deobfuscationFiles.upload': Out_androidpublisher_DeobfuscationFilesUploadResponse | null;
 	'edits.details.get': Out_androidpublisher_AppDetails | null;
@@ -3511,57 +3466,25 @@ export type GooglePlayEndpointOutputs = {
 	'grants.create': Out_androidpublisher_Grant | null;
 	'grants.delete': { [key: string]: unknown };
 	'grants.patch': Out_androidpublisher_Grant | null;
-	'inappproducts.batchDelete': { [key: string]: unknown };
-	'inappproducts.batchGet': Out_androidpublisher_InappproductsBatchGetResponse | null;
-	'inappproducts.batchUpdate': Out_androidpublisher_InappproductsBatchUpdateResponse | null;
-	'inappproducts.delete': { [key: string]: unknown };
-	'inappproducts.get': Out_androidpublisher_InAppProduct | null;
-	'inappproducts.insert': Out_androidpublisher_InAppProduct | null;
-	'inappproducts.list': Out_androidpublisher_InappproductsListResponse | null;
-	'inappproducts.patch': Out_androidpublisher_InAppProduct | null;
-	'inappproducts.update': Out_androidpublisher_InAppProduct | null;
+	'inAppProducts.batchGet': Out_androidpublisher_InappproductsBatchGetResponse | null;
+	'inAppProducts.batchUpdate': Out_androidpublisher_InappproductsBatchUpdateResponse | null;
+	'inAppProducts.delete': { [key: string]: unknown };
+	'inAppProducts.deleteMany': { [key: string]: unknown };
+	'inAppProducts.get': Out_androidpublisher_InAppProduct | null;
+	'inAppProducts.insert': Out_androidpublisher_InAppProduct | null;
+	'inAppProducts.list': Out_androidpublisher_InappproductsListResponse | null;
+	'inAppProducts.patch': Out_androidpublisher_InAppProduct | null;
+	'inAppProducts.update': Out_androidpublisher_InAppProduct | null;
 	'internalAppSharingArtifacts.uploadApk': Out_androidpublisher_InternalAppSharingArtifact | null;
 	'internalAppSharingArtifacts.uploadBundle': Out_androidpublisher_InternalAppSharingArtifact | null;
 	'monetization.convertRegionPrices': Out_androidpublisher_ConvertRegionPricesResponse | null;
-	'monetization.oneTimeProducts.batchDelete': { [key: string]: unknown };
 	'monetization.oneTimeProducts.batchGet': Out_androidpublisher_BatchGetOneTimeProductsResponse | null;
 	'monetization.oneTimeProducts.batchUpdate': Out_androidpublisher_BatchUpdateOneTimeProductsResponse | null;
 	'monetization.oneTimeProducts.delete': { [key: string]: unknown };
+	'monetization.oneTimeProducts.deleteMany': { [key: string]: unknown };
 	'monetization.oneTimeProducts.get': Out_androidpublisher_OneTimeProduct | null;
 	'monetization.oneTimeProducts.list': Out_androidpublisher_ListOneTimeProductsResponse | null;
 	'monetization.oneTimeProducts.patch': Out_androidpublisher_OneTimeProduct | null;
-	'monetization.oneTimeProducts.purchaseOptions.batchDelete': {
-		[key: string]: unknown;
-	};
-	'monetization.oneTimeProducts.purchaseOptions.batchUpdateStates': Out_androidpublisher_BatchUpdatePurchaseOptionStatesResponse | null;
-	'monetization.oneTimeProducts.purchaseOptions.offers.activate': Out_androidpublisher_OneTimeProductOffer | null;
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchDelete': {
-		[key: string]: unknown;
-	};
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchGet': Out_androidpublisher_BatchGetOneTimeProductOffersResponse | null;
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdate': Out_androidpublisher_BatchUpdateOneTimeProductOffersResponse | null;
-	'monetization.oneTimeProducts.purchaseOptions.offers.batchUpdateStates': Out_androidpublisher_BatchUpdateOneTimeProductOfferStatesResponse | null;
-	'monetization.oneTimeProducts.purchaseOptions.offers.cancel': Out_androidpublisher_OneTimeProductOffer | null;
-	'monetization.oneTimeProducts.purchaseOptions.offers.deactivate': Out_androidpublisher_OneTimeProductOffer | null;
-	'monetization.oneTimeProducts.purchaseOptions.offers.list': Out_androidpublisher_ListOneTimeProductOffersResponse | null;
-	'monetization.subscriptions.basePlans.activate': Out_androidpublisher_Subscription | null;
-	'monetization.subscriptions.basePlans.batchMigratePrices': Out_androidpublisher_BatchMigrateBasePlanPricesResponse | null;
-	'monetization.subscriptions.basePlans.batchUpdateStates': Out_androidpublisher_BatchUpdateBasePlanStatesResponse | null;
-	'monetization.subscriptions.basePlans.deactivate': Out_androidpublisher_Subscription | null;
-	'monetization.subscriptions.basePlans.delete': { [key: string]: unknown };
-	'monetization.subscriptions.basePlans.migratePrices': Out_androidpublisher_MigrateBasePlanPricesResponse | null;
-	'monetization.subscriptions.basePlans.offers.activate': Out_androidpublisher_SubscriptionOffer | null;
-	'monetization.subscriptions.basePlans.offers.batchGet': Out_androidpublisher_BatchGetSubscriptionOffersResponse | null;
-	'monetization.subscriptions.basePlans.offers.batchUpdate': Out_androidpublisher_BatchUpdateSubscriptionOffersResponse | null;
-	'monetization.subscriptions.basePlans.offers.batchUpdateStates': Out_androidpublisher_BatchUpdateSubscriptionOfferStatesResponse | null;
-	'monetization.subscriptions.basePlans.offers.create': Out_androidpublisher_SubscriptionOffer | null;
-	'monetization.subscriptions.basePlans.offers.deactivate': Out_androidpublisher_SubscriptionOffer | null;
-	'monetization.subscriptions.basePlans.offers.delete': {
-		[key: string]: unknown;
-	};
-	'monetization.subscriptions.basePlans.offers.get': Out_androidpublisher_SubscriptionOffer | null;
-	'monetization.subscriptions.basePlans.offers.list': Out_androidpublisher_ListSubscriptionOffersResponse | null;
-	'monetization.subscriptions.basePlans.offers.patch': Out_androidpublisher_SubscriptionOffer | null;
 	'monetization.subscriptions.batchGet': Out_androidpublisher_BatchGetSubscriptionsResponse | null;
 	'monetization.subscriptions.batchUpdate': Out_androidpublisher_BatchUpdateSubscriptionsResponse | null;
 	'monetization.subscriptions.create': Out_androidpublisher_Subscription | null;
@@ -3569,27 +3492,43 @@ export type GooglePlayEndpointOutputs = {
 	'monetization.subscriptions.get': Out_androidpublisher_Subscription | null;
 	'monetization.subscriptions.list': Out_androidpublisher_ListSubscriptionsResponse | null;
 	'monetization.subscriptions.patch': Out_androidpublisher_Subscription | null;
+	'oneTimeProducts.purchaseOptions.batchUpdateStates': Out_androidpublisher_BatchUpdatePurchaseOptionStatesResponse | null;
+	'oneTimeProducts.purchaseOptions.deleteMany': { [key: string]: unknown };
 	'orders.batchGet': Out_androidpublisher_BatchGetOrdersResponse | null;
 	'orders.get': Out_androidpublisher_Order | null;
 	'orders.refund': { [key: string]: unknown };
 	'orders.reviewRefund': { [key: string]: unknown };
+	'purchaseOptions.offers.activate': Out_androidpublisher_OneTimeProductOffer | null;
+	'purchaseOptions.offers.batchGet': Out_androidpublisher_BatchGetOneTimeProductOffersResponse | null;
+	'purchaseOptions.offers.batchUpdate': Out_androidpublisher_BatchUpdateOneTimeProductOffersResponse | null;
+	'purchaseOptions.offers.batchUpdateStates': Out_androidpublisher_BatchUpdateOneTimeProductOfferStatesResponse | null;
+	'purchaseOptions.offers.cancel': Out_androidpublisher_OneTimeProductOffer | null;
+	'purchaseOptions.offers.deactivate': Out_androidpublisher_OneTimeProductOffer | null;
+	'purchaseOptions.offers.deleteMany': { [key: string]: unknown };
+	'purchaseOptions.offers.list': Out_androidpublisher_ListOneTimeProductOffersResponse | null;
+	'purchases.oneTimePurchases.get': Out_androidpublisher_ProductPurchaseV2 | null;
 	'purchases.products.acknowledge': { [key: string]: unknown };
 	'purchases.products.consume': { [key: string]: unknown };
 	'purchases.products.get': Out_androidpublisher_ProductPurchase | null;
-	'purchases.productsV2.get': Out_androidpublisher_ProductPurchaseV2 | null;
+	'purchases.subscriptionPurchases.activateOfferTargeting': Out_androidpublisher_ActivateOfferTargetingResponse | null;
+	'purchases.subscriptionPurchases.cancel': Out_androidpublisher_CancelSubscriptionPurchaseResponse | null;
+	'purchases.subscriptionPurchases.cancelPlanTransition': Out_androidpublisher_CancelPlanTransitionResponse | null;
+	'purchases.subscriptionPurchases.deactivateOfferTargeting': Out_androidpublisher_DeactivateOfferTargetingResponse | null;
+	'purchases.subscriptionPurchases.defer': Out_androidpublisher_DeferSubscriptionPurchaseResponse | null;
+	'purchases.subscriptionPurchases.get': Out_androidpublisher_SubscriptionPurchaseV2 | null;
+	'purchases.subscriptionPurchases.revoke': Out_androidpublisher_RevokeSubscriptionPurchaseResponse | null;
+	'purchases.subscriptionPurchases.schedulePlanTransition': Out_androidpublisher_SchedulePlanTransitionResponse | null;
 	'purchases.subscriptions.acknowledge': { [key: string]: unknown };
-	'purchases.subscriptionsV2.activateoffertargeting': Out_androidpublisher_ActivateOfferTargetingResponse | null;
-	'purchases.subscriptionsV2.cancel': Out_androidpublisher_CancelSubscriptionPurchaseResponse | null;
-	'purchases.subscriptionsV2.cancelplantransition': Out_androidpublisher_CancelPlanTransitionResponse | null;
-	'purchases.subscriptionsV2.deactivateoffertargeting': Out_androidpublisher_DeactivateOfferTargetingResponse | null;
-	'purchases.subscriptionsV2.defer': Out_androidpublisher_DeferSubscriptionPurchaseResponse | null;
-	'purchases.subscriptionsV2.get': Out_androidpublisher_SubscriptionPurchaseV2 | null;
-	'purchases.subscriptionsV2.revoke': Out_androidpublisher_RevokeSubscriptionPurchaseResponse | null;
-	'purchases.subscriptionsV2.scheduleplantransition': Out_androidpublisher_SchedulePlanTransitionResponse | null;
 	'purchases.voidedPurchases.list': Out_androidpublisher_VoidedPurchasesListResponse | null;
 	'reviews.get': Out_androidpublisher_Review | null;
 	'reviews.list': Out_androidpublisher_ReviewsListResponse | null;
 	'reviews.reply': Out_androidpublisher_ReviewsReplyResponse | null;
+	'subscriptions.basePlans.activate': Out_androidpublisher_Subscription | null;
+	'subscriptions.basePlans.batchMigratePrices': Out_androidpublisher_BatchMigrateBasePlanPricesResponse | null;
+	'subscriptions.basePlans.batchUpdateStates': Out_androidpublisher_BatchUpdateBasePlanStatesResponse | null;
+	'subscriptions.basePlans.deactivate': Out_androidpublisher_Subscription | null;
+	'subscriptions.basePlans.delete': { [key: string]: unknown };
+	'subscriptions.basePlans.migratePrices': Out_androidpublisher_MigrateBasePlanPricesResponse | null;
 	'systemApks.variants.create': Out_androidpublisher_Variant | null;
 	'systemApks.variants.download': {
 		base64: string | null;
@@ -3598,6 +3537,7 @@ export type GooglePlayEndpointOutputs = {
 	} | null;
 	'systemApks.variants.get': Out_androidpublisher_Variant | null;
 	'systemApks.variants.list': Out_androidpublisher_SystemApksListResponse | null;
+	'tracks.releases.list': Out_androidpublisher_ListReleaseSummariesResponse | null;
 	'users.create': Out_androidpublisher_User | null;
 	'users.delete': { [key: string]: unknown };
 	'users.list': Out_androidpublisher_ListUsersResponse | null;

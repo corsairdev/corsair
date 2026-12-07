@@ -21,6 +21,31 @@ const claimSchema = z.object({
 let cache:
 	| { expires: number; keys: z.infer<typeof jwksSchema>['keys'] }
 	| undefined;
+let refreshing: Promise<NonNullable<typeof cache>> | undefined;
+let lastUnknownKeyRefresh = 0;
+
+async function fetchKeys() {
+	if (!refreshing) {
+		refreshing = (async () => {
+			const response = await fetch(jwksUrl, {
+				signal: AbortSignal.timeout(5000),
+			});
+			if (!response.ok) throw new Error('Google signing keys are unavailable');
+			const { keys } = jwksSchema.parse(await response.json());
+			const maxAge = /(?:^|,\s*)max-age=(\d+)/i.exec(
+				response.headers.get('cache-control') ?? '',
+			);
+			cache = {
+				keys,
+				expires: Date.now() / 1000 + Math.min(Number(maxAge?.[1] ?? 300), 3600),
+			};
+			return cache;
+		})().finally(() => {
+			refreshing = undefined;
+		});
+	}
+	return refreshing;
+}
 
 function decode(segment: string): unknown {
 	return JSON.parse(Buffer.from(segment, 'base64url').toString('utf8'));
@@ -31,6 +56,10 @@ export type PubSubOptions = {
 	serviceAccountEmail: string;
 	subscription: string;
 };
+
+export type PubSubResolver = (
+	tenantId: string | undefined,
+) => PubSubOptions | undefined | Promise<PubSubOptions | undefined>;
 
 export async function verifyPubSub(
 	headers: Record<string, string | string[] | undefined>,
@@ -60,18 +89,14 @@ export async function verifyPubSub(
 		claims.exp <= claims.iat
 	)
 		return false;
-	if (!cache || cache.expires <= now) {
-		const response = await fetch(jwksUrl, {
-			signal: AbortSignal.timeout(5000),
-		});
-		if (!response.ok) throw new Error('Google signing keys are unavailable');
-		const { keys } = jwksSchema.parse(await response.json());
-		const maxAge = /(?:^|,\s*)max-age=(\d+)/i.exec(
-			response.headers.get('cache-control') ?? '',
-		);
-		cache = { keys, expires: now + Math.min(Number(maxAge?.[1] ?? 300), 3600) };
+	const cached = cache && cache.expires > now ? cache : undefined;
+	let keySet = cached ?? (await fetchKeys());
+	let jwk = keySet.keys.find(({ kid }) => kid === header.kid);
+	if (!jwk && cached && (refreshing || now - lastUnknownKeyRefresh >= 60)) {
+		lastUnknownKeyRefresh = now;
+		keySet = await fetchKeys();
+		jwk = keySet.keys.find(({ kid }) => kid === header.kid);
 	}
-	const jwk = cache.keys.find(({ kid }) => kid === header.kid);
 	if (!jwk) return false;
 	return verify(
 		'RSA-SHA256',

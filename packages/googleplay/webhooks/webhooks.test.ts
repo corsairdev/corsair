@@ -81,11 +81,15 @@ describe('Google Play real-time developer notifications', () => {
 		['test', 'testNotification', { version: '1.0' }, {}],
 	] as const)(
 		'verifies %s and leaves purchase credentials out of the result',
-		async (name, kind, fields, expected) => {
+		async (name, kind, fields) => {
 			const handler = webhooks.billing[name];
-			const ctx = { options: { pubsub } } as Parameters<
-				typeof handler.handler
-			>[0];
+			const ctx = {
+				tenantId: 'play',
+				options: {
+					pubsub: (tenant: string | undefined) =>
+						tenant === 'play' ? pubsub : undefined,
+				},
+			} as Parameters<typeof handler.handler>[0];
 			const packageName = 'com.example.app';
 			const messageId = '123';
 			const eventTimeMillis = '1503349566168';
@@ -112,10 +116,24 @@ describe('Google Play real-time developer notifications', () => {
 				success: true,
 				data: {
 					event: kind,
-					packageName,
-					eventTimeMillis,
-					messageId,
-					...expected,
+					notification: {
+						version: '1.0',
+						packageName,
+						eventTimeMillis,
+						[kind]: Object.fromEntries(
+							Object.entries(fields).filter(
+								([key]) =>
+									![
+										'purchaseToken',
+										'orderId',
+										'pendingRefundToken',
+										'obfuscatedAccountId',
+									].includes(key),
+							),
+						),
+					},
+					message: { messageId },
+					subscription: pubsub.subscription,
 				},
 			});
 			expect(
