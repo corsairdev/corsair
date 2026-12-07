@@ -158,7 +158,9 @@ const formatted = execFileSync(
 	},
 );
 if (process.argv.includes('--check')) {
-	if (readFileSync(destination, 'utf8') !== formatted) {
+	// Git may use CRLF when it checks out the committed declaration.
+	const committed = readFileSync(destination, 'utf8').replaceAll('\r\n', '\n');
+	if (committed !== formatted.replaceAll('\r\n', '\n')) {
 		throw new Error(
 			'Generated endpoint types are stale. Run pnpm generate:types.',
 		);
