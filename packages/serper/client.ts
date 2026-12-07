@@ -13,20 +13,28 @@ export const SERPER_BASE = 'https://google.serper.dev';
 const QUOTA_PATTERN = /month|quota|trial key|billing|balance|credit/i;
 
 /**
- * Core's own 429 loop: three retries honouring `Retry-After` (R8), so the
- * plugin's RATE_LIMIT_ERROR handler returns `maxRetries: 0` and nothing
- * retries twice. A spent allowance is not retried.
+ * The transport's own 429 loop is off. Core treats every 429 as retryable
+ * before it reads a plugin predicate, so it would also retry a spent
+ * allowance. The plugin's error handlers own the retry instead
+ * (error-handlers.ts): a 429 is retried three times, honouring
+ * `Retry-After`, unless it reports a spent allowance.
  */
 const RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
-	initialRetryDelay: 1000,
-	backoffMultiplier: 2,
+	maxRetries: 0,
+	initialRetryDelay: 0,
+	backoffMultiplier: 1,
 	headerNames: { retryAfter: 'retry-after' },
-	// `any` is core's RateLimitConfig signature: the body is whatever JSON Serper sent.
-	isRateLimitError: (status: number, body: any) =>
-		status === 429 && !QUOTA_PATTERN.test(providerMessage(body) ?? ''),
 };
+
+/** A 429 whose message reports a spent allowance, which retrying can't clear. */
+export function isSpentQuota(error: Error): boolean {
+	return (
+		error instanceof ApiError &&
+		error.status === 429 &&
+		QUOTA_PATTERN.test(providerMessage(error.body) ?? '')
+	);
+}
 
 export async function serperRequest<T>(
 	path: string,
@@ -77,10 +85,16 @@ export function providerMessage(body: unknown): string | undefined {
 	return typeof message === 'string' && message.trim() ? message : undefined;
 }
 
+const EMAIL_PATTERN = /[^\s@'"<>()]+@[^\s@'"<>()]+\.[a-z]{2,}/gi;
+
 function withoutRequestData(error: ApiError, key: string): ApiError {
+	// The key is scrubbed, and so is any email address: a message can repeat a
+	// value the caller sent (an unknown `model`, say), and managed calls pass
+	// this message on to Hub.
 	const detail = providerMessage(error.body)
 		?.split(key)
 		.join('[redacted]')
+		.replace(EMAIL_PATTERN, '[email]')
 		.slice(0, 300);
 	return new ApiError(
 		{

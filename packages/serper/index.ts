@@ -107,6 +107,8 @@ export type ExternalSerperPlugin<T extends SerperPluginOptions> =
 	BaseSerperPlugin<T>;
 
 export function serper<const T extends SerperPluginOptions>(
+	// `{}` satisfies every option, all optional; the cast only adds the caller's
+	// literal type T, which TypeScript can't infer for a default value.
 	incomingOptions: SerperPluginOptions & T = {} as SerperPluginOptions & T,
 ): ExternalSerperPlugin<T> {
 	const options = {
