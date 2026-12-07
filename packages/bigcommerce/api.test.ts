@@ -6,9 +6,11 @@ const storeHash = process.env.BIGCOMMERCE_STORE_HASH;
 const live = key && storeHash ? describe : describe.skip;
 
 if (!key || !storeHash) {
-	console.warn(
-		'Skipping BigCommerce live tests. Set BIGCOMMERCE_API_TOKEN and BIGCOMMERCE_STORE_HASH.',
-	);
+	it('reports why the live API cases are skipped', () => {
+		console.warn(
+			'Skipping BigCommerce live tests. Set BIGCOMMERCE_API_TOKEN and BIGCOMMERCE_STORE_HASH.',
+		);
+	});
 }
 
 live('BigCommerce store API', () => {
