@@ -7,13 +7,12 @@ import type { MicrosoftTodoContext } from '../index';
 const resourcePattern =
 	/^\/?(?:v1\.0\/)?(?:me|users\/[^/]+)\/todo\/lists\/[^/]+\/tasks(?:\/[^/]+)?$/i;
 
-const notification = z
+const event = z
 	.object({
 		subscriptionId: z.string().min(1),
 		subscriptionExpirationDateTime: z.string().nullish(),
 		resource: z.string().regex(resourcePattern),
 		changeType: z.enum(['created', 'updated', 'deleted']),
-		clientState: z.string().max(128).optional(),
 		resourceData: z
 			.object({ id: z.string().nullish() })
 			.passthrough()
@@ -21,15 +20,13 @@ const notification = z
 	})
 	.passthrough();
 
+const notification = event.extend({
+	clientState: z.string().max(128).optional(),
+});
 const delivery = z
 	.object({ value: z.array(notification).min(1) })
 	.passthrough();
-const change = z.object({
-	subscriptionId: z.string(),
-	changeType: z.enum(['created', 'updated', 'deleted']),
-	resourceId: z.string().optional(),
-});
-const changes = z.object({ changes: z.array(change) });
+const changes = z.object({ value: z.array(event).min(1) }).passthrough();
 const challenge = z.object({ validationToken: z.string().min(1).max(4096) });
 const challengeRequest = z
 	.object({ validationToken: challenge.shape.validationToken.optional() })
@@ -63,6 +60,15 @@ function matchesSecret(
 	const actual = Buffer.from(received);
 	const expected = Buffer.from(secret);
 	return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+function deliverySubscription(
+	items: readonly { subscriptionId: string }[],
+): string | undefined {
+	const id = items[0]?.subscriptionId;
+	return id && items.every((item) => item.subscriptionId === id)
+		? id
+		: undefined;
 }
 
 const subscriptionValidation: CorsairWebhook<
@@ -107,6 +113,13 @@ const resourceChanged: CorsairWebhook<
 				statusCode: 400,
 				error: 'Invalid Microsoft notification',
 			};
+		if (!deliverySubscription(parsed.data.value)) {
+			return {
+				success: false,
+				statusCode: 400,
+				error: 'Microsoft notification batch spans subscriptions',
+			};
+		}
 		if (
 			!request.hubVerified &&
 			!parsed.data.value.every((item) =>
@@ -122,11 +135,10 @@ const resourceChanged: CorsairWebhook<
 		return {
 			success: true,
 			data: {
-				changes: parsed.data.value.map((item) => ({
-					subscriptionId: item.subscriptionId,
-					changeType: item.changeType,
-					resourceId: item.resourceData?.id ?? undefined,
-				})),
+				...parsed.data,
+				value: parsed.data.value.map(
+					({ clientState: _secret, ...item }) => item,
+				),
 			},
 		};
 	},
@@ -149,9 +161,9 @@ export const matchMicrosoftTodoWebhook = (request: RawWebhookRequest) =>
 	subscriptionValidation.match(request) || resourceChanged.match(request);
 
 export function matchMicrosoftTodoWebhookTenant(request: RawWebhookRequest) {
-	const parsed = delivery.safeParse(request.body);
+	const parsed = delivery.safeParse(readBodyRecord(request));
 	const subscriptionId = parsed.success
-		? parsed.data.value[0]?.subscriptionId
+		? deliverySubscription(parsed.data.value)
 		: undefined;
 	return subscriptionId
 		? { linkType: 'subscription_id', externalId: subscriptionId }

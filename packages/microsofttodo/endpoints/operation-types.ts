@@ -1195,6 +1195,12 @@ export type MicrosoftTodoOperationInputs = {
 			| Record<string, MicrosoftTodoJsonValue>
 			| null;
 		status?: MicrosoftTodoMicrosoftGraphTaskStatusInput;
+		linkedResources?: Array<{
+			applicationName: string;
+			displayName: string;
+			externalId?: string;
+			webUrl: string;
+		}>;
 	};
 	'tasks.createForUser': {
 		/** The unique identifier of user */
@@ -1239,6 +1245,12 @@ export type MicrosoftTodoOperationInputs = {
 			| Record<string, MicrosoftTodoJsonValue>
 			| null;
 		status?: MicrosoftTodoMicrosoftGraphTaskStatusInput;
+		linkedResources?: Array<{
+			applicationName: string;
+			displayName: string;
+			externalId?: string;
+			webUrl: string;
+		}>;
 	};
 	'tasks.delete': {
 		/** The unique identifier of todoTaskList */

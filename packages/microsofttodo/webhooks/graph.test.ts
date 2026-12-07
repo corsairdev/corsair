@@ -12,7 +12,12 @@ const event = {
 	resource: 'users/example/todo/lists/example/tasks/example',
 	changeType: 'updated' as const,
 	clientState: secret,
-	resourceData: { id: 'test-resource' },
+	subscriptionExpirationDateTime: '2020-04-09T13:37:01.1722025+00:00',
+	tenantId: '9c4f9c96-0caa-4f2c-9d2b-b23f78c38213',
+	resourceData: {
+		id: 'test-resource',
+		'@odata.type': '#Microsoft.Graph.TodoTask',
+	},
 };
 const ctx = { key: secret } as MicrosoftTodoContext;
 
@@ -31,24 +36,28 @@ describe('Microsoft Graph webhooks', () => {
 			payload,
 			headers: {},
 		});
+		const { clientState: _secret, ...data } = event;
 		expect(outcome).toEqual({
 			success: true,
-			data: {
-				changes: [
-					{
-						subscriptionId: event.subscriptionId,
-						changeType: 'updated',
-						resourceId: 'test-resource',
-					},
-					{
-						subscriptionId: event.subscriptionId,
-						changeType: 'deleted',
-						resourceId: 'test-resource',
-					},
-				],
-			},
+			data: { value: [data, { ...data, changeType: 'deleted' }] },
 		});
 		expect(JSON.stringify(outcome)).not.toContain(secret);
+	});
+
+	it('does not route or deliver a mixed-subscription batch to a single tenant', async () => {
+		const payload = {
+			value: [event, { ...event, subscriptionId: 'other-subscription' }],
+		};
+		expect(
+			matchMicrosoftTodoWebhookTenant({ headers: {}, body: payload }),
+		).toBeNull();
+		await expect(
+			microsofttodoWebhooks.tasks.changed.handler(ctx, {
+				payload,
+				headers: {},
+				hubVerified: true,
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 400 });
 	});
 
 	it('rejects a batch when any client state differs', async () => {

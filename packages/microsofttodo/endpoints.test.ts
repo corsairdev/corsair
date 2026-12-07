@@ -463,3 +463,148 @@ describe('errors', () => {
 		);
 	});
 });
+
+describe('Microsoft Learn To Do requests', () => {
+	it('follows a task continuation on the same list', async () => {
+		// todotasklist-list-tasks, with a continuation appended to the sample response.
+		const listId = 'AQMkADAwATM0MDAAMS0yMDkyLWVjMzYtM';
+		const nextLink =
+			'https://graph.microsoft.com/v1.0/me/todo/lists/AQMkADAwATM0MDAAMS0yMDkyLWVjMzYtM/tasks?$skiptoken=graph%2Bnext';
+		const task = {
+			'@odata.etag': 'W/"xzyPKP0BiUGgld+lMKXwbQAAgdhkVw=="',
+			importance: 'low',
+			isReminderOn: false,
+			status: 'notStarted',
+			title: 'Linked entity new task 1',
+			categories: ['Important', 'Urgent'],
+			createdDateTime: '2020-07-08T11:15:19.9359889Z',
+			lastModifiedDateTime: '2020-07-08T11:15:20.0614375Z',
+			id: 'AQMkADAwATM0MDAAMS0yMDkyLWVjMzYtMDACLTAwCgBGAAAD',
+			body: { content: '', contentType: 'text' },
+		};
+		reply(200, { value: [task], '@odata.nextLink': nextLink });
+		const list = endpointFor('tasks.list');
+		await expect(list(ctx(), { todoTaskListId: listId })).resolves.toEqual({
+			value: [task],
+			'@odata.nextLink': nextLink,
+		});
+		reply(200, { value: [] });
+		await expect(
+			list(ctx(), { todoTaskListId: listId, nextLink }),
+		).resolves.toEqual({ value: [] });
+		expect(calls.map(({ method, url }) => [method, url])).toEqual([
+			[
+				'GET',
+				'https://graph.microsoft.com/v1.0/me/todo/lists/AQMkADAwATM0MDAAMS0yMDkyLWVjMzYtM/tasks',
+			],
+			['GET', nextLink],
+		]);
+	});
+
+	it('keeps the status and reason from the documented Graph error envelope', async () => {
+		reply(400, {
+			error: {
+				code: 'badRequest',
+				message: 'Uploaded fragment overlaps with existing data.',
+				innerError: {
+					code: 'invalidRange',
+					'request-id': 'request-id',
+					date: '2019-08-09T17:57:54',
+				},
+			},
+		});
+		await expect(endpointFor('lists.list')(ctx(), {})).rejects.toMatchObject({
+			name: 'ApiError',
+			status: 400,
+			message: expect.stringContaining(
+				'Uploaded fragment overlaps with existing data.',
+			),
+		});
+		expect(calls[0]).toMatchObject({
+			method: 'GET',
+			url: 'https://graph.microsoft.com/v1.0/me/todo/lists',
+		});
+	});
+
+	it('creates a task with the documented inline linked resource', async () => {
+		// todotasklist-post-tasks
+		const output = {
+			'@odata.etag': 'W/"xzyPKP0BiUGgld+lMKXwbQAAnBoTIw=="',
+			importance: 'low',
+			isReminderOn: false,
+			status: 'notStarted',
+			title: 'A new task',
+			createdDateTime: '2020-08-18T09:03:05.8339192Z',
+			lastModifiedDateTime: '2020-08-18T09:03:06.0827766Z',
+			categories: ['Important'],
+			id: 'AlMKXwbQAAAJws6wcAAAA=',
+			body: { content: '', contentType: 'text' },
+			linkedResources: [
+				{
+					id: 'f9cddce2-dce2-f9cd-e2dc-cdf9e2dccdf9',
+					webUrl: 'http://microsoft.com',
+					applicationName: 'Microsoft',
+					displayName: 'Microsoft',
+				},
+			],
+		};
+		reply(201, output);
+		await expect(
+			endpointFor('tasks.create')(ctx(), {
+				todoTaskListId: 'AQMkADAwATM0MDAAMS0yMDkyLWVjMzYtM',
+				title: 'A new task',
+				categories: ['Important'],
+				linkedResources: [
+					{
+						webUrl: 'http://microsoft.com',
+						applicationName: 'Microsoft',
+						displayName: 'Microsoft',
+					},
+				],
+			}),
+		).resolves.toEqual(output);
+		expect(calls[0]).toMatchObject({
+			method: 'POST',
+			url: 'https://graph.microsoft.com/v1.0/me/todo/lists/AQMkADAwATM0MDAAMS0yMDkyLWVjMzYtM/tasks',
+		});
+		expect(JSON.parse(String(calls[0]?.body))).toEqual({
+			title: 'A new task',
+			categories: ['Important'],
+			linkedResources: [
+				{
+					webUrl: 'http://microsoft.com',
+					applicationName: 'Microsoft',
+					displayName: 'Microsoft',
+				},
+			],
+		});
+	});
+
+	it('escapes the task ID on the documented no-body delete', async () => {
+		// todotask-delete
+		reply(204, undefined);
+		await expect(
+			endpointFor('tasks.delete')(ctx(), {
+				todoTaskListId: 'AQMkADAwATM0MDAAMS0yMDkyLWVjMzYtM',
+				todoTaskId: 'AlMKXwbQAAAJws6wcAAAA=',
+			}),
+		).resolves.toEqual({ success: true });
+		expect(calls[0]).toMatchObject({
+			method: 'DELETE',
+			url: 'https://graph.microsoft.com/v1.0/me/todo/lists/AQMkADAwATM0MDAAMS0yMDkyLWVjMzYtM/tasks/AlMKXwbQAAAJws6wcAAAA%3D',
+			body: undefined,
+		});
+	});
+
+	it('uses the delegated bearer token when listing task lists', async () => {
+		reply(200, { value: [] });
+		await expect(endpointFor('lists.list')(ctx(), {})).resolves.toEqual({
+			value: [],
+		});
+		expect(calls[0]).toMatchObject({
+			method: 'GET',
+			url: 'https://graph.microsoft.com/v1.0/me/todo/lists',
+			headers: { authorization: 'Bearer microsoft-test-token' },
+		});
+	});
+});

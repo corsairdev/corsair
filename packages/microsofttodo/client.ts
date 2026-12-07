@@ -147,9 +147,6 @@ export const MICROSOFTTODO_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	backoffMultiplier: 2,
 	headerNames: {
 		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
 	},
 };
 
