@@ -160,7 +160,9 @@ export const get: HydraDbEndpoints['contextGet'] = (ctx, input) =>
 			},
 		}),
 		{
-			log: ({ id, database }) => ({ id, database }),
+			// Context ids can be email addresses, so events carry the
+			// database and derived fields only, never the id.
+			log: ({ database }) => ({ database }),
 		},
 	);
 
@@ -224,9 +226,9 @@ export const relations: HydraDbEndpoints['contextRelations'] = (ctx, input) =>
 			},
 		}),
 		{
-			log: ({ database, id }, result) => ({
+			// The id can be an email address; events keep derived fields only.
+			log: ({ database }, result) => ({
 				database,
-				id,
 				groups: result.relations.length,
 				readStatus: result.read_status ?? undefined,
 			}),
@@ -296,8 +298,8 @@ export const subgraph: HydraDbEndpoints['contextSubgraph'] = (ctx, input) =>
 			query: { id, ...toSubgraphQuery(query) },
 		}),
 		{
-			log: ({ id, database }, result) => ({
-				id,
+			// The id can be an email address; events keep derived fields only.
+			log: ({ database }, result) => ({
 				database,
 				members: result.sources.length,
 			}),
@@ -322,8 +324,8 @@ export const getSubgraph: HydraDbEndpoints['contextGetSubgraph'] = (
 			query: toSubgraphQuery(query),
 		}),
 		{
-			log: ({ id, database }, result) => ({
-				id,
+			// The id can be an email address; events keep derived fields only.
+			log: ({ database }, result) => ({
 				database,
 				members: result.sources.length,
 			}),
@@ -365,8 +367,8 @@ export const updateMetadata: HydraDbEndpoints['contextUpdateMetadata'] = (
 			},
 		}),
 		{
-			log: ({ id, database }, result) => ({
-				id,
+			// The id can be an email address; events keep derived fields only.
+			log: ({ database }, result) => ({
 				database,
 				updated: result.updated ?? undefined,
 			}),
