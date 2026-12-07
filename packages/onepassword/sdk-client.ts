@@ -3,6 +3,7 @@
 // imported on first use so an instance that never calls 1Password never loads it.
 import type {
 	Client,
+	FileAttributes,
 	Item,
 	ItemCategory,
 	ItemCreateParams,
@@ -13,11 +14,14 @@ import type {
 	VaultOverview,
 	Website,
 } from '@1password/sdk';
+import { OnePasswordAPIError } from './client';
 import type {
+	FileInfo,
 	ItemsCreateInput,
 	ItemsUpdateInput,
 	Vault,
 	VaultItem,
+	VaultPermission,
 } from './endpoints/types';
 
 export class OnePasswordAuthError extends Error {
@@ -38,7 +42,7 @@ const clients = new Map<string, Promise<Client>>();
 
 type SdkModule = typeof import('@1password/sdk');
 
-async function loadSdk(): Promise<SdkModule> {
+export async function loadSdk(): Promise<SdkModule> {
 	const mod = (await import('@1password/sdk')) as SdkModule & {
 		default?: SdkModule;
 	};
@@ -156,7 +160,17 @@ const CONNECT_TO_SDK_FIELD_TYPE: Record<string, string> = {
 // Connect keeps an item's notes as a field with this id.
 const NOTES_FIELD_ID = 'notesPlain';
 
-export function toConnectVault(vault: VaultOverview): Vault {
+export function toConnectVault(
+	vault: Pick<
+		VaultOverview,
+		| 'id'
+		| 'title'
+		| 'description'
+		| 'attributeVersion'
+		| 'contentVersion'
+		| 'vaultType'
+	>,
+): Vault {
 	return {
 		id: vault.id,
 		name: vault.title,
@@ -184,6 +198,8 @@ export function toConnectItemOverview(item: ItemOverview): VaultItem {
 		vault: { id: item.vaultId },
 		category: SDK_TO_CONNECT_CATEGORY[item.category] ?? String(item.category),
 		urls: toConnectUrls(item.websites),
+		// Connect sets state only on items that aren't active.
+		...(String(item.state) === 'archived' ? { state: 'ARCHIVED' } : {}),
 	};
 }
 
@@ -349,7 +365,9 @@ function toSdkWebsites(
 	}));
 }
 
-export function toSdkCreateParams(input: ItemsCreateInput): ItemCreateParams {
+export function toSdkCreateParams(
+	input: Omit<ItemsCreateInput, 'vaultId'> & { vaultId: string },
+): ItemCreateParams {
 	const { fields, sections, notes } = toSdkFields(input.fields);
 	const category = toSdkCategory(input.category);
 	return {
@@ -399,4 +417,104 @@ export function mergeUpdate(existing: Item, input: ItemsUpdateInput): Item {
 		);
 	}
 	return next;
+}
+
+// ── Service-account-only operations ──────────────────────────────────────────
+
+/**
+ * For operations the 1Password Connect REST API has no endpoint for. Under
+ * Connect they fail before any request with this error.
+ */
+export function requireServiceAccount(
+	connectUrl: string | undefined,
+	operation: string,
+): void {
+	if (connectUrl) {
+		throw new OnePasswordAPIError(
+			`${operation} needs a 1Password service account token: the 1Password Connect API has no endpoint for it. Remove connectUrl from the plugin options and connect with a service account token (ops_…).`,
+			'UNSUPPORTED_WITH_CONNECT',
+		);
+	}
+}
+
+/**
+ * The SDK's local helpers (Secrets.generatePassword and
+ * validateSecretReference) throw a JSON string, not an Error.
+ */
+export function toSdkError(error: unknown): Error {
+	if (error instanceof Error) return error;
+	if (typeof error === 'string') {
+		try {
+			const parsed = JSON.parse(error) as { name?: string; message?: string };
+			if (parsed && typeof parsed.message === 'string') {
+				return new OnePasswordAPIError(parsed.message, parsed.name);
+			}
+		} catch {
+			// not JSON: use the string as it is
+		}
+		return new OnePasswordAPIError(error);
+	}
+	return new OnePasswordAPIError('Unknown 1Password SDK error');
+}
+
+// ── Vault permissions ────────────────────────────────────────────────────────
+// The SDK's permission constants (types.js in @1password/sdk 0.5.0). Kept here
+// because the SDK is only loaded on first use; a test checks them against it.
+export const VAULT_PERMISSION_BITS: Record<VaultPermission, number> = {
+	RECOVER_VAULT: 1,
+	MANAGE_VAULT: 2,
+	REVEAL_ITEM_PASSWORD: 16,
+	READ_ITEMS: 32,
+	UPDATE_ITEMS: 64,
+	CREATE_ITEMS: 128,
+	ARCHIVE_ITEMS: 256,
+	DELETE_ITEMS: 512,
+	UPDATE_ITEM_HISTORY: 1024,
+	SEND_ITEMS: 1048576,
+	IMPORT_ITEMS: 2097152,
+	EXPORT_ITEMS: 4194304,
+	PRINT_ITEMS: 8388608,
+};
+
+export function toPermissionBits(names: VaultPermission[]): number {
+	return names.reduce((bits, name) => bits | VAULT_PERMISSION_BITS[name], 0);
+}
+
+export function toPermissionNames(bits: number): VaultPermission[] {
+	return (Object.entries(VAULT_PERMISSION_BITS) as [VaultPermission, number][])
+		.filter(([, bit]) => (bits & bit) === bit)
+		.map(([name]) => name);
+}
+
+// ── Files ────────────────────────────────────────────────────────────────────
+
+/** An item's attached files and, for a DOCUMENT item, its document. */
+export function itemFiles(item: Item): FileInfo[] {
+	const files: FileInfo[] = (item.files ?? []).map((file) => ({
+		id: file.attributes.id,
+		name: file.attributes.name,
+		size: file.attributes.size,
+		section: { id: file.sectionId },
+		fieldId: file.fieldId,
+		document: false,
+	}));
+	if (item.document) {
+		files.push({
+			id: item.document.id,
+			name: item.document.name,
+			size: item.document.size,
+			document: true,
+		});
+	}
+	return files;
+}
+
+export function findFileAttributes(item: Item, fileId: string): FileAttributes {
+	const attached = item.files?.find((file) => file.attributes.id === fileId);
+	if (attached) return attached.attributes;
+	if (item.document?.id === fileId) return item.document;
+	throw new OnePasswordAPIError(
+		`Item ${item.id} has no file ${fileId}. files.list shows the item's files.`,
+		'FILE_NOT_FOUND',
+	);
 }

@@ -204,6 +204,7 @@ export const PLUGIN_DOCS_URLS: Readonly<Record<string, string>> = {
 	googlebigquery: 'https://cloud.google.com/bigquery/docs',
 	googlecalendar: 'https://developers.google.com/workspace/calendar',
 	googleclassroom: 'https://developers.google.com/workspace/classroom',
+	googlecloud: 'https://docs.cloud.google.com/docs',
 	googlecloudvision: 'https://cloud.google.com/vision/docs',
 	googledocs: 'https://developers.google.com/workspace/docs',
 	googledrive: 'https://developers.google.com/workspace/drive',

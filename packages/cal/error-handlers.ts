@@ -1,135 +1,39 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { calEndpointMeta } from './endpoints/catalog';
+
+function isRead(operation: string): boolean {
+	const id = operation.replace(/^cal\./, '');
+	return (
+		Object.hasOwn(calEndpointMeta, id) &&
+		calEndpointMeta[id as keyof typeof calEndpointMeta].riskLevel === 'read'
+	);
+}
 
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
-		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 429) {
-				return true;
-			}
-			const errorMessage = error.message.toLowerCase();
-			return (
-				errorMessage.includes('rate_limited') ||
-				errorMessage.includes('ratelimited') ||
-				error.message.includes('429')
-			);
-		},
-		handler: async (error, context) => {
-			let retryAfterMs: number | undefined;
-			if (error instanceof ApiError && error.retryAfter !== undefined) {
-				retryAfterMs = error.retryAfter;
-			}
-
-			return {
-				maxRetries: 5,
-				headersRetryAfterMs: retryAfterMs,
-			};
-		},
+		match: (error) => error instanceof ApiError && error.status === 429,
+		handler: async () => ({ maxRetries: 0 }),
 	},
-	AUTH_ERROR: {
-		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 401) {
-				return true;
-			}
-			const errorMessage = error.message.toLowerCase();
-			return (
-				errorMessage.includes('invalid_auth') ||
-				errorMessage.includes('unauthorized') ||
-				errorMessage.includes('authentication failed') ||
-				errorMessage.includes('token_expired') ||
-				errorMessage.includes('not_authenticated')
-			);
-		},
-		handler: async (error, context) => {
-			console.log(
-				`[CAL:${context.operation}] Authentication failed - check your API key`,
-			);
-
-			return {
-				maxRetries: 0,
-			};
-		},
-	},
-	PERMISSION_ERROR: {
-		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 403) {
-				return true;
-			}
-			const errorMessage = error.message.toLowerCase();
-			return (
-				errorMessage.includes('permission_denied') ||
-				errorMessage.includes('forbidden') ||
-				errorMessage.includes('access_denied') ||
-				errorMessage.includes('insufficient_permissions')
-			);
-		},
-		handler: async (error, context) => {
-			console.warn(
-				`[CAL:${context.operation}] Permission denied: ${error.message}`,
-			);
-
-			return {
-				maxRetries: 0,
-			};
-		},
+	SERVER_ERROR: {
+		match: (error) =>
+			error instanceof ApiError && error.status >= 500 && error.status <= 599,
+		handler: async (_error, context) => ({
+			maxRetries: isRead(context.operation) ? 2 : 0,
+		}),
 	},
 	NETWORK_ERROR: {
-		match: (error, context) => {
-			const errorMessage = error.message.toLowerCase();
-			return (
-				errorMessage.includes('network') ||
-				errorMessage.includes('connection') ||
-				errorMessage.includes('econnrefused') ||
-				errorMessage.includes('enotfound') ||
-				errorMessage.includes('etimedout') ||
-				errorMessage.includes('fetch failed') ||
-				errorMessage.includes('network error')
-			);
-		},
-		handler: async (error, context) => {
-			console.warn(
-				`[CAL:${context.operation}] Network error: ${error.message}`,
-			);
-
-			return {
-				maxRetries: 3,
-			};
-		},
-	},
-	NOT_FOUND_ERROR: {
-		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 404) {
-				return true;
-			}
-			const errorMessage = error.message.toLowerCase();
-			return (
-				errorMessage.includes('not_found') ||
-				errorMessage.includes('booking_not_found') ||
-				errorMessage.includes('event_type_not_found')
-			);
-		},
-		handler: async (error, context) => {
-			console.warn(
-				`[CAL:${context.operation}] Resource not found: ${error.message}`,
-			);
-
-			return {
-				maxRetries: 0,
-			};
-		},
+		match: (error) =>
+			!(error instanceof ApiError) &&
+			/fetch failed|failed to fetch|network error|econnreset|econnrefused|enotfound|etimedout|socket hang up/i.test(
+				error.message,
+			),
+		handler: async (_error, context) => ({
+			maxRetries: isRead(context.operation) ? 2 : 0,
+		}),
 	},
 	DEFAULT: {
-		match: (error, context) => {
-			return true;
-		},
-		handler: async (error, context) => {
-			console.error(
-				`[CAL:${context.operation}] Unhandled error: ${error.message}`,
-			);
-
-			return {
-				maxRetries: 0,
-			};
-		},
+		match: () => true,
+		handler: async () => ({ maxRetries: 0 }),
 	},
 } satisfies CorsairErrorHandler;

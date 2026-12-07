@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import type {
 	Expression,
 	ExpressionBuilder,
@@ -11,7 +12,7 @@ import { z } from 'zod';
 
 import { decryptDEK } from '../../core/auth/encryption';
 import { generateUUID } from '../../core/utils';
-import { openJson, sealJson } from '../data-at-rest';
+import { isSealed, openJson, sealJson } from '../data-at-rest';
 import type { CorsairEntity } from '../index';
 import type { PluginEntityClient, TypedEntity } from '../orm';
 import type { CorsairKyselyDatabase } from './database';
@@ -537,13 +538,34 @@ export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 		upsertByEntityId: async (entityId, data) => {
 			const accountId = await getAccountId();
 			const parsed = dataSchema.parse(data);
-			const dataToStore = await storedData(accountId, parsed);
 			const now = new Date();
 
 			const existing = await baseQuery(db, accountId, entityTypeName)
-				.select('id')
 				.where('entity_id', '=', entityId)
 				.executeTakeFirst();
+
+			// Sealing differs on every write, so compare plaintext. An unchanged
+			// row keeps updated_at: consumers read it as "content changed".
+			// ponytail: decrypt-and-compare, no hash column; add one if decrypt cost shows up.
+			// Only an optimisation: any failure to open or compare (rotated key,
+			// corrupt cell) falls through to the normal write. A plaintext row
+			// under encryption is never skipped, so it gets sealed.
+			if (existing && existing.version === version) {
+				try {
+					const raw = parseJsonLike(existing.data);
+					if (!atRest || isSealed(raw)) {
+						const dek = atRest ? await accountDek(accountId) : undefined;
+						const stored = dek ? openJson(raw, dek) : raw;
+						if (isDeepStrictEqual(stored, JSON.parse(JSON.stringify(parsed)))) {
+							return await parseRow(existing, dek);
+						}
+					}
+				} catch {
+					// fall through to the write
+				}
+			}
+
+			const dataToStore = await storedData(accountId, parsed);
 
 			if (existing?.id) {
 				const updated = await db

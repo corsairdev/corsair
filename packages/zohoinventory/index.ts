@@ -15,6 +15,7 @@ import { getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoInventoryRegion } from './client';
 import {
+	resolveZohoInventoryRegion,
 	zohoInventoryOAuthAuthUrl,
 	zohoInventoryOAuthTokenUrl,
 } from './client';
@@ -47,12 +48,17 @@ import { resolveZohoInventoryOAuthWebhookTenantLink } from './oauth-tenant-link'
 import type { ZohoInventoryCredentials } from './schema';
 import { ZohoInventorySchema } from './schema';
 
+/**
+ * `api_domain` is the API host Zoho returns with the account's token (e.g.
+ * https://www.zohoapis.in): the account's data center. Calls use it when the
+ * `apiDomain` option is not set. Older connections have none and use `region`.
+ */
 export const zohoInventoryAuthConfig = {
 	oauth_2: {
-		account: ['tenant_external_id'] as const,
+		account: ['tenant_external_id', 'api_domain'] as const,
 	},
 	managed: {
-		account: ['tenant_external_id'] as const,
+		account: ['tenant_external_id', 'api_domain'] as const,
 	},
 } as const satisfies PluginAuthConfig;
 
@@ -60,7 +66,12 @@ export type ZohoInventoryPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/** Zoho datacenter. Default 'us'. Canada OAuth uses accounts.zohocloud.ca. */
 	region?: ZohoInventoryRegion;
-	/** HTTPS zohoapis.* origin only, e.g. https://www.zohoapis.eu */
+	/**
+	 * The `api_domain` from a Zoho token response, e.g. https://www.zohoapis.eu
+	 * or https://api.zoho.eu. Only its data center is read; calls go to that
+	 * data center's www.zohoapis.* host. Wins over the account's stored
+	 * `api_domain` and over `region`.
+	 */
 	apiDomain?: string;
 	key?: string;
 	credentials?: ZohoInventoryCredentials;
@@ -383,7 +394,10 @@ export function zohoinventory<const T extends ZohoInventoryPluginOptions>(
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'zohoinventory',
-					tokenUrl: zohoInventoryOAuthTokenUrl(ctx.options.region),
+					// Refresh at the accounts host of the data center the calls go to.
+					tokenUrl: zohoInventoryOAuthTokenUrl(
+						await resolveZohoInventoryRegion(ctx),
+					),
 					tokenAuthMethod: 'body',
 				});
 			}

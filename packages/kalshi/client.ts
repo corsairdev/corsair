@@ -101,55 +101,102 @@ const NO_HTTP_RETRIES: RateLimitConfig = {
 	headerNames: {},
 };
 
+/**
+ * The environment a key string names. Without a stored key the plugin's key
+ * builder still passes `{"environment": ...}`, so public market data reads
+ * the right exchange.
+ */
+export function kalshiEnvironmentOf(
+	credentialsString: string | undefined,
+): KalshiEnvironment {
+	if (!credentialsString) return 'production';
+	try {
+		// `unknown` because this is untrusted JSON, narrowed below.
+		const raw: unknown = JSON.parse(credentialsString);
+		if (
+			typeof raw === 'object' &&
+			raw !== null &&
+			'environment' in raw &&
+			raw.environment === 'demo'
+		) {
+			return 'demo';
+		}
+	} catch {
+		// Not JSON: no environment named.
+	}
+	return 'production';
+}
+
+/** Whether the key string carries a key ID and a private key. */
+export function hasKalshiKey(credentialsString: string | undefined): boolean {
+	if (!credentialsString) return false;
+	try {
+		parseKalshiCredentials(credentialsString);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 export async function makeKalshiRequest<T>(
 	endpoint: string,
-	credentialsString: string,
+	credentialsString: string | undefined,
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		// `unknown` values because each endpoint's Zod input schema has already
+		// `unknown` because each operation's input schema has already
 		// validated the body; this layer only serialises it.
-		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
+		body?: unknown;
+		// `unknown` values because they are validated scalars or lists of them.
+		query?: Record<string, unknown>;
+		/** Public market data is sent without the signature headers. Defaults to true. */
+		signed?: boolean;
+		/** `binary`: hand back the raw bytes (a route that may answer with no body). */
+		responseType?: 'binary';
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
-	const credentials = parseKalshiCredentials(credentialsString);
+	const { method = 'GET', body, query, signed = true, responseType } = options;
 
-	// A fresh timestamp per call: Kalshi rejects stale ones. The HTTP client's
-	// own retries are off (see NO_HTTP_RETRIES), so a retry after a 429 re-enters
-	// this function and is re-signed.
-	const timestamp = Date.now().toString();
-	const signature = signRequest(
-		buildSignedString(
-			timestamp,
-			method,
-			`${KALSHI_SIGNED_PATH_PREFIX}${endpoint}`,
-		),
-		credentials.privateKey,
-	);
+	const headers: Record<string, string> = {
+		'Content-Type': 'application/json',
+	};
+	let environment: KalshiEnvironment;
+	if (signed) {
+		const credentials = parseKalshiCredentials(credentialsString ?? '');
+		environment = credentials.environment;
+		// A fresh timestamp per call: Kalshi rejects stale ones. The HTTP
+		// client's own retries are off (see NO_HTTP_RETRIES), so a retry after
+		// a 429 re-enters this function and is re-signed.
+		const timestamp = Date.now().toString();
+		headers['KALSHI-ACCESS-KEY'] = credentials.keyId;
+		headers['KALSHI-ACCESS-TIMESTAMP'] = timestamp;
+		headers['KALSHI-ACCESS-SIGNATURE'] = signRequest(
+			buildSignedString(
+				timestamp,
+				method,
+				`${KALSHI_SIGNED_PATH_PREFIX}${endpoint}`,
+			),
+			credentials.privateKey,
+		);
+	} else {
+		environment = kalshiEnvironmentOf(credentialsString);
+	}
 
 	const config: OpenAPIConfig = {
-		BASE: KALSHI_API_BASES[credentials.environment],
+		BASE: KALSHI_API_BASES[environment],
 		VERSION: '1.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		HEADERS: {
-			'Content-Type': 'application/json',
-			'KALSHI-ACCESS-KEY': credentials.keyId,
-			'KALSHI-ACCESS-TIMESTAMP': timestamp,
-			'KALSHI-ACCESS-SIGNATURE': signature,
-		},
+		HEADERS: headers,
 	};
 
 	const requestOptions: ApiRequestOptions = {
 		method,
 		url: endpoint,
-		body:
-			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
-				: undefined,
+		// Kalshi takes a JSON body on some DELETEs (batch cancel).
+		body,
 		mediaType: 'application/json; charset=utf-8',
 		query,
+		...(responseType ? { responseType } : {}),
 	};
 
 	try {

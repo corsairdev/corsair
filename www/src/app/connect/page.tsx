@@ -74,11 +74,11 @@ const DIRECTORIES: {
 		label: 'corsair.dev in ChatGPT',
 	},
 	{
-		name: 'Cursor',
+		name: 'Cursor / Grok Build',
 		domain: 'cursor.com',
 		steps: [
-			'Open Corsair on cursor.directory and select Add to Cursor.',
-			'The first time Cursor connects, it opens Corsair to sign in and pick a path.',
+			'Open Corsair on cursor.directory and select its Add button.',
+			'The first time it connects, it opens Corsair to sign in and pick a path.',
 		],
 		href: CURSOR_DIRECTORY_URL,
 		label: 'Corsair on cursor.directory',
@@ -112,12 +112,15 @@ const DIRECTORIES: {
 		label: 'Corsair on ClawHub',
 	},
 	{
-		name: 'Gemini CLI',
-		domain: 'gemini.google.com',
-		code: 'gemini extensions install https://github.com/corsairdev/agent-plugins',
-		steps: ['Run `/mcp auth corsair` in Gemini CLI to sign in.'],
-		href: 'https://github.com/corsairdev/agent-plugins',
-		label: 'corsairdev/agent-plugins',
+		name: 'Antigravity CLI',
+		domain: 'antigravity.google',
+		code: 'agy mcp add corsair https://mcp.corsair.dev/mcp',
+		steps: [
+			'Run `/mcp` in Antigravity CLI, pick corsair and Authenticate. Sign in when your browser opens, and paste the code the last page shows.',
+			"The Antigravity app and IDE read the same settings file. Their steps, and Gemini CLI's, are in the docs.",
+		],
+		href: 'https://docs.corsair.dev/cloud/mcp',
+		label: 'Corsair docs',
 	},
 ];
 

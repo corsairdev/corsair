@@ -199,6 +199,12 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://media.licdn.com/dms/image/v2/D560BAQGBEC5giXvomQ/company-logo_200_200/B56ZlidRJjIsAM-/0/1758293463972/filevine_logo?e=2147483647&v=beta&t=oruRrK3tPc5_e8haya4o-oxpBMhFDjjgoa_1xePKBYI',
 	currentsapi:
 		'https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://currentsapi.services&size=128',
+	// gtmetrix.com refuses scripted requests and twenty-icons only has a blurry 32px
+	// "GT"; the GitHub org avatar is the brand's own wordmark at 256px.
+	gtmetrix: 'https://github.com/gtmetrix.png?size=256',
+	// ScheduleOnce is OnceHub's product; scheduleonce.com has no favicon. This is
+	// the 512px icon oncehub.com links as its favicon.
+	scheduleonce: 'https://www.oncehub.com/hubfs/oh-browser-favicon-512.png',
 	// starton.io answers 402 and starton.com has no favicon; the GitHub org mark is the public logo.
 	starton: 'https://github.com/starton-io.png?size=200',
 	// twenty-icons only has a 32px blur; the site apple touch icon is 180px.

@@ -1,0 +1,3403 @@
+---
+title: "Companies House API reference"
+sidebarTitle: "API"
+description: "API reference for Companies House: every `companieshouse.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Charges
+
+### get
+
+`charges.get`
+
+Read one registered charge against a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.charges.get({ company_number: '00000006', charge_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number that the charge is required for. |
+| `charge_id` | `string` | Yes | The id of the charge details that are required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The id of the charge |
+| `charge_code` | `string \| null` | No | The charge code is a replacement of the mortgage description |
+| `classification` | `object \| object[] \| null` | No | Classification information |
+| `charge_number` | `number \| null` | No | The charge number is used to reference an individual charge |
+| `status` | `string \| null` | No | The status of the charge. For enumeration descriptions see `status` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) |
+| `assests_ceased_released` | `string \| null` | No | Cease/release information about the charge. For enumeration descriptions see `assets-ceased-released` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) |
+| `acquired_on` | `string \| null` | No | The date the property or undertaking was acquired on |
+| `delivered_on` | `string \| null` | No | The date the charge was submitted to Companies House |
+| `resolved_on` | `string \| null` | No | The date the issue was resolved on |
+| `covering_instrument_date` | `string \| null` | No | The date by which the series of debentures were created |
+| `created_on` | `string \| null` | No | The date the charge was created |
+| `satisfied_on` | `string \| null` | No | The date the charge was satisfied |
+| `particulars` | `object \| object[] \| null` | No | Details of charge or undertaking |
+| `secured_details` | `object \| object[] \| null` | No | Information about what is secured against this charge |
+| `scottish_alterations` | `object[] \| null` | No | Information about alterations for Scottish companies |
+| `more_than_four_persons_entitled` | `boolean \| null` | No | Charge has more than four person entitled |
+| `persons_entitled` | `object[] \| null` | No | People that are entitled to the charge |
+| `transactions` | `object[] \| null` | No | Transactions that have been filed for the charge. |
+| `insolvency_cases` | `object[] \| null` | No | Transactions that have been filed for the charge. |
+| `links` | `object \| object[] \| null` | No | The resources related to this charge |
+
+<AccordionGroup>
+<Accordion title="classification full type">
+
+```ts
+{
+  type?: string | null,
+  description?: string | null
+} | {
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="particulars full type">
+
+```ts
+{
+  type?: string | null,
+  description?: string | null,
+  contains_floating_charge?: boolean | null,
+  contains_fixed_charge?: boolean | null,
+  floating_charge_covers_all?: boolean | null,
+  contains_negative_pledge?: boolean | null,
+  chargor_acting_as_bare_trustee?: boolean | null
+} | {
+  type?: string | null,
+  description?: string | null,
+  contains_floating_charge?: boolean | null,
+  contains_fixed_charge?: boolean | null,
+  floating_charge_covers_all?: boolean | null,
+  contains_negative_pledge?: boolean | null,
+  chargor_acting_as_bare_trustee?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secured_details full type">
+
+```ts
+{
+  type?: string | null,
+  description?: string | null
+} | {
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scottish_alterations full type">
+
+```ts
+{
+  has_alterations_to_order?: boolean | null,
+  has_alterations_to_prohibitions?: boolean | null,
+  has_alterations_to_provisions?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="persons_entitled full type">
+
+```ts
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```ts
+{
+  filing_type?: string | null,
+  delivered_on?: string | null,
+  insolvency_case_number?: string | null,
+  links?: {
+    filing?: string | null,
+    insolvency_case?: string | null
+  } | {
+    filing?: string | null,
+    insolvency_case?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="insolvency_cases full type">
+
+```ts
+{
+  case_number?: string | null,
+  links?: {
+    case?: string | null
+  } | {
+    case?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | {
+  self?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`charges.list`
+
+List the charges registered against a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.charges.list({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number that the charge list is required for. |
+| `items_per_page` | `number` | No | The number of charges to return per page. |
+| `start_index` | `number` | No | The index into the entire result set that this result page starts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `total_count` | `number \| null` | No | Total number of charges returned by the API (filtering applies). |
+| `unfiltered_count` | `number \| null` | No | Total number of charges before filtering. |
+| `satisfied_count` | `number \| null` | No | Number of satisfied charges |
+| `part_satisfied_count` | `number \| null` | No | Number of satisfied charges |
+| `items` | `object[] \| null` | No | List of charges |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  etag?: string | null,
+  id?: string | null,
+  charge_code?: string | null,
+  classification?: {
+    type?: string | null,
+    description?: string | null
+  } | {
+    type?: string | null,
+    description?: string | null
+  }[] | null,
+  charge_number?: number | null,
+  status?: string | null,
+  assests_ceased_released?: string | null,
+  acquired_on?: string | null,
+  delivered_on?: string | null,
+  resolved_on?: string | null,
+  covering_instrument_date?: string | null,
+  created_on?: string | null,
+  satisfied_on?: string | null,
+  particulars?: {
+    type?: string | null,
+    description?: string | null,
+    contains_floating_charge?: boolean | null,
+    contains_fixed_charge?: boolean | null,
+    floating_charge_covers_all?: boolean | null,
+    contains_negative_pledge?: boolean | null,
+    chargor_acting_as_bare_trustee?: boolean | null
+  } | {
+    type?: string | null,
+    description?: string | null,
+    contains_floating_charge?: boolean | null,
+    contains_fixed_charge?: boolean | null,
+    floating_charge_covers_all?: boolean | null,
+    contains_negative_pledge?: boolean | null,
+    chargor_acting_as_bare_trustee?: boolean | null
+  }[] | null,
+  secured_details?: {
+    type?: string | null,
+    description?: string | null
+  } | {
+    type?: string | null,
+    description?: string | null
+  }[] | null,
+  scottish_alterations?: {
+    has_alterations_to_order?: boolean | null,
+    has_alterations_to_prohibitions?: boolean | null,
+    has_alterations_to_provisions?: boolean | null
+  }[] | null,
+  more_than_four_persons_entitled?: boolean | null,
+  persons_entitled?: {
+    name?: string | null
+  }[] | null,
+  transactions?: {
+    filing_type?: string | null,
+    delivered_on?: string | null,
+    insolvency_case_number?: string | null,
+    links?: {
+      filing?: string | null,
+      insolvency_case?: string | null
+    } | {
+      filing?: string | null,
+      insolvency_case?: string | null
+    }[] | null
+  }[] | null,
+  insolvency_cases?: {
+    case_number?: string | null,
+    links?: {
+      case?: string | null
+    } | {
+      case?: string | null
+    }[] | null
+  }[] | null,
+  links?: {
+    self?: string | null
+  } | {
+    self?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Companies
+
+### exemptions
+
+`companies.exemptions`
+
+Read the exemptions recorded against a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.companies.exemptions({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number that the exemptions list is required for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | A set of URLs related to the resource, including self. |
+| `kind` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `exemptions` | `object \| null` | No | Company exemptions information. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exemptions full type">
+
+```ts
+{
+  psc_exempt_as_trading_on_regulated_market?: {
+    items?: {
+      exempt_from?: string | null,
+      exempt_to?: string | null
+    }[] | null,
+    exemption_type?: string | null
+  } | null,
+  psc_exempt_as_shares_admitted_on_market?: {
+    items?: {
+      exempt_from?: string | null,
+      exempt_to?: string | null
+    }[] | null,
+    exemption_type?: string | null
+  } | null,
+  psc_exempt_as_trading_on_uk_regulated_market?: {
+    items?: {
+      exempt_from?: string | null,
+      exempt_to?: string | null
+    }[] | null,
+    exemption_type?: string | null
+  } | null,
+  psc_exempt_as_trading_on_eu_regulated_market?: {
+    items?: {
+      exempt_from?: string | null,
+      exempt_to?: string | null
+    }[] | null,
+    exemption_type?: string | null
+  } | null,
+  disclosure_transparency_rules_chapter_five_applies?: {
+    items?: {
+      exempt_from?: string | null,
+      exempt_to?: string | null
+    }[] | null,
+    exemption_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`companies.get`
+
+Get the company profile for a registration number.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.companies.get({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the basic information to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object \| null` | No | Company accounts information. |
+| `annual_return` | `object \| null` | No | Annual return information. This member is only returned if a confirmation statement has not be filed. |
+| `can_file` | `boolean \| null` | No | Flag indicating whether this company can file. |
+| `confirmation_statement` | `object \| null` | No | Confirmation statement information (N.B. refers to the Annual Statement where type is registered-overseas-entity) |
+| `company_name` | `string \| null` | No | The name of the company. |
+| `jurisdiction` | `string \| null` | No | The jurisdiction specifies the political body responsible for the company. |
+| `company_number` | `string \| null` | No | The number of the company. |
+| `date_of_creation` | `string \| null` | No | The date when the company was created. |
+| `date_of_cessation` | `string \| null` | No | The date which the company was converted/closed, dissolved or removed. Please refer to company status to determine which. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `has_been_liquidated` | `boolean \| null` | No | Deprecated. Please use links.insolvency |
+| `has_charges` | `boolean \| null` | No | Deprecated. Please use links.charges |
+| `is_community_interest_company` | `boolean \| null` | No | Deprecated. Please use subtype |
+| `subtype` | `string \| null` | No | The subtype of the company. Possible values are: |
+| `partial_data_available` | `string \| null` | No | Returned if Companies House is not the primary source of data for this company. For enumeration descriptions see partial_data_available section in the enumeration mappings (https://github.com/companieshouse/api-enumerations/blob/master/constants.yml). |
+| `external_registration_number` | `string \| null` | No | The number given by an external registration body. |
+| `foreign_company_details` | `object \| null` | No | Foreign company details. |
+| `last_full_members_list_date` | `string \| null` | No | The date of last full members list update. |
+| `registered_office_address` | `object \| null` | No | The address of the company's registered office. |
+| `service_address` | `object \| null` | No | The correspondence address of a Registered overseas entity |
+| `super_secure_managing_officer_count` | `number \| null` | No | The total count of super secure managing officers for a `registered-overseas-entity`. |
+| `sic_codes` | `string[] \| null` | No | SIC codes for this company. |
+| `previous_company_names` | `object[] \| null` | No | The previous names of this company. |
+| `corporate_annotation` | `object[] \| null` | No | A corporate level message published by Companies House about a company, or situations affecting the company, or its information. |
+| `company_status` | `string \| null` | No | The status of the company. For enumeration descriptions see `company_status` section in the [enumeration mappings] (https://github.com/companieshouse/api-enumerations/blob/master/constants.yml) |
+| `company_status_detail` | `string \| null` | No | Extra details about the status of the company. For enumeration descriptions see `company_status_detail` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/constants.yml). |
+| `type` | `string \| null` | No | The type of the company. For enumeration descriptions see `company_type` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/constants.yml) |
+| `has_insolvency_history` | `boolean \| null` | No | Deprecated. Please use links.insolvency |
+| `undeliverable_registered_office_address` | `boolean \| null` | No | Flag indicating whether post can be delivered to the registered office. |
+| `registered_office_is_in_dispute` | `boolean \| null` | No | Flag indicating registered office address as been replaced. |
+| `branch_company_details` | `object \| null` | No | UK branch of a foreign company. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```ts
+{
+  accounting_reference_date?: {
+    day?: number | string | null,
+    month?: number | string | null
+  } | null,
+  last_accounts?: {
+    made_up_to?: string | null,
+    period_end_on?: string | null,
+    period_start_on?: string | null,
+    type?: string | null
+  } | null,
+  next_due?: string | null,
+  next_made_up_to?: string | null,
+  overdue?: boolean | null,
+  next_accounts?: {
+    due_on?: string | null,
+    overdue?: boolean | null,
+    period_end_on?: string | null,
+    period_start_on?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annual_return full type">
+
+```ts
+{
+  last_made_up_to?: string | null,
+  next_due?: string | null,
+  next_made_up_to?: string | null,
+  overdue?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="confirmation_statement full type">
+
+```ts
+{
+  last_made_up_to?: string | null,
+  next_due?: string | null,
+  next_made_up_to?: string | null,
+  overdue?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="foreign_company_details full type">
+
+```ts
+{
+  originating_registry?: {
+    country?: string | null,
+    name?: string | null
+  } | null,
+  registration_number?: string | null,
+  governed_by?: string | null,
+  company_type?: string | null,
+  is_a_credit_finance_institution?: boolean | null,
+  accounts?: {
+    account_period_from:?: {
+      day?: number | null,
+      month?: number | null
+    } | null,
+    account_period_to?: {
+      day?: number | null,
+      month?: number | null
+    } | null,
+    must_file_within?: {
+      months?: number | null
+    } | null
+  } | null,
+  business_activity?: string | null,
+  accounting_requirement?: {
+    foreign_account_type?: string | null,
+    terms_of_account_publication?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registered_office_address full type">
+
+```ts
+{
+  care_of?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="service_address full type">
+
+```ts
+{
+  care_of?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_company_names full type">
+
+```ts
+{
+  name?: string | null,
+  effective_from?: string | null,
+  ceased_on?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="corporate_annotation full type">
+
+```ts
+{
+  created_on?: string | null,
+  description?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="branch_company_details full type">
+
+```ts
+{
+  business_activity?: string | null,
+  parent_company_number?: string | null,
+  parent_company_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null,
+  persons_with_significant_control?: string | null,
+  persons_with_significant_control_statements?: string | null,
+  registers?: string | null,
+  uk-establishments?: string | null,
+  overseas?: string | null,
+  officers?: string | null,
+  insolvency?: string | null,
+  filing_history?: string | null,
+  charges?: string | null,
+  exemptions?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### insolvency
+
+`companies.insolvency`
+
+Read insolvency cases recorded against a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.companies.insolvency({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the basic information to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `cases` | `object[] \| null` | No | List of insolvency cases. |
+| `status` | `string \| string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cases full type">
+
+```ts
+{
+  type?: string | null,
+  dates?: {
+    type?: string | null,
+    date?: string | null
+  }[] | null,
+  notes?: string[] | null,
+  practitioners?: {
+    name?: string | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      locality?: string | null,
+      region?: string | null,
+      postal_code?: string | null,
+      country?: string | null
+    } | {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      locality?: string | null,
+      region?: string | null,
+      postal_code?: string | null,
+      country?: string | null
+    }[] | null,
+    appointed_on?: string | null,
+    ceased_to_act_on?: string | null,
+    role?: string | null
+  }[] | null,
+  links?: {
+    charge?: string | null
+  } | null,
+  number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### registeredOffice
+
+`companies.registeredOffice`
+
+Get the current registered office address.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.companies.registeredOffice({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | Company number for registered office address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `kind` | `string \| null` | No | The type of resource. |
+| `links` | `object \| null` | No | Links to the related resources |
+| `premises` | `string \| null` | No | The property name or number. |
+| `address_line_1` | `string \| null` | No | The first line of the address. |
+| `address_line_2` | `string \| null` | No | The second line of the address. |
+| `locality` | `string \| null` | No | The locality e.g London. |
+| `region` | `string \| null` | No | The region e.g Surrey. |
+| `postal_code` | `string \| null` | No | The postal code e.g CF14 3UZ. |
+| `country` | `string \| null` | No | The country. |
+| `accept_appropriate_office_address_statement` | `boolean \| null` | No | Setting this to true confirms that the new registered office address is an appropriate address as outlined in section 86(2) of the Companies Act 2006. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### registers
+
+`companies.registers`
+
+Find out where a company keeps its statutory registers.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.companies.registers({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the register information to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+| `company_number` | `string \| null` | No | The number of the company. |
+| `kind` | `string \| null` | No | — |
+| `registers` | `object \| null` | No | company registers information. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registers full type">
+
+```ts
+{
+  directors?: {
+    register_type?: string | null,
+    items?: {
+      moved_on?: string | null,
+      register_moved_to?: string | null,
+      links?: {
+        filing?: string | null
+      } | null
+    }[] | null,
+    links?: {
+      directors_register?: string | null
+    } | null
+  } | null,
+  secretaries?: {
+    register_type?: string | null,
+    items?: {
+      moved_on?: string | null,
+      register_moved_to?: string | null,
+      links?: {
+        filing?: string | null
+      } | null
+    }[] | null,
+    links?: {
+      secretaries_register?: string | null
+    } | null
+  } | null,
+  persons_with_significant_control?: {
+    register_type?: string | null,
+    items?: {
+      moved_on?: string | null,
+      register_moved_to?: string | null,
+      links?: {
+        filing?: string | null
+      } | null
+    }[] | null,
+    links?: {
+      persons_with_significant_control_register?: string | null
+    } | null
+  } | null,
+  usual_residential_address?: {
+    register_type?: string | null,
+    items?: {
+      moved_on?: string | null,
+      register_moved_to?: string | null,
+      links?: {
+        filing?: string | null
+      } | null
+    }[] | null,
+    links?: {
+      usual_residential_address?: string | null
+    } | null
+  } | null,
+  llp_usual_residential_address?: {
+    register_type?: string | null,
+    items?: {
+      moved_on?: string | null,
+      register_moved_to?: string | null,
+      links?: {
+        filing?: string | null
+      } | null
+    }[] | null,
+    links?: {
+      llp_usual_residential_address?: string | null
+    } | null
+  } | null,
+  members?: {
+    register_type?: string | null,
+    items?: {
+      moved_on?: string | null,
+      register_moved_to?: string | null,
+      links?: {
+        filing?: string | null
+      } | null
+    }[] | null,
+    links?: {
+      members?: string | null
+    } | null
+  } | null,
+  llp_members?: {
+    register_type?: string | null,
+    items?: {
+      moved_on?: string | null,
+      register_moved_to?: string | null,
+      links?: {
+        filing?: string | null
+      } | null
+    }[] | null,
+    links?: {
+      llp_members?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ukEstablishments
+
+`companies.ukEstablishments`
+
+List the UK establishments of an overseas company.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.companies.ukEstablishments({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | Company number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `kind` | `string \| null` | No | UK Establishment companies. |
+| `links` | `object \| null` | No | UK Establishment Resources related to this company. |
+| `items` | `object[] \| null` | No | List of UK Establishment companies. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```ts
+{
+  company_number?: string | null,
+  company_name?: string | null,
+  company_status?: string | null,
+  locality?: string | null,
+  links?: {
+    company?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Controllers
+
+### corporate
+
+`controllers.corporate`
+
+Get details of a corporate entity with significant control notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.corporate({ company_number: '00000006', notification_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the corporate entity with significant control details being requested. |
+| `notification_id` | `string` | Yes | The notification id of the corporate entity with significant control notification being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `notified_on` | `string \| null` | No | The date that Companies House was notified about this person with significant control. |
+| `ceased_on` | `string \| null` | No | The date that Companies House was notified about the cessation of this person with significant control. |
+| `kind` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the person with significant control. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+| `address` | `object \| null` | No | The address of the person with significant control. |
+| `identification` | `object \| null` | No | — |
+| `natures_of_control` | `any[] \| null` | No | Indicates the nature of control the person with significant control holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null,
+  statement?: string | null,
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identification full type">
+
+```ts
+{
+  legal_authority?: string | null,
+  legal_form?: string | null,
+  place_registered?: string | null,
+  registration_number?: string | null,
+  country_registered?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### corporateBeneficialOwner
+
+`controllers.corporateBeneficialOwner`
+
+Get details of the corporate entity beneficial owner notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.corporateBeneficialOwner({ company_number: '00000006', notification_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the corporate entity beneficial owner details being requested. |
+| `notification_id` | `string` | Yes | The notification id of the corporate entity beneficial owner notification being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `notified_on` | `string \| null` | No | The date that Companies House was notified about this beneficial owner. |
+| `ceased_on` | `string \| null` | No | The date that Companies House was notified about the cessation of this beneficial owner. |
+| `kind` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the beneficial owner. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+| `address` | `object \| null` | No | The address of the beneficial owner. |
+| `principal_office_address` | `object \| null` | No | The principal/registered office address of a corporate-entity-beneficial-owner of a registered-overseas-entity. |
+| `identification` | `object \| null` | No | — |
+| `natures_of_control` | `any[] \| null` | No | Indicates the nature of control the beneficial owner holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. |
+| `is_sanctioned` | `boolean \| null` | No | Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null,
+  self?: string | null,
+  statement?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="principal_office_address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identification full type">
+
+```ts
+{
+  legal_authority?: string | null,
+  legal_form?: string | null,
+  place_registered?: string | null,
+  registration_number?: string | null,
+  country_registered?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStatement
+
+`controllers.getStatement`
+
+Get details of a person with significant control statement.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.getStatement({ company_number: '00000006', statement_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the persons with significant control statements list being requested. |
+| `statement_id` | `string` | Yes | The id of the person with significant control statement details being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `kind` | `string \| null` | No | — |
+| `notified_on` | `string \| null` | No | The date that the person with significant control statement was processed by Companies House. |
+| `ceased_on` | `string \| null` | No | The date that Companies House was notified about the cessation of this person with significant control. |
+| `restrictions_notice_withdrawal_reason` | `string \| null` | No | The reason for the company withdrawing a &lt;code&gt;restrictions-notice-issued-to-psc&lt;/code&gt; statement |
+| `statement` | `string \| null` | No | Indicates the type of statement filed. For enumeration descriptions see `statement_description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. |
+| `linked_psc_name` | `string \| null` | No | The name of the psc linked to this statement. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null,
+  person_with_significant_control?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### individual
+
+`controllers.individual`
+
+Get details of the individual person with significant control notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.individual({ company_number: '00000006', notification_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the person with significant control details being requested. |
+| `notification_id` | `string` | Yes | The notification id of the person with significant control notification being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `notified_on` | `string \| null` | No | The date that Companies House was notified about this person with significant control. |
+| `ceased_on` | `string \| null` | No | The date that Companies House was notified about the cessation of this person with significant control. |
+| `kind` | `string \| null` | No | — |
+| `country_of_residence` | `string \| null` | No | The place of residence of the person with significant control. |
+| `date_of_birth` | `object \| null` | No | The date of birth of the person with significant control. |
+| `name` | `string \| null` | No | Name of the person with significant control. Generated by combining the name elements. |
+| `name_elements` | `object \| null` | No | A document encapsulating the separate elements of a person with significant control's name. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+| `nationality` | `string \| null` | No | The nationality of the person with significant control. |
+| `address` | `object \| null` | No | The service address of the person with significant control. If given, this address will be shown on the public record instead of the residential address. |
+| `natures_of_control` | `any[] \| null` | No | Indicates the nature of control the person with significant control holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. |
+| `identity_verification_details` | `object \| null` | No | Information relating to the identity verification of the person with significant control |
+
+<AccordionGroup>
+<Accordion title="date_of_birth full type">
+
+```ts
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="name_elements full type">
+
+```ts
+{
+  forename?: string | null,
+  title?: string | null,
+  middle_name?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null,
+  statement?: string | null,
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity_verification_details full type">
+
+```ts
+{
+  anti_money_laundering_supervisory_bodies?: string[] | null,
+  appointment_verification_end_on?: string | null,
+  appointment_verification_statement_date?: string | null,
+  appointment_verification_statement_due_on?: string | null,
+  appointment_verification_start_on?: string | null,
+  authorised_corporate_service_provider_name?: string | null,
+  identity_verified_on?: string | null,
+  preferred_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### individualBeneficialOwner
+
+`controllers.individualBeneficialOwner`
+
+Get details of an individual beneficial owner notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.individualBeneficialOwner({ company_number: '00000006', notification_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the individual beneficial owner details being requested. |
+| `notification_id` | `string` | Yes | The notification id of the individual beneficial owner notification being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `notified_on` | `string \| null` | No | The date that Companies House was notified about this beneficial owner. |
+| `ceased_on` | `string \| null` | No | The date that Companies House was notified about the cessation of this beneficial owner. |
+| `kind` | `string \| null` | No | — |
+| `date_of_birth` | `object \| null` | No | The date of birth of the beneficial owner. |
+| `name` | `string \| null` | No | Name of the beneficial owner. Generated by combining the name elements. |
+| `name_elements` | `object \| null` | No | A document encapsulating the separate elements of a beneficial owner's name. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+| `nationality` | `string \| null` | No | The nationality of the beneficial owner. |
+| `address` | `object \| null` | No | The service address of the beneficial owner. If given, this address will be shown on the public record instead of the residential address. |
+| `natures_of_control` | `any[] \| null` | No | Indicates the nature of control the beneficial owner holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. |
+| `is_sanctioned` | `boolean \| null` | No | Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity |
+
+<AccordionGroup>
+<Accordion title="date_of_birth full type">
+
+```ts
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="name_elements full type">
+
+```ts
+{
+  forename?: string | null,
+  title?: string | null,
+  middle_name?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null,
+  self?: string | null,
+  statement?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### legalPerson
+
+`controllers.legalPerson`
+
+Get details of the legal person with significant control notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.legalPerson({ company_number: '00000006', notification_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the legal person with significant control details being requested. |
+| `notification_id` | `string` | Yes | The notification id of the legal person with significant control notification being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `notified_on` | `string \| null` | No | The date that Companies House was notified about this person with significant control. |
+| `ceased_on` | `string \| null` | No | The date that Companies House was notified about the cessation of this person with significant control. |
+| `kind` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the person with significant control. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+| `address` | `object \| null` | No | The address of the person with significant control. |
+| `identification` | `object \| null` | No | — |
+| `natures_of_control` | `any[] \| null` | No | Indicates the nature of control the person with significant control holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null,
+  statement?: string | null,
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identification full type">
+
+```ts
+{
+  legal_authority?: string | null,
+  legal_form?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### legalPersonBeneficialOwner
+
+`controllers.legalPersonBeneficialOwner`
+
+Get details of the legal person beneficial owner notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.legalPersonBeneficialOwner({ company_number: '00000006', notification_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the legal person beneficial owner details being requested. |
+| `notification_id` | `string` | Yes | The notification id of the legal person beneficial owner notification being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `notified_on` | `string \| null` | No | The date that Companies House was notified about this beneficial owner. |
+| `ceased_on` | `string \| null` | No | The date that Companies House was notified about the cessation of this beneficial owner. |
+| `kind` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the beneficial owner. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+| `address` | `object \| null` | No | The address of the beneficial owner. |
+| `principal_office_address` | `object \| null` | No | The principal/registered office address of a legal-person-beneficial-owner of a registered-overseas-entity. |
+| `identification` | `object \| null` | No | — |
+| `natures_of_control` | `any[] \| null` | No | Indicates the nature of control the beneficial owner holds. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. |
+| `is_sanctioned` | `boolean \| null` | No | Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  persons_with_significant_control?: {
+    notifications?: string | null
+  } | null,
+  self?: string | null,
+  statement?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="principal_office_address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identification full type">
+
+```ts
+{
+  legal_authority?: string | null,
+  legal_form?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`controllers.list`
+
+List of all persons with significant control (not statements).
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.list({
+	company_number: '00000006',
+	items_per_page: '10',
+	start_index: '0',
+	register_view: 'false',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the persons with significant control list being requested. |
+| `items_per_page` | `string` | Yes | The number of persons with significant control to return per page. |
+| `start_index` | `string` | Yes | The offset into the entire result set that this page starts. |
+| `register_view` | `string` | Yes | Display register specific information. If register is held at Companies House and register_view is set to true, only PSCs which are active or were terminated during election period are shown. Accepted values are: -`true` -`false` Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number \| null` | No | The number of persons with significant control to return per page. |
+| `items` | `object[] \| null` | No | The list of persons with significant control. |
+| `start_index` | `number \| null` | No | The offset into the entire result set that this page starts. |
+| `total_results` | `number \| null` | No | The total number of persons with significant control in this result set. |
+| `active_count` | `number \| null` | No | The number of active persons with significant control in this result set. |
+| `ceased_count` | `number \| null` | No | The number of ceased persons with significant control in this result set. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  etag?: string | null,
+  notified_on?: string | null,
+  ceased_on?: string | null,
+  country_of_residence?: string | null,
+  date_of_birth?: {
+    month?: number | null,
+    year?: number | null
+  } | null,
+  name?: string | null,
+  name_elements?: {
+    forename?: string | null,
+    title?: string | null,
+    middle_name?: string | null,
+    surname?: string | null
+  } | null,
+  links?: {
+    self?: string | null,
+    statement?: string | null,
+    persons_with_significant_control?: {
+      notifications?: string | null
+    } | null
+  } | null,
+  nationality?: string | null,
+  identification?: {
+    legal_authority?: string | null,
+    legal_form?: string | null,
+    place_registered?: string | null,
+    registration_number?: string | null,
+    country_registered?: string | null
+  } | null,
+  identity_verification_details?: {
+    anti_money_laundering_supervisory_bodies?: string[] | null,
+    appointment_verification_end_on?: string | null,
+    appointment_verification_statement_date?: string | null,
+    appointment_verification_statement_due_on?: string | null,
+    appointment_verification_start_on?: string | null,
+    authorised_corporate_service_provider_name?: string | null,
+    identity_verified_on?: string | null,
+    preferred_name?: string | null
+  } | null,
+  ceased?: boolean | null,
+  description?: string | null,
+  kind?: string | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  natures_of_control?: string[] | null,
+  is_sanctioned?: boolean | null,
+  principal_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null,
+  persons_with_significant_control_list?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### notifications
+
+`controllers.notifications`
+
+List of all notifications of a specific person with significant control.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.notifications({ psc_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `psc_id` | `string` | Yes | The person with significant control id of the notification list being requested |
+| `filter` | `string` | No | Use “active” to return only active notifications. |
+| `items_per_page` | `number` | No | The number of notifications to return per page. |
+| `start_index` | `number` | No | The first row of data to retrieve, starting at 0. Use this parameter as a pagination mechanism along with the items_per_page parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_count` | `number \| null` | No | The number of active persons with significant control notifications in this result set. |
+| `ceased_count` | `number \| null` | No | The number of ceased persons with significant control notifications in this result set. |
+| `date_of_birth` | `object \| null` | No | The date of birth of the person with significant control. |
+| `inactive_count` | `number \| null` | No | The number of inactive persons with significant control notifications in this result set. |
+| `items` | `object[] \| null` | No | The list of person with significant control notifications. |
+| `items_per_page` | `number \| null` | No | The number of persons with significant control notifications to return per page. |
+| `kind` | `string \| null` | No | Possible values are: &lt;ul&gt;&lt;li&gt;personal-notification&lt;/li&gt;&lt;/ul&gt; |
+| `links` | `object \| null` | No | Links to other resources associated with this person with significant control notification resource. |
+| `name` | `string \| null` | No | The person with significant control name. |
+| `start_index` | `number \| null` | No | The first row of data to retrieve, starting at 0. Use this parameter as a pagination mechanism along with the items_per_page parameter. |
+| `total_results` | `number \| null` | No | The total number of persons with significant control notifications in this result set. |
+
+<AccordionGroup>
+<Accordion title="date_of_birth full type">
+
+```ts
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```ts
+{
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  notified_to?: {
+    company_name?: string | null,
+    company_number?: string | null,
+    company_status?: string | null
+  } | null,
+  ceased_on?: string | null,
+  country_of_residence?: string | null,
+  etag?: string | null,
+  identification?: {
+    country_registered?: string | null,
+    legal_authority?: string | null,
+    legal_form?: string | null,
+    place_registered?: string | null,
+    registration_number?: string | null
+  } | null,
+  identity_verification_details?: {
+    anti_money_laundering_supervisory_bodies?: string[] | null,
+    appointment_verification_end_on?: string | null,
+    appointment_verification_start_on?: string | null,
+    appointment_verification_statement_date?: string | null,
+    appointment_verification_statement_due_on?: string | null,
+    authorised_corporate_service_provider_name?: string | null,
+    identity_verified_on?: string | null,
+    preferred_name?: string | null
+  } | null,
+  is_sanctioned?: boolean | null,
+  kind?: string | null,
+  links?: {
+    company?: string | null
+  } | null,
+  name?: string | null,
+  name_elements?: {
+    forename?: string | null,
+    middle_name?: string | null,
+    surname?: string | null,
+    title?: string | null
+  } | null,
+  nationality?: string | null,
+  natures_of_control?: string[] | null,
+  notified_on?: string | null,
+  principal_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### protected
+
+`controllers.protected`
+
+Get details of a super secure person with significant control.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.protected({ company_number: '00000006', super_secure_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the super secure person with significant control details being requested. |
+| `super_secure_id` | `string` | Yes | The id of the super secure person with significant control details being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `kind` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Description of the super secure legal statement |
+| `identity_verification_details` | `object \| null` | No | Information relating to the identity verification of the person with significant control |
+| `ceased` | `boolean \| null` | No | Presence of that indicator means the super secure person status is ceased |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+
+<AccordionGroup>
+<Accordion title="identity_verification_details full type">
+
+```ts
+{
+  appointment_verification_end_on?: string | null,
+  appointment_verification_start_on?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### protectedBeneficialOwner
+
+`controllers.protectedBeneficialOwner`
+
+Get details of a super secure beneficial owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.protectedBeneficialOwner({ company_number: '00000006', super_secure_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the super secure beneficial owner details being requested. |
+| `super_secure_id` | `string` | Yes | The id of the super secure beneficial owner details being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `kind` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Description of the super secure legal statement |
+| `ceased` | `boolean \| null` | No | Presence of this indicator means the super secure beneficial owner status is ceased |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### statements
+
+`controllers.statements`
+
+List of all persons with significant control statements.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.controllers.statements({
+	company_number: '00000006',
+	items_per_page: 1,
+	start_index: 1,
+	register_view: 'false',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the persons with significant control statements list being requested. |
+| `items_per_page` | `number` | Yes | Number of statements to return per page. |
+| `start_index` | `number` | Yes | The offset into the entire result set that this page starts. |
+| `register_view` | `string` | Yes | Display register specific information. If register is held at Companies House and register_view is set to true, only statements which are active or were withdrawn during election period are shown. Accepted values are: -`true` -`false` Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number \| null` | No | The number of persons with significant control statements to return per page. |
+| `items` | `object[] \| null` | No | The list of persons with significant control statements. |
+| `start_index` | `number \| null` | No | The offset into the entire result set that this page starts. |
+| `total_results` | `number \| null` | No | The total number of persons with significant control statements in this result set. |
+| `active_count` | `number \| null` | No | The number of active persons with significant control statements in this result set. |
+| `ceased_count` | `number \| null` | No | The number of ceased persons with significant control statements in this result set. |
+| `links` | `object \| null` | No | A set of URLs related to the resource, including self. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  etag?: string | null,
+  kind?: string | null,
+  notified_on?: string | null,
+  ceased_on?: string | null,
+  restrictions_notice_withdrawal_reason?: string | null,
+  statement?: string | null,
+  linked_psc_name?: string | null,
+  links?: {
+    self?: string | null,
+    person_with_significant_control?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null,
+  persons_with_significant_control_statements_list?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Disqualifications
+
+### corporate
+
+`disqualifications.corporate`
+
+Get a corporate officer's disqualifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.disqualifications.corporate({ officer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `officer_id` | `string` | Yes | The disqualified officer id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string \| null` | No | The registration number of the disqualified officer. |
+| `country_of_registration` | `string \| null` | No | The country in which the disqualified officer was registered. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `kind` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the disqualified officer. |
+| `links` | `object \| null` | No | Links to other resources associated with this officer disqualification resource. |
+| `disqualifications` | `object[] \| null` | No | The officer's disqualifications. |
+| `permissions_to_act` | `object[] \| null` | No | Permissions that the disqualified officer has to act outside of their disqualification. |
+| `person_number` | `string \| null` | No | The disqualified officer's person number. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="disqualifications full type">
+
+```ts
+{
+  case_identifier?: string | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  company_names?: string[] | null,
+  court_name?: string | null,
+  disqualification_type?: string | null,
+  disqualified_from?: string | null,
+  disqualified_until?: string | null,
+  heard_on?: string | null,
+  undertaken_on?: string | null,
+  last_variation?: {
+    varied_on?: string | null,
+    case_identifier?: string | null,
+    court_name?: string | null
+  }[] | null,
+  reason?: {
+    description_identifier?: string | null,
+    act?: string | null,
+    article?: string | null,
+    section?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions_to_act full type">
+
+```ts
+{
+  company_names?: string[] | null,
+  court_name?: string | null,
+  expires_on?: string | null,
+  granted_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### individual
+
+`disqualifications.individual`
+
+Get a natural officer's disqualifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.disqualifications.individual({ officer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `officer_id` | `string` | Yes | The disqualified officer's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_of_birth` | `string \| null` | No | The disqualified officer's date of birth. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `forename` | `string \| null` | No | The forename of the disqualified officer. |
+| `honours` | `string \| null` | No | The honours that the disqualified officer has. |
+| `kind` | `string \| null` | No | — |
+| `nationality` | `string \| null` | No | The nationality of the disqualified officer. |
+| `other_forenames` | `string \| null` | No | The other forenames of the disqualified officer. |
+| `surname` | `string \| null` | No | The surname of the disqualified officer. |
+| `title` | `string \| null` | No | The title of the disqualified officer. |
+| `links` | `object \| null` | No | Links to other resources associated with this officer disqualification resource. |
+| `disqualifications` | `object[] \| null` | No | The officer's disqualifications. |
+| `permissions_to_act` | `object[] \| null` | No | Permissions to act that have been granted for the disqualified officer. |
+| `person_number` | `string \| null` | No | The disqualified officer's person number. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="disqualifications full type">
+
+```ts
+{
+  case_identifier?: string | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  company_names?: string[] | null,
+  court_name?: string | null,
+  disqualification_type?: string | null,
+  disqualified_from?: string | null,
+  disqualified_until?: string | null,
+  heard_on?: string | null,
+  undertaken_on?: string | null,
+  last_variation?: {
+    varied_on?: string | null,
+    case_identifier?: string | null,
+    court_name?: string | null
+  }[] | null,
+  reason?: {
+    description_identifier?: string | null,
+    act?: string | null,
+    article?: string | null,
+    section?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions_to_act full type">
+
+```ts
+{
+  company_names?: string[] | null,
+  court_name?: string | null,
+  expires_on?: string | null,
+  granted_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Filings
+
+### get
+
+`filings.get`
+
+Get the filing history entry for a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.filings.get({ company_number: '00000006', transaction_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number that the single filing is required for. |
+| `transaction_id` | `string` | Yes | The transaction id that the filing history is required for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotations` | `object[] \| null` | No | Annotations for the filing |
+| `associated_filings` | `object[] \| null` | No | Any filings associated with the current item |
+| `barcode` | `string \| null` | No | The barcode of the document. |
+| `transaction_id` | `string \| null` | No | The transaction ID of the filing. |
+| `category` | `string \| null` | No | The category of the document filed. |
+| `date` | `string \| null` | No | The date the filing was processed. |
+| `description` | `string \| null` | No | A description of the filing. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/filing_history_descriptions.yml) file. |
+| `links` | `object \| null` | No | Links to other resources associated with this filing history item. |
+| `pages` | `number \| null` | No | Number of pages within the PDF document (links.document_metadata) |
+| `paper_filed` | `boolean \| null` | No | If true, indicates this is a paper filing. |
+| `resolutions` | `object[] \| null` | No | Resolutions for the filing |
+| `subcategory` | `string \| null` | No | The sub-category of the document filed. |
+| `type` | `string \| null` | No | The type of filing. |
+
+<AccordionGroup>
+<Accordion title="annotations full type">
+
+```ts
+{
+  annotation?: string | null,
+  date?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="associated_filings full type">
+
+```ts
+{
+  date?: string | null,
+  description?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null,
+  document_metadata?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolutions full type">
+
+```ts
+{
+  category?: string | null,
+  description?: string | null,
+  document_id?: string | null,
+  receive_date?: string | null,
+  subcategory?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`filings.list`
+
+List filings for a company in register order.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.filings.list({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | One or more comma-separated categories to filter by (inclusive). |
+| `company_number` | `string` | Yes | The company number that the filing history is required for. |
+| `items_per_page` | `number` | No | The number of filing history items to return per page. |
+| `start_index` | `number` | No | The index into the entire result set that this result page starts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filing_history_status` | `string \| null` | No | The status of this filing history. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `items` | `object[] \| null` | No | The filing history items. |
+| `items_per_page` | `number \| null` | No | The number of filing history items returned per page. |
+| `kind` | `string \| null` | No | Indicates this resource is a filing history. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `total_count` | `number \| null` | No | The total number of filing history items for this company. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  annotations?: {
+    annotation?: string | null,
+    date?: string | null,
+    description?: string | null
+  }[] | null,
+  associated_filings?: {
+    date?: string | null,
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  barcode?: string | null,
+  transaction_id?: string | null,
+  category?: string | null,
+  date?: string | null,
+  description?: string | null,
+  links?: {
+    self?: string | null,
+    document_metadata?: string | null
+  } | null,
+  pages?: number | null,
+  paper_filed?: boolean | null,
+  resolutions?: {
+    category?: string | null,
+    description?: string | null,
+    document_id?: string | null,
+    receive_date?: string | null,
+    subcategory?: string | null,
+    type?: string | null
+  }[] | null,
+  subcategory?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Officers
+
+### appointments
+
+`officers.appointments`
+
+List the company appointments held by an officer.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.officers.appointments({ officer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `officer_id` | `string` | Yes | The officer id of the appointment list being requested. |
+| `filter` | `string` | No | Use “active” to return only active appointments. |
+| `items_per_page` | `number` | No | The number of appointments to return per page. |
+| `start_index` | `number` | No | The first row of data to retrieve, starting at 0. Use this parameter as a pagination mechanism along with the items_per_page parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_of_birth` | `object \| null` | No | The officer's date of birth details. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `is_corporate_officer` | `boolean \| null` | No | Indicator representing if the officer is a corporate body. |
+| `items` | `object[] \| null` | No | The list of officer appointments. |
+| `items_per_page` | `number \| null` | No | The number of officer appointments to return per page. |
+| `kind` | `string \| null` | No | — |
+| `links` | `object \| null` | No | Links to other resources associated with this officer appointment resource. |
+| `name` | `string \| null` | No | The corporate or natural officer name. |
+| `start_index` | `number \| null` | No | The first row of data to retrieve, starting at 0. Use this parameter as a pagination mechanism along with the `items_per_page` parameter. |
+| `total_results` | `number \| null` | No | The total number of officer appointments in this result set. |
+
+<AccordionGroup>
+<Accordion title="date_of_birth full type">
+
+```ts
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```ts
+{
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  appointed_before?: string | null,
+  appointed_on?: string | null,
+  appointed_to?: {
+    company_name?: string | null,
+    company_number?: string | null,
+    company_status?: string | null
+  } | null,
+  contact_details?: {
+    contact_name?: string | null
+  } | null,
+  name?: string | null,
+  country_of_residence?: string | null,
+  former_names?: {
+    forenames?: string | null,
+    surname?: string | null
+  }[] | null,
+  identification?: {
+    identification_type?: string | null,
+    legal_authority?: string | null,
+    legal_form?: string | null,
+    place_registered?: string | null,
+    registration_number?: string | null
+  } | null,
+  identity_verification_details?: {
+    anti_money_laundering_supervisory_bodies?: string[] | null,
+    appointment_verification_end_on?: string | null,
+    appointment_verification_statement_due_on?: string | null,
+    appointment_verification_start_on?: string | null,
+    authorised_corporate_service_provider_name?: string | null,
+    identity_verified_on?: string | null,
+    preferred_name?: string | null
+  } | null,
+  is_pre_1992_appointment?: boolean | null,
+  links?: {
+    company?: string | null
+  } | null,
+  name_elements?: {
+    forename?: string | null,
+    title?: string | null,
+    other_forenames?: string | null,
+    surname?: string | null,
+    honours?: string | null
+  } | null,
+  nationality?: string | null,
+  occupation?: string | null,
+  officer_role?: string | null,
+  principal_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  resigned_on?: string | null,
+  responsibilities?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`officers.get`
+
+Read one officer appointment at a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.officers.get({ company_number: '00000006', appointment_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the officer list being requested. |
+| `appointment_id` | `string` | Yes | The appointment id of the company officer appointment being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | The correspondence address of the officer. |
+| `appointed_on` | `string \| null` | No | The date on which the officer was appointed. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officer. |
+| `contact_details` | `object \| null` | No | The contact at the `corporate-managing-officer` of a `registered-overseas-entity`. |
+| `country_of_residence` | `string \| null` | No | The officer's place of residence. |
+| `date_of_birth` | `object \| null` | No | Details of director date of birth. |
+| `links` | `object \| null` | No | Links to other resources associated with this officer list item. |
+| `name` | `string \| null` | No | Corporate or natural officer name. |
+| `nationality` | `string \| null` | No | The officer's nationality. |
+| `occupation` | `string \| null` | No | The officer's job title. |
+| `officer_role` | `string \| null` | No | — |
+| `person_number` | `string \| null` | No | Unique person identifier as displayed in bulk products 195, 198, 208, 209 and 216. |
+| `principal_office_address` | `object \| null` | No | The principal/registered office address of a `corporate-managing-officer` of a `registered-overseas-entity`. |
+| `resigned_on` | `string \| null` | No | The date the officer was resigned. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officers cessation. |
+| `responsibilities` | `string \| null` | No | The responsibilities of the managing officer of a `registered-overseas-entity`. |
+| `former_names` | `object[] \| null` | No | Former names for the officer. |
+| `identification` | `object \| null` | No | Only one from `eea`, `non-eea`, `uk-limited-company`, `other-corporate-body-or-firm` or `registered-overseas-entity-corporate-managing-officer` can be supplied, not multiples of them. |
+| `identity_verification_details` | `object \| null` | No | Information relating to the identity verification of the officer |
+| `appointed_before` | `string \| null` | No | The date the officer was appointed before. Only present when the &lt;code&gt;is_pre_1992_appointment&lt;/code&gt; attribute is &lt;code&gt;true&lt;/code&gt;. |
+| `etag` | `string \| null` | No | The Etag of the resource |
+| `is_pre_1992_appointment` | `boolean \| null` | No | Indicator representing if the officer was appointed before their appointment date. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_details full type">
+
+```ts
+{
+  contact_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="date_of_birth full type">
+
+```ts
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null,
+  officer?: {
+    appointments?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="principal_office_address full type">
+
+```ts
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="former_names full type">
+
+```ts
+{
+  forenames?: string | null,
+  surname?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="identification full type">
+
+```ts
+{
+  identification_type?: string | null,
+  legal_authority?: string | null,
+  legal_form?: string | null,
+  place_registered?: string | null,
+  registration_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity_verification_details full type">
+
+```ts
+{
+  anti_money_laundering_supervisory_bodies?: string[] | null,
+  appointment_verification_end_on?: string | null,
+  appointment_verification_statement_due_on?: string | null,
+  appointment_verification_start_on?: string | null,
+  authorised_corporate_service_provider_name?: string | null,
+  identity_verified_on?: string | null,
+  preferred_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`officers.list`
+
+List a company’s registered officers.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.officers.list({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the officer list being requested. |
+| `items_per_page` | `number` | No | The number of officers to return per page. |
+| `register_type` | `directors \| secretaries \| llp_members` | No | The register_type determines which officer type is returned for the registers view.The register_type field will only work if registers_view is set to true |
+| `register_view` | `true \| false` | No | Display register specific information. If given register is held at Companies House, registers_view set to true and correct register_type specified, only active officers will be returned. Defaults to false |
+| `start_index` | `number` | No | The offset into the entire result set that this page starts. |
+| `order_by` | `appointed_on \| resigned_on \| surname` | No | The field by which to order the result set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_count` | `number \| null` | No | The number of active officers in this result set. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `items` | `object[] \| null` | No | The list of officers. |
+| `items_per_page` | `number \| null` | No | The number of officers to return per page. |
+| `kind` | `string \| null` | No | — |
+| `links` | `object \| null` | No | Links to other resources associated with this officer list resource. |
+| `resigned_count` | `number \| null` | No | The number of resigned officers in this result set. |
+| `start_index` | `number \| null` | No | The offset into the entire result set that this page starts. |
+| `total_results` | `number \| null` | No | The total number of officers in this result set. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  appointed_on?: string | null,
+  contact_details?: {
+    contact_name?: string | null
+  } | null,
+  country_of_residence?: string | null,
+  date_of_birth?: {
+    month?: number | null,
+    year?: number | null
+  } | null,
+  links?: {
+    self?: string | null,
+    officer?: {
+      appointments?: string | null
+    } | null
+  } | null,
+  name?: string | null,
+  nationality?: string | null,
+  occupation?: string | null,
+  officer_role?: string | null,
+  person_number?: string | null,
+  principal_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  resigned_on?: string | null,
+  responsibilities?: string | null,
+  former_names?: {
+    forenames?: string | null,
+    surname?: string | null
+  }[] | null,
+  identification?: {
+    identification_type?: string | null,
+    legal_authority?: string | null,
+    legal_form?: string | null,
+    place_registered?: string | null,
+    registration_number?: string | null
+  } | null,
+  identity_verification_details?: {
+    anti_money_laundering_supervisory_bodies?: string[] | null,
+    appointment_verification_end_on?: string | null,
+    appointment_verification_statement_due_on?: string | null,
+    appointment_verification_start_on?: string | null,
+    authorised_corporate_service_provider_name?: string | null,
+    identity_verified_on?: string | null,
+    preferred_name?: string | null
+  } | null,
+  appointed_before?: string | null,
+  etag?: string | null,
+  is_pre_1992_appointment?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Search
+
+### advancedCompanies
+
+`search.advancedCompanies`
+
+Find companies by name, status, location and incorporation dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.advancedCompanies({ company_name_includes: 'Marshalls', size: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_name_includes` | `string` | No | The company name includes advanced search filter |
+| `company_name_excludes` | `string` | No | The company name excludes advanced search filter |
+| `company_status` | `string` | No | The company status advanced search filter. To search using multiple values, use a comma delimited list or multiple of the same key i.e. company_status=xxx&company_status=yyy |
+| `company_subtype` | `string` | No | The company subtype advanced search filter. To search using multiple values, use a comma delimited list or multiple of the same key i.e. company_subtype=xxx&company_subtype=yyy |
+| `company_type` | `string` | No | The company type advanced search filter. To search using multiple values, use a comma delimited list or multiple of the same key i.e. company_type=xxx&company_type=yyy |
+| `dissolved_from` | `string` | No | The dissolved from date advanced search filter |
+| `dissolved_to` | `string` | No | The dissolved to date advanced search filter |
+| `incorporated_from` | `string` | No | The incorporated from date advanced search filter |
+| `incorporated_to` | `string` | No | The incorporated to date advanced search filter |
+| `location` | `string` | No | The location advanced search filter |
+| `sic_codes` | `string` | No | The SIC codes advanced search filter. To search using multiple values, use a comma delimited list or multiple of the same key i.e. sic_codes=xxx&sic_codes=yyy |
+| `size` | `string` | No | The maximum number of results matching the search term(s) to return with a range of 1 to 5000 |
+| `start_index` | `string` | No | The point at which results will start from i.e show search results from result 20 (used for paging) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `top_hit` | `object \| null` | No | — |
+| `hits` | `string \| null` | No | The number of matches found using advanced search |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  company_type?: string | null,
+  company_subtype?: string | null,
+  kind?: string | null,
+  links?: {
+    company_profile?: string | null
+  } | null,
+  date_of_cessation?: string | null,
+  date_of_creation?: string | null,
+  registered_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    region?: string | null,
+    country?: string | null
+  } | null,
+  sic_codes?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_hit full type">
+
+```ts
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  company_type?: string | null,
+  company_subtype?: string | null,
+  kind?: string | null,
+  links?: {
+    company_profile?: string | null
+  } | null,
+  date_of_cessation?: string | null,
+  date_of_creation?: string | null,
+  registered_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    region?: string | null,
+    country?: string | null
+  } | null,
+  sic_codes?: string[] | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### all
+
+`search.all`
+
+Search companies, officers and disqualified officers together.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.all({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The term being searched for. |
+| `items_per_page` | `number` | No | The number of search results to return per page. |
+| `start_index` | `number` | No | The index of the first result item to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_results` | `number \| null` | No | The number of further search results available for the current search. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `items_per_page` | `number \| null` | No | The number of search items returned per page. |
+| `etag` | `string \| null` | No | The ETag of the resource |
+| `kind` | `string \| null` | No | The type of search response returned. |
+| `items` | `object[] \| null` | No | The results of the completed search. See `items.kind` for details of each specific result resource returned., |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  title?: string | null,
+  address_snippet?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  description?: string | null,
+  snippet?: string | null,
+  matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
+  } | null,
+  kind?: string | null,
+  description_identifier?: string[] | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    care_of?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### alphabeticalCompanies
+
+`search.alphabeticalCompanies`
+
+Browse company names in alphabetical order around a search term.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.alphabeticalCompanies({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The company name being searched for |
+| `search_above` | `string` | No | The ordered_alpha_key_with_id used for paging |
+| `search_below` | `string` | No | The ordered_alpha_key_with_id used for paging |
+| `size` | `string` | No | The maximum number of results matching the search term(s) to return with a range of 1 to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `top_hit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  ordered_alpha_key_with_id?: string | null,
+  kind?: string | null,
+  links?: {
+    company_profile?: string | null
+  } | null,
+  company_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_hit full type">
+
+```ts
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  ordered_alpha_key_with_id?: string | null,
+  kind?: string | null,
+  links?: {
+    company_profile?: string | null
+  } | null,
+  company_type?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### companies
+
+`search.companies`
+
+Search the register by company name or number.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.companies({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The term being searched for. |
+| `items_per_page` | `number` | No | The number of search results to return per page. |
+| `start_index` | `number` | No | The index of the first result item to return. |
+| `restrictions` | `string` | No | Enumerable options to restrict search results. Space separate multiple restriction options to combine functionality. For a "company name availability" search use "active-companies legally-equivalent-company-name" together. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_results` | `number \| null` | No | The number of further search results available for the current search. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `items_per_page` | `number \| null` | No | The number of search items returned per page. |
+| `etag` | `string \| null` | No | The ETag of the resource |
+| `kind` | `string \| null` | No | The type of search response returned. |
+| `items` | `object[] \| null` | No | The results of the completed search. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  title?: string | null,
+  address_snippet?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  description?: string | null,
+  snippet?: string | null,
+  matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
+  } | null,
+  kind?: string | null,
+  description_identifier?: string[] | null,
+  company_number?: string | null,
+  date_of_creation?: string | null,
+  date_of_cessation?: string | null,
+  company_type?: string | null,
+  company_status?: string | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    care_of?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### disqualifiedOfficers
+
+`search.disqualifiedOfficers`
+
+Find officers on the disqualified officers register.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.disqualifiedOfficers({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The term being searched for. |
+| `items_per_page` | `number` | No | The number of search results to return per page. |
+| `start_index` | `number` | No | The index of the first result item to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_results` | `number \| null` | No | The number of further search results available for the current search. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `items_per_page` | `number \| null` | No | The number of search items returned per page. |
+| `etag` | `string \| null` | No | The ETag of the resource |
+| `kind` | `string \| null` | No | The type of response returned. |
+| `items` | `object[] \| null` | No | The results of the completed search. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  title?: string | null,
+  address_snippet?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  description?: string | null,
+  snippet?: string | null,
+  matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
+  } | null,
+  kind?: string | null,
+  date_of_birth?: string | null,
+  description_identifiers?: string[] | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### dissolvedCompanies
+
+`search.dissolvedCompanies`
+
+Search the dissolved companies register.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.dissolvedCompanies({ q: 'Marshalls', search_type: 'best-match' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The company name being searched for |
+| `search_type` | `string` | Yes | Determines type of search. Options are alphabetical, best-match, previous-name-dissolved |
+| `search_above` | `string` | No | The ordered_alpha_key_with_id used for alphabetical paging |
+| `search_below` | `string` | No | The ordered_alpha_key_with_id used for alphabetical paging |
+| `size` | `string` | No | The maximum number of results matching the search term(s) to return with a range of 1 to 100 |
+| `start_index` | `string` | No | Used in best-match and previous-name-dissolved search-type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `top_hit` | `object \| null` | No | — |
+| `hits` | `string \| null` | No | The number of hits returned on a best-match or previous-company-names search |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  ordered_alpha_key_with_id?: string | null,
+  kind?: string | null,
+  date_of_cessation?: string | null,
+  date_of_creation?: string | null,
+  registered_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    locality?: string | null,
+    postal_code?: string | null
+  } | null,
+  previous_company_names?: {
+    company_number?: string | null,
+    ceased_on?: string | null,
+    effective_from?: string | null,
+    name?: string | null
+  }[] | null,
+  matched_previous_company_name?: {
+    company_number?: string | null,
+    ceased_on?: string | null,
+    effective_from?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_hit full type">
+
+```ts
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  ordered_alpha_key_with_id?: string | null,
+  kind?: string | null,
+  date_of_cessation?: string | null,
+  date_of_creation?: string | null,
+  registered_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    locality?: string | null,
+    postal_code?: string | null
+  } | null,
+  previous_company_names?: {
+    company_number?: string | null,
+    ceased_on?: string | null,
+    effective_from?: string | null,
+    name?: string | null
+  }[] | null,
+  matched_previous_company_name?: {
+    company_number?: string | null,
+    ceased_on?: string | null,
+    effective_from?: string | null,
+    name?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### officers
+
+`search.officers`
+
+Search for registered company officers by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.officers({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The term being searched for. |
+| `items_per_page` | `number` | No | The number of search results to return per page. |
+| `start_index` | `number` | No | The index of the first result item to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_results` | `number \| null` | No | The number of further search results available for the current search. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `items_per_page` | `number \| null` | No | The number of search items returned per page. |
+| `etag` | `string \| null` | No | The ETag of the resource |
+| `kind` | `string \| null` | No | The type of response returned. |
+| `items` | `object[] \| null` | No | The results of the completed search. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  title?: string | null,
+  address_snippet?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  description?: string | null,
+  snippet?: string | null,
+  matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
+  } | null,
+  kind?: string | null,
+  date_of_birth?: {
+    month?: number | null,
+    year?: number | null
+  } | null,
+  appointment_count?: number | null,
+  description_identifiers?: string[] | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

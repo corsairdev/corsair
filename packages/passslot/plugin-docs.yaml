@@ -1,0 +1,33 @@
+displayName: PassSlot
+description: Manage PassSlot Wallet passes, templates, pass types, scanners, and related assets.
+domain: passslot.com
+recommendedAuth: api_key
+overviewNote: |
+  Create an app key in the PassSlot dashboard. Use a full-access app key for scanner operations. Corsair sends the app key as the HTTP Basic username with an empty password.
+
+  PassSlot sends signed events for passes, device registrations, and scans. For webhook routing, store the subscription's signing secret with keys.set_webhook_signature and forward the raw request body. PassSlot verifies a new webhook URL by sending a signed webhook.verify event. Hub doesn't route PassSlot deliveries yet, so point the webhook at a callback you host. There, a successful webhook.verify result carries the challenge token at result.returnToSender.validationToken: send that value alone as the plain-text HTTP 200 body, and the normal response for other events and for errors.
+
+  Pass and image downloads return base64 data and the provider's content type. The records table stores only an ID and optional name under resource-specific keys. Scanner authorization tokens and pins are omitted from results.
+examples:
+  read:
+    path: templates.list
+    title: List Wallet templates
+    args: {}
+apiNotes:
+  passes.list: |
+    Lists passes across all pass types. The provider does not document pagination for this route.
+  passes.createFromTemplateWithImages: |
+    Provide template values and optional PNG images encoded as base64. PassSlot expects named multipart fields for the JSON values and each image.
+  scanners.create: |
+    Choose PassVerifier or Browser. If fullAccess is false, include allowedTemplates with numeric template IDs.
+  scanners.update: |
+    When fullAccess is false, include allowedTemplates as a non-empty list of positive integer template IDs. An update that only changes the name can omit allowedTemplates.
+  templates.update: |
+    PassSlot pushes template changes to every pass created from the template, so holders can get a Wallet notification. Marked destructive for that reason.
+  templateImages.set: |
+    Template images appear on every pass created from the template, and PassSlot pushes the change to those passes. Marked destructive for that reason.
+apiExamples:
+  templates.list:
+    call: "{}"
+  scanners.create:
+    call: "{ name: 'Front desk', type: 'PassVerifier', fullAccess: true }"

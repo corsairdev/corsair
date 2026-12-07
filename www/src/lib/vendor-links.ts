@@ -188,5 +188,11 @@ export function vendorLink(id: string): VendorLink | undefined {
 /** The vendor's developer docs for a plugin id, or undefined when the catalog has none. */
 export function vendorDocsLink(id: string): VendorLink | undefined {
 	const docs = docsUrlsFromCatalog();
-	return Object.hasOwn(docs, id) ? linkFor(id, docs[id]) : undefined;
+	if (!Object.hasOwn(docs, id)) return undefined;
+	// Some site links already are the docs (Address Validation's is its
+	// developer page): one link is enough.
+	const site = vendorLink(id);
+	const same = (a: string, b: string) =>
+		a.replace(/\/+$/, '') === b.replace(/\/+$/, '');
+	return site && same(site.url, docs[id]) ? undefined : linkFor(id, docs[id]);
 }
