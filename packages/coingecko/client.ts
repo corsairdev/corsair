@@ -23,6 +23,7 @@ function encodeSegment(value: string): string {
 	return encodeURIComponent(value);
 }
 
+// The response stays unknown until the endpoint validates its provider schema.
 export async function sendRequest(
 	ctx: CoinGeckoContext,
 	options: ApiRequestOptions,

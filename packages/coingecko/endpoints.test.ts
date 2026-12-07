@@ -8,6 +8,7 @@ import {
 import type { CoinGeckoContext } from './index';
 import { coingecko } from './index';
 
+// Examples have different query types. Mirror the declared wire format when comparing them.
 function queryValue(value: unknown, join?: string) {
 	return Array.isArray(value) && join ? value.join(join) : value;
 }
@@ -169,12 +170,13 @@ it('preserves each requested asset and currency in a public price lookup', async
 	};
 	reply(200, prices);
 	const api = createCorsair({ plugins: [coingecko()] }).coingecko.api;
-	expect(
-		await api.prices.simple({
-			ids: 'bitcoin,ethereum',
-			vs_currencies: 'usd,eur',
-		}),
-	).toEqual(prices);
+	const result = await api.prices.simple({
+		ids: 'bitcoin,ethereum',
+		vs_currencies: 'usd,eur',
+	});
+	expect(result).toEqual(prices);
+	const eur: number | null | undefined = result.bitcoin?.eur;
+	expect(eur).toBe(95);
 	const url = new URL(calls[0]!.url);
 	expect(url.pathname).toBe('/api/v3/simple/price');
 	expect(url.searchParams.get('ids')).toBe('bitcoin,ethereum');

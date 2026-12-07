@@ -301,7 +301,9 @@ Record<string, {
   circulating_supply?: number | null,
   outstanding_supply?: number | null | null,
   last_updated?: string | null,
-  sparkline_7d?: number[] | null
+  sparkline_7d?: {
+    price?: number[] | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -372,7 +374,10 @@ Query the historical data (price, market cap, 24hrs volume, etc.) at a given dat
 **Risk:** `read`
 
 ```ts
-await corsair.coingecko.api.coins.history({ id: 'bitcoin', date: '30-12-2025' });
+await corsair.coingecko.api.coins.history({
+  id: 'bitcoin',
+  date: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10).split('-').reverse().join('-'),
+});
 ```
 
 **Input**
@@ -910,7 +915,9 @@ Record<string, {
   circulating_supply?: number | null,
   outstanding_supply?: number | null | null,
   last_updated?: string | null,
-  sparkline_7d?: number[] | null
+  sparkline_7d?: {
+    price?: number[] | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -5864,42 +5871,48 @@ await corsair.coingecko.api.treasury.holders({ entity: 'companies', coin_id: 'bi
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_holdings` | `number \| null` | No | Total crypto holdings |
+| `total_value_usd` | `number \| null` | No | Total crypto holdings value in USD |
+| `market_cap_dominance` | `number \| null` | No | Market cap dominance percentage |
+| `companies` | `object[] \| null` | No | List of companies holding crypto |
+| `governments` | `object[] \| null` | No | List of governments holding crypto |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="companies full type">
 
 ```ts
 {
+  name?: string | null,
+  symbol?: string | null | null,
+  country?: string | null,
   total_holdings?: number | null,
-  total_value_usd?: number | null,
-  market_cap_dominance?: number | null,
-  companies?: {
-    name?: string | null,
-    symbol?: string | null | null,
-    country?: string | null,
-    total_holdings?: number | null,
-    total_entry_value_usd?: number | null,
-    total_current_value_usd?: number | null,
-    percentage_of_total_supply?: number | null
-  }[] | null
-} | {
+  total_entry_value_usd?: number | null,
+  total_current_value_usd?: number | null,
+  percentage_of_total_supply?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="governments full type">
+
+```ts
+{
+  name?: string | null,
+  symbol?: string | null | null,
+  country?: string | null,
   total_holdings?: number | null,
-  total_value_usd?: number | null,
-  market_cap_dominance?: number | null,
-  governments?: {
-    name?: string | null,
-    symbol?: string | null | null,
-    country?: string | null,
-    total_holdings?: number | null,
-    total_entry_value_usd?: number | null,
-    total_current_value_usd?: number | null,
-    percentage_of_total_supply?: number | null
-  }[] | null
-}
+  total_entry_value_usd?: number | null,
+  total_current_value_usd?: number | null,
+  percentage_of_total_supply?: number | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

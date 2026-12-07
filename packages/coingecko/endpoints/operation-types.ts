@@ -1,8 +1,4 @@
-// Generated from CoinGecko's OpenAPI spec (https://docs.coingecko.com/openapi-specs/demo-api.json,
-// fetched 2026-12-07); coingecko-manifest.json is the same contract as JSON.
-// Inputs are the published parameters and request bodies in one object. Outputs
-// make every field optional and nullable and keep unknown fields, matching how
-// the zod output schemas parse. Regenerate rather than edit.
+// Generated from coingecko-manifest.json. Edit the manifest, then run pnpm generate:types.
 
 export type CoinGeckoJsonValue =
 	| null
@@ -340,7 +336,9 @@ export type CoinGeckoCoinsContractAddress = {
 		/** Market data last updated timestamp */
 		last_updated?: string | null;
 		/** Sparkline 7-day price data */
-		sparkline_7d?: Array<number> | null;
+		sparkline_7d?: {
+			price?: Array<number> | null;
+		} | null;
 	} | null;
 	/** Status updates */
 	status_updates?: Array<{
@@ -687,7 +685,9 @@ export type CoinGeckoCoinsID = {
 		/** Market data last updated timestamp */
 		last_updated?: string | null;
 		/** Sparkline 7-day price data */
-		sparkline_7d?: Array<number> | null;
+		sparkline_7d?: {
+			price?: Array<number> | null;
+		} | null;
 	} | null;
 	/** Status updates */
 	status_updates?: Array<{
@@ -967,7 +967,9 @@ export type CoinGeckoCoinsMarkets = Array<{
 }>;
 
 /** OHLC data points as [timestamp, open, high, low, close] arrays */
-export type CoinGeckoCoinsOHLC = Array<Array<number>>;
+export type CoinGeckoCoinsOHLC = Array<
+	[number, number, number, number, number]
+>;
 
 export type CoinGeckoDerivativesExchanges = Array<{
 	/** Derivatives exchange name */
@@ -2211,57 +2213,48 @@ export type CoinGeckoPoolTokensInfo = {
 	}> | null;
 };
 
-export type CoinGeckoPublicTreasury =
-	| {
-			/** Total crypto holdings */
-			total_holdings?: number | null;
-			/** Total crypto holdings value in USD */
-			total_value_usd?: number | null;
-			/** Market cap dominance percentage */
-			market_cap_dominance?: number | null;
-			/** List of companies holding crypto */
-			companies?: Array<{
-				/** Company name */
-				name?: string | null;
-				/** Company ticker symbol */
-				symbol?: string | null;
-				/** Country code */
-				country?: string | null;
-				/** Total crypto holdings */
-				total_holdings?: number | null;
-				/** Total entry value in USD */
-				total_entry_value_usd?: number | null;
-				/** Total current value of crypto holdings in USD */
-				total_current_value_usd?: number | null;
-				/** Percentage of total crypto supply */
-				percentage_of_total_supply?: number | null;
-			}> | null;
-	  }
-	| {
-			/** Total crypto holdings */
-			total_holdings?: number | null;
-			/** Total crypto holdings value in USD */
-			total_value_usd?: number | null;
-			/** Market cap dominance percentage */
-			market_cap_dominance?: number | null;
-			/** List of governments holding crypto */
-			governments?: Array<{
-				/** Government name */
-				name?: string | null;
-				/** Government ticker symbol */
-				symbol?: string | null;
-				/** Country code */
-				country?: string | null;
-				/** Total crypto holdings */
-				total_holdings?: number | null;
-				/** Total entry value in USD */
-				total_entry_value_usd?: number | null;
-				/** Total current value of crypto holdings in USD */
-				total_current_value_usd?: number | null;
-				/** Percentage of total crypto supply */
-				percentage_of_total_supply?: number | null;
-			}> | null;
-	  };
+export type CoinGeckoPublicTreasury = {
+	/** Total crypto holdings */
+	total_holdings?: number | null;
+	/** Total crypto holdings value in USD */
+	total_value_usd?: number | null;
+	/** Market cap dominance percentage */
+	market_cap_dominance?: number | null;
+	/** List of companies holding crypto */
+	companies?: Array<{
+		/** Company name */
+		name?: string | null;
+		/** Company ticker symbol */
+		symbol?: string | null;
+		/** Country code */
+		country?: string | null;
+		/** Total crypto holdings */
+		total_holdings?: number | null;
+		/** Total entry value in USD */
+		total_entry_value_usd?: number | null;
+		/** Total current value of crypto holdings in USD */
+		total_current_value_usd?: number | null;
+		/** Percentage of total crypto supply */
+		percentage_of_total_supply?: number | null;
+	}> | null;
+	/** List of governments holding crypto */
+	governments?: Array<{
+		/** Government name */
+		name?: string | null;
+		/** Government ticker symbol */
+		symbol?: string | null;
+		/** Country code */
+		country?: string | null;
+		/** Total crypto holdings */
+		total_holdings?: number | null;
+		/** Total entry value in USD */
+		total_entry_value_usd?: number | null;
+		/** Total current value of crypto holdings in USD */
+		total_current_value_usd?: number | null;
+		/** Percentage of total crypto supply */
+		percentage_of_total_supply?: number | null;
+	}> | null;
+};
 
 export type CoinGeckoPublicTreasuryEntity = {
 	/** Entity name */
@@ -2634,6 +2627,7 @@ export type CoinGeckoSimplePrice = Record<
 		usd_24h_change?: number | null;
 		/** Last updated timestamp in UNIX seconds */
 		last_updated_at?: number | null;
+		[key: string]: number | null | undefined;
 	}
 >;
 

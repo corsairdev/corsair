@@ -343,10 +343,10 @@ function schemaFromOpenApi(
 		schema = z.null();
 	} else if (type === 'array') {
 		let arraySchema = z.array(schemaFromOpenApi(value.items, mode, cache));
-		if (strict && typeof value.minItems === 'number') {
+		if (typeof value.minItems === 'number') {
 			arraySchema = arraySchema.min(value.minItems);
 		}
-		if (strict && typeof value.maxItems === 'number') {
+		if (typeof value.maxItems === 'number') {
 			arraySchema = arraySchema.max(value.maxItems);
 		}
 		schema = arraySchema;
@@ -410,7 +410,11 @@ function schemaFromOpenApi(
 					}
 				});
 			}
-			schema = objectSchema;
+			schema = isRecord(value.additionalProperties)
+				? objectSchema.catchall(
+						schemaFromOpenApi(value.additionalProperties, mode, cache),
+					)
+				: objectSchema;
 		}
 	} else {
 		// `unknown` is necessary because the spec leaves this JSON value untyped.

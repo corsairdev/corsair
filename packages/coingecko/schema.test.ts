@@ -102,6 +102,7 @@ describe('schemas', () => {
 			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
 			const properties = (o.input.properties ?? {}) as Record<
 				string,
+				// A manifest property can contain any JSON Schema keyword.
 				Record<string, unknown>
 			>;
 			return ((o.input.required ?? []) as string[]).every((name) => {
@@ -174,4 +175,48 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('checks sparklines on coin and contract lookups', () => {
+	for (const id of ['coins.get', 'contracts.get']) {
+		const schema = getCoinGeckoOutputSchema(id);
+		const data = { market_data: { sparkline_7d: { price: [99, 101] } } };
+		expect(schema.parse(data)).toEqual(data);
+		expect(
+			schema.safeParse({ market_data: { sparkline_7d: { price: ['99'] } } })
+				.success,
+		).toBe(false);
+	}
+});
+
+it('checks currency values for prices and token prices', () => {
+	for (const id of ['prices.simple', 'prices.tokens']) {
+		const schema = getCoinGeckoOutputSchema(id);
+		const data = {
+			asset: { usd: 100, eur: 95, eur_24h_change: null, last_updated_at: 123 },
+		};
+		expect(schema.parse(data)).toEqual(data);
+		expect(schema.safeParse({ asset: { eur: '95' } }).success).toBe(false);
+	}
+});
+
+it('checks the five values in each OHLC row', () => {
+	const schema = getCoinGeckoOutputSchema('coins.ohlc');
+	for (const data of [[], [[1700000000000, 99, 105, 90, 101]]])
+		expect(schema.parse(data)).toEqual(data);
+	expect(schema.safeParse([[1700000000000, 99]]).success).toBe(false);
+	expect(schema.safeParse([[1700000000000, 99, 105, 90, 101, 8]]).success).toBe(
+		false,
+	);
+});
+
+it('checks treasury lists even when the other list is absent', () => {
+	const schema = getCoinGeckoOutputSchema('treasury.holders');
+	for (const list of ['companies', 'governments']) {
+		const page = { total_holdings: 0, [list]: [], new_field: true };
+		expect(schema.parse(page)).toEqual(page);
+		expect(schema.safeParse({ ...page, [list]: 'unavailable' }).success).toBe(
+			false,
+		);
+	}
 });
