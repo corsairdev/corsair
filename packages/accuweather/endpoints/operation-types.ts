@@ -1090,9 +1090,9 @@ export type AccuweatherCoreAPIForecastsDailyEntitiesOpenAPIDailyForecast = {
 		} | null;
 		/** An object containing the sun's measured ultraviolet radiation strength. */
 		UVIndexFloat?: {
-			/** A numerical value that indicates the sun's maximum measured ultraviolet radiation strength. */
-			Minimum?: number | null;
 			/** A numerical value that indicates the sun's minimum measured ultraviolet radiation strength. */
+			Minimum?: number | null;
+			/** A numerical value that indicates the sun's maximum measured ultraviolet radiation strength. */
 			Maximum?: number | null;
 		} | null;
 	} | null;
@@ -1241,9 +1241,9 @@ export type AccuweatherCoreAPIForecastsDailyEntitiesOpenAPIDailyForecast = {
 		} | null;
 		/** An object containing the sun's measured ultraviolet radiation strength. */
 		UVIndexFloat?: {
-			/** A numerical value that indicates the sun's maximum measured ultraviolet radiation strength. */
-			Minimum?: number | null;
 			/** A numerical value that indicates the sun's minimum measured ultraviolet radiation strength. */
+			Minimum?: number | null;
+			/** A numerical value that indicates the sun's maximum measured ultraviolet radiation strength. */
 			Maximum?: number | null;
 		} | null;
 	} | null;
@@ -2699,7 +2699,7 @@ export type AccuweatherOperationInputs = {
 	};
 	'currentConditions.listTopCities': {
 		/** A numerical value representing the amount of results to be returned. */
-		listLength: number;
+		listLength: 50 | 100 | 150;
 		/** A string that indicates the language in which to return the response. More information can be found <a href="/documentation/languages-localizations">here</a>. */
 		language?: string;
 		/** A string value that specifies what type of format to provide the response. */
@@ -3255,7 +3255,7 @@ export type AccuweatherOperationInputs = {
 		/** The southeastern-most corner of the bounding box. Provide the coordinates as latitude,longitude in decimal format. */
 		lowerRight: string;
 		/** The total amount of time, in minutes, for which lightning strike data will be returned. Available timespans are 5, 15, 30, 60, and 120. */
-		timeInterval: number;
+		timeInterval: 5 | 15 | 30 | 60 | 120;
 		/** A numerical value representing the first result to return. Results will be returned in sets of 5000. Offset=0 will return the first 5000 results, Offset=1 will return the second 5000 results, etc. */
 		offset?: number;
 	};
@@ -3265,7 +3265,7 @@ export type AccuweatherOperationInputs = {
 		/** The distance, in miles, from the center of the search area to the circle's outer edge. The maximum radius is 60 miles. */
 		distanceRadius?: number;
 		/** The total amount of time, in minutes, for which lightning strike data will be returned. Available timespans are 5, 15, 30, 60, and 120. */
-		timeInterval: number;
+		timeInterval: 5 | 15 | 30 | 60 | 120;
 	};
 	'locations.autocomplete': {
 		/** A string that indicates a partial city or point of interest name to search by. */

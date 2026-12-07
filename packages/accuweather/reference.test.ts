@@ -137,3 +137,31 @@ it('classifies the documented 401 and retains the fixed provider reason', async 
 		true,
 	);
 });
+
+it('requires JSON even when the successful language output is a string', async () => {
+	const args = { languageID: 1, format: 'json' };
+	get(
+		'https://dataservice.accuweather.com/translations/v1/languages/id/1?format=json',
+		'en-us',
+	);
+	await expect(api.translations.getLanguageById(args)).resolves.toBe('en-us');
+	const response = new Response('Bad Gateway', {
+		headers: { 'Content-Type': 'text/plain' },
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response);
+	await expect(api.translations.getLanguageById(args)).rejects.toThrow(
+		/not JSON/,
+	);
+});
+
+it('rejects a lightning radius above the documented 60-mile limit', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.lightning.listNearPoint({
+			timeInterval: 15,
+			q: '40.7128,-74.0060',
+			distanceRadius: 61,
+		}),
+	).rejects.toThrow(/distanceRadius/);
+	expect(fetch).not.toHaveBeenCalled();
+});

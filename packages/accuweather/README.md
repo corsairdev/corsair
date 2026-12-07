@@ -96,7 +96,7 @@ pnpm add @corsair-dev/accuweather
 | `locations.autocomplete` | `accuweather.api.locations.autocomplete` | `read` | Autocomplete for cities and points of interest. |
 | `locations.autocompleteByCountry` | `accuweather.api.locations.autocompleteByCountry` | `read` | Autocomplete by country code. |
 | `locations.get` | `accuweather.api.locations.get` | `read` | Location search by location key. |
-| `locations.search` | `accuweather.api.locations.search` | `read` | Specify a **city name**, [**postal code**](/documentation/locations-info#postal-codes) or [**point of interest**](/documentation/point-of-interest-types) to return location data. |
+| `locations.search` | `accuweather.api.locations.search` | `read` | Specify a **city name**, [**postal code**](https://developer.accuweather.com/documentation/locations-info#postal-codes) or [**point of interest**](https://developer.accuweather.com/documentation/point-of-interest-types) to return location data. |
 | `locations.searchByArea` | `accuweather.api.locations.searchByArea` | `read` | Location search by country code and administrative code. |
 | `locations.searchByCoordinates` | `accuweather.api.locations.searchByCoordinates` | `read` | Location search by geoposition. |
 | `locations.searchByCountry` | `accuweather.api.locations.searchByCountry` | `read` | Location search by country code. |
@@ -109,10 +109,10 @@ pnpm add @corsair-dev/accuweather
 | `pointsOfInterest.searchByArea` | `accuweather.api.pointsOfInterest.searchByArea` | `read` | Point of interest by country code and administrative code. |
 | `pointsOfInterest.searchByCoordinates` | `accuweather.api.pointsOfInterest.searchByCoordinates` | `read` | Point of interest by latitude, longitude. |
 | `pointsOfInterest.searchByCountry` | `accuweather.api.pointsOfInterest.searchByCountry` | `read` | Point of interest by country code. |
-| `postalCodes.search` | `accuweather.api.postalCodes.search` | `read` | Specify a [postal code](/documentation/locations-info#postal-codes) to search for a specific location. |
+| `postalCodes.search` | `accuweather.api.postalCodes.search` | `read` | Specify a [postal code](https://developer.accuweather.com/documentation/locations-info#postal-codes) to search for a specific location. |
 | `postalCodes.searchByCountry` | `accuweather.api.postalCodes.searchByCountry` | `read` | Postal code search by country code. |
-| `regions.get` | `accuweather.api.regions.get` | `read` | Returns data about a specific [region](/documentation/regions-and-countries). |
-| `regions.list` | `accuweather.api.regions.list` | `read` | List of all available [regions](/documentation/regions-and-countries). |
+| `regions.get` | `accuweather.api.regions.get` | `read` | Returns data about a specific [region](https://developer.accuweather.com/documentation/regions-and-countries). |
+| `regions.list` | `accuweather.api.regions.list` | `read` | List of all available [regions](https://developer.accuweather.com/documentation/regions-and-countries). |
 | `storms.getActive` | `accuweather.api.storms.getActive` | `read` | Active government-issued storms by basin and government Id. |
 | `storms.getCurrentPosition` | `accuweather.api.storms.getCurrentPosition` | `read` | Current position of government-issued storm by year, basin, and government Id. |
 | `storms.getHistorical` | `accuweather.api.storms.getHistorical` | `read` | Government-issued storms by year, basin, and government Id. |

@@ -373,7 +373,9 @@ export function createAccuweatherOperation<Id extends AccuweatherOperationId>(
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
+			...(operation.emptyOk ||
+			operation.response === 'empty' ||
+			id === 'translations.getLanguageById'
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
@@ -468,7 +470,7 @@ export function createAccuweatherOperation<Id extends AccuweatherOperationId>(
 					`Accuweather ${id} answered with an HTML page, not JSON`,
 				);
 			}
-			if (operation.emptyOk) {
+			if (operation.emptyOk || id === 'translations.getLanguageById') {
 				result = decodeMaybeEmpty(id, result);
 			}
 			response = result === EMPTY ? { success: true } : result;

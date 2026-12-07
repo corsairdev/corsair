@@ -278,10 +278,7 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = accuweatherOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
+		const operation = { id: 'currentConditions.get' };
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
 			endpointFor(operation.id)(

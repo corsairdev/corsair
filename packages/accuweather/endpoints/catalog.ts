@@ -736,7 +736,7 @@ export const accuweatherEndpointMeta = {
 	'locations.search': {
 		riskLevel: 'read',
 		description:
-			'Specify a **city name**, [**postal code**](/documentation/locations-info#postal-codes) or [**point of interest**](/documentation/point-of-interest-types) to return location data.',
+			'Specify a **city name**, [**postal code**](https://developer.accuweather.com/documentation/locations-info#postal-codes) or [**point of interest**](https://developer.accuweather.com/documentation/point-of-interest-types) to return location data.',
 	},
 	'locations.searchByArea': {
 		riskLevel: 'read',
@@ -789,7 +789,7 @@ export const accuweatherEndpointMeta = {
 	'postalCodes.search': {
 		riskLevel: 'read',
 		description:
-			'Specify a [postal code](/documentation/locations-info#postal-codes) to search for a specific location.',
+			'Specify a [postal code](https://developer.accuweather.com/documentation/locations-info#postal-codes) to search for a specific location.',
 	},
 	'postalCodes.searchByCountry': {
 		riskLevel: 'read',
@@ -798,12 +798,12 @@ export const accuweatherEndpointMeta = {
 	'regions.get': {
 		riskLevel: 'read',
 		description:
-			'Returns data about a specific [region](/documentation/regions-and-countries).',
+			'Returns data about a specific [region](https://developer.accuweather.com/documentation/regions-and-countries).',
 	},
 	'regions.list': {
 		riskLevel: 'read',
 		description:
-			'List of all available [regions](/documentation/regions-and-countries).',
+			'List of all available [regions](https://developer.accuweather.com/documentation/regions-and-countries).',
 	},
 	'storms.getActive': {
 		riskLevel: 'read',
