@@ -12,6 +12,7 @@ import {
 	microsoftbookingsOperations,
 } from './endpoints/manifest';
 import { customerMapKeys } from './endpoints/openapi-schema';
+import type { MicrosoftBookingsOperationOutputs } from './endpoints/operation-types';
 import { queryValue } from './endpoints/operations';
 import type { MicrosoftBookingsContext } from './index';
 
@@ -626,7 +627,7 @@ describe('Bookings appointment writes', () => {
 			timeZone: 'UTC',
 			'@odata.type': '#microsoft.graph.dateTimeTimeZone',
 		};
-		const output = {
+		const output: MicrosoftBookingsOperationOutputs['appointments.create'] = {
 			id: 'AAMkADKpAAA=',
 			serviceName: 'Catered bento',
 			start,
