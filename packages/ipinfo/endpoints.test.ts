@@ -55,7 +55,7 @@ describe('ip.lookup', () => {
 		expect(result.hostname).toBe('dns.google');
 		expect(result.anycast).toBe(true);
 		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://ipinfo.io/8.8.8.8?token=${API_KEY}`);
+		expect(url).toBe(`https://ipinfo.io/8.8.8.8`);
 		expect(init.method).toBe('GET');
 	});
 
@@ -64,9 +64,7 @@ describe('ip.lookup', () => {
 		const v6 = await Ip.lookup(ctx, { ip: '2001:4860:4860::8888' });
 		expect(v6.ip).toBe('2001:4860:4860::8888');
 		const [v6Url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(v6Url).toBe(
-			`https://ipinfo.io/2001%3A4860%3A4860%3A%3A8888?token=${API_KEY}`,
-		);
+		expect(v6Url).toBe(`https://ipinfo.io/2001%3A4860%3A4860%3A%3A8888`);
 
 		respond(bogonResponse);
 		const bogon = await Ip.lookup(ctx, { ip: '127.0.0.1' });
@@ -79,7 +77,7 @@ describe('ip.lookup', () => {
 		await Ip.lookup(ctx, {});
 
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://ipinfo.io/?token=${API_KEY}`);
+		expect(url).toBe(`https://ipinfo.io/`);
 	});
 
 	it('rejects invalid IP input without calling fetch', async () => {
@@ -107,7 +105,7 @@ describe('ip.lookupLite', () => {
 		expect(result.asn).toBe('AS15169');
 		expect(result.country_code).toBe('US');
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://api.ipinfo.io/lite/8.8.8.8?token=${API_KEY}`);
+		expect(url).toBe(`https://api.ipinfo.io/lite/8.8.8.8`);
 	});
 
 	it('queries /lite/me when ip is omitted', async () => {
@@ -116,7 +114,7 @@ describe('ip.lookupLite', () => {
 		await Ip.lookupLite(ctx, {});
 
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://api.ipinfo.io/lite/me?token=${API_KEY}`);
+		expect(url).toBe(`https://api.ipinfo.io/lite/me`);
 	});
 
 	it('parses bogon responses from Lite API', async () => {
@@ -144,7 +142,7 @@ describe('ip.lookupCore', () => {
 		expect(result.as?.asn).toBe('AS13335');
 		expect(result.is_anycast).toBe(true);
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://api.ipinfo.io/lookup/1.1.1.1?token=${API_KEY}`);
+		expect(url).toBe(`https://api.ipinfo.io/lookup/1.1.1.1`);
 	});
 
 	it('queries /lookup/me when ip is omitted and accepts numeric geoname_id', async () => {
@@ -157,7 +155,7 @@ describe('ip.lookupCore', () => {
 
 		expect(result.geo?.geoname_id).toBe(2174003);
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://api.ipinfo.io/lookup/me?token=${API_KEY}`);
+		expect(url).toBe(`https://api.ipinfo.io/lookup/me`);
 	});
 
 	it('rejects invalid IP without calling fetch', async () => {
@@ -179,7 +177,7 @@ describe('ip.batch', () => {
 		expect(result.count).toBe(2);
 		expect(result.results['lite/8.8.4.4/country']).toBe('United States');
 		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://api.ipinfo.io/batch?token=${API_KEY}`);
+		expect(url).toBe(`https://api.ipinfo.io/batch`);
 		expect(init.method).toBe('POST');
 		expect(JSON.parse(String(init.body))).toEqual([
 			'8.8.8.8',
@@ -191,13 +189,13 @@ describe('ip.batch', () => {
 		respond({ '8.8.8.8': liteResponse });
 		await Ip.batch(ctx, { queries: ['8.8.8.8'], tier: 'lite' });
 		expect((fetchMock.mock.calls[0] as [string])[0]).toBe(
-			`https://api.ipinfo.io/batch/lite?token=${API_KEY}`,
+			`https://api.ipinfo.io/batch/lite`,
 		);
 
 		respond({ '8.8.8.8': standardIpv4Response });
 		await Ip.batch(ctx, { queries: ['8.8.8.8'], tier: 'legacy' });
 		expect((fetchMock.mock.calls[1] as [string])[0]).toBe(
-			`https://ipinfo.io/batch?token=${API_KEY}`,
+			`https://ipinfo.io/batch`,
 		);
 	});
 
@@ -283,9 +281,7 @@ describe('ip.getResidentialProxy', () => {
 		expect(result.service).toBe('ipfoxy');
 		expect(result.percent_days_seen).toBe(14);
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(
-			`https://ipinfo.io/resproxy/175.107.211.204?token=${API_KEY}`,
-		);
+		expect(url).toBe(`https://ipinfo.io/resproxy/175.107.211.204`);
 	});
 
 	it('accepts empty object when IP is not a residential proxy', async () => {
@@ -310,19 +306,19 @@ describe('asn.get', () => {
 		expect(byPrefix.asn).toBe('AS15169');
 		expect(byPrefix.prefixes?.[0]?.netblock).toBe('8.8.8.0/24');
 		expect((fetchMock.mock.calls[0] as [string])[0]).toBe(
-			`https://ipinfo.io/AS15169?token=${API_KEY}`,
+			`https://ipinfo.io/AS15169`,
 		);
 
 		respond(asnResponse);
 		await Asn.get(ctx, { asn: 15169 });
 		expect((fetchMock.mock.calls[1] as [string])[0]).toBe(
-			`https://ipinfo.io/AS15169?token=${API_KEY}`,
+			`https://ipinfo.io/AS15169`,
 		);
 
 		respond(asnResponse);
 		await Asn.get(ctx, { asn: '15169' });
 		expect((fetchMock.mock.calls[2] as [string])[0]).toBe(
-			`https://ipinfo.io/AS15169?token=${API_KEY}`,
+			`https://ipinfo.io/AS15169`,
 		);
 	});
 
@@ -348,9 +344,7 @@ describe('domains.listHosted', () => {
 		expect(page0.total).toBe(5);
 		expect(page0.next_page).toBe(1);
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(
-			`https://ipinfo.io/domains/198.35.26.96?page=0&limit=3&token=${API_KEY}`,
-		);
+		expect(url).toBe(`https://ipinfo.io/domains/198.35.26.96?page=0&limit=3`);
 
 		respond(hostedDomainsLastPageResponse);
 
@@ -385,7 +379,7 @@ describe('domains.getRanges', () => {
 		expect(result.domain).toBe('nytimes.com');
 		expect(result.ranges).toHaveLength(2);
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://ipinfo.io/ranges/nytimes.com?token=${API_KEY}`);
+		expect(url).toBe(`https://ipinfo.io/ranges/nytimes.com`);
 
 		respond({
 			domain: 'times.com',
@@ -419,7 +413,7 @@ describe('account.getQuota', () => {
 		expect('token' in result).toBe(false);
 		expect(JSON.stringify(result)).not.toContain(meQuotaResponse.token);
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://ipinfo.io/me?token=${API_KEY}`);
+		expect(url).toBe(`https://ipinfo.io/me`);
 	});
 
 	it('rejects malformed /me responses missing requests', async () => {

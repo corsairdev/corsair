@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 describe('makeIpinfoRequest', () => {
-	it('sends token as query param on legacy host GET requests', async () => {
+	it('sends the token as a Bearer header, never in the URL', async () => {
 		respond(standardIpv4Response, 200);
 
 		const result = await makeIpinfoRequest(API_KEY, {
@@ -65,11 +65,13 @@ describe('makeIpinfoRequest', () => {
 
 		expect(result).toEqual(standardIpv4Response);
 		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://ipinfo.io/8.8.8.8?token=${API_KEY}`);
+		expect(url).toBe(`https://ipinfo.io/8.8.8.8`);
 		expect(init.method).toBe('GET');
 		const headers = new Headers(init.headers);
 		expect(headers.get('accept')).toBe('application/json');
+		expect(headers.get('authorization')).toBe(`Bearer ${API_KEY}`);
 		expect(headers.get('content-type')).toBeNull();
+		expect(url).not.toContain(API_KEY);
 	});
 
 	it('targets api.ipinfo.io when host is api', async () => {
@@ -83,10 +85,10 @@ describe('makeIpinfoRequest', () => {
 
 		expect(result).toEqual(liteResponse);
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://api.ipinfo.io/lite/8.8.8.8?token=${API_KEY}`);
+		expect(url).toBe(`https://api.ipinfo.io/lite/8.8.8.8`);
 	});
 
-	it('preserves token query param and JSON body on POST requests', async () => {
+	it('sends the Bearer header and JSON body on POST requests', async () => {
 		respond({ '8.8.8.8': liteResponse }, 200);
 
 		await makeIpinfoRequest(API_KEY, {
@@ -98,15 +100,18 @@ describe('makeIpinfoRequest', () => {
 		});
 
 		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(`https://api.ipinfo.io/batch/lite?token=${API_KEY}`);
+		expect(url).toBe(`https://api.ipinfo.io/batch/lite`);
 		expect(init.method).toBe('POST');
+		expect(new Headers(init.headers).get('authorization')).toBe(
+			`Bearer ${API_KEY}`,
+		);
 		expect(new Headers(init.headers).get('content-type')).toBe(
 			'application/json',
 		);
 		expect(JSON.parse(String(init.body))).toEqual(['8.8.8.8']);
 	});
 
-	it('merges extra query params with token', async () => {
+	it('sends extra query params without the token', async () => {
 		respond({ ip: '1.1.1.1', total: 0, domains: [] }, 200);
 
 		await makeIpinfoRequest(API_KEY, {
@@ -117,9 +122,7 @@ describe('makeIpinfoRequest', () => {
 		});
 
 		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe(
-			`https://ipinfo.io/domains/1.1.1.1?page=2&limit=50&token=${API_KEY}`,
-		);
+		expect(url).toBe(`https://ipinfo.io/domains/1.1.1.1?page=2&limit=50`);
 	});
 
 	it('parses standard nested 403 Unknown token errors as auth errors', async () => {

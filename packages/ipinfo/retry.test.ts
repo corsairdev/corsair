@@ -76,9 +76,10 @@ describe('IPinfo plugin end-to-end through createCorsair', () => {
 			const result = await corsair.ipinfo.api.ip.lookupLite({ ip: '8.8.8.8' });
 
 			expect(result.asn).toBe('AS15169');
-			const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-			expect(url).toBe(
-				'https://api.ipinfo.io/lite/8.8.8.8?token=stored-ipinfo-token',
+			const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+			expect(url).toBe('https://api.ipinfo.io/lite/8.8.8.8');
+			expect(new Headers(init.headers).get('authorization')).toBe(
+				'Bearer stored-ipinfo-token',
 			);
 		} finally {
 			testDb.cleanup();

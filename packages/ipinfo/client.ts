@@ -216,18 +216,18 @@ export async function makeIpinfoRequest(
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		TIMEOUT: IPINFO_TIMEOUT_MS,
+		// A header rather than `?token=`, so the token never sits in a URL that
+		// a proxy, trace or error message could record.
 		HEADERS: {
 			Accept: 'application/json',
+			Authorization: `Bearer ${apiKey}`,
 		},
 	};
 
 	const requestOptions: ApiRequestOptions = {
 		method,
 		url: path,
-		query: {
-			...query,
-			token: apiKey,
-		},
+		query,
 		body,
 		mediaType: body === undefined ? undefined : 'application/json',
 	};
