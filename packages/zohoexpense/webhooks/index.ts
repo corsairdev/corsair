@@ -86,30 +86,34 @@ export const workflowEvent: CorsairWebhook<
 	handler: async (ctx, request) => {
 		const signature = getHeader(request.headers, signatureHeader);
 		const input = signingInput(request);
-		if (
-			!ctx.key ||
-			!input ||
-			!signature ||
-			!/^[A-Za-z0-9+/]{43}=$/.test(signature)
-		) {
-			return {
-				success: false,
-				statusCode: 401,
-				error: 'Webhook signature required',
-			};
+		if (!request.hubVerified) {
+			if (
+				!ctx.key ||
+				!input ||
+				!signature ||
+				!/^[A-Za-z0-9+/]{43}=$/.test(signature)
+			) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Webhook signature required',
+				};
+			}
+			const expected = createHmac('sha256', ctx.key)
+				.update(input.message)
+				.digest();
+			const provided = Buffer.from(signature, 'base64');
+			if (!timingSafeEqual(expected, provided)) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid webhook signature',
+				};
+			}
 		}
-		const expected = createHmac('sha256', ctx.key)
-			.update(input.message)
-			.digest();
-		const provided = Buffer.from(signature, 'base64');
-		if (!timingSafeEqual(expected, provided)) {
-			return {
-				success: false,
-				statusCode: 401,
-				error: 'Invalid webhook signature',
-			};
-		}
-		const payload = workflowPayloadSchema.safeParse(input.payload);
+		const payload = workflowPayloadSchema.safeParse(
+			input?.payload ?? request.payload,
+		);
 		if (!payload.success) {
 			return {
 				success: false,

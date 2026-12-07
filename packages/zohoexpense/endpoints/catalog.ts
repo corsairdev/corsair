@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from ZohoExpense's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from the ZohoExpense API reference:
 // one entry per operation in zohoexpense-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -457,7 +457,7 @@ export const zohoexpenseEndpointMeta = {
 		description: 'Submit a draft advance payment to the approver.',
 	},
 	'advances.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update the details of an existing advance payment. Only draft advances can be edited.',
 	},
@@ -1039,9 +1039,10 @@ export const zohoexpenseEndpointMeta = {
 		description: 'Reject a submitted trip request.',
 	},
 	'trips.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Updates an existing trip with the provided details. Fields not included in the request will retain their current values.',
+			'Update a trip. Include every itinerary ID you want to keep. Zoho permanently deletes omitted itineraries.',
 	},
 	'users.activate': {
 		riskLevel: 'write',

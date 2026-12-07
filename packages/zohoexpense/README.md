@@ -25,7 +25,7 @@ pnpm add @corsair-dev/zohoexpense
 | `advances.recall` | `zohoexpense.api.advances.recall` | `write` | Recall a previously submitted advance payment. |
 | `advances.reject` | `zohoexpense.api.advances.reject` | `destructive` | Reject a submitted advance payment. |
 | `advances.submit` | `zohoexpense.api.advances.submit` | `destructive` | Submit a draft advance payment to the approver. |
-| `advances.update` | `zohoexpense.api.advances.update` | `write` | Update the details of an existing advance payment. Only draft advances can be edited. |
+| `advances.update` | `zohoexpense.api.advances.update` | `destructive` | Update the details of an existing advance payment. Only draft advances can be edited. |
 | `advances.void` | `zohoexpense.api.advances.void` | `destructive` | Mark an advance payment as fully returned and record the refund details. The returned <code>date</code> is required. |
 | `categories.create` | `zohoexpense.api.categories.create` | `write` | Create a new expense category. |
 | `categories.delete` | `zohoexpense.api.categories.delete` | `destructive` | Delete an existing expense category. |
@@ -150,7 +150,7 @@ pnpm add @corsair-dev/zohoexpense
 | `trips.get` | `zohoexpense.api.trips.get` | `read` | Retrieve details of an existing trip. |
 | `trips.list` | `zohoexpense.api.trips.list` | `read` | List all existing trips. |
 | `trips.reject` | `zohoexpense.api.trips.reject` | `destructive` | Reject a submitted trip request. |
-| `trips.update` | `zohoexpense.api.trips.update` | `write` | Updates an existing trip with the provided details. Fields not included in the request will retain their current values. |
+| `trips.update` | `zohoexpense.api.trips.update` | `destructive` | Update a trip. Include every itinerary ID you want to keep. Zoho permanently deletes omitted itineraries. |
 | `users.activate` | `zohoexpense.api.users.activate` | `write` | Make an user active. |
 | `users.assignRole` | `zohoexpense.api.users.assignRole` | `write` | Assign a role to user. |
 | `users.create` | `zohoexpense.api.users.create` | `destructive` | Create a new user. |
