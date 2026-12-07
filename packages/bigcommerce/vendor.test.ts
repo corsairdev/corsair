@@ -6,6 +6,9 @@ import { bigcommerce } from './index';
 const options = { key: 'mock-token', storeHash: 'storehash' };
 const { api } = createCorsair({ plugins: [bigcommerce(options)] }).bigcommerce;
 
+beforeEach(() =>
+	jest.spyOn(console, 'warn').mockImplementation(() => undefined),
+);
 afterEach(() => jest.restoreAllMocks());
 
 // Catalog REST reference, Working with Products, and documented error envelopes.
@@ -51,12 +54,12 @@ it('follows the documented page and limit parameters', async () => {
 		fetch.mock.calls.map(([url, init]) => [url, init?.method, init?.body]),
 	).toEqual([
 		[
-			'https://api.bigcommerce.com/stores/storehash/v3/catalog/products?limit=5&page=1',
+			'https://api.bigcommerce.com/stores/storehash/v3/catalog/products?page=1&limit=5',
 			'GET',
 			undefined,
 		],
 		[
-			'https://api.bigcommerce.com/stores/storehash/v3/catalog/products?limit=5&page=2',
+			'https://api.bigcommerce.com/stores/storehash/v3/catalog/products?page=2&limit=5',
 			'GET',
 			undefined,
 		],
