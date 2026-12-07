@@ -419,6 +419,7 @@ export const BaseProviders = [
 	'interzoid',
 	'ip2proxy',
 	'ip2whois',
+	'ipinfo',
 	'jigsawstack',
 	'jina',
 	'jira',
@@ -1293,6 +1294,7 @@ export const ProviderDisplayNames = {
 	interzoid: 'Interzoid',
 	ip2proxy: 'IP2Proxy',
 	ip2whois: 'IP2WHOIS',
+	ipinfo: 'IPinfo',
 	jigsawstack: 'JigsawStack',
 	jina: 'Jina',
 	jira: 'Jira',
@@ -2174,6 +2176,7 @@ export type AllProviders =
 	| 'interzoid'
 	| 'ip2proxy'
 	| 'ip2whois'
+	| 'ipinfo'
 	| 'jigsawstack'
 	| 'jina'
 	| 'jira'
