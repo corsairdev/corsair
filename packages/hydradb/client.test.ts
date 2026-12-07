@@ -2,7 +2,7 @@ import { inspect } from 'node:util';
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { HYDRADB_BASE_URL, makeHydraDbRequest } from './client';
-import { HydraDbApiError } from './errors';
+import { HydraDbApiError, HydraDbTransportError } from './errors';
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -209,14 +209,20 @@ describe('envelope handling', () => {
 		const hydraError = error as HydraDbApiError;
 		expect(hydraError.message).toBe('Too many databases');
 		expect(hydraError.code).toBe('LIMIT_REACHED');
-		expect(hydraError.status).toBeUndefined();
+		// An envelope failure inside a 2xx has no HTTP status; the error is
+		// built with 200.
+		expect(hydraError.status).toBe(200);
 		expect(hydraError.method).toBe('GET');
 		expect(hydraError.replaySafe).toBe(true);
+		expect(hydraError.body).toEqual({
+			success: false,
+			error: { code: 'LIMIT_REACHED', message: 'Too many databases' },
+		});
 	});
 });
 
 describe('error mapping', () => {
-	it('maps an ApiError to HydraDbApiError with status, envelope code and retryAfter in seconds', async () => {
+	it('rebuilds an ApiError as a HydraDbApiError with the same status and millisecond retryAfter', async () => {
 		mockRequest.mockRejectedValueOnce(
 			apiErrorWithKey({
 				status: 404,
@@ -237,14 +243,20 @@ describe('error mapping', () => {
 		}).catch((e: unknown) => e);
 
 		expect(error).toBeInstanceOf(HydraDbApiError);
+		expect(error).toBeInstanceOf(ApiError);
 		const hydraError = error as HydraDbApiError;
 		expect(hydraError.status).toBe(404);
 		expect(hydraError.code).toBe('DATABASE_NOT_FOUND');
 		expect(hydraError.message).toBe('Database does not exist');
-		// ApiError keeps Retry-After in milliseconds; the client converts.
-		expect(hydraError.retryAfter).toBe(5);
+		// ApiError keeps Retry-After in milliseconds and so does the rebuild.
+		expect(hydraError.retryAfter).toBe(5000);
 		expect(hydraError.method).toBe('GET');
 		expect(hydraError.replaySafe).toBe(false);
+		// The body is only the small envelope error object.
+		expect(hydraError.body).toEqual({
+			success: false,
+			error: { code: 'DATABASE_NOT_FOUND', message: 'Database does not exist' },
+		});
 	});
 
 	it('never leaks the API key through errors: message, inspect, request and body stay clean', async () => {
@@ -267,27 +279,37 @@ describe('error mapping', () => {
 		expect(error).toBeInstanceOf(HydraDbApiError);
 		const hydraError = error as HydraDbApiError;
 		// The failed ApiError carried the key in its request headers; the
-		// HydraDbApiError must not copy anything from it.
-		expect('request' in hydraError).toBe(false);
-		expect('body' in hydraError).toBe(false);
+		// rebuilt error carries nothing but the method and URL.
+		expect(hydraError.request).toEqual({
+			method: 'GET',
+			url: `${HYDRADB_BASE_URL}/databases`,
+		});
+		expect(hydraError.body).toEqual({
+			success: false,
+			error: { code: 'DATABASE_NOT_FOUND', message: 'Not found' },
+		});
 		expect(hydraError.message).not.toContain(KEY);
 		expect(inspect(hydraError)).not.toContain(KEY);
 		expect(inspect(hydraError)).toContain('Not found');
 	});
 
-	it('keeps the cause of a transport failure', async () => {
+	it('keeps a transport failure on HydraDbTransportError with its cause', async () => {
 		const cause = new TypeError('fetch failed');
 		mockRequest.mockRejectedValueOnce(cause);
 
 		const error = await makeHydraDbRequest(KEY, {
 			method: 'GET',
 			path: '/databases',
+			replaySafe: true,
 		}).catch((e: unknown) => e);
 
-		expect(error).toBeInstanceOf(HydraDbApiError);
-		const hydraError = error as HydraDbApiError;
-		expect(hydraError.message).toBe('fetch failed');
-		expect(hydraError.cause).toBe(cause);
-		expect(hydraError.status).toBeUndefined();
+		expect(error).toBeInstanceOf(HydraDbTransportError);
+		const transportError = error as HydraDbTransportError;
+		expect(transportError.message).toBe('fetch failed');
+		expect(transportError.cause).toBe(cause);
+		expect(transportError.method).toBe('GET');
+		expect(transportError.replaySafe).toBe(true);
+		// Transport failures have no HTTP status at all.
+		expect('status' in transportError).toBe(false);
 	});
 });

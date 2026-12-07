@@ -1,16 +1,18 @@
+import { ApiError } from 'corsair/http';
+import type { ApiRequestOptions, ApiResult } from 'corsair/http';
+
 /**
- * HydraDB errors are the shared envelope: `{ success: false, error: { code,
- * message } }`, or a transport failure. The API key travels in the
- * Authorization header, so nothing from the failed request is attached here:
- * no `request`, no `body`, and no `cause` from an ApiError. The message is
- * the provider's message or the status text, never the key.
+ * HydraDbApiError rebuilds corsair/http's ApiError on the same base class,
+ * keeping the status and the millisecond retryAfter, with the sensitive
+ * parts stripped: the request keeps only its method and URL (the
+ * Authorization header holds the API key), and the body is only the small
+ * `{ success: false, error: { code, message } }` envelope, never the
+ * provider's full response. The message is the provider's message or the
+ * status text, never the key.
  */
-export class HydraDbApiError extends Error {
-	readonly status?: number;
+export class HydraDbApiError extends ApiError {
 	/** Machine-readable envelope code when present, e.g. `DATABASE_NOT_FOUND`. */
 	readonly code?: string;
-	/** Seconds from a Retry-After header, when HydraDB sent one. */
-	readonly retryAfter?: number;
 	/** The HTTP method of the failed request. */
 	readonly method?: string;
 	/** True on reads that can be replayed: GETs and idempotent POST reads. */
@@ -19,19 +21,67 @@ export class HydraDbApiError extends Error {
 	constructor(
 		message: string,
 		options: {
-			cause?: Error;
 			status?: number;
+			url?: string;
 			code?: string;
 			retryAfter?: number;
 			method?: string;
 			replaySafe?: boolean;
 		} = {},
 	) {
-		super(message, options.cause ? { cause: options.cause } : undefined);
+		super(
+			// Request stub: method and URL only, so the key in the Authorization
+			// header, the query and the body never reach the error.
+			{ method: options.method ?? 'GET', url: options.url ?? '' },
+			{
+				url: options.url ?? '',
+				ok: false,
+				// Envelope failures arrive inside a 2xx, where there is no HTTP
+				// status to keep.
+				status: options.status ?? 200,
+				statusText: '',
+				// Only the small envelope error, built here, so the provider's
+				// full body (which can echo request content) is never attached.
+				body: {
+					success: false,
+					error: { code: options.code, message },
+				},
+			},
+			message,
+			options.retryAfter !== undefined
+				? { retryAfter: options.retryAfter }
+				: undefined,
+		);
 		this.name = 'HydraDbApiError';
-		this.status = options.status;
 		this.code = options.code;
-		this.retryAfter = options.retryAfter;
+		this.method = options.method;
+		this.replaySafe = options.replaySafe ?? false;
+	}
+}
+
+/**
+ * Transport failure (fetch rejected or timed out): no HTTP status, and the
+ * original error kept as the cause, since it carries no response data.
+ */
+export class HydraDbTransportError extends Error {
+	/** The HTTP method of the failed request. */
+	readonly method?: string;
+	/** True on reads that can be replayed: GETs and idempotent POST reads. */
+	readonly replaySafe: boolean;
+
+	constructor(
+		message: string,
+		options: {
+			cause?: unknown;
+			method?: string;
+			replaySafe?: boolean;
+		} = {},
+	) {
+		super(
+			message,
+			options.cause !== undefined ? { cause: options.cause } : undefined,
+		);
+		this.name = 'HydraDbTransportError';
 		this.method = options.method;
 		this.replaySafe = options.replaySafe ?? false;
 	}

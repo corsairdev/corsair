@@ -1,7 +1,7 @@
 import { asRecord } from 'corsair/core';
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
-import { HydraDbApiError } from './errors';
+import { HydraDbApiError, HydraDbTransportError } from './errors';
 
 export const HYDRADB_BASE_URL = 'https://api.hydradb.com';
 
@@ -76,7 +76,10 @@ function shape(
 	if (!record || typeof record.success !== 'boolean') return raw;
 	if (record.success === false) {
 		const { code, message } = readEnvelopeError(record);
+		// An envelope failure inside a 2xx has no HTTP status; the error is
+		// built with 200.
 		throw new HydraDbApiError(message ?? 'HydraDB request failed', {
+			status: 200,
 			code,
 			method,
 			replaySafe,
@@ -126,30 +129,34 @@ export async function makeHydraDbRequest(
 			replaySafe,
 		});
 	} catch (error) {
-		// error-handlers.ts matches on this shape, so it comes first.
+		// error-handlers.ts matches on these shapes, so they come first.
 		if (error instanceof HydraDbApiError) throw error;
+		if (error instanceof HydraDbTransportError) throw error;
 		if (error instanceof ApiError) {
-			// The body is read here and dropped: the Authorization header holds
-			// the key, so the error carries no request, body or cause.
+			// Rebuild on the sanitized subclass: same status and millisecond
+			// Retry-After, the request stripped to method and URL, and the body
+			// shrunk to the envelope error by the constructor.
 			const { code, message } = readEnvelopeError(error.body);
 			throw new HydraDbApiError(message || error.statusText || error.message, {
 				status: error.status,
+				url: error.url,
 				code,
-				// ApiError keeps Retry-After in milliseconds.
-				retryAfter:
-					error.retryAfter !== undefined ? error.retryAfter / 1000 : undefined,
+				retryAfter: error.retryAfter,
 				method,
 				replaySafe,
 			});
 		}
 		// DOMException (fetch timeouts) can fail instanceof Error across realms.
 		if (error instanceof Error || error instanceof DOMException) {
-			throw new HydraDbApiError(error.message, {
+			throw new HydraDbTransportError(error.message, {
 				cause: error,
 				method,
 				replaySafe,
 			});
 		}
-		throw new HydraDbApiError('Unknown HydraDB error', { method, replaySafe });
+		throw new HydraDbTransportError('Unknown HydraDB error', {
+			method,
+			replaySafe,
+		});
 	}
 }

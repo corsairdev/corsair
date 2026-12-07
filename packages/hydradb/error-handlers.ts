@@ -1,5 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
-import { HydraDbApiError } from './errors';
+import { HydraDbApiError, HydraDbTransportError } from './errors';
 
 // Envelope error.code strings, matched before any status fallback.
 // https://docs.hydradb.com — error codes and the retry contract.
@@ -94,18 +94,15 @@ export const errorHandlers = {
 		handler: async (error: Error) => ({
 			maxRetries: 3,
 			retryStrategy: 'exponential_backoff' as const,
-			headersRetryAfterMs:
-				of(error)?.retryAfter !== undefined
-					? (of(error)?.retryAfter ?? 0) * 1000
-					: undefined,
+			// retryAfter already arrives in milliseconds from ApiError.
+			headersRetryAfterMs: of(error)?.retryAfter,
 		}),
 	},
-	// Transport failures (status undefined, a cause kept from the original
-	// error). Replayed only on reads, like a 5xx.
+	// Transport failures (HydraDbTransportError: no status, a cause kept from
+	// the original error). Replayed only on reads, like a 5xx.
 	NETWORK_ERROR: {
 		match: (error: Error) =>
-			error instanceof HydraDbApiError &&
-			error.status === undefined &&
+			error instanceof HydraDbTransportError &&
 			error.cause !== undefined &&
 			(error.method === 'GET' || error.replaySafe),
 		handler: async () => ({

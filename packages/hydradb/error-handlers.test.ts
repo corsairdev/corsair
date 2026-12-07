@@ -1,7 +1,7 @@
 import type { ErrorContext, ErrorHandler, ErrorMatcher } from 'corsair/core';
 import { ZodError } from 'zod';
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
-import { HydraDbApiError } from './errors';
+import { HydraDbApiError, HydraDbTransportError } from './errors';
 
 type HandlerName = keyof typeof errorHandlers;
 type ApiErrorOptions = ConstructorParameters<typeof HydraDbApiError>[1];
@@ -127,7 +127,7 @@ describe('HydraDB error handlers', () => {
 	});
 
 	it.each([500, 502, 503])(
-		'retries a %i read with backoff and honours Retry-After',
+		'retries a %i read with backoff and honours the millisecond Retry-After',
 		async (status) => {
 			const error = apiError(status, { method: 'GET' });
 			expect(classify(error)).toBe('SERVER_ERROR');
@@ -139,7 +139,7 @@ describe('HydraDB error handlers', () => {
 			expect(
 				await run(
 					'SERVER_ERROR',
-					apiError(status, { method: 'GET', retryAfter: 45 }),
+					apiError(status, { method: 'GET', retryAfter: 45_000 }),
 				),
 			).toEqual({
 				maxRetries: 3,
@@ -164,7 +164,7 @@ describe('HydraDB error handlers', () => {
 	});
 
 	it('replays a transport failure on reads only', async () => {
-		const read = new HydraDbApiError('fetch failed', {
+		const read = new HydraDbTransportError('fetch failed', {
 			cause: new Error('ECONNRESET'),
 			method: 'GET',
 		});
@@ -174,14 +174,14 @@ describe('HydraDB error handlers', () => {
 			retryStrategy: 'exponential_backoff',
 		});
 
-		const replayableWrite = new HydraDbApiError('fetch failed', {
+		const replayableWrite = new HydraDbTransportError('fetch failed', {
 			cause: new Error('ECONNRESET'),
 			method: 'POST',
 			replaySafe: true,
 		});
 		expect(classify(replayableWrite)).toBe('NETWORK_ERROR');
 
-		const write = new HydraDbApiError('fetch failed', {
+		const write = new HydraDbTransportError('fetch failed', {
 			cause: new Error('ECONNRESET'),
 			method: 'POST',
 		});

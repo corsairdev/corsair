@@ -794,4 +794,4 @@ export type {
 	WebhooksTestInput,
 	WebhooksTestResponse,
 } from './endpoints/types';
-export { HydraDbApiError } from './errors';
+export { HydraDbApiError, HydraDbTransportError } from './errors';
