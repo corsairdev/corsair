@@ -261,7 +261,7 @@ export function baseUrlOf(
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return zohoworkdriveApiBase(ctx.options.region);
 	const url = new URL(configured);
-	if (url.search || url.hash || url.username || url.password) {
+	if (/[?#]/.test(configured) || url.username || url.password) {
 		throw new Error(
 			'ZohoWorkDrive baseUrl must not include credentials, a query or a fragment',
 		);
@@ -349,7 +349,8 @@ export async function makeZohoWorkDriveRequest(
 		options.rawPathValues,
 		options.noAuth,
 	);
-	const readRawIds = Boolean(false) && !options.responseType;
+	const readRawIds =
+		Boolean(false) && !options.responseType && options.path.startsWith('');
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -364,7 +365,7 @@ export async function makeZohoWorkDriveRequest(
 	};
 	const rateLimitConfig = ZOHOWORKDRIVE_RATE_LIMIT_CONFIG;
 	const temporaryRateCodes: readonly string[] = [];
-	const inspectQuotaCode = temporaryRateCodes.length > 0 || Boolean(false);
+	const inspectQuotaCode = temporaryRateCodes.length > 0 || Boolean(true);
 	const transportConfig =
 		options.singleAttempt || inspectQuotaCode
 			? { ...rateLimitConfig, maxRetries: 0 }
@@ -461,7 +462,7 @@ function checkProviderResult(
 	);
 }
 
-const idField = /(^id$|_id$|Id$)/i;
+const idField = new RegExp('(^id$|_id$|Id$)', 'i');
 
 function decodeExactIds(value: unknown): unknown {
 	if (
@@ -824,10 +825,7 @@ function escapeRegExp(text: string): string {
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value.replace(
-			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
-			REDACTED,
-		);
+		let text = value;
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -839,7 +837,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return text.replace(
+			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
+			REDACTED,
+		);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
