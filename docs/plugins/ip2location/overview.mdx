@@ -1,0 +1,144 @@
+---
+title: "IP2Location.io plugin"
+sidebarTitle: "Overview"
+description: "Look up the location, network (ASN, ISP) and proxy details of an IPv4 or IPv6 address with the IP2Location.io IP geolocation API, one address or up to 1,000 at a time."
+---
+
+Use **IP2Location.io** through Corsair: one client, typed API calls, local DB sync.
+
+This plugin calls the IP2Location.io IP geolocation API (`api.ip2location.io`). It is not the IP2Location database products, and it is separate from the IP2Proxy and IP2WHOIS plugins.
+
+The API key is optional for `ip.lookup`. Without one, the API allows 1,000 lookups a day per client IP, reset at 00:00 UTC. A free key raises that to 50,000 a month. The key is sent as an `Authorization: Bearer` header. `ip.lookupBulk` needs a key on a paid plan (Starter or above).
+
+Which fields come back depends on the plan. The Free plan and keyless calls return `ip`, `country_code`, `country_name`, `region_name`, `city_name`, `latitude`, `longitude`, `zip_code`, `time_zone`, `asn`, `as` and `is_proxy`. Starter adds ISP, domain, net speed, IDD and area codes, weather station, elevation and usage type. Plus adds the continent, country, region, city, time zone and geotargeting objects, mobile data, address type and translated names (`lang`). Security adds the `proxy` object, `fraud_score`, `as_info`, `district` and the advertising category. Fields from a higher plan are optional in the types and are left out of the response on lower plans.
+
+Attribution: the Free plan and keyless use require a visible credit wherever the data is shown: "[product name] uses IP2Location.io [IP geolocation](https://www.ip2location.io) web service." Paid plans do not.
+
+A used-up allowance comes back as HTTP 429 with error code 10007, or as HTTP 401 with error code 10000. Either one is a failed call and is not retried.
+
+**What you get:**
+
+- 2 typed API operations
+- 1 synced entity (`lookups`) for fast `.search()` / `.list()`
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ip2location better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ip2location better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ip2location better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ip2location better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ip2location } from '@corsair-dev/ip2location';
+
+export const corsair = createCorsair({
+	plugins: [
+		ip2location(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the IP2Location.io API key before the first call: `pnpm corsair setup --plugin=ip2location --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+ip2location()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ip2location',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up an IP address**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ip2location.api.ip.lookup({ ip: '8.8.8.8' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/ip2location/api) reference._
+
+
+See the full list on the [API](/plugins/ip2location/api) page.
+
+## Query synced data
+
+Synced entities support `tenant.ip2location.db.<entity>.search()` and `.list()`: `lookups`.
+
+See [Database](/plugins/ip2location/database) for filters and operators.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ip2location/api">
+    Every `ip2location.api.*` operation with input and output types.
+  </Card>
+  <Card title="Database" href="/plugins/ip2location/database">
+    Synced entities, search filters, and operators.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

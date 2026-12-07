@@ -416,6 +416,7 @@ export const BaseProviders = [
 	'instantly',
 	'intercom',
 	'interzoid',
+	'ip2location',
 	'ip2proxy',
 	'ip2whois',
 	'jigsawstack',
@@ -1286,6 +1287,7 @@ export const ProviderDisplayNames = {
 	instantly: 'Instantly',
 	intercom: 'Intercom',
 	interzoid: 'Interzoid',
+	ip2location: 'IP2Location.io',
 	ip2proxy: 'IP2Proxy',
 	ip2whois: 'IP2WHOIS',
 	jigsawstack: 'JigsawStack',
@@ -2163,6 +2165,7 @@ export type AllProviders =
 	| 'instantly'
 	| 'intercom'
 	| 'interzoid'
+	| 'ip2location'
 	| 'ip2proxy'
 	| 'ip2whois'
 	| 'jigsawstack'

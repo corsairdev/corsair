@@ -1,0 +1,30 @@
+displayName: IP2Location.io
+description: Look up the location, network (ASN, ISP) and proxy details of an IPv4 or IPv6 address with the IP2Location.io IP geolocation API, one address or up to 1,000 at a time.
+domain: ip2location.io
+recommendedAuth: api_key
+overviewNote: |
+  This plugin calls the IP2Location.io IP geolocation API (`api.ip2location.io`). It is not the IP2Location database products, and it is separate from the IP2Proxy and IP2WHOIS plugins.
+
+  The API key is optional for `ip.lookup`. Without one, the API allows 1,000 lookups a day per client IP, reset at 00:00 UTC. A free key raises that to 50,000 a month. The key is sent as an `Authorization: Bearer` header. `ip.lookupBulk` needs a key on a paid plan (Starter or above).
+
+  Which fields come back depends on the plan. The Free plan and keyless calls return `ip`, `country_code`, `country_name`, `region_name`, `city_name`, `latitude`, `longitude`, `zip_code`, `time_zone`, `asn`, `as` and `is_proxy`. Starter adds ISP, domain, net speed, IDD and area codes, weather station, elevation and usage type. Plus adds the continent, country, region, city, time zone and geotargeting objects, mobile data, address type and translated names (`lang`). Security adds the `proxy` object, `fraud_score`, `as_info`, `district` and the advertising category. Fields from a higher plan are optional in the types and are left out of the response on lower plans.
+
+  Attribution: the Free plan and keyless use require a visible credit wherever the data is shown: "[product name] uses IP2Location.io [IP geolocation](https://www.ip2location.io) web service." Paid plans do not.
+
+  A used-up allowance comes back as HTTP 429 with error code 10007, or as HTTP 401 with error code 10000. Either one is a failed call and is not retried.
+examples:
+  read:
+    path: ip.lookup
+    title: Look up an IP address
+    args:
+      ip: 8.8.8.8
+apiNotes:
+  ip.lookup: |
+    Omit `ip` and the API looks up the address the request comes from. `lang` (Plus and Security plans only) translates the continent, country, region and city names; on other plans the API answers with error 10004. A lookup with an explicit `ip` is saved to the `lookups` table under that address, replacing the previous row for it, using the fields every plan returns; a lookup without `ip` is returned but not saved, and a failed save does not fail the lookup. Keyless calls also return a `message` field with the daily limit.
+  ip.lookupBulk: |
+    Needs an API key on a paid plan. Send 1 to 1,000 addresses. The result is an object keyed by the address you sent; each record has the same fields as `ip.lookup` except `ip`. Addresses the API cannot parse are left out of the result, so compare the keys with what you sent. Each returned record is saved to the `lookups` table.
+apiExamples:
+  ip.lookup:
+    ip: "8.8.8.8"
+  ip.lookupBulk:
+    ips: ["1.1.1.1", "8.8.8.8"]
