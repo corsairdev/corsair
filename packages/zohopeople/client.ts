@@ -171,6 +171,9 @@ export async function makeZohoPeopleRequest(
 		options.timeoutMs,
 		options.rawPathValues,
 	);
+	const exactIds =
+		!options.responseType &&
+		options.path.startsWith('/people/api/v3/leave-tracker/leaves');
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -179,14 +182,31 @@ export async function makeZohoPeopleRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
+		...(exactIds || options.responseType
+			? { responseType: 'binary' as const }
+			: {}),
 	};
 	try {
-		return await request<unknown>(config, requestOptions, {
+		const result = await request<unknown>(config, requestOptions, {
 			rateLimitConfig: options.singleAttempt
 				? { ...ZOHOPEOPLE_RATE_LIMIT_CONFIG, maxRetries: 0 }
 				: ZOHOPEOPLE_RATE_LIMIT_CONFIG,
 		});
+		if (
+			!exactIds ||
+			!result ||
+			typeof result !== 'object' ||
+			!('bytes' in result) ||
+			!(result.bytes instanceof Uint8Array)
+		)
+			return result;
+		return JSON.parse(
+			new TextDecoder().decode(result.bytes),
+			(key: string, value: unknown, context?: { source?: string }) => {
+				if (key !== 'leave_id' || typeof value !== 'number') return value;
+				return context?.source ?? String(value);
+			},
+		);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(
@@ -202,6 +222,21 @@ export async function makeZohoPeopleRequest(
 }
 
 const REDACTED = '[REDACTED]';
+const PROVIDER_ERROR_KEYS = new Set([
+	'message',
+	'errorMessage',
+	'error',
+	'errors',
+	'detail',
+	'details',
+	'code',
+	'errorCode',
+	'title',
+	'status',
+	'status_code',
+	'reason',
+	'summary',
+]);
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
@@ -358,8 +393,8 @@ function sentStrings(
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			if (value.length >= (secret ? 1 : 2) && (secret || !found.has(value))) {
+				found.set(value, !secret && value.length < WHOLE_WORD_BELOW);
 			}
 			return;
 		}
@@ -430,7 +465,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		const result: Record<string, unknown> = {};
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
-			const name = scrubSent(key, sent, depth + 1) as string;
+			const name = PROVIDER_ERROR_KEYS.has(key)
+				? key
+				: (scrubSent(key, sent, depth + 1) as string);
 			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
 				scrubSent(inner, sent, depth + 1);
 		}

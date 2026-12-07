@@ -207,3 +207,37 @@ it('uses the China OAuth endpoints for a configured China account', () => {
 	expect(config?.authUrl).toBe('https://accounts.zoho.com.cn/oauth/v2/auth');
 	expect(config?.tokenUrl).toBe('https://accounts.zoho.com.cn/oauth/v2/token');
 });
+
+it('preserves the exact Zoho leave ID from the JSON response', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			new Response(
+				'{"data":{"leave_id":100002000000040457},"status":"success"}',
+				{ headers: { 'content-type': 'application/json' } },
+			),
+		);
+	const result = await api.leaves.get(ctx, { record_id: '100002000000040457' });
+	expect(result.data?.leave_id).toBe('100002000000040457');
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://people.zoho.com/people/api/v3/leave-tracker/leaves/100002000000040457',
+	);
+});
+
+it('enforces the 200-item boundary on time-tracker requests', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ data: [], status: 'success' }),
+		);
+	await expect(api.jobs.list(ctx, { limit: 201 })).rejects.toThrow(/limit/);
+	await expect(api.projects.list(ctx, { limit: 201 })).rejects.toThrow(/limit/);
+	await expect(
+		api.clients.deleteMany(ctx, { client_ids: Array<string>(201).fill('123') }),
+	).rejects.toThrow(/client_ids/);
+	expect(fetch).not.toHaveBeenCalled();
+	await expect(api.jobs.list(ctx, { limit: 200 })).resolves.toMatchObject({
+		data: [],
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
