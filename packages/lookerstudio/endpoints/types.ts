@@ -2,6 +2,7 @@
 export type In_datastudio_MemberSet = { members: Array<string> };
 export type In_datastudio_Permissions = {
 	permissions: { [key: string]: In_datastudio_MemberSet };
+	etag?: string;
 };
 
 export type LookerStudioEndpointInputs = {

@@ -89,8 +89,12 @@ it('preserves the Data Studio permission error', async () => {
 		execute('permissions.get', ctx, { assetName: 'report-id' }),
 	).rejects.toMatchObject({
 		name: 'ApiError',
+		body: undefined,
+		request: expect.objectContaining({ url: '/' }),
 		status: 403,
-		message: expect.stringContaining('ACCESS_TOKEN_SCOPE_INSUFFICIENT'),
+		message: expect.stringMatching(
+			new RegExp('ACCESS_TOKEN_SCOPE_INSUFFICIENT' + '$'),
+		),
 	});
 	expectRequest(
 		http,
@@ -161,5 +165,27 @@ it('previews the purge without allowing a force override', async () => {
 	);
 	expect(lookerstudio().endpointMeta?.['assets.purge']?.riskLevel).toBe(
 		'destructive',
+	);
+});
+
+it('forwards the etag when updating asset permissions', async () => {
+	const body = {
+		permissions: {
+			permissions: { VIEWER: { members: ['user:viewer@example.test'] } },
+			etag: 'fixture-etag',
+		},
+	};
+	const http = mockHttp().mockResolvedValueOnce(
+		Response.json(body.permissions),
+	);
+	await expect(
+		execute('permissions.patch', ctx, { assetName: 'report-id', body }),
+	).resolves.toEqual(body.permissions);
+	expectRequest(
+		http,
+		0,
+		'PATCH',
+		'https://datastudio.googleapis.com/v1/assets/report-id/permissions',
+		body,
 	);
 });

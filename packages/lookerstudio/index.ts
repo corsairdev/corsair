@@ -21,8 +21,8 @@ import { LookerStudioSchema } from './schema';
 const webhooks = {} as const;
 
 const authConfig = {
-	oauth_2: { account: ['tenant_external_id'] },
-	managed: { account: ['tenant_external_id'] },
+	oauth_2: { account: [] },
+	managed: { account: [] },
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://oauth2.googleapis.com/token';
 const defaultAuthType = 'oauth_2' as const;

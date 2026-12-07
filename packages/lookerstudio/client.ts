@@ -1,4 +1,4 @@
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, ReconnectRequiredError } from 'corsair/core';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
@@ -15,18 +15,41 @@ export type RequestContext = {
 	_refreshAuth?: () => Promise<string>;
 };
 
-function send(base: string, key: string, options: ApiRequestOptions) {
-	return request<unknown>(
-		{
-			BASE: base,
-			VERSION: '',
-			WITH_CREDENTIALS: false,
-			CREDENTIALS: 'omit',
-			HEADERS: { Authorization: `Bearer ${key}` },
-		},
-		options,
-		{ rateLimitConfig },
-	);
+async function send(
+	base: string,
+	key: string,
+	options: ApiRequestOptions,
+	timeout?: number,
+) {
+	if (/[^\x21-\x7e]/.test(key) || !key)
+		throw new AuthMissingError('lookerstudio', 'oauth_2');
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await request<unknown>(
+				{
+					BASE: base,
+					VERSION: '',
+					WITH_CREDENTIALS: false,
+					CREDENTIALS: 'omit',
+					HEADERS: { Authorization: `Bearer ${key}` },
+					TIMEOUT: timeout,
+				},
+				options,
+				{ rateLimitConfig },
+			);
+		} catch (error) {
+			if (
+				!(error instanceof ApiError) ||
+				error.status !== 429 ||
+				attempt === 3 ||
+				exhaustedQuota(error)
+			)
+				throw error;
+			await new Promise((resolve) =>
+				setTimeout(resolve, error.retryAfter ?? 1000 * 2 ** attempt),
+			);
+		}
+	}
 }
 
 function record(value: unknown): Record<string, unknown> {
@@ -52,10 +75,47 @@ export function googleErrorReason(value: unknown): string | undefined {
 	return [...new Set(reasons.filter(Boolean))].join(': ') || undefined;
 }
 
+function exhaustedQuota(error: ApiError) {
+	const provider = record(record(error.body).error);
+	const reason = googleErrorReason(provider) ?? '';
+	if (
+		/dailyLimitExceeded|monthlyLimitExceeded|DAILY_QUOTA_EXCEEDED|MONTHLY_QUOTA_EXCEEDED/i.test(
+			reason,
+		)
+	)
+		return true;
+	const details = Array.isArray(provider.details) ? provider.details : [];
+	return details.some((entry) => {
+		const metadata = record(record(entry).metadata);
+		const limit = [
+			metadata.quota_limit,
+			metadata.quota_unit,
+			metadata.quotaLimit,
+			metadata.quotaUnit,
+		];
+		return limit.some(
+			(value) => typeof value === 'string' && /(?:day|month)/i.test(value),
+		);
+	});
+}
+
+export function isGoogleQuotaError(error: ApiError) {
+	return (
+		error.status === 429 ||
+		(error.status === 403 &&
+			/(?:^|: )(?:dailyLimitExceeded(?:Unreg)?|userRateLimitExceeded|rateLimitExceeded|quotaExceeded|RESOURCE_EXHAUSTED)(?:$|: )/i.test(
+				error.message.replace(/^Google API request failed with HTTP 403: /, ''),
+			))
+	);
+}
+
 function sanitize(error: unknown) {
 	if (!(error instanceof ApiError)) return error;
 	const reason = googleErrorReason(record(error.body).error);
 	const requestInfo = { method: error.request.method, url: '/' };
+	const window = exhaustedQuota(error)
+		? ' (daily or monthly quota exhausted)'
+		: '';
 	return new ApiError(
 		requestInfo,
 		{
@@ -65,7 +125,7 @@ function sanitize(error: unknown) {
 			statusText: '',
 			body: undefined,
 		},
-		`Google API request failed with HTTP ${error.status}${reason ? `: ${reason}` : ''}`,
+		`Google API request failed with HTTP ${error.status}${reason ? `: ${reason}` : ''}${window}`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -79,10 +139,11 @@ export async function sendRequest(
 	base: string,
 	ctx: RequestContext,
 	options: ApiRequestOptions,
+	timeout?: number,
 ): Promise<unknown> {
 	if (!ctx.key) throw new AuthMissingError('lookerstudio', 'oauth_2');
 	try {
-		return await send(base, ctx.key, options);
+		return await send(base, ctx.key, options, timeout);
 	} catch (error) {
 		if (
 			!(error instanceof ApiError) ||
@@ -91,9 +152,18 @@ export async function sendRequest(
 		) {
 			throw sanitize(error);
 		}
-		const token = await ctx._refreshAuth();
 		try {
-			return await send(base, token, options);
+			ctx.key = await ctx._refreshAuth();
+		} catch (refreshError) {
+			if (
+				refreshError instanceof AuthMissingError ||
+				refreshError instanceof ReconnectRequiredError
+			)
+				throw refreshError;
+			throw new Error('Google OAuth token refresh failed');
+		}
+		try {
+			return await send(base, ctx.key, options, timeout);
 		} catch (retryError) {
 			throw sanitize(retryError);
 		}

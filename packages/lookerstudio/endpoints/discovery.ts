@@ -15,6 +15,9 @@ export type Shape = {
 	minItems?: number;
 	maxItems?: number;
 	pattern?: string;
+	oneOf?: string[][];
+	uniqueItems?: boolean;
+	exclusiveBounds?: boolean;
 	properties?: Record<string, Shape>;
 	required?: string[];
 	items?: Shape;
@@ -39,6 +42,8 @@ export type Operation = {
 	errorField?: string;
 	exclusiveInput?: string[][];
 	empty?: boolean;
+	emptyWhen?: string;
+	timeout?: number;
 };
 
 export const discovery = data as {
