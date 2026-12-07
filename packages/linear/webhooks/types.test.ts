@@ -13,6 +13,14 @@ describe('verifyLinearWebhookSignature', () => {
 		rawBody: JSON.stringify({ action: 'create', type: 'Issue' }),
 	};
 
+	it('should trust a Hub-verified request without a secret', () => {
+		const result = verifyLinearWebhookSignature(
+			{ ...validRequest, hubVerified: true },
+			undefined,
+		);
+		expect(result).toEqual({ valid: true });
+	});
+
 	it('should return error when webhookSecret is an empty string', () => {
 		const result = verifyLinearWebhookSignature(validRequest, '');
 		expect(result).toEqual({
