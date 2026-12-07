@@ -76,6 +76,7 @@ export const BaseProviders = [
 	'ayrshare',
 	'azuredevops',
 	'backendless',
+	'bamboohr',
 	'bannerbear',
 	'bart',
 	'basecamp',
@@ -956,6 +957,7 @@ export const ProviderDisplayNames = {
 	ayrshare: 'Ayrshare',
 	azuredevops: 'Azure DevOps',
 	backendless: 'Backendless',
+	bamboohr: 'BambooHR',
 	bannerbear: 'Bannerbear',
 	bart: 'BART',
 	basecamp: 'Basecamp',
@@ -1843,6 +1845,7 @@ export type AllProviders =
 	| 'ayrshare'
 	| 'azuredevops'
 	| 'backendless'
+	| 'bamboohr'
 	| 'bannerbear'
 	| 'bart'
 	| 'basecamp'
