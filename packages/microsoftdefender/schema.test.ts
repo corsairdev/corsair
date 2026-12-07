@@ -71,7 +71,7 @@ describe('microsoftdefender-manifest.json', () => {
 					loose.push(`${operation.id}.${name}`);
 				}
 			}
-			for (const match of operation.path.matchAll(/\{(\w+)\}/g)) {
+			for (const match of operation.path.matchAll(/\{([^{}]+)\}/g)) {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
@@ -102,7 +102,7 @@ describe('schemas', () => {
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
 		// A route whose only required fields are plain-string path values.
 		const operation = microsoftdefenderOperations.find((o) => {
-			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
+			if (o.request !== 'none' || !/\{[^{}]+\}/.test(o.path)) return false;
 			const properties = (o.input.properties ?? {}) as Record<
 				string,
 				Record<string, unknown>

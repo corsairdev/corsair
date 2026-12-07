@@ -12,7 +12,7 @@ pnpm add @corsair-dev/microsoftdefender
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `alerts.addComment` | `microsoftdefender.api.alerts.addComment` | `write` | Create comment for alert. |
+| `alerts.addComment` | `microsoftdefender.api.alerts.addComment` | `destructive` | Create comment for alert. |
 | `alerts.get` | `microsoftdefender.api.alerts.get` | `read` | Get alert in Microsoft Defender using the documented API. |
 | `alerts.list` | `microsoftdefender.api.alerts.list` | `read` | List alerts_v2 in Microsoft Defender using the documented API. |
 | `alerts.update` | `microsoftdefender.api.alerts.update` | `write` | Update alert in Microsoft Defender using the documented API. |
@@ -22,7 +22,7 @@ pnpm add @corsair-dev/microsoftdefender
 | `healthIssues.list` | `microsoftdefender.api.healthIssues.list` | `read` | List healthIssues in Microsoft Defender using the documented API. |
 | `healthIssues.update` | `microsoftdefender.api.healthIssues.update` | `destructive` | Update healthIssue in Microsoft Defender using the documented API. |
 | `hunting.run` | `microsoftdefender.api.hunting.run` | `read` | Invoke action runHuntingQuery. |
-| `incidents.addComment` | `microsoftdefender.api.incidents.addComment` | `write` | Create a comment on an existing incident. |
+| `incidents.addComment` | `microsoftdefender.api.incidents.addComment` | `destructive` | Create a comment on an existing incident. |
 | `incidents.get` | `microsoftdefender.api.incidents.get` | `read` | Get incident in Microsoft Defender using the documented API. |
 | `incidents.list` | `microsoftdefender.api.incidents.list` | `read` | List incidents in Microsoft Defender using the documented API. |
 | `incidents.update` | `microsoftdefender.api.incidents.update` | `write` | Update incident in Microsoft Defender using the documented API. |

@@ -6,7 +6,7 @@ domain: security.microsoft.com
 description: "Review and triage Defender alerts and incidents, run hunting queries, and read Secure Score and threat intelligence."
 recommendedAuth: oauth_2
 overviewNote: |
-  Register a Microsoft Entra app and grant the delegated scopes used by the operations you need. Managed OAuth requires a configured provider in Corsair Hub. List responses preserve Graph pagination. Pass `@odata.nextLink` back as `nextLink` with the same resource IDs and headers. The signed-in user needs access to the requested Defender or Secure Score resources. Use the hunting operation to query your tenant’s security telemetry.
+  Register an Entra app and grant administrator consent to the default scope list. The signed-in user needs access to the requested Defender or Secure Score resources. Use hunting.run to query your tenant’s security telemetry. Hunting calls use a single attempt because Graph can return 429 for the daily running-time limit. Default scopes are offline_access, SecurityAlert.ReadWrite.All, SecurityIncident.ReadWrite.All, SecurityEvents.ReadWrite.All, ThreatHunting.Read.All, ThreatIntelligence.Read.All, SecurityIdentitiesHealth.ReadWrite.All, SecurityIdentitiesSensors.ReadWrite.All.
 examples:
   read:
     path: incidents.list
@@ -36,7 +36,7 @@ apiExamples:
   healthIssues.update:
     args: {"healthIssueId": "sample-health-issue-id"}
   hunting.run:
-    args: {}
+    args: {"query": "DeviceEvents | summarize count() by ActionType"}
   incidents.addComment:
     args: {"incidentId": "sample-incident-id", "@odata.type": "microsoft.graph.security.alertComment", "comment": "Reviewed by the security team"}
   incidents.get:

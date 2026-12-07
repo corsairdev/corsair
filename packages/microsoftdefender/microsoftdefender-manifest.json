@@ -217,23 +217,17 @@
                 "$ref": "microsoft.graph.security.alertClassification"
               },
               {
-                "type": "object",
-                "nullable": true
+                "type": "null"
               }
             ],
             "description": "Specifies whether the alert represents a true threat. The possible values are: unknown, falsePositive, truePositive, informationalExpectedActivity, unknownFutureValue."
           },
           "customDetails": {
-            "anyOf": [
-              {
-                "$ref": "microsoft.graph.security.dictionary"
-              },
-              {
-                "type": "object",
-                "nullable": true
-              }
-            ],
-            "description": "User defined custom fields with string values."
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "determination": {
             "anyOf": [
@@ -241,8 +235,7 @@
                 "$ref": "microsoft.graph.security.alertDetermination"
               },
               {
-                "type": "object",
-                "nullable": true
+                "type": "null"
               }
             ],
             "description": "Specifies the result of the investigation, whether the alert represents a true attack and if so, the nature of the attack. The possible values are: unknown, apt, malware, securityPersonnel, securityTesting, unwantedSoftware, other, multiStagedAttack, compromisedAccount, phishing, maliciousUserActivity, notMalicious, notEnoughDataToValidate, confirmedActivity, lineOfBusinessApplication, unknownFutureValue."
@@ -539,8 +532,7 @@
                 "$ref": "microsoft.graph.security.healthIssueStatus"
               },
               {
-                "type": "object",
-                "nullable": true
+                "type": "null"
               }
             ],
             "description": "The status of the health issue. The possible values are: open, closed, suppressed, unknownFutureValue."
@@ -561,12 +553,14 @@
       "summary": "Invoke action runHuntingQuery",
       "request": "json",
       "response": "json",
+      "timeoutMs": 210000,
+      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
           "query": {
             "type": "string",
-            "nullable": true
+            "minLength": 1
           },
           "timespan": {
             "type": "string",
@@ -577,7 +571,8 @@
             "type": "string",
             "nullable": true
           }
-        }
+        },
+        "required": ["query"]
       },
       "output": {
         "anyOf": [
@@ -806,8 +801,7 @@
                 "$ref": "microsoft.graph.security.alertClassification"
               },
               {
-                "type": "object",
-                "nullable": true
+                "type": "null"
               }
             ],
             "description": "The specification for the incident. The possible values are: unknown, falsePositive, truePositive, informationalExpectedActivity, unknownFutureValue."
@@ -831,8 +825,7 @@
                 "$ref": "microsoft.graph.security.alertDetermination"
               },
               {
-                "type": "object",
-                "nullable": true
+                "type": "null"
               }
             ],
             "description": "Specifies the determination of the incident. The possible values are: unknown, apt, malware, securityPersonnel, securityTesting, unwantedSoftware, other, multiStagedAttack, compromisedUser, phishing, maliciousUserActivity, clean, insufficientData, confirmedActivity, lineOfBusinessApplication, unknownFutureValue."
@@ -1176,6 +1169,7 @@
       "summary": "Update secureScoreControlProfile",
       "request": "json",
       "response": "json",
+      "emptyOk": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1192,19 +1186,23 @@
             "properties": {
               "vendor": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "nullable": false
               },
               "provider": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "nullable": false
               },
               "providerVersion": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "nullable": true
               },
               "subProvider": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "nullable": true
               }
             }
           }
@@ -1782,8 +1780,7 @@
                   "$ref": "microsoft.graph.securityVendorInformation"
                 },
                 {
-                  "type": "object",
-                  "nullable": true
+                  "type": "null"
                 }
               ],
               "description": "Complex type containing details about the security product/service vendor, provider, and subprovider (for example, vendor=Microsoft; provider=SecureScore). Required."
@@ -1939,8 +1936,7 @@
                   "$ref": "microsoft.graph.securityVendorInformation"
                 },
                 {
-                  "type": "object",
-                  "nullable": true
+                  "type": "null"
                 }
               ],
               "description": "Complex type containing details about the security product/service vendor, provider, and subprovider (for example, vendor=Microsoft; provider=SecureScore). Required."
@@ -2444,15 +2440,6 @@
       ],
       "type": "string"
     },
-    "microsoft.graph.security.dictionary": {
-      "required": [],
-      "type": "object",
-      "properties": {
-        "@odata.type": {
-          "type": "string"
-        }
-      }
-    },
     "microsoft.graph.security.evidenceRemediationStatus": {
       "enum": [
         "none",
@@ -2516,8 +2503,7 @@
               "$ref": "microsoft.graph.security.contentFormat"
             },
             {
-              "type": "object",
-              "nullable": true
+              "type": "null"
             }
           ],
           "description": "The format of the content. The possible values are: text, html, markdown, unknownFutureValue."
@@ -2571,8 +2557,7 @@
                   "$ref": "microsoft.graph.security.healthIssueType"
                 },
                 {
-                  "type": "object",
-                  "nullable": true
+                  "type": "null"
                 }
               ],
               "description": "The type of the health issue. The possible values are: sensor, global, unknownFutureValue. For a list of all health issues and their identifiers, see Microsoft Defender for Identity health issues."
@@ -2615,8 +2600,7 @@
                   "$ref": "microsoft.graph.security.healthIssueSeverity"
                 },
                 {
-                  "type": "object",
-                  "nullable": true
+                  "type": "null"
                 }
               ],
               "description": "The severity of the health issue. The possible values are: low, medium, high, unknownFutureValue."
@@ -2627,8 +2611,7 @@
                   "$ref": "microsoft.graph.security.healthIssueStatus"
                 },
                 {
-                  "type": "object",
-                  "nullable": true
+                  "type": "null"
                 }
               ],
               "description": "The status of the health issue. The possible values are: open, closed, suppressed, unknownFutureValue."

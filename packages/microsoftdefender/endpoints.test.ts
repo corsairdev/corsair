@@ -287,7 +287,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = microsoftdefenderOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.response === 'json',
 		);
 		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -570,6 +570,42 @@ describe('Microsoft Learn Defender requests', () => {
 			method: 'GET',
 			url: 'https://graph.microsoft.com/v1.0/security/alerts_v2',
 			headers: { authorization: 'Bearer microsoft-test-token' },
+		});
+	});
+});
+
+describe('Defender hunting and Secure Score contracts', () => {
+	it('does not retry an advanced hunting quota error', async () => {
+		reply(429, {
+			error: {
+				code: 'TooManyRequests',
+				message: 'Daily running-time quota reached.',
+			},
+		});
+		await expect(
+			endpointFor('hunting.run')(ctx(), {
+				query: 'DeviceEvents | summarize count() by ActionType',
+			}),
+		).rejects.toMatchObject({ status: 429 });
+		expect(calls).toHaveLength(1);
+	});
+
+	it('accepts a documented bodyless Secure Score update', async () => {
+		reply(204, undefined);
+		await expect(
+			endpointFor('secureScoreControlProfiles.update')(ctx(), {
+				secureScoreControlProfileId: 'MFARegistrationV2',
+				vendorInformation: {
+					vendor: 'Microsoft',
+					provider: 'SecureScore',
+					providerVersion: null,
+					subProvider: null,
+				},
+			}),
+		).resolves.toEqual({ success: true });
+		expect(calls[0]).toMatchObject({
+			method: 'PATCH',
+			url: 'https://graph.microsoft.com/v1.0/security/secureScoreControlProfiles/MFARegistrationV2',
 		});
 	});
 });

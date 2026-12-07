@@ -350,7 +350,15 @@ export function createMicrosoftDefenderOperation<
 					pathParameters[field.wire] = String(value);
 					break;
 				case 'header':
-					headers[field.header ?? field.wire] = String(value);
+					const headerValue = String(value);
+					if (
+						headerValue.includes('\r') ||
+						headerValue.includes('\n') ||
+						headerValue.includes('\0')
+					) {
+						throw new Error(`Invalid header value for ${field.name}`);
+					}
+					headers[field.header ?? field.wire] = headerValue;
 					break;
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);

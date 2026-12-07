@@ -12,6 +12,6 @@ live('microsoftdefender live API', () => {
 	it('reads from Microsoft with a delegated access token', async () => {
 		const corsair = createCorsair({ plugins: [microsoftdefender({ key })] });
 		const result = await corsair.microsoftdefender.api.incidents.list({});
-		expect(result).toEqual(expect.any(Object));
+		expect(result).toMatchObject({ value: expect.any(Array) });
 	});
 });

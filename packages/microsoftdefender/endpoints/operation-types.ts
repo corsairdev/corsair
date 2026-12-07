@@ -90,10 +90,6 @@ export type MicrosoftDefenderMicrosoftGraphSecurityAlertStatusInput =
 	| 'resolved'
 	| 'unknownFutureValue';
 
-export type MicrosoftDefenderMicrosoftGraphSecurityDictionaryInput = {
-	'@odata.type'?: string;
-};
-
 export type MicrosoftDefenderMicrosoftGraphSecurityHealthIssueStatusInput =
 	| 'open'
 	| 'closed'
@@ -206,13 +202,7 @@ export type MicrosoftDefenderMicrosoftGraphSecureScore =
 			| (number | null | string | null | MicrosoftDefenderReferenceNumeric)
 			| null;
 		/** Complex type containing details about the security product/service vendor, provider, and subprovider (for example, vendor=Microsoft; provider=SecureScore). Required. */
-		vendorInformation?:
-			| (
-					| MicrosoftDefenderMicrosoftGraphSecurityVendorInformation
-					| Record<string, MicrosoftDefenderJsonValue>
-					| null
-			  )
-			| null;
+		vendorInformation?: MicrosoftDefenderMicrosoftGraphSecurityVendorInformation | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -262,13 +252,7 @@ export type MicrosoftDefenderMicrosoftGraphSecureScoreControlProfile =
 		/** User impact of implementing control (low, moderate, high). */
 		userImpact?: string | null;
 		/** Complex type containing details about the security product/service vendor, provider, and subprovider (for example, vendor=Microsoft; provider=SecureScore). Required. */
-		vendorInformation?:
-			| (
-					| MicrosoftDefenderMicrosoftGraphSecurityVendorInformation
-					| Record<string, MicrosoftDefenderJsonValue>
-					| null
-			  )
-			| null;
+		vendorInformation?: MicrosoftDefenderMicrosoftGraphSecurityVendorInformation | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -430,13 +414,7 @@ export type MicrosoftDefenderMicrosoftGraphSecurityFormattedContent = {
 	/** The content of this formattedContent. */
 	content?: string | null;
 	/** The format of the content. The possible values are: text, html, markdown, unknownFutureValue. */
-	format?:
-		| (
-				| MicrosoftDefenderMicrosoftGraphSecurityContentFormat
-				| Record<string, MicrosoftDefenderJsonValue>
-				| null
-		  )
-		| null;
+	format?: MicrosoftDefenderMicrosoftGraphSecurityContentFormat | null;
 	'@odata.type'?: string | null;
 };
 
@@ -453,13 +431,7 @@ export type MicrosoftDefenderMicrosoftGraphSecurityHealthIssue =
 		/** A list of the fully qualified domain names of the domains or the sensors the health issue is related to. */
 		domainNames?: Array<string | null> | null;
 		/** The type of the health issue. The possible values are: sensor, global, unknownFutureValue. For a list of all health issues and their identifiers, see Microsoft Defender for Identity health issues. */
-		healthIssueType?:
-			| (
-					| MicrosoftDefenderMicrosoftGraphSecurityHealthIssueType
-					| Record<string, MicrosoftDefenderJsonValue>
-					| null
-			  )
-			| null;
+		healthIssueType?: MicrosoftDefenderMicrosoftGraphSecurityHealthIssueType | null;
 		/** The type identifier of the health issue. For a list of all health issues and their identifiers, see Microsoft Defender for Identity health issues. */
 		issueTypeId?: string | null;
 		/** The date and time when the health issue was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. */
@@ -471,21 +443,9 @@ export type MicrosoftDefenderMicrosoftGraphSecurityHealthIssue =
 		/** A list of the DNS names of the sensors the health issue is related to. */
 		sensorDNSNames?: Array<string | null> | null;
 		/** The severity of the health issue. The possible values are: low, medium, high, unknownFutureValue. */
-		severity?:
-			| (
-					| MicrosoftDefenderMicrosoftGraphSecurityHealthIssueSeverity
-					| Record<string, MicrosoftDefenderJsonValue>
-					| null
-			  )
-			| null;
+		severity?: MicrosoftDefenderMicrosoftGraphSecurityHealthIssueSeverity | null;
 		/** The status of the health issue. The possible values are: open, closed, suppressed, unknownFutureValue. */
-		status?:
-			| (
-					| MicrosoftDefenderMicrosoftGraphSecurityHealthIssueStatus
-					| Record<string, MicrosoftDefenderJsonValue>
-					| null
-			  )
-			| null;
+		status?: MicrosoftDefenderMicrosoftGraphSecurityHealthIssueStatus | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -740,20 +700,10 @@ export type MicrosoftDefenderOperationInputs = {
 		/** Owner of the alert, or null if no owner is assigned. */
 		assignedTo?: string | null;
 		/** Specifies whether the alert represents a true threat. The possible values are: unknown, falsePositive, truePositive, informationalExpectedActivity, unknownFutureValue. */
-		classification?:
-			| MicrosoftDefenderMicrosoftGraphSecurityAlertClassificationInput
-			| Record<string, MicrosoftDefenderJsonValue>
-			| null;
-		/** User defined custom fields with string values. */
-		customDetails?:
-			| MicrosoftDefenderMicrosoftGraphSecurityDictionaryInput
-			| Record<string, MicrosoftDefenderJsonValue>
-			| null;
+		classification?: MicrosoftDefenderMicrosoftGraphSecurityAlertClassificationInput | null;
+		customDetails?: Record<string, string> | null;
 		/** Specifies the result of the investigation, whether the alert represents a true attack and if so, the nature of the attack. The possible values are: unknown, apt, malware, securityPersonnel, securityTesting, unwantedSoftware, other, multiStagedAttack, compromisedAccount, phishing,… */
-		determination?:
-			| MicrosoftDefenderMicrosoftGraphSecurityAlertDeterminationInput
-			| Record<string, MicrosoftDefenderJsonValue>
-			| null;
+		determination?: MicrosoftDefenderMicrosoftGraphSecurityAlertDeterminationInput | null;
 		status?: MicrosoftDefenderMicrosoftGraphSecurityAlertStatusInput;
 	};
 	'articles.get': {
@@ -816,13 +766,10 @@ export type MicrosoftDefenderOperationInputs = {
 		/** The unique identifier of healthIssue */
 		healthIssueId: string;
 		/** The status of the health issue. The possible values are: open, closed, suppressed, unknownFutureValue. */
-		status?:
-			| MicrosoftDefenderMicrosoftGraphSecurityHealthIssueStatusInput
-			| Record<string, MicrosoftDefenderJsonValue>
-			| null;
+		status?: MicrosoftDefenderMicrosoftGraphSecurityHealthIssueStatusInput | null;
 	};
 	'hunting.run': {
-		query?: string | null;
+		query: string;
 		timespan?: string | null;
 		workspaceId?: string | null;
 	};
@@ -868,19 +815,13 @@ export type MicrosoftDefenderOperationInputs = {
 		/** Owner of the incident, or null if no owner is assigned. Free editable text. */
 		assignedTo?: string | null;
 		/** The specification for the incident. The possible values are: unknown, falsePositive, truePositive, informationalExpectedActivity, unknownFutureValue. */
-		classification?:
-			| MicrosoftDefenderMicrosoftGraphSecurityAlertClassificationInput
-			| Record<string, MicrosoftDefenderJsonValue>
-			| null;
+		classification?: MicrosoftDefenderMicrosoftGraphSecurityAlertClassificationInput | null;
 		/** Array of custom tags associated with an incident. */
 		customTags?: Array<string | null>;
 		/** Description of the incident. */
 		description?: string | null;
 		/** Specifies the determination of the incident. The possible values are: unknown, apt, malware, securityPersonnel, securityTesting, unwantedSoftware, other, multiStagedAttack, compromisedUser, phishing, maliciousUserActivity, clean, insufficientData, confirmedActivity, lineOfBusinessApplication,… */
-		determination?:
-			| MicrosoftDefenderMicrosoftGraphSecurityAlertDeterminationInput
-			| Record<string, MicrosoftDefenderJsonValue>
-			| null;
+		determination?: MicrosoftDefenderMicrosoftGraphSecurityAlertDeterminationInput | null;
 		/** The incident name. */
 		displayName?: string | null;
 		/** User input that explains the resolution of the incident and the classification choice. This property contains free editable text. */
@@ -960,8 +901,8 @@ export type MicrosoftDefenderOperationInputs = {
 		vendorInformation: {
 			vendor: string;
 			provider: string;
-			providerVersion?: string;
-			subProvider?: string;
+			providerVersion?: string | null;
+			subProvider?: string | null;
 		};
 	};
 	'secureScores.get': {
@@ -1066,7 +1007,11 @@ export type MicrosoftDefenderOperationOutputs = {
 	'passiveDnsRecords.get': MicrosoftDefenderMicrosoftGraphSecurityPassiveDnsRecord;
 	'secureScoreControlProfiles.get': MicrosoftDefenderMicrosoftGraphSecureScoreControlProfile;
 	'secureScoreControlProfiles.list': MicrosoftDefenderMicrosoftGraphSecureScoreControlProfileCollectionResponse;
-	'secureScoreControlProfiles.update': MicrosoftDefenderMicrosoftGraphSecureScoreControlProfile;
+	'secureScoreControlProfiles.update':
+		| MicrosoftDefenderMicrosoftGraphSecureScoreControlProfile
+		| {
+				/** MicrosoftDefender accepted the call; it answered with no body. */ success: true;
+		  };
 	'secureScores.get': MicrosoftDefenderMicrosoftGraphSecureScore;
 	'secureScores.list': MicrosoftDefenderMicrosoftGraphSecureScoreCollectionResponse;
 	'sensors.get': MicrosoftDefenderMicrosoftGraphSecuritySensor;

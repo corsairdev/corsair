@@ -100,7 +100,8 @@ export const microsoftdefenderEndpointSchemas = {
 
 export const microsoftdefenderEndpointMeta = {
 	'alerts.addComment': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Create comment for alert.',
 	},
 	'alerts.get': {
@@ -146,7 +147,8 @@ export const microsoftdefenderEndpointMeta = {
 		description: 'Invoke action runHuntingQuery.',
 	},
 	'incidents.addComment': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Create a comment on an existing incident.',
 	},
 	'incidents.get': {
