@@ -12,6 +12,6 @@ live('microsoftintune live API', () => {
 	it('reads from Microsoft with a delegated access token', async () => {
 		const corsair = createCorsair({ plugins: [microsoftintune({ key })] });
 		const result = await corsair.microsoftintune.api.managedDevices.list({});
-		expect(result).toEqual(expect.any(Object));
+		expect(result).toMatchObject({ value: expect.any(Array) });
 	});
 });

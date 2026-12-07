@@ -285,7 +285,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = microsoftintuneOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.response === 'json',
 		);
 		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -582,5 +582,36 @@ describe('Microsoft Learn Intune requests', () => {
 			url: 'https://graph.microsoft.com/v1.0/deviceManagement/deviceEnrollmentConfigurations',
 			headers: { authorization: 'Bearer microsoft-test-token' },
 		});
+	});
+});
+
+describe('Intune device and assignment write contracts', () => {
+	it('preserves the documented macOS wipe option in the request', async () => {
+		reply(204, undefined);
+		await expect(
+			endpointFor('managedDevices.wipe')(ctx(), {
+				managedDeviceId: '705c034c-034c-705c-4c03-5c704c035c70',
+				obliterationBehavior: 'doNotObliterate',
+			}),
+		).resolves.toEqual({ success: true });
+		expect(calls[0]).toMatchObject({
+			method: 'POST',
+			url: 'https://graph.microsoft.com/v1.0/deviceManagement/managedDevices/705c034c-034c-705c-4c03-5c704c035c70/wipe',
+		});
+		expect(JSON.parse(String(calls[0]?.body))).toMatchObject({
+			obliterationBehavior: 'doNotObliterate',
+		});
+	});
+
+	it('requires a concrete assignment target', async () => {
+		await expect(
+			endpointFor('mobileApps.assign')(ctx(), {
+				mobileAppId: 'app-id',
+				mobileAppAssignments: [
+					{ intent: 'required', target: { groupId: 'group-id' } },
+				],
+			}),
+		).rejects.toThrow(/target/);
+		expect(calls).toHaveLength(0);
 	});
 });

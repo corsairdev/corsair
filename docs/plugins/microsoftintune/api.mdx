@@ -230,6 +230,14 @@ await corsair.microsoftintune.api.detectedApps.listManagedDevices({ detectedAppI
   azureADDeviceId?: string | null | null,
   azureADRegistered?: boolean | null | null,
   complianceGracePeriodExpirationDateTime?: string | null,
+  complianceState?: string | null,
+  deviceActionResults?: {
+    actionName?: string | null | null,
+    actionState?: string | null,
+    lastUpdatedDateTime?: string | null,
+    startDateTime?: string | null,
+    @odata.type?: string | null
+  }[] | null,
   deviceCategoryDisplayName?: string | null | null,
   deviceName?: string | null | null,
   easActivated?: boolean | null,
@@ -249,7 +257,9 @@ await corsair.microsoftintune.api.detectedApps.listManagedDevices({ detectedAppI
   lastSyncDateTime?: string | null,
   managedDeviceName?: string | null | null,
   managedDeviceOwnerType?: string | null,
+  managementAgent?: string | null,
   managementCertificateExpirationDate?: string | null,
+  managementState?: string | null,
   manufacturer?: string | null | null,
   meid?: string | null | null,
   model?: string | null | null,
@@ -332,7 +342,12 @@ Invoke action assign.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftintune.api.deviceCompliancePolicies.assign({ deviceCompliancePolicyId: 'sample-device-compliance-policy-id' });
+await corsair.microsoftintune.api.deviceCompliancePolicies.assign({
+	deviceCompliancePolicyId: 'sample-device-compliance-policy-id',
+	assignments: [{
+		target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: '2853b4a0-8ced-482c-918d-18a632c60a1a' },
+	}],
+});
 ```
 
 **Input**
@@ -340,19 +355,24 @@ await corsair.microsoftintune.api.deviceCompliancePolicies.assign({ deviceCompli
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `deviceCompliancePolicyId` | `string` | Yes | The unique identifier of deviceCompliancePolicy |
-| `assignments` | `object[]` | No | — |
+| `assignments` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="assignments full type">
 
 ```ts
 {
-  id?: string,
-  @odata.type?: string & string,
-  target?: {
-    @odata.type?: string
+  target: {
+    @odata.type: #microsoft.graph.allDevicesAssignmentTarget
   } | {
-  } | null
+    @odata.type: #microsoft.graph.allLicensedUsersAssignmentTarget
+  } | {
+    @odata.type: #microsoft.graph.exclusionGroupAssignmentTarget,
+    groupId: string
+  } | {
+    @odata.type: #microsoft.graph.groupAssignmentTarget,
+    groupId: string
+  }
 }[]
 ```
 </Accordion>
@@ -377,7 +397,6 @@ await corsair.microsoftintune.api.deviceCompliancePolicies.assign({ deviceCompli
   @odata.type?: string & string | null,
   target?: {
     @odata.type?: string | null
-  } | {
   } | null | null
 }[] | null
 ```
@@ -494,7 +513,12 @@ Invoke action assign.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftintune.api.deviceConfigurations.assign({ deviceConfigurationId: 'sample-device-configuration-id' });
+await corsair.microsoftintune.api.deviceConfigurations.assign({
+	deviceConfigurationId: 'sample-device-configuration-id',
+	assignments: [{
+		target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: '2853b4a0-8ced-482c-918d-18a632c60a1a' },
+	}],
+});
 ```
 
 **Input**
@@ -502,19 +526,24 @@ await corsair.microsoftintune.api.deviceConfigurations.assign({ deviceConfigurat
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `deviceConfigurationId` | `string` | Yes | The unique identifier of deviceConfiguration |
-| `assignments` | `object[]` | No | — |
+| `assignments` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="assignments full type">
 
 ```ts
 {
-  id?: string,
-  @odata.type?: string & string,
-  target?: {
-    @odata.type?: string
+  target: {
+    @odata.type: #microsoft.graph.allDevicesAssignmentTarget
   } | {
-  } | null
+    @odata.type: #microsoft.graph.allLicensedUsersAssignmentTarget
+  } | {
+    @odata.type: #microsoft.graph.exclusionGroupAssignmentTarget,
+    groupId: string
+  } | {
+    @odata.type: #microsoft.graph.groupAssignmentTarget,
+    groupId: string
+  }
 }[]
 ```
 </Accordion>
@@ -539,7 +568,6 @@ await corsair.microsoftintune.api.deviceConfigurations.assign({ deviceConfigurat
   @odata.type?: string & string | null,
   target?: {
     @odata.type?: string | null
-  } | {
   } | null | null
 }[] | null
 ```
@@ -656,7 +684,12 @@ Invoke action assign.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftintune.api.deviceEnrollmentConfigurations.assign({ deviceEnrollmentConfigurationId: 'sample-device-enrollment-configuration-id' });
+await corsair.microsoftintune.api.deviceEnrollmentConfigurations.assign({
+	deviceEnrollmentConfigurationId: 'sample-device-enrollment-configuration-id',
+	enrollmentConfigurationAssignments: [{
+		target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: '2853b4a0-8ced-482c-918d-18a632c60a1a' },
+	}],
+});
 ```
 
 **Input**
@@ -664,19 +697,24 @@ await corsair.microsoftintune.api.deviceEnrollmentConfigurations.assign({ device
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `deviceEnrollmentConfigurationId` | `string` | Yes | The unique identifier of deviceEnrollmentConfiguration |
-| `enrollmentConfigurationAssignments` | `object[]` | No | — |
+| `enrollmentConfigurationAssignments` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="enrollmentConfigurationAssignments full type">
 
 ```ts
 {
-  id?: string,
-  @odata.type?: string & string,
-  target?: {
-    @odata.type?: string
+  target: {
+    @odata.type: #microsoft.graph.allDevicesAssignmentTarget
   } | {
-  } | null
+    @odata.type: #microsoft.graph.allLicensedUsersAssignmentTarget
+  } | {
+    @odata.type: #microsoft.graph.exclusionGroupAssignmentTarget,
+    groupId: string
+  } | {
+    @odata.type: #microsoft.graph.groupAssignmentTarget,
+    groupId: string
+  }
 }[]
 ```
 </Accordion>
@@ -809,6 +847,7 @@ await corsair.microsoftintune.api.managedDevices.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `managedDeviceName` | `string \| null` | No | Automatically generated name to identify a device. Can be overwritten to a user friendly name. |
 | `managedDeviceOwnerType` | `unknown \| company \| personal \| unknownFutureValue` | No | Owner type of device. |
 | `@odata.type` | `#microsoft.graph.managedDevice` | No | — |
 
@@ -825,6 +864,8 @@ await corsair.microsoftintune.api.managedDevices.create({});
 | `azureADDeviceId` | `string \| null \| null` | No | The unique identifier for the Azure Active Directory device. Read only. This property is read-only. |
 | `azureADRegistered` | `boolean \| null \| null` | No | Whether the device is Azure Active Directory registered. This property is read-only. |
 | `complianceGracePeriodExpirationDateTime` | `string \| null` | No | The DateTime when device compliance grace period expires. This property is read-only. |
+| `complianceState` | `string \| null` | No | Compliance state. |
+| `deviceActionResults` | `object[] \| null` | No | List of ComplexType deviceActionResult objects. This property is read-only. |
 | `deviceCategoryDisplayName` | `string \| null \| null` | No | Device category display name. Default is an empty string. Supports $filter operator 'eq' and 'or'. This property is read-only. |
 | `deviceName` | `string \| null \| null` | No | Name of the device. This property is read-only. |
 | `easActivated` | `boolean \| null` | No | Whether the device is Exchange ActiveSync activated. This property is read-only. |
@@ -844,7 +885,9 @@ await corsair.microsoftintune.api.managedDevices.create({});
 | `lastSyncDateTime` | `string \| null` | No | The date and time that the device last completed a successful sync with Intune. Supports $filter operator 'lt' and 'gt'. This property is read-only. |
 | `managedDeviceName` | `string \| null \| null` | No | Automatically generated name to identify a device. Can be overwritten to a user friendly name. |
 | `managedDeviceOwnerType` | `string \| null` | No | Owner type of device. |
+| `managementAgent` | `string \| null` | No | — |
 | `managementCertificateExpirationDate` | `string \| null` | No | Reports device management certificate expiration date. This property is read-only. |
+| `managementState` | `string \| null` | No | Management state of device in Microsoft Intune. |
 | `manufacturer` | `string \| null \| null` | No | Manufacturer of the device. This property is read-only. |
 | `meid` | `string \| null \| null` | No | MEID. This property is read-only. |
 | `model` | `string \| null \| null` | No | Model of the device. This property is read-only. |
@@ -864,6 +907,21 @@ await corsair.microsoftintune.api.managedDevices.create({});
 | `userId` | `string \| null \| null` | No | Unique Identifier for the user associated with the device. This property is read-only. |
 | `userPrincipalName` | `string \| null \| null` | No | Device user principal name. This property is read-only. |
 | `wiFiMacAddress` | `string \| null \| null` | No | Wi-Fi MAC. This property is read-only. |
+
+<AccordionGroup>
+<Accordion title="deviceActionResults full type">
+
+```ts
+{
+  actionName?: string | null | null,
+  actionState?: string | null,
+  lastUpdatedDateTime?: string | null,
+  startDateTime?: string | null,
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -933,6 +991,8 @@ await corsair.microsoftintune.api.managedDevices.get({ managedDeviceId: 'sample-
 | `azureADDeviceId` | `string \| null \| null` | No | The unique identifier for the Azure Active Directory device. Read only. This property is read-only. |
 | `azureADRegistered` | `boolean \| null \| null` | No | Whether the device is Azure Active Directory registered. This property is read-only. |
 | `complianceGracePeriodExpirationDateTime` | `string \| null` | No | The DateTime when device compliance grace period expires. This property is read-only. |
+| `complianceState` | `string \| null` | No | Compliance state. |
+| `deviceActionResults` | `object[] \| null` | No | List of ComplexType deviceActionResult objects. This property is read-only. |
 | `deviceCategoryDisplayName` | `string \| null \| null` | No | Device category display name. Default is an empty string. Supports $filter operator 'eq' and 'or'. This property is read-only. |
 | `deviceName` | `string \| null \| null` | No | Name of the device. This property is read-only. |
 | `easActivated` | `boolean \| null` | No | Whether the device is Exchange ActiveSync activated. This property is read-only. |
@@ -952,7 +1012,9 @@ await corsair.microsoftintune.api.managedDevices.get({ managedDeviceId: 'sample-
 | `lastSyncDateTime` | `string \| null` | No | The date and time that the device last completed a successful sync with Intune. Supports $filter operator 'lt' and 'gt'. This property is read-only. |
 | `managedDeviceName` | `string \| null \| null` | No | Automatically generated name to identify a device. Can be overwritten to a user friendly name. |
 | `managedDeviceOwnerType` | `string \| null` | No | Owner type of device. |
+| `managementAgent` | `string \| null` | No | — |
 | `managementCertificateExpirationDate` | `string \| null` | No | Reports device management certificate expiration date. This property is read-only. |
+| `managementState` | `string \| null` | No | Management state of device in Microsoft Intune. |
 | `manufacturer` | `string \| null \| null` | No | Manufacturer of the device. This property is read-only. |
 | `meid` | `string \| null \| null` | No | MEID. This property is read-only. |
 | `model` | `string \| null \| null` | No | Model of the device. This property is read-only. |
@@ -972,6 +1034,21 @@ await corsair.microsoftintune.api.managedDevices.get({ managedDeviceId: 'sample-
 | `userId` | `string \| null \| null` | No | Unique Identifier for the user associated with the device. This property is read-only. |
 | `userPrincipalName` | `string \| null \| null` | No | Device user principal name. This property is read-only. |
 | `wiFiMacAddress` | `string \| null \| null` | No | Wi-Fi MAC. This property is read-only. |
+
+<AccordionGroup>
+<Accordion title="deviceActionResults full type">
+
+```ts
+{
+  actionName?: string | null | null,
+  actionState?: string | null,
+  lastUpdatedDateTime?: string | null,
+  startDateTime?: string | null,
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1025,6 +1102,14 @@ await corsair.microsoftintune.api.managedDevices.list({});
   azureADDeviceId?: string | null | null,
   azureADRegistered?: boolean | null | null,
   complianceGracePeriodExpirationDateTime?: string | null,
+  complianceState?: string | null,
+  deviceActionResults?: {
+    actionName?: string | null | null,
+    actionState?: string | null,
+    lastUpdatedDateTime?: string | null,
+    startDateTime?: string | null,
+    @odata.type?: string | null
+  }[] | null,
   deviceCategoryDisplayName?: string | null | null,
   deviceName?: string | null | null,
   easActivated?: boolean | null,
@@ -1044,7 +1129,9 @@ await corsair.microsoftintune.api.managedDevices.list({});
   lastSyncDateTime?: string | null,
   managedDeviceName?: string | null | null,
   managedDeviceOwnerType?: string | null,
+  managementAgent?: string | null,
   managementCertificateExpirationDate?: string | null,
+  managementState?: string | null,
   manufacturer?: string | null | null,
   meid?: string | null | null,
   model?: string | null | null,
@@ -1180,6 +1267,7 @@ await corsair.microsoftintune.api.managedDevices.update({ managedDeviceId: 'samp
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `managedDeviceId` | `string` | Yes | The unique identifier of managedDevice |
+| `managedDeviceName` | `string \| null` | No | Automatically generated name to identify a device. Can be overwritten to a user friendly name. |
 | `managedDeviceOwnerType` | `unknown \| company \| personal \| unknownFutureValue` | No | Owner type of device. |
 
 
@@ -1195,6 +1283,8 @@ await corsair.microsoftintune.api.managedDevices.update({ managedDeviceId: 'samp
 | `azureADDeviceId` | `string \| null \| null` | No | The unique identifier for the Azure Active Directory device. Read only. This property is read-only. |
 | `azureADRegistered` | `boolean \| null \| null` | No | Whether the device is Azure Active Directory registered. This property is read-only. |
 | `complianceGracePeriodExpirationDateTime` | `string \| null` | No | The DateTime when device compliance grace period expires. This property is read-only. |
+| `complianceState` | `string \| null` | No | Compliance state. |
+| `deviceActionResults` | `object[] \| null` | No | List of ComplexType deviceActionResult objects. This property is read-only. |
 | `deviceCategoryDisplayName` | `string \| null \| null` | No | Device category display name. Default is an empty string. Supports $filter operator 'eq' and 'or'. This property is read-only. |
 | `deviceName` | `string \| null \| null` | No | Name of the device. This property is read-only. |
 | `easActivated` | `boolean \| null` | No | Whether the device is Exchange ActiveSync activated. This property is read-only. |
@@ -1214,7 +1304,9 @@ await corsair.microsoftintune.api.managedDevices.update({ managedDeviceId: 'samp
 | `lastSyncDateTime` | `string \| null` | No | The date and time that the device last completed a successful sync with Intune. Supports $filter operator 'lt' and 'gt'. This property is read-only. |
 | `managedDeviceName` | `string \| null \| null` | No | Automatically generated name to identify a device. Can be overwritten to a user friendly name. |
 | `managedDeviceOwnerType` | `string \| null` | No | Owner type of device. |
+| `managementAgent` | `string \| null` | No | — |
 | `managementCertificateExpirationDate` | `string \| null` | No | Reports device management certificate expiration date. This property is read-only. |
+| `managementState` | `string \| null` | No | Management state of device in Microsoft Intune. |
 | `manufacturer` | `string \| null \| null` | No | Manufacturer of the device. This property is read-only. |
 | `meid` | `string \| null \| null` | No | MEID. This property is read-only. |
 | `model` | `string \| null \| null` | No | Model of the device. This property is read-only. |
@@ -1234,6 +1326,21 @@ await corsair.microsoftintune.api.managedDevices.update({ managedDeviceId: 'samp
 | `userId` | `string \| null \| null` | No | Unique Identifier for the user associated with the device. This property is read-only. |
 | `userPrincipalName` | `string \| null \| null` | No | Device user principal name. This property is read-only. |
 | `wiFiMacAddress` | `string \| null \| null` | No | Wi-Fi MAC. This property is read-only. |
+
+<AccordionGroup>
+<Accordion title="deviceActionResults full type">
+
+```ts
+{
+  actionName?: string | null | null,
+  actionState?: string | null,
+  lastUpdatedDateTime?: string | null,
+  startDateTime?: string | null,
+  @odata.type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1260,6 +1367,7 @@ await corsair.microsoftintune.api.managedDevices.wipe({ managedDeviceId: 'sample
 | `keepUserData` | `boolean \| null` | No | — |
 | `macOsUnlockCode` | `string \| null` | No | — |
 | `persistEsimDataPlan` | `boolean \| null` | No | — |
+| `obliterationBehavior` | `default \| doNotObliterate \| obliterateWithWarning \| alwaysObliterate` | No | — |
 
 
 
@@ -1284,7 +1392,12 @@ Invoke action assign.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftintune.api.mobileAppConfigurations.assign({ managedDeviceMobileAppConfigurationId: 'sample-managed-device-mobile-app-configuration-id' });
+await corsair.microsoftintune.api.mobileAppConfigurations.assign({
+	managedDeviceMobileAppConfigurationId: 'sample-managed-device-mobile-app-configuration-id',
+	assignments: [{
+		target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: '2853b4a0-8ced-482c-918d-18a632c60a1a' },
+	}],
+});
 ```
 
 **Input**
@@ -1292,19 +1405,24 @@ await corsair.microsoftintune.api.mobileAppConfigurations.assign({ managedDevice
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `managedDeviceMobileAppConfigurationId` | `string` | Yes | The unique identifier of managedDeviceMobileAppConfiguration |
-| `assignments` | `object[]` | No | — |
+| `assignments` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="assignments full type">
 
 ```ts
 {
-  id?: string,
-  @odata.type?: string & string,
-  target?: {
-    @odata.type?: string
+  target: {
+    @odata.type: #microsoft.graph.allDevicesAssignmentTarget
   } | {
-  } | null
+    @odata.type: #microsoft.graph.allLicensedUsersAssignmentTarget
+  } | {
+    @odata.type: #microsoft.graph.exclusionGroupAssignmentTarget,
+    groupId: string
+  } | {
+    @odata.type: #microsoft.graph.groupAssignmentTarget,
+    groupId: string
+  }
 }[]
 ```
 </Accordion>
@@ -1430,7 +1548,13 @@ Invoke action assign.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.microsoftintune.api.mobileApps.assign({ mobileAppId: 'sample-mobile-app-id' });
+await corsair.microsoftintune.api.mobileApps.assign({
+	mobileAppId: 'sample-mobile-app-id',
+	mobileAppAssignments: [{
+		target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: '2853b4a0-8ced-482c-918d-18a632c60a1a' },
+		intent: 'required',
+	}],
+});
 ```
 
 **Input**
@@ -1438,24 +1562,28 @@ await corsair.microsoftintune.api.mobileApps.assign({ mobileAppId: 'sample-mobil
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `mobileAppId` | `string` | Yes | The unique identifier of mobileApp |
-| `mobileAppAssignments` | `object[]` | No | — |
+| `mobileAppAssignments` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="mobileAppAssignments full type">
 
 ```ts
 {
-  id?: string,
-  @odata.type?: string & string,
-  intent?: available | required | uninstall | availableWithoutEnrollment,
+  intent: available | required | uninstall | availableWithoutEnrollment,
   settings?: {
     @odata.type?: string
-  } | {
   } | null,
-  target?: {
-    @odata.type?: string
+  target: {
+    @odata.type: #microsoft.graph.allDevicesAssignmentTarget
   } | {
-  } | null
+    @odata.type: #microsoft.graph.allLicensedUsersAssignmentTarget
+  } | {
+    @odata.type: #microsoft.graph.exclusionGroupAssignmentTarget,
+    groupId: string
+  } | {
+    @odata.type: #microsoft.graph.groupAssignmentTarget,
+    groupId: string
+  }
 }[]
 ```
 </Accordion>
@@ -1600,7 +1728,8 @@ await corsair.microsoftintune.api.notificationMessageTemplates.create({});
 |------|------|----------|-------------|
 | `displayName` | `string` | No | Display name for the Notification Message Template. |
 | `defaultLocale` | `string \| null` | No | The default locale to fallback onto when the requested locale is not available. |
-| `brandingOptions` | `none \| includeCompanyLogo \| includeCompanyName \| includeContactInformation \| includeCompanyPortalLink \| includeDeviceDetails \| unknownFutureValue` | No | Branding Options for the Message Template. Branding is defined in the Intune Admin Console. |
+| `brandingOptions` | `string` | No | Branding Options for the Message Template. Branding is defined in the Intune Admin Console. |
+| `roleScopeTagIds` | `(string \| null)[]` | No | List of Scope Tags for this Entity instance. |
 | `@odata.type` | `#microsoft.graph.notificationMessageTemplate` | No | — |
 
 
@@ -1766,7 +1895,8 @@ await corsair.microsoftintune.api.notificationMessageTemplates.update({ notifica
 | `notificationMessageTemplateId` | `string` | Yes | The unique identifier of notificationMessageTemplate |
 | `displayName` | `string` | No | Display name for the Notification Message Template. |
 | `defaultLocale` | `string \| null` | No | The default locale to fallback onto when the requested locale is not available. |
-| `brandingOptions` | `none \| includeCompanyLogo \| includeCompanyName \| includeContactInformation \| includeCompanyPortalLink \| includeDeviceDetails \| unknownFutureValue` | No | Branding Options for the Message Template. Branding is defined in the Intune Admin Console. |
+| `brandingOptions` | `string` | No | Branding Options for the Message Template. Branding is defined in the Intune Admin Console. |
+| `roleScopeTagIds` | `(string \| null)[]` | No | List of Scope Tags for this Entity instance. |
 
 
 
@@ -1797,22 +1927,30 @@ Create new navigation property to windowsAutopilotDeviceIdentities for deviceMan
 **Risk:** `write`
 
 ```ts
-await corsair.microsoftintune.api.windowsAutopilotDeviceIdentities.create({});
+await corsair.microsoftintune.api.windowsAutopilotDeviceIdentities.create({ serialNumber: 'OPS-WIN-0001' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `id` | `string` | No | The unique identifier for an entity. Read-only. |
 | `groupTag` | `string \| null` | No | Group Tag of the Windows autopilot device. |
 | `purchaseOrderIdentifier` | `string \| null` | No | Purchase Order Identifier of the Windows autopilot device. |
-| `serialNumber` | `string \| null` | No | Serial number of the Windows autopilot device. |
+| `serialNumber` | `string \| null` | Yes | Serial number of the Windows autopilot device. |
 | `productKey` | `string \| null` | No | Product Key of the Windows autopilot device. |
 | `manufacturer` | `string \| null` | No | Oem manufacturer of the Windows autopilot device. |
 | `model` | `string \| null` | No | Model name of the Windows autopilot device. |
-| `displayName` | `string \| null` | No | Display Name |
-| `userPrincipalName` | `string \| null` | No | User Principal Name. |
+| `enrollmentState` | `unknown \| enrolled \| pendingReset \| failed \| notContacted` | No | — |
+| `lastContactedDateTime` | `string` | No | Intune Last Contacted Date Time of the Windows autopilot device. |
 | `addressableUserName` | `string \| null` | No | Addressable user name. |
+| `userPrincipalName` | `string \| null` | No | User Principal Name. |
+| `resourceName` | `string \| null` | No | Resource Name. |
+| `skuNumber` | `string \| null` | No | SKU Number |
+| `systemFamily` | `string \| null` | No | System Family |
+| `azureActiveDirectoryDeviceId` | `string \| null` | No | AAD Device ID - to be deprecated |
+| `managedDeviceId` | `string \| null` | No | Managed Device ID |
+| `displayName` | `string \| null` | No | Display Name |
 | `@odata.type` | `#microsoft.graph.windowsAutopilotDeviceIdentity` | No | — |
 
 
@@ -1826,6 +1964,7 @@ await corsair.microsoftintune.api.windowsAutopilotDeviceIdentities.create({});
 | `addressableUserName` | `string \| null \| null` | No | Addressable user name. |
 | `azureActiveDirectoryDeviceId` | `string \| null \| null` | No | AAD Device ID - to be deprecated |
 | `displayName` | `string \| null \| null` | No | Display Name |
+| `enrollmentState` | `string \| null` | No | — |
 | `groupTag` | `string \| null \| null` | No | Group Tag of the Windows autopilot device. |
 | `lastContactedDateTime` | `string \| null` | No | Intune Last Contacted Date Time of the Windows autopilot device. |
 | `managedDeviceId` | `string \| null \| null` | No | Managed Device ID |
@@ -1905,6 +2044,7 @@ await corsair.microsoftintune.api.windowsAutopilotDeviceIdentities.get({ windows
 | `addressableUserName` | `string \| null \| null` | No | Addressable user name. |
 | `azureActiveDirectoryDeviceId` | `string \| null \| null` | No | AAD Device ID - to be deprecated |
 | `displayName` | `string \| null \| null` | No | Display Name |
+| `enrollmentState` | `string \| null` | No | — |
 | `groupTag` | `string \| null \| null` | No | Group Tag of the Windows autopilot device. |
 | `lastContactedDateTime` | `string \| null` | No | Intune Last Contacted Date Time of the Windows autopilot device. |
 | `managedDeviceId` | `string \| null \| null` | No | Managed Device ID |
@@ -1968,6 +2108,7 @@ await corsair.microsoftintune.api.windowsAutopilotDeviceIdentities.list({});
   addressableUserName?: string | null | null,
   azureActiveDirectoryDeviceId?: string | null | null,
   displayName?: string | null | null,
+  enrollmentState?: string | null,
   groupTag?: string | null | null,
   lastContactedDateTime?: string | null,
   managedDeviceId?: string | null | null,

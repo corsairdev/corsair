@@ -72,47 +72,12 @@ export type MicrosoftIntuneMicrosoftGraphDetectedAppPlatformTypeInput =
 	| 'androidDedicatedAndFullyManaged'
 	| 'unknownFutureValue';
 
-/** Base type for assignment targets. */
-export type MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTargetInput =
-	{
-		'@odata.type'?: string;
-	};
-
-export type MicrosoftIntuneMicrosoftGraphDeviceCompliancePolicyAssignmentInput =
-	MicrosoftIntuneMicrosoftGraphEntityInput & {
-		/** Target for the compliance policy assignment. */
-		target?:
-			| MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTargetInput
-			| Record<string, MicrosoftIntuneJsonValue>
-			| null;
-		'@odata.type'?: string;
-	};
-
-export type MicrosoftIntuneMicrosoftGraphDeviceConfigurationAssignmentInput =
-	MicrosoftIntuneMicrosoftGraphEntityInput & {
-		/** The assignment target for the device configuration. */
-		target?:
-			| MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTargetInput
-			| Record<string, MicrosoftIntuneJsonValue>
-			| null;
-		'@odata.type'?: string;
-	};
-
-export type MicrosoftIntuneMicrosoftGraphEnrollmentConfigurationAssignmentInput =
-	MicrosoftIntuneMicrosoftGraphEntityInput & {
-		/** Represents an assignment to managed devices in the tenant */
-		target?:
-			| MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTargetInput
-			| Record<string, MicrosoftIntuneJsonValue>
-			| null;
-		'@odata.type'?: string;
-	};
-
-export type MicrosoftIntuneMicrosoftGraphEntityInput = {
-	/** The unique identifier for an entity. Read-only. */
-	id?: string;
-	'@odata.type'?: string;
-};
+export type MicrosoftIntuneMicrosoftGraphEnrollmentStateInput =
+	| 'unknown'
+	| 'enrolled'
+	| 'pendingReset'
+	| 'failed'
+	| 'notContacted';
 
 /** Possible values for the install intent chosen by the admin. */
 export type MicrosoftIntuneMicrosoftGraphInstallIntentInput =
@@ -121,38 +86,12 @@ export type MicrosoftIntuneMicrosoftGraphInstallIntentInput =
 	| 'uninstall'
 	| 'availableWithoutEnrollment';
 
-export type MicrosoftIntuneMicrosoftGraphManagedDeviceMobileAppConfigurationAssignmentInput =
-	MicrosoftIntuneMicrosoftGraphEntityInput & {
-		/** Assignment target that the T&C policy is assigned to. */
-		target?:
-			| MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTargetInput
-			| Record<string, MicrosoftIntuneJsonValue>
-			| null;
-		'@odata.type'?: string;
-	};
-
 /** Owner type of device. */
 export type MicrosoftIntuneMicrosoftGraphManagedDeviceOwnerTypeInput =
 	| 'unknown'
 	| 'company'
 	| 'personal'
 	| 'unknownFutureValue';
-
-export type MicrosoftIntuneMicrosoftGraphMobileAppAssignmentInput =
-	MicrosoftIntuneMicrosoftGraphEntityInput & {
-		intent?: MicrosoftIntuneMicrosoftGraphInstallIntentInput;
-		/** The settings for target assignment defined by the admin. */
-		settings?:
-			| MicrosoftIntuneMicrosoftGraphMobileAppAssignmentSettingsInput
-			| Record<string, MicrosoftIntuneJsonValue>
-			| null;
-		/** The target group assignment defined by the admin. */
-		target?:
-			| MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTargetInput
-			| Record<string, MicrosoftIntuneJsonValue>
-			| null;
-		'@odata.type'?: string;
-	};
 
 /** Abstract class to contain properties used to assign a mobile app to a group. */
 export type MicrosoftIntuneMicrosoftGraphMobileAppAssignmentSettingsInput = {
@@ -161,18 +100,18 @@ export type MicrosoftIntuneMicrosoftGraphMobileAppAssignmentSettingsInput = {
 
 /** Branding Options for the Message Template. Branding is defined in the Intune Admin Console. */
 export type MicrosoftIntuneMicrosoftGraphNotificationTemplateBrandingOptionsInput =
-	| 'none'
-	| 'includeCompanyLogo'
-	| 'includeCompanyName'
-	| 'includeContactInformation'
-	| 'includeCompanyPortalLink'
-	| 'includeDeviceDetails'
-	| 'unknownFutureValue';
+	string;
 
 export type MicrosoftIntuneBaseCollectionPaginationCountResponse = {
 	'@odata.count'?: number | null;
 	'@odata.nextLink'?: string | null;
 };
+
+/** State of the action on the device */
+export type MicrosoftIntuneMicrosoftGraphActionState = string;
+
+/** Compliance state. */
+export type MicrosoftIntuneMicrosoftGraphComplianceState = string;
 
 export type MicrosoftIntuneMicrosoftGraphDetectedApp =
 	MicrosoftIntuneMicrosoftGraphEntity & {
@@ -198,6 +137,18 @@ export type MicrosoftIntuneMicrosoftGraphDetectedAppCollectionResponse =
 /** Indicates the operating system / platform of the discovered application. Some possible values are Windows, iOS, macOS. The default value is unknown (0). */
 export type MicrosoftIntuneMicrosoftGraphDetectedAppPlatformType = string;
 
+/** Device action result */
+export type MicrosoftIntuneMicrosoftGraphDeviceActionResult = {
+	/** Action name */
+	actionName?: string | null;
+	actionState?: MicrosoftIntuneMicrosoftGraphActionState | null;
+	/** Time the action state was last updated */
+	lastUpdatedDateTime?: string | null;
+	/** Time the action was initiated */
+	startDateTime?: string | null;
+	'@odata.type'?: string | null;
+};
+
 /** Base type for assignment targets. */
 export type MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTarget =
 	{
@@ -222,13 +173,7 @@ export type MicrosoftIntuneMicrosoftGraphDeviceCompliancePolicy =
 export type MicrosoftIntuneMicrosoftGraphDeviceCompliancePolicyAssignment =
 	MicrosoftIntuneMicrosoftGraphEntity & {
 		/** Target for the compliance policy assignment. */
-		target?:
-			| (
-					| MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTarget
-					| Record<string, MicrosoftIntuneJsonValue>
-					| null
-			  )
-			| null;
+		target?: MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTarget | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -255,13 +200,7 @@ export type MicrosoftIntuneMicrosoftGraphDeviceConfiguration =
 export type MicrosoftIntuneMicrosoftGraphDeviceConfigurationAssignment =
 	MicrosoftIntuneMicrosoftGraphEntity & {
 		/** The assignment target for the device configuration. */
-		target?:
-			| (
-					| MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTarget
-					| Record<string, MicrosoftIntuneJsonValue>
-					| null
-			  )
-			| null;
+		target?: MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTarget | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -292,6 +231,8 @@ export type MicrosoftIntuneMicrosoftGraphDeviceEnrollmentConfigurationCollection
 		value?: Array<MicrosoftIntuneMicrosoftGraphDeviceEnrollmentConfiguration> | null;
 	};
 
+export type MicrosoftIntuneMicrosoftGraphEnrollmentState = string;
+
 export type MicrosoftIntuneMicrosoftGraphEntity = {
 	/** The unique identifier for an entity. Read-only. */
 	id?: string | null;
@@ -310,6 +251,9 @@ export type MicrosoftIntuneMicrosoftGraphManagedDevice =
 		azureADRegistered?: boolean | null;
 		/** The DateTime when device compliance grace period expires. This property is read-only. */
 		complianceGracePeriodExpirationDateTime?: string | null;
+		complianceState?: MicrosoftIntuneMicrosoftGraphComplianceState | null;
+		/** List of ComplexType deviceActionResult objects. This property is read-only. */
+		deviceActionResults?: Array<MicrosoftIntuneMicrosoftGraphDeviceActionResult> | null;
 		/** Device category display name. Default is an empty string. Supports $filter operator 'eq' and 'or'. This property is read-only. */
 		deviceCategoryDisplayName?: string | null;
 		/** Name of the device. This property is read-only. */
@@ -347,8 +291,10 @@ export type MicrosoftIntuneMicrosoftGraphManagedDevice =
 		/** Automatically generated name to identify a device. Can be overwritten to a user friendly name. */
 		managedDeviceName?: string | null;
 		managedDeviceOwnerType?: MicrosoftIntuneMicrosoftGraphManagedDeviceOwnerType | null;
+		managementAgent?: MicrosoftIntuneMicrosoftGraphManagementAgentType | null;
 		/** Reports device management certificate expiration date. This property is read-only. */
 		managementCertificateExpirationDate?: string | null;
+		managementState?: MicrosoftIntuneMicrosoftGraphManagementState | null;
 		/** Manufacturer of the device. This property is read-only. */
 		manufacturer?: string | null;
 		/** MEID. This property is read-only. */
@@ -420,6 +366,11 @@ export type MicrosoftIntuneMicrosoftGraphManagedDeviceMobileAppConfigurationColl
 /** Owner type of device. */
 export type MicrosoftIntuneMicrosoftGraphManagedDeviceOwnerType = string;
 
+export type MicrosoftIntuneMicrosoftGraphManagementAgentType = string;
+
+/** Management state of device in Microsoft Intune. */
+export type MicrosoftIntuneMicrosoftGraphManagementState = string;
+
 export type MicrosoftIntuneMicrosoftGraphMobileApp =
 	MicrosoftIntuneMicrosoftGraphEntity & {
 		/** The date and time the app was created. This property is read-only. */
@@ -483,6 +434,7 @@ export type MicrosoftIntuneMicrosoftGraphWindowsAutopilotDeviceIdentity =
 		azureActiveDirectoryDeviceId?: string | null;
 		/** Display Name */
 		displayName?: string | null;
+		enrollmentState?: MicrosoftIntuneMicrosoftGraphEnrollmentState | null;
 		/** Group Tag of the Windows autopilot device. */
 		groupTag?: string | null;
 		/** Intune Last Contacted Date Time of the Windows autopilot device. */
@@ -604,7 +556,23 @@ export type MicrosoftIntuneOperationInputs = {
 	'deviceCompliancePolicies.assign': {
 		/** The unique identifier of deviceCompliancePolicy */
 		deviceCompliancePolicyId: string;
-		assignments?: Array<MicrosoftIntuneMicrosoftGraphDeviceCompliancePolicyAssignmentInput>;
+		assignments: Array<{
+			target:
+				| {
+						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						groupId: string;
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						groupId: string;
+				  };
+		}>;
 	};
 	'deviceCompliancePolicies.get': {
 		/** The unique identifier of deviceCompliancePolicy */
@@ -637,7 +605,23 @@ export type MicrosoftIntuneOperationInputs = {
 	'deviceConfigurations.assign': {
 		/** The unique identifier of deviceConfiguration */
 		deviceConfigurationId: string;
-		assignments?: Array<MicrosoftIntuneMicrosoftGraphDeviceConfigurationAssignmentInput>;
+		assignments: Array<{
+			target:
+				| {
+						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						groupId: string;
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						groupId: string;
+				  };
+		}>;
 	};
 	'deviceConfigurations.get': {
 		/** The unique identifier of deviceConfiguration */
@@ -670,7 +654,23 @@ export type MicrosoftIntuneOperationInputs = {
 	'deviceEnrollmentConfigurations.assign': {
 		/** The unique identifier of deviceEnrollmentConfiguration */
 		deviceEnrollmentConfigurationId: string;
-		enrollmentConfigurationAssignments?: Array<MicrosoftIntuneMicrosoftGraphEnrollmentConfigurationAssignmentInput>;
+		enrollmentConfigurationAssignments: Array<{
+			target:
+				| {
+						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						groupId: string;
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						groupId: string;
+				  };
+		}>;
 	};
 	'deviceEnrollmentConfigurations.get': {
 		/** The unique identifier of deviceEnrollmentConfiguration */
@@ -701,6 +701,8 @@ export type MicrosoftIntuneOperationInputs = {
 		nextLink?: string;
 	};
 	'managedDevices.create': {
+		/** Automatically generated name to identify a device. Can be overwritten to a user friendly name. */
+		managedDeviceName?: string | null;
 		managedDeviceOwnerType?: MicrosoftIntuneMicrosoftGraphManagedDeviceOwnerTypeInput;
 		'@odata.type'?: '#microsoft.graph.managedDevice';
 	};
@@ -753,6 +755,8 @@ export type MicrosoftIntuneOperationInputs = {
 	'managedDevices.update': {
 		/** The unique identifier of managedDevice */
 		managedDeviceId: string;
+		/** Automatically generated name to identify a device. Can be overwritten to a user friendly name. */
+		managedDeviceName?: string | null;
 		managedDeviceOwnerType?: MicrosoftIntuneMicrosoftGraphManagedDeviceOwnerTypeInput;
 	};
 	'managedDevices.wipe': {
@@ -762,11 +766,32 @@ export type MicrosoftIntuneOperationInputs = {
 		keepUserData?: boolean | null;
 		macOsUnlockCode?: string | null;
 		persistEsimDataPlan?: boolean | null;
+		obliterationBehavior?:
+			| 'default'
+			| 'doNotObliterate'
+			| 'obliterateWithWarning'
+			| 'alwaysObliterate';
 	};
 	'mobileAppConfigurations.assign': {
 		/** The unique identifier of managedDeviceMobileAppConfiguration */
 		managedDeviceMobileAppConfigurationId: string;
-		assignments?: Array<MicrosoftIntuneMicrosoftGraphManagedDeviceMobileAppConfigurationAssignmentInput>;
+		assignments: Array<{
+			target:
+				| {
+						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						groupId: string;
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						groupId: string;
+				  };
+		}>;
 	};
 	'mobileAppConfigurations.get': {
 		/** The unique identifier of managedDeviceMobileAppConfiguration */
@@ -799,7 +824,26 @@ export type MicrosoftIntuneOperationInputs = {
 	'mobileApps.assign': {
 		/** The unique identifier of mobileApp */
 		mobileAppId: string;
-		mobileAppAssignments?: Array<MicrosoftIntuneMicrosoftGraphMobileAppAssignmentInput>;
+		mobileAppAssignments: Array<{
+			intent: MicrosoftIntuneMicrosoftGraphInstallIntentInput;
+			/** The settings for target assignment defined by the admin. */
+			settings?: MicrosoftIntuneMicrosoftGraphMobileAppAssignmentSettingsInput | null;
+			target:
+				| {
+						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						groupId: string;
+				  }
+				| {
+						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						groupId: string;
+				  };
+		}>;
 	};
 	'mobileApps.get': {
 		/** The unique identifier of mobileApp */
@@ -835,6 +879,8 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The default locale to fallback onto when the requested locale is not available. */
 		defaultLocale?: string | null;
 		brandingOptions?: MicrosoftIntuneMicrosoftGraphNotificationTemplateBrandingOptionsInput;
+		/** List of Scope Tags for this Entity instance. */
+		roleScopeTagIds?: Array<string | null>;
 		'@odata.type'?: '#microsoft.graph.notificationMessageTemplate';
 	};
 	'notificationMessageTemplates.delete': {
@@ -879,26 +925,43 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The default locale to fallback onto when the requested locale is not available. */
 		defaultLocale?: string | null;
 		brandingOptions?: MicrosoftIntuneMicrosoftGraphNotificationTemplateBrandingOptionsInput;
+		/** List of Scope Tags for this Entity instance. */
+		roleScopeTagIds?: Array<string | null>;
 	};
 	'windowsAutopilotDeviceIdentities.create': {
+		/** The unique identifier for an entity. Read-only. */
+		id?: string;
 		/** Group Tag of the Windows autopilot device. */
 		groupTag?: string | null;
 		/** Purchase Order Identifier of the Windows autopilot device. */
 		purchaseOrderIdentifier?: string | null;
 		/** Serial number of the Windows autopilot device. */
-		serialNumber?: string | null;
+		serialNumber: string | null;
 		/** Product Key of the Windows autopilot device. */
 		productKey?: string | null;
 		/** Oem manufacturer of the Windows autopilot device. */
 		manufacturer?: string | null;
 		/** Model name of the Windows autopilot device. */
 		model?: string | null;
-		/** Display Name */
-		displayName?: string | null;
-		/** User Principal Name. */
-		userPrincipalName?: string | null;
+		enrollmentState?: MicrosoftIntuneMicrosoftGraphEnrollmentStateInput;
+		/** Intune Last Contacted Date Time of the Windows autopilot device. */
+		lastContactedDateTime?: string;
 		/** Addressable user name. */
 		addressableUserName?: string | null;
+		/** User Principal Name. */
+		userPrincipalName?: string | null;
+		/** Resource Name. */
+		resourceName?: string | null;
+		/** SKU Number */
+		skuNumber?: string | null;
+		/** System Family */
+		systemFamily?: string | null;
+		/** AAD Device ID - to be deprecated */
+		azureActiveDirectoryDeviceId?: string | null;
+		/** Managed Device ID */
+		managedDeviceId?: string | null;
+		/** Display Name */
+		displayName?: string | null;
 		'@odata.type'?: '#microsoft.graph.windowsAutopilotDeviceIdentity';
 	};
 	'windowsAutopilotDeviceIdentities.delete': {
