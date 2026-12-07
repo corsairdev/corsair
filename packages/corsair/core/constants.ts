@@ -428,6 +428,7 @@ export const BaseProviders = [
 	'jira',
 	'jobnimbus',
 	'jotform',
+	'judgeme',
 	'jumpcloud',
 	'junglescout',
 	'kadoa',
@@ -1308,6 +1309,7 @@ export const ProviderDisplayNames = {
 	jira: 'Jira',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
+	judgeme: 'Judge.me',
 	jumpcloud: 'JumpCloud',
 	junglescout: 'Jungle Scout',
 	kadoa: 'Kadoa',
@@ -2195,6 +2197,7 @@ export type AllProviders =
 	| 'jira'
 	| 'jobnimbus'
 	| 'jotform'
+	| 'judgeme'
 	| 'jumpcloud'
 	| 'junglescout'
 	| 'kadoa'

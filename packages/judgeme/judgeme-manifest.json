@@ -1,0 +1,1243 @@
+{
+  "source": "https://judge.me/api/docs.yaml",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "privateReplies.send",
+      "method": "POST",
+      "path": "/private_replies",
+      "tag": "Private Replies",
+      "summary": "Create",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "review_id": {
+            "$ref": "internal_id"
+          },
+          "send_private_email": {
+            "type": "boolean",
+            "description": "To indicate whether to send email to reviewer. Default is true"
+          },
+          "private_reply": {
+            "type": "object",
+            "required": ["email_subject", "email_body"],
+            "properties": {
+              "email_subject": {
+                "type": "string",
+                "description": "Email subject"
+              },
+              "email_body": {
+                "type": "string",
+                "description": "Email body"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["review_id", "private_reply"]
+      }
+    },
+    {
+      "id": "replies.create",
+      "method": "POST",
+      "path": "/replies",
+      "tag": "Replies",
+      "summary": "Create",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "review_id": {
+            "$ref": "internal_id"
+          },
+          "send_reply_email": {
+            "type": "boolean",
+            "description": "To indicate whether to send email to reviewer. Default is `true`"
+          },
+          "reply": {
+            "type": "object",
+            "required": ["content"],
+            "properties": {
+              "content": {
+                "type": "string",
+                "description": "Content of the reply"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["review_id", "reply"]
+      }
+    },
+    {
+      "id": "reviewRequests.send",
+      "method": "POST",
+      "path": "/api/orders/send_manual_review_request",
+      "tag": "Other",
+      "summary": "Send a manual review request",
+      "request": "json",
+      "response": "json",
+      "host": "judge.me",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reviewer_name": {
+            "type": "string"
+          },
+          "reviewer_email": {
+            "type": "string"
+          },
+          "shopify_product_id": {
+            "type": "string"
+          },
+          "product_handle": {
+            "type": "string"
+          },
+          "fulfilled_at": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "reviewer_name",
+          "reviewer_email",
+          "shopify_product_id",
+          "product_handle",
+          "fulfilled_at",
+          "quantity"
+        ]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "reviewers.get",
+      "method": "GET",
+      "path": "/reviewers/{id}",
+      "tag": "Reviewers",
+      "summary": "Get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Judge.me internal ID of the Reviewer. Set to `-1` and use `external_id` or `email` param to find Reviewer by external (Shopify) ID or by email of the Reviewer.",
+            "x-corsair-in": "path"
+          },
+          "external_id": {
+            "$ref": "external_id",
+            "description": "External (Shopify) ID of the Reviewer. Note: this is NOT internal Reviewer ID of Judge.me.",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "$ref": "email",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "reviewer": {
+            "$ref": "ResponseReviewer"
+          }
+        }
+      }
+    },
+    {
+      "id": "reviewers.requestData",
+      "method": "POST",
+      "path": "/reviewers/data_request",
+      "tag": "Reviewers",
+      "summary": "Data Request",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "reviewers.update",
+      "method": "PUT",
+      "path": "/reviewers/{id}",
+      "tag": "Reviewers",
+      "summary": "Update",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Judge.me internal ID of the Reviewer. Set to `-1` and use `external_id` or `email` param to find Reviewer by external (Shopify) ID or by email of the Reviewer.",
+            "x-corsair-in": "path"
+          },
+          "external_id": {
+            "$ref": "external_id",
+            "description": "External (Shopify) ID of the Reviewer. Note: this is NOT internal Reviewer ID of Judge.me.",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "$ref": "email",
+            "x-corsair-in": "query"
+          },
+          "reviewer": {
+            "$ref": "RequestReviewer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "reviewer": {
+            "$ref": "ResponseReviewer"
+          }
+        }
+      }
+    },
+    {
+      "id": "reviews.count",
+      "method": "GET",
+      "path": "/reviews/count",
+      "tag": "Reviews",
+      "summary": "Count",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reviewer_id": {
+            "$ref": "internal_id",
+            "description": "Judge.me internal ID of the Reviewer",
+            "x-corsair-in": "query"
+          },
+          "product_id": {
+            "$ref": "internal_id",
+            "description": "Judge.me internal ID of the Product",
+            "x-corsair-in": "query"
+          },
+          "rating": {
+            "type": "number",
+            "enum": [1, 2, 3, 4, 5],
+            "description": "Only include reviews with this rating",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "reviews.create",
+      "method": "POST",
+      "path": "/reviews",
+      "tag": "Reviews",
+      "summary": "Create",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "shop_domain": {
+            "type": "string",
+            "description": "Domain of the shop"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Platform of the shop",
+            "enum": ["shopify", "woocommerce", "bigcommerce"]
+          },
+          "id": {
+            "type": "number",
+            "description": "External (Shopify) ID of the Product. Note: this is NOT internal Product ID of Judge.me. If blank, the review is considered as a shop-level review."
+          },
+          "email": {
+            "$ref": "email"
+          },
+          "name": {
+            "$ref": "person_name"
+          },
+          "reviewer_name_format": {
+            "type": "string",
+            "description": "How the `reviewers` want to show their name publicly. Default is showing full name. `Stores` can also choose how they want to display reviewer’s names in all reviews on their stores. When showing reviews, Judge.me will choose the most restrictive option between reviewer's option and store’s option. For example, if a reviewer set their display format as all_initials while the store sets the format as last_initial, we will show the reviewer’s name as all initials, which is J.S., not John S..",
+            "enum": ["", "last_initial", "all_initials", "anonymous"]
+          },
+          "rating": {
+            "$ref": "rating"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "cf_answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["cf_question_id", "value"],
+              "properties": {
+                "cf_question_id": {
+                  "type": "number",
+                  "description": "Judge.me ID of the custom form question"
+                },
+                "value": {
+                  "type": "string",
+                  "description": "The answer to the custom form question"
+                }
+              }
+            },
+            "description": "Answers to the shop's custom forms"
+          },
+          "picture_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "URL of the review picture"
+            }
+          },
+          "ip_addr": {
+            "type": "string",
+            "description": "IP address of the reviewer, used to display location of the review. If blank, Judge.me will use IP address that makes the API request"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "shop_domain",
+          "platform",
+          "name",
+          "email",
+          "rating",
+          "body"
+        ]
+      }
+    },
+    {
+      "id": "reviews.get",
+      "method": "GET",
+      "path": "/reviews/{id}",
+      "tag": "Reviews",
+      "summary": "Get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Judge.me internal ID of the Review",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "review": {
+            "$ref": "ResponseReview"
+          }
+        }
+      }
+    },
+    {
+      "id": "reviews.list",
+      "method": "GET",
+      "path": "/reviews",
+      "tag": "Reviews",
+      "summary": "Index",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "per_page": {
+            "type": "number",
+            "description": "For pagination",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "number",
+            "description": "For pagination",
+            "x-corsair-in": "query"
+          },
+          "reviewer_id": {
+            "$ref": "internal_id",
+            "description": "Judge.me internal ID of the Reviewer",
+            "x-corsair-in": "query"
+          },
+          "product_id": {
+            "$ref": "internal_id",
+            "description": "Judge.me internal ID of the Product",
+            "x-corsair-in": "query"
+          },
+          "rating": {
+            "type": "number",
+            "enum": [1, 2, 3, 4, 5],
+            "description": "Only include reviews with this rating",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "current_page": {
+            "type": "number"
+          },
+          "per_page": {
+            "type": "number"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "ResponseReview"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reviews.update",
+      "method": "PUT",
+      "path": "/reviews/{id}",
+      "tag": "Reviews",
+      "summary": "Update",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Judge.me internal ID of the Review",
+            "x-corsair-in": "path"
+          },
+          "curated": {
+            "type": "string",
+            "description": "value is either ok or spam: ok is for publish reviews, spam is for hide review"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Whether the review is archived (moved to the Archived tab in the Reviews dashboard). An archived review is never published on the storefront, so the two fields move together: - `hidden: true` on its own also sets **curated** to `spam`. - `curated: \"ok\"` on its own also sets **hidden** to `false`. - Sending `hidden: true` together with `curated: \"ok\"` is contradictory and returns a 422."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "settings.get",
+      "method": "GET",
+      "path": "/settings",
+      "tag": "Settings",
+      "summary": "Index",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "setting_keys[]": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of keys of settings",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "object",
+            "description": "An key-value-pair object whose keys are setting keys, values are the value of each setting"
+          }
+        }
+      }
+    },
+    {
+      "id": "shops.delete",
+      "method": "DELETE",
+      "path": "/shops",
+      "tag": "Shops",
+      "summary": "Uninstall shop from Judge.me",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "shops.get",
+      "method": "GET",
+      "path": "/shops/info",
+      "tag": "Shops",
+      "summary": "Get current shop's info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "shops.update",
+      "method": "PUT",
+      "path": "/shops",
+      "tag": "Shops",
+      "summary": "Update current shop",
+      "request": "json",
+      "response": "json",
+      "bodyField": "body",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["body"]
+      },
+      "output": {}
+    },
+    {
+      "id": "webhooks.create",
+      "method": "POST",
+      "path": "/webhooks",
+      "tag": "Webhooks",
+      "summary": "Create",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhook": {
+            "$ref": "RequestWebhook"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "shop_id": {
+            "$ref": "internal_id"
+          },
+          "shop_domain": {
+            "$ref": "shop_domain"
+          },
+          "webhook": {
+            "$ref": "ResponseWebhook"
+          }
+        }
+      }
+    },
+    {
+      "id": "webhooks.createMany",
+      "method": "POST",
+      "path": "/webhooks/bulk_create",
+      "tag": "Webhooks",
+      "summary": "Bulk Create",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhooks": {
+            "type": "array",
+            "items": {
+              "$ref": "RequestWebhook"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "webhooks.deleteMany",
+      "method": "DELETE",
+      "path": "/webhooks",
+      "tag": "Webhooks",
+      "summary": "Delete",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "webhook_key"
+          },
+          "url": {
+            "$ref": "webhook_url"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "webhooks.get",
+      "method": "GET",
+      "path": "/webhooks/{id}",
+      "tag": "Webhooks",
+      "summary": "Get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Judge.me internal ID of the Webhook",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "shop_id": {
+            "$ref": "internal_id"
+          },
+          "shop_domain": {
+            "$ref": "shop_domain"
+          },
+          "webhook": {
+            "$ref": "ResponseWebhook"
+          }
+        }
+      }
+    },
+    {
+      "id": "webhooks.list",
+      "method": "GET",
+      "path": "/webhooks",
+      "tag": "Webhooks",
+      "summary": "Index",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "shop_id": {
+            "$ref": "internal_id"
+          },
+          "shop_domain": {
+            "$ref": "shop_domain"
+          },
+          "webhooks": {
+            "type": "array",
+            "items": {
+              "$ref": "ResponseWebhook"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "webhooks.update",
+      "method": "PUT",
+      "path": "/webhooks/{id}",
+      "tag": "Webhooks",
+      "summary": "Update",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Judge.me internal ID of the Webhook",
+            "x-corsair-in": "path"
+          },
+          "webhook": {
+            "$ref": "RequestWebhook"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "shop_id": {
+            "$ref": "internal_id"
+          },
+          "shop_domain": {
+            "$ref": "shop_domain"
+          },
+          "webhook": {
+            "$ref": "ResponseWebhook"
+          }
+        }
+      }
+    },
+    {
+      "id": "widgets.countAllReviews",
+      "method": "GET",
+      "path": "/widgets/all_reviews_count",
+      "tag": "Other Widgets",
+      "summary": "Total number of all reviews",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "widgets.countShopReviews",
+      "method": "GET",
+      "path": "/widgets/shop_reviews_count",
+      "tag": "Other Widgets",
+      "summary": "Total number of shop-level reviews",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "widgets.getAllReviewsPage",
+      "method": "GET",
+      "path": "/widgets/all_reviews_page",
+      "tag": "Main Widgets",
+      "summary": "All Reviews Page",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "description": "For pagination",
+            "x-corsair-in": "query"
+          },
+          "review_type": {
+            "type": "string",
+            "enum": ["product-reviews", "shop-reviews"],
+            "description": "Whether to show product reviews, or shop reviews, default to product reviews",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "widgets.getAllReviewsRating",
+      "method": "GET",
+      "path": "/widgets/all_reviews_rating",
+      "tag": "Other Widgets",
+      "summary": "Average rating of all reviews",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "widgets.getFeaturedCarousel",
+      "method": "GET",
+      "path": "/widgets/featured_carousel",
+      "tag": "Main Widgets",
+      "summary": "Featured Reviews Carousel",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "widgets.getPreviewBadge",
+      "method": "GET",
+      "path": "/widgets/preview_badge",
+      "tag": "Main Widgets",
+      "summary": "Product Preview Badge",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "external_id": {
+            "type": "number",
+            "description": "External (Shopify) ID of the Product. Note: this is NOT internal Product ID of Judge.me.",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "$ref": "internal_id",
+            "description": "Judge.me internal ID of the Product",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "widgets.getProductReviews",
+      "method": "GET",
+      "path": "/widgets/product_review",
+      "tag": "Main Widgets",
+      "summary": "Product Review Widget",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "external_id": {
+            "type": "number",
+            "description": "External (Shopify) ID of the Product. Note: this is NOT internal Product ID of Judge.me.",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "$ref": "internal_id",
+            "description": "Judge.me internal ID of the Product",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "number",
+            "description": "For pagination",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "number",
+            "description": "For pagination",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "widgets.getReviewsTab",
+      "method": "GET",
+      "path": "/widgets/reviews_tab",
+      "tag": "Main Widgets",
+      "summary": "Floating Reviews Tab",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "description": "For pagination",
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "number",
+            "description": "For pagination",
+            "x-corsair-in": "query"
+          },
+          "review_type": {
+            "type": "string",
+            "enum": ["product-reviews", "shop-reviews"],
+            "description": "Whether to show product reviews, or shop reviews, default to product reviews",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "widgets.getSettings",
+      "method": "GET",
+      "path": "/widgets/settings",
+      "tag": "Other Widgets",
+      "summary": "Widget settings of the shop",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "widgets.getShopReviewsRating",
+      "method": "GET",
+      "path": "/widgets/shop_reviews_rating",
+      "tag": "Other Widgets",
+      "summary": "Average rating of shop-level reviews",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "widgets.getVerifiedBadge",
+      "method": "GET",
+      "path": "/widgets/verified_badge",
+      "tag": "Main Widgets",
+      "summary": "Verified Reviews Count Badge",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "widgets.renderHtml",
+      "method": "GET",
+      "path": "/widgets/html_miracle",
+      "tag": "Other Widgets",
+      "summary": "Miracle HTML 🪄",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {}
+    }
+  ],
+  "definitions": {
+    "RequestReviewer": {
+      "allOf": [
+        {
+          "$ref": "Reviewer"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "external_id"
+            },
+            "tags": {
+              "$ref": "tags"
+            }
+          }
+        }
+      ]
+    },
+    "RequestWebhook": {
+      "$ref": "Webhook"
+    },
+    "ResponseReview": {
+      "allOf": [
+        {
+          "$ref": "Review"
+        }
+      ]
+    },
+    "ResponseReviewer": {
+      "allOf": [
+        {
+          "$ref": "Reviewer"
+        },
+        {
+          "type": "object",
+          "required": ["external_id"],
+          "properties": {
+            "external_id": {
+              "$ref": "external_id"
+            }
+          }
+        }
+      ]
+    },
+    "ResponseWebhook": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": ["id"],
+          "properties": {
+            "id": {
+              "$ref": "internal_id"
+            },
+            "failure_count": {
+              "type": "number",
+              "description": "Number of consecutive times that Judge.me receives a non-200 response when sending the webhook."
+            }
+          }
+        },
+        {
+          "$ref": "Webhook"
+        }
+      ]
+    },
+    "Review": {
+      "type": "object",
+      "required": ["id", "email", "name"],
+      "properties": {
+        "id": {
+          "$ref": "internal_id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "rating": {
+          "$ref": "rating"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "product_external_id": {
+          "$ref": "external_id"
+        },
+        "product_title": {
+          "type": "string"
+        },
+        "product_handle": {
+          "type": "string"
+        },
+        "reviewer": {
+          "$ref": "ResponseReviewer"
+        },
+        "source": {
+          "type": "string",
+          "description": "Where the review originates. Some sources (e.g. email) determine if review is verified, while other sources (e.g. web) rely on on the **verified** attribute to determine if review is verified. In particular, a web review can be a verified review if its [verified status](https://help.judge.me/en/articles/8403775-verified-status-of-judge-me-reviews) is “confirmed-buyer”."
+        },
+        "curated": {
+          "type": "string",
+          "enum": ["not-yet", "ok", "spam"],
+          "description": "Curated status of the review. - ok: the review is published on the storefront - spam: the review is not published (note: it doesn't mean the review is spam.) - not-yet: the review is waiting to be curated. Note: In the case of not-yet, whether the review is published on storefront depends on [auto-publish](https://help.judge.me/en/articles/8368681-publishing-and-hiding-reviews#h_a639d30ccb) setting of the store."
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Whether the review is archived and moved to the Archived tab in the Reviews dashboard. Note: whether a review is published on the storefront is determined by the **curated** attribute. An archived review is never published, so `hidden: true` always comes with `curated: \"spam\"`."
+        },
+        "verified": {
+          "type": "string",
+          "enum": [
+            "nothing",
+            "not-yet",
+            "confirmed-buyer",
+            "unconfirmed-buyer",
+            "buyer",
+            "verified-purchase",
+            "semi-verified-purchase",
+            "admin"
+          ],
+          "description": "Verified status of the review. Learn more about the meaning of each status [here](https://help.judge.me/en/articles/8403775-verified-status-of-judge-me-reviews). Reviews with the following status are considered verified reviews: `confirmed-buyer`, `buyer`, `verified-purchase`, `semi-verified-purchase`, and `admin`. Reviews with other status are considered non-verified reviews."
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "ip_address": {
+          "type": "string"
+        },
+        "has_published_pictures": {
+          "type": "boolean",
+          "description": "Whether or not the review contains published pictures."
+        },
+        "has_published_videos": {
+          "type": "boolean",
+          "description": "Whether or not the review contains published videos."
+        },
+        "pictures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "hidden": {
+                "type": "boolean"
+              },
+              "urls": {
+                "type": "object",
+                "properties": {
+                  "small": {
+                    "type": "string",
+                    "description": "URL of the review image"
+                  },
+                  "compact": {
+                    "type": "string",
+                    "description": "URL of the review image"
+                  },
+                  "huge": {
+                    "type": "string",
+                    "description": "URL of the review image"
+                  },
+                  "original": {
+                    "type": "string",
+                    "description": "Original URL of the review image"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Reviewer": {
+      "type": "object",
+      "required": ["id", "email", "name"],
+      "properties": {
+        "id": {
+          "$ref": "internal_id"
+        },
+        "email": {
+          "$ref": "email"
+        },
+        "name": {
+          "$ref": "person_name"
+        },
+        "phone": {
+          "$ref": "phone"
+        },
+        "tags": {
+          "$ref": "tags_array"
+        },
+        "accepts_marketing": {
+          "type": "boolean"
+        },
+        "unsubscribed_at": {
+          "$ref": "unsubscribed_at"
+        }
+      }
+    },
+    "Webhook": {
+      "type": "object",
+      "description": "After a webhook consumer (i.e. a 3rd-party app) create a webhook in Judge.me with a `key` and a `url`, Judge.me will send a POST request to the webhook's `url` when an event associated with `key` happens.",
+      "required": ["key", "url"],
+      "properties": {
+        "key": {
+          "$ref": "webhook_key"
+        },
+        "url": {
+          "type": "string",
+          "description": "URL that receives the webhook"
+        }
+      }
+    },
+    "email": {
+      "type": "string"
+    },
+    "external_id": {
+      "type": "number",
+      "description": "External (Shopify) ID of the resource. Note: this is NOT internal ID of Judge.me."
+    },
+    "internal_id": {
+      "type": "number",
+      "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+    },
+    "person_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "rating": {
+      "type": "number",
+      "enum": [1, 2, 3, 4, 5]
+    },
+    "shop_domain": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "string",
+      "description": "Comma-separated tags"
+    },
+    "tags_array": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unsubscribed_at": {
+      "type": "string",
+      "description": "The time when user has unsubscribed to marketing emails. Blank if user still subscribes."
+    },
+    "webhook_key": {
+      "type": "string",
+      "enum": [
+        "widget/settings/updated",
+        "widget/review_widget/updated",
+        "widget/preview_badge/updated",
+        "widget/all_reviews_count/updated",
+        "widget/all_reviews_rating/updated",
+        "widget/shop_reviews_count/updated",
+        "widget/shop_reviews_rating/updated",
+        "widget/verified_badge/updated",
+        "widget/all_reviews_page/updated",
+        "widget/featured_carousel/updated",
+        "widget/reviews_tab/updated",
+        "widget/html_miracle/updated",
+        "review/created",
+        "review/updated",
+        "review/created_fail"
+      ]
+    },
+    "webhook_url": {
+      "type": "string"
+    }
+  }
+}
