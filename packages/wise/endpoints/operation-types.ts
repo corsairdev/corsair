@@ -565,7 +565,7 @@ export type WiseTrustedPreFundResponse = {
 };
 
 /** Address associated with a profile. */
-export type WiseAddress = {
+export type WiseAddressAlternative = {
 	/** ID of the address. */
 	id?: number | null;
 	/** First line of the address. */
@@ -592,7 +592,7 @@ export type WiseBusinessProfile = {
 	/** The ID of the user associated with this profile. */
 	userId?: number | null;
 	/** Main registered address of the business. */
-	address?: WiseAddress | null;
+	address?: WiseAddressAlternative | null;
 	/** Primary email address for the business. */
 	email?: string | null;
 	/** Timestamp when the profile was created (ISO 8601 format). */
@@ -629,7 +629,7 @@ export type WiseBusinessProfile = {
 	/** One or more industry categories classifying the business. See [Business Categories](/guides/product/kyc/business-categories) for the full list of valid values. Populated only when the profile was classified with `industryCategories`, otherwise `null`. Create and update responses return the… */
 	industryCategories?: Array<string> | null;
 	/** An array of operational addresses for the business. */
-	operationalAddresses?: Array<WiseAddress> | null;
+	operationalAddresses?: Array<WiseAddressAlternative> | null;
 	/** Full legal name of the business. */
 	fullName?: string | null;
 };
@@ -743,7 +743,7 @@ export type WisePersonalProfile = {
 	/** The ID of the user associated with this profile. */
 	userId?: number | null;
 	/** Main registered address of the profile. */
-	address?: WiseAddress | null;
+	address?: WiseAddressAlternative | null;
 	/** Primary email address for the profile. */
 	email?: string | null;
 	/** Timestamp when the profile was created (ISO 8601 format). */
@@ -772,7 +772,7 @@ export type WisePersonalProfile = {
 	/** Phone number of the profile holder. */
 	phoneNumber?: string | null;
 	/** An array of secondary addresses associated with the profile. */
-	secondaryAddresses?: Array<WiseAddress> | null;
+	secondaryAddresses?: Array<WiseAddressAlternative> | null;
 	/** Full name of the profile holder. */
 	fullName?: string | null;
 };
