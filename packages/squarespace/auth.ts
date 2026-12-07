@@ -1,4 +1,4 @@
-export const squarespaceAccountFields = [] as const;
+export const squarespaceAccountFields = ['subscription_id'] as const;
 
 export type SquarespaceAuthOptions = {
 	webhookSecret?: string;
