@@ -3,6 +3,7 @@ import type { WebhookRequest } from 'corsair/core';
 import type { TwitchContext } from './index';
 import {
 	matchesTwitchWebhook,
+	matchTwitchTenantWebhook,
 	twitchWebhooks,
 	verifyTwitchWebhook,
 } from './webhooks';
@@ -100,21 +101,36 @@ it.each(Object.keys(eventDefinitions) as (keyof typeof eventDefinitions)[])(
 	},
 );
 
-it('verifies the callback challenge and returns its plain-text token', async () => {
+it('verifies the documented callback challenge and matches its subscription', async () => {
 	const request = sign(
 		{
-			subscription: { id: 'test', type: 'stream.online', version: '1' },
-			challenge: 'fixture-challenge',
+			challenge: 'pogchamp-kappa-360noscope-vohiyo',
+			subscription: {
+				id: 'f1c2a387-161a-49f9-a165-0f21d7a4e1c4',
+				status: 'webhook_callback_verification_pending',
+				type: 'channel.follow',
+				version: '2',
+				cost: 0,
+				condition: { broadcaster_user_id: '12826', moderator_user_id: '12826' },
+				transport: {
+					method: 'webhook',
+					callback: 'https://example.com/webhooks/callback',
+				},
+				created_at: '2019-11-16T10:11:12.634234626Z',
+			},
 		},
 		'webhook_callback_verification',
 	);
+	const incoming = { body: request.payload, headers: request.headers };
 	const handler = twitchWebhooks.eventSub.challenge;
-	expect(
-		handler.match({ body: request.payload, headers: request.headers }),
-	).toBe(true);
+	expect(handler.match(incoming)).toBe(true);
+	expect(matchTwitchTenantWebhook(incoming)).toEqual({
+		linkType: 'subscription_id',
+		externalId: 'f1c2a387-161a-49f9-a165-0f21d7a4e1c4',
+	});
 	await expect(handler.handler(ctx, request)).resolves.toMatchObject({
 		success: true,
-		returnToSender: { validationToken: 'fixture-challenge' },
+		returnToSender: { validationToken: 'pogchamp-kappa-360noscope-vohiyo' },
 	});
 	await expect(handler.handler(ctx, tamper(request))).resolves.toMatchObject({
 		success: false,

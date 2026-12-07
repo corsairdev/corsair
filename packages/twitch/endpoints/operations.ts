@@ -473,12 +473,14 @@ export function createTwitchOperation<Id extends TwitchOperationId>(
 		}
 
 		// Inputs and results hold customer data: log only which operation ran.
-		await logEventFromContext(
-			ctx,
-			'twitch.operation',
-			{ operationId: id },
-			'completed',
-		);
+		if (ctx.database) {
+			await logEventFromContext(
+				ctx,
+				'twitch.operation',
+				{ operationId: id },
+				'completed',
+			);
+		}
 		return parsedOutput.data as TwitchOperationOutputs[Id];
 	};
 }
