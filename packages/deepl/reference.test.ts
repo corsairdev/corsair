@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, FILE_OUTPUT_MAX_BYTES } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
 import { deepl } from './index';
 
@@ -143,17 +143,19 @@ it('downloads translated HTML served as the documented binary file type', async 
 });
 
 it('retains a reporting error reason without returning the submitted reporting tag', async () => {
-	global.fetch = jest.fn(async () =>
-		Response.json(
-			{ message: 'Invalid reporting tag customer-fixture-123' },
+	global.fetch = jest.fn(async (_url, init) => {
+		const tag = new Headers(init?.headers).get('x-deepl-reporting-tag');
+		expect(tag).toBe('customer-fixture-123');
+		return Response.json(
+			{ message: `Invalid reporting tag ${tag}` },
 			{ status: 400 },
-		),
-	);
+		);
+	});
 	const failure: unknown = await api()
 		.text.translate({
 			text: ['Hallo'],
 			target_lang: 'EN',
-			'X-DeepL-Reporting-Tag': 'customer-fixture-123',
+			'X-DeepL-Reporting-Tag': '  customer-fixture-123  ',
 		})
 		.catch((cause: unknown) => cause);
 	expect(failure).toMatchObject({
@@ -161,4 +163,72 @@ it('retains a reporting error reason without returning the submitted reporting t
 		message: 'DeepL 400: Invalid reporting tag [REDACTED]',
 	});
 	expect(JSON.stringify(failure)).not.toContain('customer-fixture-123');
+});
+
+it('keeps the error reason when the reporting tag matches a response key', async () => {
+	global.fetch = jest.fn(async () =>
+		Response.json({ message: 'Invalid reporting tag' }, { status: 400 }),
+	);
+	await expect(
+		api().text.translate({
+			text: ['Hallo'],
+			target_lang: 'EN',
+			'X-DeepL-Reporting-Tag': 'message',
+		}),
+	).rejects.toMatchObject({
+		body: { '[REDACTED]#0': 'Invalid reporting tag' },
+		message: 'DeepL 400: Invalid reporting tag',
+	});
+});
+
+it('validates individual multipart memory IDs and redacts echoed IDs', async () => {
+	const firstId = 'a74d88fb-ed2a-4943-a664-a4512398b994';
+	const secondId = 'def3a26b-3e84-45b3-84ae-0c0aaf3525f7';
+	const submittedIds = `${firstId},${secondId}`;
+	const fetch = jest.fn(async (url, init) => {
+		expect(String(url)).toBe('https://api.deepl.com/v2/document');
+		expect(init?.method).toBe('POST');
+		expect((init?.body as FormData).getAll('translation_memory_ids')).toEqual([
+			submittedIds,
+		]);
+		return Response.json(
+			{ message: `Invalid memory ID ${firstId}` },
+			{ status: 400 },
+		);
+	});
+	global.fetch = fetch;
+	const translate = api().documents.translate;
+	const input = {
+		file: {
+			base64: 'SGFsbG8=',
+			filename: 'test.txt',
+			contentType: 'text/plain',
+		},
+		target_lang: 'EN' as const,
+	};
+	await expect(
+		translate({ ...input, translation_memory_ids: [submittedIds] }),
+	).rejects.toThrow('translation_memory_ids.0');
+	expect(fetch).not.toHaveBeenCalled();
+	await expect(
+		translate({ ...input, translation_memory_ids: [firstId, secondId] }),
+	).rejects.toMatchObject({
+		body: { message: 'Invalid memory ID [REDACTED]' },
+		message: 'DeepL 400: Invalid memory ID [REDACTED]',
+	});
+});
+
+it('explains what happened if Corsair cannot retain a one-time download', async () => {
+	global.fetch = jest.fn(
+		async () =>
+			new Response(new Uint8Array(FILE_OUTPUT_MAX_BYTES + 1), {
+				headers: { 'content-type': 'application/octet-stream' },
+			}),
+	);
+	await expect(
+		api().documents.download({
+			document_id: 'fixture-document',
+			document_key: 'fixture-document-key',
+		}),
+	).rejects.toThrow('Restore file storage and start a new translation.');
 });

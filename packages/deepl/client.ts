@@ -239,15 +239,14 @@ export function withoutRequestData(
 	const reportingTag = Object.entries(originalHeaders ?? {}).find(
 		([name]) => name.toLowerCase() === 'x-deepl-reporting-tag',
 	)?.[1];
+	const sentTags =
+		reportingTag === undefined
+			? []
+			: [reportingTag, new Headers({ tag: reportingTag }).get('tag')];
 	const sent = [
-		...(reportingTag
-			? [
-					{
-						text: reportingTag,
-						wholeWord: reportingTag.length < WHOLE_WORD_BELOW,
-					},
-				]
-			: []),
+		...Array.from(new Set(sentTags))
+			.filter((text): text is string => Boolean(text))
+			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
@@ -257,8 +256,15 @@ export function withoutRequestData(
 			query: originalQuery ?? error.request.query,
 		}),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = deeplErrorMessage(error.status, error.statusText, body);
+	const providerBody = withoutEchoedValues(error.body);
+	const body = scrubSent(providerBody, sent);
+	const statusText = scrubSent(error.statusText, sent) as string;
+	const message = deeplErrorMessage(
+		error.status,
+		statusText,
+		providerBody,
+		sent,
+	);
 	return new ApiError(
 		{
 			...error.request,
@@ -272,7 +278,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -327,6 +333,7 @@ export function deeplErrorMessage(
 	status: number,
 	statusText: string,
 	body: unknown,
+	sent: SentString[] = [],
 ): string {
 	const fields =
 		typeof body === 'object' && body !== null && !Array.isArray(body)
@@ -343,7 +350,8 @@ export function deeplErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `DeepL ${status}: ${reason || statusText || 'request failed'}`;
+	const safeReason = reason ? (scrubSent(reason, sent) as string) : statusText;
+	const text = `DeepL ${status}: ${safeReason || 'request failed'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 

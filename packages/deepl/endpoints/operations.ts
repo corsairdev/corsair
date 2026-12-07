@@ -126,6 +126,7 @@ async function buildForm(
 	// `unknown` because the body fields are validated per operation.
 	body: Record<string, unknown>,
 	wire: (name: string) => string,
+	sensitive: string[],
 ): Promise<FormData> {
 	const files = fileFields(operation);
 	const form = new FormData();
@@ -145,7 +146,10 @@ async function buildForm(
 				operation.id === 'documents.translate' &&
 				['translation_memory_ids', 'glossary_ids'].includes(key)
 			) {
-				if (value.length > 0) form.append(key, value.join(','));
+				if (value.length > 0) {
+					form.append(key, value.join(','));
+					sensitive.push(...value.map(String));
+				}
 				continue;
 			}
 			for (const item of value) {
@@ -369,6 +373,7 @@ export function createDeepLOperation<Id extends DeepLOperationId>(
 			rawPathValues.add(pathParameters[field.wire] as string);
 		}
 
+		const sensitive = customerMapKeys(operation.input, parsedInput.data);
 		const request: DeepLRequest = {
 			method: operation.method,
 			path: operation.path,
@@ -384,7 +389,7 @@ export function createDeepLOperation<Id extends DeepLOperationId>(
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitive,
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -396,7 +401,7 @@ export function createDeepLOperation<Id extends DeepLOperationId>(
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		} else if (operation.request === 'multipart') {
-			request.body = await buildForm(operation, valid, wire);
+			request.body = await buildForm(operation, valid, wire, sensitive);
 		} else if (operation.request === 'form') {
 			const form = new URLSearchParams();
 			for (const [name, value] of Object.entries(body)) {
@@ -428,7 +433,7 @@ export function createDeepLOperation<Id extends DeepLOperationId>(
 			});
 			if (id === 'documents.download' && file.contentOmitted) {
 				throw new Error(
-					'DeepL returned a translated document that exceeded the inline file limit. Configure a Corsair file sink for larger downloads.',
+					'Corsair could not retain the translated document. DeepL permits one download per result. Restore file storage and start a new translation.',
 				);
 			}
 			response = file;
