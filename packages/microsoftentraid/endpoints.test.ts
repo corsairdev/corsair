@@ -624,6 +624,32 @@ describe('Microsoft Learn directory updates', () => {
 		});
 	});
 
+	it('scrubs a full sent name and email before masking other email addresses', async () => {
+		const displayName = 'Ada Example <ada@example.test>';
+		reply(400, {
+			error: {
+				code: 'BadRequest',
+				message: `Invalid value ${displayName}; contact admin@example.test`,
+			},
+		});
+		await expect(
+			endpointFor('users.update')(ctx(), {
+				userId: 'user-1',
+				displayName,
+			}),
+		).rejects.toMatchObject({
+			status: 400,
+			body: {
+				error: {
+					code: 'BadRequest',
+					message: 'Invalid value [REDACTED]; contact [REDACTED]',
+				},
+			},
+			message:
+				'MicrosoftEntraId 400: Invalid value [REDACTED]; contact [REDACTED]',
+		});
+	});
+
 	it('redacts email addresses returned only by Graph', async () => {
 		reply(400, {
 			error: {
