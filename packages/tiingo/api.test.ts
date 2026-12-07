@@ -4,8 +4,8 @@ import { tiingo } from './index';
 const key = process.env.TIINGO_API_KEY;
 
 if (!key)
-	console.warn(
-		'Skipping Tiingo live tests. Set TIINGO_API_KEY to enable them.',
+	process.stderr.write(
+		'Skipping Tiingo live tests. Set TIINGO_API_KEY to enable them.\n',
 	);
 
 (key ? describe : describe.skip)('Tiingo live API', () => {

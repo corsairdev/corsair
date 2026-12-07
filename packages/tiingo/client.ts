@@ -139,12 +139,7 @@ export const TIINGO_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	maxRetries: 3,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
-	headerNames: {
-		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
-	},
+	headerNames: { retryAfter: 'Retry-After' },
 };
 
 function mediaTypeFor(options: TiingoRequest): string | undefined {
@@ -186,17 +181,40 @@ export async function makeTiingoRequest(
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
-		headers: options.headers,
+		headers:
+			options.path === '/api/test/'
+				? { 'Content-Type': 'application/json', ...options.headers }
+				: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
-		return await request<unknown>(config, requestOptions, {
+		const body = await request<unknown>(config, requestOptions, {
 			rateLimitConfig: options.singleAttempt
 				? { ...TIINGO_RATE_LIMIT_CONFIG, maxRetries: 0 }
 				: TIINGO_RATE_LIMIT_CONFIG,
 		});
+		if (
+			options.path === '/api/test/' &&
+			typeof body === 'object' &&
+			body !== null &&
+			'message' in body &&
+			body.message === "'AUTHORIZATION header' was not set"
+		) {
+			throw new ApiError(
+				requestOptions,
+				{
+					url: `${base}/api/test/`,
+					ok: false,
+					status: 401,
+					statusText: 'Unauthorized',
+					body,
+				},
+				'Tiingo rejected the authorization header',
+			);
+		}
+		return body;
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(error, ctx.key, base, options.sensitive);
