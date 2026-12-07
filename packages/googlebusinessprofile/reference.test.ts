@@ -123,3 +123,37 @@ it('requests business.manage and refreshes the bearer token', async () => {
 		'https://www.googleapis.com/auth/business.manage',
 	]);
 });
+
+it('accepts a title-free validate-only location patch and a selector-based attributes list', async () => {
+	const http = mockHttp()
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(Response.json({ attributes: [] }));
+	const body = { websiteUri: 'https://example.test' };
+	await expect(
+		execute('locations.patch', ctx, {
+			name: 'locations/123',
+			updateMask: 'websiteUri',
+			validateOnly: true,
+			body,
+		}),
+	).resolves.toEqual({});
+	expectRequest(
+		http,
+		0,
+		'PATCH',
+		'https://mybusinessbusinessinformation.googleapis.com/v1/locations/123?updateMask=websiteUri&validateOnly=true',
+		body,
+	);
+	await expect(
+		execute('attributes.list', ctx, { showAll: true, regionCode: 'US' }),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		execute('attributes.list', ctx, { parent: 'locations/123' }),
+	).resolves.toEqual({ attributes: [] });
+	expectRequest(
+		http,
+		1,
+		'GET',
+		'https://mybusinessbusinessinformation.googleapis.com/v1/attributes?parent=locations/123',
+	);
+});

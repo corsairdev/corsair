@@ -25,8 +25,8 @@ import {
 } from './webhooks';
 
 const authConfig = {
-	oauth_2: { account: ['tenant_external_id', 'pubsub_subscription'] },
-	managed: { account: ['tenant_external_id', 'pubsub_subscription'] },
+	oauth_2: { account: ['pubsub_subscription'] },
+	managed: { account: ['pubsub_subscription'] },
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://oauth2.googleapis.com/token';
 const defaultAuthType = 'oauth_2' as const;
@@ -40,6 +40,7 @@ export type GoogleBusinessProfilePluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 	pubsub?: import('./webhooks').PubSubResolver;
 	pubsubSubscriptions?: readonly string[];
+	webhookHooks?: GoogleBusinessProfilePlugin<GoogleBusinessProfilePluginOptions>['webhookHooks'];
 };
 
 export type GoogleBusinessProfileContext = CorsairPluginContext<
@@ -99,6 +100,7 @@ export function googlebusinessprofile<
 		webhookSchemas,
 		pluginWebhookMatcher: createWebhookMatcher(options.pubsubSubscriptions),
 		pluginTenantWebhookMatcher,
+		webhookHooks: options.webhookHooks,
 		hooks: options.hooks,
 		errorHandlers: {
 			...builtIn,

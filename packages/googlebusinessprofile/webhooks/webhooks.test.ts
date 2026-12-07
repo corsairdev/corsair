@@ -54,7 +54,7 @@ it('authenticates the registered Pub/Sub subscription and preserves its decoded 
 		pubsub: (tenant: string | undefined) =>
 			tenant === 'business-tenant' ? expected : undefined,
 	};
-	const ctx = { options, tenantId: 'business-tenant' } as Parameters<
+	const ctx = { options, tenantId: 'business-tenant' } as unknown as Parameters<
 		typeof handler.handler
 	>[0];
 	const headers = { Authorization: signed(expected.audience) };

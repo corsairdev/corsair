@@ -117,7 +117,7 @@
           "parent": {
             "type": "string",
             "pattern": "^accounts/[^/]+$",
-            "description": "Required. The name of the account from which to retrieve a list of admins. `accounts/{account_id}/admins`.",
+            "description": "The account resource name, for example accounts/123.",
             "minLength": 1
           }
         },
@@ -208,13 +208,7 @@
             "properties": {
               "type": {
                 "type": "string",
-                "enum": [
-                  "ACCOUNT_TYPE_UNSPECIFIED",
-                  "PERSONAL",
-                  "LOCATION_GROUP",
-                  "USER_GROUP",
-                  "ORGANIZATION"
-                ],
+                "enum": ["LOCATION_GROUP", "USER_GROUP"],
                 "description": "Required. Contains the type of account. Accounts of type PERSONAL and ORGANIZATION cannot be created using this API."
               },
               "accountName": {
@@ -366,7 +360,7 @@
                 "description": "Immutable. The resource name, in the format `accounts/{account_id}`."
               }
             },
-            "required": ["type", "accountName", "primaryOwner"]
+            "required": []
           }
         },
         "required": ["name", "updateMask", "body"]
@@ -494,7 +488,8 @@
               "type": "string",
               "description": "Required. At least one name must be set. The GConcept ids the localized category names should be returned for. To return details for more than one category, repeat this parameter in the request."
             },
-            "description": "Required. At least one name must be set. The GConcept ids the localized category names should be returned for. To return details for more than one category, repeat this parameter in the request."
+            "description": "Required. At least one name must be set. The GConcept ids the localized category names should be returned for. To return details for more than one category, repeat this parameter in the request.",
+            "minItems": 1
           }
         },
         "required": ["languageCode", "view", "names"]
@@ -642,7 +637,8 @@
                 "description": "Text query to search for. The search results from a query string will be less accurate than if providing an exact location, but can provide more inexact matches."
               }
             },
-            "required": []
+            "required": [],
+            "oneOf": [["location", "query"]]
           }
         },
         "required": ["body"]
@@ -717,7 +713,7 @@
       "output": {
         "ref": "mybusinessaccountmanagement.Empty"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Declines the specified invitation.",
       "scopes": [],
       "empty": true
@@ -737,7 +733,7 @@
           "parent": {
             "type": "string",
             "pattern": "^accounts/[^/]+$",
-            "description": "Required. The name of the account from which the list of invitations is being retrieved. `accounts/{account_id}/invitations`",
+            "description": "The account resource name, for example accounts/123.",
             "minLength": 1
           },
           "filter": {
@@ -768,7 +764,7 @@
           "parent": {
             "type": "string",
             "pattern": "^locations/[^/]+$",
-            "description": "Required. The resource name of the location this admin is created for. `locations/{location_id}/admins`.",
+            "description": "The location resource name, for example locations/123.",
             "minLength": 1
           },
           "body": {
@@ -853,7 +849,7 @@
           "parent": {
             "type": "string",
             "pattern": "^locations/[^/]+$",
-            "description": "Required. The name of the location to list admins of. `locations/{location_id}/admins`.",
+            "description": "The location resource name, for example locations/123.",
             "minLength": 1
           }
         },
@@ -958,7 +954,7 @@
           },
           "body": {
             "type": "object",
-            "description": "A location. See the [help center article] (https://support.google.com/business/answer/3038177) for a detailed description of these fields, or the [category endpoint](/my-business/reference/rest/v4/categories) for a list of valid business categories.",
+            "description": "A location. See the [help center article] (https://support.google.com/business/answer/3038177) for a detailed description of these fields, or the [category endpoint](https://developers.google.com/my-business/reference/rest/v4/categories) for a list of valid business categories.",
             "properties": {
               "storefrontAddress": {
                 "ref": "mybusinessbusinessinformation.PostalAddress"
@@ -1032,6 +1028,15 @@
                 "description": "Optional. A collection of free-form strings to allow you to tag your business. These labels are NOT user facing; only you can see them. Must be between 1-255 characters per label.",
                 "items": {
                   "type": "string"
+                }
+              },
+              "metadata": {
+                "type": "object",
+                "properties": {
+                  "placeId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
                 }
               }
             },
@@ -1252,7 +1257,7 @@
           },
           "body": {
             "type": "object",
-            "description": "A location. See the [help center article] (https://support.google.com/business/answer/3038177) for a detailed description of these fields, or the [category endpoint](/my-business/reference/rest/v4/categories) for a list of valid business categories.",
+            "description": "A location. See the [help center article] (https://support.google.com/business/answer/3038177) for a detailed description of these fields, or the [category endpoint](https://developers.google.com/my-business/reference/rest/v4/categories) for a list of valid business categories.",
             "properties": {
               "storefrontAddress": {
                 "ref": "mybusinessbusinessinformation.PostalAddress"
@@ -1329,7 +1334,7 @@
                 }
               }
             },
-            "required": ["title"]
+            "required": []
           }
         },
         "required": ["updateMask", "name", "body"]
@@ -1339,7 +1344,8 @@
       },
       "risk": "destructive",
       "description": "Updates the specified location.",
-      "scopes": []
+      "scopes": [],
+      "emptyWhen": "validateOnly"
     },
     "locations.transfer": {
       "specId": "mybusinessaccountmanagement.locations.transfer",
@@ -1684,7 +1690,7 @@
     },
     "mybusinessbusinessinformation.Location": {
       "type": "object",
-      "description": "A location. See the [help center article] (https://support.google.com/business/answer/3038177) for a detailed description of these fields, or the [category endpoint](/my-business/reference/rest/v4/categories) for a list of valid business categories.",
+      "description": "A location. See the [help center article] (https://support.google.com/business/answer/3038177) for a detailed description of these fields, or the [category endpoint](https://developers.google.com/my-business/reference/rest/v4/categories) for a list of valid business categories.",
       "properties": {
         "storefrontAddress": {
           "ref": "mybusinessbusinessinformation.PostalAddress"
@@ -2819,7 +2825,7 @@
     },
     "mybusinessbusinessinformation.Location": {
       "type": "object",
-      "description": "A location. See the [help center article] (https://support.google.com/business/answer/3038177) for a detailed description of these fields, or the [category endpoint](/my-business/reference/rest/v4/categories) for a list of valid business categories.",
+      "description": "A location. See the [help center article] (https://support.google.com/business/answer/3038177) for a detailed description of these fields, or the [category endpoint](https://developers.google.com/my-business/reference/rest/v4/categories) for a list of valid business categories.",
       "properties": {
         "storefrontAddress": {
           "ref": "mybusinessbusinessinformation.PostalAddress"

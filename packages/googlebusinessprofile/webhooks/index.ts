@@ -40,7 +40,9 @@ const received: CorsairWebhook<
 	match: (request) => readPush(request.body) !== undefined,
 	handler: async (ctx, { headers, payload }) => {
 		const delivery = readPush(payload);
-		const expected = await ctx.options.pubsub?.(ctx.tenantId);
+		const expected =
+			delivery &&
+			(await ctx.options.pubsub?.(ctx.tenantId, delivery.subscription));
 		if (
 			!delivery ||
 			!expected ||

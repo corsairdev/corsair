@@ -206,12 +206,7 @@ export type GoogleBusinessProfileEndpointInputs = {
 	};
 	'accounts.create': {
 		body: {
-			type:
-				| 'ACCOUNT_TYPE_UNSPECIFIED'
-				| 'PERSONAL'
-				| 'LOCATION_GROUP'
-				| 'USER_GROUP'
-				| 'ORGANIZATION';
+			type: 'LOCATION_GROUP' | 'USER_GROUP';
 			accountName: string;
 			primaryOwner: string;
 			name?: string;
@@ -229,14 +224,14 @@ export type GoogleBusinessProfileEndpointInputs = {
 		validateOnly?: boolean;
 		updateMask: string;
 		body: {
-			type:
+			type?:
 				| 'ACCOUNT_TYPE_UNSPECIFIED'
 				| 'PERSONAL'
 				| 'LOCATION_GROUP'
 				| 'USER_GROUP'
 				| 'ORGANIZATION';
-			accountName: string;
-			primaryOwner: string;
+			accountName?: string;
+			primaryOwner?: string;
 			name?: string;
 		};
 	};
@@ -273,8 +268,8 @@ export type GoogleBusinessProfileEndpointInputs = {
 			query?: string;
 		};
 	};
-	'invitations.accept': { name: string; body?: {} };
-	'invitations.decline': { name: string; body?: {} };
+	'invitations.accept': { name: string; body?: Record<string, never> };
+	'invitations.decline': { name: string; body?: Record<string, never> };
 	'invitations.list': { parent: string; filter?: string };
 	'locations.admins.create': {
 		parent: string;
@@ -331,6 +326,7 @@ export type GoogleBusinessProfileEndpointInputs = {
 			serviceItems?: Array<In_mybusinessbusinessinformation_ServiceItem>;
 			name?: string;
 			labels?: Array<string>;
+			metadata?: { placeId?: string };
 		};
 	};
 	'locations.delete': { name: string };
@@ -355,7 +351,7 @@ export type GoogleBusinessProfileEndpointInputs = {
 			storeCode?: string;
 			profile?: In_mybusinessbusinessinformation_Profile;
 			regularHours?: In_mybusinessbusinessinformation_BusinessHours;
-			title: string;
+			title?: string;
 			adWordsLocationExtensions?: In_mybusinessbusinessinformation_AdWordsLocationExtensions;
 			categories?: In_mybusinessbusinessinformation_Categories;
 			websiteUri?: string;

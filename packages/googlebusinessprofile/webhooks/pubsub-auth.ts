@@ -59,6 +59,7 @@ export type PubSubOptions = {
 
 export type PubSubResolver = (
 	tenantId: string | undefined,
+	subscription: string,
 ) => PubSubOptions | undefined | Promise<PubSubOptions | undefined>;
 
 export async function verifyPubSub(
@@ -97,7 +98,7 @@ export async function verifyPubSub(
 		keySet = await fetchKeys();
 		jwk = keySet.keys.find(({ kid }) => kid === header.kid);
 	}
-	if (!jwk) return false;
+	if (!jwk || claims.exp <= Date.now() / 1000) return false;
 	return verify(
 		'RSA-SHA256',
 		Buffer.from(`${protectedHeader}.${payload}`),

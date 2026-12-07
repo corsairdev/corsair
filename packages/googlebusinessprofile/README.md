@@ -28,7 +28,7 @@ pnpm add @corsair-dev/googlebusinessprofile
 | `chains.search` | `googlebusinessprofile.api.chains.search` | `read` | Searches the chain based on chain name. |
 | `googleLocations.search` | `googlebusinessprofile.api.googleLocations.search` | `read` | Search all of the possible locations that are a match to the specified request. |
 | `invitations.accept` | `googlebusinessprofile.api.invitations.accept` | `destructive` | Accepts the specified invitation. |
-| `invitations.decline` | `googlebusinessprofile.api.invitations.decline` | `write` | Declines the specified invitation. |
+| `invitations.decline` | `googlebusinessprofile.api.invitations.decline` | `destructive` | Declines the specified invitation. |
 | `invitations.list` | `googlebusinessprofile.api.invitations.list` | `read` | Lists pending invitations for the specified account. |
 | `locations.admins.create` | `googlebusinessprofile.api.locations.admins.create` | `destructive` | Invites the specified user to become an administrator for the specified location. The invitee must accept the invitation in order to be granted access to the location. See AcceptInvitation to programmatically accept an invitation. |
 | `locations.admins.delete` | `googlebusinessprofile.api.locations.admins.delete` | `destructive` | Removes the specified admin as a manager of the specified location. |
