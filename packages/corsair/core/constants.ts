@@ -694,6 +694,7 @@ export const BaseProviders = [
 	'sensibo',
 	'sentry',
 	'serpapi',
+	'serper',
 	'serply',
 	'servicem8',
 	'servicenow',
@@ -1566,6 +1567,7 @@ export const ProviderDisplayNames = {
 	sensibo: 'Sensibo',
 	sentry: 'Sentry',
 	serpapi: 'Serpapi',
+	serper: 'Serper',
 	serply: 'Serply',
 	servicem8: 'ServiceM8',
 	servicenow: 'ServiceNow',
@@ -2445,6 +2447,7 @@ export type AllProviders =
 	| 'sensibo'
 	| 'sentry'
 	| 'serpapi'
+	| 'serper'
 	| 'serply'
 	| 'servicem8'
 	| 'servicenow'
