@@ -12,10 +12,15 @@ const timestamp = z.iso
 	.datetime({ offset: true })
 	.or(z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?[+-]\d{4}$/));
 
-const fieldEvent = z.object({
-	employees: z.array(z.object({ action: actions, timestamp })).min(1),
+const fieldEvent = z.looseObject({
+	employees: z.array(
+		z.looseObject({ action: actions, timestamp: timestamp.nullish() }),
+	),
 });
-const eventMetadata = z.object({ timestamp });
+const eventMetadata = z.looseObject({
+	timestamp: timestamp.nullish(),
+	data: z.record(z.string(), z.unknown()).nullish(),
+});
 
 function header(headers: RawWebhookRequest['headers'], name: string) {
 	for (const [field, value] of Object.entries(headers)) {
@@ -88,19 +93,13 @@ function webhook<T extends z.ZodType>(
 const created = eventMetadata.extend({ type: z.literal('employee.created') });
 const updated = eventMetadata.extend({ type: z.literal('employee.updated') });
 const deleted = eventMetadata.extend({ type: z.literal('employee.deleted') });
-const fieldsChanged = fieldEvent.transform(({ employees }) => ({
-	changes: employees.map(({ action, timestamp }) => ({ action, timestamp })),
-}));
-const changes = z.object({
-	changes: z.array(z.object({ action: actions, timestamp })).min(1),
-});
 
 export const bamboohrWebhooksNested = {
 	employees: {
 		created: webhook(created),
 		updated: webhook(updated),
 		deleted: webhook(deleted),
-		fieldsChanged: webhook(fieldsChanged),
+		fieldsChanged: webhook(fieldEvent),
 	},
 };
 
@@ -125,6 +124,6 @@ export const bamboohrWebhookSchemas = {
 	},
 	'employees.fieldsChanged': {
 		description: 'BambooHR delivered a batch of field-based employee changes.',
-		payload: changes,
+		payload: fieldEvent,
 	},
 };

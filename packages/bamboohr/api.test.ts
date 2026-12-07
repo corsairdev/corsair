@@ -18,10 +18,9 @@ if (!credentials)
 			options: credentials,
 			db: {},
 		} as BambooHRContext;
-		const result = await createBambooHROperation('employees.listEmployees')(
-			ctx,
-			{ page: { limit: 1 } },
-		);
+		const result = await createBambooHROperation('employees.list')(ctx, {
+			page: { limit: 1 },
+		});
 		expect(result).toEqual(
 			expect.objectContaining({ data: expect.any(Array) }),
 		);

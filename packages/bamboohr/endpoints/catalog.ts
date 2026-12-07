@@ -87,12 +87,12 @@ export const bamboohrEndpointsNested = {
 	},
 	employees: {
 		billedStandardContractorIds: op('employees.billedStandardContractorIds'),
-		createEmployee: op('employees.createEmployee'),
+		create: op('employees.create'),
+		get: op('employees.get'),
 		getCompanyInformation: op('employees.getCompanyInformation'),
-		getEmployee: op('employees.getEmployee'),
 		getEmployeesDirectory: op('employees.getEmployeesDirectory'),
-		listEmployees: op('employees.listEmployees'),
-		updateEmployee: op('employees.updateEmployee'),
+		list: op('employees.list'),
+		update: op('employees.update'),
 	},
 	fieldMetadata: {
 		listFields: op('fieldMetadata.listFields'),
@@ -174,35 +174,30 @@ export const bamboohrEndpointsNested = {
 		uploadEmployeePhoto: op('photos.uploadEmployeePhoto'),
 	},
 	scheduling: {
-		schedulingApproveShiftClaim: op('scheduling.schedulingApproveShiftClaim'),
-		schedulingCreateSchedule: op('scheduling.schedulingCreateSchedule'),
-		schedulingCreateShift: op('scheduling.schedulingCreateShift'),
-		schedulingCreateShiftClaim: op('scheduling.schedulingCreateShiftClaim'),
-		schedulingDeclineShiftClaim: op('scheduling.schedulingDeclineShiftClaim'),
-		schedulingDeleteSchedule: op('scheduling.schedulingDeleteSchedule'),
-		schedulingDeleteShift: op('scheduling.schedulingDeleteShift'),
-		schedulingEvaluateShiftClaims: op(
-			'scheduling.schedulingEvaluateShiftClaims',
-		),
-		schedulingGetSchedule: op('scheduling.schedulingGetSchedule'),
-		schedulingGetShift: op('scheduling.schedulingGetShift'),
-		schedulingListOpenShifts: op('scheduling.schedulingListOpenShifts'),
-		schedulingListSchedules: op('scheduling.schedulingListSchedules'),
-		schedulingListShiftAssessments: op(
-			'scheduling.schedulingListShiftAssessments',
-		),
-		schedulingListShiftClaims: op('scheduling.schedulingListShiftClaims'),
-		schedulingListShifts: op('scheduling.schedulingListShifts'),
-		schedulingListTimezones: op('scheduling.schedulingListTimezones'),
-		schedulingPublishShifts: op('scheduling.schedulingPublishShifts'),
-		schedulingUpdateSchedule: op('scheduling.schedulingUpdateSchedule'),
-		schedulingUpdateShift: op('scheduling.schedulingUpdateShift'),
-		schedulingWithdrawShiftClaim: op('scheduling.schedulingWithdrawShiftClaim'),
+		approveShiftClaim: op('scheduling.approveShiftClaim'),
+		createSchedule: op('scheduling.createSchedule'),
+		createShift: op('scheduling.createShift'),
+		createShiftClaim: op('scheduling.createShiftClaim'),
+		declineShiftClaim: op('scheduling.declineShiftClaim'),
+		deleteSchedule: op('scheduling.deleteSchedule'),
+		deleteShift: op('scheduling.deleteShift'),
+		evaluateShiftClaims: op('scheduling.evaluateShiftClaims'),
+		getSchedule: op('scheduling.getSchedule'),
+		getShift: op('scheduling.getShift'),
+		listOpenShifts: op('scheduling.listOpenShifts'),
+		listSchedules: op('scheduling.listSchedules'),
+		listShiftAssessments: op('scheduling.listShiftAssessments'),
+		listShiftClaims: op('scheduling.listShiftClaims'),
+		listShifts: op('scheduling.listShifts'),
+		listTimezones: op('scheduling.listTimezones'),
+		publishShifts: op('scheduling.publishShifts'),
+		updateSchedule: op('scheduling.updateSchedule'),
+		updateShift: op('scheduling.updateShift'),
+		withdrawShiftClaim: op('scheduling.withdrawShiftClaim'),
 	},
 	timeOff: {
 		adjustTimeOffBalance: op('timeOff.adjustTimeOffBalance'),
 		assignEmployeeTimeOffPolicy: op('timeOff.assignEmployeeTimeOffPolicy'),
-		assignTimeOffPolicies: op('timeOff.assignTimeOffPolicies'),
 		createTimeOffCategory: op('timeOff.createTimeOffCategory'),
 		createTimeOffHistory: op('timeOff.createTimeOffHistory'),
 		createTimeOffPolicy: op('timeOff.createTimeOffPolicy'),
@@ -221,9 +216,8 @@ export const bamboohrEndpointsNested = {
 		getTimeOffPolicy: op('timeOff.getTimeOffPolicy'),
 		getTimeOffRequest: op('timeOff.getTimeOffRequest'),
 		listEmployeeTimeOffPolicies: op('timeOff.listEmployeeTimeOffPolicies'),
-		listEmployeeTimeOffPoliciesV11: op(
-			'timeOff.listEmployeeTimeOffPoliciesV11',
-		),
+		listPolicyAccrualStarts: op('timeOff.listPolicyAccrualStarts'),
+		listPolicyAccrualStartsV11: op('timeOff.listPolicyAccrualStartsV11'),
 		listTimeOffPolicies: op('timeOff.listTimeOffPolicies'),
 		listTimeOffPoliciesLegacy: op('timeOff.listTimeOffPoliciesLegacy'),
 		listTimeOffPolicyVersions: op('timeOff.listTimeOffPolicyVersions'),
@@ -276,12 +270,8 @@ export const bamboohrEndpointsNested = {
 		),
 		deleteTimeTrackingImport: op('timeTracking.deleteTimeTrackingImport'),
 		deleteTimeTrackingKiosk: op('timeTracking.deleteTimeTrackingKiosk'),
-		deleteTimesheetClockEntriesViaPost: op(
-			'timeTracking.deleteTimesheetClockEntriesViaPost',
-		),
-		deleteTimesheetHourEntriesViaPost: op(
-			'timeTracking.deleteTimesheetHourEntriesViaPost',
-		),
+		deleteTimesheetClockEntries: op('timeTracking.deleteTimesheetClockEntries'),
+		deleteTimesheetHourEntries: op('timeTracking.deleteTimesheetHourEntries'),
 		executeTimeTrackingImport: op('timeTracking.executeTimeTrackingImport'),
 		getClockEntry: op('timeTracking.getClockEntry'),
 		getHourEntry: op('timeTracking.getHourEntry'),
@@ -345,14 +335,14 @@ export const bamboohrEndpointsNested = {
 		updateTrainingType: op('training.updateTrainingType'),
 	},
 	webhooks: {
-		createWebhook: op('webhooks.createWebhook'),
-		deleteWebhook: op('webhooks.deleteWebhook'),
+		create: op('webhooks.create'),
+		delete: op('webhooks.delete'),
+		get: op('webhooks.get'),
 		getPostFields: op('webhooks.getPostFields'),
-		getWebhook: op('webhooks.getWebhook'),
+		list: op('webhooks.list'),
 		listMonitorFields: op('webhooks.listMonitorFields'),
 		listWebhookLogs: op('webhooks.listWebhookLogs'),
-		listWebhooks: op('webhooks.listWebhooks'),
-		updateWebhook: op('webhooks.updateWebhook'),
+		update: op('webhooks.update'),
 	},
 } as const;
 
@@ -504,16 +494,16 @@ export const bamboohrEndpointSchemas = {
 	'employees.billedStandardContractorIds': bamboohrSchemaEntry(
 		'employees.billedStandardContractorIds',
 	),
-	'employees.createEmployee': bamboohrSchemaEntry('employees.createEmployee'),
+	'employees.create': bamboohrSchemaEntry('employees.create'),
+	'employees.get': bamboohrSchemaEntry('employees.get'),
 	'employees.getCompanyInformation': bamboohrSchemaEntry(
 		'employees.getCompanyInformation',
 	),
-	'employees.getEmployee': bamboohrSchemaEntry('employees.getEmployee'),
 	'employees.getEmployeesDirectory': bamboohrSchemaEntry(
 		'employees.getEmployeesDirectory',
 	),
-	'employees.listEmployees': bamboohrSchemaEntry('employees.listEmployees'),
-	'employees.updateEmployee': bamboohrSchemaEntry('employees.updateEmployee'),
+	'employees.list': bamboohrSchemaEntry('employees.list'),
+	'employees.update': bamboohrSchemaEntry('employees.update'),
 	'fieldMetadata.listFields': bamboohrSchemaEntry('fieldMetadata.listFields'),
 	'fieldMetadata.listListFields': bamboohrSchemaEntry(
 		'fieldMetadata.listListFields',
@@ -651,74 +641,45 @@ export const bamboohrEndpointSchemas = {
 	'photos.uploadEmployeePhoto': bamboohrSchemaEntry(
 		'photos.uploadEmployeePhoto',
 	),
-	'scheduling.schedulingApproveShiftClaim': bamboohrSchemaEntry(
-		'scheduling.schedulingApproveShiftClaim',
+	'scheduling.approveShiftClaim': bamboohrSchemaEntry(
+		'scheduling.approveShiftClaim',
 	),
-	'scheduling.schedulingCreateSchedule': bamboohrSchemaEntry(
-		'scheduling.schedulingCreateSchedule',
+	'scheduling.createSchedule': bamboohrSchemaEntry('scheduling.createSchedule'),
+	'scheduling.createShift': bamboohrSchemaEntry('scheduling.createShift'),
+	'scheduling.createShiftClaim': bamboohrSchemaEntry(
+		'scheduling.createShiftClaim',
 	),
-	'scheduling.schedulingCreateShift': bamboohrSchemaEntry(
-		'scheduling.schedulingCreateShift',
+	'scheduling.declineShiftClaim': bamboohrSchemaEntry(
+		'scheduling.declineShiftClaim',
 	),
-	'scheduling.schedulingCreateShiftClaim': bamboohrSchemaEntry(
-		'scheduling.schedulingCreateShiftClaim',
+	'scheduling.deleteSchedule': bamboohrSchemaEntry('scheduling.deleteSchedule'),
+	'scheduling.deleteShift': bamboohrSchemaEntry('scheduling.deleteShift'),
+	'scheduling.evaluateShiftClaims': bamboohrSchemaEntry(
+		'scheduling.evaluateShiftClaims',
 	),
-	'scheduling.schedulingDeclineShiftClaim': bamboohrSchemaEntry(
-		'scheduling.schedulingDeclineShiftClaim',
+	'scheduling.getSchedule': bamboohrSchemaEntry('scheduling.getSchedule'),
+	'scheduling.getShift': bamboohrSchemaEntry('scheduling.getShift'),
+	'scheduling.listOpenShifts': bamboohrSchemaEntry('scheduling.listOpenShifts'),
+	'scheduling.listSchedules': bamboohrSchemaEntry('scheduling.listSchedules'),
+	'scheduling.listShiftAssessments': bamboohrSchemaEntry(
+		'scheduling.listShiftAssessments',
 	),
-	'scheduling.schedulingDeleteSchedule': bamboohrSchemaEntry(
-		'scheduling.schedulingDeleteSchedule',
+	'scheduling.listShiftClaims': bamboohrSchemaEntry(
+		'scheduling.listShiftClaims',
 	),
-	'scheduling.schedulingDeleteShift': bamboohrSchemaEntry(
-		'scheduling.schedulingDeleteShift',
-	),
-	'scheduling.schedulingEvaluateShiftClaims': bamboohrSchemaEntry(
-		'scheduling.schedulingEvaluateShiftClaims',
-	),
-	'scheduling.schedulingGetSchedule': bamboohrSchemaEntry(
-		'scheduling.schedulingGetSchedule',
-	),
-	'scheduling.schedulingGetShift': bamboohrSchemaEntry(
-		'scheduling.schedulingGetShift',
-	),
-	'scheduling.schedulingListOpenShifts': bamboohrSchemaEntry(
-		'scheduling.schedulingListOpenShifts',
-	),
-	'scheduling.schedulingListSchedules': bamboohrSchemaEntry(
-		'scheduling.schedulingListSchedules',
-	),
-	'scheduling.schedulingListShiftAssessments': bamboohrSchemaEntry(
-		'scheduling.schedulingListShiftAssessments',
-	),
-	'scheduling.schedulingListShiftClaims': bamboohrSchemaEntry(
-		'scheduling.schedulingListShiftClaims',
-	),
-	'scheduling.schedulingListShifts': bamboohrSchemaEntry(
-		'scheduling.schedulingListShifts',
-	),
-	'scheduling.schedulingListTimezones': bamboohrSchemaEntry(
-		'scheduling.schedulingListTimezones',
-	),
-	'scheduling.schedulingPublishShifts': bamboohrSchemaEntry(
-		'scheduling.schedulingPublishShifts',
-	),
-	'scheduling.schedulingUpdateSchedule': bamboohrSchemaEntry(
-		'scheduling.schedulingUpdateSchedule',
-	),
-	'scheduling.schedulingUpdateShift': bamboohrSchemaEntry(
-		'scheduling.schedulingUpdateShift',
-	),
-	'scheduling.schedulingWithdrawShiftClaim': bamboohrSchemaEntry(
-		'scheduling.schedulingWithdrawShiftClaim',
+	'scheduling.listShifts': bamboohrSchemaEntry('scheduling.listShifts'),
+	'scheduling.listTimezones': bamboohrSchemaEntry('scheduling.listTimezones'),
+	'scheduling.publishShifts': bamboohrSchemaEntry('scheduling.publishShifts'),
+	'scheduling.updateSchedule': bamboohrSchemaEntry('scheduling.updateSchedule'),
+	'scheduling.updateShift': bamboohrSchemaEntry('scheduling.updateShift'),
+	'scheduling.withdrawShiftClaim': bamboohrSchemaEntry(
+		'scheduling.withdrawShiftClaim',
 	),
 	'timeOff.adjustTimeOffBalance': bamboohrSchemaEntry(
 		'timeOff.adjustTimeOffBalance',
 	),
 	'timeOff.assignEmployeeTimeOffPolicy': bamboohrSchemaEntry(
 		'timeOff.assignEmployeeTimeOffPolicy',
-	),
-	'timeOff.assignTimeOffPolicies': bamboohrSchemaEntry(
-		'timeOff.assignTimeOffPolicies',
 	),
 	'timeOff.createTimeOffCategory': bamboohrSchemaEntry(
 		'timeOff.createTimeOffCategory',
@@ -762,8 +723,11 @@ export const bamboohrEndpointSchemas = {
 	'timeOff.listEmployeeTimeOffPolicies': bamboohrSchemaEntry(
 		'timeOff.listEmployeeTimeOffPolicies',
 	),
-	'timeOff.listEmployeeTimeOffPoliciesV11': bamboohrSchemaEntry(
-		'timeOff.listEmployeeTimeOffPoliciesV11',
+	'timeOff.listPolicyAccrualStarts': bamboohrSchemaEntry(
+		'timeOff.listPolicyAccrualStarts',
+	),
+	'timeOff.listPolicyAccrualStartsV11': bamboohrSchemaEntry(
+		'timeOff.listPolicyAccrualStartsV11',
 	),
 	'timeOff.listTimeOffPolicies': bamboohrSchemaEntry(
 		'timeOff.listTimeOffPolicies',
@@ -861,11 +825,11 @@ export const bamboohrEndpointSchemas = {
 	'timeTracking.deleteTimeTrackingKiosk': bamboohrSchemaEntry(
 		'timeTracking.deleteTimeTrackingKiosk',
 	),
-	'timeTracking.deleteTimesheetClockEntriesViaPost': bamboohrSchemaEntry(
-		'timeTracking.deleteTimesheetClockEntriesViaPost',
+	'timeTracking.deleteTimesheetClockEntries': bamboohrSchemaEntry(
+		'timeTracking.deleteTimesheetClockEntries',
 	),
-	'timeTracking.deleteTimesheetHourEntriesViaPost': bamboohrSchemaEntry(
-		'timeTracking.deleteTimesheetHourEntriesViaPost',
+	'timeTracking.deleteTimesheetHourEntries': bamboohrSchemaEntry(
+		'timeTracking.deleteTimesheetHourEntries',
 	),
 	'timeTracking.executeTimeTrackingImport': bamboohrSchemaEntry(
 		'timeTracking.executeTimeTrackingImport',
@@ -1002,16 +966,16 @@ export const bamboohrEndpointSchemas = {
 	'training.updateTrainingType': bamboohrSchemaEntry(
 		'training.updateTrainingType',
 	),
-	'webhooks.createWebhook': bamboohrSchemaEntry('webhooks.createWebhook'),
-	'webhooks.deleteWebhook': bamboohrSchemaEntry('webhooks.deleteWebhook'),
+	'webhooks.create': bamboohrSchemaEntry('webhooks.create'),
+	'webhooks.delete': bamboohrSchemaEntry('webhooks.delete'),
+	'webhooks.get': bamboohrSchemaEntry('webhooks.get'),
 	'webhooks.getPostFields': bamboohrSchemaEntry('webhooks.getPostFields'),
-	'webhooks.getWebhook': bamboohrSchemaEntry('webhooks.getWebhook'),
+	'webhooks.list': bamboohrSchemaEntry('webhooks.list'),
 	'webhooks.listMonitorFields': bamboohrSchemaEntry(
 		'webhooks.listMonitorFields',
 	),
 	'webhooks.listWebhookLogs': bamboohrSchemaEntry('webhooks.listWebhookLogs'),
-	'webhooks.listWebhooks': bamboohrSchemaEntry('webhooks.listWebhooks'),
-	'webhooks.updateWebhook': bamboohrSchemaEntry('webhooks.updateWebhook'),
+	'webhooks.update': bamboohrSchemaEntry('webhooks.update'),
 } satisfies RequiredPluginEndpointSchemas<typeof bamboohrEndpointsNested>;
 
 export const bamboohrEndpointMeta = {
@@ -1113,7 +1077,7 @@ export const bamboohrEndpointMeta = {
 	'benefits.listEmployeeBenefits': {
 		riskLevel: 'read',
 		description:
-			"Returns current and scheduled-future benefit enrollment records, grouped by employee. The response is a JSON object with a single `employeeBenefits` array where each entry contains the internal employee ID, the employee's current pay frequency (null when no pay schedule is set), and an `employeeBenefit` array of per-plan records that includes both the current enrollment record and any scheduled future-change records for that plan. Each record includes enrollment status, deduction date range, currency, occurrences-per-year, and the full employee/employer cost-sharing fields. A JSON request body with a `filters` object is required, and the `filters` object must contain at least one of `employeeId`, `companyBenefitId`, or `enrollmentStatusEffectiveDate`. Any combination is accepted. Providing no `filters` object or an empty `filters` object returns a 400 validation error. Filtering by `companyBenefitId` or `enrollmentStatusEffectiveDate` returns enrollments for every accessible employee, ",
+			"Returns current and scheduled-future benefit enrollment records, grouped by employee. The response is a JSON object with a single `employeeBenefits` array where each entry contains the internal employee ID, the employee's current pay frequency (null when no pay schedule is set), and an `employeeBenefit` array of per-plan records that includes both the current enrollment record and any scheduled future-change records for that plan. Each record includes enrollment status, deduction date range, currency, occurrences-per-year, and the full employee/employer cost-sharing fields. A JSON request body with a `filters` object is required, and the `filters` object must contain at least one of `employeeId`, `companyBenefitId`, or `enrollmentStatusEffectiveDate`. Any combination is accepted. Providing no `filters` object or an empty `filters` object returns a 400 validation error. Filtering by `companyBenefitId` or `enrollmentStatusEffectiveDate` returns enrollments for every accessible employee,",
 	},
 	'benefits.listEmployeeDependents': {
 		riskLevel: 'read',
@@ -1189,7 +1153,7 @@ export const bamboohrEndpointMeta = {
 	'customReports.getReportById': {
 		riskLevel: 'read',
 		description:
-			'Executes a saved custom report and returns its data using the report\'s configured fields and filters. The `data` array contains employee record objects whose keys are determined by the fields selected when the report was created — each object is a flat key-value map where keys are field names (e.g. `firstName`, `status`, `hireDate`) and values are strings or `null`. The `aggregations` array is empty unless the report\'s underlying dataset configuration includes aggregation rules. Use "List Reports" to discover available report IDs. Response shape: Each element of `data` is a flat key-value object — field values are top-level keys (e.g. `row["firstName"]`). This differs from `get-data-from-dataset-v2`, where field values are nested under a `fields` key (e.g. `row["fields"]["firstName"]`). The top-level `fields` array lists the report\'s columns in the order the report shows them. Each entry\'s `name` is the key that column uses in every `data` record, and `label` is the column heading the ',
+			'Executes a saved custom report and returns its data using the report\'s configured fields and filters. The `data` array contains employee record objects whose keys are determined by the fields selected when the report was created — each object is a flat key-value map where keys are field names (e.g. `firstName`, `status`, `hireDate`) and values are strings or `null`. The `aggregations` array is empty unless the report\'s underlying dataset configuration includes aggregation rules. Use "List Reports" to discover available report IDs. Response shape: Each element of `data` is a flat key-value object — field values are top-level keys (e.g. `row["firstName"]`). This differs from `get-data-from-dataset-v2`, where field values are nested under a `fields` key (e.g. `row["fields"]["firstName"]`). The top-level `fields` array lists the report\'s columns in the order the report shows them. Each entry\'s `name` is the key that column uses in every `data` record, and `label` is the column heading the',
 	},
 	'customReports.listReports': {
 		riskLevel: 'read',
@@ -1273,32 +1237,32 @@ export const bamboohrEndpointMeta = {
 		description:
 			"Returns a cursor-paginated list of employee ids who are billed standard contractors: Bamboo's seeded Contractor status, or the official Contractor employment type, at a company with the contractor product. Only ids the caller can see are included. Pagination matches List Employees (`page[limit]`, `page[after]`, `page[before]`). Returns an empty list when CONTRACTOR_PRODUCT is off, the company does not have the contractor tool, or none of the visible employees are billed contractors. OAuth Scopes: employee, employee:job",
 	},
-	'employees.createEmployee': {
+	'employees.create': {
 		riskLevel: 'write',
 		description:
 			'Create a new employee. At minimum, provide a first name and last name in a JSON object or XML document. The request body schema lists commonly used fields, but any valid writable employee field name may be included as a key. To discover available field names, call **List Fields** (`list-fields`). Unlike Update Employee, creating accepts `employmentType` and `terminationDate` rather than rejecting them, but silently ignores their values: the employee is created without them. Set the employment type afterwards through the `employmentStatus` table. This endpoint does not upload, set, or remove the employee profile photo. Photo-related keys (e.g. `photo`, `photoUrl`) included in the body are silently ignored: the request still creates the employee and returns 201, but no photo is attached. After creation, use the Upload Employee Photo endpoint (`upload-employee-photo`) to attach a profile photo. AI connectors cannot use that endpoint reliably and should redirect the user to the BambooHR we',
+	},
+	'employees.get': {
+		riskLevel: 'read',
+		description:
+			"Returns a single employee record as a JSON object (or XML when `Accept: application/xml`). The `id` field is always present and is returned as a string; it is the internal employee ID — see the `id` and `employeeNumber` field documentation in the response schema for the distinction between the internal ID and the editable Employee # value. Pass the id `0` to read the authenticated caller's own record. **Requesting fields.** Every other field is included only when explicitly named in the `fields` query parameter. With no `fields` parameter, the response contains only `id` — there is no implicit default field set. Field names come from List Fields (`list-fields`), which also exposes custom-field aliases usable here. The maximum number of fields per request is 400. **Field-name vocabulary.** The names used here differ from the `employee` dataset (queried via Get Data from Dataset (v2) (`get-data-from-dataset-v2`)): this endpoint uses short names (`workEmail`, `jobTitle`, `department`, `su",
 	},
 	'employees.getCompanyInformation': {
 		riskLevel: 'read',
 		description:
 			"Returns basic profile information for the company, including its legal name, display name, primary address, contact phone number, BambooHR subdomain, and configured timezone. For companies using BambooHR Payroll, the legal name and address are sourced from the active payroll client metadata; for all other companies, the data comes from the company's account settings. This information is treated as non-sensitive, publicly-derivable business information (comparable to what's on public business registries or a paycheck) and is available to any authenticated caller holding the company:info scope, regardless of admin status. OAuth Scopes: company:info",
 	},
-	'employees.getEmployee': {
-		riskLevel: 'read',
-		description:
-			"Returns a single employee record as a JSON object (or XML when `Accept: application/xml`). The `id` field is always present and is returned as a string; it is the internal employee ID — see the `id` and `employeeNumber` field documentation in the response schema for the distinction between the internal ID and the editable Employee # value. Pass the id `0` to read the authenticated caller's own record. **Requesting fields.** Every other field is included only when explicitly named in the `fields` query parameter. With no `fields` parameter, the response contains only `id` — there is no implicit default field set. Field names come from List Fields (`list-fields`), which also exposes custom-field aliases usable here. The maximum number of fields per request is 400. **Field-name vocabulary.** The names used here differ from the `employee` dataset (queried via Get Data from Dataset (v2) (`get-data-from-dataset-v2`)): this endpoint uses short names (`workEmail`, `jobTitle`, `department`, `su",
-	},
 	'employees.getEmployeesDirectory': {
 		riskLevel: 'read',
 		description:
 			"Returns the company's published employee directory: a fieldset definition plus an array of employee records whose keys match the field ids. **When to use this endpoint.** Use it for basic, non-sensitive information about coworkers who appear in the company's published directory, especially coworkers the caller does not manage. For the authenticated caller's own record, use **Get Employee** (`get-employee`) with the id `0` instead. It answers questions such as who a coworker is, their job title, department, division, or location, how to reach them at work, and who they report to. When the company shares its full directory, every record includes `supervisor`, which makes this the most direct way to answer org chart and reporting structure questions such as who reports to a given manager. Do not assume that field is present: always read the `fields` array in the response to see what a given company actually exposes, because a company that shares only its org chart returns a reduced fields",
 	},
-	'employees.listEmployees': {
+	'employees.list': {
 		riskLevel: 'read',
 		description:
-			"Lists all employees in the authenticated caller's company as a cursor-paginated list. Use this to list employees, fetch the employee roster, or batch-lookup multiple employees by ID. **Response shape.** The response is a JSON object with `data` (an array of employee records), `meta.total` (count of all employees matching the filter, not just the current page), `meta.page` (cursor pagination state), and `_links` (`self`, plus `next` / `prev` when more pages exist). Each employee record always includes the default identity and job fields, plus any additional fields requested via `fields`. `employeeId` is returned as a string and is the internal employee ID — see the `employeeId` and `employeeNumber` field documentation in the response schema for the distinction between the internal ID and the editable Employee # value. IDs for `filter[ids]` come from prior responses of this endpoint. **Employee photos.** Each record includes a `photoUrl` field with a time-limited signed URL. This is the ",
+			"Lists all employees in the authenticated caller's company as a cursor-paginated list. Use this to list employees, fetch the employee roster, or batch-lookup multiple employees by ID. **Response shape.** The response is a JSON object with `data` (an array of employee records), `meta.total` (count of all employees matching the filter, not just the current page), `meta.page` (cursor pagination state), and `_links` (`self`, plus `next` / `prev` when more pages exist). Each employee record always includes the default identity and job fields, plus any additional fields requested via `fields`. `employeeId` is returned as a string and is the internal employee ID — see the `employeeId` and `employeeNumber` field documentation in the response schema for the distinction between the internal ID and the editable Employee # value. IDs for `filter[ids]` come from prior responses of this endpoint. **Employee photos.** Each record includes a `photoUrl` field with a time-limited signed URL. This is the",
 	},
-	'employees.updateEmployee': {
+	'employees.update': {
 		riskLevel: 'write',
 		description:
 			"Update an employee's fields by submitting a JSON object or XML document containing field name/value pairs. The request body schema lists commonly used fields, but any valid writable employee field name may be used as a key. To discover available field names, call **List Fields** (`list-fields`). `employmentType` and `terminationDate` cannot be changed here: they belong to the employment status record. Sent alongside other fields they are ignored and the other fields save; a request whose only changes are to these fields is rejected with 400. Change them through the `employmentStatus` table on the REST API. This endpoint does not upload, replace, or remove the employee profile photo, and does not accept any binary or file uploads in general. Photo-related keys (e.g. `photo`, `photoUrl`) included in the body are silently ignored: the request still returns 200, but no photo change is made. To change a profile photo, use the Upload Employee Photo endpoint (`upload-employee-photo`). AI conn",
@@ -1593,104 +1557,104 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Uploads a new photo for an employee. Accepts a `multipart/form-data` POST with a `file` field carrying raw binary image bytes (typical browser and SDK usage). An `application/json` POST with a `fileBase64` property is also accepted, but it is not recommended for AI connector use. The base64 payload is too large for an AI model to produce reliably in a single tool call. Supported formats: JPEG, PNG, BMP, GIF. Other formats (HEIC, SVG, AVIF, WebP) are rejected with 415. TIFF is accepted by the format gate but some variants may fail downstream. The image must be square within 1 pixel and at least 150×150 pixels. This endpoint does not perform cropping, so if your source image is not square, you must crop it before uploading. Photo upload through this endpoint is not a viable AI connector workflow. For interactive cropping or any AI-initiated photo change, redirect the user to the BambooHR web UI. Maximum file size is 20MB (applies to the decoded bytes for the JSON variant). The photo repl',
 	},
-	'scheduling.schedulingApproveShiftClaim': {
+	'scheduling.approveShiftClaim': {
 		riskLevel: 'destructive',
 		description:
 			"A manager approves a pending claim, assigning the claimant to the shift at once, with no publish. The shift may already have started, and a pending claim can be approved at any time after that. The assignment is checked again against current schedules, since they may have changed since the claim was made. A success body is the approved claim only, with no evaluation data. When approval fills the last open spot, the other pending claims on the shift may now be `declined` with `shift_filled`; they are not in this response, and `GET /shift-claims` shows them. A claim the caller cannot see answers `404` exactly as a claim that does not exist, and a caller who can see it but may not edit the shift gets `403`. `shift_not_claimable` means the claim's shift is no longer published. Approving fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write",
 	},
-	'scheduling.schedulingCreateSchedule': {
+	'scheduling.createSchedule': {
 		riskLevel: 'write',
 		description:
 			'Creates a new schedule for the company. Rejects duplicate schedule data for the same location and configuration. OAuth Scopes: scheduling:schedules.write, time_tracking.write',
 	},
-	'scheduling.schedulingCreateShift': {
-		riskLevel: 'write',
+	'scheduling.createShift': {
+		riskLevel: 'destructive',
 		description:
 			'Creates a new shift in the specified schedule. While Open Shifts is enabled, a shift created as published must have at least one employee assigned or allow claiming. OAuth Scopes: scheduling:shifts.write, time_tracking.write',
 	},
-	'scheduling.schedulingCreateShiftClaim': {
+	'scheduling.createShiftClaim': {
 		riskLevel: 'write',
 		description:
 			'Claims a shift for the authenticated employee. There is no employee parameter: the claimant is always the caller, and a caller with no employee record gets `claimant_not_an_employee`. When the shift requires approval the claim is created `pending` and the employee is not assigned. Otherwise the claim is `approved` and the employee is assigned in the same request. A recurring occurrence is identified by a composite ID, `<definitionUuid>_<Ymd\\THis>`, and can be claimed once it has a row; an occurrence that has no row yet is not claimable and returns `shift_not_claimable`. A success body carries the claim only, with no evaluation data. Claiming fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write',
 	},
-	'scheduling.schedulingDeclineShiftClaim': {
-		riskLevel: 'write',
+	'scheduling.declineShiftClaim': {
+		riskLevel: 'destructive',
 		description:
 			'A manager declines a pending claim. The claim stays listed as `declined` with the resolution reason `manager_denied`, and that employee cannot claim the shift again. Declining runs no evaluation and needs no open spot, so it works on a shift that is full, started, or no longer published. A claim the caller cannot see answers `404` exactly as a claim that does not exist, and a caller who can see it but may not edit the shift gets `403`. Declining fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write',
 	},
-	'scheduling.schedulingDeleteSchedule': {
+	'scheduling.deleteSchedule': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Deletes a schedule by its UUID. Unworked shifts will be deleted as a result. OAuth Scopes: scheduling:schedules.write, time_tracking.write',
 	},
-	'scheduling.schedulingDeleteShift': {
+	'scheduling.deleteShift': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Deletes a shift by its UUID or composite recurrence ID. Use `recurrenceEditOption` to control the scope to delete one or many consecutive recurring shifts OAuth Scopes: scheduling:shifts.write, time_tracking.write',
 	},
-	'scheduling.schedulingEvaluateShiftClaims': {
-		riskLevel: 'write',
+	'scheduling.evaluateShiftClaims': {
+		riskLevel: 'read',
 		description:
 			"Asks what the scheduling rules say about a claim, without writing anything. A proposal item gives an `employeeId` and a `shiftId` and asks what happens if the employee took the shift, and a reference item gives a `shiftClaimId` and asks whether that pending claim could be approved. Each item names the `actions` to decide, and gets one evaluation per action, evaluated with the shift's published times and the employee's published commitments. A reference is evaluated for its claimant and shift as they are now. The operation writes nothing and reserves nothing. A result never authorizes a write: claiming and approving evaluate again when they commit. An employee is evaluated for the shifts `GET /api/v1/scheduling/open-shifts` would list for them, so a shift that is not open to the employee, or a projected occurrence that has no row yet, fails its item with `invalid_shift_id`. The one exception is a shift starting on a day the employee has no active employment status: the list leaves it ou",
 	},
-	'scheduling.schedulingGetSchedule': {
+	'scheduling.getSchedule': {
 		riskLevel: 'read',
 		description:
 			'Retrieves a specific schedule by its UUID. Schedules organize shifts for employees. OAuth Scopes: scheduling:schedules, time_tracking',
 	},
-	'scheduling.schedulingGetShift': {
+	'scheduling.getShift': {
 		riskLevel: 'read',
 		description:
 			'Retrieves a single shift by its UUID. Returns the full shift object including recurrence settings, assigned employee IDs, and status. Returns 404 if the shift does not exist or has been deleted. OAuth Scopes: scheduling:shifts, time_tracking',
 	},
-	'scheduling.schedulingListOpenShifts': {
+	'scheduling.listOpenShifts': {
 		riskLevel: 'read',
 		description:
 			"Lists the open shifts the authenticated employee could claim: published, claimable shifts on the employee's schedules that have not started, have a spot left, are not already assigned to them, and start on a day the employee has an active employment status. A shift the employee was previously declined for stays listed. Rows carry no evaluation; evaluate them with POST /api/v1/scheduling/shift-claims/evaluate. There is no employee parameter, and a caller without an employee record gets an empty list, as does every caller while Open Shifts is off. The filter must bound start or end from below and above, within 31 days. OAuth Scopes: scheduling:shifts",
 	},
-	'scheduling.schedulingListSchedules': {
+	'scheduling.listSchedules': {
 		riskLevel: 'read',
 		description:
 			'Retrieves a paginated list of all schedules for the company. Supports optional OData-style filtering and sorting. OAuth Scopes: scheduling:schedules, time_tracking',
 	},
-	'scheduling.schedulingListShiftAssessments': {
+	'scheduling.listShiftAssessments': {
 		riskLevel: 'read',
 		description:
 			'Lists shift assessments matching the given filters. A filter is required and must include at least one of: employeeId, shiftId, or a date filter (eq/gt/ge/lt/le on date). Results are scoped to the assessments the authenticated user may view. OAuth Scopes: scheduling:shifts',
 	},
-	'scheduling.schedulingListShiftClaims': {
+	'scheduling.listShiftClaims': {
 		riskLevel: 'read',
 		description:
 			"Lists shift claims. Employees see their own claims; managers also see claims on the schedules they manage; scheduling administrators see every claim. Filters are optional, and the same visibility applies whatever filter is passed. Rows carry no evaluation data. Withdrawn and declined claims stay listed. An employee's own pending claims are always listed, whatever the date of the claimed shift, and their closed claims stay listed until that date has passed in the shift's timezone and are absent after; claims on schedules a manager manages are not bounded by date. Results are oldest first unless sorted, and the list is empty while Open Shifts is off. OAuth Scopes: scheduling:shifts",
 	},
-	'scheduling.schedulingListShifts': {
+	'scheduling.listShifts': {
 		riskLevel: 'read',
 		description:
 			'Lists shifts matching the given filters. Either provide `ids` (ignores all other filters) or provide `start`, `end`, and at least one of `employeeIds` or `scheduleIds`. The time window must be no longer than 1 month. Defaults to returning planned and published shifts. OAuth Scopes: scheduling:shifts, time_tracking',
 	},
-	'scheduling.schedulingListTimezones': {
+	'scheduling.listTimezones': {
 		riskLevel: 'read',
 		description:
 			'Returns a paginated list of timezones available for use when creating or editing schedules. Supports OData-style filtering on the `name` field. OAuth Scopes: scheduling:schedules, time_tracking',
 	},
-	'scheduling.schedulingPublishShifts': {
+	'scheduling.publishShifts': {
 		riskLevel: 'destructive',
 		description:
 			'Publishes one or more planned shifts, making them visible to employees. A shift that cannot be published, such as one with a scheduling conflict or one with no one assigned and claiming off, is skipped and reported as a failure with a reason. Returns 200 if all shifts succeed, 207 if some shifts failed, or 409 if all shifts failed. OAuth Scopes: scheduling:shifts.write, time_tracking.write',
 	},
-	'scheduling.schedulingUpdateSchedule': {
+	'scheduling.updateSchedule': {
 		riskLevel: 'write',
 		description:
 			'Partially updates an existing schedule by its UUID. Fields not provided retain their existing values. OAuth Scopes: scheduling:schedules.write, time_tracking.write',
 	},
-	'scheduling.schedulingUpdateShift': {
+	'scheduling.updateShift': {
 		riskLevel: 'destructive',
 		description:
 			'Updates a shift by its UUID. Fields not provided will retain their existing values. For published shifts, changes are not applied directly — they are stored as pending (`unpublishedChanges`) and take effect when the shift is published. `recurrenceEditOption` is required when the shift already has recurrence settings; ALL and FUTURE edits propagate to published sibling occurrences the same way, staging changes rather than applying them immediately. Sibling shifts may be permanently removed if they no longer conform to changed recurrence fields. If `updatedAt` is provided and no longer matches the stored value, the update is rejected with 409. OAuth Scopes: scheduling:shifts.write, time_tracking.write',
 	},
-	'scheduling.schedulingWithdrawShiftClaim': {
+	'scheduling.withdrawShiftClaim': {
 		riskLevel: 'write',
 		description:
 			'The claiming employee withdraws their own pending claim. The claim stays listed as `withdrawn`, and claiming the shift again creates a new claim. A claim the caller cannot see answers `404` exactly as a claim that does not exist. A manager who can see a claim they do not own gets `403`. Withdrawing works on a shift that has already started. Withdrawing fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write',
@@ -1704,11 +1668,6 @@ export const bamboohrEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			"Assigns a time off policy to an employee, effective from `effectiveDate`. An employee holds at most one assignment per time off category at any point in time, and this call keeps that true rather than refusing: an assignment in the same category that is in force on `effectiveDate` is end-dated to the day before, and any assignment in that category starting on or after `effectiveDate`, scheduled or already in effect, is archived: it is no longer in effect for any date and is kept as history. Neither is an error: both changed assignments are returned in the response's `supersededAssignments`, the end-dated one with its new `endDate` and status `ACTIVE`, the archived ones with status `ARCHIVED`. A subsequent `GET` of the employee's policies shows the end-dated assignment; archived assignments are not listed anywhere else, so this response is the one place a caller sees them. The one conflict is assigning the policy the employee already holds with the same `effectiveDate`, which would chan",
-	},
-	'timeOff.assignTimeOffPolicies': {
-		riskLevel: 'write',
-		description:
-			'Assigns time off policies to an employee with accruals starting on the specified date. On success, returns the current list of assigned policies including manual and unlimited policy types. OAuth Scopes: time_off.write',
 	},
 	'timeOff.createTimeOffCategory': {
 		riskLevel: 'write',
@@ -1731,12 +1690,12 @@ export const bamboohrEndpointMeta = {
 			'Creates a time off request on behalf of an employee. The request is created with status REQUESTED and enters the approval workflow. OAuth Scopes: time_off:requests.write',
 	},
 	'timeOff.createTimeOffRequestApproval': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Approves a time off request. Completes the caller's step in the approval chain, or every remaining step when `bypass` is true. Returns the updated time off request, which remains in REQUESTED status when further approvals are still outstanding. OAuth Scopes: time_off:requests.write",
 	},
 	'timeOff.createTimeOffRequestCancellation': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Cancels a time off request. Available to the employee who requested the time off and to anyone with authority to manage it. A request can be canceled while it is REQUESTED, and after approval only while it has not started yet. Takes no request body. OAuth Scopes: time_off:requests.write',
 	},
@@ -1746,7 +1705,7 @@ export const bamboohrEndpointMeta = {
 			'Adds a comment to a time off request. OAuth Scopes: time_off:requests.write',
 	},
 	'timeOff.createTimeOffRequestDenial': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Denies a time off request. A single denial is final: it completes the caller's step and discards any remaining steps in the approval chain, so the returned time off request is always in DENIED status. OAuth Scopes: time_off:requests.write",
 	},
@@ -1792,10 +1751,15 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Lists the time off policies assigned to an employee, with support for filtering and pagination. Ordered by effective date descending, so the most recent assignment is first. Only active assignments are returned; the archived and superceded rows the server keeps to track reassignment history are not surfaced. An active assignment may carry a past `endDate`: it remained in force up to that date and still contributes to historical accrual. OAuth Scopes: time_off:policies',
 	},
-	'timeOff.listEmployeeTimeOffPoliciesV11': {
+	'timeOff.listPolicyAccrualStarts': {
 		riskLevel: 'read',
 		description:
 			'Returns the time off policies currently assigned to a specific employee, as a list of `{timeOffPolicyId, timeOffTypeId, accrualStartDate}` records. Use this to find which policy governs each time off type for this employee and when their accruals began. This is the per-employee assignment view; use `list-time-off-policies` for the company-wide policy catalog. Includes all policy types (accruing, manual, and unlimited); the v1 form of this endpoint excluded manual and unlimited types — v1.1 includes them. OAuth Scopes: time_off',
+	},
+	'timeOff.listPolicyAccrualStartsV11': {
+		riskLevel: 'read',
+		description:
+			'Assigns time off policies to an employee with accruals starting on the specified date. On success, returns the current list of assigned policies including manual and unlimited policy types. OAuth Scopes: time_off.write',
 	},
 	'timeOff.listTimeOffPolicies': {
 		riskLevel: 'read',
@@ -1825,7 +1789,7 @@ export const bamboohrEndpointMeta = {
 	'timeOff.listTimeOffRequestsLegacy': {
 		riskLevel: 'read',
 		description:
-			"Returns time off requests whose date range overlaps the `start`/`end` window, requests whose `updated` timestamp is on or after `updatedSince`, or, when all three are supplied, requests matching either one. Supply `start` and `end` together (YYYY-MM-DD), `updatedSince`, or all three. The date search is inclusive: requests whose date range overlaps the query window are returned. Results can be further filtered by status, employee, time off type, or limited to requests the caller can approve. **Do not pass `employeeId=0` expecting the caller's own requests.** Unlike Get Employee (`get-employee`), the `0` self sentinel is not supported here and returns an empty array with HTTP `200` rather than an error, which is easily misread as the caller having no requests. Use `action=myRequests` for the authenticated caller's own requests, or resolve their internal employee ID with `get-employee` using the id `0` and pass that value. **An empty result does not mean the employee has no requests.** A ",
+			"Returns time off requests whose date range overlaps the `start`/`end` window, requests whose `updated` timestamp is on or after `updatedSince`, or, when all three are supplied, requests matching either one. Supply `start` and `end` together (YYYY-MM-DD), `updatedSince`, or all three. The date search is inclusive: requests whose date range overlaps the query window are returned. Results can be further filtered by status, employee, time off type, or limited to requests the caller can approve. **Do not pass `employeeId=0` expecting the caller's own requests.** Unlike Get Employee (`get-employee`), the `0` self sentinel is not supported here and returns an empty array with HTTP `200` rather than an error, which is easily misread as the caller having no requests. Use `action=myRequests` for the authenticated caller's own requests, or resolve their internal employee ID with `get-employee` using the id `0` and pass that value. **An empty result does not mean the employee has no requests.** A",
 	},
 	'timeOff.listTimeOffTypes': {
 		riskLevel: 'read',
@@ -1986,12 +1950,12 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Soft-deletes a time tracking kiosk. Deletion is idempotent (REST API Standard 3.3): a 204 is returned whether or not the kiosk currently exists, so deleting a missing or already-deleted kiosk also returns 204. Once deleted, a kiosk is absent from List Kiosks and returns 404 on Get Kiosk. OAuth Scopes: time_tracking:kiosks.write',
 	},
-	'timeTracking.deleteTimesheetClockEntriesViaPost': {
+	'timeTracking.deleteTimesheetClockEntries': {
 		riskLevel: 'destructive',
 		description:
 			'Deletes one or more timesheet clock entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write',
 	},
-	'timeTracking.deleteTimesheetHourEntriesViaPost': {
+	'timeTracking.deleteTimesheetHourEntries': {
 		riskLevel: 'destructive',
 		description:
 			'Deletes one or more timesheet hour entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write',
@@ -2244,26 +2208,31 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Updates an existing training type. Only provided fields are updated. To remove a category, pass an empty string or null for the category field. Returns 405 when the training type cannot be modified. The authenticated caller must have access to training settings. OAuth Scopes: training.write',
 	},
-	'webhooks.createWebhook': {
+	'webhooks.create': {
 		riskLevel: 'write',
 		description:
 			"Creates a new webhook for the authenticated user. The webhook will fire when the specified events occur or when any of the monitored fields change. The `monitorFields` array is required when `events` includes `employee.updated` or `employee_with_fields.updated`. If `events` is omitted, it defaults to `['employee_with_fields.updated', 'employee_with_fields.deleted', 'employee_with_fields.created']`, which means `monitorFields` is required by default. The `format` field is required. The response includes a `privateKey` that should be used to verify the authenticity of incoming webhook payloads via HMAC-SHA256. This key is only returned at creation time and cannot be retrieved again. For more details refer to the [webhooks documentation](https://documentation.bamboohr.com/docs/webhooks), including guides for [event-based](https://documentation.bamboohr.com/docs/event-based-webhooks) and [field-based](https://documentation.bamboohr.com/docs/field-based-webhooks) webhooks. For details on th",
 	},
-	'webhooks.deleteWebhook': {
+	'webhooks.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			"Permanently removes a webhook owned by the authenticated user. A webhook can only be deleted by the same credentials that created it; attempting to delete another user's webhook returns 403. Use List Webhooks to find webhook IDs. OAuth Scopes: webhooks.write",
+	},
+	'webhooks.get': {
+		riskLevel: 'read',
+		description:
+			'Returns the full configuration of a single webhook owned by the authenticated user, including its name, URL, format, monitored fields and post fields when applicable, events, creation datetime, and last-sent datetime. Returns 403 if the webhook exists but belongs to a different user, and 404 if the webhook does not exist. OAuth Scopes: webhooks',
 	},
 	'webhooks.getPostFields': {
 		riskLevel: 'read',
 		description:
 			'Returns an object containing the employee fields that can be included in the webhook post body for field-based webhooks. Also includes the related table and page records referenced by those fields. Use the field IDs or aliases from this response in the `postFields` map when creating or updating a field-based webhook. OAuth Scopes: webhooks',
 	},
-	'webhooks.getWebhook': {
+	'webhooks.list': {
 		riskLevel: 'read',
 		description:
-			'Returns the full configuration of a single webhook owned by the authenticated user, including its name, URL, format, monitored fields and post fields when applicable, events, creation datetime, and last-sent datetime. Returns 403 if the webhook exists but belongs to a different user, and 404 if the webhook does not exist. OAuth Scopes: webhooks',
+			'Returns all webhooks owned by the authenticated user. Each entry is a summary with the webhook\'s ID, name, URL, creation datetime, and last-fired datetime. Returns an empty array when no webhooks exist. Use "Get Webhook" to retrieve the full configuration of a specific webhook, including monitored fields and post fields when applicable, and events. OAuth Scopes: webhooks',
 	},
 	'webhooks.listMonitorFields': {
 		riskLevel: 'read',
@@ -2275,12 +2244,7 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Returns an array of recent delivery log entries for a webhook. Use List Webhooks to find webhook IDs. Logs cover the last 14 days and are limited to 200 entries. The `lastAttempted` and `lastSuccess` fields are usually UTC datetimes in `YYYY-MM-DD HH:MM:SS` format, but may instead contain status strings such as `Webhook Not Found`. Returns an empty array if no deliveries have occurred in the lookback window. **Rate limiting:** This endpoint is rate-limited. When the rate limit is exceeded the server still returns HTTP 200, but the body is `{"error":{"code":429,"message":"Over rate limit, please try again in 60 seconds"}}` instead of the log array. Callers should check for this shape before processing the response as a log list. OAuth Scopes: webhooks',
 	},
-	'webhooks.listWebhooks': {
-		riskLevel: 'read',
-		description:
-			'Returns all webhooks owned by the authenticated user. Each entry is a summary with the webhook\'s ID, name, URL, creation datetime, and last-fired datetime. Returns an empty array when no webhooks exist. Use "Get Webhook" to retrieve the full configuration of a specific webhook, including monitored fields and post fields when applicable, and events. OAuth Scopes: webhooks',
-	},
-	'webhooks.updateWebhook': {
+	'webhooks.update': {
 		riskLevel: 'write',
 		description:
 			"Performs a full replacement update of a webhook — all request body fields overwrite existing values, so omitted optional fields revert to defaults. The `monitorFields` array must be non-empty when the webhook's events include `employee.updated` or `employee_with_fields.updated` (the default event set includes `employee_with_fields.updated`). The private key is not regenerated on update. Use List Webhooks to discover webhook IDs. OAuth Scopes: webhooks.write",

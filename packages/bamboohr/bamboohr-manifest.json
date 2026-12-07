@@ -4170,7 +4170,7 @@
       }
     },
     {
-      "id": "employees.createEmployee",
+      "id": "employees.create",
       "method": "POST",
       "path": "/api/v1/employees",
       "tag": "Employees",
@@ -4206,6 +4206,48 @@
           }
         },
         "required": ["firstName", "lastName"]
+      },
+      "output": {
+        "$ref": "GetEmployeeResponse"
+      }
+    },
+    {
+      "id": "employees.get",
+      "method": "GET",
+      "path": "/api/v1/employees/{id}",
+      "tag": "Employees",
+      "summary": "Get Employee",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The internal employee ID of the employee to retrieve. Use `id` from this endpoint, `employeeId` from `list-employees`, or `eeid` from the `employee` dataset. Do not pass `employeeNumber` (the editable Employee # value); it may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. The sentinel value `0` resolves to the employee record bound to the authenticated user, when one exists; if the credentials are not bound to an employee (for example an integration-style account), `0` returns only `{\"id\": \"0\"}` with no other fields. `list-employees` does not accept this sentinel.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated list of fields to include in the response. Three reference forms are accepted and may be mixed in a single request: standard field names (e.g. `firstName`, `workEmail`), numeric field IDs (e.g. `1349`), and custom-field aliases (e.g. `customStartDate`). Discover all three via List Fields (`list-fields`) — its response includes `id`, `name`, and `alias` for every available field. Example mixing all three: `firstName,1349,customStartDate`. When omitted, the response includes only `id`. Bracket-array (`fields[]=...`) and repeated-key (`fields=a&fields=b`) forms are not supported on this endpoint — use the comma-separated form. Unknown or unauthorized fields are silently dropped from the response.",
+            "x-corsair-in": "query"
+          },
+          "onlyCurrent": {
+            "type": "boolean",
+            "default": true,
+            "description": "When `true` (the default), returns only currently effective values from historical tables (job, compensation, employment status, etc.). When `false`, future-dated history rows are also returned.",
+            "x-corsair-in": "query"
+          },
+          "acceptHeaderParameter": {
+            "type": "string",
+            "enum": ["application/xml", "application/json"],
+            "description": "This endpoint can produce either JSON or XML.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "AcceptHeaderParameter",
+            "x-corsair-name": "AcceptHeaderParameter"
+          }
+        },
+        "required": ["id"]
       },
       "output": {
         "$ref": "GetEmployeeResponse"
@@ -4280,48 +4322,6 @@
           }
         },
         "type": "object"
-      }
-    },
-    {
-      "id": "employees.getEmployee",
-      "method": "GET",
-      "path": "/api/v1/employees/{id}",
-      "tag": "Employees",
-      "summary": "Get Employee",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The internal employee ID of the employee to retrieve. Use `id` from this endpoint, `employeeId` from `list-employees`, or `eeid` from the `employee` dataset. Do not pass `employeeNumber` (the editable Employee # value); it may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. The sentinel value `0` resolves to the employee record bound to the authenticated user, when one exists; if the credentials are not bound to an employee (for example an integration-style account), `0` returns only `{\"id\": \"0\"}` with no other fields. `list-employees` does not accept this sentinel.",
-            "x-corsair-in": "path"
-          },
-          "fields": {
-            "type": "string",
-            "description": "Comma-separated list of fields to include in the response. Three reference forms are accepted and may be mixed in a single request: standard field names (e.g. `firstName`, `workEmail`), numeric field IDs (e.g. `1349`), and custom-field aliases (e.g. `customStartDate`). Discover all three via List Fields (`list-fields`) — its response includes `id`, `name`, and `alias` for every available field. Example mixing all three: `firstName,1349,customStartDate`. When omitted, the response includes only `id`. Bracket-array (`fields[]=...`) and repeated-key (`fields=a&fields=b`) forms are not supported on this endpoint — use the comma-separated form. Unknown or unauthorized fields are silently dropped from the response.",
-            "x-corsair-in": "query"
-          },
-          "onlyCurrent": {
-            "type": "boolean",
-            "default": true,
-            "description": "When `true` (the default), returns only currently effective values from historical tables (job, compensation, employment status, etc.). When `false`, future-dated history rows are also returned.",
-            "x-corsair-in": "query"
-          },
-          "acceptHeaderParameter": {
-            "type": "string",
-            "enum": ["application/xml", "application/json"],
-            "description": "This endpoint can produce either JSON or XML.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "AcceptHeaderParameter",
-            "x-corsair-name": "AcceptHeaderParameter"
-          }
-        },
-        "required": ["id"]
-      },
-      "output": {
-        "$ref": "GetEmployeeResponse"
       }
     },
     {
@@ -4406,7 +4406,7 @@
       }
     },
     {
-      "id": "employees.listEmployees",
+      "id": "employees.list",
       "method": "GET",
       "path": "/api/v1/employees",
       "tag": "Employees",
@@ -4447,7 +4447,7 @@
       }
     },
     {
-      "id": "employees.updateEmployee",
+      "id": "employees.update",
       "method": "POST",
       "path": "/api/v1/employees/{id}",
       "tag": "Employees",
@@ -7314,7 +7314,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingApproveShiftClaim",
+      "id": "scheduling.approveShiftClaim",
       "method": "POST",
       "path": "/api/v1/scheduling/shift-claims/{claimId}/approve",
       "tag": "Scheduling",
@@ -7337,7 +7337,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingCreateSchedule",
+      "id": "scheduling.createSchedule",
       "method": "POST",
       "path": "/api/v1/scheduling/schedules",
       "tag": "Scheduling",
@@ -7465,7 +7465,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingCreateShift",
+      "id": "scheduling.createShift",
       "method": "POST",
       "path": "/api/v1/scheduling/shifts",
       "tag": "Scheduling",
@@ -7606,7 +7606,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingCreateShiftClaim",
+      "id": "scheduling.createShiftClaim",
       "method": "POST",
       "path": "/api/v1/scheduling/shift-claims",
       "tag": "Scheduling",
@@ -7628,7 +7628,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingDeclineShiftClaim",
+      "id": "scheduling.declineShiftClaim",
       "method": "POST",
       "path": "/api/v1/scheduling/shift-claims/{claimId}/decline",
       "tag": "Scheduling",
@@ -7651,7 +7651,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingDeleteSchedule",
+      "id": "scheduling.deleteSchedule",
       "method": "DELETE",
       "path": "/api/v1/scheduling/schedules/{id}",
       "tag": "Scheduling",
@@ -7671,7 +7671,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingDeleteShift",
+      "id": "scheduling.deleteShift",
       "method": "DELETE",
       "path": "/api/v1/scheduling/shifts/{id}",
       "tag": "Scheduling",
@@ -7698,7 +7698,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingEvaluateShiftClaims",
+      "id": "scheduling.evaluateShiftClaims",
       "method": "POST",
       "path": "/api/v1/scheduling/shift-claims/evaluate",
       "tag": "Scheduling",
@@ -7725,7 +7725,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingGetSchedule",
+      "id": "scheduling.getSchedule",
       "method": "GET",
       "path": "/api/v1/scheduling/schedules/{id}",
       "tag": "Scheduling",
@@ -7748,7 +7748,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingGetShift",
+      "id": "scheduling.getShift",
       "method": "GET",
       "path": "/api/v1/scheduling/shifts/{id}",
       "tag": "Scheduling",
@@ -7771,7 +7771,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingListOpenShifts",
+      "id": "scheduling.listOpenShifts",
       "method": "GET",
       "path": "/api/v1/scheduling/open-shifts",
       "tag": "Scheduling",
@@ -7875,7 +7875,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingListSchedules",
+      "id": "scheduling.listSchedules",
       "method": "GET",
       "path": "/api/v1/scheduling/schedules",
       "tag": "Scheduling",
@@ -7979,7 +7979,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingListShiftAssessments",
+      "id": "scheduling.listShiftAssessments",
       "method": "GET",
       "path": "/api/v1/scheduling/shift-assessments",
       "tag": "Scheduling",
@@ -8082,7 +8082,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingListShiftClaims",
+      "id": "scheduling.listShiftClaims",
       "method": "GET",
       "path": "/api/v1/scheduling/shift-claims",
       "tag": "Scheduling",
@@ -8185,7 +8185,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingListShifts",
+      "id": "scheduling.listShifts",
       "method": "GET",
       "path": "/api/v1/scheduling/shifts",
       "tag": "Scheduling",
@@ -8329,7 +8329,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingListTimezones",
+      "id": "scheduling.listTimezones",
       "method": "GET",
       "path": "/api/v1/scheduling/timezones",
       "tag": "Scheduling",
@@ -8430,7 +8430,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingPublishShifts",
+      "id": "scheduling.publishShifts",
       "method": "POST",
       "path": "/api/v1/scheduling/shifts/publish",
       "tag": "Scheduling",
@@ -8457,7 +8457,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingUpdateSchedule",
+      "id": "scheduling.updateSchedule",
       "method": "PATCH",
       "path": "/api/v1/scheduling/schedules/{id}",
       "tag": "Scheduling",
@@ -8554,7 +8554,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingUpdateShift",
+      "id": "scheduling.updateShift",
       "method": "PATCH",
       "path": "/api/v1/scheduling/shifts/{id}",
       "tag": "Scheduling",
@@ -8692,7 +8692,7 @@
       }
     },
     {
-      "id": "scheduling.schedulingWithdrawShiftClaim",
+      "id": "scheduling.withdrawShiftClaim",
       "method": "POST",
       "path": "/api/v1/scheduling/shift-claims/{claimId}/withdraw",
       "tag": "Scheduling",
@@ -8780,79 +8780,6 @@
       },
       "output": {
         "$ref": "Employee-Time-Off-Policy-Assignment-With-Superseded-V1"
-      }
-    },
-    {
-      "id": "timeOff.assignTimeOffPolicies",
-      "method": "PUT",
-      "path": "/api/v1_1/employees/{employeeId}/time_off/policies",
-      "tag": "Time Off",
-      "summary": "Assign Time Off Policies (v1.1)",
-      "request": "json",
-      "response": "json",
-      "bodyField": "body",
-      "input": {
-        "type": "object",
-        "properties": {
-          "employeeId": {
-            "type": "integer",
-            "description": "The internal employee ID of the employee whose time off policies are being assigned.",
-            "x-corsair-in": "path"
-          },
-          "body": {
-            "type": "array",
-            "items": {
-              "required": ["timeOffPolicyId", "accrualStartDate"],
-              "properties": {
-                "timeOffPolicyId": {
-                  "description": "The ID of the time off policy to assign.",
-                  "type": "integer"
-                },
-                "accrualStartDate": {
-                  "description": "The date accruals should start in YYYY-MM-DD format. To remove an existing assignment, use DELETE /api/v1/employees/{employeeId}/time-off/policies/{assignmentId}.",
-                  "oneOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              },
-              "type": "object"
-            },
-            "x-corsair-in": "rawBody"
-          }
-        },
-        "required": ["employeeId", "body"]
-      },
-      "output": {
-        "type": "array",
-        "items": {
-          "properties": {
-            "timeOffPolicyId": {
-              "description": "The ID of the assigned time off policy.",
-              "type": "integer"
-            },
-            "timeOffTypeId": {
-              "description": "The ID of the time off type.",
-              "type": "integer"
-            },
-            "accrualStartDate": {
-              "description": "The date accruals started in YYYY-MM-DD format. Null for manual and unlimited policy types.",
-              "oneOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          "type": "object"
-        }
       }
     },
     {
@@ -9755,7 +9682,7 @@
       }
     },
     {
-      "id": "timeOff.listEmployeeTimeOffPoliciesV11",
+      "id": "timeOff.listPolicyAccrualStarts",
       "method": "GET",
       "path": "/api/v1_1/employees/{employeeId}/time_off/policies",
       "tag": "Time Off",
@@ -9781,6 +9708,79 @@
             "timeOffPolicyId": {
               "description": "The ID of the assigned time off policy.",
               "type": "string"
+            },
+            "timeOffTypeId": {
+              "description": "The ID of the time off type.",
+              "type": "integer"
+            },
+            "accrualStartDate": {
+              "description": "The date accruals started in YYYY-MM-DD format. Null for manual and unlimited policy types.",
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "id": "timeOff.listPolicyAccrualStartsV11",
+      "method": "PUT",
+      "path": "/api/v1_1/employees/{employeeId}/time_off/policies",
+      "tag": "Time Off",
+      "summary": "Assign Time Off Policies (v1.1)",
+      "request": "json",
+      "response": "json",
+      "bodyField": "body",
+      "input": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "integer",
+            "description": "The internal employee ID of the employee whose time off policies are being assigned.",
+            "x-corsair-in": "path"
+          },
+          "body": {
+            "type": "array",
+            "items": {
+              "required": ["timeOffPolicyId", "accrualStartDate"],
+              "properties": {
+                "timeOffPolicyId": {
+                  "description": "The ID of the time off policy to assign.",
+                  "type": "integer"
+                },
+                "accrualStartDate": {
+                  "description": "The date accruals should start in YYYY-MM-DD format. To remove an existing assignment, use DELETE /api/v1/employees/{employeeId}/time-off/policies/{assignmentId}.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["employeeId", "body"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "properties": {
+            "timeOffPolicyId": {
+              "description": "The ID of the assigned time off policy.",
+              "type": "integer"
             },
             "timeOffTypeId": {
               "description": "The ID of the time off type.",
@@ -11896,7 +11896,7 @@
       }
     },
     {
-      "id": "timeTracking.deleteTimesheetClockEntriesViaPost",
+      "id": "timeTracking.deleteTimesheetClockEntries",
       "method": "POST",
       "path": "/api/v1/time_tracking/clock_entries/delete",
       "tag": "Time Tracking",
@@ -11919,7 +11919,7 @@
       }
     },
     {
-      "id": "timeTracking.deleteTimesheetHourEntriesViaPost",
+      "id": "timeTracking.deleteTimesheetHourEntries",
       "method": "POST",
       "path": "/api/v1/time_tracking/hour_entries/delete",
       "tag": "Time Tracking",
@@ -14378,7 +14378,7 @@
       }
     },
     {
-      "id": "webhooks.createWebhook",
+      "id": "webhooks.create",
       "method": "POST",
       "path": "/api/v1/webhooks",
       "tag": "Webhooks",
@@ -14498,7 +14498,7 @@
       }
     },
     {
-      "id": "webhooks.deleteWebhook",
+      "id": "webhooks.delete",
       "method": "DELETE",
       "path": "/api/v1/webhooks/{id}",
       "tag": "Webhooks",
@@ -14518,23 +14518,7 @@
       }
     },
     {
-      "id": "webhooks.getPostFields",
-      "method": "GET",
-      "path": "/api/v1/webhooks/post-fields",
-      "tag": "Webhooks",
-      "summary": "Get Webhook Post Fields",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {}
-      },
-      "output": {
-        "$ref": "WebHookPostFieldResponseObject"
-      }
-    },
-    {
-      "id": "webhooks.getWebhook",
+      "id": "webhooks.get",
       "method": "GET",
       "path": "/api/v1/webhooks/{id}",
       "tag": "Webhooks",
@@ -14554,6 +14538,75 @@
       },
       "output": {
         "$ref": "WebHookResponse"
+      }
+    },
+    {
+      "id": "webhooks.getPostFields",
+      "method": "GET",
+      "path": "/api/v1/webhooks/post-fields",
+      "tag": "Webhooks",
+      "summary": "Get Webhook Post Fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "WebHookPostFieldResponseObject"
+      }
+    },
+    {
+      "id": "webhooks.list",
+      "method": "GET",
+      "path": "/api/v1/webhooks",
+      "tag": "Webhooks",
+      "summary": "List Webhooks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "properties": {
+          "webhooks": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "id": {
+                  "description": "The ID of the webhook.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "The name of the webhook.",
+                  "type": "string"
+                },
+                "created": {
+                  "description": "Datetime when the webhook was created (UTC, format: YYYY-MM-DD HH:MM:SS).",
+                  "type": "string"
+                },
+                "lastSent": {
+                  "description": "Datetime when the webhook was last fired (UTC, format: YYYY-MM-DD HH:MM:SS). Null if the webhook has never fired.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "url": {
+                  "description": "The URL the webhook sends data to.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          }
+        },
+        "type": "object"
       }
     },
     {
@@ -14688,60 +14741,7 @@
       }
     },
     {
-      "id": "webhooks.listWebhooks",
-      "method": "GET",
-      "path": "/api/v1/webhooks",
-      "tag": "Webhooks",
-      "summary": "List Webhooks",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {}
-      },
-      "output": {
-        "properties": {
-          "webhooks": {
-            "type": "array",
-            "items": {
-              "properties": {
-                "id": {
-                  "description": "The ID of the webhook.",
-                  "type": "string"
-                },
-                "name": {
-                  "description": "The name of the webhook.",
-                  "type": "string"
-                },
-                "created": {
-                  "description": "Datetime when the webhook was created (UTC, format: YYYY-MM-DD HH:MM:SS).",
-                  "type": "string"
-                },
-                "lastSent": {
-                  "description": "Datetime when the webhook was last fired (UTC, format: YYYY-MM-DD HH:MM:SS). Null if the webhook has never fired.",
-                  "oneOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "url": {
-                  "description": "The URL the webhook sends data to.",
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            }
-          }
-        },
-        "type": "object"
-      }
-    },
-    {
-      "id": "webhooks.updateWebhook",
+      "id": "webhooks.update",
       "method": "PUT",
       "path": "/api/v1/webhooks/{id}",
       "tag": "Webhooks",

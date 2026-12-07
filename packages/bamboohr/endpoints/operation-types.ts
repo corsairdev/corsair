@@ -66,12 +66,12 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'employeeTables.getEmployeeTableData',
 	'employeeTables.updateTableRow',
 	'employees.billedStandardContractorIds',
-	'employees.createEmployee',
+	'employees.create',
+	'employees.get',
 	'employees.getCompanyInformation',
-	'employees.getEmployee',
 	'employees.getEmployeesDirectory',
-	'employees.listEmployees',
-	'employees.updateEmployee',
+	'employees.list',
+	'employees.update',
 	'fieldMetadata.listFields',
 	'fieldMetadata.listListFields',
 	'fieldMetadata.listTabularFields',
@@ -129,29 +129,28 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'mealRestBreaks.updateBreakPolicy',
 	'photos.getEmployeePhoto',
 	'photos.uploadEmployeePhoto',
-	'scheduling.schedulingApproveShiftClaim',
-	'scheduling.schedulingCreateSchedule',
-	'scheduling.schedulingCreateShift',
-	'scheduling.schedulingCreateShiftClaim',
-	'scheduling.schedulingDeclineShiftClaim',
-	'scheduling.schedulingDeleteSchedule',
-	'scheduling.schedulingDeleteShift',
-	'scheduling.schedulingEvaluateShiftClaims',
-	'scheduling.schedulingGetSchedule',
-	'scheduling.schedulingGetShift',
-	'scheduling.schedulingListOpenShifts',
-	'scheduling.schedulingListSchedules',
-	'scheduling.schedulingListShiftAssessments',
-	'scheduling.schedulingListShiftClaims',
-	'scheduling.schedulingListShifts',
-	'scheduling.schedulingListTimezones',
-	'scheduling.schedulingPublishShifts',
-	'scheduling.schedulingUpdateSchedule',
-	'scheduling.schedulingUpdateShift',
-	'scheduling.schedulingWithdrawShiftClaim',
+	'scheduling.approveShiftClaim',
+	'scheduling.createSchedule',
+	'scheduling.createShift',
+	'scheduling.createShiftClaim',
+	'scheduling.declineShiftClaim',
+	'scheduling.deleteSchedule',
+	'scheduling.deleteShift',
+	'scheduling.evaluateShiftClaims',
+	'scheduling.getSchedule',
+	'scheduling.getShift',
+	'scheduling.listOpenShifts',
+	'scheduling.listSchedules',
+	'scheduling.listShiftAssessments',
+	'scheduling.listShiftClaims',
+	'scheduling.listShifts',
+	'scheduling.listTimezones',
+	'scheduling.publishShifts',
+	'scheduling.updateSchedule',
+	'scheduling.updateShift',
+	'scheduling.withdrawShiftClaim',
 	'timeOff.adjustTimeOffBalance',
 	'timeOff.assignEmployeeTimeOffPolicy',
-	'timeOff.assignTimeOffPolicies',
 	'timeOff.createTimeOffCategory',
 	'timeOff.createTimeOffHistory',
 	'timeOff.createTimeOffPolicy',
@@ -168,7 +167,8 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'timeOff.getTimeOffPolicy',
 	'timeOff.getTimeOffRequest',
 	'timeOff.listEmployeeTimeOffPolicies',
-	'timeOff.listEmployeeTimeOffPoliciesV11',
+	'timeOff.listPolicyAccrualStarts',
+	'timeOff.listPolicyAccrualStartsV11',
 	'timeOff.listTimeOffPolicies',
 	'timeOff.listTimeOffPoliciesLegacy',
 	'timeOff.listTimeOffPolicyVersions',
@@ -205,8 +205,8 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'timeTracking.deleteTimeTrackingConfiguration',
 	'timeTracking.deleteTimeTrackingImport',
 	'timeTracking.deleteTimeTrackingKiosk',
-	'timeTracking.deleteTimesheetClockEntriesViaPost',
-	'timeTracking.deleteTimesheetHourEntriesViaPost',
+	'timeTracking.deleteTimesheetClockEntries',
+	'timeTracking.deleteTimesheetHourEntries',
 	'timeTracking.executeTimeTrackingImport',
 	'timeTracking.getClockEntry',
 	'timeTracking.getHourEntry',
@@ -256,14 +256,14 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'training.updateEmployeeTrainingRecord',
 	'training.updateTrainingCategory',
 	'training.updateTrainingType',
-	'webhooks.createWebhook',
-	'webhooks.deleteWebhook',
+	'webhooks.create',
+	'webhooks.delete',
+	'webhooks.get',
 	'webhooks.getPostFields',
-	'webhooks.getWebhook',
+	'webhooks.list',
 	'webhooks.listMonitorFields',
 	'webhooks.listWebhookLogs',
-	'webhooks.listWebhooks',
-	'webhooks.updateWebhook',
+	'webhooks.update',
 ] as const;
 
 export type BambooHROperationId = (typeof BAMBOOHR_OPERATION_IDS)[number];
@@ -4201,7 +4201,7 @@ export type BambooHROperationInputs = {
 		/** Cursor-based pagination parameters. `page[limit]` controls page size (default 250, maximum 2500). `page[after]` and `page[before]` accept opaque cursors returned in the previous response's `meta.page.nextCursor` / `prevCursor`; do not specify both at once. The response's `_links.next` /… */
 		page?: BambooHREmployeeCursorPaginationQueryObjectInput;
 	};
-	'employees.createEmployee': {
+	'employees.create': {
 		/** Legal first name (required). */
 		firstName: string;
 		/** Legal last name (required). */
@@ -4215,8 +4215,7 @@ export type BambooHROperationInputs = {
 		/** Hire date in YYYY-MM-DD format. */
 		hireDate?: string;
 	};
-	'employees.getCompanyInformation': Record<string, never>;
-	'employees.getEmployee': {
+	'employees.get': {
 		/** The internal employee ID of the employee to retrieve. Use `id` from this endpoint, `employeeId` from `list-employees`, or `eeid` from the `employee` dataset. Do not pass `employeeNumber` (the editable Employee # value); it may fail with `404` or resolve to a different employee if its value… */
 		id: string;
 		/** Comma-separated list of fields to include in the response. Three reference forms are accepted and may be mixed in a single request: standard field names (e.g. `firstName`, `workEmail`), numeric field IDs (e.g. `1349`), and custom-field aliases (e.g. `customStartDate`). Discover all three via… */
@@ -4226,13 +4225,14 @@ export type BambooHROperationInputs = {
 		/** This endpoint can produce either JSON or XML. */
 		acceptHeaderParameter?: 'application/xml' | 'application/json';
 	};
+	'employees.getCompanyInformation': Record<string, never>;
 	'employees.getEmployeesDirectory': {
 		/** This endpoint can produce either JSON or XML. */
 		acceptHeaderParameter?: 'application/xml' | 'application/json';
 		/** When true (the default), only employees whose hire date and employment-status effective date are on or before today are returned. Set to false to also include employees with a future hire date or future employment-status effective date (typically pre-boarding hires). The fieldset is unaffected. */
 		onlyCurrent?: boolean;
 	};
-	'employees.listEmployees': {
+	'employees.list': {
 		/** Filters used to match employees. Encode filter properties using deepObject style (`filter[firstName]=Ava`). Multiple filter fields are combined with AND. `filter[ids]` accepts either repeated keys (`filter[ids][]=123&filter[ids][]=124`) or a single comma-separated string (`filter[ids]=123,124`);… */
 		filter?: BambooHRGetEmployeesFilterRequestObjectInput;
 		/** Comma-separated list of sortable fields. Prefix a field with `-` for descending order. Allowed fields: `employeeId`, `firstName`, `lastName`, `preferredName`, `jobTitleName`, `status`. Nulls sort first in ascending order and last in descending order. An invalid sort field returns a `BadRequest`… */
@@ -4242,7 +4242,7 @@ export type BambooHROperationInputs = {
 		/** Cursor-based pagination parameters. `page[limit]` controls page size (default 250, maximum 2500). `page[after]` and `page[before]` accept opaque cursors returned in the previous response's `meta.page.nextCursor` / `prevCursor`; do not specify both at once. The response's `_links.next` /… */
 		page?: BambooHREmployeeCursorPaginationQueryObjectInput;
 	};
-	'employees.updateEmployee': {
+	'employees.update': {
 		/** The employee ID. */
 		id: string;
 		body: BambooHREmployeeInput;
@@ -4748,11 +4748,11 @@ export type BambooHROperationInputs = {
 		/** Base64-encoded image bytes. Same format, size, and dimension rules as the multipart `file` field. Supported formats: JPEG, PNG, BMP, GIF. Image must be square within 1 pixel and at least 150×150 pixels. Decoded payload must be no larger than 20MB. This endpoint does not perform cropping, so… */
 		fileBase64: string;
 	};
-	'scheduling.schedulingApproveShiftClaim': {
+	'scheduling.approveShiftClaim': {
 		/** The ID of the claim to approve. */
 		claimId: string;
 	};
-	'scheduling.schedulingCreateSchedule': {
+	'scheduling.createSchedule': {
 		/** The name of the schedule */
 		name: string;
 		/** The ID of the location the schedule belongs to */
@@ -4780,7 +4780,7 @@ export type BambooHROperationInputs = {
 		/** Auto-publish lead time quantity. Optional. If provided, autoPublishLeadTimeUnit must also be provided as non-null in the same request — providing only one of the pair is invalid. Omit both to leave auto-publish disabled. Must not exceed 8 when autoPublishLeadTimeUnit is 'weeks', or 56 when it is… */
 		autoPublishLeadTimeQuantity?: number | null;
 	};
-	'scheduling.schedulingCreateShift': {
+	'scheduling.createShift': {
 		/** The ID of the schedule the shift belongs to. */
 		scheduleId: string;
 		/** The name of the shift. */
@@ -4812,37 +4812,37 @@ export type BambooHROperationInputs = {
 		/** The UTC datetime when the recurrence series stops generating new occurrences (UNTIL in RRULE). */
 		recurrenceUntil?: string | null;
 	};
-	'scheduling.schedulingCreateShiftClaim': {
+	'scheduling.createShiftClaim': {
 		/** The ID of the shift to claim. A recurring occurrence has a composite ID, <definitionUuid>_<Ymd\THis>, which resolves to the occurrence once it has a row. A projected occurrence that has no row yet is not claimable. */
 		shiftId: string;
 	};
-	'scheduling.schedulingDeclineShiftClaim': {
+	'scheduling.declineShiftClaim': {
 		/** The ID of the claim to decline. */
 		claimId: string;
 	};
-	'scheduling.schedulingDeleteSchedule': {
+	'scheduling.deleteSchedule': {
 		/** The schedule UUID */
 		id: string;
 	};
-	'scheduling.schedulingDeleteShift': {
+	'scheduling.deleteShift': {
 		/** The shift UUID, or the projected shift composite ID. */
 		id: string;
 		/** How should the shift be deleted? Choose 'instance' for deleting a single target shift, 'future' for deleting the target shift and all following shifts that are in the same recurrence, 'all' for deleting all shifts starting from now that are in the same recurrence as the target shift. */
 		recurrenceEditOption?: 'instance' | 'future' | 'all';
 	};
-	'scheduling.schedulingEvaluateShiftClaims': {
+	'scheduling.evaluateShiftClaims': {
 		/** The items to evaluate. At most 100, the same cap as the page size of the open-shifts and shift-claims lists. */
 		items: Array<BambooHRSchedulingEvaluateShiftClaimsItemV1Input>;
 	};
-	'scheduling.schedulingGetSchedule': {
+	'scheduling.getSchedule': {
 		/** The ID of the schedule */
 		id: string;
 	};
-	'scheduling.schedulingGetShift': {
+	'scheduling.getShift': {
 		/** The shift uuid */
 		id: string;
 	};
-	'scheduling.schedulingListOpenShifts': {
+	'scheduling.listOpenShifts': {
 		/** OData v4 filter expression. Required: a date window on start or end, bounded below (ge, gt, eq) and above (le, lt, eq), at most 31 days wide. Allowed fields: id, scheduleId, name, start, end, claimsRequireApproval. */
 		filter: string;
 		/** Sort expression on any filterable field (e.g. start desc). Defaults to start ascending. */
@@ -4852,7 +4852,7 @@ export type BambooHROperationInputs = {
 		/** The number of items to be returned. Maximum 100. */
 		pageSize?: number;
 	};
-	'scheduling.schedulingListSchedules': {
+	'scheduling.listSchedules': {
 		/** OData filter expression applied to schedules. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine… */
 		filter?: string;
 		/** Sorting options. Supported sorts are: name, locationId, timezone, startOfWeek, earlyClockInThreshold, lateClockInThreshold, earlyClockOutThreshold, lateClockOutThreshold, createdAt, updatedAt, deletedAt */
@@ -4862,7 +4862,7 @@ export type BambooHROperationInputs = {
 		/** The number of items to be returned */
 		pageSize?: number;
 	};
-	'scheduling.schedulingListShiftAssessments': {
+	'scheduling.listShiftAssessments': {
 		/** OData v4 filter expression. Must include at least one of: employeeId eq {int}, shiftId eq {uuid}, or a date filter (eq/ge/gt/le/lt on date). Allowed fields: employeeId, shiftId, date. */
 		filter?: string;
 		/** Sort expression (e.g. date desc). */
@@ -4872,7 +4872,7 @@ export type BambooHROperationInputs = {
 		/** The number of items to be returned. Maximum 1000. */
 		pageSize?: number;
 	};
-	'scheduling.schedulingListShiftClaims': {
+	'scheduling.listShiftClaims': {
 		/** OData v4 filter expression. Allowed fields: id, shiftId, employeeId, status, resolutionReason, createdAt, updatedAt, shiftStart, shiftEnd. shiftStart and shiftEnd are the claimed shift's start and end. They take ISO 8601 date-times, compared in UTC. A date alone is read as midnight UTC; a value… */
 		filter?: string;
 		/** Sort expression on any filterable field (e.g. createdAt desc). Defaults to createdAt ascending. */
@@ -4882,7 +4882,7 @@ export type BambooHROperationInputs = {
 		/** The number of items to be returned. Maximum 100. */
 		pageSize?: number;
 	};
-	'scheduling.schedulingListShifts': {
+	'scheduling.listShifts': {
 		/** Filter by shift IDs, as either a comma-separated string (e.g. id1,id2) or an array. If provided, other filters are ignored. */
 		ids?: Array<string>;
 		/** Start datetime for the shift window (ISO-8601 datetime string). Required if ids not provided. */
@@ -4900,7 +4900,7 @@ export type BambooHROperationInputs = {
 		/** The number of items to be returned. */
 		pageSize?: number;
 	};
-	'scheduling.schedulingListTimezones': {
+	'scheduling.listTimezones': {
 		/** OData filter expression applied to the `name` field. Supported operators: `eq` (exact match), `ne` (exclude), `and` (combine clauses). Supported string functions: `contains`, `startswith`, `endswith` (all case-insensitive). Not supported: `or`, `not`, parenthesized grouping. Examples: `name eq… */
 		filter?: string;
 		/** Sorting options. Supported sort fields: `name` (alphabetical), `offset` (numeric UTC offset). Example: `name asc` or `offset desc` */
@@ -4910,11 +4910,11 @@ export type BambooHROperationInputs = {
 		/** The number of items to be returned. Defaults to 100. */
 		pageSize?: number;
 	};
-	'scheduling.schedulingPublishShifts': {
+	'scheduling.publishShifts': {
 		/** Shift IDs to publish. */
 		shiftIds: Array<string>;
 	};
-	'scheduling.schedulingUpdateSchedule': {
+	'scheduling.updateSchedule': {
 		/** The schedule UUID */
 		id: string;
 		/** The name of the schedule */
@@ -4944,7 +4944,7 @@ export type BambooHROperationInputs = {
 		/** Auto-publish lead time quantity. Optional — omit to leave the existing value unchanged. After merging with the schedule's existing values, the resolved quantity and autoPublishLeadTimeUnit must both be null or both be non-null; a request that would leave the resolved pair partially set is… */
 		autoPublishLeadTimeQuantity?: number | null;
 	};
-	'scheduling.schedulingUpdateShift': {
+	'scheduling.updateShift': {
 		/** The shift uuid */
 		id: string;
 		/** The name of the shift */
@@ -4980,7 +4980,7 @@ export type BambooHROperationInputs = {
 		/** The `updatedAt` value last read for this shift. When provided, the update is rejected with a 409 if the shift has since changed. Omit to skip this check. */
 		updatedAt?: string;
 	};
-	'scheduling.schedulingWithdrawShiftClaim': {
+	'scheduling.withdrawShiftClaim': {
 		/** The ID of the claim to withdraw. */
 		claimId: string;
 	};
@@ -5003,16 +5003,6 @@ export type BambooHROperationInputs = {
 		policyId: number;
 		/** The date the assignment takes effect, in ISO 8601 format (YYYY-MM-DD). For accruing policies this is the accrual basis date. Must not precede the employee's hire date. Required for every policy type, including discretionary and manual policies. */
 		effectiveDate: string;
-	};
-	'timeOff.assignTimeOffPolicies': {
-		/** The internal employee ID of the employee whose time off policies are being assigned. */
-		employeeId: number;
-		body: Array<{
-			/** The ID of the time off policy to assign. */
-			timeOffPolicyId: number;
-			/** The date accruals should start in YYYY-MM-DD format. To remove an existing assignment, use DELETE /api/v1/employees/{employeeId}/time-off/policies/{assignmentId}. */
-			accrualStartDate: string | null;
-		}>;
 	};
 	'timeOff.createTimeOffCategory': {
 		/** The name of the time off category. Must be unique among the company's active categories. */
@@ -5184,9 +5174,19 @@ export type BambooHROperationInputs = {
 		/** The number of items to return per page. */
 		pageSize?: number;
 	};
-	'timeOff.listEmployeeTimeOffPoliciesV11': {
+	'timeOff.listPolicyAccrualStarts': {
 		/** The internal employee ID. */
 		employeeId: string;
+	};
+	'timeOff.listPolicyAccrualStartsV11': {
+		/** The internal employee ID of the employee whose time off policies are being assigned. */
+		employeeId: number;
+		body: Array<{
+			/** The ID of the time off policy to assign. */
+			timeOffPolicyId: number;
+			/** The date accruals should start in YYYY-MM-DD format. To remove an existing assignment, use DELETE /api/v1/employees/{employeeId}/time-off/policies/{assignmentId}. */
+			accrualStartDate: string | null;
+		}>;
 	};
 	'timeOff.listTimeOffPolicies': {
 		/** OData filter expression applied to time off policies. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and`… */
@@ -5567,11 +5567,11 @@ export type BambooHROperationInputs = {
 		/** The time tracking kiosk ID. */
 		id: string;
 	};
-	'timeTracking.deleteTimesheetClockEntriesViaPost': {
+	'timeTracking.deleteTimesheetClockEntries': {
 		/** Array of clock entry IDs to process */
 		clockEntryIds: Array<number>;
 	};
-	'timeTracking.deleteTimesheetHourEntriesViaPost': {
+	'timeTracking.deleteTimesheetHourEntries': {
 		/** Array of hour entry IDs to process */
 		hourEntryIds: Array<number>;
 	};
@@ -6085,7 +6085,7 @@ export type BambooHROperationInputs = {
 		/** Allows all employees who can view the training to be able to mark it complete. */
 		allowEmployeesToMarkComplete?: boolean;
 	};
-	'webhooks.createWebhook': {
+	'webhooks.create': {
 		/** The name of the webhook. */
 		name: string;
 		/** A list of fields to monitor. At least one field is required to be monitored if events is empty or contains employee_with_fields.updated or employee.updated. */
@@ -6101,22 +6101,22 @@ export type BambooHROperationInputs = {
 		/** Events that trigger this webhook. Defaults to ['employee_with_fields.updated', 'employee_with_fields.deleted', 'employee_with_fields.created'] if not specified. Cannot mix employee_with_fields events with employee events. */
 		events?: Array<BambooHRWebhookEventTypeInput>;
 	};
-	'webhooks.deleteWebhook': {
+	'webhooks.delete': {
 		/** The webhook ID to delete. */
 		id: number;
 	};
-	'webhooks.getPostFields': Record<string, never>;
-	'webhooks.getWebhook': {
+	'webhooks.get': {
 		/** The webhook ID to retrieve. */
 		id: number;
 	};
+	'webhooks.getPostFields': Record<string, never>;
+	'webhooks.list': Record<string, never>;
 	'webhooks.listMonitorFields': Record<string, never>;
 	'webhooks.listWebhookLogs': {
 		/** The webhook ID to get logs about. */
 		id: number;
 	};
-	'webhooks.listWebhooks': Record<string, never>;
-	'webhooks.updateWebhook': {
+	'webhooks.update': {
 		/** The webhook ID to update. */
 		id: number;
 		/** The name of the webhook. */
@@ -6881,7 +6881,8 @@ export type BambooHROperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'employees.createEmployee': BambooHRGetEmployeeResponse;
+	'employees.create': BambooHRGetEmployeeResponse;
+	'employees.get': BambooHRGetEmployeeResponse;
 	'employees.getCompanyInformation': {
 		/** The legal name of the company. */
 		legalName?: string | null;
@@ -6907,7 +6908,6 @@ export type BambooHROperationOutputs = {
 		/** IANA timezone configured for the company. Null when the company has not set one. */
 		timezone?: string | null;
 	};
-	'employees.getEmployee': BambooHRGetEmployeeResponse;
 	'employees.getEmployeesDirectory': {
 		/** Field definitions included in this response. Each entry describes one key that appears on every employee object. The set of fields is fixed by company directory configuration; the `canUploadPhoto` entry is always appended. */
 		fields?: Array<{
@@ -6923,8 +6923,8 @@ export type BambooHROperationOutputs = {
 			Record<string, (string | number | boolean) | null>
 		> | null;
 	};
-	'employees.listEmployees': BambooHRGetEmployeesResponseObject;
-	'employees.updateEmployee': BambooHRGetEmployeeResponse;
+	'employees.list': BambooHRGetEmployeesResponseObject;
+	'employees.update': BambooHRGetEmployeeResponse;
 	'fieldMetadata.listFields': Array<{
 		/** The field identifier. For subfields this is a dotted string (e.g., "4340.4"); for top-level fields it may be an integer. */
 		id?: (string | number) | null;
@@ -7232,23 +7232,23 @@ export type BambooHROperationOutputs = {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'scheduling.schedulingApproveShiftClaim': BambooHRSchedulingSchedulingShiftClaimV1;
-	'scheduling.schedulingCreateSchedule': BambooHRSchedulingScheduleV1;
-	'scheduling.schedulingCreateShift': BambooHRSchedulingSchedulingShiftV1;
-	'scheduling.schedulingCreateShiftClaim': BambooHRSchedulingSchedulingShiftClaimV1;
-	'scheduling.schedulingDeclineShiftClaim': BambooHRSchedulingSchedulingShiftClaimV1;
-	'scheduling.schedulingDeleteSchedule': {
+	'scheduling.approveShiftClaim': BambooHRSchedulingSchedulingShiftClaimV1;
+	'scheduling.createSchedule': BambooHRSchedulingScheduleV1;
+	'scheduling.createShift': BambooHRSchedulingSchedulingShiftV1;
+	'scheduling.createShiftClaim': BambooHRSchedulingSchedulingShiftClaimV1;
+	'scheduling.declineShiftClaim': BambooHRSchedulingSchedulingShiftClaimV1;
+	'scheduling.deleteSchedule': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'scheduling.schedulingDeleteShift': {
+	'scheduling.deleteShift': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'scheduling.schedulingEvaluateShiftClaims': BambooHRSchedulingSchedulingShiftClaimEvaluationBatchV1;
-	'scheduling.schedulingGetSchedule': BambooHRSchedulingScheduleV1;
-	'scheduling.schedulingGetShift': BambooHRSchedulingSchedulingShiftV1;
-	'scheduling.schedulingListOpenShifts': {
+	'scheduling.evaluateShiftClaims': BambooHRSchedulingSchedulingShiftClaimEvaluationBatchV1;
+	'scheduling.getSchedule': BambooHRSchedulingScheduleV1;
+	'scheduling.getShift': BambooHRSchedulingSchedulingShiftV1;
+	'scheduling.listOpenShifts': {
 		data?: BambooHRSchedulingSchedulingOpenShiftCollectionV1 | null;
 		meta?: {
 			/** Total number of open shifts matching the filter. */
@@ -7271,7 +7271,7 @@ export type BambooHROperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'scheduling.schedulingListSchedules': {
+	'scheduling.listSchedules': {
 		/** Array of schedule resource objects */
 		data?: Array<BambooHRSchedulingScheduleV1> | null;
 		meta?: {
@@ -7289,7 +7289,7 @@ export type BambooHROperationOutputs = {
 			next?: Record<string, BambooHRJsonValue> | null;
 		} | null;
 	};
-	'scheduling.schedulingListShiftAssessments': {
+	'scheduling.listShiftAssessments': {
 		data?: BambooHRSchedulingSchedulingShiftAssessmentCollectionV1 | null;
 		meta?: {
 			/** Total number of shift assessments matching the filter. */
@@ -7312,7 +7312,7 @@ export type BambooHROperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'scheduling.schedulingListShiftClaims': {
+	'scheduling.listShiftClaims': {
 		data?: BambooHRSchedulingSchedulingShiftClaimCollectionV1 | null;
 		meta?: {
 			/** Total number of claims the caller can see that match the filter. */
@@ -7335,7 +7335,7 @@ export type BambooHROperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'scheduling.schedulingListShifts': {
+	'scheduling.listShifts': {
 		/** Array of shifts */
 		data?: Array<BambooHRSchedulingSchedulingShiftV1> | null;
 		meta?: {
@@ -7359,7 +7359,7 @@ export type BambooHROperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'scheduling.schedulingListTimezones': {
+	'scheduling.listTimezones': {
 		data?: Array<BambooHRSchedulingTimezoneV1> | null;
 		meta?: {
 			/** Total number of timezones matching the filter. */
@@ -7376,20 +7376,12 @@ export type BambooHROperationOutputs = {
 			next?: Record<string, BambooHRJsonValue> | null;
 		} | null;
 	};
-	'scheduling.schedulingPublishShifts': BambooHRSchedulingPublishShiftsResultV1;
-	'scheduling.schedulingUpdateSchedule': BambooHRSchedulingScheduleV1;
-	'scheduling.schedulingUpdateShift': BambooHRSchedulingSchedulingShiftV1;
-	'scheduling.schedulingWithdrawShiftClaim': BambooHRSchedulingSchedulingShiftClaimV1;
+	'scheduling.publishShifts': BambooHRSchedulingPublishShiftsResultV1;
+	'scheduling.updateSchedule': BambooHRSchedulingScheduleV1;
+	'scheduling.updateShift': BambooHRSchedulingSchedulingShiftV1;
+	'scheduling.withdrawShiftClaim': BambooHRSchedulingSchedulingShiftClaimV1;
 	'timeOff.adjustTimeOffBalance': BambooHRJsonValue;
 	'timeOff.assignEmployeeTimeOffPolicy': BambooHREmployeeTimeOffPolicyAssignmentWithSupersededV1;
-	'timeOff.assignTimeOffPolicies': Array<{
-		/** The ID of the assigned time off policy. */
-		timeOffPolicyId?: number | null;
-		/** The ID of the time off type. */
-		timeOffTypeId?: number | null;
-		/** The date accruals started in YYYY-MM-DD format. Null for manual and unlimited policy types. */
-		accrualStartDate?: string | null;
-	}>;
 	'timeOff.createTimeOffCategory': BambooHRTimeOffCategoryV1;
 	'timeOff.createTimeOffHistory': BambooHRJsonValue;
 	'timeOff.createTimeOffPolicy': BambooHRTimeOffPolicyV1;
@@ -7504,9 +7496,17 @@ export type BambooHROperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'timeOff.listEmployeeTimeOffPoliciesV11': Array<{
+	'timeOff.listPolicyAccrualStarts': Array<{
 		/** The ID of the assigned time off policy. */
 		timeOffPolicyId?: string | null;
+		/** The ID of the time off type. */
+		timeOffTypeId?: number | null;
+		/** The date accruals started in YYYY-MM-DD format. Null for manual and unlimited policy types. */
+		accrualStartDate?: string | null;
+	}>;
+	'timeOff.listPolicyAccrualStartsV11': Array<{
+		/** The ID of the assigned time off policy. */
+		timeOffPolicyId?: number | null;
 		/** The ID of the time off type. */
 		timeOffTypeId?: number | null;
 		/** The date accruals started in YYYY-MM-DD format. Null for manual and unlimited policy types. */
@@ -7755,11 +7755,11 @@ export type BambooHROperationOutputs = {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'timeTracking.deleteTimesheetClockEntriesViaPost': {
+	'timeTracking.deleteTimesheetClockEntries': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'timeTracking.deleteTimesheetHourEntriesViaPost': {
+	'timeTracking.deleteTimesheetHourEntries': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -7899,7 +7899,7 @@ export type BambooHROperationOutputs = {
 	'training.updateEmployeeTrainingRecord': BambooHRTrainingRecord;
 	'training.updateTrainingCategory': BambooHRTrainingCategory;
 	'training.updateTrainingType': BambooHRTrainingType;
-	'webhooks.createWebhook': {
+	'webhooks.create': {
 		/** The ID of the webhook. */
 		id?: string | null;
 		/** The name of the webhook. */
@@ -7923,14 +7923,28 @@ export type BambooHROperationOutputs = {
 		/** Events that trigger this webhook. */
 		events?: Array<BambooHRWebhookEventType> | null;
 	};
-	'webhooks.deleteWebhook': {
+	'webhooks.delete': {
 		/** The response body as text. */
 		text: string;
 		/** The content type BambooHR answered with. */
 		contentType: string | null;
 	};
+	'webhooks.get': BambooHRWebHookResponse;
 	'webhooks.getPostFields': BambooHRWebHookPostFieldResponseObject;
-	'webhooks.getWebhook': BambooHRWebHookResponse;
+	'webhooks.list': {
+		webhooks?: Array<{
+			/** The ID of the webhook. */
+			id?: string | null;
+			/** The name of the webhook. */
+			name?: string | null;
+			/** Datetime when the webhook was created (UTC, format: YYYY-MM-DD HH:MM:SS). */
+			created?: string | null;
+			/** Datetime when the webhook was last fired (UTC, format: YYYY-MM-DD HH:MM:SS). Null if the webhook has never fired. */
+			lastSent?: string | null;
+			/** The URL the webhook sends data to. */
+			url?: string | null;
+		}> | null;
+	};
 	'webhooks.listMonitorFields': {
 		/** The list of employee fields available for webhook monitoring. */
 		fields?: Array<{
@@ -7967,19 +7981,5 @@ export type BambooHROperationOutputs = {
 					message?: string | null;
 				} | null;
 		  };
-	'webhooks.listWebhooks': {
-		webhooks?: Array<{
-			/** The ID of the webhook. */
-			id?: string | null;
-			/** The name of the webhook. */
-			name?: string | null;
-			/** Datetime when the webhook was created (UTC, format: YYYY-MM-DD HH:MM:SS). */
-			created?: string | null;
-			/** Datetime when the webhook was last fired (UTC, format: YYYY-MM-DD HH:MM:SS). Null if the webhook has never fired. */
-			lastSent?: string | null;
-			/** The URL the webhook sends data to. */
-			url?: string | null;
-		}> | null;
-	};
-	'webhooks.updateWebhook': BambooHRWebHookResponse;
+	'webhooks.update': BambooHRWebHookResponse;
 };

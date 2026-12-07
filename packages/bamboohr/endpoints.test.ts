@@ -298,7 +298,7 @@ describe('errors', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		const api = error as ApiError;
 		expect(api.status).toBe(400);
-		expect(api.message).toBe('BambooHR request failed with HTTP 400');
+		expect(api.message).toBe('Invalid request (BambooHR HTTP 400)');
 		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
 		expect(api.request.headers).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain(KEY);

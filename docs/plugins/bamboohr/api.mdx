@@ -2631,16 +2631,16 @@ await corsair.bamboohr.api.employees.billedStandardContractorIds({});
 
 ---
 
-### createEmployee
+### create
 
-`employees.createEmployee`
+`employees.create`
 
 Create a new employee. At minimum, provide a first name and last name in a JSON object or XML document. The request body schema lists commonly used fields, but any valid writable employee field name may be included as a key. To discover available field names, call **List Fields** (`list-fields`). Unlike Update Employee, creating accepts `employmentType` and `terminationDate` rather than rejecting them, but silently ignores their values: the employee is created without them. Set the employment type afterwards through the `employmentStatus` table. This endpoint does not upload, set, or remove the employee profile photo. Photo-related keys (e.g. `photo`, `photoUrl`) included in the body are silently ignored: the request still creates the employee and returns 201, but no photo is attached. After creation, use the Upload Employee Photo endpoint (`upload-employee-photo`) to attach a profile photo. AI connectors cannot use that endpoint reliably and should redirect the user to the BambooHR we
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.employees.createEmployee({ firstName: 'example', lastName: 'example' });
+await corsair.bamboohr.api.employees.create({ firstName: 'example', lastName: 'example' });
 ```
 
 **Input**
@@ -2653,6 +2653,86 @@ await corsair.bamboohr.api.employees.createEmployee({ firstName: 'example', last
 | `jobTitle` | `string` | No | Job title. |
 | `department` | `string` | No | Department name. |
 | `hireDate` | `string` | No | Hire date in YYYY-MM-DD format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The internal employee ID — the canonical, immutable identifier for this employee across all employee endpoints. Equivalent to `employeeId` on `list-employees` and `eeid` on the `employee` dataset. Use this value (not `employeeNumber`) for employee ID inputs such as `{id}` path parameters or `filter[ids]`. |
+| `employeeNumber` | `string \| null \| null` | No | The employee's editable Employee # value (the HR-visible display field on the employee profile). This is not the internal employee ID used by API inputs such as `filter[ids]` and `{id}` path parameters; those inputs expect `id` on this endpoint, `employeeId` on `list-employees`, or `eeid` on the `employee` dataset. Passing `employeeNumber` there may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. Only included when requested via the `fields` parameter. |
+| `firstName` | `string \| null \| null` | No | Employee's first name |
+| `lastName` | `string \| null \| null` | No | Employee's last name |
+| `preferredName` | `string \| null \| null` | No | Employee's preferred name |
+| `middleName` | `string \| null \| null` | No | Employee's middle name |
+| `photoUrl` | `string \| null \| null` | No | URL to the employee's profile photo |
+| `jobTitleName` | `string \| null \| null` | No | Employee's current job title |
+| `jobTitleId` | `string \| null \| null` | No | Employee's job title ID |
+| `status` | `string \| null \| null` | No | Employee's current status |
+| `workEmail` | `string \| null \| null` | No | Employee's work email address |
+| `homeEmail` | `string \| null \| null` | No | Employee's home email address |
+| `bestEmail` | `string \| null \| null` | No | Employee's best email address |
+| `workPhone` | `string \| null \| null` | No | Employee's work phone number |
+| `workPhoneExtension` | `string \| null \| null` | No | Employee's work phone extension |
+| `mobilePhone` | `string \| null \| null` | No | Employee's mobile phone number |
+| `homePhone` | `string \| null \| null` | No | Employee's home phone number |
+| `skypeUsername` | `string \| null \| null` | No | Employee's Skype username |
+| `linkedinUrl` | `string \| null \| null` | No | Employee's LinkedIn profile URL |
+| `facebookUrl` | `string \| null \| null` | No | Employee's Facebook profile URL |
+| `instagramUrl` | `string \| null \| null` | No | Employee's Instagram profile URL |
+| `twitterUrl` | `string \| null \| null` | No | Employee's Twitter/X profile URL |
+| `pinterestUrl` | `string \| null \| null` | No | Employee's Pinterest profile URL |
+| `birthDate` | `string \| null \| null` | No | Employee's birth date |
+| `hireDate` | `string \| null \| null` | No | Employee's hire date |
+| `originalHireDate` | `string \| null \| null` | No | Employee's original hire date |
+| `terminationDate` | `string \| null \| null` | No | Employee's termination date |
+| `address1` | `string \| null \| null` | No | Employee's street address |
+| `city` | `string \| null \| null` | No | Employee's city |
+| `state` | `string \| null \| null` | No | Employee's state or province |
+| `country` | `string \| null \| null` | No | Employee's country |
+| `gender` | `string \| null \| null` | No | Employee's gender |
+| `marital` | `string \| null \| null` | No | Employee's marital status |
+| `payRate` | `string \| null \| null` | No | Employee's pay rate |
+| `payType` | `string \| null \| null` | No | Employee's pay type |
+| `payPeriod` | `string \| null \| null` | No | Employee's pay period |
+| `exempt` | `string \| null \| null` | No | Whether the employee is FLSA exempt |
+| `canUploadPhoto` | `boolean \| null \| null` | No | Whether the requesting user can upload a photo for this employee |
+| `division` | `string \| null \| null` | No | Employee's division name |
+| `divisionId` | `string \| null \| null` | No | Employee's division ID |
+| `department` | `string \| null \| null` | No | Employee's department name |
+| `departmentId` | `string \| null \| null` | No | Employee's department ID |
+| `location` | `string \| null \| null` | No | Employee's location name |
+| `locationId` | `string \| null \| null` | No | Employee's location ID |
+| `employmentStatus` | `string \| null \| null` | No | Employee's current employment status name |
+| `employmentStatusId` | `string \| null \| null` | No | Employee's current employment status ID |
+| `reportsToName` | `string \| null \| null` | No | Name of the employee's manager |
+| `reportsToId` | `string \| null \| null` | No | Internal employee ID of the employee's manager |
+
+
+
+---
+
+### get
+
+`employees.get`
+
+Returns a single employee record as a JSON object (or XML when `Accept: application/xml`). The `id` field is always present and is returned as a string; it is the internal employee ID — see the `id` and `employeeNumber` field documentation in the response schema for the distinction between the internal ID and the editable Employee # value. Pass the id `0` to read the authenticated caller's own record. **Requesting fields.** Every other field is included only when explicitly named in the `fields` query parameter. With no `fields` parameter, the response contains only `id` — there is no implicit default field set. Field names come from List Fields (`list-fields`), which also exposes custom-field aliases usable here. The maximum number of fields per request is 400. **Field-name vocabulary.** The names used here differ from the `employee` dataset (queried via Get Data from Dataset (v2) (`get-data-from-dataset-v2`)): this endpoint uses short names (`workEmail`, `jobTitle`, `department`, `su
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employees.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The internal employee ID of the employee to retrieve. Use `id` from this endpoint, `employeeId` from `list-employees`, or `eeid` from the `employee` dataset. Do not pass `employeeNumber` (the editable Employee # value); it may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. The sentinel value `0` resolves to the employee record bound to the authenticated user, when one exists; if the credentials are not bound to an employee (for example an integration-style account), `0` returns only `{"id": "0"}` with no other fields. `list-employees` does not accept this sentinel. |
+| `fields` | `string` | No | Comma-separated list of fields to include in the response. Three reference forms are accepted and may be mixed in a single request: standard field names (e.g. `firstName`, `workEmail`), numeric field IDs (e.g. `1349`), and custom-field aliases (e.g. `customStartDate`). Discover all three via List Fields (`list-fields`) — its response includes `id`, `name`, and `alias` for every available field. Example mixing all three: `firstName,1349,customStartDate`. When omitted, the response includes only `id`. Bracket-array (`fields[]=...`) and repeated-key (`fields=a&fields=b`) forms are not supported on this endpoint — use the comma-separated form. Unknown or unauthorized fields are silently dropped from the response. |
+| `onlyCurrent` | `boolean` | No | When `true` (the default), returns only currently effective values from historical tables (job, compensation, employment status, etc.). When `false`, future-dated history rows are also returned. |
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
 
 
 
@@ -2758,86 +2838,6 @@ await corsair.bamboohr.api.employees.getCompanyInformation({});
 
 ---
 
-### getEmployee
-
-`employees.getEmployee`
-
-Returns a single employee record as a JSON object (or XML when `Accept: application/xml`). The `id` field is always present and is returned as a string; it is the internal employee ID — see the `id` and `employeeNumber` field documentation in the response schema for the distinction between the internal ID and the editable Employee # value. Pass the id `0` to read the authenticated caller's own record. **Requesting fields.** Every other field is included only when explicitly named in the `fields` query parameter. With no `fields` parameter, the response contains only `id` — there is no implicit default field set. Field names come from List Fields (`list-fields`), which also exposes custom-field aliases usable here. The maximum number of fields per request is 400. **Field-name vocabulary.** The names used here differ from the `employee` dataset (queried via Get Data from Dataset (v2) (`get-data-from-dataset-v2`)): this endpoint uses short names (`workEmail`, `jobTitle`, `department`, `su
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.employees.getEmployee({ id: '42' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The internal employee ID of the employee to retrieve. Use `id` from this endpoint, `employeeId` from `list-employees`, or `eeid` from the `employee` dataset. Do not pass `employeeNumber` (the editable Employee # value); it may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. The sentinel value `0` resolves to the employee record bound to the authenticated user, when one exists; if the credentials are not bound to an employee (for example an integration-style account), `0` returns only `{"id": "0"}` with no other fields. `list-employees` does not accept this sentinel. |
-| `fields` | `string` | No | Comma-separated list of fields to include in the response. Three reference forms are accepted and may be mixed in a single request: standard field names (e.g. `firstName`, `workEmail`), numeric field IDs (e.g. `1349`), and custom-field aliases (e.g. `customStartDate`). Discover all three via List Fields (`list-fields`) — its response includes `id`, `name`, and `alias` for every available field. Example mixing all three: `firstName,1349,customStartDate`. When omitted, the response includes only `id`. Bracket-array (`fields[]=...`) and repeated-key (`fields=a&fields=b`) forms are not supported on this endpoint — use the comma-separated form. Unknown or unauthorized fields are silently dropped from the response. |
-| `onlyCurrent` | `boolean` | No | When `true` (the default), returns only currently effective values from historical tables (job, compensation, employment status, etc.). When `false`, future-dated history rows are also returned. |
-| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The internal employee ID — the canonical, immutable identifier for this employee across all employee endpoints. Equivalent to `employeeId` on `list-employees` and `eeid` on the `employee` dataset. Use this value (not `employeeNumber`) for employee ID inputs such as `{id}` path parameters or `filter[ids]`. |
-| `employeeNumber` | `string \| null \| null` | No | The employee's editable Employee # value (the HR-visible display field on the employee profile). This is not the internal employee ID used by API inputs such as `filter[ids]` and `{id}` path parameters; those inputs expect `id` on this endpoint, `employeeId` on `list-employees`, or `eeid` on the `employee` dataset. Passing `employeeNumber` there may fail with `404` or resolve to a different employee if its value matches another employee's internal employee ID. Only included when requested via the `fields` parameter. |
-| `firstName` | `string \| null \| null` | No | Employee's first name |
-| `lastName` | `string \| null \| null` | No | Employee's last name |
-| `preferredName` | `string \| null \| null` | No | Employee's preferred name |
-| `middleName` | `string \| null \| null` | No | Employee's middle name |
-| `photoUrl` | `string \| null \| null` | No | URL to the employee's profile photo |
-| `jobTitleName` | `string \| null \| null` | No | Employee's current job title |
-| `jobTitleId` | `string \| null \| null` | No | Employee's job title ID |
-| `status` | `string \| null \| null` | No | Employee's current status |
-| `workEmail` | `string \| null \| null` | No | Employee's work email address |
-| `homeEmail` | `string \| null \| null` | No | Employee's home email address |
-| `bestEmail` | `string \| null \| null` | No | Employee's best email address |
-| `workPhone` | `string \| null \| null` | No | Employee's work phone number |
-| `workPhoneExtension` | `string \| null \| null` | No | Employee's work phone extension |
-| `mobilePhone` | `string \| null \| null` | No | Employee's mobile phone number |
-| `homePhone` | `string \| null \| null` | No | Employee's home phone number |
-| `skypeUsername` | `string \| null \| null` | No | Employee's Skype username |
-| `linkedinUrl` | `string \| null \| null` | No | Employee's LinkedIn profile URL |
-| `facebookUrl` | `string \| null \| null` | No | Employee's Facebook profile URL |
-| `instagramUrl` | `string \| null \| null` | No | Employee's Instagram profile URL |
-| `twitterUrl` | `string \| null \| null` | No | Employee's Twitter/X profile URL |
-| `pinterestUrl` | `string \| null \| null` | No | Employee's Pinterest profile URL |
-| `birthDate` | `string \| null \| null` | No | Employee's birth date |
-| `hireDate` | `string \| null \| null` | No | Employee's hire date |
-| `originalHireDate` | `string \| null \| null` | No | Employee's original hire date |
-| `terminationDate` | `string \| null \| null` | No | Employee's termination date |
-| `address1` | `string \| null \| null` | No | Employee's street address |
-| `city` | `string \| null \| null` | No | Employee's city |
-| `state` | `string \| null \| null` | No | Employee's state or province |
-| `country` | `string \| null \| null` | No | Employee's country |
-| `gender` | `string \| null \| null` | No | Employee's gender |
-| `marital` | `string \| null \| null` | No | Employee's marital status |
-| `payRate` | `string \| null \| null` | No | Employee's pay rate |
-| `payType` | `string \| null \| null` | No | Employee's pay type |
-| `payPeriod` | `string \| null \| null` | No | Employee's pay period |
-| `exempt` | `string \| null \| null` | No | Whether the employee is FLSA exempt |
-| `canUploadPhoto` | `boolean \| null \| null` | No | Whether the requesting user can upload a photo for this employee |
-| `division` | `string \| null \| null` | No | Employee's division name |
-| `divisionId` | `string \| null \| null` | No | Employee's division ID |
-| `department` | `string \| null \| null` | No | Employee's department name |
-| `departmentId` | `string \| null \| null` | No | Employee's department ID |
-| `location` | `string \| null \| null` | No | Employee's location name |
-| `locationId` | `string \| null \| null` | No | Employee's location ID |
-| `employmentStatus` | `string \| null \| null` | No | Employee's current employment status name |
-| `employmentStatusId` | `string \| null \| null` | No | Employee's current employment status ID |
-| `reportsToName` | `string \| null \| null` | No | Name of the employee's manager |
-| `reportsToId` | `string \| null \| null` | No | Internal employee ID of the employee's manager |
-
-
-
----
-
 ### getEmployeesDirectory
 
 `employees.getEmployeesDirectory`
@@ -2883,16 +2883,16 @@ await corsair.bamboohr.api.employees.getEmployeesDirectory({});
 
 ---
 
-### listEmployees
+### list
 
-`employees.listEmployees`
+`employees.list`
 
 Lists all employees in the authenticated caller's company as a cursor-paginated list. Use this to list employees, fetch the employee roster, or batch-lookup multiple employees by ID. **Response shape.** The response is a JSON object with `data` (an array of employee records), `meta.total` (count of all employees matching the filter, not just the current page), `meta.page` (cursor pagination state), and `_links` (`self`, plus `next` / `prev` when more pages exist). Each employee record always includes the default identity and job fields, plus any additional fields requested via `fields`. `employeeId` is returned as a string and is the internal employee ID — see the `employeeId` and `employeeNumber` field documentation in the response schema for the distinction between the internal ID and the editable Employee # value. IDs for `filter[ids]` come from prior responses of this endpoint. **Employee photos.** Each record includes a `photoUrl` field with a time-limited signed URL. This is the
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.employees.listEmployees({});
+await corsair.bamboohr.api.employees.list({});
 ```
 
 **Input**
@@ -3234,16 +3234,16 @@ await corsair.bamboohr.api.employees.listEmployees({});
 
 ---
 
-### updateEmployee
+### update
 
-`employees.updateEmployee`
+`employees.update`
 
 Update an employee's fields by submitting a JSON object or XML document containing field name/value pairs. The request body schema lists commonly used fields, but any valid writable employee field name may be used as a key. To discover available field names, call **List Fields** (`list-fields`). `employmentType` and `terminationDate` cannot be changed here: they belong to the employment status record. Sent alongside other fields they are ignored and the other fields save; a request whose only changes are to these fields is rejected with 400. Change them through the `employmentStatus` table on the REST API. This endpoint does not upload, replace, or remove the employee profile photo, and does not accept any binary or file uploads in general. Photo-related keys (e.g. `photo`, `photoUrl`) included in the body are silently ignored: the request still returns 200, but no photo change is made. To change a profile photo, use the Upload Employee Photo endpoint (`upload-employee-photo`). AI conn
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.employees.updateEmployee({
+await corsair.bamboohr.api.employees.update({
 	id: '42',
 	body: {},
 });
@@ -6845,16 +6845,16 @@ await corsair.bamboohr.api.photos.uploadEmployeePhoto({ employeeId: 1, fileBase6
 
 ## Scheduling
 
-### schedulingApproveShiftClaim
+### approveShiftClaim
 
-`scheduling.schedulingApproveShiftClaim`
+`scheduling.approveShiftClaim`
 
 A manager approves a pending claim, assigning the claimant to the shift at once, with no publish. The shift may already have started, and a pending claim can be approved at any time after that. The assignment is checked again against current schedules, since they may have changed since the claim was made. A success body is the approved claim only, with no evaluation data. When approval fills the last open spot, the other pending claims on the shift may now be `declined` with `shift_filled`; they are not in this response, and `GET /shift-claims` shows them. A claim the caller cannot see answers `404` exactly as a claim that does not exist, and a caller who can see it but may not edit the shift gets `403`. `shift_not_claimable` means the claim's shift is no longer published. Approving fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingApproveShiftClaim({ claimId: 'example' });
+await corsair.bamboohr.api.scheduling.approveShiftClaim({ claimId: 'example' });
 ```
 
 **Input**
@@ -6897,16 +6897,16 @@ await corsair.bamboohr.api.scheduling.schedulingApproveShiftClaim({ claimId: 'ex
 
 ---
 
-### schedulingCreateSchedule
+### createSchedule
 
-`scheduling.schedulingCreateSchedule`
+`scheduling.createSchedule`
 
 Creates a new schedule for the company. Rejects duplicate schedule data for the same location and configuration. OAuth Scopes: scheduling:schedules.write, time_tracking.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingCreateSchedule({
+await corsair.bamboohr.api.scheduling.createSchedule({
 	name: 'example',
 	locationId: 1,
 	startOfWeek: 'example',
@@ -6962,16 +6962,16 @@ await corsair.bamboohr.api.scheduling.schedulingCreateSchedule({
 
 ---
 
-### schedulingCreateShift
+### createShift
 
-`scheduling.schedulingCreateShift`
+`scheduling.createShift`
 
 Creates a new shift in the specified schedule. While Open Shifts is enabled, a shift created as published must have at least one employee assigned or allow claiming. OAuth Scopes: scheduling:shifts.write, time_tracking.write
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingCreateShift({
+await corsair.bamboohr.api.scheduling.createShift({
 	scheduleId: 'example',
 	status: 'planned',
 	color: 'exampl',
@@ -7043,16 +7043,16 @@ await corsair.bamboohr.api.scheduling.schedulingCreateShift({
 
 ---
 
-### schedulingCreateShiftClaim
+### createShiftClaim
 
-`scheduling.schedulingCreateShiftClaim`
+`scheduling.createShiftClaim`
 
 Claims a shift for the authenticated employee. There is no employee parameter: the claimant is always the caller, and a caller with no employee record gets `claimant_not_an_employee`. When the shift requires approval the claim is created `pending` and the employee is not assigned. Otherwise the claim is `approved` and the employee is assigned in the same request. A recurring occurrence is identified by a composite ID, `<definitionUuid>_<Ymd\THis>`, and can be claimed once it has a row; an occurrence that has no row yet is not claimable and returns `shift_not_claimable`. A success body carries the claim only, with no evaluation data. Claiming fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingCreateShiftClaim({ shiftId: 'example' });
+await corsair.bamboohr.api.scheduling.createShiftClaim({ shiftId: 'example' });
 ```
 
 **Input**
@@ -7095,16 +7095,16 @@ await corsair.bamboohr.api.scheduling.schedulingCreateShiftClaim({ shiftId: 'exa
 
 ---
 
-### schedulingDeclineShiftClaim
+### declineShiftClaim
 
-`scheduling.schedulingDeclineShiftClaim`
+`scheduling.declineShiftClaim`
 
 A manager declines a pending claim. The claim stays listed as `declined` with the resolution reason `manager_denied`, and that employee cannot claim the shift again. Declining runs no evaluation and needs no open spot, so it works on a shift that is full, started, or no longer published. A claim the caller cannot see answers `404` exactly as a claim that does not exist, and a caller who can see it but may not edit the shift gets `403`. Declining fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingDeclineShiftClaim({ claimId: 'example' });
+await corsair.bamboohr.api.scheduling.declineShiftClaim({ claimId: 'example' });
 ```
 
 **Input**
@@ -7147,16 +7147,16 @@ await corsair.bamboohr.api.scheduling.schedulingDeclineShiftClaim({ claimId: 'ex
 
 ---
 
-### schedulingDeleteSchedule
+### deleteSchedule
 
-`scheduling.schedulingDeleteSchedule`
+`scheduling.deleteSchedule`
 
 Deletes a schedule by its UUID. Unworked shifts will be deleted as a result. OAuth Scopes: scheduling:schedules.write, time_tracking.write
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingDeleteSchedule({ id: '42' });
+await corsair.bamboohr.api.scheduling.deleteSchedule({ id: '42' });
 ```
 
 **Input**
@@ -7177,16 +7177,16 @@ await corsair.bamboohr.api.scheduling.schedulingDeleteSchedule({ id: '42' });
 
 ---
 
-### schedulingDeleteShift
+### deleteShift
 
-`scheduling.schedulingDeleteShift`
+`scheduling.deleteShift`
 
 Deletes a shift by its UUID or composite recurrence ID. Use `recurrenceEditOption` to control the scope to delete one or many consecutive recurring shifts OAuth Scopes: scheduling:shifts.write, time_tracking.write
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingDeleteShift({ id: '42' });
+await corsair.bamboohr.api.scheduling.deleteShift({ id: '42' });
 ```
 
 **Input**
@@ -7208,16 +7208,16 @@ await corsair.bamboohr.api.scheduling.schedulingDeleteShift({ id: '42' });
 
 ---
 
-### schedulingEvaluateShiftClaims
+### evaluateShiftClaims
 
-`scheduling.schedulingEvaluateShiftClaims`
+`scheduling.evaluateShiftClaims`
 
 Asks what the scheduling rules say about a claim, without writing anything. A proposal item gives an `employeeId` and a `shiftId` and asks what happens if the employee took the shift, and a reference item gives a `shiftClaimId` and asks whether that pending claim could be approved. Each item names the `actions` to decide, and gets one evaluation per action, evaluated with the shift's published times and the employee's published commitments. A reference is evaluated for its claimant and shift as they are now. The operation writes nothing and reserves nothing. A result never authorizes a write: claiming and approving evaluate again when they commit. An employee is evaluated for the shifts `GET /api/v1/scheduling/open-shifts` would list for them, so a shift that is not open to the employee, or a projected occurrence that has no row yet, fails its item with `invalid_shift_id`. The one exception is a shift starting on a day the employee has no active employment status: the list leaves it ou
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingEvaluateShiftClaims({
+await corsair.bamboohr.api.scheduling.evaluateShiftClaims({
 	items: [{
 		ref: 'example',
 		actions: ['CLAIM_SHIFT'],
@@ -7344,16 +7344,16 @@ await corsair.bamboohr.api.scheduling.schedulingEvaluateShiftClaims({
 
 ---
 
-### schedulingGetSchedule
+### getSchedule
 
-`scheduling.schedulingGetSchedule`
+`scheduling.getSchedule`
 
 Retrieves a specific schedule by its UUID. Schedules organize shifts for employees. OAuth Scopes: scheduling:schedules, time_tracking
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingGetSchedule({ id: '42' });
+await corsair.bamboohr.api.scheduling.getSchedule({ id: '42' });
 ```
 
 **Input**
@@ -7392,16 +7392,16 @@ await corsair.bamboohr.api.scheduling.schedulingGetSchedule({ id: '42' });
 
 ---
 
-### schedulingGetShift
+### getShift
 
-`scheduling.schedulingGetShift`
+`scheduling.getShift`
 
 Retrieves a single shift by its UUID. Returns the full shift object including recurrence settings, assigned employee IDs, and status. Returns 404 if the shift does not exist or has been deleted. OAuth Scopes: scheduling:shifts, time_tracking
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingGetShift({ id: '42' });
+await corsair.bamboohr.api.scheduling.getShift({ id: '42' });
 ```
 
 **Input**
@@ -7452,16 +7452,16 @@ await corsair.bamboohr.api.scheduling.schedulingGetShift({ id: '42' });
 
 ---
 
-### schedulingListOpenShifts
+### listOpenShifts
 
-`scheduling.schedulingListOpenShifts`
+`scheduling.listOpenShifts`
 
 Lists the open shifts the authenticated employee could claim: published, claimable shifts on the employee's schedules that have not started, have a spot left, are not already assigned to them, and start on a day the employee has an active employment status. A shift the employee was previously declined for stays listed. Rows carry no evaluation; evaluate them with POST /api/v1/scheduling/shift-claims/evaluate. There is no employee parameter, and a caller without an employee record gets an empty list, as does every caller while Open Shifts is off. The filter must bound start or end from below and above, within 31 days. OAuth Scopes: scheduling:shifts
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingListOpenShifts({ filter: 'example' });
+await corsair.bamboohr.api.scheduling.listOpenShifts({ filter: 'example' });
 ```
 
 **Input**
@@ -7529,16 +7529,16 @@ await corsair.bamboohr.api.scheduling.schedulingListOpenShifts({ filter: 'exampl
 
 ---
 
-### schedulingListSchedules
+### listSchedules
 
-`scheduling.schedulingListSchedules`
+`scheduling.listSchedules`
 
 Retrieves a paginated list of all schedules for the company. Supports optional OData-style filtering and sorting. OAuth Scopes: scheduling:schedules, time_tracking
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingListSchedules({});
+await corsair.bamboohr.api.scheduling.listSchedules({});
 ```
 
 **Input**
@@ -7616,16 +7616,16 @@ await corsair.bamboohr.api.scheduling.schedulingListSchedules({});
 
 ---
 
-### schedulingListShiftAssessments
+### listShiftAssessments
 
-`scheduling.schedulingListShiftAssessments`
+`scheduling.listShiftAssessments`
 
 Lists shift assessments matching the given filters. A filter is required and must include at least one of: employeeId, shiftId, or a date filter (eq/gt/ge/lt/le on date). Results are scoped to the assessments the authenticated user may view. OAuth Scopes: scheduling:shifts
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingListShiftAssessments({});
+await corsair.bamboohr.api.scheduling.listShiftAssessments({});
 ```
 
 **Input**
@@ -7699,16 +7699,16 @@ await corsair.bamboohr.api.scheduling.schedulingListShiftAssessments({});
 
 ---
 
-### schedulingListShiftClaims
+### listShiftClaims
 
-`scheduling.schedulingListShiftClaims`
+`scheduling.listShiftClaims`
 
 Lists shift claims. Employees see their own claims; managers also see claims on the schedules they manage; scheduling administrators see every claim. Filters are optional, and the same visibility applies whatever filter is passed. Rows carry no evaluation data. Withdrawn and declined claims stay listed. An employee's own pending claims are always listed, whatever the date of the claimed shift, and their closed claims stay listed until that date has passed in the shift's timezone and are absent after; claims on schedules a manager manages are not bounded by date. Results are oldest first unless sorted, and the list is empty while Open Shifts is off. OAuth Scopes: scheduling:shifts
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingListShiftClaims({});
+await corsair.bamboohr.api.scheduling.listShiftClaims({});
 ```
 
 **Input**
@@ -7783,16 +7783,16 @@ await corsair.bamboohr.api.scheduling.schedulingListShiftClaims({});
 
 ---
 
-### schedulingListShifts
+### listShifts
 
-`scheduling.schedulingListShifts`
+`scheduling.listShifts`
 
 Lists shifts matching the given filters. Either provide `ids` (ignores all other filters) or provide `start`, `end`, and at least one of `employeeIds` or `scheduleIds`. The time window must be no longer than 1 month. Defaults to returning planned and published shifts. OAuth Scopes: scheduling:shifts, time_tracking
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingListShifts({});
+await corsair.bamboohr.api.scheduling.listShifts({});
 ```
 
 **Input**
@@ -7879,16 +7879,16 @@ await corsair.bamboohr.api.scheduling.schedulingListShifts({});
 
 ---
 
-### schedulingListTimezones
+### listTimezones
 
-`scheduling.schedulingListTimezones`
+`scheduling.listTimezones`
 
 Returns a paginated list of timezones available for use when creating or editing schedules. Supports OData-style filtering on the `name` field. OAuth Scopes: scheduling:schedules, time_tracking
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingListTimezones({});
+await corsair.bamboohr.api.scheduling.listTimezones({});
 ```
 
 **Input**
@@ -7949,16 +7949,16 @@ await corsair.bamboohr.api.scheduling.schedulingListTimezones({});
 
 ---
 
-### schedulingPublishShifts
+### publishShifts
 
-`scheduling.schedulingPublishShifts`
+`scheduling.publishShifts`
 
 Publishes one or more planned shifts, making them visible to employees. A shift that cannot be published, such as one with a scheduling conflict or one with no one assigned and claiming off, is skipped and reported as a failure with a reason. Returns 200 if all shifts succeed, 207 if some shifts failed, or 409 if all shifts failed. OAuth Scopes: scheduling:shifts.write, time_tracking.write
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingPublishShifts({
+await corsair.bamboohr.api.scheduling.publishShifts({
 	shiftIds: ['example'],
 });
 ```
@@ -8024,16 +8024,16 @@ await corsair.bamboohr.api.scheduling.schedulingPublishShifts({
 
 ---
 
-### schedulingUpdateSchedule
+### updateSchedule
 
-`scheduling.schedulingUpdateSchedule`
+`scheduling.updateSchedule`
 
 Partially updates an existing schedule by its UUID. Fields not provided retain their existing values. OAuth Scopes: scheduling:schedules.write, time_tracking.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingUpdateSchedule({ id: '42' });
+await corsair.bamboohr.api.scheduling.updateSchedule({ id: '42' });
 ```
 
 **Input**
@@ -8085,16 +8085,16 @@ await corsair.bamboohr.api.scheduling.schedulingUpdateSchedule({ id: '42' });
 
 ---
 
-### schedulingUpdateShift
+### updateShift
 
-`scheduling.schedulingUpdateShift`
+`scheduling.updateShift`
 
 Updates a shift by its UUID. Fields not provided will retain their existing values. For published shifts, changes are not applied directly — they are stored as pending (`unpublishedChanges`) and take effect when the shift is published. `recurrenceEditOption` is required when the shift already has recurrence settings; ALL and FUTURE edits propagate to published sibling occurrences the same way, staging changes rather than applying them immediately. Sibling shifts may be permanently removed if they no longer conform to changed recurrence fields. If `updatedAt` is provided and no longer matches the stored value, the update is rejected with 409. OAuth Scopes: scheduling:shifts.write, time_tracking.write
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingUpdateShift({ id: '42' });
+await corsair.bamboohr.api.scheduling.updateShift({ id: '42' });
 ```
 
 **Input**
@@ -8161,16 +8161,16 @@ await corsair.bamboohr.api.scheduling.schedulingUpdateShift({ id: '42' });
 
 ---
 
-### schedulingWithdrawShiftClaim
+### withdrawShiftClaim
 
-`scheduling.schedulingWithdrawShiftClaim`
+`scheduling.withdrawShiftClaim`
 
 The claiming employee withdraws their own pending claim. The claim stays listed as `withdrawn`, and claiming the shift again creates a new claim. A claim the caller cannot see answers `404` exactly as a claim that does not exist. A manager who can see a claim they do not own gets `403`. Withdrawing works on a shift that has already started. Withdrawing fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.scheduling.schedulingWithdrawShiftClaim({ claimId: 'example' });
+await corsair.bamboohr.api.scheduling.withdrawShiftClaim({ claimId: 'example' });
 ```
 
 **Input**
@@ -8305,60 +8305,6 @@ await corsair.bamboohr.api.timeOff.assignEmployeeTimeOffPolicy({ employeeId: 1, 
 </Accordion>
 </AccordionGroup>
 
-
-
----
-
-### assignTimeOffPolicies
-
-`timeOff.assignTimeOffPolicies`
-
-Assigns time off policies to an employee with accruals starting on the specified date. On success, returns the current list of assigned policies including manual and unlimited policy types. OAuth Scopes: time_off.write
-
-**Risk:** `write`
-
-```ts
-await corsair.bamboohr.api.timeOff.assignTimeOffPolicies({
-	employeeId: 1,
-	body: [{ timeOffPolicyId: 1, accrualStartDate: 'example' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `employeeId` | `number` | Yes | The internal employee ID of the employee whose time off policies are being assigned. |
-| `body` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```ts
-{
-  timeOffPolicyId: number,
-  accrualStartDate: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  timeOffPolicyId?: number | null,
-  timeOffTypeId?: number | null,
-  accrualStartDate?: string | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
@@ -8636,7 +8582,7 @@ Record<string, {
 
 Approves a time off request. Completes the caller's step in the approval chain, or every remaining step when `bypass` is true. Returns the updated time off request, which remains in REQUESTED status when further approvals are still outstanding. OAuth Scopes: time_off:requests.write
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.bamboohr.api.timeOff.createTimeOffRequestApproval({ id: 1 });
@@ -8707,7 +8653,7 @@ Record<string, {
 
 Cancels a time off request. Available to the employee who requested the time off and to anyone with authority to manage it. A request can be canceled while it is REQUESTED, and after approval only while it has not started yet. Takes no request body. OAuth Scopes: time_off:requests.write
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.bamboohr.api.timeOff.createTimeOffRequestCancellation({ id: 1 });
@@ -8810,7 +8756,7 @@ await corsair.bamboohr.api.timeOff.createTimeOffRequestComment({ id: 1, comment:
 
 Denies a time off request. A single denial is final: it completes the caller's step and discards any remaining steps in the approval chain, so the returned time off request is always in DENIED status. OAuth Scopes: time_off:requests.write
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.bamboohr.api.timeOff.createTimeOffRequestDenial({ id: 1 });
@@ -9393,16 +9339,16 @@ await corsair.bamboohr.api.timeOff.listEmployeeTimeOffPolicies({ employeeId: 1 }
 
 ---
 
-### listEmployeeTimeOffPoliciesV11
+### listPolicyAccrualStarts
 
-`timeOff.listEmployeeTimeOffPoliciesV11`
+`timeOff.listPolicyAccrualStarts`
 
 Returns the time off policies currently assigned to a specific employee, as a list of `{timeOffPolicyId, timeOffTypeId, accrualStartDate}` records. Use this to find which policy governs each time off type for this employee and when their accruals began. This is the per-employee assignment view; use `list-time-off-policies` for the company-wide policy catalog. Includes all policy types (accruing, manual, and unlimited); the v1 form of this endpoint excluded manual and unlimited types — v1.1 includes them. OAuth Scopes: time_off
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.timeOff.listEmployeeTimeOffPoliciesV11({ employeeId: '42' });
+await corsair.bamboohr.api.timeOff.listPolicyAccrualStarts({ employeeId: '42' });
 ```
 
 **Input**
@@ -9421,6 +9367,60 @@ await corsair.bamboohr.api.timeOff.listEmployeeTimeOffPoliciesV11({ employeeId: 
 ```ts
 {
   timeOffPolicyId?: string | null,
+  timeOffTypeId?: number | null,
+  accrualStartDate?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPolicyAccrualStartsV11
+
+`timeOff.listPolicyAccrualStartsV11`
+
+Assigns time off policies to an employee with accruals starting on the specified date. On success, returns the current list of assigned policies including manual and unlimited policy types. OAuth Scopes: time_off.write
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.listPolicyAccrualStartsV11({
+	employeeId: 1,
+	body: [{ timeOffPolicyId: 1, accrualStartDate: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID of the employee whose time off policies are being assigned. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  timeOffPolicyId: number,
+  accrualStartDate: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  timeOffPolicyId?: number | null,
   timeOffTypeId?: number | null,
   accrualStartDate?: string | null | null
 }[]
@@ -11522,16 +11522,16 @@ await corsair.bamboohr.api.timeTracking.deleteTask({ id: 1 });
 
 ---
 
-### deleteTimesheetClockEntriesViaPost
+### deleteTimesheetClockEntries
 
-`timeTracking.deleteTimesheetClockEntriesViaPost`
+`timeTracking.deleteTimesheetClockEntries`
 
 Deletes one or more timesheet clock entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.timeTracking.deleteTimesheetClockEntriesViaPost({
+await corsair.bamboohr.api.timeTracking.deleteTimesheetClockEntries({
 	clockEntryIds: [1],
 });
 ```
@@ -11554,16 +11554,16 @@ await corsair.bamboohr.api.timeTracking.deleteTimesheetClockEntriesViaPost({
 
 ---
 
-### deleteTimesheetHourEntriesViaPost
+### deleteTimesheetHourEntries
 
-`timeTracking.deleteTimesheetHourEntriesViaPost`
+`timeTracking.deleteTimesheetHourEntries`
 
 Deletes one or more timesheet hour entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.timeTracking.deleteTimesheetHourEntriesViaPost({
+await corsair.bamboohr.api.timeTracking.deleteTimesheetHourEntries({
 	hourEntryIds: [1],
 });
 ```
@@ -14464,16 +14464,16 @@ await corsair.bamboohr.api.training.updateTrainingType({ trainingTypeId: 1 });
 
 ## Webhooks
 
-### createWebhook
+### create
 
-`webhooks.createWebhook`
+`webhooks.create`
 
 Creates a new webhook for the authenticated user. The webhook will fire when the specified events occur or when any of the monitored fields change. The `monitorFields` array is required when `events` includes `employee.updated` or `employee_with_fields.updated`. If `events` is omitted, it defaults to `['employee_with_fields.updated', 'employee_with_fields.deleted', 'employee_with_fields.created']`, which means `monitorFields` is required by default. The `format` field is required. The response includes a `privateKey` that should be used to verify the authenticity of incoming webhook payloads via HMAC-SHA256. This key is only returned at creation time and cannot be retrieved again. For more details refer to the [webhooks documentation](https://documentation.bamboohr.com/docs/webhooks), including guides for [event-based](https://documentation.bamboohr.com/docs/event-based-webhooks) and [field-based](https://documentation.bamboohr.com/docs/field-based-webhooks) webhooks. For details on th
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.webhooks.createWebhook({ name: 'example', url: 'https://example.com/article', format: 'json' });
+await corsair.bamboohr.api.webhooks.create({ name: 'example', url: 'https://example.com/article', format: 'json' });
 ```
 
 **Input**
@@ -14530,16 +14530,16 @@ await corsair.bamboohr.api.webhooks.createWebhook({ name: 'example', url: 'https
 
 ---
 
-### deleteWebhook
+### delete
 
-`webhooks.deleteWebhook`
+`webhooks.delete`
 
 Permanently removes a webhook owned by the authenticated user. A webhook can only be deleted by the same credentials that created it; attempting to delete another user's webhook returns 403. Use List Webhooks to find webhook IDs. OAuth Scopes: webhooks.write
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.webhooks.deleteWebhook({ id: 1 });
+await corsair.bamboohr.api.webhooks.delete({ id: 1 });
 ```
 
 **Input**
@@ -14556,6 +14556,78 @@ await corsair.bamboohr.api.webhooks.deleteWebhook({ id: 1 });
 |------|------|----------|-------------|
 | `text` | `string` | Yes | The response body as text. |
 | `contentType` | `string \| null` | Yes | The content type BambooHR answered with. |
+
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Returns the full configuration of a single webhook owned by the authenticated user, including its name, URL, format, monitored fields and post fields when applicable, events, creation datetime, and last-sent datetime. Returns 403 if the webhook exists but belongs to a different user, and 404 if the webhook does not exist. OAuth Scopes: webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.webhooks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook ID to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `name` | `string \| null` | No | The name of the webhook. |
+| `created` | `string \| null` | No | Datetime when the webhook was created (UTC, format: YYYY-MM-DD HH:MM:SS). |
+| `lastSent` | `string \| null \| null` | No | Datetime when the webhook was last fired (UTC, format: YYYY-MM-DD HH:MM:SS). Null if the webhook has never fired. |
+| `monitorFields` | `string[] \| null \| null` | No | A list of fields being monitored. Null when the webhook is not configured to monitor fields (e.g. event-only webhooks). |
+| `postFields` | `object \| null` | No | A map of field ID or alias to the external name used in the webhook payload. |
+| `url` | `string \| null` | No | The URL the webhook sends data to. |
+| `format` | `string \| null` | No | The payload format used by the webhook. |
+| `includeCompanyDomain` | `boolean \| null` | No | Whether the company domain is added to the webhook request header. |
+| `events` | `string[] \| null` | No | Events that trigger this webhook. |
+| `errors` | `object[] \| null` | No | Field-level permission errors associated with the webhook configuration, when present. |
+
+<AccordionGroup>
+<Accordion title="postFields full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```ts
+{
+  error?: string | null,
+  unknownFields?: {
+    id?: number | string | null | null,
+    name?: string | null
+  }[] | null,
+  monitorFields?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  duplicatePostString?: string[] | null,
+  postFields?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -14624,69 +14696,37 @@ await corsair.bamboohr.api.webhooks.getPostFields({});
 
 ---
 
-### getWebhook
+### list
 
-`webhooks.getWebhook`
+`webhooks.list`
 
-Returns the full configuration of a single webhook owned by the authenticated user, including its name, URL, format, monitored fields and post fields when applicable, events, creation datetime, and last-sent datetime. Returns 403 if the webhook exists but belongs to a different user, and 404 if the webhook does not exist. OAuth Scopes: webhooks
+Returns all webhooks owned by the authenticated user. Each entry is a summary with the webhook's ID, name, URL, creation datetime, and last-fired datetime. Returns an empty array when no webhooks exist. Use "Get Webhook" to retrieve the full configuration of a specific webhook, including monitored fields and post fields when applicable, and events. OAuth Scopes: webhooks
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.webhooks.getWebhook({ id: 1 });
+await corsair.bamboohr.api.webhooks.list({});
 ```
 
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | The webhook ID to retrieve. |
-
+**Input:** _empty object_
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | The ID of the webhook. |
-| `name` | `string \| null` | No | The name of the webhook. |
-| `created` | `string \| null` | No | Datetime when the webhook was created (UTC, format: YYYY-MM-DD HH:MM:SS). |
-| `lastSent` | `string \| null \| null` | No | Datetime when the webhook was last fired (UTC, format: YYYY-MM-DD HH:MM:SS). Null if the webhook has never fired. |
-| `monitorFields` | `string[] \| null \| null` | No | A list of fields being monitored. Null when the webhook is not configured to monitor fields (e.g. event-only webhooks). |
-| `postFields` | `object \| null` | No | A map of field ID or alias to the external name used in the webhook payload. |
-| `url` | `string \| null` | No | The URL the webhook sends data to. |
-| `format` | `string \| null` | No | The payload format used by the webhook. |
-| `includeCompanyDomain` | `boolean \| null` | No | Whether the company domain is added to the webhook request header. |
-| `events` | `string[] \| null` | No | Events that trigger this webhook. |
-| `errors` | `object[] \| null` | No | Field-level permission errors associated with the webhook configuration, when present. |
+| `webhooks` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="postFields full type">
+<Accordion title="webhooks full type">
 
 ```ts
 {
-} | null
-```
-</Accordion>
-
-<Accordion title="errors full type">
-
-```ts
-{
-  error?: string | null,
-  unknownFields?: {
-    id?: number | string | null | null,
-    name?: string | null
-  }[] | null,
-  monitorFields?: {
-    id?: number | string | null,
-    name?: string | null
-  }[] | null,
-  duplicatePostString?: string[] | null,
-  postFields?: {
-    id?: number | string | null,
-    name?: string | null
-  }[] | null
+  id?: string | null,
+  name?: string | null,
+  created?: string | null,
+  lastSent?: string | null | null,
+  url?: string | null
 }[] | null
 ```
 </Accordion>
@@ -14782,56 +14822,16 @@ await corsair.bamboohr.api.webhooks.listWebhookLogs({ id: 1 });
 
 ---
 
-### listWebhooks
+### update
 
-`webhooks.listWebhooks`
-
-Returns all webhooks owned by the authenticated user. Each entry is a summary with the webhook's ID, name, URL, creation datetime, and last-fired datetime. Returns an empty array when no webhooks exist. Use "Get Webhook" to retrieve the full configuration of a specific webhook, including monitored fields and post fields when applicable, and events. OAuth Scopes: webhooks
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.webhooks.listWebhooks({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhooks` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="webhooks full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  created?: string | null,
-  lastSent?: string | null | null,
-  url?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### updateWebhook
-
-`webhooks.updateWebhook`
+`webhooks.update`
 
 Performs a full replacement update of a webhook — all request body fields overwrite existing values, so omitted optional fields revert to defaults. The `monitorFields` array must be non-empty when the webhook's events include `employee.updated` or `employee_with_fields.updated` (the default event set includes `employee_with_fields.updated`). The private key is not regenerated on update. Use List Webhooks to discover webhook IDs. OAuth Scopes: webhooks.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.webhooks.updateWebhook({
+await corsair.bamboohr.api.webhooks.update({
 	id: 1,
 	name: 'example',
 	url: 'https://example.com/article',

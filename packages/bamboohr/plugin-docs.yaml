@@ -10,16 +10,16 @@ overviewNote: |
 
   This plugin covers the public routes that accept a BambooHR API key. Routes that require a separate OAuth application are outside this plugin's coverage.
 
-  Choose JSON when creating a webhook and keep the private key from the creation response. Give the plugin that private key as `webhookSecret` or store it as `webhook_signature`. Event handlers return the change type and timestamp. Field values and employee IDs are discarded.
+  Choose JSON when creating a webhook and keep the private key from the creation response. Give the plugin that private key as `webhookSecret` or store it as `webhook_signature`. Use the webhook URL for the tenant that owns the key. Handlers return the full signed event payload.
 examples:
   read:
-    path: employees.listEmployees
+    path: employees.list
     title: List employees
     args: {}
   write:
-    path: employees.createEmployee
+    path: employees.create
     title: Create an employee
-    args: {"firstName": "Taylor", "lastName": "Example"}
+    args: {"firstName": "Taylor", "lastName": "Jordan"}
 apiExamples:
   accountInformation.getAllCurrencyTypes:
     args: {}
@@ -123,17 +123,17 @@ apiExamples:
     args: {"id": "42", "table": "example", "rowId": "example", "body": {}}
   employees.billedStandardContractorIds:
     args: {}
-  employees.createEmployee:
+  employees.create:
     args: {"firstName": "example", "lastName": "example"}
+  employees.get:
+    args: {"id": "42"}
   employees.getCompanyInformation:
     args: {}
-  employees.getEmployee:
-    args: {"id": "42"}
   employees.getEmployeesDirectory:
     args: {}
-  employees.listEmployees:
+  employees.list:
     args: {}
-  employees.updateEmployee:
+  employees.update:
     args: {"id": "42", "body": {}}
   fieldMetadata.listFields:
     args: {}
@@ -249,52 +249,50 @@ apiExamples:
     args: {"employeeId": 1, "size": "original"}
   photos.uploadEmployeePhoto:
     args: {"employeeId": 1, "fileBase64": "example"}
-  scheduling.schedulingApproveShiftClaim:
+  scheduling.approveShiftClaim:
     args: {"claimId": "example"}
-  scheduling.schedulingCreateSchedule:
+  scheduling.createSchedule:
     args: {"name": "example", "locationId": 1, "startOfWeek": "example", "managerUserIds": [1]}
-  scheduling.schedulingCreateShift:
+  scheduling.createShift:
     args: {"scheduleId": "example", "status": "planned", "color": "exampl", "timezone": "example", "start": "09:00", "end": "17:00"}
-  scheduling.schedulingCreateShiftClaim:
+  scheduling.createShiftClaim:
     args: {"shiftId": "example"}
-  scheduling.schedulingDeclineShiftClaim:
+  scheduling.declineShiftClaim:
     args: {"claimId": "example"}
-  scheduling.schedulingDeleteSchedule:
+  scheduling.deleteSchedule:
     args: {"id": "42"}
-  scheduling.schedulingDeleteShift:
+  scheduling.deleteShift:
     args: {"id": "42"}
-  scheduling.schedulingEvaluateShiftClaims:
+  scheduling.evaluateShiftClaims:
     args: {"items": [{"ref": "example", "actions": ["CLAIM_SHIFT"]}]}
-  scheduling.schedulingGetSchedule:
+  scheduling.getSchedule:
     args: {"id": "42"}
-  scheduling.schedulingGetShift:
+  scheduling.getShift:
     args: {"id": "42"}
-  scheduling.schedulingListOpenShifts:
+  scheduling.listOpenShifts:
     args: {"filter": "example"}
-  scheduling.schedulingListSchedules:
+  scheduling.listSchedules:
     args: {}
-  scheduling.schedulingListShiftAssessments:
+  scheduling.listShiftAssessments:
     args: {}
-  scheduling.schedulingListShiftClaims:
+  scheduling.listShiftClaims:
     args: {}
-  scheduling.schedulingListShifts:
+  scheduling.listShifts:
     args: {}
-  scheduling.schedulingListTimezones:
+  scheduling.listTimezones:
     args: {}
-  scheduling.schedulingPublishShifts:
+  scheduling.publishShifts:
     args: {"shiftIds": ["example"]}
-  scheduling.schedulingUpdateSchedule:
+  scheduling.updateSchedule:
     args: {"id": "42"}
-  scheduling.schedulingUpdateShift:
+  scheduling.updateShift:
     args: {"id": "42"}
-  scheduling.schedulingWithdrawShiftClaim:
+  scheduling.withdrawShiftClaim:
     args: {"claimId": "example"}
   timeOff.adjustTimeOffBalance:
     args: {"employeeId": 1, "amount": 1, "date": "example", "timeOffTypeId": 1}
   timeOff.assignEmployeeTimeOffPolicy:
     args: {"employeeId": 1, "policyId": 1, "effectiveDate": "example"}
-  timeOff.assignTimeOffPolicies:
-    args: {"employeeId": 1, "body": [{"timeOffPolicyId": 1, "accrualStartDate": "example"}]}
   timeOff.createTimeOffCategory:
     args: {"name": "example", "unit": "HOURS"}
   timeOff.createTimeOffHistory:
@@ -327,8 +325,10 @@ apiExamples:
     args: {"id": 1}
   timeOff.listEmployeeTimeOffPolicies:
     args: {"employeeId": 1}
-  timeOff.listEmployeeTimeOffPoliciesV11:
+  timeOff.listPolicyAccrualStarts:
     args: {"employeeId": "42"}
+  timeOff.listPolicyAccrualStartsV11:
+    args: {"employeeId": 1, "body": [{"timeOffPolicyId": 1, "accrualStartDate": "example"}]}
   timeOff.listTimeOffPolicies:
     args: {}
   timeOff.listTimeOffPoliciesLegacy:
@@ -401,9 +401,9 @@ apiExamples:
     args: {"id": 1}
   timeTracking.deleteTimeTrackingKiosk:
     args: {"id": "42"}
-  timeTracking.deleteTimesheetClockEntriesViaPost:
+  timeTracking.deleteTimesheetClockEntries:
     args: {"clockEntryIds": [1]}
-  timeTracking.deleteTimesheetHourEntriesViaPost:
+  timeTracking.deleteTimesheetHourEntries:
     args: {"hourEntryIds": [1]}
   timeTracking.executeTimeTrackingImport:
     args: {"id": 1}
@@ -503,19 +503,19 @@ apiExamples:
     args: {"trainingCategoryId": 1, "name": "example"}
   training.updateTrainingType:
     args: {"trainingTypeId": 1}
-  webhooks.createWebhook:
+  webhooks.create:
     args: {"name": "example", "url": "https://example.com/article", "format": "json"}
-  webhooks.deleteWebhook:
+  webhooks.delete:
+    args: {"id": 1}
+  webhooks.get:
     args: {"id": 1}
   webhooks.getPostFields:
     args: {}
-  webhooks.getWebhook:
-    args: {"id": 1}
+  webhooks.list:
+    args: {}
   webhooks.listMonitorFields:
     args: {}
   webhooks.listWebhookLogs:
     args: {"id": 1}
-  webhooks.listWebhooks:
-    args: {}
-  webhooks.updateWebhook:
+  webhooks.update:
     args: {"id": 1, "name": "example", "url": "https://example.com/article", "format": "json"}

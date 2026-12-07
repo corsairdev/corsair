@@ -148,12 +148,7 @@ export const BAMBOOHR_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	maxRetries: 3,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
-	headerNames: {
-		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
-	},
+	headerNames: { retryAfter: 'retry-after' },
 };
 
 function mediaTypeFor(options: BambooHRRequest): string | undefined {
@@ -214,7 +209,45 @@ export async function makeBambooHRRequest(
 	}
 }
 
-/** The provider error can contain confidential customer data. */
+const documentedErrorReasons: Readonly<Record<number, string>> = {
+	400: 'Invalid request',
+	401: 'Invalid or missing credentials',
+	403: 'Insufficient permissions',
+	404: 'Resource not found',
+	409: 'Conflict',
+	422: 'Unprocessable request',
+	429: 'Rate limit exceeded',
+	500: 'Internal server error',
+	503: 'Service unavailable',
+};
+
+const safeProviderReasons = new Set<string>(['BadRequest', 'BadPage']);
+
+function errorReason(error: ApiError): string {
+	const body: unknown = error.body;
+	if (body && typeof body === 'object') {
+		const detail = 'errors' in body ? body.errors : undefined;
+		const message = 'message' in body ? body.message : undefined;
+		const providerError = 'error' in body ? body.error : undefined;
+		const code =
+			providerError &&
+			typeof providerError === 'object' &&
+			'code' in providerError
+				? providerError.code
+				: undefined;
+		for (const reason of [
+			...(Array.isArray(detail) ? detail : [detail]),
+			message,
+			code,
+		]) {
+			if (typeof reason === 'string' && safeProviderReasons.has(reason))
+				return reason;
+		}
+	}
+	return documentedErrorReasons[error.status] ?? 'Request failed';
+}
+
+/** Free-form provider errors can contain confidential customer data. */
 export function withoutRequestData(error: ApiError): ApiError {
 	return new ApiError(
 		{ method: error.request.method, url: error.request.url },
@@ -225,7 +258,7 @@ export function withoutRequestData(error: ApiError): ApiError {
 			statusText: '',
 			body: {},
 		},
-		`BambooHR request failed with HTTP ${error.status}`,
+		`${errorReason(error)} (BambooHR HTTP ${error.status})`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitLimit: error.rateLimitLimit,
