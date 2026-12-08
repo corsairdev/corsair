@@ -613,14 +613,14 @@ export async function makeEgnyteHeaderRequest(
 		throw new AuthMissingError('egnyte', 'api_key');
 	}
 	const sent = options.body;
-	if (
-		sent !== undefined &&
-		(sent instanceof Uint8Array ||
-			(typeof Blob !== 'undefined' && sent instanceof Blob) ||
-			(typeof FormData !== 'undefined' && sent instanceof FormData))
-	) {
-		throw new Error('Egnyte header calls send JSON bodies only');
-	}
+	const wireBody =
+		sent instanceof Blob
+			? sent
+			: sent instanceof Uint8Array
+				? new Blob([new Uint8Array(sent)])
+				: sent === undefined
+					? undefined
+					: JSON.stringify(sent);
 	const target = await resolveEgnyteTarget(ctx, options.host);
 	const base = target.base;
 	const config = configFor(
@@ -656,7 +656,7 @@ export async function makeEgnyteHeaderRequest(
 					: { 'Content-Type': mediaTypeFor(options) ?? 'application/json' }),
 				...options.headers,
 			},
-			...(sent === undefined ? {} : { body: JSON.stringify(sent) }),
+			...(wireBody === undefined ? {} : { body: wireBody }),
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
 		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
@@ -674,6 +674,12 @@ export async function makeEgnyteHeaderRequest(
 				),
 			);
 			continue;
+		}
+		if (response.ok && options.responseType === 'binary') {
+			return {
+				body: await readBoundedEgnyteDownload(response),
+				header: response.headers.get(header),
+			};
 		}
 		const text = await response.text();
 		if (!response.ok) {
@@ -728,4 +734,62 @@ function isEgnyteThrottle(body: unknown): boolean {
 			typeof value === 'string' &&
 			/rate.limit|too.many.requests|throttl/i.test(value),
 	);
+}
+
+const MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024;
+
+async function readBoundedEgnyteDownload(response: Response) {
+	const contentType =
+		response.headers.get('content-type') ?? 'application/octet-stream';
+	const contentLength = response.headers.get('content-length');
+	const declaredLength =
+		contentLength && /^\d+$/.test(contentLength)
+			? Number(contentLength)
+			: undefined;
+	const length =
+		declaredLength !== undefined && Number.isSafeInteger(declaredLength)
+			? declaredLength
+			: undefined;
+	if (length !== undefined && length > MAX_DOWNLOAD_BYTES) {
+		await response.body?.cancel().catch(() => undefined);
+		return {
+			contentType,
+			byteLength: length,
+			contentOmitted: 'over_limit' as const,
+		};
+	}
+	if (!response.body) return { bytes: new Uint8Array(), contentType };
+	const reader = response.body.getReader();
+	const chunks: Uint8Array[] = [];
+	let byteLength = 0;
+	try {
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			byteLength += value.byteLength;
+			if (byteLength > MAX_DOWNLOAD_BYTES) {
+				await reader.cancel().catch(() => undefined);
+				if (length !== undefined && length >= byteLength) {
+					return {
+						contentType,
+						byteLength: length,
+						contentOmitted: 'over_limit' as const,
+					};
+				}
+				throw new Error(
+					'Egnyte download exceeded the 50 MiB limit without a usable Content-Length',
+				);
+			}
+			chunks.push(value);
+		}
+	} finally {
+		reader.releaseLock();
+	}
+	const bytes = new Uint8Array(byteLength);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return { bytes, contentType };
 }

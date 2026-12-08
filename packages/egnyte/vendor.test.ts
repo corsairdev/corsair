@@ -210,3 +210,133 @@ it('refreshes OAuth on the configured Egnyte domain and saves the rotated token'
 	});
 	expect(keys.set_refresh_token).toHaveBeenCalledWith('rotated-refresh');
 });
+
+it('keeps CSV audit reports as text and JSON audit reports as objects', async () => {
+	const csv = 'Username,Event,IP Address,Access,Time\n';
+	const json = { events: [] };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(csv, { headers: { 'Content-Type': 'text/csv' } }),
+		)
+		.mockResolvedValueOnce(Response.json(json));
+	const get = createEgnyteOperation('audit.get');
+	await expect(get(ctx, { type: 'logins', id: 'report-id' })).resolves.toBe(
+		csv,
+	);
+	await expect(get(ctx, { type: 'logins', id: 'report-id' })).resolves.toEqual(
+		json,
+	);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://apidemo.egnyte.com/pubapi/v1/audit/logins/report-id',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
+it('preserves the upload ID from a raw chunk response and sends raw bytes', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response(null, {
+			status: 202,
+			headers: { 'X-Egnyte-Upload-Id': 'upload-fixture' },
+		}),
+	);
+	const file = new Blob([new Uint8Array([11, 22])], {
+		type: 'application/octet-stream',
+	});
+	const result = await createEgnyteOperation('files.uploadChunk')(ctx, {
+		path: 'Shared/test.txt',
+		chunkNumber: 1,
+		file,
+	});
+	expect(result).toMatchObject({ uploadId: 'upload-fixture' });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://apidemo.egnyte.com/pubapi/v1/fs-content-chunked/Shared/test.txt',
+		expect.objectContaining({ method: 'POST' }),
+	);
+	const request = fetch.mock.calls[0]?.[1];
+	expect(new Headers(request?.headers).get('content-type')).toBe(
+		'application/octet-stream',
+	);
+	expect(await (request?.body as Blob).arrayBuffer()).toEqual(
+		await file.arrayBuffer(),
+	);
+});
+
+it('sends the documented metadata map as the request body for files and folders', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response(null, { status: 204 }));
+	const metadata = { 'string-key': 'Marketing Campaign', 'int-key': 42 };
+	await createEgnyteOperation('fs.idsFileProperties.replace')(ctx, {
+		id: 'file-id',
+		namespaceName: 'my-namespace',
+		metadata,
+	});
+	await createEgnyteOperation('fs.idsFolderProperties.replace')(ctx, {
+		id: 'folder-id',
+		namespaceName: 'my-namespace',
+		metadata,
+	});
+	expect(fetch).toHaveBeenNthCalledWith(
+		1,
+		'https://apidemo.egnyte.com/pubapi/v1/fs/ids/file/file-id/properties/my-namespace',
+		expect.objectContaining({
+			method: 'PUT',
+			body: '{"string-key":"Marketing Campaign","int-key":42}',
+		}),
+	);
+	expect(fetch).toHaveBeenNthCalledWith(
+		2,
+		'https://apidemo.egnyte.com/pubapi/v1/fs/ids/folder/folder-id/properties/my-namespace',
+		expect.objectContaining({
+			method: 'PUT',
+			body: '{"string-key":"Marketing Campaign","int-key":42}',
+		}),
+	);
+});
+
+it('accepts a bodyless webhook update', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(new Response(null, { status: 200 }));
+	const result = await createEgnyteOperation('webhooks.replace')(ctx, {
+		webhookId: 'fixture-id',
+		url: 'https://example.com/webhook',
+	});
+	expect(result).toEqual({ success: true });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://apidemo.egnyte.com/pubapi/v1/webhooks/fixture-id',
+		expect.objectContaining({ method: 'PUT' }),
+	);
+});
+
+it('cancels a declared oversized download before buffering the file', async () => {
+	const response = new Response(new Uint8Array([1, 2, 3]), {
+		headers: {
+			'Content-Type': 'application/octet-stream',
+			'Content-Length': '104857600',
+		},
+	});
+	const read = jest.spyOn(response, 'arrayBuffer');
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+	await expect(
+		createEgnyteOperation('files.download')(ctx, { path: 'Shared/report.bin' }),
+	).resolves.toMatchObject({
+		contentType: 'application/octet-stream',
+		byteLength: 104857600,
+		contentOmitted: 'over_limit',
+	});
+	expect(read).not.toHaveBeenCalled();
+});
+
+it('forwards a batch webhook hook and protects irreversible project field data removal', () => {
+	const hook = { after: async () => undefined };
+	const plugin = egnyte({ webhookHooks: { eventDelivery: hook } });
+	expect(plugin.webhookHooks?.eventDelivery).toBe(hook);
+	expect(
+		plugin.endpointMeta?.['properties.projectTagCustomFieldsData.update'],
+	).toMatchObject({
+		riskLevel: 'destructive',
+		irreversible: true,
+	});
+});

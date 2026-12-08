@@ -1036,7 +1036,8 @@ export const egnyteEndpointMeta = {
 		description: 'Update a custom field definition.',
 	},
 	'properties.projectTagCustomFieldsData.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete custom field definition data.',
 	},
 	'scim.groups.create': {

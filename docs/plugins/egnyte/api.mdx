@@ -582,23 +582,20 @@ await corsair.egnyte.api.audit.get({ type: 'logins', id: 'doc_8f2k1x9q' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `events` | `object[] \| null` | No | Array of audit event objects. |
-| `totalCount` | `number \| null` | No | Total number of events in the report. |
+**Output:** `object \| string`
 
 <AccordionGroup>
-<Accordion title="events full type">
+<Accordion title="Output full type">
 
 ```ts
 {
-}[] | null
+  events?: {
+  }[] | null,
+  totalCount?: number | null
+} | string
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -3097,6 +3094,7 @@ string | {
 | `group_id` | `string \| null` | No | — |
 | `last_modified` | `string \| null` | No | — |
 | `size` | `number \| null` | No | — |
+| `uploadId` | `string \| null \| null` | No | Upload ID to send with subsequent Egnyte chunks. |
 
 
 
@@ -3160,6 +3158,7 @@ string | {
 | `group_id` | `string \| null` | No | — |
 | `last_modified` | `string \| null` | No | — |
 | `size` | `number \| null` | No | — |
+| `uploadId` | `string \| null \| null` | No | Upload ID to send with subsequent Egnyte chunks. |
 
 
 
@@ -3360,7 +3359,11 @@ Set metadata values on a file or file version.
 **Risk:** `write`
 
 ```ts
-await corsair.egnyte.api.fs.idsFileProperties.replace({ id: 'doc_8f2k1x9q', namespaceName: 'example' });
+await corsair.egnyte.api.fs.idsFileProperties.replace({
+	id: 'file-id',
+	namespaceName: 'my-namespace',
+	metadata: { 'string-key': 'egnyte', 'int-key': 1 },
+});
 ```
 
 **Input**
@@ -3369,6 +3372,7 @@ await corsair.egnyte.api.fs.idsFileProperties.replace({ id: 'doc_8f2k1x9q', name
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The file group ID or entry ID. |
 | `namespaceName` | `string` | Yes | — |
+| `metadata` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| null)[] \| null>` | Yes | — |
 
 
 
@@ -3432,7 +3436,11 @@ Set metadata values on a folder.
 **Risk:** `write`
 
 ```ts
-await corsair.egnyte.api.fs.idsFolderProperties.replace({ id: 'doc_8f2k1x9q', namespaceName: 'example' });
+await corsair.egnyte.api.fs.idsFolderProperties.replace({
+	id: 'folder-id',
+	namespaceName: 'my-namespace',
+	metadata: { 'string-key': 'Marketing Campaign', 'int-key': 42 },
+});
 ```
 
 **Input**
@@ -3441,6 +3449,7 @@ await corsair.egnyte.api.fs.idsFolderProperties.replace({ id: 'doc_8f2k1x9q', na
 |------|------|----------|-------------|
 | `id` | `string` | Yes | Folder ID. |
 | `namespaceName` | `string` | Yes | — |
+| `metadata` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| null)[] \| null>` | Yes | — |
 
 
 
@@ -5739,7 +5748,7 @@ await corsair.egnyte.api.properties.projectTagCustomFields.update({ field_name: 
 
 Delete custom field definition data.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.egnyte.api.properties.projectTagCustomFieldsData.update({
@@ -7297,7 +7306,12 @@ await corsair.egnyte.api.webhooks.replace({ webhookId: 'c9ac0519-284a-4bee-9574-
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
 
 
 ---

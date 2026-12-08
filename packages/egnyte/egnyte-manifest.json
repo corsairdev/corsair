@@ -626,7 +626,14 @@
         "required": ["type", "id"]
       },
       "output": {
-        "$ref": "AuditReportResponse"
+        "anyOf": [
+          {
+            "$ref": "AuditReportResponse"
+          },
+          {
+            "type": "string"
+          }
+        ]
       }
     },
     {
@@ -3107,6 +3114,10 @@
       "response": "json",
       "bodyField": "file",
       "bodyMediaType": "application/octet-stream",
+      "responseHeader": {
+        "header": "X-Egnyte-Upload-Id",
+        "field": "uploadId"
+      },
       "input": {
         "type": "object",
         "properties": {
@@ -3169,7 +3180,20 @@
         "required": ["path", "file"]
       },
       "output": {
-        "$ref": "UploadResponse"
+        "allOf": [
+          {
+            "$ref": "UploadResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "uploadId": {
+                "type": ["string", "null"],
+                "description": "Upload ID to send with subsequent Egnyte chunks."
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -3182,6 +3206,10 @@
       "response": "json",
       "bodyField": "file",
       "bodyMediaType": "application/octet-stream",
+      "responseHeader": {
+        "header": "X-Egnyte-Upload-Id",
+        "field": "uploadId"
+      },
       "input": {
         "type": "object",
         "properties": {
@@ -3243,7 +3271,20 @@
         "required": ["id", "file"]
       },
       "output": {
-        "$ref": "UploadResponse"
+        "allOf": [
+          {
+            "$ref": "UploadResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "uploadId": {
+                "type": ["string", "null"],
+                "description": "Upload ID to send with subsequent Egnyte chunks."
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -3427,6 +3468,7 @@
       "summary": "Set metadata values on a file or file version",
       "request": "json",
       "response": "empty",
+      "bodyField": "metadata",
       "input": {
         "type": "object",
         "properties": {
@@ -3438,10 +3480,53 @@
           "namespaceName": {
             "type": "string",
             "x-corsair-in": "path"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "x-corsair-in": "rawBody"
           }
         },
         "additionalProperties": false,
-        "required": ["id", "namespaceName"]
+        "required": ["id", "namespaceName", "metadata"]
       }
     },
     {
@@ -3479,6 +3564,7 @@
       "summary": "Set metadata values on a folder",
       "request": "json",
       "response": "empty",
+      "bodyField": "metadata",
       "input": {
         "type": "object",
         "properties": {
@@ -3490,10 +3576,53 @@
           "namespaceName": {
             "type": "string",
             "x-corsair-in": "path"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "x-corsair-in": "rawBody"
           }
         },
         "additionalProperties": false,
-        "required": ["id", "namespaceName"]
+        "required": ["id", "namespaceName", "metadata"]
       }
     },
     {
@@ -6546,7 +6675,7 @@
       "tag": "webhooks",
       "summary": "Update a webhook",
       "request": "json",
-      "response": "json",
+      "response": "empty",
       "input": {
         "type": "object",
         "properties": {
@@ -6586,9 +6715,6 @@
         },
         "additionalProperties": false,
         "required": ["webhookId", "url"]
-      },
-      "output": {
-        "$ref": "update-webhookResponse200"
       }
     },
     {
@@ -10394,10 +10520,6 @@
           }
         }
       }
-    },
-    "update-webhookResponse200": {
-      "type": "object",
-      "description": "Empty response body on successful update"
     }
   }
 }

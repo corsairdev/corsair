@@ -59,6 +59,7 @@ const defaultScopes = [
 
 export type EgnytePluginOptions = EgnyteAuthOptions & {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	webhookHooks?: InternalEgnytePlugin['webhookHooks'];
 	/** Override the scopes enabled on your OAuth application. */
 	oauthScopes?: string[];
 	/** Egnyte access token for the specified domain. */
@@ -140,6 +141,7 @@ export function egnyte<const T extends EgnytePluginOptions>(
 		endpoints: egnyteEndpointsNested,
 		webhooks: egnyteWebhooks,
 		webhookSchemas: egnyteWebhookSchemas,
+		webhookHooks: options.webhookHooks,
 		oauthConfig: options.domain
 			? {
 					providerName: 'Egnyte',

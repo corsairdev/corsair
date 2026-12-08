@@ -1622,9 +1622,6 @@ export type EgnyteTrashActionResponse207 = {
 	}> | null;
 };
 
-/** Empty response body on successful update */
-export type EgnyteUpdateWebhookResponse200 = Record<string, EgnyteJsonValue>;
-
 export type EgnyteOperationInputs = {
 	'ai.agentsAsk.create': {
 		/** Unique identifier of the agent. */
@@ -2680,6 +2677,16 @@ export type EgnyteOperationInputs = {
 		/** The file group ID or entry ID. */
 		id: string;
 		namespaceName: string;
+		metadata: {
+			[key: string]:
+				| (
+						| string
+						| number
+						| boolean
+						| Array<(string | number | boolean) | null>
+				  )
+				| null;
+		};
 	};
 	'fs.idsFolderProperties.get': {
 		id: string;
@@ -2689,6 +2696,16 @@ export type EgnyteOperationInputs = {
 		/** Folder ID. */
 		id: string;
 		namespaceName: string;
+		metadata: {
+			[key: string]:
+				| (
+						| string
+						| number
+						| boolean
+						| Array<(string | number | boolean) | null>
+				  )
+				| null;
+		};
 	};
 	'fs.trash.create': {
 		/** Action to perform on the specified trash items. */
@@ -3541,7 +3558,7 @@ export type EgnyteOperationOutputs = {
 	'ai.documentSummary.create': EgnyteSummaryResponse;
 	'audit.etmf.create': EgnyteAuditJobResponse;
 	'audit.files.create': EgnyteAuditJobResponse;
-	'audit.get': EgnyteAuditReportResponse;
+	'audit.get': EgnyteAuditReportResponse | string;
 	'audit.groups.create': EgnyteAuditJobResponse;
 	'audit.jobs.get': EgnyteAuditJobStatusResponse;
 	'audit.logins.create': EgnyteAuditJobResponse;
@@ -3623,8 +3640,14 @@ export type EgnyteOperationOutputs = {
 		  };
 	'files.updateOptions': EgnytePortalProdPatchFolderOptionsV1Response200;
 	'files.upload': EgnyteUploadResponse;
-	'files.uploadChunk': EgnyteUploadResponse;
-	'files.uploadChunkById': EgnyteUploadResponse;
+	'files.uploadChunk': EgnyteUploadResponse & {
+		/** Upload ID to send with subsequent Egnyte chunks. */
+		uploadId?: string | null;
+	};
+	'files.uploadChunkById': EgnyteUploadResponse & {
+		/** Upload ID to send with subsequent Egnyte chunks. */
+		uploadId?: string | null;
+	};
 	'fs.create':
 		| {
 				path?: string | null;
@@ -3783,7 +3806,10 @@ export type EgnyteOperationOutputs = {
 	'webhooks.get': EgnyteWebhookDetailResponse;
 	'webhooks.getStatus': EgnyteWebhookStatusResponse;
 	'webhooks.list': EgnyteListWebhooksResponse200;
-	'webhooks.replace': EgnyteUpdateWebhookResponse200;
+	'webhooks.replace': {
+		/** Egnyte accepted the call; it answered with no body. */
+		success: true;
+	};
 	'webhooks.setStatus': EgnyteWebhookStatusResponse;
 	'workflows.cancel': {
 		/** Egnyte accepted the call; it answered with no body. */

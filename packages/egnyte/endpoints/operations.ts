@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { FileOutputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { EgnyteRequest } from '../client';
 import {
 	EGNYTE_UPLOAD_MAX_BYTES,
@@ -434,8 +434,18 @@ export function createEgnyteOperation<Id extends EgnyteOperationId>(
 					...headers,
 				};
 			}
-			const binary = await makeEgnyteRequest(ctx, request);
-			if (!isBinaryResponse(binary)) throw new Error('Egnyte returned no file');
+			const { body: binary } = await makeEgnyteHeaderRequest(
+				ctx,
+				request,
+				'content-length',
+			);
+			if (!isBinaryResponse(binary)) {
+				const omitted = FileOutputSchema.safeParse(binary);
+				if (!omitted.success || omitted.data.contentOmitted !== 'over_limit') {
+					throw new Error('Egnyte returned no file');
+				}
+				return omitted.data as EgnyteOperationOutputs[Id];
+			}
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`Egnyte ${id} answered without a file`);
 			}
