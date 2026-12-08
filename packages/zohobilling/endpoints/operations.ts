@@ -387,7 +387,9 @@ export function createZohoBillingOperation<Id extends ZohoBillingOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
-		if (operation.request === 'json') {
+		if (id === 'invoices.addAttachmentTo' && valid.attachment !== undefined) {
+			request.body = await buildForm(operation, valid, wire);
+		} else if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		} else if (operation.request === 'multipart') {
 			request.body = await buildForm(operation, valid, wire);

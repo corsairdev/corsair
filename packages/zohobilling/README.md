@@ -77,13 +77,13 @@ pnpm add @corsair-dev/zohobilling
 | `expenses.get` | `zohobilling.api.expenses.get` | `read` | Retrieve an Expense. |
 | `expenses.list` | `zohobilling.api.expenses.list` | `read` | List Expenses in Zoho Billing. |
 | `expenses.update` | `zohobilling.api.expenses.update` | `write` | Update an Expense in Zoho Billing. |
-| `hostedPages.createInvoicePayment` | `zohobilling.api.hostedPages.createInvoicePayment` | `write` | Record a Invoice Payment. |
-| `hostedPages.createSubscription` | `zohobilling.api.hostedPages.createSubscription` | `write` | Create a subscription. |
-| `hostedPages.createToAddPaymentMethod` | `zohobilling.api.hostedPages.createToAddPaymentMethod` | `write` | Associate a Payment method for a customer. |
-| `hostedPages.createToBuyOneTimeAddon` | `zohobilling.api.hostedPages.createToBuyOneTimeAddon` | `write` | Buy one-time addon for a subscription. |
-| `hostedPages.createToUpdateCard` | `zohobilling.api.hostedPages.createToUpdateCard` | `write` | Update card for a subscription. |
-| `hostedPages.createToUpdatePaymentMethod` | `zohobilling.api.hostedPages.createToUpdatePaymentMethod` | `write` | Update customer payment details. |
-| `hostedPages.createToUpdateSubscription` | `zohobilling.api.hostedPages.createToUpdateSubscription` | `write` | Update a subscription. |
+| `hostedPages.createInvoicePayment` | `zohobilling.api.hostedPages.createInvoicePayment` | `write` | Create a hosted checkout page for an invoice payment. |
+| `hostedPages.createSubscription` | `zohobilling.api.hostedPages.createSubscription` | `write` | Create a hosted checkout page to start a subscription. |
+| `hostedPages.createToAddPaymentMethod` | `zohobilling.api.hostedPages.createToAddPaymentMethod` | `write` | Create a hosted page to add a customer payment method. |
+| `hostedPages.createToBuyOneTimeAddon` | `zohobilling.api.hostedPages.createToBuyOneTimeAddon` | `write` | Create a hosted checkout page to buy a one-time subscription add-on. |
+| `hostedPages.createToUpdateCard` | `zohobilling.api.hostedPages.createToUpdateCard` | `write` | Create a hosted page to update a subscription card. |
+| `hostedPages.createToUpdatePaymentMethod` | `zohobilling.api.hostedPages.createToUpdatePaymentMethod` | `write` | Create a hosted page to update customer payment details. |
+| `hostedPages.createToUpdateSubscription` | `zohobilling.api.hostedPages.createToUpdateSubscription` | `write` | Create a hosted page to update a subscription. |
 | `hostedPages.get` | `zohobilling.api.hostedPages.get` | `read` | Retrieve a hosted page. |
 | `hostedPages.list` | `zohobilling.api.hostedPages.list` | `read` | List of HostedPages. |
 | `integration.importCustomerUsingCrmAccountId` | `zohobilling.api.integration.importCustomerUsingCrmAccountId` | `write` | Import a customer using the CRM account ID. |
@@ -180,7 +180,7 @@ pnpm add @corsair-dev/zohobilling
 | `projects.updateTask` | `zohobilling.api.projects.updateTask` | `write` | Update a project task. |
 | `projects.updateUser` | `zohobilling.api.projects.updateUser` | `write` | Update user in Zoho Billing. |
 | `quotes.addCommentTo` | `zohobilling.api.quotes.addCommentTo` | `write` | Add Comments in Zoho Billing. |
-| `quotes.create` | `zohobilling.api.quotes.create` | `write` | Create a Quote in Zoho Billing. |
+| `quotes.create` | `zohobilling.api.quotes.create` | `destructive` | Create a Quote in Zoho Billing. |
 | `quotes.delete` | `zohobilling.api.quotes.delete` | `destructive` | Delete a Quote in Zoho Billing. |
 | `quotes.deleteComment` | `zohobilling.api.quotes.deleteComment` | `destructive` | Delete a comment in Zoho Billing. |
 | `quotes.email` | `zohobilling.api.quotes.email` | `destructive` | Email a quote in Zoho Billing. |
@@ -257,7 +257,7 @@ pnpm add @corsair-dev/zohobilling
 | `subscriptions.updateReference` | `zohobilling.api.subscriptions.updateReference` | `destructive` | Update Reference in Zoho Billing. |
 | `subscriptions.updateSalesperson` | `zohobilling.api.subscriptions.updateSalesperson` | `destructive` | Update Sales Person. |
 | `subscriptions.viewScheduledChanges` | `zohobilling.api.subscriptions.viewScheduledChanges` | `read` | View Scheduled Changes. |
-| `tasks.add` | `zohobilling.api.tasks.add` | `write` | Add a task in Zoho Billing. |
+| `tasks.add` | `zohobilling.api.tasks.add` | `destructive` | Add a task in Zoho Billing. |
 | `tasks.addAttachmentTo` | `zohobilling.api.tasks.addAttachmentTo` | `write` | Add attachment to task. |
 | `tasks.addCommentTo` | `zohobilling.api.tasks.addCommentTo` | `write` | Add comment to task. |
 | `tasks.delete` | `zohobilling.api.tasks.delete` | `destructive` | Delete a tasks in Zoho Billing. |
@@ -271,9 +271,9 @@ pnpm add @corsair-dev/zohobilling
 | `tasks.markAsCompleted` | `zohobilling.api.tasks.markAsCompleted` | `write` | Mark task as completed. |
 | `tasks.markAsOngoing` | `zohobilling.api.tasks.markAsOngoing` | `write` | Mark task as ongoing. |
 | `tasks.markAsOpen` | `zohobilling.api.tasks.markAsOpen` | `write` | Mark task as open in Zoho Billing. |
-| `tasks.update` | `zohobilling.api.tasks.update` | `write` | Update a tasks in Zoho Billing. |
+| `tasks.update` | `zohobilling.api.tasks.update` | `destructive` | Update a tasks in Zoho Billing. |
 | `tasks.updateCompletionPercentage` | `zohobilling.api.tasks.updateCompletionPercentage` | `write` | Update completed percentage. |
-| `tasks.updateMultiple` | `zohobilling.api.tasks.updateMultiple` | `write` | Update tasks in Zoho Billing. |
+| `tasks.updateMultiple` | `zohobilling.api.tasks.updateMultiple` | `destructive` | Update tasks in Zoho Billing. |
 | `timeEntries.delete` | `zohobilling.api.timeEntries.delete` | `destructive` | Delete time entry in Zoho Billing. |
 | `timeEntries.deleteManyMultipleTimeEntries` | `zohobilling.api.timeEntries.deleteManyMultipleTimeEntries` | `destructive` | Delete time entries. |
 | `timeEntries.get` | `zohobilling.api.timeEntries.get` | `read` | Get a time entry in Zoho Billing. |

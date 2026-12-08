@@ -1082,31 +1082,32 @@ export const zohobillingEndpointMeta = {
 	},
 	'hostedPages.createInvoicePayment': {
 		riskLevel: 'write',
-		description: 'Record a Invoice Payment.',
+		description: 'Create a hosted checkout page for an invoice payment.',
 	},
 	'hostedPages.createSubscription': {
 		riskLevel: 'write',
-		description: 'Create a subscription.',
+		description: 'Create a hosted checkout page to start a subscription.',
 	},
 	'hostedPages.createToAddPaymentMethod': {
 		riskLevel: 'write',
-		description: 'Associate a Payment method for a customer.',
+		description: 'Create a hosted page to add a customer payment method.',
 	},
 	'hostedPages.createToBuyOneTimeAddon': {
 		riskLevel: 'write',
-		description: 'Buy one-time addon for a subscription.',
+		description:
+			'Create a hosted checkout page to buy a one-time subscription add-on.',
 	},
 	'hostedPages.createToUpdateCard': {
 		riskLevel: 'write',
-		description: 'Update card for a subscription.',
+		description: 'Create a hosted page to update a subscription card.',
 	},
 	'hostedPages.createToUpdatePaymentMethod': {
 		riskLevel: 'write',
-		description: 'Update customer payment details.',
+		description: 'Create a hosted page to update customer payment details.',
 	},
 	'hostedPages.createToUpdateSubscription': {
 		riskLevel: 'write',
-		description: 'Update a subscription.',
+		description: 'Create a hosted page to update a subscription.',
 	},
 	'hostedPages.get': {
 		riskLevel: 'read',

@@ -195,3 +195,43 @@ it('refreshes on the EU Accounts host and uses the Billing OAuth authorization h
 	).toBe('Zoho-oauthtoken mock-new-token');
 	expect(keys.set_access_token).toHaveBeenCalledWith('mock-new-token');
 });
+
+// https://www.zoho.com/billing/api/v1/invoices/#add-an-attachment-to-an-invoice
+it('sends invoice attachment bytes and preserves JSON for requests without a file', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+		Response.json({
+			code: 0,
+			message: 'Invoice information has been updated.',
+		}),
+	);
+	const input = {
+		invoice_id: '903000000079426',
+		organization_id: '10234695',
+		can_send_in_mail: true,
+	};
+	const pdf = new File(['%PDF-1.7'], 'invoice.pdf', {
+		type: 'application/pdf',
+	});
+	await api.invoices.addAttachmentTo(ctx, { ...input, attachment: pdf });
+	expect(fetch).toHaveBeenNthCalledWith(
+		1,
+		'https://www.zohoapis.com/billing/v1/invoices/903000000079426/attachment',
+		expect.objectContaining({ method: 'POST', body: expect.any(FormData) }),
+	);
+	const request = fetch.mock.calls[0]?.[1];
+	expect(
+		new Headers(request?.headers).get(
+			'X-com-zoho-subscriptions-organizationid',
+		),
+	).toBe('10234695');
+	const form = request?.body as FormData;
+	expect(form.get('can_send_in_mail')).toBe('true');
+	const file = form.get('attachment');
+	expect(file).toBeInstanceOf(File);
+	expect((file as File).name).toBe('invoice.pdf');
+	expect(await (file as File).text()).toBe('%PDF-1.7');
+	await api.invoices.addAttachmentTo(ctx, input);
+	expect(JSON.parse(String(fetch.mock.calls[1]?.[1]?.body))).toEqual({
+		can_send_in_mail: true,
+	});
+});
