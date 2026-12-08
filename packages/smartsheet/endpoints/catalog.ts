@@ -1010,9 +1010,9 @@ export const smartsheetEndpointMeta = {
 			'Update report column. Updates the specified column in the report.',
 	},
 	'reports.updateDefinition': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update report definition. Create or entirely replace the definition for the specified report.',
+			'Update report definition. The current definition is replaced, not kept, and no route brings it back, so it needs approval like `reports.delete`; read it with `reports.getDefinition` first to keep a copy. Create or entirely replace the definition for the specified report.',
 	},
 	'rows.add': {
 		riskLevel: 'write',

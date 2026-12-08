@@ -165,6 +165,15 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
+	it('marks a full replace with no restore destructive, like its delete (X56)', () => {
+		expect(smartsheetEndpointMeta['reports.updateDefinition'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(smartsheetEndpointMeta['reports.delete'].riskLevel).toBe(
+			'destructive',
+		);
+	});
+
 	it('marks every non-GET route other than the read POSTs as a change', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
 		const readPosts = ['events.listFiltered', 'images.listUrls'];

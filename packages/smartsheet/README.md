@@ -119,7 +119,7 @@ pnpm add @corsair-dev/smartsheet
 | `reports.sendEmail` | `smartsheet.api.reports.sendEmail` | `destructive` | Send report via email. Sends the report as a PDF attachment via email to the designated recipients |
 | `reports.setPublishStatus` | `smartsheet.api.reports.setPublishStatus` | `destructive` | Set a report's publish status. Sets the publish status of the report and returns the new status, including the URL of any enabled publishing. |
 | `reports.updateColumn` | `smartsheet.api.reports.updateColumn` | `write` | Update report column. Updates the specified column in the report. |
-| `reports.updateDefinition` | `smartsheet.api.reports.updateDefinition` | `write` | Update report definition. Create or entirely replace the definition for the specified report. |
+| `reports.updateDefinition` | `smartsheet.api.reports.updateDefinition` | `destructive` | Update report definition. The current definition is replaced, not kept, and no route brings it back, so it needs approval like `reports.delete`; read it with `reports.getDefinition` first to keep a copy. Create or entirely replace the definition for the specified report. |
 | `rows.add` | `smartsheet.api.rows.add` | `write` | Add rows. Inserts one or more rows into the sheet specified in the URL. If you want to insert the rows in any position but the default, use location-specifiers (that is, `toTop`, `toBottom`, `parentId`, `siblingId`, `above`, `indent`, `outdent`). |
 | `rows.copy` | `smartsheet.api.rows.copy` | `write` | Copy rows to another sheet. Copies rows from the sheet specified in the URL to (the bottom of) another sheet. |
 | `rows.deleteMany` | `smartsheet.api.rows.deleteMany` | `destructive` | Delete rows. Deletes one or more rows from the sheet specified in the URL. |
