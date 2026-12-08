@@ -812,7 +812,7 @@ export const cleverreachEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Copies a receiver with its data to another group under a new `email`; `overwrite` replaces a receiver that already has that email there.',
+			'Copies a receiver with its data to another group under a new `email`; `overwrite` replaces a receiver that already has that email there. The copy is active at once, even when the source receiver is inactive. On 12-08 CleverReach answered 400 `Bad Request` to 3 of 5 clones and made the copy each time, so look the new email up (receivers.get) before retrying; a retry answers 409 `Conflict: email already exists`.',
 	},
 	'receivers.create': {
 		riskLevel: 'destructive',

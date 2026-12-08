@@ -154,8 +154,6 @@ export const CLEVERREACH_OPERATION_IDS = [
 
 export type CleverReachOperationId = (typeof CLEVERREACH_OPERATION_IDS)[number];
 
-export type CleverReachBool = boolean;
-
 export type CleverReachFlowFlow = {
 	client_id?: string | null;
 	description?: string | null;
@@ -1567,7 +1565,7 @@ export type CleverReachOperationOutputs = {
 		tag?: CleverReachJsonValue | null;
 		type?: CleverReachJsonValue | null;
 	};
-	'attributes.delete': CleverReachJsonValue;
+	'attributes.delete': boolean;
 	'attributes.get': {
 		client_id?: CleverReachJsonValue | null;
 		default_value?: CleverReachJsonValue | null;
@@ -1658,7 +1656,7 @@ export type CleverReachOperationOutputs = {
 			operator?: CleverReachJsonValue | null;
 		}> | null;
 	};
-	'filters.delete': CleverReachJsonValue;
+	'filters.delete': boolean;
 	'filters.get': {
 		description?: CleverReachJsonValue | null;
 		id?: CleverReachJsonValue | null;
@@ -1744,9 +1742,21 @@ export type CleverReachOperationOutputs = {
 		softbounce_count?: CleverReachJsonValue | null;
 		total_count?: CleverReachJsonValue | null;
 	};
-	'filters.update': CleverReachJsonValue;
-	'flows.create': CleverReachFlowFlow;
-	'flows.delete': CleverReachBool;
+	'filters.update': {
+		id?: CleverReachJsonValue | null;
+		success?: CleverReachJsonValue | null;
+	};
+	'flows.create': {
+		client_id?: CleverReachJsonValue | null;
+		description?: CleverReachJsonValue | null;
+		id?: CleverReachJsonValue | null;
+		last_update?: CleverReachJsonValue | null;
+		name?: CleverReachJsonValue | null;
+		playbook?: CleverReachJsonValue | null;
+		settings?: CleverReachJsonValue | null;
+		setup?: CleverReachJsonValue | null;
+	};
+	'flows.delete': boolean;
 	'flows.get': {
 		client_id?: CleverReachJsonValue | null;
 		description?: CleverReachJsonValue | null;
@@ -1788,7 +1798,7 @@ export type CleverReachOperationOutputs = {
 		difficulty?: CleverReachJsonValue | null;
 	};
 	'groups.addToBlacklist': boolean;
-	'groups.clear': CleverReachJsonValue;
+	'groups.clear': boolean;
 	'groups.create': {
 		backup?: CleverReachJsonValue | null;
 		id?: CleverReachJsonValue | null;
@@ -1810,8 +1820,8 @@ export type CleverReachOperationOutputs = {
 		tag?: CleverReachJsonValue | null;
 		type?: CleverReachJsonValue | null;
 	};
-	'groups.delete': CleverReachJsonValue;
-	'groups.deleteAttribute': CleverReachJsonValue;
+	'groups.delete': boolean;
+	'groups.deleteAttribute': boolean;
 	'groups.get': {
 		backup?: CleverReachJsonValue | null;
 		id?: CleverReachJsonValue | null;
@@ -1890,7 +1900,10 @@ export type CleverReachOperationOutputs = {
 		type?: CleverReachJsonValue | null;
 	};
 	'imprints.list': Array<CleverReachJsonValue>;
-	'mailings.create': CleverReachJsonValue;
+	'mailings.create': {
+		id?: CleverReachJsonValue | null;
+		success?: CleverReachJsonValue | null;
+	};
 	'mailings.createTemplate': CleverReachJsonValue;
 	'mailings.deleteChannel': CleverReachJsonValue;
 	'mailings.get': {
@@ -2017,7 +2030,10 @@ export type CleverReachOperationOutputs = {
 		templates?: CleverReachJsonValue | null;
 	};
 	'mailings.sendPreview': boolean;
-	'mailings.update': CleverReachJsonValue;
+	'mailings.update': {
+		id?: CleverReachJsonValue | null;
+		success?: CleverReachJsonValue | null;
+	};
 	'myContent.create': {
 		cors?: CleverReachJsonValue | null;
 		id?: CleverReachJsonValue | null;
@@ -2027,7 +2043,7 @@ export type CleverReachOperationOutputs = {
 		type?: CleverReachJsonValue | null;
 		url?: CleverReachJsonValue | null;
 	};
-	'myContent.delete': CleverReachJsonValue;
+	'myContent.delete': boolean;
 	'myContent.get': {
 		cors?: CleverReachJsonValue | null;
 		id?: CleverReachJsonValue | null;
@@ -2100,8 +2116,32 @@ export type CleverReachOperationOutputs = {
 	};
 	'receivers.addTags': Array<string>;
 	'receivers.addTagsInGroup': Array<string>;
-	'receivers.changeEmail': CleverReachJsonValue;
-	'receivers.clone': CleverReachJsonValue;
+	'receivers.changeEmail': {
+		email?: CleverReachJsonValue | null;
+		id?: CleverReachJsonValue | null;
+	};
+	'receivers.clone': {
+		activated?: CleverReachJsonValue | null;
+		active?: CleverReachJsonValue | null;
+		attributes?: CleverReachJsonValue | null;
+		bounced?: CleverReachJsonValue | null;
+		click_rate?: CleverReachJsonValue | null;
+		conversion_rate?: CleverReachJsonValue | null;
+		deactivated?: CleverReachJsonValue | null;
+		email?: CleverReachJsonValue | null;
+		global_attributes?: CleverReachJsonValue | null;
+		group_id?: CleverReachJsonValue | null;
+		id?: CleverReachJsonValue | null;
+		imported?: CleverReachJsonValue | null;
+		last_client?: CleverReachJsonValue | null;
+		last_ip?: CleverReachJsonValue | null;
+		last_location?: CleverReachJsonValue | null;
+		open_rate?: CleverReachJsonValue | null;
+		points?: CleverReachJsonValue | null;
+		registered?: CleverReachJsonValue | null;
+		source?: CleverReachJsonValue | null;
+		stars?: CleverReachJsonValue | null;
+	};
 	'receivers.create': {
 		activated?: CleverReachJsonValue | null;
 		active?: CleverReachJsonValue | null;
@@ -2123,15 +2163,27 @@ export type CleverReachOperationOutputs = {
 		registered?: CleverReachJsonValue | null;
 		source?: CleverReachJsonValue | null;
 		stars?: CleverReachJsonValue | null;
-		tags?: Array<CleverReachJsonValue> | null;
+		tags?: CleverReachJsonValue | null;
 	};
 	'receivers.deactivate': boolean;
-	'receivers.delete': CleverReachJsonValue;
-	'receivers.deleteFromGroup': CleverReachJsonValue;
-	'receivers.deleteMany': CleverReachJsonValue;
-	'receivers.deleteManyFromGroup': CleverReachJsonValue;
-	'receivers.deleteOrder': CleverReachJsonValue;
-	'receivers.deleteOrderInGroup': CleverReachJsonValue;
+	'receivers.delete': boolean;
+	'receivers.deleteFromGroup': boolean;
+	'receivers.deleteMany': Array<{
+		id?: CleverReachJsonValue | null;
+		success?: CleverReachJsonValue | null;
+	}>;
+	'receivers.deleteManyFromGroup': Array<{
+		id?: CleverReachJsonValue | null;
+		success?: CleverReachJsonValue | null;
+	}>;
+	'receivers.deleteOrder': {
+		id?: CleverReachJsonValue | null;
+		success?: CleverReachJsonValue | null;
+	};
+	'receivers.deleteOrderInGroup': {
+		id?: CleverReachJsonValue | null;
+		success?: CleverReachJsonValue | null;
+	};
 	'receivers.get': {
 		activated?: CleverReachJsonValue | null;
 		active?: CleverReachJsonValue | null;
@@ -2240,7 +2292,28 @@ export type CleverReachOperationOutputs = {
 		tags?: Array<CleverReachJsonValue> | null;
 	}>;
 	'receivers.listBounced': Array<CleverReachJsonValue>;
-	'receivers.listByPost': CleverReachJsonValue;
+	'receivers.listByPost': Array<{
+		activated?: CleverReachJsonValue | null;
+		active?: CleverReachJsonValue | null;
+		attributes?: CleverReachJsonValue | null;
+		bounced?: CleverReachJsonValue | null;
+		click_rate?: CleverReachJsonValue | null;
+		conversion_rate?: CleverReachJsonValue | null;
+		deactivated?: CleverReachJsonValue | null;
+		email?: CleverReachJsonValue | null;
+		global_attributes?: CleverReachJsonValue | null;
+		group_id?: CleverReachJsonValue | null;
+		id?: CleverReachJsonValue | null;
+		imported?: CleverReachJsonValue | null;
+		last_client?: CleverReachJsonValue | null;
+		last_ip?: CleverReachJsonValue | null;
+		last_location?: CleverReachJsonValue | null;
+		open_rate?: CleverReachJsonValue | null;
+		points?: CleverReachJsonValue | null;
+		registered?: CleverReachJsonValue | null;
+		source?: CleverReachJsonValue | null;
+		stars?: CleverReachJsonValue | null;
+	}>;
 	'receivers.listEvents': Array<{
 		groups_id?: CleverReachJsonValue | null;
 		mailing_id?: CleverReachJsonValue | null;
@@ -2273,7 +2346,10 @@ export type CleverReachOperationOutputs = {
 		stamp?: CleverReachJsonValue | null;
 	}>;
 	'receivers.listUsedTags': Array<string>;
-	'receivers.removeFromGroups': CleverReachJsonValue;
+	'receivers.removeFromGroups': Array<{
+		id?: CleverReachJsonValue | null;
+		success?: CleverReachJsonValue | null;
+	}>;
 	'receivers.removeTags': boolean;
 	'receivers.removeTagsByOrigin': boolean;
 	'receivers.search': Array<{
@@ -2298,8 +2374,16 @@ export type CleverReachOperationOutputs = {
 		source?: CleverReachJsonValue | null;
 		stars?: CleverReachJsonValue | null;
 	}>;
-	'receivers.setAttribute': CleverReachJsonValue;
-	'receivers.setAttributeInGroup': CleverReachJsonValue;
+	'receivers.setAttribute': {
+		id?: CleverReachJsonValue | null;
+		name?: CleverReachJsonValue | null;
+		value?: CleverReachJsonValue | null;
+	};
+	'receivers.setAttributeInGroup': {
+		id?: CleverReachJsonValue | null;
+		name?: CleverReachJsonValue | null;
+		value?: CleverReachJsonValue | null;
+	};
 	'receivers.update': {
 		activated?: CleverReachJsonValue | null;
 		active?: CleverReachJsonValue | null;
@@ -2351,8 +2435,32 @@ export type CleverReachOperationOutputs = {
 		stars?: CleverReachJsonValue | null;
 		tags?: Array<CleverReachJsonValue> | null;
 	}>;
-	'receivers.updateOrder': CleverReachJsonValue;
-	'receivers.updateOrderInGroup': CleverReachJsonValue;
+	'receivers.updateOrder': {
+		currency?: CleverReachJsonValue | null;
+		group_id?: CleverReachJsonValue | null;
+		id?: CleverReachJsonValue | null;
+		mailing_id?: CleverReachJsonValue | null;
+		order_id?: CleverReachJsonValue | null;
+		price?: CleverReachJsonValue | null;
+		product?: CleverReachJsonValue | null;
+		product_id?: CleverReachJsonValue | null;
+		quantity?: CleverReachJsonValue | null;
+		source?: CleverReachJsonValue | null;
+		stamp?: CleverReachJsonValue | null;
+	};
+	'receivers.updateOrderInGroup': {
+		currency?: CleverReachJsonValue | null;
+		group_id?: CleverReachJsonValue | null;
+		id?: CleverReachJsonValue | null;
+		mailing_id?: CleverReachJsonValue | null;
+		order_id?: CleverReachJsonValue | null;
+		price?: CleverReachJsonValue | null;
+		product?: CleverReachJsonValue | null;
+		product_id?: CleverReachJsonValue | null;
+		quantity?: CleverReachJsonValue | null;
+		source?: CleverReachJsonValue | null;
+		stamp?: CleverReachJsonValue | null;
+	};
 	'receivers.upsertMany': Array<{
 		id?: CleverReachJsonValue | null;
 		log?: CleverReachJsonValue | null;
