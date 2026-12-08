@@ -109,7 +109,7 @@ pnpm add @corsair-dev/zohoworkdrive
 | `settings.updateSettings` | `zohoworkdrive.api.settings.updateSettings` | `write` | Update settings. |
 | `stream.chunkFileUpload` | `zohoworkdrive.api.stream.chunkFileUpload` | `write` | Large File Upload as Chunks. |
 | `submissions.files.list` | `zohoworkdrive.api.submissions.files.list` | `read` | Get list of all user submissions. |
-| `teamFolders.createTeamFolder` | `zohoworkdrive.api.teamFolders.createTeamFolder` | `write` | Create Team Folder. |
+| `teamFolders.create` | `zohoworkdrive.api.teamFolders.create` | `write` | Create Team Folder. |
 | `teamFolders.delete` | `zohoworkdrive.api.teamFolders.delete` | `destructive` | Delete Team Folder. |
 | `teamFolders.files.list` | `zohoworkdrive.api.teamFolders.files.list` | `read` | Get Team Folder Files and Folders. |
 | `teamFolders.folders.list` | `zohoworkdrive.api.teamFolders.folders.list` | `read` | Get list of Sub Folders. |

@@ -207,7 +207,7 @@ export const zohoworkdriveEndpointsNested = {
 		},
 	},
 	teamFolders: {
-		createTeamFolder: op('teamFolders.createTeamFolder'),
+		create: op('teamFolders.create'),
 		delete: op('teamFolders.delete'),
 		files: {
 			list: op('teamFolders.files.list'),
@@ -515,9 +515,7 @@ export const zohoworkdriveEndpointSchemas = {
 	),
 	'stream.chunkFileUpload': zohoworkdriveSchemaEntry('stream.chunkFileUpload'),
 	'submissions.files.list': zohoworkdriveSchemaEntry('submissions.files.list'),
-	'teamFolders.createTeamFolder': zohoworkdriveSchemaEntry(
-		'teamFolders.createTeamFolder',
-	),
+	'teamFolders.create': zohoworkdriveSchemaEntry('teamFolders.create'),
 	'teamFolders.delete': zohoworkdriveSchemaEntry('teamFolders.delete'),
 	'teamFolders.files.list': zohoworkdriveSchemaEntry('teamFolders.files.list'),
 	'teamFolders.folders.list': zohoworkdriveSchemaEntry(
@@ -1038,7 +1036,7 @@ export const zohoworkdriveEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get list of all user submissions.',
 	},
-	'teamFolders.createTeamFolder': {
+	'teamFolders.create': {
 		riskLevel: 'write',
 		description: 'Create Team Folder.',
 	},

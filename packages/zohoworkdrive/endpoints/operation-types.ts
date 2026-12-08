@@ -112,7 +112,7 @@ export const ZOHOWORKDRIVE_OPERATION_IDS = [
 	'settings.updateSettings',
 	'stream.chunkFileUpload',
 	'submissions.files.list',
-	'teamFolders.createTeamFolder',
+	'teamFolders.create',
 	'teamFolders.delete',
 	'teamFolders.files.list',
 	'teamFolders.folders.list',
@@ -1733,7 +1733,7 @@ export type ZohoWorkDriveOperationInputs = {
 		/** A unique ID that represents each user's file submission via a collection link. It is in the form of: {collection_id}-{user_id}. */
 		submission_id: string;
 	};
-	'teamFolders.createTeamFolder': {
+	'teamFolders.create': {
 		data?: {
 			/** The JSON:API resource type. Always "teamfolders". */
 			type: 'teamfolders';
@@ -6454,7 +6454,7 @@ export type ZohoWorkDriveOperationOutputs = {
 		avatarUrl?: string | null;
 		files?: Array<ZohoWorkDriveJsonValue> | null;
 	};
-	'teamFolders.createTeamFolder': {
+	'teamFolders.create': {
 		cursorLink?: {
 			cursor?: ZohoWorkDriveJsonValue | null;
 		} | null;

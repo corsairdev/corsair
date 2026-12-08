@@ -235,11 +235,17 @@ export function zohoworkdrive<const T extends ZohoWorkDrivePluginOptions>(
 		keyBuilder: async (ctx: ZohoWorkDriveKeyBuilderContext, source) => {
 			if (source === 'webhook')
 				return (
-					options.webhookCredential ??
+					(ctx.tenantId === 'default'
+						? options.webhookCredential
+						: undefined) ??
 					(await ctx.keys.get_webhook_signature()) ??
 					''
 				);
-			if (options.key) return options.key;
+			if (
+				(ctx.tenantId === undefined || ctx.tenantId === 'default') &&
+				options.key
+			)
+				return options.key;
 			if (ctx.authType === 'managed') {
 				if (!ctx.hub)
 					throw new Error(
