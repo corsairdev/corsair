@@ -95,6 +95,40 @@ it('uses the address parameter for Google-compatible results', async () => {
 	).resolves.toEqual(fixtures.google);
 });
 
+it('preserves numeric and text coordinates and subdivision code lists from Google-compatible results', async () => {
+	const response = {
+		status: 'OK',
+		results: [
+			{
+				geometry: {
+					bounds: {
+						northeast: { lat: 51.5227613, lng: -0.1024124 },
+						southwest: { lat: 51.5226092, lng: -0.1026351 },
+					},
+					location: { lat: '51.5226742', lng: '-0.1025238' },
+				},
+				address_components: [
+					{
+						long_name: ['GB-ENG', 'GB-ISL'],
+						short_name: ['GB-ENG', 'GB-ISL'],
+						types: ['ISO_3166-2'],
+					},
+				],
+			},
+			{ geometry: { location: { lat: 51.522678, lng: -0.102523 } } },
+		],
+	};
+	expectGet(
+		'https://api.opencagedata.com/geocode/v1/google-v3-json?address=82+Clerkenwell+Road%2C+London+EC1M+5RF%2C+United+Kingdom&key=fixture-key',
+		Response.json(response),
+	);
+	await expect(
+		api.geocoding.lookupGoogleCompatible({
+			address: '82 Clerkenwell Road, London EC1M 5RF, United Kingdom',
+		}),
+	).resolves.toEqual(response);
+});
+
 it('pings the root URL without an account or key', async () => {
 	expectGet('https://api.opencagedata.com/ping', new Response('pong'));
 	const corsair = createCorsair({ plugins: [opencage()] });

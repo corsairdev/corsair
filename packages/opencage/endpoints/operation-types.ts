@@ -697,24 +697,24 @@ export type OpenCageOperationOutputs = {
 			formatted_address?: string | null;
 			geometry?: {
 				location?: {
-					lat?: string | null;
-					lng?: string | null;
+					lat?: string | number | null;
+					lng?: string | number | null;
 				} | null;
 				bounds?: {
 					northeast?: {
-						lat?: string | null;
-						lng?: string | null;
+						lat?: string | number | null;
+						lng?: string | number | null;
 					} | null;
 					southwest?: {
-						lat?: string | null;
-						lng?: string | null;
+						lat?: string | number | null;
+						lng?: string | number | null;
 					} | null;
 				} | null;
 				location_type?: string | null;
 			} | null;
 			address_components?: Array<{
-				long_name?: string | null;
-				short_name?: string | null;
+				long_name?: string | string[] | null;
+				short_name?: string | string[] | null;
 				types?: Array<string> | null;
 			}> | null;
 			types?: Array<string> | null;
