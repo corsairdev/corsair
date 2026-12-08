@@ -226,6 +226,7 @@ export const BaseProviders = [
 	'crawl4ai',
 	'crisp',
 	'crowterminal',
+	'currencyapi',
 	'currencyscoop',
 	'currentsapi',
 	'cursor',
@@ -1158,6 +1159,7 @@ export const ProviderDisplayNames = {
 	crawl4ai: 'Crawl4AI',
 	crisp: 'Crisp',
 	crowterminal: 'CrowTerminal',
+	currencyapi: 'currencyapi',
 	currencyscoop: 'CurrencyScoop',
 	currentsapi: 'CurrentsApi',
 	cursor: 'Cursor',
@@ -2097,6 +2099,7 @@ export type AllProviders =
 	| 'crawl4ai'
 	| 'crisp'
 	| 'crowterminal'
+	| 'currencyapi'
 	| 'currencyscoop'
 	| 'currentsapi'
 	| 'cursor'
