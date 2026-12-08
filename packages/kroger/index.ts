@@ -152,9 +152,12 @@ export function kroger<const T extends KrogerPluginOptions>(
 						'api_key',
 						'Set the Kroger application ID and client secret',
 					);
+				const storedScope = inline
+					? undefined
+					: await stored?.get_kroger_client_scope();
 				const scope =
 					tenantOptions.clientScope ??
-					(inline ? undefined : await stored?.get_kroger_client_scope()) ??
+					(storedScope === 'locations-only' ? '' : storedScope) ??
 					'product.compact';
 				const token = await getKrogerAppToken(clientId, clientSecret, scope);
 				(ctx as Record<string, unknown>)._refreshAuth = () =>

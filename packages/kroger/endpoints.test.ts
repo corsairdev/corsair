@@ -315,7 +315,7 @@ it('uses a named tenant’s stored application and scope', async () => {
 		keys: {
 			get_kroger_client_id: async () => 'shopper-team-app',
 			get_api_key: async () => 'mock-shopper-team-secret',
-			get_kroger_client_scope: async () => '',
+			get_kroger_client_scope: async () => 'locations-only',
 		},
 	} as Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
 	await expect(plugin.keyBuilder?.(context, 'endpoint')).resolves.toBe(

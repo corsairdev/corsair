@@ -15,7 +15,8 @@ const tokenSchema = z.object({
 	expires_in: z.number().int().positive(),
 });
 type Token = { value: string; expires: number };
-const cache = new Map<string, Promise<Token>>();
+const cache = new Map<string, Token>();
+const inFlight = new Map<string, Promise<Token>>();
 
 export async function getKrogerAppToken(
 	clientId: string,
@@ -27,13 +28,11 @@ export async function getKrogerAppToken(
 		.update(JSON.stringify([clientId, clientSecret, scope]))
 		.digest('hex');
 	const current = cache.get(fingerprint);
-	if (current) {
-		const token = await current;
-		if (token.expires > Date.now() && token.value !== expiredToken)
-			return token.value;
-		if (cache.get(fingerprint) === current) cache.delete(fingerprint);
-		return getKrogerAppToken(clientId, clientSecret, scope, expiredToken);
-	}
+	if (current && current.expires > Date.now() && current.value !== expiredToken)
+		return current.value;
+	const active = inFlight.get(fingerprint);
+	if (active) return (await active).value;
+	cache.delete(fingerprint);
 	const pending = makeKrogerTokenRequest(clientId, clientSecret, scope).then(
 		(answer) => {
 			const parsed = tokenSchema.safeParse(answer);
@@ -46,15 +45,16 @@ export async function getKrogerAppToken(
 			return { value: parsed.data.access_token, expires };
 		},
 	);
-	if (cache.size >= 128) {
-		const oldest = cache.keys().next().value;
-		if (oldest !== undefined) cache.delete(oldest);
-	}
-	cache.set(fingerprint, pending);
+	inFlight.set(fingerprint, pending);
 	try {
-		return (await pending).value;
-	} catch (error) {
-		if (cache.get(fingerprint) === pending) cache.delete(fingerprint);
-		throw error;
+		const token = await pending;
+		if (cache.size >= 128) {
+			const oldest = cache.keys().next().value;
+			if (oldest !== undefined) cache.delete(oldest);
+		}
+		cache.set(fingerprint, token);
+		return token.value;
+	} finally {
+		if (inFlight.get(fingerprint) === pending) inFlight.delete(fingerprint);
 	}
 }

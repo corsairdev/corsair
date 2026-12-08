@@ -74,7 +74,11 @@ async function send(
 ) {
 	try {
 		return await request<unknown>(config(authorization), options, {
-			rateLimitConfig,
+			// Resource limits reset after 24 hours. Only token acquisition retries transient 429s.
+			rateLimitConfig:
+				options.url === '/connect/oauth2/token'
+					? { ...rateLimitConfig, maxRetries: 3 }
+					: rateLimitConfig,
 		});
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
