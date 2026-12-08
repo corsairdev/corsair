@@ -1,5 +1,5 @@
 import { ApiError } from 'corsair/http';
-import { createCallRailOperation } from './endpoints';
+import { createCallRailOperation, getCallRailInputSchema } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { CallRailContext } from './index';
 
@@ -227,4 +227,77 @@ it('uses multipart for CallRail MMS uploads', async () => {
 	expect(file).toBeInstanceOf(Blob);
 	if (!(file instanceof Blob)) throw new Error('Expected uploaded media');
 	expect(file.type).toBe('image/png');
+});
+
+it('sends CallRail tracker filters as repeated bracket keys with date bounds', async () => {
+	const response = { total_calls: 0, time_series: [] };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(200, response));
+	await createCallRailOperation('calls.getTimeSeries')(context, {
+		account_id: account,
+		start_date: '2016-10-01',
+		end_date: '2016-10-04',
+		tracker_ids: [
+			'TRK8154748ae6bd4e278a7cddd38a662f4f',
+			'TRK8154748ae6bd4e278a7cddd38a662d5d',
+		],
+	});
+	const req = fetch.mock.calls[0];
+	const url = new URL(String(req?.[0]));
+	expect(req?.[1]?.method).toBe('GET');
+	expect(url.origin + url.pathname).toBe(
+		'https://api.callrail.com/v3/a/ACC8154748ae6bd4e278a7cddd38a662f4f/calls/timeseries.json',
+	);
+	expect(url.searchParams.get('start_date')).toBe('2016-10-01');
+	expect(url.searchParams.get('end_date')).toBe('2016-10-04');
+	expect(url.searchParams.getAll('tracker_ids[]')).toEqual([
+		'TRK8154748ae6bd4e278a7cddd38a662f4f',
+		'TRK8154748ae6bd4e278a7cddd38a662d5d',
+	]);
+});
+
+it('lists notifications with filters in the query and no GET body', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(200, { notifications: [] }));
+	await createCallRailOperation('notifications.list')(context, {
+		account_id: account,
+		user_id: 'USR8154748ae6bd4e278a7cddd38a662f4f',
+		per_page: 10,
+	});
+	expectRequest(
+		fetch,
+		0,
+		'GET',
+		'https://api.callrail.com/v3/a/ACC8154748ae6bd4e278a7cddd38a662f4f/notifications.json?per_page=10&user_id=USR8154748ae6bd4e278a7cddd38a662f4f',
+	);
+});
+
+it('requires the form session or all three attribution fields', () => {
+	const schema = getCallRailInputSchema('formSubmissions.create');
+	const form = {
+		account_id: account,
+		company_id: company,
+		form_url: 'https://northwind.test/contact',
+		form_data: { name: 'Jane Doe' },
+	};
+	expect(schema.safeParse(form).success).toBe(false);
+	expect(
+		schema.safeParse({
+			...form,
+			session_id: '1cae9c89-38e8-41dc-94c6-fb2955b616fb',
+		}).success,
+	).toBe(true);
+	expect(
+		schema.safeParse({ ...form, referrer: 'https://northwind.test' }).success,
+	).toBe(false);
+	expect(
+		schema.safeParse({
+			...form,
+			referrer: 'https://northwind.test',
+			referring_url: 'https://northwind.test',
+			landing_page_url: 'https://northwind.test/contact',
+		}).success,
+	).toBe(true);
 });

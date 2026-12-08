@@ -103,3 +103,27 @@ it('honors Hub verification and rejects stale direct delivery timestamps', async
 		),
 	).resolves.toMatchObject({ success: true, data: body });
 });
+
+it('routes a text callback using the COM-prefixed company resource identifier', () => {
+	const resource = 'COM8154748ae6bd4e278a7cddd38a662f4f';
+	const request = delivery({
+		company_resource_id: resource,
+		message_type: 'sms',
+	});
+	expect(matchCallRailTenant(request)).toEqual({
+		linkType: 'company_resource_id',
+		externalId: resource,
+	});
+});
+
+it('accepts signed modifications to an older call', async () => {
+	const body = {
+		...company,
+		id: 'CAL123',
+		timestamp: '2018-02-19 18:41:00',
+		changes: ['note'],
+	};
+	await expect(
+		callrailWebhooksNested.calls.modified.handler(context, delivery(body)),
+	).resolves.toMatchObject({ success: true, statusCode: 200, data: body });
+});

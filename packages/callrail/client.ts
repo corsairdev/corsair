@@ -222,10 +222,8 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
-
-	const message = safeErrorMessage(error, body);
+	const message = callrailErrorMessage(error.status, '', body);
 	const route = error.request.url.split('?', 1)[0] ?? '';
-
 	return new ApiError(
 		{
 			...error.request,
@@ -240,8 +238,8 @@ export function withoutRequestData(
 			url: routeUrl(error.url, route, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
-			body: {},
+			statusText: '',
+			body,
 		},
 		message,
 		{
@@ -307,6 +305,8 @@ export function callrailErrorMessage(
 				(body as Record<string, unknown>)
 			: {};
 	let reason =
+		textOf(fields.errorMessage) ??
+		textOf(fields.reason) ??
 		textOf(fields.message) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
@@ -317,40 +317,20 @@ export function callrailErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `CallRail ${status}: ${reason || statusText || 'request failed'}`;
+	const codeValue =
+		fields.code ??
+		fields.errorCode ??
+		fields.error_code ??
+		(typeof fields.error === 'object' &&
+		fields.error !== null &&
+		'code' in fields.error
+			? fields.error.code
+			: undefined);
+	const code =
+		typeof codeValue === 'number' ? String(codeValue) : textOf(codeValue);
+	const detail = reason || statusText;
+	const text = `CallRail ${status}${code && code !== detail ? ` [${code}]` : ''}${detail ? `: ${detail}` : ''}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
-}
-
-const safeDetails = new Set([
-	'Unauthorized',
-	'Invalid API key',
-	'Not Found',
-	'Rate limit exceeded',
-]);
-function safeErrorMessage(error: ApiError, body: unknown) {
-	const reason =
-		typeof body === 'object' &&
-		body !== null &&
-		('error' in body
-			? body.error
-			: 'message' in body
-				? body.message
-				: undefined);
-	const details =
-		typeof reason === 'string' && safeDetails.has(reason)
-			? reason
-			: ((
-					{
-						400: 'Invalid request',
-						401: 'Unauthorized',
-						403: 'Forbidden',
-						404: 'Not Found',
-						406: 'Unacceptable request parameters',
-						422: 'Invalid request parameters',
-						429: 'Rate limit exceeded',
-					} as Record<number, string>
-				)[error.status] ?? 'Request failed');
-	return `CallRail ${error.status}: ${details}`;
 }
 
 /** Strings shorter than this are matched as whole words only... */
@@ -440,6 +420,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -467,7 +448,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return text.replace(
+			/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
+			REDACTED,
+		);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
@@ -562,7 +546,13 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(body)) {
-		if (ECHO_KEYS.has(key)) continue;
+		if (
+			ECHO_KEYS.has(key) ||
+			/recording|transcript|audio|video|voicemail|attendee|participant|(?:^|_)email(?:_|$)|phone/i.test(
+				key,
+			)
+		)
+			continue;
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
