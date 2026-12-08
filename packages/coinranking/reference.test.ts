@@ -1,5 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { baseUrlOf, COINRANKING_API_BASE, withoutRequestData } from './client';
+import {
+	getCoinrankingInputSchema,
+	getCoinrankingOutputSchema,
+} from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import { coinranking } from './index';
 
@@ -209,4 +214,54 @@ it('keeps documented missing asset prices and historical paging', async () => {
 		}),
 	).rejects.toThrow(/Invalid input/);
 	expect(fetchSpy).toHaveBeenCalledTimes(2);
+});
+
+it('limits the proxy option to the default tenant', () => {
+	const options = { baseUrl: 'https://proxy.coinranking.com' };
+	expect(baseUrlOf({ key: 'fixture-key', tenantId: 'default', options })).toBe(
+		options.baseUrl,
+	);
+	expect(
+		baseUrlOf({ key: 'fixture-key', tenantId: 'named-tenant', options }),
+	).toBe(COINRANKING_API_BASE);
+});
+
+it('redacts a normalized query echo without obscuring a documented error identifier', () => {
+	const original = new ApiError(
+		{
+			method: 'GET',
+			url: '/search-suggestions',
+			query: { search: ' Bitcoin ', cursor: 'INVALID_CURSOR' },
+		},
+		{
+			url: COINRANKING_API_BASE + '/search-suggestions',
+			ok: false,
+			status: 400,
+			statusText: '',
+			body: { type: 'INVALID_CURSOR', message: 'Cannot find Bitcoin' },
+		},
+		'Bad Request',
+	);
+	expect(withoutRequestData(original, COINRANKING_API_BASE)).toMatchObject({
+		status: 400,
+		body: { code: 'INVALID_CURSOR' },
+		message: 'Coinranking HTTP 400: Cannot find [REDACTED]',
+	});
+});
+
+it('validates OHLCV bounds and exposes the DEX market active value', () => {
+	const candle = getCoinrankingInputSchema('coins.listOhlcv');
+	const uuid = 'Qwsogvtv82FCd';
+	expect(candle.safeParse({ uuid, from: -1, to: 1 }).success).toBe(false);
+	expect(candle.safeParse({ uuid, from: 0, to: 4102444801 }).success).toBe(
+		false,
+	);
+	expect(candle.safeParse({ uuid, from: 0, to: 4102444800 }).success).toBe(
+		true,
+	);
+	const market = getCoinrankingOutputSchema('dexs.listMarkets');
+	expect(market.parse({ data: { markets: [{ active: 1 }] } })).toEqual({
+		data: { markets: [{ active: 1 }] },
+	});
+	expect(market.safeParse({ data: { markets: [{}] } }).success).toBe(true);
 });

@@ -1537,6 +1537,7 @@ export type CoinrankingOperationOutputs = {
 			markets?: Array<{
 				uuid?: string | null;
 				rank?: number | null;
+				active?: number | null;
 				base?: {
 					uuid?: string | null;
 					symbol?: string | null;

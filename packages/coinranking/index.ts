@@ -29,7 +29,7 @@ export type CoinrankingPluginOptions = {
 	/** Copy your API key from the Coinranking API dashboard. */
 	key?: string;
 	/**
-	 * Override the Coinranking API base URL, for example to use a proxy.
+	 * Override the Coinranking API base URL for the default tenant, for example to use a proxy.
 	 */
 	baseUrl?: string;
 	hooks?: InternalCoinrankingPlugin['hooks'];
