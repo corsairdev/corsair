@@ -229,6 +229,24 @@ it('retries a transient 429 using Retry-After and stops on exhausted quota', asy
 		url,
 		new Response('Daily quota exhausted', {
 			status: 429,
+			headers: { 'Retry-After': '0' },
+		}),
+	);
+	await expect(
+		api.datasets.query({ dataset, get: 'NAME' }),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 0,
+		message: 'US Census Bureau 429: Daily quota exhausted',
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(3);
+});
+
+it('returns a transient rate limit when Retry-After is too long to wait in the SDK', async () => {
+	const fetchMock = expectGet(
+		'https://api.census.gov/data/2024/acs/acs5?get=NAME&key=fixture-key',
+		new Response('Too many requests', {
+			status: 429,
 			headers: { 'Retry-After': '86400' },
 		}),
 	);
@@ -237,7 +255,7 @@ it('retries a transient 429 using Retry-After and stops on exhausted quota', asy
 	).rejects.toMatchObject({
 		status: 429,
 		retryAfter: 86400000,
-		message: 'US Census Bureau 429: Daily quota exhausted',
+		message: 'US Census Bureau 429: Too many requests',
 	});
-	expect(fetchMock).toHaveBeenCalledTimes(3);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
