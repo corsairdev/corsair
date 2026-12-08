@@ -27,6 +27,7 @@ export const BaseProviders = [
 	'adyntel',
 	'aeroleads',
 	'affinda',
+	'affinity',
 	'agencyzoom',
 	'agentmail',
 	'agentphone',
@@ -1045,6 +1046,7 @@ export const ProviderDisplayNames = {
 	adyntel: 'Adyntel',
 	aeroleads: 'Aeroleads',
 	affinda: 'Affinda',
+	affinity: 'Affinity',
 	agencyzoom: 'AgencyZoom',
 	agentmail: 'AgentMail',
 	agentphone: 'AgentPhone',
@@ -2070,6 +2072,7 @@ export type AllProviders =
 	| 'adyntel'
 	| 'aeroleads'
 	| 'affinda'
+	| 'affinity'
 	| 'agencyzoom'
 	| 'agentmail'
 	| 'agentphone'
