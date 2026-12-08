@@ -64,17 +64,21 @@ function schemaFor<T extends EventName>(type: T) {
 
 type Event<T extends EventName> = z.output<ReturnType<typeof schemaFor<T>>>;
 
+// Per-event routing never reads the signature: Hub retries and replays drop
+// signature headers. The plugin matcher below still requires it.
 function matchesChallenge(request: RawWebhookRequest) {
 	return (
-		Boolean(
-			header(request.headers, signatureHeader) &&
-				header(request.headers, challengeHeader),
-		) && eventType.safeParse(decode(request.body)).data?.type === 'sync'
+		Boolean(header(request.headers, challengeHeader)) &&
+		eventType.safeParse(decode(request.body)).data?.type === 'sync'
 	);
 }
 
 export function matchFrontWebhook(request: RawWebhookRequest) {
-	if (matchesChallenge(request)) return true;
+	if (
+		header(request.headers, signatureHeader) &&
+		matchesChallenge(request)
+	)
+		return true;
 	const result = eventType.safeParse(decode(request.body));
 	return (
 		Boolean(header(request.headers, signatureHeader)) &&
@@ -121,7 +125,6 @@ function handlerFor<T extends EventName>(
 	let schema: ReturnType<typeof schemaFor<T>> | undefined;
 	return {
 		match: (request) =>
-			Boolean(header(request.headers, signatureHeader)) &&
 			eventType.safeParse(decode(request.body)).data?.type === type,
 		handler: async (ctx, request) => {
 			if (request.hubVerified !== true && !verify(request, ctx.key)) {
