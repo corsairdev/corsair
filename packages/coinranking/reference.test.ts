@@ -1,0 +1,164 @@
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { errorHandlers } from './error-handlers';
+import { coinranking } from './index';
+
+jest.mock('corsair/core', () => ({
+	...jest.requireActual<typeof import('corsair/core')>('corsair/core'),
+	logEventFromContext: jest.fn().mockResolvedValue(null),
+}));
+
+const api = createCorsair({
+	plugins: [coinranking({ key: 'fixture-access-token' })],
+}).coinranking.api;
+
+afterEach(() => jest.restoreAllMocks());
+
+function expectGet(
+	url: string,
+	body: object,
+	status = 200,
+	headers?: HeadersInit,
+) {
+	return jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(async (input, init) => {
+			const actual = new URL(String(input));
+			const expected = new URL(url);
+			actual.searchParams.sort();
+			expected.searchParams.sort();
+			expect(actual.href).toBe(expected.href);
+			expect(init?.method).toBe('GET');
+			expect(init?.body).toBeUndefined();
+			expect(new Headers(init?.headers).get('x-access-token')).toBe(
+				'fixture-access-token',
+			);
+			return Response.json(body, { status, headers });
+		});
+}
+
+it('follows nextCursor with the original filters and sort order', async () => {
+	// https://coinranking.com/api/documentation/pagination
+	const first = {
+		status: 'success',
+		data: {
+			coins: [{ uuid: 'Qwsogvtv82FCd', symbol: 'BTC', name: 'Bitcoin' }],
+		},
+		pagination: {
+			limit: 10,
+			hasNextPage: true,
+			hasPreviousPage: false,
+			nextCursor: 'eyJ0IjoxLCJyIjoxMjM0NTY3ODkwLC...',
+			previousCursor: null,
+		},
+	};
+	const second = {
+		status: 'success',
+		data: {
+			coins: [{ uuid: 'razxDUgYGNAdQ', symbol: 'ETH', name: 'Ethereum' }],
+		},
+		pagination: {
+			limit: 10,
+			hasNextPage: true,
+			hasPreviousPage: true,
+			nextCursor: 'eyJ0IjoyLCJyIjo5ODc2NTQzMjEwLC...',
+			previousCursor: first.pagination.nextCursor,
+		},
+	};
+	expectGet(
+		'https://api.coinranking.com/v2/coins?limit=10&symbols%5B%5D=BTC&symbols%5B%5D=ETH&orderBy=marketCap',
+		first,
+	);
+	expectGet(
+		'https://api.coinranking.com/v2/coins?limit=10&symbols%5B%5D=BTC&symbols%5B%5D=ETH&orderBy=marketCap&cursor=eyJ0IjoxLCJyIjoxMjM0NTY3ODkwLC...',
+		second,
+	);
+	const input = {
+		limit: 10,
+		symbols: ['BTC', 'ETH'],
+		orderBy: 'marketCap',
+	} as const;
+	const page = await api.coins.list({ ...input, symbols: [...input.symbols] });
+	expect(page).toEqual(first);
+	const cursor = page.pagination?.nextCursor;
+	expect(cursor).toBe(first.pagination.nextCursor);
+	await expect(
+		api.coins.list({
+			...input,
+			symbols: [...input.symbols],
+			cursor: cursor ?? undefined,
+		}),
+	).resolves.toEqual(second);
+});
+
+it('keeps Coinranking decimal prices as strings', async () => {
+	// https://coinranking.com/api/documentation/coins/coin-price
+	const body = {
+		status: 'success',
+		data: { price: '5563.8184581811', timestamp: 1549383360 },
+	};
+	expectGet('https://api.coinranking.com/v2/coin/Qwsogvtv82FCd/price', body);
+	await expect(api.coins.price({ uuid: 'Qwsogvtv82FCd' })).resolves.toEqual(
+		body,
+	);
+});
+
+it('sends the documented reference currency query', async () => {
+	// https://coinranking.com/api/documentation/coins/coin-details
+	const body = {
+		status: 'success',
+		data: { coin: { uuid: 'Qwsogvtv82FCd', symbol: 'BTC', name: 'Bitcoin' } },
+	};
+	expectGet(
+		'https://api.coinranking.com/v2/coin/Qwsogvtv82FCd?referenceCurrencyUuid=5k-_VTxqtCEI',
+		body,
+	);
+	await expect(
+		api.coins.get({
+			uuid: 'Qwsogvtv82FCd',
+			referenceCurrencyUuid: '5k-_VTxqtCEI',
+		}),
+	).resolves.toEqual(body);
+});
+
+it('classifies the documented coin-not-found error', async () => {
+	// https://coinranking.com/api/documentation/errors
+	expectGet(
+		'https://api.coinranking.com/v2/coin/missing-coin',
+		{
+			status: 'fail',
+			type: 'COIN_NOT_FOUND',
+			message: 'Coin not found',
+		},
+		404,
+	);
+	const result = api.coins.get({ uuid: 'missing-coin' });
+	await expect(result).rejects.toBeInstanceOf(ApiError);
+	await expect(result).rejects.toMatchObject({
+		status: 404,
+		message: expect.stringContaining('Coin not found'),
+	});
+	await expect(result.catch(errorHandlers.NOT_FOUND_ERROR.match)).resolves.toBe(
+		true,
+	);
+});
+
+it('returns an exhausted credit response after one request', async () => {
+	const mock = expectGet(
+		'https://api.coinranking.com/v2/coins',
+		{
+			status: 'fail',
+			code: 'credits_exhausted',
+			message: 'Not enough credits',
+		},
+		429,
+		{ 'RateLimit-Remaining': '0', 'RateLimit-Limit': '100' },
+	);
+	await expect(api.coins.list({})).rejects.toMatchObject({
+		status: 429,
+		message: expect.stringContaining('Not enough available credits'),
+		rateLimitRemaining: 0,
+		rateLimitLimit: 100,
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
+});
