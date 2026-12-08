@@ -25,7 +25,7 @@ pnpm add @corsair-dev/incidentio
 | `alertAttributes.get` | `incidentio.api.alertAttributes.get` | `read` | Show Alert Attributes V2. |
 | `alertAttributes.list` | `incidentio.api.alertAttributes.list` | `read` | List Alert Attributes V2. |
 | `alertAttributes.replace` | `incidentio.api.alertAttributes.replace` | `write` | Update Alert Attributes V2. |
-| `alertEvents.http.create` | `incidentio.api.alertEvents.http.create` | `write` | CreateHTTP Alert Events V2. |
+| `alertEvents.ingest` | `incidentio.api.alertEvents.ingest` | `destructive` | CreateHTTP Alert Events V2. |
 | `alertGroupingPreferences.create` | `incidentio.api.alertGroupingPreferences.create` | `write` | Create Alert Grouping Preferences V3. |
 | `alertGroupingPreferences.delete` | `incidentio.api.alertGroupingPreferences.delete` | `destructive` | Delete Alert Grouping Preferences V3. |
 | `alertGroupingPreferences.get` | `incidentio.api.alertGroupingPreferences.get` | `read` | Show Alert Grouping Preferences V3. |
@@ -46,18 +46,18 @@ pnpm add @corsair-dev/incidentio
 | `alertRules.get` | `incidentio.api.alertRules.get` | `read` | Show Alert Rules V3 (GET /v3/alert_rules/{id}). |
 | `alertRules.list` | `incidentio.api.alertRules.list` | `read` | List Alert Rules V3 (GET /v3/alert_rules). |
 | `alertRules.replace` | `incidentio.api.alertRules.replace` | `write` | Update Alert Rules V3. |
-| `alerts.actionsAddTags.create` | `incidentio.api.alerts.actionsAddTags.create` | `write` | AddTags Alerts V2 (POST /v2/alerts/{id}/actions/add_tags). |
-| `alerts.actionsRemoveTags.create` | `incidentio.api.alerts.actionsRemoveTags.create` | `write` | RemoveTags Alerts V2. |
-| `alerts.actionsResolve.create` | `incidentio.api.alerts.actionsResolve.create` | `write` | Resolve Alerts V2 (POST /v2/alerts/{id}/actions/resolve). |
-| `alerts.actionsSetTags.create` | `incidentio.api.alerts.actionsSetTags.create` | `write` | SetTags Alerts V2 (POST /v2/alerts/{id}/actions/set_tags). |
+| `alerts.addTags` | `incidentio.api.alerts.addTags` | `write` | AddTags Alerts V2 (POST /v2/alerts/{id}/actions/add_tags). |
 | `alerts.get` | `incidentio.api.alerts.get` | `read` | Show Alerts V2 (GET /v2/alerts/{id}). |
 | `alerts.list` | `incidentio.api.alerts.list` | `read` | List Alerts V2 (GET /v2/alerts). |
-| `alertSources.actions.validate` | `incidentio.api.alertSources.actions.validate` | `write` | Validate Alert Sources V2. |
+| `alerts.removeTags` | `incidentio.api.alerts.removeTags` | `write` | RemoveTags Alerts V2. |
+| `alerts.resolve` | `incidentio.api.alerts.resolve` | `write` | Resolve Alerts V2 (POST /v2/alerts/{id}/actions/resolve). |
+| `alerts.setTags` | `incidentio.api.alerts.setTags` | `write` | SetTags Alerts V2 (POST /v2/alerts/{id}/actions/set_tags). |
 | `alertSources.create` | `incidentio.api.alertSources.create` | `destructive` | Create Alert Sources V2. |
 | `alertSources.delete` | `incidentio.api.alertSources.delete` | `destructive` | Delete Alert Sources V2. |
 | `alertSources.get` | `incidentio.api.alertSources.get` | `read` | Show Alert Sources V2. |
 | `alertSources.list` | `incidentio.api.alertSources.list` | `read` | List Alert Sources V2. |
 | `alertSources.replace` | `incidentio.api.alertSources.replace` | `destructive` | Update Alert Sources V2. |
+| `alertSources.validate` | `incidentio.api.alertSources.validate` | `write` | Validate Alert Sources V2. |
 | `alertTags.list` | `incidentio.api.alertTags.list` | `read` | ListAlertTags Alerts V2. |
 | `announcementRules.create` | `incidentio.api.announcementRules.create` | `write` | Create Announcement Rules V2. |
 | `announcementRules.delete` | `incidentio.api.announcementRules.delete` | `destructive` | Destroy Announcement Rules V2. |
@@ -69,12 +69,12 @@ pnpm add @corsair-dev/incidentio
 | `announcementTemplates.get` | `incidentio.api.announcementTemplates.get` | `read` | Show Announcement Templates V2. |
 | `announcementTemplates.list` | `incidentio.api.announcementTemplates.list` | `read` | List Announcement Templates V2. |
 | `announcementTemplates.replace` | `incidentio.api.announcementTemplates.replace` | `write` | Update Announcement Templates V2. |
-| `apiKeys.actions.rotate` | `incidentio.api.apiKeys.actions.rotate` | `destructive` | Rotate API Keys V1 (POST /v1/api_keys/{id}/actions/rotate). |
-| `apiKeys.create` | `incidentio.api.apiKeys.create` | `write` | Create API Keys V1 (POST /v1/api_keys). |
+| `apiKeys.create` | `incidentio.api.apiKeys.create` | `destructive` | Create API Keys V1 (POST /v1/api_keys). |
 | `apiKeys.delete` | `incidentio.api.apiKeys.delete` | `destructive` | Delete API Keys V1 (DELETE /v1/api_keys/{id}). |
 | `apiKeys.get` | `incidentio.api.apiKeys.get` | `read` | Show API Keys V1 (GET /v1/api_keys/{id}). |
 | `apiKeys.list` | `incidentio.api.apiKeys.list` | `read` | List API Keys V1 (GET /v1/api_keys). |
 | `apiKeys.replace` | `incidentio.api.apiKeys.replace` | `write` | Update API Keys V1 (PUT /v1/api_keys/{id}). |
+| `apiKeys.rotate` | `incidentio.api.apiKeys.rotate` | `destructive` | Rotate API Keys V1 (POST /v1/api_keys/{id}/actions/rotate). |
 | `apiReference.get` | `incidentio.api.apiReference.get` | `read` | OpenAPIV3 Utilities V1. |
 | `auth.getIdentity` | `incidentio.api.auth.getIdentity` | `read` | Identity Utilities V1. |
 | `callRoutes.allowedCallers.create` | `incidentio.api.callRoutes.allowedCallers.create` | `write` | CreateAllowedCaller Call Routes V3. |
@@ -92,20 +92,20 @@ pnpm add @corsair-dev/incidentio
 | `callRoutes.replace` | `incidentio.api.callRoutes.replace` | `write` | Update Call Routes V3. |
 | `callSessions.list` | `incidentio.api.callSessions.list` | `read` | List Call Sessions V2. |
 | `callTranscriptEntries.list` | `incidentio.api.callTranscriptEntries.list` | `read` | List Call Transcript Entries V2. |
-| `catalogEntries.actionsBulkArchive.create` | `incidentio.api.catalogEntries.actionsBulkArchive.create` | `write` | BulkArchiveEntries Catalog V3. |
-| `catalogEntries.actionsBulkUpdate.create` | `incidentio.api.catalogEntries.actionsBulkUpdate.create` | `write` | BulkUpdateEntries Catalog V3. |
+| `catalogEntries.bulkArchive` | `incidentio.api.catalogEntries.bulkArchive` | `destructive` | BulkArchiveEntries Catalog V3. |
+| `catalogEntries.bulkUpdate` | `incidentio.api.catalogEntries.bulkUpdate` | `write` | BulkUpdateEntries Catalog V3. |
 | `catalogEntries.create` | `incidentio.api.catalogEntries.create` | `write` | CreateEntry Catalog V3. |
 | `catalogEntries.delete` | `incidentio.api.catalogEntries.delete` | `destructive` | DestroyEntry Catalog V3. |
 | `catalogEntries.get` | `incidentio.api.catalogEntries.get` | `read` | ShowEntry Catalog V3. |
 | `catalogEntries.list` | `incidentio.api.catalogEntries.list` | `read` | ListEntries Catalog V3. |
 | `catalogEntries.replace` | `incidentio.api.catalogEntries.replace` | `write` | UpdateEntry Catalog V3. |
 | `catalogResources.list` | `incidentio.api.catalogResources.list` | `read` | ListResources Catalog V3. |
-| `catalogTypes.actionsUpdateSchema.create` | `incidentio.api.catalogTypes.actionsUpdateSchema.create` | `write` | UpdateTypeSchema Catalog V3. |
 | `catalogTypes.create` | `incidentio.api.catalogTypes.create` | `write` | CreateType Catalog V3. |
 | `catalogTypes.delete` | `incidentio.api.catalogTypes.delete` | `destructive` | DestroyType Catalog V3. |
 | `catalogTypes.get` | `incidentio.api.catalogTypes.get` | `read` | ShowType Catalog V3 (GET /v3/catalog_types/{id}). |
 | `catalogTypes.list` | `incidentio.api.catalogTypes.list` | `read` | ListTypes Catalog V3. |
 | `catalogTypes.replace` | `incidentio.api.catalogTypes.replace` | `write` | UpdateType Catalog V3. |
+| `catalogTypes.updateSchema` | `incidentio.api.catalogTypes.updateSchema` | `destructive` | UpdateTypeSchema Catalog V3. |
 | `customFieldOptions.create` | `incidentio.api.customFieldOptions.create` | `write` | Create Custom Field Options V1. |
 | `customFieldOptions.delete` | `incidentio.api.customFieldOptions.delete` | `destructive` | Delete Custom Field Options V1. |
 | `customFieldOptions.get` | `incidentio.api.customFieldOptions.get` | `read` | Show Custom Field Options V1. |
@@ -126,32 +126,32 @@ pnpm add @corsair-dev/incidentio
 | `escalationPathTemplates.get` | `incidentio.api.escalationPathTemplates.get` | `read` | Show Escalation Path Templates V3. |
 | `escalationPathTemplates.list` | `incidentio.api.escalationPathTemplates.list` | `read` | List Escalation Path Templates V3. |
 | `escalationPathTemplates.replace` | `incidentio.api.escalationPathTemplates.replace` | `destructive` | Update Escalation Path Templates V3. |
-| `escalations.actionsCancel.create` | `incidentio.api.escalations.actionsCancel.create` | `write` | CancelEscalation Escalations V3. |
-| `escalations.actionsCheckPermissions.create` | `incidentio.api.escalations.actionsCheckPermissions.create` | `write` | CheckEscalationPermissions Escalations V3. |
-| `escalations.actionsReassign.create` | `incidentio.api.escalations.actionsReassign.create` | `write` | ReassignEscalation Escalations V3. |
-| `escalations.actionsRespond.create` | `incidentio.api.escalations.actionsRespond.create` | `write` | RespondEscalation Escalations V3. |
+| `escalations.cancel` | `incidentio.api.escalations.cancel` | `write` | CancelEscalation Escalations V3. |
+| `escalations.checkPermissions` | `incidentio.api.escalations.checkPermissions` | `read` | CheckEscalationPermissions Escalations V3. |
 | `escalations.create` | `incidentio.api.escalations.create` | `destructive` | Create Escalations V3. |
 | `escalations.get` | `incidentio.api.escalations.get` | `read` | Show Escalations V3 (GET /v3/escalations/{id}). |
 | `escalations.list` | `incidentio.api.escalations.list` | `read` | List Escalations V3 (GET /v3/escalations). |
-| `followUps.actionsConnectExternalIssue.create` | `incidentio.api.followUps.actionsConnectExternalIssue.create` | `write` | ConnectExternalIssue Follow-ups V3. |
-| `followUps.actionsCreateFromLink.create` | `incidentio.api.followUps.actionsCreateFromLink.create` | `write` | CreateFromLink Follow-ups V3. |
+| `escalations.reassign` | `incidentio.api.escalations.reassign` | `destructive` | ReassignEscalation Escalations V3. |
+| `escalations.respond` | `incidentio.api.escalations.respond` | `destructive` | RespondEscalation Escalations V3. |
+| `followUps.connectExternalIssue` | `incidentio.api.followUps.connectExternalIssue` | `write` | ConnectExternalIssue Follow-ups V3. |
 | `followUps.create` | `incidentio.api.followUps.create` | `write` | Create Follow-ups V3. |
+| `followUps.createFromLink` | `incidentio.api.followUps.createFromLink` | `write` | CreateFromLink Follow-ups V3. |
 | `followUps.delete` | `incidentio.api.followUps.delete` | `destructive` | Delete Follow-ups V3. |
 | `followUps.get` | `incidentio.api.followUps.get` | `read` | Show Follow-ups V3 (GET /v3/follow_ups/{id}). |
 | `followUps.list` | `incidentio.api.followUps.list` | `read` | List Follow-ups V3 (GET /v3/follow_ups). |
 | `followUps.replace` | `incidentio.api.followUps.replace` | `write` | Update Follow-ups V3. |
-| `glossaryEntries.actionsUpdateRanks.replace` | `incidentio.api.glossaryEntries.actionsUpdateRanks.replace` | `write` | UpdateRanks Glossary Entries V2. |
 | `glossaryEntries.create` | `incidentio.api.glossaryEntries.create` | `write` | Create Glossary Entries V2. |
 | `glossaryEntries.delete` | `incidentio.api.glossaryEntries.delete` | `destructive` | Destroy Glossary Entries V2. |
 | `glossaryEntries.get` | `incidentio.api.glossaryEntries.get` | `read` | Show Glossary Entries V2. |
 | `glossaryEntries.list` | `incidentio.api.glossaryEntries.list` | `read` | List Glossary Entries V2. |
 | `glossaryEntries.replace` | `incidentio.api.glossaryEntries.replace` | `write` | Update Glossary Entries V2. |
+| `glossaryEntries.updateRanks` | `incidentio.api.glossaryEntries.updateRanks` | `write` | UpdateRanks Glossary Entries V2. |
 | `heartbeat.ping.create` | `incidentio.api.heartbeat.ping.create` | `write` | Ping Heartbeat V2 (POST /v2/heartbeat/{alert_source_config_id}/ping). |
 | `heartbeat.ping.get` | `incidentio.api.heartbeat.ping.get` | `read` | Ping Heartbeat V2 (GET /v2/heartbeat/{alert_source_config_id}/ping). |
 | `incidentActivityLogEntries.list` | `incidentio.api.incidentActivityLogEntries.list` | `read` | List Incident Activity Log Entries V2. |
-| `incidentAlerts.actionsTransition.create` | `incidentio.api.incidentAlerts.actionsTransition.create` | `write` | TransitionIncidentAlert Alerts V2. |
 | `incidentAlerts.create` | `incidentio.api.incidentAlerts.create` | `write` | CreateIncidentAlert Alerts V2. |
 | `incidentAlerts.list` | `incidentio.api.incidentAlerts.list` | `read` | ListIncidentAlerts Alerts V2. |
+| `incidentAlerts.transition` | `incidentio.api.incidentAlerts.transition` | `write` | TransitionIncidentAlert Alerts V2. |
 | `incidentAttachments.create` | `incidentio.api.incidentAttachments.create` | `write` | Create Incident Attachments V1. |
 | `incidentAttachments.delete` | `incidentio.api.incidentAttachments.delete` | `destructive` | Delete Incident Attachments V1. |
 | `incidentAttachments.list` | `incidentio.api.incidentAttachments.list` | `read` | List Incident Attachments V1. |
@@ -160,8 +160,8 @@ pnpm add @corsair-dev/incidentio
 | `incidentForms.get` | `incidentio.api.incidentForms.get` | `read` | Show Incident Forms V3. |
 | `incidentForms.list` | `incidentio.api.incidentForms.list` | `read` | List Incident Forms V3. |
 | `incidentForms.replace` | `incidentio.api.incidentForms.replace` | `write` | Update Incident Forms V3. |
-| `incidentMemberships.actions.revoke` | `incidentio.api.incidentMemberships.actions.revoke` | `destructive` | Revoke Incident Memberships V1. |
 | `incidentMemberships.create` | `incidentio.api.incidentMemberships.create` | `write` | Create Incident Memberships V1. |
+| `incidentMemberships.revoke` | `incidentio.api.incidentMemberships.revoke` | `destructive` | Revoke Incident Memberships V1. |
 | `incidentParticipants.list` | `incidentio.api.incidentParticipants.list` | `read` | List IncidentParticipants V2. |
 | `incidentParticipantWorkloadHours.list` | `incidentio.api.incidentParticipantWorkloadHours.list` | `read` | ListHours IncidentParticipantWorkloads V2. |
 | `incidentParticipantWorkloads.list` | `incidentio.api.incidentParticipantWorkloads.list` | `read` | List IncidentParticipantWorkloads V2. |
@@ -171,25 +171,25 @@ pnpm add @corsair-dev/incidentio
 | `incidentRoles.get` | `incidentio.api.incidentRoles.get` | `read` | Show Incident Roles V2. |
 | `incidentRoles.list` | `incidentio.api.incidentRoles.list` | `read` | List Incident Roles V2. |
 | `incidentRoles.replace` | `incidentio.api.incidentRoles.replace` | `write` | Update Incident Roles V2. |
-| `incidents.actionsConnectExternalIssue.create` | `incidentio.api.incidents.actionsConnectExternalIssue.create` | `write` | ConnectExternalIssue Incidents V2. |
-| `incidents.actionsEdit.create` | `incidentio.api.incidents.actionsEdit.create` | `destructive` | Edit Incidents V2 (POST /v2/incidents/{id}/actions/edit). |
-| `incidents.actionsImportPostmortemDocument.create` | `incidentio.api.incidents.actionsImportPostmortemDocument.create` | `write` | ImportPostmortemDocument Incidents V2. |
+| `incidents.connectExternalIssue` | `incidentio.api.incidents.connectExternalIssue` | `write` | ConnectExternalIssue Incidents V2. |
 | `incidents.create` | `incidentio.api.incidents.create` | `destructive` | Create Incidents V2 (POST /v2/incidents). |
+| `incidents.edit` | `incidentio.api.incidents.edit` | `destructive` | Edit Incidents V2 (POST /v2/incidents/{id}/actions/edit). |
 | `incidents.get` | `incidentio.api.incidents.get` | `read` | Show Incidents V2 (GET /v2/incidents/{id}). |
+| `incidents.importPostmortemDocument` | `incidentio.api.incidents.importPostmortemDocument` | `write` | ImportPostmortemDocument Incidents V2. |
 | `incidents.list` | `incidentio.api.incidents.list` | `read` | List Incidents V2 (GET /v2/incidents). |
 | `incidentStatuses.create` | `incidentio.api.incidentStatuses.create` | `write` | Create Incident Statuses V1. |
 | `incidentStatuses.delete` | `incidentio.api.incidentStatuses.delete` | `destructive` | Delete Incident Statuses V1. |
 | `incidentStatuses.get` | `incidentio.api.incidentStatuses.get` | `read` | Show Incident Statuses V1. |
 | `incidentStatuses.list` | `incidentio.api.incidentStatuses.list` | `read` | List Incident Statuses V1. |
 | `incidentStatuses.replace` | `incidentio.api.incidentStatuses.replace` | `write` | Update Incident Statuses V1. |
-| `incidentTeamMemberships.actions.revoke` | `incidentio.api.incidentTeamMemberships.actions.revoke` | `destructive` | Revoke Incident Team Memberships V1. |
 | `incidentTeamMemberships.create` | `incidentio.api.incidentTeamMemberships.create` | `write` | Create Incident Team Memberships V1. |
-| `incidentTemplates.actions.validate` | `incidentio.api.incidentTemplates.actions.validate` | `write` | Validate Incident Templates V1. |
+| `incidentTeamMemberships.revoke` | `incidentio.api.incidentTeamMemberships.revoke` | `destructive` | Revoke Incident Team Memberships V1. |
 | `incidentTemplates.create` | `incidentio.api.incidentTemplates.create` | `write` | Create Incident Templates V1. |
 | `incidentTemplates.delete` | `incidentio.api.incidentTemplates.delete` | `destructive` | Destroy Incident Templates V1. |
 | `incidentTemplates.get` | `incidentio.api.incidentTemplates.get` | `read` | Show Incident Templates V1. |
 | `incidentTemplates.list` | `incidentio.api.incidentTemplates.list` | `read` | List Incident Templates V1. |
 | `incidentTemplates.replace` | `incidentio.api.incidentTemplates.replace` | `write` | Update Incident Templates V1. |
+| `incidentTemplates.validate` | `incidentio.api.incidentTemplates.validate` | `write` | Validate Incident Templates V1. |
 | `incidentTimelineItems.create` | `incidentio.api.incidentTimelineItems.create` | `write` | Create Incident Timeline Items V2. |
 | `incidentTimelineItems.list` | `incidentio.api.incidentTimelineItems.list` | `read` | List Incident Timeline Items V2. |
 | `incidentTimelineItems.update` | `incidentio.api.incidentTimelineItems.update` | `write` | Update Incident Timeline Items V2. |
@@ -225,23 +225,23 @@ pnpm add @corsair-dev/incidentio
 | `payConfigs.weeklyRules.get` | `incidentio.api.payConfigs.weeklyRules.get` | `read` | ShowWeeklyRule Pay Configs V2. |
 | `payConfigs.weeklyRules.list` | `incidentio.api.payConfigs.weeklyRules.list` | `read` | ListWeeklyRules Pay Configs V2. |
 | `payConfigs.weeklyRules.replace` | `incidentio.api.payConfigs.weeklyRules.replace` | `write` | UpdateWeeklyRule Pay Configs V2. |
-| `payReports.actions.publish` | `incidentio.api.payReports.actions.publish` | `destructive` | Publish Pay Reports V2. |
-| `payReports.actionsUnpublish.create` | `incidentio.api.payReports.actionsUnpublish.create` | `write` | Unpublish Pay Reports V2. |
 | `payReports.create` | `incidentio.api.payReports.create` | `write` | Create Pay Reports V2. |
 | `payReports.delete` | `incidentio.api.payReports.delete` | `destructive` | Destroy Pay Reports V2. |
 | `payReports.download.get` | `incidentio.api.payReports.download.get` | `read` | Download Pay Reports V2. |
 | `payReports.get` | `incidentio.api.payReports.get` | `read` | Show Pay Reports V2 (GET /v2/pay_reports/{id}). |
 | `payReports.list` | `incidentio.api.payReports.list` | `read` | List Pay Reports V2 (GET /v2/pay_reports). |
+| `payReports.publish` | `incidentio.api.payReports.publish` | `destructive` | Publish Pay Reports V2. |
+| `payReports.unpublish` | `incidentio.api.payReports.unpublish` | `write` | Unpublish Pay Reports V2. |
 | `policies.create` | `incidentio.api.policies.create` | `write` | Create Policies V2 (POST /v2/policies). |
 | `policies.delete` | `incidentio.api.policies.delete` | `destructive` | Delete Policies V2 (DELETE /v2/policies/{id}). |
 | `policies.get` | `incidentio.api.policies.get` | `read` | Show Policies V2 (GET /v2/policies/{id}). |
 | `policies.list` | `incidentio.api.policies.list` | `read` | List Policies V2 (GET /v2/policies). |
 | `policies.replace` | `incidentio.api.policies.replace` | `write` | Update Policies V2 (PUT /v2/policies/{id}). |
-| `policyFindings.actions.restore` | `incidentio.api.policyFindings.actions.restore` | `write` | Restore Policy Findings V2. |
-| `policyFindings.actionsDismiss.create` | `incidentio.api.policyFindings.actionsDismiss.create` | `write` | Dismiss Policy Findings V2. |
+| `policyFindings.dismiss` | `incidentio.api.policyFindings.dismiss` | `write` | Dismiss Policy Findings V2. |
 | `policyFindings.get` | `incidentio.api.policyFindings.get` | `read` | Show Policy Findings V2. |
 | `policyFindings.list` | `incidentio.api.policyFindings.list` | `read` | List Policy Findings V2. |
-| `postmortemDocuments.actionsAttach.create` | `incidentio.api.postmortemDocuments.actionsAttach.create` | `write` | Attach PostmortemDocuments V1. |
+| `policyFindings.restore` | `incidentio.api.policyFindings.restore` | `write` | Restore Policy Findings V2. |
+| `postmortemDocuments.attach` | `incidentio.api.postmortemDocuments.attach` | `write` | Attach PostmortemDocuments V1. |
 | `postmortemDocuments.content.get` | `incidentio.api.postmortemDocuments.content.get` | `read` | ShowContent PostmortemDocuments V1. |
 | `postmortemDocuments.get` | `incidentio.api.postmortemDocuments.get` | `read` | Show PostmortemDocuments V1. |
 | `postmortemDocuments.list` | `incidentio.api.postmortemDocuments.list` | `read` | List PostmortemDocuments V1. |
@@ -252,11 +252,11 @@ pnpm add @corsair-dev/incidentio
 | `scheduleOverrides.get` | `incidentio.api.scheduleOverrides.get` | `read` | ShowOverride Schedules V2. |
 | `scheduleOverrides.list` | `incidentio.api.scheduleOverrides.list` | `read` | ListOverrides Schedules V2. |
 | `scheduleOverrides.replace` | `incidentio.api.scheduleOverrides.replace` | `write` | UpdateOverride Schedules V2. |
-| `schedules.actionsPreviewEntries.create` | `incidentio.api.schedules.actionsPreviewEntries.create` | `write` | PreviewScheduleEntries Schedules V2. |
 | `schedules.create` | `incidentio.api.schedules.create` | `write` | Create Schedules V2 (POST /v2/schedules). |
 | `schedules.delete` | `incidentio.api.schedules.delete` | `destructive` | Destroy Schedules V2. |
 | `schedules.get` | `incidentio.api.schedules.get` | `read` | Show Schedules V2 (GET /v2/schedules/{id}). |
 | `schedules.list` | `incidentio.api.schedules.list` | `read` | List Schedules V2 (GET /v2/schedules). |
+| `schedules.previewEntries` | `incidentio.api.schedules.previewEntries` | `write` | PreviewScheduleEntries Schedules V2. |
 | `schedules.replace` | `incidentio.api.schedules.replace` | `write` | Update Schedules V2 (PUT /v2/schedules/{id}). |
 | `schedules.replicas.create` | `incidentio.api.schedules.replicas.create` | `write` | CreateScheduleReplica Schedules V2. |
 | `schedules.replicas.delete` | `incidentio.api.schedules.replicas.delete` | `destructive` | DestroyScheduleReplica Schedules V2. |
@@ -272,12 +272,12 @@ pnpm add @corsair-dev/incidentio
 | `scheduleSyncTargets.get` | `incidentio.api.scheduleSyncTargets.get` | `read` | Show Schedule Sync Targets V2. |
 | `scheduleSyncTargets.list` | `incidentio.api.scheduleSyncTargets.list` | `read` | List Schedule Sync Targets V2. |
 | `scheduleSyncTargets.replace` | `incidentio.api.scheduleSyncTargets.replace` | `write` | Update Schedule Sync Targets V2. |
-| `secrets.actions.rotate` | `incidentio.api.secrets.actions.rotate` | `destructive` | Rotate Secrets V2 (POST /v2/secrets/{id}/actions/rotate). |
 | `secrets.create` | `incidentio.api.secrets.create` | `write` | Create Secrets V2 (POST /v2/secrets). |
 | `secrets.delete` | `incidentio.api.secrets.delete` | `destructive` | Destroy Secrets V2 (DELETE /v2/secrets/{id}). |
 | `secrets.get` | `incidentio.api.secrets.get` | `read` | Show Secrets V2 (GET /v2/secrets/{id}). |
 | `secrets.list` | `incidentio.api.secrets.list` | `read` | List Secrets V2 (GET /v2/secrets). |
 | `secrets.replace` | `incidentio.api.secrets.replace` | `write` | Update Secrets V2 (PUT /v2/secrets/{id}). |
+| `secrets.rotate` | `incidentio.api.secrets.rotate` | `destructive` | Rotate Secrets V2 (POST /v2/secrets/{id}/actions/rotate). |
 | `severities.create` | `incidentio.api.severities.create` | `write` | Create Severities V1. |
 | `severities.delete` | `incidentio.api.severities.delete` | `destructive` | Delete Severities V1. |
 | `severities.get` | `incidentio.api.severities.get` | `read` | Show Severities V1 (GET /v1/severities/{id}). |
@@ -314,13 +314,13 @@ pnpm add @corsair-dev/incidentio
 | `teams.get` | `incidentio.api.teams.get` | `read` | Show Teams V3 (GET /v3/teams/{id}). |
 | `teams.list` | `incidentio.api.teams.list` | `read` | List Teams V3 (GET /v3/teams). |
 | `telemetry.dataSources.replace` | `incidentio.api.telemetry.dataSources.replace` | `write` | UpdateDataSource Telemetry V2. |
-| `users.actionsRevokeSessions.create` | `incidentio.api.users.actionsRevokeSessions.create` | `destructive` | RevokeSessions Users V2. |
 | `users.get` | `incidentio.api.users.get` | `read` | Show Users V2 (GET /v2/users/{id}). |
 | `users.list` | `incidentio.api.users.list` | `read` | List Users V2 (GET /v2/users). |
 | `users.notificationMethods.get` | `incidentio.api.users.notificationMethods.get` | `read` | ListNotificationMethods Users V2. |
 | `users.notificationRules.get` | `incidentio.api.users.notificationRules.get` | `read` | ListNotificationRules Users V2. |
 | `users.pagingProvider.create` | `incidentio.api.users.pagingProvider.create` | `write` | UpdatePagingProvider Users V2. |
 | `users.pagingProvider.get` | `incidentio.api.users.pagingProvider.get` | `read` | ShowPagingProvider Users V2. |
+| `users.revokeSessions` | `incidentio.api.users.revokeSessions` | `destructive` | RevokeSessions Users V2. |
 | `workflowRuns.get` | `incidentio.api.workflowRuns.get` | `read` | Show WorkflowRuns V2. |
 | `workflowRuns.list` | `incidentio.api.workflowRuns.list` | `read` | List WorkflowRuns V2. |
 | `workflows.create` | `incidentio.api.workflows.create` | `write` | CreateWorkflow Workflows V2. |

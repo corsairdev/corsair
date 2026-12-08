@@ -46,5 +46,12 @@ it.each(cases)(
 		await expect(
 			hook.handler(ctx, { headers, payload, rawBody: JSON.stringify(payload) }),
 		).resolves.toMatchObject({ statusCode: 401 });
+		const verified = await hook.handler({} as IncidentIOContext, {
+			headers: {},
+			payload,
+			hubVerified: true,
+		});
+		expect(verified).toMatchObject({ success: true, data: payload });
+		expect(verified.statusCode ?? 200).toBe(200);
 	},
 );

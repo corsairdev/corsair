@@ -170,3 +170,11 @@ it('scrubs an email address supplied by the service without hiding the error rea
 	});
 	expect(JSON.stringify(outcome)).not.toContain('escalation@example.com');
 });
+
+it('rejects an incident page larger than the documented limit', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createIncidentIOOperation('incidents.list')(ctx, { page_size: 251 }),
+	).rejects.toThrow(/page_size/);
+	expect(fetch).not.toHaveBeenCalled();
+});

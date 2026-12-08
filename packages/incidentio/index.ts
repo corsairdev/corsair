@@ -147,8 +147,10 @@ export function incidentio<const T extends IncidentIOPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: IncidentIOKeyBuilderContext, source) => {
+			const tenantOptions: IncidentIOPluginOptions =
+				ctx.tenantId === undefined || ctx.tenantId === 'default' ? options : {};
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (tenantOptions.webhookSecret) return tenantOptions.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -157,14 +159,14 @@ export function incidentio<const T extends IncidentIOPluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
+			if (tenantOptions.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveIncidentIOTarget({
-					key: options.key,
-					options,
+					key: tenantOptions.key,
+					options: tenantOptions,
 					keys: ctx.keys,
 				});
-				return options.key;
+				return tenantOptions.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
@@ -172,10 +174,10 @@ export function incidentio<const T extends IncidentIOPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('incidentio', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkIncidentIOStoredPairing(options, ctx.keys);
+			await checkIncidentIOStoredPairing(tenantOptions, ctx.keys);
 			await resolveIncidentIOTarget({
 				key: storedKey,
-				options,
+				options: tenantOptions,
 				keys: ctx.keys,
 			});
 			return storedKey;

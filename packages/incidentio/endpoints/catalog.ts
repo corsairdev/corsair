@@ -29,9 +29,7 @@ export const incidentioEndpointsNested = {
 		replace: op('alertAttributes.replace'),
 	},
 	alertEvents: {
-		http: {
-			create: op('alertEvents.http.create'),
-		},
+		ingest: op('alertEvents.ingest'),
 	},
 	alertGroupingPreferences: {
 		create: op('alertGroupingPreferences.create'),
@@ -62,33 +60,23 @@ export const incidentioEndpointsNested = {
 		replace: op('alertRules.replace'),
 	},
 	alertSources: {
-		actions: {
-			validate: op('alertSources.actions.validate'),
-		},
 		create: op('alertSources.create'),
 		delete: op('alertSources.delete'),
 		get: op('alertSources.get'),
 		list: op('alertSources.list'),
 		replace: op('alertSources.replace'),
+		validate: op('alertSources.validate'),
 	},
 	alertTags: {
 		list: op('alertTags.list'),
 	},
 	alerts: {
-		actionsAddTags: {
-			create: op('alerts.actionsAddTags.create'),
-		},
-		actionsRemoveTags: {
-			create: op('alerts.actionsRemoveTags.create'),
-		},
-		actionsResolve: {
-			create: op('alerts.actionsResolve.create'),
-		},
-		actionsSetTags: {
-			create: op('alerts.actionsSetTags.create'),
-		},
+		addTags: op('alerts.addTags'),
 		get: op('alerts.get'),
 		list: op('alerts.list'),
+		removeTags: op('alerts.removeTags'),
+		resolve: op('alerts.resolve'),
+		setTags: op('alerts.setTags'),
 	},
 	announcementRules: {
 		create: op('announcementRules.create'),
@@ -105,14 +93,12 @@ export const incidentioEndpointsNested = {
 		replace: op('announcementTemplates.replace'),
 	},
 	apiKeys: {
-		actions: {
-			rotate: op('apiKeys.actions.rotate'),
-		},
 		create: op('apiKeys.create'),
 		delete: op('apiKeys.delete'),
 		get: op('apiKeys.get'),
 		list: op('apiKeys.list'),
 		replace: op('apiKeys.replace'),
+		rotate: op('apiKeys.rotate'),
 	},
 	apiReference: {
 		get: op('apiReference.get'),
@@ -146,12 +132,8 @@ export const incidentioEndpointsNested = {
 		list: op('callTranscriptEntries.list'),
 	},
 	catalogEntries: {
-		actionsBulkArchive: {
-			create: op('catalogEntries.actionsBulkArchive.create'),
-		},
-		actionsBulkUpdate: {
-			create: op('catalogEntries.actionsBulkUpdate.create'),
-		},
+		bulkArchive: op('catalogEntries.bulkArchive'),
+		bulkUpdate: op('catalogEntries.bulkUpdate'),
 		create: op('catalogEntries.create'),
 		delete: op('catalogEntries.delete'),
 		get: op('catalogEntries.get'),
@@ -162,14 +144,12 @@ export const incidentioEndpointsNested = {
 		list: op('catalogResources.list'),
 	},
 	catalogTypes: {
-		actionsUpdateSchema: {
-			create: op('catalogTypes.actionsUpdateSchema.create'),
-		},
 		create: op('catalogTypes.create'),
 		delete: op('catalogTypes.delete'),
 		get: op('catalogTypes.get'),
 		list: op('catalogTypes.list'),
 		replace: op('catalogTypes.replace'),
+		updateSchema: op('catalogTypes.updateSchema'),
 	},
 	customFieldOptions: {
 		create: op('customFieldOptions.create'),
@@ -200,44 +180,30 @@ export const incidentioEndpointsNested = {
 		replace: op('escalationPaths.replace'),
 	},
 	escalations: {
-		actionsCancel: {
-			create: op('escalations.actionsCancel.create'),
-		},
-		actionsCheckPermissions: {
-			create: op('escalations.actionsCheckPermissions.create'),
-		},
-		actionsReassign: {
-			create: op('escalations.actionsReassign.create'),
-		},
-		actionsRespond: {
-			create: op('escalations.actionsRespond.create'),
-		},
+		cancel: op('escalations.cancel'),
+		checkPermissions: op('escalations.checkPermissions'),
 		create: op('escalations.create'),
 		get: op('escalations.get'),
 		list: op('escalations.list'),
+		reassign: op('escalations.reassign'),
+		respond: op('escalations.respond'),
 	},
 	followUps: {
-		actionsConnectExternalIssue: {
-			create: op('followUps.actionsConnectExternalIssue.create'),
-		},
-		actionsCreateFromLink: {
-			create: op('followUps.actionsCreateFromLink.create'),
-		},
+		connectExternalIssue: op('followUps.connectExternalIssue'),
 		create: op('followUps.create'),
+		createFromLink: op('followUps.createFromLink'),
 		delete: op('followUps.delete'),
 		get: op('followUps.get'),
 		list: op('followUps.list'),
 		replace: op('followUps.replace'),
 	},
 	glossaryEntries: {
-		actionsUpdateRanks: {
-			replace: op('glossaryEntries.actionsUpdateRanks.replace'),
-		},
 		create: op('glossaryEntries.create'),
 		delete: op('glossaryEntries.delete'),
 		get: op('glossaryEntries.get'),
 		list: op('glossaryEntries.list'),
 		replace: op('glossaryEntries.replace'),
+		updateRanks: op('glossaryEntries.updateRanks'),
 	},
 	heartbeat: {
 		ping: {
@@ -249,11 +215,9 @@ export const incidentioEndpointsNested = {
 		list: op('incidentActivityLogEntries.list'),
 	},
 	incidentAlerts: {
-		actionsTransition: {
-			create: op('incidentAlerts.actionsTransition.create'),
-		},
 		create: op('incidentAlerts.create'),
 		list: op('incidentAlerts.list'),
+		transition: op('incidentAlerts.transition'),
 	},
 	incidentAttachments: {
 		create: op('incidentAttachments.create'),
@@ -268,10 +232,8 @@ export const incidentioEndpointsNested = {
 		replace: op('incidentForms.replace'),
 	},
 	incidentMemberships: {
-		actions: {
-			revoke: op('incidentMemberships.actions.revoke'),
-		},
 		create: op('incidentMemberships.create'),
+		revoke: op('incidentMemberships.revoke'),
 	},
 	incidentParticipantWorkloadHours: {
 		list: op('incidentParticipantWorkloadHours.list'),
@@ -300,20 +262,16 @@ export const incidentioEndpointsNested = {
 		replace: op('incidentStatuses.replace'),
 	},
 	incidentTeamMemberships: {
-		actions: {
-			revoke: op('incidentTeamMemberships.actions.revoke'),
-		},
 		create: op('incidentTeamMemberships.create'),
+		revoke: op('incidentTeamMemberships.revoke'),
 	},
 	incidentTemplates: {
-		actions: {
-			validate: op('incidentTemplates.actions.validate'),
-		},
 		create: op('incidentTemplates.create'),
 		delete: op('incidentTemplates.delete'),
 		get: op('incidentTemplates.get'),
 		list: op('incidentTemplates.list'),
 		replace: op('incidentTemplates.replace'),
+		validate: op('incidentTemplates.validate'),
 	},
 	incidentTimelineItems: {
 		create: op('incidentTimelineItems.create'),
@@ -333,17 +291,11 @@ export const incidentioEndpointsNested = {
 		list: op('incidentUpdates.list'),
 	},
 	incidents: {
-		actionsConnectExternalIssue: {
-			create: op('incidents.actionsConnectExternalIssue.create'),
-		},
-		actionsEdit: {
-			create: op('incidents.actionsEdit.create'),
-		},
-		actionsImportPostmortemDocument: {
-			create: op('incidents.actionsImportPostmortemDocument.create'),
-		},
+		connectExternalIssue: op('incidents.connectExternalIssue'),
 		create: op('incidents.create'),
+		edit: op('incidents.edit'),
 		get: op('incidents.get'),
+		importPostmortemDocument: op('incidents.importPostmortemDocument'),
 		list: op('incidents.list'),
 	},
 	ipAllowlists: {
@@ -389,12 +341,6 @@ export const incidentioEndpointsNested = {
 		},
 	},
 	payReports: {
-		actions: {
-			publish: op('payReports.actions.publish'),
-		},
-		actionsUnpublish: {
-			create: op('payReports.actionsUnpublish.create'),
-		},
 		create: op('payReports.create'),
 		delete: op('payReports.delete'),
 		download: {
@@ -402,6 +348,8 @@ export const incidentioEndpointsNested = {
 		},
 		get: op('payReports.get'),
 		list: op('payReports.list'),
+		publish: op('payReports.publish'),
+		unpublish: op('payReports.unpublish'),
 	},
 	policies: {
 		create: op('policies.create'),
@@ -411,19 +359,13 @@ export const incidentioEndpointsNested = {
 		replace: op('policies.replace'),
 	},
 	policyFindings: {
-		actions: {
-			restore: op('policyFindings.actions.restore'),
-		},
-		actionsDismiss: {
-			create: op('policyFindings.actionsDismiss.create'),
-		},
+		dismiss: op('policyFindings.dismiss'),
 		get: op('policyFindings.get'),
 		list: op('policyFindings.list'),
+		restore: op('policyFindings.restore'),
 	},
 	postmortemDocuments: {
-		actionsAttach: {
-			create: op('postmortemDocuments.actionsAttach.create'),
-		},
+		attach: op('postmortemDocuments.attach'),
 		content: {
 			get: op('postmortemDocuments.content.get'),
 		},
@@ -449,13 +391,11 @@ export const incidentioEndpointsNested = {
 		replace: op('scheduleSyncTargets.replace'),
 	},
 	schedules: {
-		actionsPreviewEntries: {
-			create: op('schedules.actionsPreviewEntries.create'),
-		},
 		create: op('schedules.create'),
 		delete: op('schedules.delete'),
 		get: op('schedules.get'),
 		list: op('schedules.list'),
+		previewEntries: op('schedules.previewEntries'),
 		replace: op('schedules.replace'),
 		replicas: {
 			create: op('schedules.replicas.create'),
@@ -472,14 +412,12 @@ export const incidentioEndpointsNested = {
 		},
 	},
 	secrets: {
-		actions: {
-			rotate: op('secrets.actions.rotate'),
-		},
 		create: op('secrets.create'),
 		delete: op('secrets.delete'),
 		get: op('secrets.get'),
 		list: op('secrets.list'),
 		replace: op('secrets.replace'),
+		rotate: op('secrets.rotate'),
 	},
 	severities: {
 		create: op('severities.create'),
@@ -550,9 +488,6 @@ export const incidentioEndpointsNested = {
 		},
 	},
 	users: {
-		actionsRevokeSessions: {
-			create: op('users.actionsRevokeSessions.create'),
-		},
 		get: op('users.get'),
 		list: op('users.list'),
 		notificationMethods: {
@@ -565,6 +500,7 @@ export const incidentioEndpointsNested = {
 			create: op('users.pagingProvider.create'),
 			get: op('users.pagingProvider.get'),
 		},
+		revokeSessions: op('users.revokeSessions'),
 	},
 	workflowRuns: {
 		get: op('workflowRuns.get'),
@@ -593,7 +529,7 @@ export const incidentioEndpointSchemas = {
 	'alertAttributes.get': incidentioSchemaEntry('alertAttributes.get'),
 	'alertAttributes.list': incidentioSchemaEntry('alertAttributes.list'),
 	'alertAttributes.replace': incidentioSchemaEntry('alertAttributes.replace'),
-	'alertEvents.http.create': incidentioSchemaEntry('alertEvents.http.create'),
+	'alertEvents.ingest': incidentioSchemaEntry('alertEvents.ingest'),
 	'alertGroupingPreferences.create': incidentioSchemaEntry(
 		'alertGroupingPreferences.create',
 	),
@@ -624,29 +560,19 @@ export const incidentioEndpointSchemas = {
 	'alertRules.get': incidentioSchemaEntry('alertRules.get'),
 	'alertRules.list': incidentioSchemaEntry('alertRules.list'),
 	'alertRules.replace': incidentioSchemaEntry('alertRules.replace'),
-	'alertSources.actions.validate': incidentioSchemaEntry(
-		'alertSources.actions.validate',
-	),
 	'alertSources.create': incidentioSchemaEntry('alertSources.create'),
 	'alertSources.delete': incidentioSchemaEntry('alertSources.delete'),
 	'alertSources.get': incidentioSchemaEntry('alertSources.get'),
 	'alertSources.list': incidentioSchemaEntry('alertSources.list'),
 	'alertSources.replace': incidentioSchemaEntry('alertSources.replace'),
+	'alertSources.validate': incidentioSchemaEntry('alertSources.validate'),
 	'alertTags.list': incidentioSchemaEntry('alertTags.list'),
-	'alerts.actionsAddTags.create': incidentioSchemaEntry(
-		'alerts.actionsAddTags.create',
-	),
-	'alerts.actionsRemoveTags.create': incidentioSchemaEntry(
-		'alerts.actionsRemoveTags.create',
-	),
-	'alerts.actionsResolve.create': incidentioSchemaEntry(
-		'alerts.actionsResolve.create',
-	),
-	'alerts.actionsSetTags.create': incidentioSchemaEntry(
-		'alerts.actionsSetTags.create',
-	),
+	'alerts.addTags': incidentioSchemaEntry('alerts.addTags'),
 	'alerts.get': incidentioSchemaEntry('alerts.get'),
 	'alerts.list': incidentioSchemaEntry('alerts.list'),
+	'alerts.removeTags': incidentioSchemaEntry('alerts.removeTags'),
+	'alerts.resolve': incidentioSchemaEntry('alerts.resolve'),
+	'alerts.setTags': incidentioSchemaEntry('alerts.setTags'),
 	'announcementRules.create': incidentioSchemaEntry('announcementRules.create'),
 	'announcementRules.delete': incidentioSchemaEntry('announcementRules.delete'),
 	'announcementRules.get': incidentioSchemaEntry('announcementRules.get'),
@@ -669,12 +595,12 @@ export const incidentioEndpointSchemas = {
 	'announcementTemplates.replace': incidentioSchemaEntry(
 		'announcementTemplates.replace',
 	),
-	'apiKeys.actions.rotate': incidentioSchemaEntry('apiKeys.actions.rotate'),
 	'apiKeys.create': incidentioSchemaEntry('apiKeys.create'),
 	'apiKeys.delete': incidentioSchemaEntry('apiKeys.delete'),
 	'apiKeys.get': incidentioSchemaEntry('apiKeys.get'),
 	'apiKeys.list': incidentioSchemaEntry('apiKeys.list'),
 	'apiKeys.replace': incidentioSchemaEntry('apiKeys.replace'),
+	'apiKeys.rotate': incidentioSchemaEntry('apiKeys.rotate'),
 	'apiReference.get': incidentioSchemaEntry('apiReference.get'),
 	'auth.getIdentity': incidentioSchemaEntry('auth.getIdentity'),
 	'callRoutes.allowedCallers.create': incidentioSchemaEntry(
@@ -710,11 +636,11 @@ export const incidentioEndpointSchemas = {
 	'callTranscriptEntries.list': incidentioSchemaEntry(
 		'callTranscriptEntries.list',
 	),
-	'catalogEntries.actionsBulkArchive.create': incidentioSchemaEntry(
-		'catalogEntries.actionsBulkArchive.create',
+	'catalogEntries.bulkArchive': incidentioSchemaEntry(
+		'catalogEntries.bulkArchive',
 	),
-	'catalogEntries.actionsBulkUpdate.create': incidentioSchemaEntry(
-		'catalogEntries.actionsBulkUpdate.create',
+	'catalogEntries.bulkUpdate': incidentioSchemaEntry(
+		'catalogEntries.bulkUpdate',
 	),
 	'catalogEntries.create': incidentioSchemaEntry('catalogEntries.create'),
 	'catalogEntries.delete': incidentioSchemaEntry('catalogEntries.delete'),
@@ -722,14 +648,14 @@ export const incidentioEndpointSchemas = {
 	'catalogEntries.list': incidentioSchemaEntry('catalogEntries.list'),
 	'catalogEntries.replace': incidentioSchemaEntry('catalogEntries.replace'),
 	'catalogResources.list': incidentioSchemaEntry('catalogResources.list'),
-	'catalogTypes.actionsUpdateSchema.create': incidentioSchemaEntry(
-		'catalogTypes.actionsUpdateSchema.create',
-	),
 	'catalogTypes.create': incidentioSchemaEntry('catalogTypes.create'),
 	'catalogTypes.delete': incidentioSchemaEntry('catalogTypes.delete'),
 	'catalogTypes.get': incidentioSchemaEntry('catalogTypes.get'),
 	'catalogTypes.list': incidentioSchemaEntry('catalogTypes.list'),
 	'catalogTypes.replace': incidentioSchemaEntry('catalogTypes.replace'),
+	'catalogTypes.updateSchema': incidentioSchemaEntry(
+		'catalogTypes.updateSchema',
+	),
 	'customFieldOptions.create': incidentioSchemaEntry(
 		'customFieldOptions.create',
 	),
@@ -766,50 +692,42 @@ export const incidentioEndpointSchemas = {
 	'escalationPaths.get': incidentioSchemaEntry('escalationPaths.get'),
 	'escalationPaths.list': incidentioSchemaEntry('escalationPaths.list'),
 	'escalationPaths.replace': incidentioSchemaEntry('escalationPaths.replace'),
-	'escalations.actionsCancel.create': incidentioSchemaEntry(
-		'escalations.actionsCancel.create',
-	),
-	'escalations.actionsCheckPermissions.create': incidentioSchemaEntry(
-		'escalations.actionsCheckPermissions.create',
-	),
-	'escalations.actionsReassign.create': incidentioSchemaEntry(
-		'escalations.actionsReassign.create',
-	),
-	'escalations.actionsRespond.create': incidentioSchemaEntry(
-		'escalations.actionsRespond.create',
+	'escalations.cancel': incidentioSchemaEntry('escalations.cancel'),
+	'escalations.checkPermissions': incidentioSchemaEntry(
+		'escalations.checkPermissions',
 	),
 	'escalations.create': incidentioSchemaEntry('escalations.create'),
 	'escalations.get': incidentioSchemaEntry('escalations.get'),
 	'escalations.list': incidentioSchemaEntry('escalations.list'),
-	'followUps.actionsConnectExternalIssue.create': incidentioSchemaEntry(
-		'followUps.actionsConnectExternalIssue.create',
-	),
-	'followUps.actionsCreateFromLink.create': incidentioSchemaEntry(
-		'followUps.actionsCreateFromLink.create',
+	'escalations.reassign': incidentioSchemaEntry('escalations.reassign'),
+	'escalations.respond': incidentioSchemaEntry('escalations.respond'),
+	'followUps.connectExternalIssue': incidentioSchemaEntry(
+		'followUps.connectExternalIssue',
 	),
 	'followUps.create': incidentioSchemaEntry('followUps.create'),
+	'followUps.createFromLink': incidentioSchemaEntry('followUps.createFromLink'),
 	'followUps.delete': incidentioSchemaEntry('followUps.delete'),
 	'followUps.get': incidentioSchemaEntry('followUps.get'),
 	'followUps.list': incidentioSchemaEntry('followUps.list'),
 	'followUps.replace': incidentioSchemaEntry('followUps.replace'),
-	'glossaryEntries.actionsUpdateRanks.replace': incidentioSchemaEntry(
-		'glossaryEntries.actionsUpdateRanks.replace',
-	),
 	'glossaryEntries.create': incidentioSchemaEntry('glossaryEntries.create'),
 	'glossaryEntries.delete': incidentioSchemaEntry('glossaryEntries.delete'),
 	'glossaryEntries.get': incidentioSchemaEntry('glossaryEntries.get'),
 	'glossaryEntries.list': incidentioSchemaEntry('glossaryEntries.list'),
 	'glossaryEntries.replace': incidentioSchemaEntry('glossaryEntries.replace'),
+	'glossaryEntries.updateRanks': incidentioSchemaEntry(
+		'glossaryEntries.updateRanks',
+	),
 	'heartbeat.ping.create': incidentioSchemaEntry('heartbeat.ping.create'),
 	'heartbeat.ping.get': incidentioSchemaEntry('heartbeat.ping.get'),
 	'incidentActivityLogEntries.list': incidentioSchemaEntry(
 		'incidentActivityLogEntries.list',
 	),
-	'incidentAlerts.actionsTransition.create': incidentioSchemaEntry(
-		'incidentAlerts.actionsTransition.create',
-	),
 	'incidentAlerts.create': incidentioSchemaEntry('incidentAlerts.create'),
 	'incidentAlerts.list': incidentioSchemaEntry('incidentAlerts.list'),
+	'incidentAlerts.transition': incidentioSchemaEntry(
+		'incidentAlerts.transition',
+	),
 	'incidentAttachments.create': incidentioSchemaEntry(
 		'incidentAttachments.create',
 	),
@@ -822,11 +740,11 @@ export const incidentioEndpointSchemas = {
 	'incidentForms.get': incidentioSchemaEntry('incidentForms.get'),
 	'incidentForms.list': incidentioSchemaEntry('incidentForms.list'),
 	'incidentForms.replace': incidentioSchemaEntry('incidentForms.replace'),
-	'incidentMemberships.actions.revoke': incidentioSchemaEntry(
-		'incidentMemberships.actions.revoke',
-	),
 	'incidentMemberships.create': incidentioSchemaEntry(
 		'incidentMemberships.create',
+	),
+	'incidentMemberships.revoke': incidentioSchemaEntry(
+		'incidentMemberships.revoke',
 	),
 	'incidentParticipantWorkloadHours.list': incidentioSchemaEntry(
 		'incidentParticipantWorkloadHours.list',
@@ -850,14 +768,11 @@ export const incidentioEndpointSchemas = {
 	'incidentStatuses.get': incidentioSchemaEntry('incidentStatuses.get'),
 	'incidentStatuses.list': incidentioSchemaEntry('incidentStatuses.list'),
 	'incidentStatuses.replace': incidentioSchemaEntry('incidentStatuses.replace'),
-	'incidentTeamMemberships.actions.revoke': incidentioSchemaEntry(
-		'incidentTeamMemberships.actions.revoke',
-	),
 	'incidentTeamMemberships.create': incidentioSchemaEntry(
 		'incidentTeamMemberships.create',
 	),
-	'incidentTemplates.actions.validate': incidentioSchemaEntry(
-		'incidentTemplates.actions.validate',
+	'incidentTeamMemberships.revoke': incidentioSchemaEntry(
+		'incidentTeamMemberships.revoke',
 	),
 	'incidentTemplates.create': incidentioSchemaEntry('incidentTemplates.create'),
 	'incidentTemplates.delete': incidentioSchemaEntry('incidentTemplates.delete'),
@@ -865,6 +780,9 @@ export const incidentioEndpointSchemas = {
 	'incidentTemplates.list': incidentioSchemaEntry('incidentTemplates.list'),
 	'incidentTemplates.replace': incidentioSchemaEntry(
 		'incidentTemplates.replace',
+	),
+	'incidentTemplates.validate': incidentioSchemaEntry(
+		'incidentTemplates.validate',
 	),
 	'incidentTimelineItems.create': incidentioSchemaEntry(
 		'incidentTimelineItems.create',
@@ -881,17 +799,15 @@ export const incidentioEndpointSchemas = {
 	'incidentTypes.list': incidentioSchemaEntry('incidentTypes.list'),
 	'incidentUpdates.create': incidentioSchemaEntry('incidentUpdates.create'),
 	'incidentUpdates.list': incidentioSchemaEntry('incidentUpdates.list'),
-	'incidents.actionsConnectExternalIssue.create': incidentioSchemaEntry(
-		'incidents.actionsConnectExternalIssue.create',
-	),
-	'incidents.actionsEdit.create': incidentioSchemaEntry(
-		'incidents.actionsEdit.create',
-	),
-	'incidents.actionsImportPostmortemDocument.create': incidentioSchemaEntry(
-		'incidents.actionsImportPostmortemDocument.create',
+	'incidents.connectExternalIssue': incidentioSchemaEntry(
+		'incidents.connectExternalIssue',
 	),
 	'incidents.create': incidentioSchemaEntry('incidents.create'),
+	'incidents.edit': incidentioSchemaEntry('incidents.edit'),
 	'incidents.get': incidentioSchemaEntry('incidents.get'),
+	'incidents.importPostmortemDocument': incidentioSchemaEntry(
+		'incidents.importPostmortemDocument',
+	),
 	'incidents.list': incidentioSchemaEntry('incidents.list'),
 	'ipAllowlists.get': incidentioSchemaEntry('ipAllowlists.get'),
 	'ipAllowlists.replace': incidentioSchemaEntry('ipAllowlists.replace'),
@@ -949,32 +865,24 @@ export const incidentioEndpointSchemas = {
 	'payConfigs.weeklyRules.replace': incidentioSchemaEntry(
 		'payConfigs.weeklyRules.replace',
 	),
-	'payReports.actions.publish': incidentioSchemaEntry(
-		'payReports.actions.publish',
-	),
-	'payReports.actionsUnpublish.create': incidentioSchemaEntry(
-		'payReports.actionsUnpublish.create',
-	),
 	'payReports.create': incidentioSchemaEntry('payReports.create'),
 	'payReports.delete': incidentioSchemaEntry('payReports.delete'),
 	'payReports.download.get': incidentioSchemaEntry('payReports.download.get'),
 	'payReports.get': incidentioSchemaEntry('payReports.get'),
 	'payReports.list': incidentioSchemaEntry('payReports.list'),
+	'payReports.publish': incidentioSchemaEntry('payReports.publish'),
+	'payReports.unpublish': incidentioSchemaEntry('payReports.unpublish'),
 	'policies.create': incidentioSchemaEntry('policies.create'),
 	'policies.delete': incidentioSchemaEntry('policies.delete'),
 	'policies.get': incidentioSchemaEntry('policies.get'),
 	'policies.list': incidentioSchemaEntry('policies.list'),
 	'policies.replace': incidentioSchemaEntry('policies.replace'),
-	'policyFindings.actions.restore': incidentioSchemaEntry(
-		'policyFindings.actions.restore',
-	),
-	'policyFindings.actionsDismiss.create': incidentioSchemaEntry(
-		'policyFindings.actionsDismiss.create',
-	),
+	'policyFindings.dismiss': incidentioSchemaEntry('policyFindings.dismiss'),
 	'policyFindings.get': incidentioSchemaEntry('policyFindings.get'),
 	'policyFindings.list': incidentioSchemaEntry('policyFindings.list'),
-	'postmortemDocuments.actionsAttach.create': incidentioSchemaEntry(
-		'postmortemDocuments.actionsAttach.create',
+	'policyFindings.restore': incidentioSchemaEntry('policyFindings.restore'),
+	'postmortemDocuments.attach': incidentioSchemaEntry(
+		'postmortemDocuments.attach',
 	),
 	'postmortemDocuments.content.get': incidentioSchemaEntry(
 		'postmortemDocuments.content.get',
@@ -1003,13 +911,11 @@ export const incidentioEndpointSchemas = {
 	'scheduleSyncTargets.replace': incidentioSchemaEntry(
 		'scheduleSyncTargets.replace',
 	),
-	'schedules.actionsPreviewEntries.create': incidentioSchemaEntry(
-		'schedules.actionsPreviewEntries.create',
-	),
 	'schedules.create': incidentioSchemaEntry('schedules.create'),
 	'schedules.delete': incidentioSchemaEntry('schedules.delete'),
 	'schedules.get': incidentioSchemaEntry('schedules.get'),
 	'schedules.list': incidentioSchemaEntry('schedules.list'),
+	'schedules.previewEntries': incidentioSchemaEntry('schedules.previewEntries'),
 	'schedules.replace': incidentioSchemaEntry('schedules.replace'),
 	'schedules.replicas.create': incidentioSchemaEntry(
 		'schedules.replicas.create',
@@ -1030,12 +936,12 @@ export const incidentioEndpointSchemas = {
 	'schedules.syncRules.replace': incidentioSchemaEntry(
 		'schedules.syncRules.replace',
 	),
-	'secrets.actions.rotate': incidentioSchemaEntry('secrets.actions.rotate'),
 	'secrets.create': incidentioSchemaEntry('secrets.create'),
 	'secrets.delete': incidentioSchemaEntry('secrets.delete'),
 	'secrets.get': incidentioSchemaEntry('secrets.get'),
 	'secrets.list': incidentioSchemaEntry('secrets.list'),
 	'secrets.replace': incidentioSchemaEntry('secrets.replace'),
+	'secrets.rotate': incidentioSchemaEntry('secrets.rotate'),
 	'severities.create': incidentioSchemaEntry('severities.create'),
 	'severities.delete': incidentioSchemaEntry('severities.delete'),
 	'severities.get': incidentioSchemaEntry('severities.get'),
@@ -1118,9 +1024,6 @@ export const incidentioEndpointSchemas = {
 	'telemetry.dataSources.replace': incidentioSchemaEntry(
 		'telemetry.dataSources.replace',
 	),
-	'users.actionsRevokeSessions.create': incidentioSchemaEntry(
-		'users.actionsRevokeSessions.create',
-	),
 	'users.get': incidentioSchemaEntry('users.get'),
 	'users.list': incidentioSchemaEntry('users.list'),
 	'users.notificationMethods.get': incidentioSchemaEntry(
@@ -1133,6 +1036,7 @@ export const incidentioEndpointSchemas = {
 		'users.pagingProvider.create',
 	),
 	'users.pagingProvider.get': incidentioSchemaEntry('users.pagingProvider.get'),
+	'users.revokeSessions': incidentioSchemaEntry('users.revokeSessions'),
 	'workflowRuns.get': incidentioSchemaEntry('workflowRuns.get'),
 	'workflowRuns.list': incidentioSchemaEntry('workflowRuns.list'),
 	'workflows.create': incidentioSchemaEntry('workflows.create'),
@@ -1198,8 +1102,8 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Alert Attributes V2.',
 	},
-	'alertEvents.http.create': {
-		riskLevel: 'write',
+	'alertEvents.ingest': {
+		riskLevel: 'destructive',
 		description: 'CreateHTTP Alert Events V2.',
 	},
 	'alertGroupingPreferences.create': {
@@ -1286,10 +1190,6 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Alert Rules V3.',
 	},
-	'alertSources.actions.validate': {
-		riskLevel: 'write',
-		description: 'Validate Alert Sources V2.',
-	},
 	'alertSources.create': {
 		riskLevel: 'destructive',
 		description: 'Create Alert Sources V2.',
@@ -1311,25 +1211,17 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Update Alert Sources V2.',
 	},
+	'alertSources.validate': {
+		riskLevel: 'write',
+		description: 'Validate Alert Sources V2.',
+	},
 	'alertTags.list': {
 		riskLevel: 'read',
 		description: 'ListAlertTags Alerts V2.',
 	},
-	'alerts.actionsAddTags.create': {
+	'alerts.addTags': {
 		riskLevel: 'write',
 		description: 'AddTags Alerts V2 (POST /v2/alerts/{id}/actions/add_tags).',
-	},
-	'alerts.actionsRemoveTags.create': {
-		riskLevel: 'write',
-		description: 'RemoveTags Alerts V2.',
-	},
-	'alerts.actionsResolve.create': {
-		riskLevel: 'write',
-		description: 'Resolve Alerts V2 (POST /v2/alerts/{id}/actions/resolve).',
-	},
-	'alerts.actionsSetTags.create': {
-		riskLevel: 'write',
-		description: 'SetTags Alerts V2 (POST /v2/alerts/{id}/actions/set_tags).',
 	},
 	'alerts.get': {
 		riskLevel: 'read',
@@ -1338,6 +1230,18 @@ export const incidentioEndpointMeta = {
 	'alerts.list': {
 		riskLevel: 'read',
 		description: 'List Alerts V2 (GET /v2/alerts).',
+	},
+	'alerts.removeTags': {
+		riskLevel: 'write',
+		description: 'RemoveTags Alerts V2.',
+	},
+	'alerts.resolve': {
+		riskLevel: 'write',
+		description: 'Resolve Alerts V2 (POST /v2/alerts/{id}/actions/resolve).',
+	},
+	'alerts.setTags': {
+		riskLevel: 'write',
+		description: 'SetTags Alerts V2 (POST /v2/alerts/{id}/actions/set_tags).',
 	},
 	'announcementRules.create': {
 		riskLevel: 'write',
@@ -1381,12 +1285,8 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Announcement Templates V2.',
 	},
-	'apiKeys.actions.rotate': {
-		riskLevel: 'destructive',
-		description: 'Rotate API Keys V1 (POST /v1/api_keys/{id}/actions/rotate).',
-	},
 	'apiKeys.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create API Keys V1 (POST /v1/api_keys).',
 	},
 	'apiKeys.delete': {
@@ -1405,6 +1305,10 @@ export const incidentioEndpointMeta = {
 	'apiKeys.replace': {
 		riskLevel: 'write',
 		description: 'Update API Keys V1 (PUT /v1/api_keys/{id}).',
+	},
+	'apiKeys.rotate': {
+		riskLevel: 'destructive',
+		description: 'Rotate API Keys V1 (POST /v1/api_keys/{id}/actions/rotate).',
 	},
 	'apiReference.get': {
 		riskLevel: 'read',
@@ -1476,11 +1380,11 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Call Transcript Entries V2.',
 	},
-	'catalogEntries.actionsBulkArchive.create': {
-		riskLevel: 'write',
+	'catalogEntries.bulkArchive': {
+		riskLevel: 'destructive',
 		description: 'BulkArchiveEntries Catalog V3.',
 	},
-	'catalogEntries.actionsBulkUpdate.create': {
+	'catalogEntries.bulkUpdate': {
 		riskLevel: 'write',
 		description: 'BulkUpdateEntries Catalog V3.',
 	},
@@ -1509,10 +1413,6 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'read',
 		description: 'ListResources Catalog V3.',
 	},
-	'catalogTypes.actionsUpdateSchema.create': {
-		riskLevel: 'write',
-		description: 'UpdateTypeSchema Catalog V3.',
-	},
 	'catalogTypes.create': {
 		riskLevel: 'write',
 		description: 'CreateType Catalog V3.',
@@ -1533,6 +1433,10 @@ export const incidentioEndpointMeta = {
 	'catalogTypes.replace': {
 		riskLevel: 'write',
 		description: 'UpdateType Catalog V3.',
+	},
+	'catalogTypes.updateSchema': {
+		riskLevel: 'destructive',
+		description: 'UpdateTypeSchema Catalog V3.',
 	},
 	'customFieldOptions.create': {
 		riskLevel: 'write',
@@ -1618,21 +1522,13 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Update Escalation Paths V3.',
 	},
-	'escalations.actionsCancel.create': {
+	'escalations.cancel': {
 		riskLevel: 'write',
 		description: 'CancelEscalation Escalations V3.',
 	},
-	'escalations.actionsCheckPermissions.create': {
-		riskLevel: 'write',
+	'escalations.checkPermissions': {
+		riskLevel: 'read',
 		description: 'CheckEscalationPermissions Escalations V3.',
-	},
-	'escalations.actionsReassign.create': {
-		riskLevel: 'write',
-		description: 'ReassignEscalation Escalations V3.',
-	},
-	'escalations.actionsRespond.create': {
-		riskLevel: 'write',
-		description: 'RespondEscalation Escalations V3.',
 	},
 	'escalations.create': {
 		riskLevel: 'destructive',
@@ -1646,17 +1542,25 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Escalations V3 (GET /v3/escalations).',
 	},
-	'followUps.actionsConnectExternalIssue.create': {
+	'escalations.reassign': {
+		riskLevel: 'destructive',
+		description: 'ReassignEscalation Escalations V3.',
+	},
+	'escalations.respond': {
+		riskLevel: 'destructive',
+		description: 'RespondEscalation Escalations V3.',
+	},
+	'followUps.connectExternalIssue': {
 		riskLevel: 'write',
 		description: 'ConnectExternalIssue Follow-ups V3.',
-	},
-	'followUps.actionsCreateFromLink.create': {
-		riskLevel: 'write',
-		description: 'CreateFromLink Follow-ups V3.',
 	},
 	'followUps.create': {
 		riskLevel: 'write',
 		description: 'Create Follow-ups V3.',
+	},
+	'followUps.createFromLink': {
+		riskLevel: 'write',
+		description: 'CreateFromLink Follow-ups V3.',
 	},
 	'followUps.delete': {
 		riskLevel: 'destructive',
@@ -1674,10 +1578,6 @@ export const incidentioEndpointMeta = {
 	'followUps.replace': {
 		riskLevel: 'write',
 		description: 'Update Follow-ups V3.',
-	},
-	'glossaryEntries.actionsUpdateRanks.replace': {
-		riskLevel: 'write',
-		description: 'UpdateRanks Glossary Entries V2.',
 	},
 	'glossaryEntries.create': {
 		riskLevel: 'write',
@@ -1700,6 +1600,10 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Glossary Entries V2.',
 	},
+	'glossaryEntries.updateRanks': {
+		riskLevel: 'write',
+		description: 'UpdateRanks Glossary Entries V2.',
+	},
 	'heartbeat.ping.create': {
 		riskLevel: 'write',
 		description:
@@ -1714,10 +1618,6 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Incident Activity Log Entries V2.',
 	},
-	'incidentAlerts.actionsTransition.create': {
-		riskLevel: 'write',
-		description: 'TransitionIncidentAlert Alerts V2.',
-	},
 	'incidentAlerts.create': {
 		riskLevel: 'write',
 		description: 'CreateIncidentAlert Alerts V2.',
@@ -1725,6 +1625,10 @@ export const incidentioEndpointMeta = {
 	'incidentAlerts.list': {
 		riskLevel: 'read',
 		description: 'ListIncidentAlerts Alerts V2.',
+	},
+	'incidentAlerts.transition': {
+		riskLevel: 'write',
+		description: 'TransitionIncidentAlert Alerts V2.',
 	},
 	'incidentAttachments.create': {
 		riskLevel: 'write',
@@ -1760,13 +1664,13 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Incident Forms V3.',
 	},
-	'incidentMemberships.actions.revoke': {
-		riskLevel: 'destructive',
-		description: 'Revoke Incident Memberships V1.',
-	},
 	'incidentMemberships.create': {
 		riskLevel: 'write',
 		description: 'Create Incident Memberships V1.',
+	},
+	'incidentMemberships.revoke': {
+		riskLevel: 'destructive',
+		description: 'Revoke Incident Memberships V1.',
 	},
 	'incidentParticipantWorkloadHours.list': {
 		riskLevel: 'read',
@@ -1826,17 +1730,13 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Incident Statuses V1.',
 	},
-	'incidentTeamMemberships.actions.revoke': {
-		riskLevel: 'destructive',
-		description: 'Revoke Incident Team Memberships V1.',
-	},
 	'incidentTeamMemberships.create': {
 		riskLevel: 'write',
 		description: 'Create Incident Team Memberships V1.',
 	},
-	'incidentTemplates.actions.validate': {
-		riskLevel: 'write',
-		description: 'Validate Incident Templates V1.',
+	'incidentTeamMemberships.revoke': {
+		riskLevel: 'destructive',
+		description: 'Revoke Incident Team Memberships V1.',
 	},
 	'incidentTemplates.create': {
 		riskLevel: 'write',
@@ -1858,6 +1758,10 @@ export const incidentioEndpointMeta = {
 	'incidentTemplates.replace': {
 		riskLevel: 'write',
 		description: 'Update Incident Templates V1.',
+	},
+	'incidentTemplates.validate': {
+		riskLevel: 'write',
+		description: 'Validate Incident Templates V1.',
 	},
 	'incidentTimelineItems.create': {
 		riskLevel: 'write',
@@ -1895,25 +1799,25 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Incident Updates V2.',
 	},
-	'incidents.actionsConnectExternalIssue.create': {
+	'incidents.connectExternalIssue': {
 		riskLevel: 'write',
 		description: 'ConnectExternalIssue Incidents V2.',
-	},
-	'incidents.actionsEdit.create': {
-		riskLevel: 'destructive',
-		description: 'Edit Incidents V2 (POST /v2/incidents/{id}/actions/edit).',
-	},
-	'incidents.actionsImportPostmortemDocument.create': {
-		riskLevel: 'write',
-		description: 'ImportPostmortemDocument Incidents V2.',
 	},
 	'incidents.create': {
 		riskLevel: 'destructive',
 		description: 'Create Incidents V2 (POST /v2/incidents).',
 	},
+	'incidents.edit': {
+		riskLevel: 'destructive',
+		description: 'Edit Incidents V2 (POST /v2/incidents/{id}/actions/edit).',
+	},
 	'incidents.get': {
 		riskLevel: 'read',
 		description: 'Show Incidents V2 (GET /v2/incidents/{id}).',
+	},
+	'incidents.importPostmortemDocument': {
+		riskLevel: 'write',
+		description: 'ImportPostmortemDocument Incidents V2.',
 	},
 	'incidents.list': {
 		riskLevel: 'read',
@@ -2027,14 +1931,6 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'UpdateWeeklyRule Pay Configs V2.',
 	},
-	'payReports.actions.publish': {
-		riskLevel: 'destructive',
-		description: 'Publish Pay Reports V2.',
-	},
-	'payReports.actionsUnpublish.create': {
-		riskLevel: 'write',
-		description: 'Unpublish Pay Reports V2.',
-	},
 	'payReports.create': {
 		riskLevel: 'write',
 		description: 'Create Pay Reports V2.',
@@ -2055,6 +1951,14 @@ export const incidentioEndpointMeta = {
 	'payReports.list': {
 		riskLevel: 'read',
 		description: 'List Pay Reports V2 (GET /v2/pay_reports).',
+	},
+	'payReports.publish': {
+		riskLevel: 'destructive',
+		description: 'Publish Pay Reports V2.',
+	},
+	'payReports.unpublish': {
+		riskLevel: 'write',
+		description: 'Unpublish Pay Reports V2.',
 	},
 	'policies.create': {
 		riskLevel: 'write',
@@ -2077,11 +1981,7 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Policies V2 (PUT /v2/policies/{id}).',
 	},
-	'policyFindings.actions.restore': {
-		riskLevel: 'write',
-		description: 'Restore Policy Findings V2.',
-	},
-	'policyFindings.actionsDismiss.create': {
+	'policyFindings.dismiss': {
 		riskLevel: 'write',
 		description: 'Dismiss Policy Findings V2.',
 	},
@@ -2093,7 +1993,11 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Policy Findings V2.',
 	},
-	'postmortemDocuments.actionsAttach.create': {
+	'policyFindings.restore': {
+		riskLevel: 'write',
+		description: 'Restore Policy Findings V2.',
+	},
+	'postmortemDocuments.attach': {
 		riskLevel: 'write',
 		description: 'Attach PostmortemDocuments V1.',
 	},
@@ -2159,10 +2063,6 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Schedule Sync Targets V2.',
 	},
-	'schedules.actionsPreviewEntries.create': {
-		riskLevel: 'write',
-		description: 'PreviewScheduleEntries Schedules V2.',
-	},
 	'schedules.create': {
 		riskLevel: 'write',
 		description: 'Create Schedules V2 (POST /v2/schedules).',
@@ -2179,6 +2079,10 @@ export const incidentioEndpointMeta = {
 	'schedules.list': {
 		riskLevel: 'read',
 		description: 'List Schedules V2 (GET /v2/schedules).',
+	},
+	'schedules.previewEntries': {
+		riskLevel: 'write',
+		description: 'PreviewScheduleEntries Schedules V2.',
 	},
 	'schedules.replace': {
 		riskLevel: 'write',
@@ -2222,10 +2126,6 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'UpdateScheduleSyncRule Schedules V2.',
 	},
-	'secrets.actions.rotate': {
-		riskLevel: 'destructive',
-		description: 'Rotate Secrets V2 (POST /v2/secrets/{id}/actions/rotate).',
-	},
 	'secrets.create': {
 		riskLevel: 'write',
 		description: 'Create Secrets V2 (POST /v2/secrets).',
@@ -2246,6 +2146,10 @@ export const incidentioEndpointMeta = {
 	'secrets.replace': {
 		riskLevel: 'write',
 		description: 'Update Secrets V2 (PUT /v2/secrets/{id}).',
+	},
+	'secrets.rotate': {
+		riskLevel: 'destructive',
+		description: 'Rotate Secrets V2 (POST /v2/secrets/{id}/actions/rotate).',
 	},
 	'severities.create': {
 		riskLevel: 'write',
@@ -2395,10 +2299,6 @@ export const incidentioEndpointMeta = {
 		riskLevel: 'write',
 		description: 'UpdateDataSource Telemetry V2.',
 	},
-	'users.actionsRevokeSessions.create': {
-		riskLevel: 'destructive',
-		description: 'RevokeSessions Users V2.',
-	},
 	'users.get': {
 		riskLevel: 'read',
 		description: 'Show Users V2 (GET /v2/users/{id}).',
@@ -2422,6 +2322,10 @@ export const incidentioEndpointMeta = {
 	'users.pagingProvider.get': {
 		riskLevel: 'read',
 		description: 'ShowPagingProvider Users V2.',
+	},
+	'users.revokeSessions': {
+		riskLevel: 'destructive',
+		description: 'RevokeSessions Users V2.',
 	},
 	'workflowRuns.get': {
 		riskLevel: 'read',

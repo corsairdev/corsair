@@ -28,7 +28,7 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'alertAttributes.get',
 	'alertAttributes.list',
 	'alertAttributes.replace',
-	'alertEvents.http.create',
+	'alertEvents.ingest',
 	'alertGroupingPreferences.create',
 	'alertGroupingPreferences.delete',
 	'alertGroupingPreferences.get',
@@ -49,19 +49,19 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'alertRules.get',
 	'alertRules.list',
 	'alertRules.replace',
-	'alertSources.actions.validate',
 	'alertSources.create',
 	'alertSources.delete',
 	'alertSources.get',
 	'alertSources.list',
 	'alertSources.replace',
+	'alertSources.validate',
 	'alertTags.list',
-	'alerts.actionsAddTags.create',
-	'alerts.actionsRemoveTags.create',
-	'alerts.actionsResolve.create',
-	'alerts.actionsSetTags.create',
+	'alerts.addTags',
 	'alerts.get',
 	'alerts.list',
+	'alerts.removeTags',
+	'alerts.resolve',
+	'alerts.setTags',
 	'announcementRules.create',
 	'announcementRules.delete',
 	'announcementRules.get',
@@ -72,12 +72,12 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'announcementTemplates.get',
 	'announcementTemplates.list',
 	'announcementTemplates.replace',
-	'apiKeys.actions.rotate',
 	'apiKeys.create',
 	'apiKeys.delete',
 	'apiKeys.get',
 	'apiKeys.list',
 	'apiKeys.replace',
+	'apiKeys.rotate',
 	'apiReference.get',
 	'auth.getIdentity',
 	'callRoutes.allowedCallers.create',
@@ -95,20 +95,20 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'callRoutes.replace',
 	'callSessions.list',
 	'callTranscriptEntries.list',
-	'catalogEntries.actionsBulkArchive.create',
-	'catalogEntries.actionsBulkUpdate.create',
+	'catalogEntries.bulkArchive',
+	'catalogEntries.bulkUpdate',
 	'catalogEntries.create',
 	'catalogEntries.delete',
 	'catalogEntries.get',
 	'catalogEntries.list',
 	'catalogEntries.replace',
 	'catalogResources.list',
-	'catalogTypes.actionsUpdateSchema.create',
 	'catalogTypes.create',
 	'catalogTypes.delete',
 	'catalogTypes.get',
 	'catalogTypes.list',
 	'catalogTypes.replace',
+	'catalogTypes.updateSchema',
 	'customFieldOptions.create',
 	'customFieldOptions.delete',
 	'customFieldOptions.get',
@@ -129,32 +129,32 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'escalationPaths.get',
 	'escalationPaths.list',
 	'escalationPaths.replace',
-	'escalations.actionsCancel.create',
-	'escalations.actionsCheckPermissions.create',
-	'escalations.actionsReassign.create',
-	'escalations.actionsRespond.create',
+	'escalations.cancel',
+	'escalations.checkPermissions',
 	'escalations.create',
 	'escalations.get',
 	'escalations.list',
-	'followUps.actionsConnectExternalIssue.create',
-	'followUps.actionsCreateFromLink.create',
+	'escalations.reassign',
+	'escalations.respond',
+	'followUps.connectExternalIssue',
 	'followUps.create',
+	'followUps.createFromLink',
 	'followUps.delete',
 	'followUps.get',
 	'followUps.list',
 	'followUps.replace',
-	'glossaryEntries.actionsUpdateRanks.replace',
 	'glossaryEntries.create',
 	'glossaryEntries.delete',
 	'glossaryEntries.get',
 	'glossaryEntries.list',
 	'glossaryEntries.replace',
+	'glossaryEntries.updateRanks',
 	'heartbeat.ping.create',
 	'heartbeat.ping.get',
 	'incidentActivityLogEntries.list',
-	'incidentAlerts.actionsTransition.create',
 	'incidentAlerts.create',
 	'incidentAlerts.list',
+	'incidentAlerts.transition',
 	'incidentAttachments.create',
 	'incidentAttachments.delete',
 	'incidentAttachments.list',
@@ -163,8 +163,8 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'incidentForms.get',
 	'incidentForms.list',
 	'incidentForms.replace',
-	'incidentMemberships.actions.revoke',
 	'incidentMemberships.create',
+	'incidentMemberships.revoke',
 	'incidentParticipantWorkloadHours.list',
 	'incidentParticipantWorkloads.list',
 	'incidentParticipants.list',
@@ -179,14 +179,14 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'incidentStatuses.get',
 	'incidentStatuses.list',
 	'incidentStatuses.replace',
-	'incidentTeamMemberships.actions.revoke',
 	'incidentTeamMemberships.create',
-	'incidentTemplates.actions.validate',
+	'incidentTeamMemberships.revoke',
 	'incidentTemplates.create',
 	'incidentTemplates.delete',
 	'incidentTemplates.get',
 	'incidentTemplates.list',
 	'incidentTemplates.replace',
+	'incidentTemplates.validate',
 	'incidentTimelineItems.create',
 	'incidentTimelineItems.list',
 	'incidentTimelineItems.update',
@@ -196,11 +196,11 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'incidentTypes.list',
 	'incidentUpdates.create',
 	'incidentUpdates.list',
-	'incidents.actionsConnectExternalIssue.create',
-	'incidents.actionsEdit.create',
-	'incidents.actionsImportPostmortemDocument.create',
+	'incidents.connectExternalIssue',
 	'incidents.create',
+	'incidents.edit',
 	'incidents.get',
+	'incidents.importPostmortemDocument',
 	'incidents.list',
 	'ipAllowlists.get',
 	'ipAllowlists.replace',
@@ -228,23 +228,23 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'payConfigs.weeklyRules.get',
 	'payConfigs.weeklyRules.list',
 	'payConfigs.weeklyRules.replace',
-	'payReports.actions.publish',
-	'payReports.actionsUnpublish.create',
 	'payReports.create',
 	'payReports.delete',
 	'payReports.download.get',
 	'payReports.get',
 	'payReports.list',
+	'payReports.publish',
+	'payReports.unpublish',
 	'policies.create',
 	'policies.delete',
 	'policies.get',
 	'policies.list',
 	'policies.replace',
-	'policyFindings.actions.restore',
-	'policyFindings.actionsDismiss.create',
+	'policyFindings.dismiss',
 	'policyFindings.get',
 	'policyFindings.list',
-	'postmortemDocuments.actionsAttach.create',
+	'policyFindings.restore',
+	'postmortemDocuments.attach',
 	'postmortemDocuments.content.get',
 	'postmortemDocuments.get',
 	'postmortemDocuments.list',
@@ -260,11 +260,11 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'scheduleSyncTargets.get',
 	'scheduleSyncTargets.list',
 	'scheduleSyncTargets.replace',
-	'schedules.actionsPreviewEntries.create',
 	'schedules.create',
 	'schedules.delete',
 	'schedules.get',
 	'schedules.list',
+	'schedules.previewEntries',
 	'schedules.replace',
 	'schedules.replicas.create',
 	'schedules.replicas.delete',
@@ -275,12 +275,12 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'schedules.syncRules.get',
 	'schedules.syncRules.list',
 	'schedules.syncRules.replace',
-	'secrets.actions.rotate',
 	'secrets.create',
 	'secrets.delete',
 	'secrets.get',
 	'secrets.list',
 	'secrets.replace',
+	'secrets.rotate',
 	'severities.create',
 	'severities.delete',
 	'severities.get',
@@ -317,13 +317,13 @@ export const INCIDENTIO_OPERATION_IDS = [
 	'teams.get',
 	'teams.list',
 	'telemetry.dataSources.replace',
-	'users.actionsRevokeSessions.create',
 	'users.get',
 	'users.list',
 	'users.notificationMethods.get',
 	'users.notificationRules.get',
 	'users.pagingProvider.create',
 	'users.pagingProvider.get',
+	'users.revokeSessions',
 	'workflowRuns.get',
 	'workflowRuns.list',
 	'workflows.create',
@@ -7150,7 +7150,7 @@ export type IncidentIOOperationInputs = {
 		/** Engine resource name for this attribute */
 		type: string;
 	};
-	'alertEvents.http.create': {
+	'alertEvents.ingest': {
 		/** Token used to authenticate the request, generated when configuring the alert source. Will be consumed via a URL query string parameter */
 		token?: string;
 		/** Which alert source config produced this alert */
@@ -7340,70 +7340,6 @@ export type IncidentIOOperationInputs = {
 		/** The version this update writes. When set, it must be one more than the set's current version, so two editors can't overwrite each other. When omitted, the update applies to the current version. */
 		version?: number;
 	};
-	'alertSources.actions.validate': {
-		/** IDs of teams that own this alert source */
-		owning_team_ids?: Array<string>;
-		/** Type of alert source */
-		source_type:
-			| 'alertmanager'
-			| 'app_optics'
-			| 'azure_monitor'
-			| 'azure_devops'
-			| 'big_panda'
-			| 'bugsnag'
-			| 'checkly'
-			| 'chronosphere'
-			| 'cloudwatch'
-			| 'cloudflare'
-			| 'coralogix'
-			| 'cronitor'
-			| 'crowdstrike_falcon'
-			| 'dash0'
-			| 'datadog'
-			| 'dynatrace'
-			| 'elasticsearch'
-			| 'email'
-			| 'expel'
-			| 'git_guardian'
-			| 'github_issue'
-			| 'google_cloud'
-			| 'google_secops'
-			| 'grafana'
-			| 'heartbeat'
-			| 'http'
-			| 'http_custom'
-			| 'honeycomb'
-			| 'icinga2'
-			| 'incoming_calls'
-			| 'jira'
-			| 'jsm'
-			| 'logzio'
-			| 'monte_carlo'
-			| 'nagios'
-			| 'new_relic'
-			| 'opsgenie'
-			| 'prtg'
-			| 'pager_duty'
-			| 'panther'
-			| 'pingdom'
-			| 'posthog'
-			| 'runscope'
-			| 'sns'
-			| 'salesforce_case'
-			| 'sentry'
-			| 'sentry_metric'
-			| 'service_now'
-			| 'splunk'
-			| 'status_cake'
-			| 'status_page_views'
-			| 'sumo_logic'
-			| 'uptime'
-			| 'upwind'
-			| 'vercel'
-			| 'wiz'
-			| 'zendesk';
-		template: IncidentIOAlertTemplatePayloadV2Input;
-	};
 	'alertSources.create': {
 		alertmanager_options?: IncidentIOAlertSourceAlertmanagerOptionsV2Input;
 		/** Whether alerts from this source keep counting down to auto-resolve while attached to an incident. Defaults to true. Has no effect without auto_resolve_timeout_minutes. */
@@ -7520,6 +7456,70 @@ export type IncidentIOOperationInputs = {
 		rate_limit_sharding?: IncidentIOAlertSourceRateLimitShardingV2Input;
 		template: IncidentIOAlertTemplatePayloadV2Input;
 	};
+	'alertSources.validate': {
+		/** IDs of teams that own this alert source */
+		owning_team_ids?: Array<string>;
+		/** Type of alert source */
+		source_type:
+			| 'alertmanager'
+			| 'app_optics'
+			| 'azure_monitor'
+			| 'azure_devops'
+			| 'big_panda'
+			| 'bugsnag'
+			| 'checkly'
+			| 'chronosphere'
+			| 'cloudwatch'
+			| 'cloudflare'
+			| 'coralogix'
+			| 'cronitor'
+			| 'crowdstrike_falcon'
+			| 'dash0'
+			| 'datadog'
+			| 'dynatrace'
+			| 'elasticsearch'
+			| 'email'
+			| 'expel'
+			| 'git_guardian'
+			| 'github_issue'
+			| 'google_cloud'
+			| 'google_secops'
+			| 'grafana'
+			| 'heartbeat'
+			| 'http'
+			| 'http_custom'
+			| 'honeycomb'
+			| 'icinga2'
+			| 'incoming_calls'
+			| 'jira'
+			| 'jsm'
+			| 'logzio'
+			| 'monte_carlo'
+			| 'nagios'
+			| 'new_relic'
+			| 'opsgenie'
+			| 'prtg'
+			| 'pager_duty'
+			| 'panther'
+			| 'pingdom'
+			| 'posthog'
+			| 'runscope'
+			| 'sns'
+			| 'salesforce_case'
+			| 'sentry'
+			| 'sentry_metric'
+			| 'service_now'
+			| 'splunk'
+			| 'status_cake'
+			| 'status_page_views'
+			| 'sumo_logic'
+			| 'uptime'
+			| 'upwind'
+			| 'vercel'
+			| 'wiz'
+			| 'zendesk';
+		template: IncidentIOAlertTemplatePayloadV2Input;
+	};
 	'alertTags.list': {
 		/** Integer number of records to return */
 		page_size?: number;
@@ -7528,26 +7528,10 @@ export type IncidentIOOperationInputs = {
 		/** Filter to tags whose name contains this value (case-insensitive) */
 		search?: string;
 	};
-	'alerts.actionsAddTags.create': {
+	'alerts.addTags': {
 		/** Unique identifier for the alert */
 		id: string;
 		/** Tag names to add to this alert */
-		tags: Array<string>;
-	};
-	'alerts.actionsRemoveTags.create': {
-		/** Unique identifier for the alert */
-		id: string;
-		/** Tag names to remove from this alert */
-		tags: Array<string>;
-	};
-	'alerts.actionsResolve.create': {
-		/** Unique identifier for the alert */
-		id: string;
-	};
-	'alerts.actionsSetTags.create': {
-		/** Unique identifier for the alert */
-		id: string;
-		/** The complete set of tag names for this alert */
 		tags: Array<string>;
 	};
 	'alerts.get': {
@@ -7579,6 +7563,22 @@ export type IncidentIOOperationInputs = {
 		tags?: { [key: string]: Array<string> };
 		/** Filter on whether to include maintenance window alerts. The accepted operator is 'is'. */
 		include_maintenance_window?: { [key: string]: Array<string> };
+	};
+	'alerts.removeTags': {
+		/** Unique identifier for the alert */
+		id: string;
+		/** Tag names to remove from this alert */
+		tags: Array<string>;
+	};
+	'alerts.resolve': {
+		/** Unique identifier for the alert */
+		id: string;
+	};
+	'alerts.setTags': {
+		/** Unique identifier for the alert */
+		id: string;
+		/** The complete set of tag names for this alert */
+		tags: Array<string>;
 	};
 	'announcementRules.create': {
 		/** Incidents are announced when they match any of these condition groups */
@@ -7680,14 +7680,6 @@ export type IncidentIOOperationInputs = {
 		name: string;
 		/** IDs of the teams that own this template. The existing owning teams are kept when omitted. */
 		owning_team_ids?: Array<string>;
-	};
-	'apiKeys.actions.rotate': {
-		/** Unique identifier of the API key to rotate */
-		id: string;
-		/** A new expiry for the API key. Leave it blank to keep its current expiry. It must be in the future and within your organization's maximum lifetime for API keys. */
-		expires_at?: string;
-		/** How many minutes to keep the old access token alive. */
-		grace_period_minutes: number;
 	};
 	'apiKeys.create': {
 		/** Freeform notes about the API key */
@@ -7867,6 +7859,14 @@ export type IncidentIOOperationInputs = {
 			| 'telemetry_data_source_update'
 		>;
 	};
+	'apiKeys.rotate': {
+		/** Unique identifier of the API key to rotate */
+		id: string;
+		/** A new expiry for the API key. Leave it blank to keep its current expiry. It must be in the future and within your organization's maximum lifetime for API keys. */
+		expires_at?: string;
+		/** How many minutes to keep the old access token alive. */
+		grace_period_minutes: number;
+	};
 	'apiReference.get': Record<string, never>;
 	'auth.getIdentity': Record<string, never>;
 	'callRoutes.allowedCallers.create': {
@@ -7989,13 +7989,13 @@ export type IncidentIOOperationInputs = {
 		/** Call session whose transcript entries you want to list */
 		call_session_id: string;
 	};
-	'catalogEntries.actionsBulkArchive.create': {
+	'catalogEntries.bulkArchive': {
 		/** The ID of the catalog type that the entries belong to */
 		catalog_type_id: string;
 		/** The IDs of the entries to archive. Maximum 250 entries per request. */
 		entry_ids: Array<string>;
 	};
-	'catalogEntries.actionsBulkUpdate.create': {
+	'catalogEntries.bulkUpdate': {
 		/** The unique identifier of the catalog type containing the entries */
 		catalog_type_id: string;
 		/** A list of entries to update with their new values. Maximum 250 entries per request. */
@@ -8060,12 +8060,6 @@ export type IncidentIOOperationInputs = {
 		update_attributes?: Array<string>;
 	};
 	'catalogResources.list': Record<string, never>;
-	'catalogTypes.actionsUpdateSchema.create': {
-		/** ID of this catalog type */
-		id: string;
-		attributes: Array<IncidentIOCatalogTypeAttributePayloadV3Input>;
-		version: number;
-	};
 	'catalogTypes.create': {
 		/** Annotations that can track metadata about this type */
 		annotations?: { [key: string]: string };
@@ -8194,6 +8188,12 @@ export type IncidentIOOperationInputs = {
 		source_repo_url?: string;
 		/** If enabled, you can refer to entries of this type by their name, as well as their external ID and any aliases. */
 		use_name_as_identifier?: boolean;
+	};
+	'catalogTypes.updateSchema': {
+		/** ID of this catalog type */
+		id: string;
+		attributes: Array<IncidentIOCatalogTypeAttributePayloadV3Input>;
+		version: number;
 	};
 	'customFieldOptions.create': {
 		/** ID of the custom field this option belongs to */
@@ -8368,36 +8368,15 @@ export type IncidentIOOperationInputs = {
 		/** The working hours for this escalation path. */
 		working_hours?: Array<IncidentIOWeekdayIntervalConfigV3Input>;
 	};
-	'escalations.actionsCancel.create': {
+	'escalations.cancel': {
 		/** Unique ID of the escalation */
 		id: string;
 	};
-	'escalations.actionsCheckPermissions.create': {
+	'escalations.checkPermissions': {
 		/** The ID of the escalation */
 		escalation_id: string;
 		/** The IDs of the users to check response options for */
 		user_ids: Array<string>;
-	};
-	'escalations.actionsReassign.create': {
-		/** The ID of the escalation to reassign */
-		escalation_id: string;
-		/** Additional details about the new escalation. Defaults to the original's description. */
-		description?: string;
-		/** ID of the escalation path to reassign to */
-		escalation_path_id?: string;
-		/** Whether to resolve the original escalation, stopping it paging its targets. Defaults to true. */
-		resolve_original?: boolean;
-		/** The title of the new escalation. Defaults to the original's title. */
-		title?: string;
-		/** IDs of users to reassign directly to */
-		user_ids?: Array<string>;
-	};
-	'escalations.actionsRespond.create': {
-		/** The ID of the escalation */
-		escalation_id: string;
-		/** Whether to acknowledge, decline or snooze the escalation */
-		response: 'ack' | 'nack' | 'snooze';
-		snooze_details?: IncidentIOEscalationRespondSnoozeDetailsPayloadV2Input;
 	};
 	'escalations.create': {
 		/** Additional details about the escalation */
@@ -8441,7 +8420,28 @@ export type IncidentIOOperationInputs = {
 		/** Filter on the idempotency key of the escalation. This is the key set when creating escalations via the API, and is distinct from alert deduplication keys. Accepted operators are 'is' for exact matches and 'starts_with' for prefix matching. */
 		idempotency_key?: { [key: string]: Array<string> };
 	};
-	'followUps.actionsConnectExternalIssue.create': {
+	'escalations.reassign': {
+		/** The ID of the escalation to reassign */
+		escalation_id: string;
+		/** Additional details about the new escalation. Defaults to the original's description. */
+		description?: string;
+		/** ID of the escalation path to reassign to */
+		escalation_path_id?: string;
+		/** Whether to resolve the original escalation, stopping it paging its targets. Defaults to true. */
+		resolve_original?: boolean;
+		/** The title of the new escalation. Defaults to the original's title. */
+		title?: string;
+		/** IDs of users to reassign directly to */
+		user_ids?: Array<string>;
+	};
+	'escalations.respond': {
+		/** The ID of the escalation */
+		escalation_id: string;
+		/** Whether to acknowledge, decline or snooze the escalation */
+		response: 'ack' | 'nack' | 'snooze';
+		snooze_details?: IncidentIOEscalationRespondSnoozeDetailsPayloadV2Input;
+	};
+	'followUps.connectExternalIssue': {
 		/** Unique identifier for the follow-up */
 		id: string;
 		/** The issue tracker provider the issue belongs to */
@@ -8459,12 +8459,6 @@ export type IncidentIOOperationInputs = {
 			| 'service_now'
 			| 'shortcut'
 			| 'notion';
-		/** URL of the issue in the external provider */
-		url: string;
-	};
-	'followUps.actionsCreateFromLink.create': {
-		/** Unique identifier of the incident the follow-up belongs to */
-		incident_id: string;
 		/** URL of the issue in the external provider */
 		url: string;
 	};
@@ -8487,6 +8481,12 @@ export type IncidentIOOperationInputs = {
 		labels?: Array<string>;
 		/** Title of the follow-up */
 		title: string;
+	};
+	'followUps.createFromLink': {
+		/** Unique identifier of the incident the follow-up belongs to */
+		incident_id: string;
+		/** URL of the issue in the external provider */
+		url: string;
 	};
 	'followUps.delete': {
 		/** Unique identifier for the follow-up */
@@ -8537,10 +8537,6 @@ export type IncidentIOOperationInputs = {
 		/** Title of the follow-up */
 		title: string;
 	};
-	'glossaryEntries.actionsUpdateRanks.replace': {
-		/** The new rank of every live glossary entry */
-		rank_updates: Array<IncidentIOGlossaryEntryRankUpdateV2Input>;
-	};
 	'glossaryEntries.create': {
 		/** ID of a live glossary entry. The new entry is inserted immediately after it. Omit to append the entry to the end. */
 		after?: string;
@@ -8573,6 +8569,10 @@ export type IncidentIOOperationInputs = {
 		/** The term, e.g. an acronym or service name */
 		item: string;
 	};
+	'glossaryEntries.updateRanks': {
+		/** The new rank of every live glossary entry */
+		rank_updates: Array<IncidentIOGlossaryEntryRankUpdateV2Input>;
+	};
 	'heartbeat.ping.create': {
 		/** Token provided via the token query parameter */
 		token?: string;
@@ -8595,12 +8595,6 @@ export type IncidentIOOperationInputs = {
 		/** An entry's ID. This endpoint returns the entries that follow it. */
 		after?: string;
 	};
-	'incidentAlerts.actionsTransition.create': {
-		/** Unique identifier for the incident alert */
-		id: string;
-		/** What state to move the connection to */
-		state: 'related' | 'unrelated';
-	};
 	'incidentAlerts.create': {
 		/** Alert to attach to the incident */
 		alert_id: string;
@@ -8618,6 +8612,12 @@ export type IncidentIOOperationInputs = {
 		alert_id?: string;
 		/** Incident that this incident alert is attached to */
 		incident_id?: string;
+	};
+	'incidentAlerts.transition': {
+		/** Unique identifier for the incident alert */
+		id: string;
+		/** What state to move the connection to */
+		state: 'related' | 'unrelated';
 	};
 	'incidentAttachments.create': {
 		/** ID of the incident to add an attachment to */
@@ -8731,13 +8731,13 @@ export type IncidentIOOperationInputs = {
 		/** Elements on this form, in display order. List position is the order: there is no separate rank. */
 		lifecycle_elements?: Array<IncidentIOIncidentFormLifecycleElementPayloadV3Input>;
 	};
-	'incidentMemberships.actions.revoke': {
-		/** Revoke memberships to incident */
+	'incidentMemberships.create': {
+		/** The incident to make the user a member of */
 		incident_id: string;
 		user_id: string;
 	};
-	'incidentMemberships.create': {
-		/** The incident to make the user a member of */
+	'incidentMemberships.revoke': {
+		/** Revoke memberships to incident */
 		incident_id: string;
 		user_id: string;
 	};
@@ -8829,21 +8829,14 @@ export type IncidentIOOperationInputs = {
 		/** Where this status sits within its category, lowest rank first. No two statuses in the same category can share a rank, but ranks needn't run consecutively — leaving gaps (10, 20, 30) means you can later insert a status between two others without renumbering them. Omit it to leave this status… */
 		rank?: number;
 	};
-	'incidentTeamMemberships.actions.revoke': {
-		/** Revoke team access to this incident */
-		incident_id: string;
-		team_id: string;
-	};
 	'incidentTeamMemberships.create': {
 		incident_id: string;
 		team_id: string;
 	};
-	'incidentTemplates.actions.validate': {
-		/** The expressions used by bindings in this template */
-		expressions?: Array<IncidentIOExpressionPayloadV3Input>;
-		/** The name of this incident template, for the user's reference */
-		name: string;
-		template: IncidentIOIncidentTemplateConfigPayloadV1Input;
+	'incidentTeamMemberships.revoke': {
+		/** Revoke team access to this incident */
+		incident_id: string;
+		team_id: string;
 	};
 	'incidentTemplates.create': {
 		/** The expressions used by bindings in this template */
@@ -8869,6 +8862,13 @@ export type IncidentIOOperationInputs = {
 	'incidentTemplates.replace': {
 		/** The incident template's ID */
 		id: string;
+		/** The expressions used by bindings in this template */
+		expressions?: Array<IncidentIOExpressionPayloadV3Input>;
+		/** The name of this incident template, for the user's reference */
+		name: string;
+		template: IncidentIOIncidentTemplateConfigPayloadV1Input;
+	};
+	'incidentTemplates.validate': {
 		/** The expressions used by bindings in this template */
 		expressions?: Array<IncidentIOExpressionPayloadV3Input>;
 		/** The name of this incident template, for the user's reference */
@@ -8935,7 +8935,7 @@ export type IncidentIOOperationInputs = {
 		/** An record's ID. This endpoint will return a list of records after this ID in relation to the API response order. */
 		after?: string;
 	};
-	'incidents.actionsConnectExternalIssue.create': {
+	'incidents.connectExternalIssue': {
 		/** The unique identifier of the incident */
 		id: string;
 		/** ID of the incident ticket template to sync the issue with */
@@ -8959,21 +8959,6 @@ export type IncidentIOOperationInputs = {
 		replace?: boolean;
 		/** URL of the issue in the issue tracker */
 		url: string;
-	};
-	'incidents.actionsEdit.create': {
-		/** The unique identifier of the incident that you want to edit */
-		id: string;
-		incident: IncidentIOIncidentEditPayloadV2Input;
-		/** Should we send Slack channel notifications to inform responders of this update? Note that this won't work if the Slack channel has already been archived. */
-		notify_incident_channel: boolean;
-	};
-	'incidents.actionsImportPostmortemDocument.create': {
-		/** The unique identifier of the incident */
-		id: string;
-		/** The document content as GitHub-Flavored Markdown */
-		content: string;
-		/** Title of the postmortem document */
-		title: string;
 	};
 	'incidents.create': {
 		/** Set the incident's custom fields to these values */
@@ -9004,9 +8989,24 @@ export type IncidentIOOperationInputs = {
 		/** Whether the incident should be open to anyone in your Slack workspace (public), or invite-only (private). For more information on Private Incidents see our [docs](https://docs.incident.io/incidents/sensitive-incidents). */
 		visibility: 'public' | 'private';
 	};
+	'incidents.edit': {
+		/** The unique identifier of the incident that you want to edit */
+		id: string;
+		incident: IncidentIOIncidentEditPayloadV2Input;
+		/** Should we send Slack channel notifications to inform responders of this update? Note that this won't work if the Slack channel has already been archived. */
+		notify_incident_channel: boolean;
+	};
 	'incidents.get': {
 		/** Unique identifier for the incident */
 		id: string;
+	};
+	'incidents.importPostmortemDocument': {
+		/** The unique identifier of the incident */
+		id: string;
+		/** The document content as GitHub-Flavored Markdown */
+		content: string;
+		/** Title of the postmortem document */
+		title: string;
 	};
 	'incidents.list': {
 		/** Integer number of records to return */
@@ -9316,20 +9316,6 @@ export type IncidentIOOperationInputs = {
 			| 'sunday'
 		>;
 	};
-	'payReports.actions.publish': {
-		/** Unique identifier for this pay report */
-		id: string;
-		/** Email addresses to send a copy of the report to */
-		cc_emails: Array<string>;
-		/** Whether each user in the report is emailed their own pay breakdown */
-		send_user_breakdowns: 'send' | 'skip';
-	};
-	'payReports.actionsUnpublish.create': {
-		/** Unique identifier for this pay report */
-		id: string;
-		/** Why this report is being unpublished */
-		unpublish_reason: string;
-	};
 	'payReports.create': {
 		/** Last date (YYYY-MM-DD) to include shifts from, inclusive */
 		end_date: string;
@@ -9366,6 +9352,20 @@ export type IncidentIOOperationInputs = {
 		page_size?: number;
 		/** A pay report's ID. This endpoint will return a list of pay reports after this ID in relation to the API response order. */
 		after?: string;
+	};
+	'payReports.publish': {
+		/** Unique identifier for this pay report */
+		id: string;
+		/** Email addresses to send a copy of the report to */
+		cc_emails: Array<string>;
+		/** Whether each user in the report is emailed their own pay breakdown */
+		send_user_breakdowns: 'send' | 'skip';
+	};
+	'payReports.unpublish': {
+		/** Unique identifier for this pay report */
+		id: string;
+		/** Why this report is being unpublished */
+		unpublish_reason: string;
 	};
 	'policies.create': {
 		assignment_rules?: IncidentIOPolicyAssignmentRulesPayloadV2Input;
@@ -9446,11 +9446,7 @@ export type IncidentIOOperationInputs = {
 		/** Defaults to enabled on create. Settable on update — there is no separate disable endpoint. */
 		status?: 'enabled' | 'disabled';
 	};
-	'policyFindings.actions.restore': {
-		/** Unique identifier for the finding */
-		id: string;
-	};
-	'policyFindings.actionsDismiss.create': {
+	'policyFindings.dismiss': {
 		/** Unique identifier for the finding */
 		id: string;
 		/** Why this finding is being dismissed */
@@ -9468,7 +9464,11 @@ export type IncidentIOOperationInputs = {
 		/** Only findings raised by this policy */
 		policy_id?: string;
 	};
-	'postmortemDocuments.actionsAttach.create': {
+	'policyFindings.restore': {
+		/** Unique identifier for the finding */
+		id: string;
+	};
+	'postmortemDocuments.attach': {
 		/** The provider hosting the document. This is informational only: the document is always stored as a link to the permalink. */
 		document_provider?:
 			| ''
@@ -9591,15 +9591,6 @@ export type IncidentIOOperationInputs = {
 		/** Annotations that track metadata about this resource */
 		annotations?: { [key: string]: string };
 	};
-	'schedules.actionsPreviewEntries.create': {
-		/** The ID of the schedule to preview entries for. */
-		id: string;
-		/** The end of the window to preview entries for. Defaults to four weeks after entry_window_start. */
-		entry_window_end?: string;
-		/** The start of the window to preview entries for. Defaults to now. */
-		entry_window_start?: string;
-		schedule: IncidentIOScheduleUpdatePayloadV2Input;
-	};
 	'schedules.create': {
 		schedule: IncidentIOScheduleCreatePayloadV2Input;
 	};
@@ -9616,6 +9607,15 @@ export type IncidentIOOperationInputs = {
 		page_size?: number;
 		/** A schedule's ID. This endpoint will return a list of schedules after this ID in relation to the API response order. */
 		after?: string;
+	};
+	'schedules.previewEntries': {
+		/** The ID of the schedule to preview entries for. */
+		id: string;
+		/** The end of the window to preview entries for. Defaults to four weeks after entry_window_start. */
+		entry_window_end?: string;
+		/** The start of the window to preview entries for. Defaults to now. */
+		entry_window_start?: string;
+		schedule: IncidentIOScheduleUpdatePayloadV2Input;
 	};
 	'schedules.replace': {
 		/** The schedule ID to update. */
@@ -9680,12 +9680,6 @@ export type IncidentIOOperationInputs = {
 		/** Which schedule members sync to the user group */
 		sync_type: 'on_call' | 'all_users' | 'next_on_call';
 	};
-	'secrets.actions.rotate': {
-		/** The secret's ID */
-		id: string;
-		/** The secret's new plaintext value. It's stored encrypted and never returned by the API. */
-		value: string;
-	};
 	'secrets.create': {
 		/** Optional description of what this secret is for */
 		description?: string;
@@ -9721,6 +9715,12 @@ export type IncidentIOOperationInputs = {
 		name: string;
 		/** IDs of the teams that own this secret. When omitted, the existing owning teams are left unchanged. */
 		owning_team_ids?: Array<string>;
+	};
+	'secrets.rotate': {
+		/** The secret's ID */
+		id: string;
+		/** The secret's new plaintext value. It's stored encrypted and never returned by the API. */
+		value: string;
 	};
 	'severities.create': {
 		/** Description of the severity */
@@ -10000,10 +10000,6 @@ export type IncidentIOOperationInputs = {
 		/** Updated display name */
 		name?: string;
 	};
-	'users.actionsRevokeSessions.create': {
-		/** Unique identifier of the user */
-		id: string;
-	};
 	'users.get': {
 		/** Unique identifier of the user */
 		id: string;
@@ -10041,6 +10037,10 @@ export type IncidentIOOperationInputs = {
 	'users.pagingProvider.get': {
 		/** The ID of the user. */
 		user_id: string;
+	};
+	'users.revokeSessions': {
+		/** Unique identifier of the user */
+		id: string;
 	};
 	'workflowRuns.get': {
 		/** Unique identifier for the workflow run */
@@ -10178,7 +10178,7 @@ export type IncidentIOOperationOutputs = {
 	'alertAttributes.get': IncidentIOAlertAttributesShowResultV2;
 	'alertAttributes.list': IncidentIOAlertAttributesListResultV2;
 	'alertAttributes.replace': IncidentIOAlertAttributesUpdateResultV2;
-	'alertEvents.http.create': IncidentIOAlertEventsCreateHTTPResultV2;
+	'alertEvents.ingest': IncidentIOAlertEventsCreateHTTPResultV2;
 	'alertGroupingPreferences.create': IncidentIOAlertGroupingPreferencesCreateResultV3;
 	'alertGroupingPreferences.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10211,10 +10211,6 @@ export type IncidentIOOperationOutputs = {
 	'alertRules.get': IncidentIOAlertRulesShowResultV3;
 	'alertRules.list': IncidentIOAlertRulesListResultV3;
 	'alertRules.replace': IncidentIOAlertRulesUpdateResultV3;
-	'alertSources.actions.validate': {
-		/** incident.io accepted the call; it answered with no body. */
-		success: true;
-	};
 	'alertSources.create': IncidentIOAlertSourcesCreateResultV2;
 	'alertSources.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10223,13 +10219,17 @@ export type IncidentIOOperationOutputs = {
 	'alertSources.get': IncidentIOAlertSourcesShowResultV2;
 	'alertSources.list': IncidentIOAlertSourcesListResultV2;
 	'alertSources.replace': IncidentIOAlertSourcesUpdateResultV2;
+	'alertSources.validate': {
+		/** incident.io accepted the call; it answered with no body. */
+		success: true;
+	};
 	'alertTags.list': IncidentIOAlertsListAlertTagsResultV2;
-	'alerts.actionsAddTags.create': IncidentIOAlertsAddTagsResultV2;
-	'alerts.actionsRemoveTags.create': IncidentIOAlertsRemoveTagsResultV2;
-	'alerts.actionsResolve.create': IncidentIOAlertsResolveResultV2;
-	'alerts.actionsSetTags.create': IncidentIOAlertsSetTagsResultV2;
+	'alerts.addTags': IncidentIOAlertsAddTagsResultV2;
 	'alerts.get': IncidentIOAlertsShowResultV2;
 	'alerts.list': IncidentIOAlertsListResultV2;
+	'alerts.removeTags': IncidentIOAlertsRemoveTagsResultV2;
+	'alerts.resolve': IncidentIOAlertsResolveResultV2;
+	'alerts.setTags': IncidentIOAlertsSetTagsResultV2;
 	'announcementRules.create': IncidentIOAnnouncementRulesCreateResultV2;
 	'announcementRules.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10246,7 +10246,6 @@ export type IncidentIOOperationOutputs = {
 	'announcementTemplates.get': IncidentIOAnnouncementTemplatesShowResultV2;
 	'announcementTemplates.list': IncidentIOAnnouncementTemplatesListResultV2;
 	'announcementTemplates.replace': IncidentIOAnnouncementTemplatesUpdateResultV2;
-	'apiKeys.actions.rotate': IncidentIOAPIKeysRotateResultV1;
 	'apiKeys.create': IncidentIOAPIKeysCreateResultV1;
 	'apiKeys.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10255,6 +10254,7 @@ export type IncidentIOOperationOutputs = {
 	'apiKeys.get': IncidentIOAPIKeysShowResultV1;
 	'apiKeys.list': IncidentIOAPIKeysListResultV1;
 	'apiKeys.replace': IncidentIOAPIKeysUpdateResultV1;
+	'apiKeys.rotate': IncidentIOAPIKeysRotateResultV1;
 	'apiReference.get': string;
 	'auth.getIdentity': IncidentIOUtilitiesIdentityResultV1;
 	'callRoutes.allowedCallers.create': IncidentIOCallRoutesCreateAllowedCallerResultV3;
@@ -10278,11 +10278,11 @@ export type IncidentIOOperationOutputs = {
 	'callRoutes.replace': IncidentIOCallRoutesUpdateResultV3;
 	'callSessions.list': IncidentIOCallSessionsListResultV2;
 	'callTranscriptEntries.list': IncidentIOCallTranscriptEntriesListResultV2;
-	'catalogEntries.actionsBulkArchive.create': {
+	'catalogEntries.bulkArchive': {
 		/** incident.io accepted the call; it answered with no body. */
 		success: true;
 	};
-	'catalogEntries.actionsBulkUpdate.create': {
+	'catalogEntries.bulkUpdate': {
 		/** incident.io accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -10295,7 +10295,6 @@ export type IncidentIOOperationOutputs = {
 	'catalogEntries.list': IncidentIOCatalogListEntriesResultV3;
 	'catalogEntries.replace': IncidentIOCatalogUpdateEntryResultV3;
 	'catalogResources.list': IncidentIOCatalogListResourcesResultV3;
-	'catalogTypes.actionsUpdateSchema.create': IncidentIOCatalogUpdateTypeSchemaResultV3;
 	'catalogTypes.create': IncidentIOCatalogCreateTypeResultV3;
 	'catalogTypes.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10304,6 +10303,7 @@ export type IncidentIOOperationOutputs = {
 	'catalogTypes.get': IncidentIOCatalogShowTypeResultV3;
 	'catalogTypes.list': IncidentIOCatalogListTypesResultV3;
 	'catalogTypes.replace': IncidentIOCatalogUpdateTypeResultV3;
+	'catalogTypes.updateSchema': IncidentIOCatalogUpdateTypeSchemaResultV3;
 	'customFieldOptions.create': IncidentIOCustomFieldOptionsCreateResultV1;
 	'customFieldOptions.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10336,22 +10336,22 @@ export type IncidentIOOperationOutputs = {
 	'escalationPaths.get': IncidentIOEscalationPathsShowResultV3;
 	'escalationPaths.list': IncidentIOEscalationPathsListResultV3;
 	'escalationPaths.replace': IncidentIOEscalationPathsUpdateResultV3;
-	'escalations.actionsCancel.create': {
+	'escalations.cancel': {
 		/** incident.io accepted the call; it answered with no body. */
 		success: true;
 	};
-	'escalations.actionsCheckPermissions.create': IncidentIOEscalationsCheckEscalationPermissionsResultV3;
-	'escalations.actionsReassign.create': IncidentIOEscalationsReassignEscalationResultV3;
-	'escalations.actionsRespond.create': {
-		/** incident.io accepted the call; it answered with no body. */
-		success: true;
-	};
+	'escalations.checkPermissions': IncidentIOEscalationsCheckEscalationPermissionsResultV3;
 	'escalations.create': IncidentIOEscalationsCreateResultV3;
 	'escalations.get': IncidentIOEscalationsShowResultV3;
 	'escalations.list': IncidentIOEscalationsListResultV3;
-	'followUps.actionsConnectExternalIssue.create': IncidentIOFollowUpsConnectExternalIssueResultV3;
-	'followUps.actionsCreateFromLink.create': IncidentIOFollowUpsCreateFromLinkResultV3;
+	'escalations.reassign': IncidentIOEscalationsReassignEscalationResultV3;
+	'escalations.respond': {
+		/** incident.io accepted the call; it answered with no body. */
+		success: true;
+	};
+	'followUps.connectExternalIssue': IncidentIOFollowUpsConnectExternalIssueResultV3;
 	'followUps.create': IncidentIOFollowUpsCreateResultV3;
+	'followUps.createFromLink': IncidentIOFollowUpsCreateFromLinkResultV3;
 	'followUps.delete': {
 		/** incident.io accepted the call; it answered with no body. */
 		success: true;
@@ -10359,7 +10359,6 @@ export type IncidentIOOperationOutputs = {
 	'followUps.get': IncidentIOFollowUpsShowResultV3;
 	'followUps.list': IncidentIOFollowUpsListResultV3;
 	'followUps.replace': IncidentIOFollowUpsUpdateResultV3;
-	'glossaryEntries.actionsUpdateRanks.replace': IncidentIOGlossaryEntriesUpdateRanksResultV2;
 	'glossaryEntries.create': IncidentIOGlossaryEntriesCreateResultV2;
 	'glossaryEntries.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10368,6 +10367,7 @@ export type IncidentIOOperationOutputs = {
 	'glossaryEntries.get': IncidentIOGlossaryEntriesShowResultV2;
 	'glossaryEntries.list': IncidentIOGlossaryEntriesListResultV2;
 	'glossaryEntries.replace': IncidentIOGlossaryEntriesUpdateResultV2;
+	'glossaryEntries.updateRanks': IncidentIOGlossaryEntriesUpdateRanksResultV2;
 	'heartbeat.ping.create': {
 		/** incident.io accepted the call; it answered with no body. */
 		success: true;
@@ -10377,9 +10377,9 @@ export type IncidentIOOperationOutputs = {
 		success: true;
 	};
 	'incidentActivityLogEntries.list': IncidentIOIncidentActivityLogEntriesListResultV2;
-	'incidentAlerts.actionsTransition.create': IncidentIOAlertsTransitionIncidentAlertResultV2;
 	'incidentAlerts.create': IncidentIOAlertsCreateIncidentAlertResultV2;
 	'incidentAlerts.list': IncidentIOAlertsListIncidentAlertsResultV2;
+	'incidentAlerts.transition': IncidentIOAlertsTransitionIncidentAlertResultV2;
 	'incidentAttachments.create': IncidentIOIncidentAttachmentsCreateResultV1;
 	'incidentAttachments.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10394,11 +10394,11 @@ export type IncidentIOOperationOutputs = {
 	'incidentForms.get': IncidentIOIncidentFormsShowResultV3;
 	'incidentForms.list': IncidentIOIncidentFormsListResultV3;
 	'incidentForms.replace': IncidentIOIncidentFormsUpdateResultV3;
-	'incidentMemberships.actions.revoke': {
+	'incidentMemberships.create': IncidentIOIncidentMembershipsCreateResultV1;
+	'incidentMemberships.revoke': {
 		/** incident.io accepted the call; it answered with no body. */
 		success: true;
 	};
-	'incidentMemberships.create': IncidentIOIncidentMembershipsCreateResultV1;
 	'incidentParticipantWorkloadHours.list': IncidentIOIncidentParticipantWorkloadsListHoursResultV2;
 	'incidentParticipantWorkloads.list': IncidentIOIncidentParticipantWorkloadsListResultV2;
 	'incidentParticipants.list': IncidentIOIncidentParticipantsListResultV2;
@@ -10419,12 +10419,11 @@ export type IncidentIOOperationOutputs = {
 	'incidentStatuses.get': IncidentIOIncidentStatusesShowResultV1;
 	'incidentStatuses.list': IncidentIOIncidentStatusesListResultV1;
 	'incidentStatuses.replace': IncidentIOIncidentStatusesUpdateResultV1;
-	'incidentTeamMemberships.actions.revoke': {
+	'incidentTeamMemberships.create': IncidentIOIncidentTeamMembershipsCreateResultV1;
+	'incidentTeamMemberships.revoke': {
 		/** incident.io accepted the call; it answered with no body. */
 		success: true;
 	};
-	'incidentTeamMemberships.create': IncidentIOIncidentTeamMembershipsCreateResultV1;
-	'incidentTemplates.actions.validate': IncidentIOIncidentTemplatesValidateResultV1;
 	'incidentTemplates.create': IncidentIOIncidentTemplatesCreateResultV1;
 	'incidentTemplates.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10433,6 +10432,7 @@ export type IncidentIOOperationOutputs = {
 	'incidentTemplates.get': IncidentIOIncidentTemplatesShowResultV1;
 	'incidentTemplates.list': IncidentIOIncidentTemplatesListResultV1;
 	'incidentTemplates.replace': IncidentIOIncidentTemplatesUpdateResultV1;
+	'incidentTemplates.validate': IncidentIOIncidentTemplatesValidateResultV1;
 	'incidentTimelineItems.create': IncidentIOIncidentTimelineItemsCreateResultV2;
 	'incidentTimelineItems.list': IncidentIOIncidentTimelineItemsListResultV2;
 	'incidentTimelineItems.update': IncidentIOIncidentTimelineItemsUpdateResultV2;
@@ -10442,14 +10442,14 @@ export type IncidentIOOperationOutputs = {
 	'incidentTypes.list': IncidentIOIncidentTypesListResultV1;
 	'incidentUpdates.create': IncidentIOIncidentUpdatesCreateResultV2;
 	'incidentUpdates.list': IncidentIOIncidentUpdatesListResultV2;
-	'incidents.actionsConnectExternalIssue.create': {
+	'incidents.connectExternalIssue': {
 		/** incident.io accepted the call; it answered with no body. */
 		success: true;
 	};
-	'incidents.actionsEdit.create': IncidentIOIncidentsEditResultV2;
-	'incidents.actionsImportPostmortemDocument.create': IncidentIOIncidentsImportPostmortemDocumentResultV2;
 	'incidents.create': IncidentIOIncidentsCreateResultV2;
+	'incidents.edit': IncidentIOIncidentsEditResultV2;
 	'incidents.get': IncidentIOIncidentsShowResultV2;
+	'incidents.importPostmortemDocument': IncidentIOIncidentsImportPostmortemDocumentResultV2;
 	'incidents.list': IncidentIOIncidentsListResultV2;
 	'ipAllowlists.get': IncidentIOIPAllowlistsShowIPAllowlistResultV1;
 	'ipAllowlists.replace': IncidentIOIPAllowlistsUpdateIPAllowlistResultV1;
@@ -10489,8 +10489,6 @@ export type IncidentIOOperationOutputs = {
 	'payConfigs.weeklyRules.get': IncidentIOPayConfigsShowWeeklyRuleResultV2;
 	'payConfigs.weeklyRules.list': IncidentIOPayConfigsListWeeklyRulesResultV2;
 	'payConfigs.weeklyRules.replace': IncidentIOPayConfigsUpdateWeeklyRuleResultV2;
-	'payReports.actions.publish': IncidentIOPayReportsPublishResultV2;
-	'payReports.actionsUnpublish.create': IncidentIOPayReportsUnpublishResultV2;
 	'payReports.create': IncidentIOPayReportsCreateResultV2;
 	'payReports.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10499,6 +10497,8 @@ export type IncidentIOOperationOutputs = {
 	'payReports.download.get': FileOutput;
 	'payReports.get': IncidentIOPayReportsShowResultV2;
 	'payReports.list': IncidentIOPayReportsListResultV2;
+	'payReports.publish': IncidentIOPayReportsPublishResultV2;
+	'payReports.unpublish': IncidentIOPayReportsUnpublishResultV2;
 	'policies.create': IncidentIOPoliciesCreateResultV2;
 	'policies.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10507,11 +10507,11 @@ export type IncidentIOOperationOutputs = {
 	'policies.get': IncidentIOPoliciesShowResultV2;
 	'policies.list': IncidentIOPoliciesListResultV2;
 	'policies.replace': IncidentIOPoliciesUpdateResultV2;
-	'policyFindings.actions.restore': IncidentIOPolicyFindingsRestoreResultV2;
-	'policyFindings.actionsDismiss.create': IncidentIOPolicyFindingsDismissResultV2;
+	'policyFindings.dismiss': IncidentIOPolicyFindingsDismissResultV2;
 	'policyFindings.get': IncidentIOPolicyFindingsShowResultV2;
 	'policyFindings.list': IncidentIOPolicyFindingsListResultV2;
-	'postmortemDocuments.actionsAttach.create': IncidentIOPostmortemDocumentsAttachResultV1;
+	'policyFindings.restore': IncidentIOPolicyFindingsRestoreResultV2;
+	'postmortemDocuments.attach': IncidentIOPostmortemDocumentsAttachResultV1;
 	'postmortemDocuments.content.get': IncidentIOPostmortemDocumentsShowContentResultV1;
 	'postmortemDocuments.get': IncidentIOPostmortemDocumentsShowResultV1;
 	'postmortemDocuments.list': IncidentIOPostmortemDocumentsListResultV1;
@@ -10533,7 +10533,6 @@ export type IncidentIOOperationOutputs = {
 	'scheduleSyncTargets.get': IncidentIOScheduleSyncTargetsShowResultV2;
 	'scheduleSyncTargets.list': IncidentIOScheduleSyncTargetsListResultV2;
 	'scheduleSyncTargets.replace': IncidentIOScheduleSyncTargetsUpdateResultV2;
-	'schedules.actionsPreviewEntries.create': IncidentIOSchedulesPreviewScheduleEntriesResultV2;
 	'schedules.create': IncidentIOSchedulesCreateResultV2;
 	'schedules.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10541,6 +10540,7 @@ export type IncidentIOOperationOutputs = {
 	};
 	'schedules.get': IncidentIOSchedulesShowResultV2;
 	'schedules.list': IncidentIOSchedulesListResultV2;
+	'schedules.previewEntries': IncidentIOSchedulesPreviewScheduleEntriesResultV2;
 	'schedules.replace': IncidentIOSchedulesUpdateResultV2;
 	'schedules.replicas.create': IncidentIOSchedulesCreateScheduleReplicaResultV2;
 	'schedules.replicas.delete': {
@@ -10557,7 +10557,6 @@ export type IncidentIOOperationOutputs = {
 	'schedules.syncRules.get': IncidentIOSchedulesShowScheduleSyncRuleResultV2;
 	'schedules.syncRules.list': IncidentIOSchedulesListScheduleSyncRulesResultV2;
 	'schedules.syncRules.replace': IncidentIOSchedulesUpdateScheduleSyncRuleResultV2;
-	'secrets.actions.rotate': IncidentIOSecretsRotateResultV2;
 	'secrets.create': IncidentIOSecretsCreateResultV2;
 	'secrets.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10566,6 +10565,7 @@ export type IncidentIOOperationOutputs = {
 	'secrets.get': IncidentIOSecretsShowResultV2;
 	'secrets.list': IncidentIOSecretsListResultV2;
 	'secrets.replace': IncidentIOSecretsUpdateResultV2;
+	'secrets.rotate': IncidentIOSecretsRotateResultV2;
 	'severities.create': IncidentIOSeveritiesCreateResultV1;
 	'severities.delete': {
 		/** incident.io accepted the call; it answered with no body. */
@@ -10614,10 +10614,6 @@ export type IncidentIOOperationOutputs = {
 	'teams.get': IncidentIOTeamsShowResultV3;
 	'teams.list': IncidentIOTeamsListResultV3;
 	'telemetry.dataSources.replace': IncidentIOTelemetryUpdateDataSourceResultV2;
-	'users.actionsRevokeSessions.create': {
-		/** incident.io accepted the call; it answered with no body. */
-		success: true;
-	};
 	'users.get': IncidentIOUsersShowResultV2;
 	'users.list': IncidentIOUsersListResultV2;
 	'users.notificationMethods.get': IncidentIOUsersListNotificationMethodsResultV2;
@@ -10627,6 +10623,10 @@ export type IncidentIOOperationOutputs = {
 		success: true;
 	};
 	'users.pagingProvider.get': IncidentIOUsersShowPagingProviderResultV2;
+	'users.revokeSessions': {
+		/** incident.io accepted the call; it answered with no body. */
+		success: true;
+	};
 	'workflowRuns.get': IncidentIOWorkflowRunsShowResultV2;
 	'workflowRuns.list': IncidentIOWorkflowRunsListResultV2;
 	'workflows.create': IncidentIOWorkflowsCreateWorkflowResultV2;
