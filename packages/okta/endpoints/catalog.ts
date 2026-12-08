@@ -3733,11 +3733,11 @@ export const oktaEndpointMeta = {
 		description: 'Submit a query for AD Group.',
 	},
 	'disasterRecovery.startFailback': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Start the failback of your org.',
 	},
 	'disasterRecovery.startFailover': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Start the failover of your org.',
 	},
 	'disasterRecovery.status.get': {

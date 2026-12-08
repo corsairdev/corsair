@@ -262,6 +262,29 @@ it('signs and caches the documented service app assertion exchange', async () =>
 	expect(
 		new Headers(request.mock.calls[1]?.[1]?.headers).get('authorization'),
 	).toBe('Bearer fixture-bearer');
+	request
+		.mockResolvedValueOnce(json({ errorCode: 'E0000011' }, { status: 401 }))
+		.mockResolvedValueOnce(
+			json({
+				token_type: 'Bearer',
+				expires_in: 3600,
+				access_token: 'fixture-renewed',
+			}),
+		);
+	await expect(
+		createOktaOperation('users.get')(
+			{ ...ctx, options, key: values[0] },
+			{ id: active.id },
+		),
+	).rejects.toMatchObject({ status: 401 });
+	expect(request).toHaveBeenCalledTimes(3);
+	const renewed = await token('default', options, undefined, [
+		'ssf.read',
+		'ssf.manage',
+	]);
+	expect(
+		(await resolveOktaTarget({ key: renewed, options })).headers.Authorization,
+	).toBe('Bearer fixture-renewed');
 });
 
 const hookId = 'who7hphp39JoHLni81d7';
@@ -422,12 +445,16 @@ it('waits for the Okta reset on a paginated 429 before retrying', async () => {
 
 it('sends an unauthenticated discovery request without minting a token', async () => {
 	request.mockResolvedValueOnce(json({}));
+	const unreadable = jest.fn(async () => {
+		throw new Error('Cannot decrypt credential');
+	});
 	const token = await createOktaTokenResolver()(
 		'default',
 		{ instanceUrl: origin },
-		undefined,
+		{ get_instance_url: unreadable, get_api_key: unreadable },
 		null,
 	);
+	expect(unreadable).not.toHaveBeenCalled();
 	await createOktaOperation('wellKnown.oktaOrganization.get')(
 		{ ...ctx, key: token },
 		{},
@@ -436,6 +463,100 @@ it('sends an unauthenticated discovery request without minting a token', async (
 	expect(
 		new Headers(request.mock.calls[0]?.[1]?.headers).has('authorization'),
 	).toBe(false);
+});
+
+it('uses the disaster recovery host only for its OAuth routes', async () => {
+	const status = createOktaOperation('disasterRecovery.status.get');
+	await expect(status(ctx, {})).rejects.toThrow(/requires a scoped OAuth/);
+	expect(request).not.toHaveBeenCalled();
+	request.mockResolvedValueOnce(json({ status: [] }));
+	await expect(
+		status({ ...ctx, key: 'Bearer fixture-edr' }, {}),
+	).resolves.toEqual({ status: [] });
+	expect(request).toHaveBeenCalledWith(
+		'https://drapp.integrator-123456.okta.com/api/v1/dr/status',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
+it('rejects a next link with an empty cursor', async () => {
+	request.mockResolvedValueOnce(
+		json([active], {
+			headers: {
+				link: `<${origin}/api/v1/users?after=>; rel="next"`,
+			},
+		}),
+	);
+	await expect(createOktaOperation('users.list')(ctx, {})).rejects.toThrow(
+		/invalid cursor/,
+	);
+});
+
+it('does not retry a 429 for an exhausted daily quota on either transport', async () => {
+	const exhausted = () =>
+		json(
+			{ errorCode: 'E0000047', errorSummary: 'Daily limit reached' },
+			{
+				status: 429,
+				headers: {
+					'X-Rate-Limit-Reset': '1800000000',
+					'X-Rate-Limit-Remaining': '0',
+					'X-Rate-Limit-Limit': '50',
+				},
+			},
+		);
+	request.mockResolvedValueOnce(exhausted()).mockResolvedValueOnce(exhausted());
+	await expect(
+		createOktaOperation('users.get')(ctx, { id: active.id }),
+	).rejects.toMatchObject({ status: 429 });
+	await expect(
+		createOktaOperation('users.list')(ctx, {}),
+	).rejects.toMatchObject({
+		status: 429,
+		rateLimitReset: 1_800_000_000_000,
+		rateLimitRemaining: 0,
+		rateLimitLimit: 50,
+	});
+	expect(request).toHaveBeenCalledTimes(2);
+});
+
+it('honors an HTTP-date Retry-After for a paginated call', async () => {
+	jest.useFakeTimers({ now: 1_800_000_000_000 });
+	try {
+		const retryAt = new Date(Date.now() + 3_000).toUTCString();
+		request
+			.mockResolvedValueOnce(
+				json(
+					{ errorCode: 'E0000047' },
+					{ status: 429, headers: { 'Retry-After': retryAt } },
+				),
+			)
+			.mockResolvedValueOnce(json([active]));
+		const pending = createOktaOperation('users.list')(ctx, {});
+		await jest.advanceTimersByTimeAsync(2_999);
+		expect(request).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await expect(pending).resolves.toMatchObject({ items: [active] });
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
+it('strips nested read-only agent fields while preserving custom values', async () => {
+	request.mockResolvedValueOnce(json({}));
+	await createOktaOperation('agentPools.updates.update')(ctx, {
+		poolId: '0op123456',
+		updateId: '0ou123456',
+		agents: [{ id: '0oa123456', customField: 'northwind' }],
+	} as unknown as Parameters<
+		ReturnType<typeof createOktaOperation<'agentPools.updates.update'>>
+	>[1]);
+	expect(JSON.parse(String(request.mock.calls[0]?.[1]?.body))).toMatchObject({
+		agents: [{ customField: 'northwind' }],
+	});
+	expect(
+		JSON.parse(String(request.mock.calls[0]?.[1]?.body)).agents[0],
+	).not.toHaveProperty('id');
 });
 
 it('requires SSWS for a route the spec does not authorize with OAuth', async () => {

@@ -68,6 +68,10 @@ export async function checkOktaStoredPairing(
 }
 
 const boundPrefix = 'okta-bound:';
+const invalidateByOptions = new WeakMap<
+	OktaAuthOptions,
+	(authorization: string) => void
+>();
 const bindingSchema = z.object({
 	origin: z.string(),
 	authorization: z.string(),
@@ -80,7 +84,7 @@ function bind(origin: string, key: string) {
 
 export async function resolveOktaTarget(
 	ctx: { key: string; options: OktaAuthOptions; keys?: OktaStoredKeys },
-	_host?: string,
+	host?: string,
 ) {
 	const encoded = ctx.key.startsWith(boundPrefix)
 		? ctx.key.slice(boundPrefix.length)
@@ -96,8 +100,17 @@ export async function resolveOktaTarget(
 						: `SSWS ${ctx.key}`,
 				}
 			: bindingSchema.parse(JSON.parse(encoded));
+	const origin = new URL(orgOrigin(binding.origin));
+	if (host === 'disasterRecovery') {
+		if (!binding.authorization.startsWith('Bearer ')) {
+			throw authError(
+				'Okta Enhanced Disaster Recovery requires a scoped OAuth access token.',
+			);
+		}
+		origin.hostname = `drapp.${origin.hostname}`;
+	}
 	return {
-		base: orgOrigin(binding.origin),
+		base: origin.origin,
 		headers: binding.authorization
 			? { Authorization: binding.authorization }
 			: ({} as Record<string, string>),
@@ -107,6 +120,15 @@ export async function resolveOktaTarget(
 			binding.authorization.replace(/^(?:Bearer|SSWS) /, ''),
 		],
 	};
+}
+
+export function invalidateOktaToken(
+	options: OktaAuthOptions,
+	authorization?: string,
+) {
+	if (authorization?.startsWith('Bearer ')) {
+		invalidateByOptions.get(options)?.(authorization.slice('Bearer '.length));
+	}
 }
 
 type Credential = {
@@ -219,8 +241,13 @@ function sameCredential(a: Credential, b: Credential) {
 export function createOktaTokenResolver() {
 	const cache = new Map<
 		string,
-		{ credential: Credential; pending: Promise<Token> }
+		{ credential: Credential; pending: Promise<Token>; accessToken?: string }
 	>();
+	const invalidate = (accessToken: string) => {
+		for (const [key, entry] of cache) {
+			if (entry.accessToken === accessToken) cache.delete(key);
+		}
+	};
 
 	async function resolve(
 		tenant: string,
@@ -230,18 +257,24 @@ export function createOktaTokenResolver() {
 		const current = cache.get(cacheKey);
 		if (current && sameCredential(current.credential, credential)) {
 			const token = await current.pending;
-			if (token.renewAt > Date.now()) return token.accessToken;
 			if (cache.get(cacheKey) !== current) return resolve(tenant, credential);
+			if (token.renewAt > Date.now()) return token.accessToken;
 		}
 		const pending = mint(credential);
 		cache.delete(cacheKey);
-		cache.set(cacheKey, { credential, pending });
+		const entry: {
+			credential: Credential;
+			pending: Promise<Token>;
+			accessToken?: string;
+		} = { credential, pending };
+		cache.set(cacheKey, entry);
 		if (cache.size > 256) {
 			const oldest = cache.keys().next().value;
 			if (oldest !== undefined) cache.delete(oldest);
 		}
 		try {
-			return (await pending).accessToken;
+			entry.accessToken = (await pending).accessToken;
+			return entry.accessToken;
 		} catch (error) {
 			if (cache.get(cacheKey)?.pending === pending) cache.delete(cacheKey);
 			throw error;
@@ -254,7 +287,13 @@ export function createOktaTokenResolver() {
 		keys?: OktaStoredKeys & { get_api_key?: StoredGetter },
 		defaultScopes: readonly string[] | false | null = ['okta.users.read'],
 	) => {
+		invalidateByOptions.set(options, invalidate);
 		if (tenant !== undefined && tenant !== 'default') options = {};
+		if (defaultScopes === null) {
+			const origin =
+				options.instanceUrl ?? (await read(keys?.get_instance_url));
+			return bind(orgOrigin(origin), '');
+		}
 		const [
 			storedOrigin,
 			storedKey,
@@ -270,8 +309,6 @@ export function createOktaTokenResolver() {
 			read(keys?.get_key_id),
 			read(keys?.get_oauth_scopes),
 		]);
-		if (defaultScopes === null)
-			return bind(orgOrigin(options.instanceUrl ?? storedOrigin), '');
 		if (defaultScopes === false) {
 			const key = options.key ?? storedKey;
 			if (!key || /^Bearer /i.test(key))

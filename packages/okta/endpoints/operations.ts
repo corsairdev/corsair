@@ -296,7 +296,13 @@ export function nextCursorFrom(
 		);
 		for (const [, url] of links) {
 			const cursor = url && URL.parse(url)?.searchParams.get('after');
-			if (cursor && cursor.length <= MAX_CURSOR_LENGTH) return cursor;
+			if (
+				cursor &&
+				cursor.length <= MAX_CURSOR_LENGTH &&
+				/^[\x21-\x7E]+$/.test(cursor)
+			)
+				return cursor;
+			throw new Error(`Okta ${id} sent a next link with an invalid cursor`);
 		}
 		return null;
 	}

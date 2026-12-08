@@ -287,8 +287,8 @@ pnpm add @corsair-dev/okta
 | `directories.groupsModify.update` | `okta.api.directories.groupsModify.update` | `write` | Update an external directory group membership. |
 | `directories.groupsQuery.get` | `okta.api.directories.groupsQuery.get` | `read` | Retrieve the results of an AD group query. |
 | `directories.groupsQuery.submit` | `okta.api.directories.groupsQuery.submit` | `write` | Submit a query for AD Group. |
-| `disasterRecovery.startFailback` | `okta.api.disasterRecovery.startFailback` | `write` | Start the failback of your org. |
-| `disasterRecovery.startFailover` | `okta.api.disasterRecovery.startFailover` | `write` | Start the failover of your org. |
+| `disasterRecovery.startFailback` | `okta.api.disasterRecovery.startFailback` | `destructive` | Start the failback of your org. |
+| `disasterRecovery.startFailover` | `okta.api.disasterRecovery.startFailover` | `destructive` | Start the failover of your org. |
 | `disasterRecovery.status.get` | `okta.api.disasterRecovery.status.get` | `read` | Retrieve the disaster recovery status for all domains. |
 | `disasterRecovery.status.getByDomain` | `okta.api.disasterRecovery.status.getByDomain` | `read` | Retrieve the disaster recovery status for a domain. |
 | `domains.certificate.upsert` | `okta.api.domains.certificate.upsert` | `write` | Upsert the custom domain's certificate. |

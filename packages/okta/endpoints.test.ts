@@ -143,13 +143,20 @@ describe('every operation', () => {
 				);
 			}
 			const args = docs.apiExamples[id]?.args ?? {};
-			const result = await endpointFor(id)(ctx(), args);
+			const disasterRecovery = operation.host === 'disasterRecovery';
+			const authorization = disasterRecovery ? `Bearer ${KEY}` : `SSWS ${KEY}`;
+			const result = await endpointFor(id)(
+				disasterRecovery ? { ...ctx(), key: authorization } : ctx(),
+				args,
+			);
 			expect(calls).toHaveLength(1);
 			if (operation.response === 'empty') {
 				expect(result).toEqual({ success: true });
 			}
 			const url = new URL(String(calls[0]?.url));
-			const base = new URL(operation.host ? `https://${operation.host}` : BASE);
+			const base = new URL(
+				disasterRecovery ? 'https://drapp.integrator-123456.okta.com' : BASE,
+			);
 			const properties = (operation.input.properties ?? {}) as Record<
 				string,
 				// `unknown` because property schemas are raw JSON Schema documents.
@@ -172,7 +179,7 @@ describe('every operation', () => {
 				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
 			);
 			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['authorization']).toBe(`SSWS ${KEY}`);
+			expect(calls[0]?.headers['authorization']).toBe(authorization);
 			if (operation.request === 'json' && !operation.bodyField) {
 				const sent = JSON.parse(String(calls[0]?.body ?? '{}'));
 				// An enveloped body goes as { <key>: [body] }.

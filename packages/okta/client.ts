@@ -6,7 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import type { OktaAuthOptions, OktaStoredKeys } from './auth';
-import { resolveOktaTarget } from './auth';
+import { invalidateOktaToken, resolveOktaTarget } from './auth';
 
 /**
  * Okta's HTTP API (https://developer.okta.com/docs/api/openapi/okta-management/guides/overview/). Connect an organization with an SSWS API token or an OAuth service app using private_key_jwt. The API base and the
@@ -120,8 +120,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Both Okta transports retry transient 429s up to three times.
  */
 export const OKTA_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -153,8 +152,8 @@ function mediaTypeFor(options: OktaRequest): string | undefined {
 }
 
 /**
- * Sends one Okta call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Uses core's transport for each attempt, with the plugin deciding whether
+ * the provider's rate-limit response is retryable.
  */
 export async function makeOktaRequest(
 	ctx: OktaCallContext,
@@ -181,20 +180,24 @@ export async function makeOktaRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...OKTA_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: OKTA_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: { ...OKTA_RATE_LIMIT_CONFIG, maxRetries: 0 },
+			});
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			if (error.status === 401)
+				invalidateOktaToken(ctx.options, target.headers.Authorization);
+			if (error.status === 429 && canRetry429(options, attempt, error.body)) {
+				await waitForRetry(attempt, error.retryAfter);
+				continue;
+			}
 			throw withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
 				...target.secrets,
 			]);
 		}
-		throw error;
 	}
 }
 
@@ -585,9 +588,25 @@ export function oktaRequestUrl(base: string, options: OktaRequest): string {
 
 function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	if (/^\d+$/.test(value)) return Number(value) * 1000;
+	const date = Date.parse(value);
+	return Number.isFinite(date) ? Math.max(0, date - Date.now()) : undefined;
+}
+
+function canRetry429(options: OktaRequest, attempt: number, body: unknown) {
+	if (options.singleAttempt || attempt > OKTA_RATE_LIMIT_CONFIG.maxRetries)
+		return false;
+	const detail = typeof body === 'string' ? body : (JSON.stringify(body) ?? '');
+	return !/\b(?:daily|monthly)\b.{0,48}\b(?:quota|limit)\b/i.test(detail);
+}
+
+function waitForRetry(attempt: number, retryAfter?: number) {
+	const fallback = Math.min(
+		OKTA_RATE_LIMIT_CONFIG.initialRetryDelay *
+			OKTA_RATE_LIMIT_CONFIG.backoffMultiplier ** (attempt - 1),
+		MAX_RETRY_DELAY_MS,
+	);
+	return new Promise((done) => setTimeout(done, retryAfter ?? fallback));
 }
 
 /**
@@ -653,9 +672,6 @@ export async function makeOktaHeaderRequest(
 		headers: options.headers,
 		body: sent,
 	};
-	const maxRetries = options.singleAttempt
-		? 0
-		: OKTA_RATE_LIMIT_CONFIG.maxRetries;
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
 			method: options.method,
@@ -669,26 +685,18 @@ export async function makeOktaHeaderRequest(
 			...(sent === undefined ? {} : { body: JSON.stringify(sent) }),
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
+		const rateHeader = (name: string) => {
+			const value = response.headers.get(name);
+			return value && /^\d+$/.test(value) ? Number(value) : undefined;
+		};
+		const reset = rateHeader('x-rate-limit-reset');
+		const rateLimitReset = reset === undefined ? undefined : reset * 1000;
 		const resetDelay =
-			Number(response.headers.get('x-rate-limit-reset')) * 1000 - Date.now();
+			rateLimitReset === undefined
+				? undefined
+				: Math.max(0, rateLimitReset - Date.now());
 		const retryAfter =
-			retryAfterMs(response.headers.get('retry-after')) ??
-			(Number.isFinite(resetDelay) && resetDelay > 0 ? resetDelay : undefined);
-		if (response.status === 429 && attempt <= maxRetries) {
-			await response.body?.cancel().catch(() => undefined);
-			await new Promise((done) =>
-				setTimeout(
-					done,
-					retryAfter ??
-						Math.min(
-							OKTA_RATE_LIMIT_CONFIG.initialRetryDelay *
-								OKTA_RATE_LIMIT_CONFIG.backoffMultiplier ** (attempt - 1),
-							MAX_RETRY_DELAY_MS,
-						),
-				),
-			);
-			continue;
-		}
+			retryAfterMs(response.headers.get('retry-after')) ?? resetDelay;
 		const text = await response.text();
 		if (!response.ok) {
 			// `unknown` because an error body is untrusted provider JSON or text.
@@ -697,6 +705,12 @@ export async function makeOktaHeaderRequest(
 				errorBody = JSON.parse(text);
 			} catch {
 				// Not JSON: keep the text.
+			}
+			if (response.status === 401)
+				invalidateOktaToken(ctx.options, target.headers.Authorization);
+			if (response.status === 429 && canRetry429(options, attempt, errorBody)) {
+				await waitForRetry(attempt, retryAfter);
+				continue;
 			}
 			throw withoutRequestData(
 				new ApiError(
@@ -709,7 +723,12 @@ export async function makeOktaHeaderRequest(
 						body: errorBody,
 					},
 					response.statusText || `HTTP ${response.status}`,
-					retryAfter === undefined ? undefined : { retryAfter },
+					{
+						retryAfter,
+						rateLimitReset,
+						rateLimitRemaining: rateHeader('x-rate-limit-remaining'),
+						rateLimitLimit: rateHeader('x-rate-limit-limit'),
+					},
 				),
 				ctx.key,
 				base,
