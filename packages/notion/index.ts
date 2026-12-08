@@ -13,8 +13,6 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import { Blocks, DatabasePages, Databases, Pages, Users } from './endpoints';
 import {
 	notionGeneratedEndpointMeta,
@@ -31,20 +29,19 @@ import {
 } from './endpoints/types';
 import * as Workspace from './endpoints/workspace';
 import { errorHandlers } from './error-handlers';
+import { resolveNotionKey } from './key';
 import { NotionSchema } from './schema';
 import { NotionWebhooks } from './webhooks';
 import { resolveNotionOAuthWebhookTenantLink } from './webhooks/oauth-tenant-link';
 import { matchNotionTenantWebhook } from './webhooks/tenant-matcher';
 import type {
 	NotionWebhookOutputs,
-	PageCreatedEvent,
-	PageUpdatedEvent,
+	PageEvent,
 	VerificationEvent,
 } from './webhooks/types';
 import {
 	NotionVerificationPayloadSchema,
-	PageCreatedEventSchema,
-	PageUpdatedEventSchema,
+	PageEventSchema,
 	VerificationEventSchema,
 } from './webhooks/types';
 
@@ -94,8 +91,18 @@ type NotionWebhook<
 
 export type NotionWebhooks = {
 	verification: NotionWebhook<'verification', VerificationEvent>;
-	pageCreated: NotionWebhook<'pageCreated', PageCreatedEvent>;
-	pageUpdated: NotionWebhook<'pageUpdated', PageUpdatedEvent>;
+	pageCreated: NotionWebhook<'pageCreated', PageEvent<'page.created'>>;
+	pageContentUpdated: NotionWebhook<
+		'pageContentUpdated',
+		PageEvent<'page.content_updated'>
+	>;
+	pagePropertiesUpdated: NotionWebhook<
+		'pagePropertiesUpdated',
+		PageEvent<'page.properties_updated'>
+	>;
+	pageDeleted: NotionWebhook<'pageDeleted', PageEvent<'page.deleted'>>;
+	pageMoved: NotionWebhook<'pageMoved', PageEvent<'page.moved'>>;
+	pageUndeleted: NotionWebhook<'pageUndeleted', PageEvent<'page.undeleted'>>;
 };
 
 export type NotionBoundWebhooks = BindWebhooks<NotionWebhooks>;
@@ -162,7 +169,11 @@ const notionEndpointsNested = {
 const notionWebhooksNested = {
 	databasePages: {
 		pageCreated: NotionWebhooks.pageCreated,
-		pageUpdated: NotionWebhooks.pageUpdated,
+		pageContentUpdated: NotionWebhooks.pageContentUpdated,
+		pagePropertiesUpdated: NotionWebhooks.pagePropertiesUpdated,
+		pageDeleted: NotionWebhooks.pageDeleted,
+		pageMoved: NotionWebhooks.pageMoved,
+		pageUndeleted: NotionWebhooks.pageUndeleted,
 	},
 	verification: NotionWebhooks.verification,
 } as const;
@@ -414,14 +425,35 @@ const notionWebhookSchemas = {
 		response: VerificationEventSchema,
 	},
 	'databasePages.pageCreated': {
-		description: 'A page was created in a database',
-		payload: PageCreatedEventSchema,
-		response: PageCreatedEventSchema,
+		description: 'A page was created',
+		payload: PageEventSchema,
+		response: PageEventSchema,
 	},
-	'databasePages.pageUpdated': {
-		description: 'A page was updated in a database',
-		payload: PageUpdatedEventSchema,
-		response: PageUpdatedEventSchema,
+	'databasePages.pageContentUpdated': {
+		description:
+			"A page's content was edited (aggregated, up to a minute late)",
+		payload: PageEventSchema,
+		response: PageEventSchema,
+	},
+	'databasePages.pagePropertiesUpdated': {
+		description: "A page's properties were edited",
+		payload: PageEventSchema,
+		response: PageEventSchema,
+	},
+	'databasePages.pageDeleted': {
+		description: 'A page was moved to trash',
+		payload: PageEventSchema,
+		response: PageEventSchema,
+	},
+	'databasePages.pageMoved': {
+		description: 'A page was moved to another parent',
+		payload: PageEventSchema,
+		response: PageEventSchema,
+	},
+	'databasePages.pageUndeleted': {
+		description: 'A page was restored from trash',
+		payload: PageEventSchema,
+		response: PageEventSchema,
 	},
 } as const;
 
@@ -500,70 +532,8 @@ export function notion<const T extends NotionPluginOptions>(
 			...errorHandlers,
 			...options.errorHandlers,
 		},
-		keyBuilder: async (ctx: NotionKeyBuilderContext, source) => {
-			const authType = ctx.authType;
-
-			if (source === 'webhook' && options.webhookSecret) {
-				return options.webhookSecret;
-			}
-
-			if (source === 'webhook') {
-				const res = await ctx.keys.get_webhook_signature();
-
-				if (!res) {
-					throw new Error(
-						'[auth-missing:notion:webhook_signature]: Notion webhook signature is missing',
-					);
-				}
-
-				return res;
-			}
-
-			if (source === 'endpoint' && options.key) {
-				return options.key;
-			}
-
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
-				const res = await ctx.keys.get_api_key();
-
-				if (!res) {
-					throw new AuthMissingError('notion', 'api_key');
-				}
-
-				return res;
-			}
-
-			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
-				const accessToken = await ctx.keys.get_access_token();
-
-				if (!accessToken) {
-					throw new AuthMissingError('notion', 'oauth_2');
-				}
-
-				return accessToken;
-			}
-
-			if (ctx.authType === 'managed') {
-				if (!ctx.hub) {
-					throw new Error(
-						'[auth-missing:notion:managed]: Hub config is required for managed auth. Pass hub: { ... } to createCorsair().',
-					);
-				}
-
-				const managedContext = {
-					keys: ctx.keys,
-					hub: ctx.hub,
-					plugin: 'notion',
-					tenantId: ctx.tenantId,
-				};
-
-				const result = await getManagedAccessToken(managedContext);
-				await attachManagedRefreshAuth(ctx, managedContext);
-				return result.accessToken;
-			}
-
-			throw new AuthMissingError('notion', 'oauth_2');
-		},
+		keyBuilder: (ctx: NotionKeyBuilderContext, source) =>
+			resolveNotionKey(options, ctx, source),
 	} satisfies InternalNotionPlugin;
 }
 
@@ -573,8 +543,7 @@ export function notion<const T extends NotionPluginOptions>(
 
 export type {
 	NotionWebhookOutputs,
-	PageCreatedEvent,
-	PageUpdatedEvent,
+	PageEvent,
 } from './webhooks/types';
 
 // ─────────────────────────────────────────────────────────────────────────────
