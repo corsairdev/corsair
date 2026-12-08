@@ -29,7 +29,7 @@ export type OneNotePluginOptions = {
 	/** Optional access token for a short-lived run. */
 	key?: string;
 	/**
-	 * Override the API base for a trusted proxy or environment.
+	 * Use a trusted API proxy for the default tenant.
 	 */
 	baseUrl?: string;
 	hooks?: InternalOneNotePlugin['hooks'];
@@ -132,7 +132,8 @@ export function onenote<const T extends OneNotePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: OneNoteKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
+				return options.key;
 
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, { plugin: 'onenote', tokenUrl });

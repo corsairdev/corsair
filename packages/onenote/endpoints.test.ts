@@ -283,7 +283,8 @@ describe('requests', () => {
 		const operation = onenoteOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
 		);
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a matching operation in the manifest');
 		reply(200, {});
 		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
 			/Invalid input/,
@@ -295,7 +296,8 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = onenoteOperations.find((o) => o.id === 'pages.list');
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a matching operation in the manifest');
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
 			endpointFor(operation.id)(
@@ -312,7 +314,8 @@ describe('responses', () => {
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
 		);
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a matching operation in the manifest');
 		reply(200, [1, 2]);
 		await expect(
 			endpointFor(operation.id)(
@@ -326,7 +329,8 @@ describe('responses', () => {
 describe('errors', () => {
 	it('keeps the status and reason and drops the request data', async () => {
 		const operation = onenoteOperations.find((o) => o.request === 'json');
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a matching operation in the manifest');
 		reply(400, { message: 'bad thing', input: 'echoed secret' });
 		const error = await endpointFor(operation.id)(
 			ctx(),
@@ -427,7 +431,8 @@ describe('errors', () => {
 
 	it('refuses a binary body on a text route', async () => {
 		const operation = onenoteOperations.find((o) => o.response === 'text');
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a matching operation in the manifest');
 		reply(200, new Uint8Array([42]), 'application/octet-stream');
 		await expect(
 			endpointFor(operation.id)(
@@ -625,4 +630,14 @@ describe('OneNote response contracts', () => {
 			endpointFor('pages.delete')(ctx(), { onenotePageId: 'page-id' }),
 		).rejects.toThrow('unexpected response body');
 	});
+});
+
+it('uses the provider API base for a named tenant even when a default proxy is set', () => {
+	expect(
+		baseUrlOf({
+			key: KEY,
+			tenantId: 'contoso',
+			options: { baseUrl: 'https://proxy.contoso.com' },
+		}),
+	).not.toBe('https://proxy.contoso.com');
 });
