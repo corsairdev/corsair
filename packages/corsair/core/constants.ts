@@ -806,6 +806,7 @@ export const BaseProviders = [
 	'stackexchange',
 	'stannp',
 	'starton',
+	'statsig',
 	'statuscake',
 	'steel',
 	'storeganise',
@@ -1767,6 +1768,7 @@ export const ProviderDisplayNames = {
 	stackexchange: 'Stack Exchange',
 	stannp: 'Stannp',
 	starton: 'Starton',
+	statsig: 'Statsig',
 	statuscake: 'StatusCake',
 	steel: 'Steel',
 	storeganise: 'Storeganise',
@@ -2735,6 +2737,7 @@ export type AllProviders =
 	| 'stackexchange'
 	| 'stannp'
 	| 'starton'
+	| 'statsig'
 	| 'statuscake'
 	| 'steel'
 	| 'storeganise'
