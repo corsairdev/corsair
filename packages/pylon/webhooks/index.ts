@@ -151,7 +151,7 @@ export function matchPylonWebhook(request: RawWebhookRequest): boolean {
 export const pylonWebhookSchemas = {
 	'webhooks.delivery': {
 		description:
-			'Pylon sent a webhook from a trigger or macro "Send webhook" action. The payload is the JSON the action defines, with every template value as a string (lists comma-separated, missing values empty). A test from a saved webhook sends {"data":{"type":"ping"}}.',
+			'Pylon sent a webhook from a trigger or macro "Send webhook" action. The payload is the JSON the action defines, with every template value as a string (lists comma-separated, missing values empty). A test from a saved webhook sends `{"data":{"type":"ping"}}`.',
 		payload: deliveryPayload,
 	},
 } as const;
