@@ -65,6 +65,29 @@ export function orderCapabilityGroups(
 		}));
 }
 
+/**
+ * The first `limit` actions in page order, dropping groups left empty. Every
+ * action is rendered into the HTML and sent again as client props, so a few
+ * apps with thousands of operations (Cloudflare, AWS) would otherwise ship
+ * megabytes and push their setup steps past what crawlers read.
+ */
+export function limitCapabilityGroups(
+	groups: IntegrationCapabilityGroup[],
+	limit: number,
+): IntegrationCapabilityGroup[] {
+	let left = limit;
+	const limited: IntegrationCapabilityGroup[] = [];
+	for (const group of groups) {
+		if (left <= 0) break;
+		const actions = group.actions.slice(0, left);
+		left -= actions.length;
+		limited.push(
+			actions.length === group.actions.length ? group : { ...group, actions },
+		);
+	}
+	return limited;
+}
+
 // "Messages" -> "Message", "Activities" -> "Activity", "Branches" -> "Branch",
 // "Addresses" -> "Address"; leaves "Status", "Address" and "Analysis" alone.
 function singular(word: string): string {
