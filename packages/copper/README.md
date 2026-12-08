@@ -85,8 +85,8 @@ pnpm add @corsair-dev/copper
 | `users.search` | `copper.api.users.search` | `read` | List Users in Copper. |
 | `webhooks.create` | `copper.api.webhooks.create` | `destructive` | Create new subscription |
 | `webhooks.delete` | `copper.api.webhooks.delete` | `destructive` | Delete subscription (unsubscribe) |
-| `webhooks.get` | `copper.api.webhooks.get` | `read` | View subscription by ID |
-| `webhooks.list` | `copper.api.webhooks.list` | `read` | List all subscriptions |
+| `webhooks.get` | `copper.api.webhooks.get` | `destructive` | View subscription by ID |
+| `webhooks.list` | `copper.api.webhooks.list` | `destructive` | List all subscriptions |
 | `webhooks.update` | `copper.api.webhooks.update` | `destructive` | Update an existing webhook subscription |
 
 ## Auth

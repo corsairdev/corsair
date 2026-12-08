@@ -529,11 +529,11 @@ export const copperEndpointMeta = {
 		description: 'Delete subscription (unsubscribe)',
 	},
 	'webhooks.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'View subscription by ID',
 	},
 	'webhooks.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List all subscriptions',
 	},
 	'webhooks.update': {
