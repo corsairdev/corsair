@@ -12,7 +12,12 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import type { EbayAuthOptions } from './auth';
-import { ebayAccountFields, ebayOAuth } from './auth';
+import {
+	ebayAccountFields,
+	ebayOAuth,
+	getEbayApplicationToken,
+	resolveEbaySellerLink,
+} from './auth';
 import { tryGetStoredKey } from './client';
 import {
 	ebayEndpointSchemas,
@@ -120,6 +125,8 @@ export function ebay<const T extends EbayPluginOptions>(
 		webhookHooks: options.webhookHooks,
 		authConfig: ebayAuthConfig,
 		oauthConfig: ebayOAuth(options),
+		oauthWebhookTenantLinkResolver: (tokens) =>
+			resolveEbaySellerLink(options, tokens),
 		endpointMeta: ebayEndpointMeta,
 		endpointSchemas: ebayEndpointSchemas,
 		pluginWebhookMatcher: matchEbayWebhook,
@@ -146,6 +153,12 @@ export function ebay<const T extends EbayPluginOptions>(
 				);
 			}
 			if (options.key) return options.key;
+			if (
+				ctx.authType === 'oauth_2' &&
+				ctx.meteredOperationId === 'destination.create'
+			) {
+				return getEbayApplicationToken({ options, keys: ctx.keys });
+			}
 			if (ctx.authType === 'oauth_2')
 				return getOAuthAccessToken(ctx, {
 					plugin: 'ebay',

@@ -5,7 +5,7 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
-import { ebayOAuth, resolveEbayTarget } from '../auth';
+import { getEbayApplicationToken, resolveEbayTarget } from '../auth';
 import type { EbayContext } from '../index';
 
 const bodySchema = z.looseObject({
@@ -21,14 +21,14 @@ const bodySchema = z.looseObject({
 const signatureSchema = z.object({
 	kid: z.string().regex(/^[a-zA-Z0-9_-]{1,120}$/),
 	alg: z.string().regex(/^ecdsa$/i),
-	digest: z.string().regex(/^sha256$/i),
+	digest: z.string().regex(/^sha1$/i),
 	signature: z
 		.string()
 		.regex(/^[A-Za-z0-9+/]+={0,2}$/)
 		.max(256),
 });
 const challengeSchema = z.looseObject({
-	challengeCode: z.string().min(1).max(512),
+	challenge_code: z.string().min(1).max(512),
 });
 type Notice = z.infer<typeof bodySchema>;
 type Challenge = z.infer<typeof challengeSchema>;
@@ -93,43 +93,11 @@ async function fetchVerificationKey(
 	const cacheKey = `${base}/${keyId}`;
 	const cached = publicKeys.get(cacheKey);
 	if (cached && cached.expires > Date.now()) return cached.value;
-	const provided =
-		ctx.options.notificationClientId && ctx.options.notificationClientSecret;
-	const credentials = provided
-		? {
-				client_id: ctx.options.notificationClientId,
-				client_secret: ctx.options.notificationClientSecret,
-			}
-		: ctx.keys && 'get_integration_credentials' in ctx.keys
-			? await ctx.keys.get_integration_credentials()
-			: {};
-	if (!credentials.client_id || !credentials.client_secret) {
-		throw new Error(
-			'Configure eBay application credentials for notification verification',
-		);
-	}
+	const token = await getEbayApplicationToken(ctx);
 	const options = {
 		redirect: 'error',
 		signal: AbortSignal.timeout(10_000),
 	} as const;
-	const oauth = await fetch(ebayOAuth(ctx.options).tokenUrl, {
-		...options,
-		method: 'POST',
-		headers: {
-			Authorization: `Basic ${Buffer.from(`${credentials.client_id}:${credentials.client_secret}`).toString('base64')}`,
-		},
-		body: new URLSearchParams({
-			grant_type: 'client_credentials',
-			scope: 'https://api.ebay.com/oauth/api_scope',
-		}),
-	});
-	if (!oauth.ok)
-		throw new Error(
-			`eBay notification authentication failed (${oauth.status})`,
-		);
-	const token = z
-		.object({ access_token: z.string().min(1) })
-		.parse(await oauth.json()).access_token;
 	const response = await fetch(
 		`${base}/commerce/notification/v1/public_key/${encodeURIComponent(keyId)}`,
 		{
@@ -142,9 +110,12 @@ async function fetchVerificationKey(
 	const { key } = z
 		.object({ key: z.string().min(1) })
 		.parse(await response.json());
-	const value = key.startsWith('-----BEGIN PUBLIC KEY-----')
-		? key
-		: `-----BEGIN PUBLIC KEY-----\n${key}\n-----END PUBLIC KEY-----`;
+	const encoded = key
+		.replace(/^-----BEGIN PUBLIC KEY-----/, '')
+		.replace(/-----END PUBLIC KEY-----$/, '')
+		.replace(/\s/g, '');
+	const value = `-----BEGIN PUBLIC KEY-----\n${encoded}\n-----END PUBLIC KEY-----`;
+	createPublicKey(value);
 	if (publicKeys.size >= 128) {
 		const oldest = publicKeys.keys().next().value;
 		if (oldest) publicKeys.delete(oldest);
@@ -171,7 +142,7 @@ const receive: CorsairWebhook<EbayContext, Notice, Notice> = {
 			if (
 				key.asymmetricKeyType !== 'ec' ||
 				!verify(
-					'sha256',
+					'sha1',
 					Buffer.from(request.rawBody),
 					key,
 					Buffer.from(signature.signature, 'base64'),
@@ -201,7 +172,7 @@ const verifyEndpoint: CorsairWebhook<
 	match: (request) =>
 		!readSignature(request.headers) && matchEbayWebhook(request),
 	handler: async (ctx, request) => {
-		const value = challenge(request.query)?.challengeCode;
+		const value = challenge(request.query)?.challenge_code;
 		const endpoint = ctx.options.notificationEndpoint;
 		if (!value || !endpoint || !ctx.key) {
 			return {

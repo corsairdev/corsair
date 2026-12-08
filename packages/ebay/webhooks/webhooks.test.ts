@@ -1,5 +1,10 @@
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import type { EbayContext } from '../index';
+import type {
+	EbayContext,
+	EbayKeyBuilderContext,
+	EbayPluginOptions,
+} from '../index';
+import { ebay } from '../index';
 import { ebayWebhooks, matchEbayTenantWebhook } from './index';
 
 const endpoint =
@@ -14,11 +19,11 @@ it('answers the endpoint challenge using the exact destination URL', async () =>
 		options,
 	} as EbayContext;
 	const query = {
-		challengeCode: 'sample-challenge',
+		challenge_code: 'sample-challenge',
 		ebay_destination_id: 'destination01',
 	};
 	const expected = createHash('sha256')
-		.update(`${query.challengeCode}${ctx.key}${endpoint}`)
+		.update(`${query.challenge_code}${ctx.key}${endpoint}`)
 		.digest('hex');
 	expect(matchEbayTenantWebhook({ body: {}, headers: {}, query })).toEqual({
 		linkType: 'ebay_destination_id',
@@ -44,7 +49,7 @@ it('looks up the eBay verification key and rejects any altered notification byte
 		notification: { notificationId: 'delivery123', data: identity },
 	};
 	const rawBody = JSON.stringify(payload);
-	const signed = sign('sha256', Buffer.from(rawBody), pair.privateKey).toString(
+	const signed = sign('sha1', Buffer.from(rawBody), pair.privateKey).toString(
 		'base64',
 	);
 	const headers = {
@@ -52,7 +57,7 @@ it('looks up the eBay verification key and rejects any altered notification byte
 			JSON.stringify({
 				kid: 'key-fixture-1',
 				alg: 'ecdsa',
-				digest: 'sha256',
+				digest: 'SHA1',
 				signature: signed,
 			}),
 		).toString('base64'),
@@ -72,7 +77,9 @@ it('looks up the eBay verification key and rejects any altered notification byte
 		)
 		.mockResolvedValueOnce(
 			Response.json({
-				key: pair.publicKey.export({ type: 'spki', format: 'pem' }),
+				key: String(
+					pair.publicKey.export({ type: 'spki', format: 'pem' }),
+				).replace(/\n/g, ''),
 			}),
 		);
 	expect(matchEbayTenantWebhook({ body: rawBody, headers })).toEqual({
@@ -97,4 +104,67 @@ it('looks up the eBay verification key and rejects any altered notification byte
 			rawBody: rawBody + ' ',
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 412 });
+});
+
+it('uses the application grant for destination creation on a seller connection', async () => {
+	const plugin = ebay<EbayPluginOptions>({
+		sandbox: true,
+		notificationClientId: 'fixture-app',
+		notificationClientSecret: 'fixture-app-secret',
+	});
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json({ access_token: 'fixture-application-token' }),
+		);
+	await expect(
+		plugin.keyBuilder!(
+			{
+				authType: 'oauth_2',
+				options: plugin.options ?? {},
+				tenantId: 'seller',
+				meteredOperationId: 'destination.create',
+				keys: {} as Extract<
+					EbayKeyBuilderContext,
+					{ authType: 'oauth_2' }
+				>['keys'],
+			},
+			'endpoint',
+		),
+	).resolves.toBe('fixture-application-token');
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.sandbox.ebay.com/identity/v1/oauth2/token',
+		expect.objectContaining({
+			method: 'POST',
+			body: new URLSearchParams({
+				grant_type: 'client_credentials',
+				scope: 'https://api.ebay.com/oauth/api_scope',
+			}),
+		}),
+	);
+});
+
+it('links the OAuth seller using the identity response', async () => {
+	const plugin = ebay({ sandbox: true });
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json({ userId: 'seller-opaque-id', username: 'ignored' }),
+		);
+	await expect(
+		plugin.oauthWebhookTenantLinkResolver?.({
+			access_token: 'seller-access-fixture',
+			token_type: 'Bearer',
+			expires_in: 7200,
+		}),
+	).resolves.toEqual({
+		linkType: 'ebay_user_id',
+		externalId: 'seller-opaque-id',
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://apiz.sandbox.ebay.com/commerce/identity/v1/user/',
+		expect.objectContaining({
+			headers: { Authorization: 'Bearer seller-access-fixture' },
+		}),
+	);
 });
