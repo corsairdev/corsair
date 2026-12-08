@@ -145,7 +145,7 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 			if (source === 'webhook') {
 				const signingKey =
 					(!ctx.tenantId || ctx.tenantId === 'default'
-						? options.key
+						? options.key || undefined
 						: undefined) ??
 					(await tryGetStoredKey(() => ctx.keys?.get_api_key()));
 				if (!signingKey)

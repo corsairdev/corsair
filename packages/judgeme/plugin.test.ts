@@ -62,6 +62,10 @@ describe('judgeme plugin', () => {
 		await expect(getKey({ tenantId: 'shop-b', keys }, 'webhook')).resolves.toBe(
 			'stored-fixture',
 		);
+		const emptyOverride = keyBuilderOf(judgeme({ key: '' }));
+		await expect(
+			emptyOverride({ tenantId: 'default', keys }, 'webhook'),
+		).resolves.toBe('stored-fixture');
 	});
 
 	it('reads the stored key', async () => {
