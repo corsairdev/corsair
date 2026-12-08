@@ -682,7 +682,10 @@ export type AircallOperationInputs = {
 
 export type AircallOperationOutputs = {
 	'calls.archive': AircallJsonValue;
-	'calls.comment': AircallJsonValue;
+	'calls.comment': {
+		/** Aircall accepted the call; it answered with no body. */
+		success: true;
+	};
 	'calls.dial': {
 		/** Aircall accepted the call; it answered with no body. */
 		success: true;
@@ -1171,8 +1174,14 @@ export type AircallOperationOutputs = {
 			voicemail_short_url?: string | null;
 		}> | null;
 	};
-	'calls.sendInsightCards': AircallJsonValue;
-	'calls.tag': AircallJsonValue;
+	'calls.sendInsightCards': {
+		/** Aircall accepted the call; it answered with no body. */
+		success: true;
+	};
+	'calls.tag': {
+		/** Aircall accepted the call; it answered with no body. */
+		success: true;
+	};
 	'calls.transfer': {
 		/** Aircall accepted the call; it answered with no body. */
 		success: true;
@@ -1640,7 +1649,10 @@ export type AircallOperationOutputs = {
 			value?: string | null;
 		} | null;
 	};
-	'recording.deleteMany': AircallJsonValue;
+	'recording.deleteMany': {
+		/** Aircall accepted the call; it answered with no body. */
+		success: true;
+	};
 	'tags.create': {
 		tag?: {
 			id?: number | null;
@@ -1894,7 +1906,10 @@ export type AircallOperationOutputs = {
 			substatus?: string | null;
 		} | null;
 	};
-	'voicemail.deleteMany': AircallJsonValue;
+	'voicemail.deleteMany': {
+		/** Aircall accepted the call; it answered with no body. */
+		success: true;
+	};
 	'webhooks.create': {
 		webhook?: {
 			webhook_id?: string | null;

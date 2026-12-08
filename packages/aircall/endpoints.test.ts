@@ -495,3 +495,45 @@ it.each([200, 204])(
 		expect(new URL(calls[0]?.url ?? '').pathname).toBe('/v1/teams/679');
 	},
 );
+
+it.each([
+	[
+		'calls.comment',
+		{ id: 812, content: 'Follow up next week.' },
+		201,
+		'POST',
+		'/v1/calls/812/comments',
+	],
+	['calls.tag', { id: 812, tags: [545] }, 201, 'POST', '/v1/calls/812/tags'],
+	[
+		'calls.sendInsightCards',
+		{ id: 812, contents: [{ type: 'title', text: 'Support' }] },
+		201,
+		'POST',
+		'/v1/calls/812/insight_cards',
+	],
+	[
+		'recording.deleteMany',
+		{ id: 812 },
+		200,
+		'DELETE',
+		'/v1/calls/812/recording',
+	],
+	[
+		'voicemail.deleteMany',
+		{ id: 812 },
+		200,
+		'DELETE',
+		'/v1/calls/812/voicemail',
+	],
+] as const)(
+	'accepts the documented empty response for %s',
+	async (id, args, status, method, path) => {
+		reply(status, undefined);
+		await expect(endpointFor(id)(ctx(), args)).resolves.toEqual({
+			success: true,
+		});
+		expect(calls[0]?.method).toBe(method);
+		expect(new URL(calls[0]?.url ?? '').pathname).toBe(path);
+	},
+);
