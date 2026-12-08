@@ -301,7 +301,7 @@ const EXACTLY_ONE: Readonly<Record<string, readonly string[]>> = {
 	'domain.listPaidAds': ['keyword', 'domain'],
 };
 
-/** Fields SE Ranking reads only as a pair: a lone year returns current rankings. */
+/** Fields the plugin requires as a pair: SE Ranking answers a lone year with current rankings. */
 const TOGETHER: Readonly<Record<string, readonly string[]>> = {
 	'domain.listKeywords': ['year', 'month'],
 };

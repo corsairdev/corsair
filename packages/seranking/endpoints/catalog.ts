@@ -461,7 +461,7 @@ export const serankingEndpointMeta = {
 	'domain.listKeywords': {
 		riskLevel: 'read',
 		description:
-			'Returns the keywords a domain (or a specific URL) ranks for in a regional database, organic or paid. Supports historical month-by-month snapshots, advanced filtering across keyword properties, SERP-feature presence, search intent, and traffic share. Cost: current snapshot (no year / month) — 100 credits per request; keyword history (past year + month) — 5 credits per returned keyword, no per-request charge. See Historical snapshots (year / month) below.. Pass exactly one of domain and url, and year and month together or neither (a lone year returns current rankings). With year and month the answer comes from the historical store: prev_pos becomes previous_position, volume and traffic are strings, intents are long names, and total_sites and block_type are absent.',
+			'Returns the keywords a domain (or a specific URL) ranks for in a regional database, organic or paid. Supports historical month-by-month snapshots, advanced filtering across keyword properties, SERP-feature presence, search intent, and traffic share. Cost: current snapshot (no year / month) — 100 credits per request; keyword history (past year + month) — 5 credits per returned keyword, no per-request charge. See Historical snapshots (year / month) below.. Pass exactly one of domain and url, and year and month together or neither; leave both out for current rankings. With year and month the answer comes from the historical store: prev_pos becomes previous_position, volume and traffic are strings, intents are long names, and total_sites and block_type are absent.',
 	},
 	'domain.listPages': {
 		riskLevel: 'read',
@@ -501,7 +501,7 @@ export const serankingEndpointMeta = {
 	'serp.addTasks': {
 		riskLevel: 'read',
 		description:
-			'Adds one or more search queries to the queue for SERP collection. Each task returns SERP results for the specified keywords, retrievable via the Get standard SERP results or Get advanced SERP results endpoints. Cost: 10 credits per keyword. Pass location_id or google_ads_location_id (serp.listLocations). The answer is one task per keyword; read results with serp.getResults once is_completed is true. Results are kept for 24 hours.',
+			'Adds one or more search queries to the queue for SERP collection. Each task returns SERP results for the specified keywords, retrievable via the Get standard SERP results or Get advanced SERP results endpoints. Cost: 10 credits per keyword. Pass location_id or google_ads_location_id (serp.listLocations). The answer is one task per keyword; poll serp.listTasks until that task has is_completed true, then read serp.getResults. Results are kept for 24 hours.',
 	},
 	'serp.getAdvancedResults': {
 		riskLevel: 'read',
