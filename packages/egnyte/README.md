@@ -64,24 +64,22 @@ pnpm add @corsair-dev/egnyte
 | `files.deleteById` | `egnyte.api.files.deleteById` | `destructive` | Delete a file or folder by ID. |
 | `files.download` | `egnyte.api.files.download` | `read` | Download file content by path. |
 | `files.downloadById` | `egnyte.api.files.downloadById` | `read` | Download file content by file ID. |
+| `files.fileMetadata.get` | `egnyte.api.files.fileMetadata.get` | `read` | Get metadata values for a file or file version. |
+| `files.fileMetadata.replace` | `egnyte.api.files.fileMetadata.replace` | `write` | Set metadata values on a file or file version. |
+| `files.folderMetadata.get` | `egnyte.api.files.folderMetadata.get` | `read` | Get metadata values for a folder. |
+| `files.folderMetadata.replace` | `egnyte.api.files.folderMetadata.replace` | `write` | Set metadata values on a folder. |
 | `files.get` | `egnyte.api.files.get` | `read` | Retrieve file or folder metadata. |
 | `files.getById` | `egnyte.api.files.getById` | `read` | Retrieve file or folder metadata by ID. |
 | `files.getFolderStats` | `egnyte.api.files.getFolderStats` | `read` | Get folder statistics by ID. |
 | `files.perform` | `egnyte.api.files.perform` | `write` | Perform a file or folder operation. |
 | `files.performById` | `egnyte.api.files.performById` | `write` | Perform a file or folder operation by ID. |
+| `files.trash.create` | `egnyte.api.files.trash.create` | `destructive` | Restore or Permanently Delete Items from Trash. |
+| `files.trash.list` | `egnyte.api.files.trash.list` | `read` | List Trash Contents (v2). |
+| `files.trashTotalcount.get` | `egnyte.api.files.trashTotalcount.get` | `read` | Get Trash Total Count. |
 | `files.updateOptions` | `egnyte.api.files.updateOptions` | `write` | Modify folder options. |
 | `files.upload` | `egnyte.api.files.upload` | `write` | Upload file content by path. |
 | `files.uploadChunk` | `egnyte.api.files.uploadChunk` | `write` | Chunked upload by path. |
 | `files.uploadChunkById` | `egnyte.api.files.uploadChunkById` | `write` | Chunked upload by file ID. |
-| `fs.create` | `egnyte.api.fs.create` | `write` | Perform a file or folder operation (v2). |
-| `fs.get` | `egnyte.api.fs.get` | `read` | Retrieve file or folder metadata (v2). |
-| `fs.idsFileProperties.get` | `egnyte.api.fs.idsFileProperties.get` | `read` | Get metadata values for a file or file version. |
-| `fs.idsFileProperties.replace` | `egnyte.api.fs.idsFileProperties.replace` | `write` | Set metadata values on a file or file version. |
-| `fs.idsFolderProperties.get` | `egnyte.api.fs.idsFolderProperties.get` | `read` | Get metadata values for a folder. |
-| `fs.idsFolderProperties.replace` | `egnyte.api.fs.idsFolderProperties.replace` | `write` | Set metadata values on a folder. |
-| `fs.trash.create` | `egnyte.api.fs.trash.create` | `destructive` | Restore or Permanently Delete Items from Trash. |
-| `fs.trash.list` | `egnyte.api.fs.trash.list` | `read` | List Trash Contents (v2). |
-| `fs.trashTotalcount.get` | `egnyte.api.fs.trashTotalcount.get` | `read` | Get Trash Total Count. |
 | `groups.create` | `egnyte.api.groups.create` | `destructive` | Create a group (POST /pubapi/v2/groups). |
 | `groups.delete` | `egnyte.api.groups.delete` | `destructive` | Delete a group (DELETE /pubapi/v2/groups/{groupId}). |
 | `groups.get` | `egnyte.api.groups.get` | `read` | Get group details (GET /pubapi/v2/groups/{groupId}). |
@@ -91,12 +89,9 @@ pnpm add @corsair-dev/egnyte
 | `hybridSearch.create` | `egnyte.api.hybridSearch.create` | `read` | Hybrid semantic and keyword search. |
 | `insights.files.list` | `egnyte.api.insights.files.list` | `read` | List recently accessed files. |
 | `links.create` | `egnyte.api.links.create` | `destructive` | Create a link (POST /pubapi/v1/links). |
-| `links.createWithDetails` | `egnyte.api.links.createWithDetails` | `destructive` | Create a link (v2) (POST /pubapi/v2/links). |
 | `links.delete` | `egnyte.api.links.delete` | `destructive` | Delete a link (DELETE /pubapi/v1/links/{linkId}). |
 | `links.get` | `egnyte.api.links.get` | `read` | Get link details (GET /pubapi/v1/links/{linkId}). |
-| `links.getDetails` | `egnyte.api.links.getDetails` | `read` | Get link details (v2). |
 | `links.list` | `egnyte.api.links.list` | `read` | List links (v2) (GET /pubapi/v2/links). |
-| `links.listIds` | `egnyte.api.links.listIds` | `read` | List links (GET /pubapi/v1/links). |
 | `notes.create` | `egnyte.api.notes.create` | `write` | Add Comment (POST /pubapi/v1/notes). |
 | `notes.deleteByNoteId` | `egnyte.api.notes.deleteByNoteId` | `destructive` | Delete a comment (DELETE /pubapi/v1/notes/{noteId}). |
 | `notes.deleteByUUID` | `egnyte.api.notes.deleteByUUID` | `destructive` | Delete Comment (DELETE /pubapi/v1/notes/{UUID}). |
@@ -122,14 +117,14 @@ pnpm add @corsair-dev/egnyte
 | `properties.namespace.update` | `egnyte.api.properties.namespace.update` | `write` | Update namespace attributes. |
 | `properties.namespaceKeys.create` | `egnyte.api.properties.namespaceKeys.create` | `write` | Create a metadata key. |
 | `properties.namespaceKeys.delete` | `egnyte.api.properties.namespaceKeys.delete` | `destructive` | Delete a metadata key. |
-| `properties.namespaceKeys.update` | `egnyte.api.properties.namespaceKeys.update` | `write` | Update a metadata key. |
-| `properties.namespaceKeysData.update` | `egnyte.api.properties.namespaceKeysData.update` | `write` | Delete data for a single key. |
-| `properties.namespaceKeysData.updateMany` | `egnyte.api.properties.namespaceKeysData.updateMany` | `write` | Delete data for multiple keys. |
+| `properties.namespaceKeys.update` | `egnyte.api.properties.namespaceKeys.update` | `destructive` | Update a metadata key. |
+| `properties.namespaceKeysData.delete` | `egnyte.api.properties.namespaceKeysData.delete` | `destructive` | Delete data for a single key. |
+| `properties.namespaceKeysData.deleteMany` | `egnyte.api.properties.namespaceKeysData.deleteMany` | `destructive` | Delete data for multiple keys. |
 | `properties.projectTagCustomFields.create` | `egnyte.api.properties.projectTagCustomFields.create` | `write` | Create a custom field definition. |
 | `properties.projectTagCustomFields.delete` | `egnyte.api.properties.projectTagCustomFields.delete` | `destructive` | Delete a custom field definition. |
 | `properties.projectTagCustomFields.list` | `egnyte.api.properties.projectTagCustomFields.list` | `read` | List all custom field definitions. |
 | `properties.projectTagCustomFields.update` | `egnyte.api.properties.projectTagCustomFields.update` | `write` | Update a custom field definition. |
-| `properties.projectTagCustomFieldsData.update` | `egnyte.api.properties.projectTagCustomFieldsData.update` | `write` | Delete custom field definition data. |
+| `properties.projectTagCustomFieldsData.update` | `egnyte.api.properties.projectTagCustomFieldsData.update` | `destructive` | Delete custom field definition data. |
 | `scim.groups.create` | `egnyte.api.scim.groups.create` | `write` | Create group (POST /pubapi/scim/v2/Groups). |
 | `scim.groups.get` | `egnyte.api.scim.groups.get` | `read` | Get group (GET /pubapi/scim/v2/Groups/{groupId}). |
 | `scim.groups.replace` | `egnyte.api.scim.groups.replace` | `write` | Replace group (PUT /pubapi/scim/v2/Groups/{groupId}). |
@@ -152,7 +147,7 @@ pnpm add @corsair-dev/egnyte
 | `users.update` | `egnyte.api.users.update` | `destructive` | Update a user (PATCH /pubapi/v2/users/{id}). |
 | `webhooks.create` | `egnyte.api.webhooks.create` | `write` | Register a webhook (POST /pubapi/v1/webhooks). |
 | `webhooks.delete` | `egnyte.api.webhooks.delete` | `destructive` | Unregister a webhook. |
-| `webhooks.get` | `egnyte.api.webhooks.get` | `read` | Get webhook details. |
+| `webhooks.get` | `egnyte.api.webhooks.get` | `destructive` | Get webhook details. |
 | `webhooks.getStatus` | `egnyte.api.webhooks.getStatus` | `read` | Get webhook status (GET /pubapi/v1/webhooks/{webhookId}/status). |
 | `webhooks.list` | `egnyte.api.webhooks.list` | `read` | List registered webhooks. |
 | `webhooks.replace` | `egnyte.api.webhooks.replace` | `write` | Update a webhook (PUT /pubapi/v1/webhooks/{webhookId}). |
