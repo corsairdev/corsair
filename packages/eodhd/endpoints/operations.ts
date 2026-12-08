@@ -440,8 +440,7 @@ export function createEodhdOperation<Id extends EodhdOperationId>(
 		}
 
 		const fundamentals =
-			id === 'fundamentals.getFundamentalData' ||
-			id === 'fundamentals.getExtended';
+			id === 'fundamentals.get' || id === 'fundamentals.getExtended';
 		if (
 			fundamentals &&
 			typeof query.filter === 'string' &&

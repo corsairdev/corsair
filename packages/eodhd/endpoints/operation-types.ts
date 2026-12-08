@@ -43,13 +43,13 @@ export const EODHD_OPERATION_IDS = [
 	'exchanges.list',
 	'exchanges.listMarketDetails',
 	'exchanges.listSymbols',
-	'fundamentals.getBulkFundamentals',
+	'fundamentals.listBulk',
 	'fundamentals.getExtended',
-	'fundamentals.getFundamentalData',
+	'fundamentals.get',
 	'fundamentals.listBulkExtended',
-	'logos.getTickerLogo',
-	'logos.getTickerLogoSvg',
-	'news.getFinancialNews',
+	'logos.download',
+	'logos.downloadSvg',
+	'news.list',
 	'news.getNewsWordWeights',
 	'news.getSentimentData',
 	'prices.getBulkEod',
@@ -60,8 +60,8 @@ export const EODHD_OPERATION_IDS = [
 	'prices.getTickData',
 	'prices.getUSQuoteDelayed',
 	'rates.getFundingStressSpreads',
-	'rates.getPolicyRates',
-	'rates.getReferenceRates',
+	'rates.listPolicy',
+	'rates.listReference',
 	'realEstate.getRealEstateCountries',
 	'realEstate.getRealEstateDetailedPrices',
 	'realEstate.getRealEstateDetailedSeries',
@@ -951,7 +951,7 @@ export type EodhdOperationInputs = {
 		/** Filter by ticker type. Options: 'common_stock', 'preferred_stock', 'stock', 'etf', 'fund'. */
 		type?: 'common_stock' | 'preferred_stock' | 'stock' | 'etf' | 'fund';
 	};
-	'fundamentals.getBulkFundamentals': {
+	'fundamentals.listBulk': {
 		/** Exchange code (e.g., 'US', 'LSE', 'TO'). */
 		EXCHANGE: string;
 		/** Comma-separated list of symbols to filter (e.g., 'AAPL,MSFT,GOOGL'). */
@@ -979,7 +979,7 @@ export type EodhdOperationInputs = {
 		/** Set to 1 to bypass cache and get fresh data. */
 		no_cache?: 0 | 1;
 	};
-	'fundamentals.getFundamentalData': {
+	'fundamentals.get': {
 		/** The ticker symbol in the format SYMBOL.EXCHANGE, e.g., 'AAPL.US' for Apple Inc. on NASDAQ. */
 		ticker: string;
 		/** Filter parameter to specify data section and optional sub-sections, e.g., `Financials::Balance_Sheet::quarterly::2024-06-30`. Supported sections include General, Highlights, Valuation, SharesStats, Technicals, SplitsDividends, AnalystRatings, Holders, InsiderTransactions, ESGScores,… */
@@ -1007,15 +1007,15 @@ export type EodhdOperationInputs = {
 		/** API version for response format. */
 		version?: number;
 	};
-	'logos.getTickerLogo': {
+	'logos.download': {
 		/** Ticker with exchange, e.g., AAPL.US */
 		symbol: string;
 	};
-	'logos.getTickerLogoSvg': {
+	'logos.downloadSvg': {
 		/** Ticker with exchange, e.g., AAPL.US */
 		symbol: string;
 	};
-	'news.getFinancialNews': {
+	'news.list': {
 		/** Ticker code to get news for (e.g., 'AAPL.US'). Required if 't' is not provided. */
 		s?: string;
 		/** Tag to get news on a given topic. Required if 's' is not provided. */
@@ -1127,7 +1127,7 @@ export type EodhdOperationInputs = {
 		/** End date (YYYY-MM-DD). */
 		filterTo?: string;
 	};
-	'rates.getPolicyRates': {
+	'rates.listPolicy': {
 		/** Filter by policy rate code. */
 		filterCode?: string;
 		/** Filter by country. */
@@ -1143,7 +1143,7 @@ export type EodhdOperationInputs = {
 		/** Number of records per page. Default 20, maximum 100. */
 		pageLimit?: number;
 	};
-	'rates.getReferenceRates': {
+	'rates.listReference': {
 		/** Filter by reference rate code (e.g., 'SOFR'). */
 		filterCode?: string;
 		/** Filter by currency. */
@@ -1823,7 +1823,7 @@ export type EodhdOperationOutputs = {
 		/** ISIN code if available. */
 		Isin?: string | null;
 	}>;
-	'fundamentals.getBulkFundamentals': Array<{
+	'fundamentals.listBulk': Array<{
 		General?: {
 			Code?: string | null;
 			Name?: string | null;
@@ -2133,7 +2133,7 @@ export type EodhdOperationOutputs = {
 				| boolean
 		  )
 		| null;
-	'fundamentals.getFundamentalData':
+	'fundamentals.get':
 		| (
 				| {
 						/** General company information */
@@ -2416,9 +2416,9 @@ export type EodhdOperationOutputs = {
 			ForwardPE?: number | null;
 		} | null;
 	}>;
-	'logos.getTickerLogo': FileOutput;
-	'logos.getTickerLogoSvg': FileOutput;
-	'news.getFinancialNews': Array<{
+	'logos.download': FileOutput;
+	'logos.downloadSvg': FileOutput;
+	'news.list': Array<{
 		date?: string | null;
 		title?: string | null;
 		content?: string | null;
@@ -2638,8 +2638,8 @@ export type EodhdOperationOutputs = {
 		} | null;
 	};
 	'rates.getFundingStressSpreads': EodhdRespGetFundingStressSpreads200ApplicationJson;
-	'rates.getPolicyRates': EodhdRespGetPolicyRates200ApplicationJson;
-	'rates.getReferenceRates': EodhdRespGetReferenceRates200ApplicationJson;
+	'rates.listPolicy': EodhdRespGetPolicyRates200ApplicationJson;
+	'rates.listReference': EodhdRespGetReferenceRates200ApplicationJson;
 	'realEstate.getRealEstateCountries': EodhdRespGetRealEstateCountries200ApplicationJson;
 	'realEstate.getRealEstateDetailedPrices': EodhdRespGetRealEstateDetailedPrices200ApplicationJson;
 	'realEstate.getRealEstateDetailedSeries': EodhdRespGetRealEstateDetailedSeries200ApplicationJson;

@@ -42,6 +42,8 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type EodhdCallContext = {
 	key: string;
+	tenantId?: string;
+	tenantId?: string;
 	options: { baseUrl?: string };
 };
 
@@ -96,7 +98,10 @@ export type EodhdRequest = {
 
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Eodhd's own. */
 export function baseUrlOf(ctx: EodhdCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined;
 	if (!configured) return EODHD_API_BASE;
 	const url = new URL(configured);
 	// The key travels in a header: plain http only to this machine (a local proxy).
@@ -172,7 +177,8 @@ export async function makeEodhdRequest(
 		throw new AuthMissingError('eodhd', 'api_key');
 	}
 	const base =
-		options.path === '/history' && !ctx.options.baseUrl
+		options.path === '/history' &&
+		((ctx.tenantId ?? 'default') !== 'default' || !ctx.options.baseUrl)
 			? 'https://ws.eodhistoricaldata.com'
 			: baseUrlOf(ctx);
 	const config = configFor(base, options.timeoutMs, options.rawPathValues);

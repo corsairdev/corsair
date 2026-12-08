@@ -52,19 +52,19 @@ export const eodhdEndpointsNested = {
 		listSymbols: op('exchanges.listSymbols'),
 	},
 	fundamentals: {
-		getBulkFundamentals: op('fundamentals.getBulkFundamentals'),
+		get: op('fundamentals.get'),
 		getExtended: op('fundamentals.getExtended'),
-		getFundamentalData: op('fundamentals.getFundamentalData'),
+		listBulk: op('fundamentals.listBulk'),
 		listBulkExtended: op('fundamentals.listBulkExtended'),
 	},
 	logos: {
-		getTickerLogo: op('logos.getTickerLogo'),
-		getTickerLogoSvg: op('logos.getTickerLogoSvg'),
+		download: op('logos.download'),
+		downloadSvg: op('logos.downloadSvg'),
 	},
 	news: {
-		getFinancialNews: op('news.getFinancialNews'),
 		getNewsWordWeights: op('news.getNewsWordWeights'),
 		getSentimentData: op('news.getSentimentData'),
+		list: op('news.list'),
 	},
 	prices: {
 		getBulkEod: op('prices.getBulkEod'),
@@ -77,8 +77,8 @@ export const eodhdEndpointsNested = {
 	},
 	rates: {
 		getFundingStressSpreads: op('rates.getFundingStressSpreads'),
-		getPolicyRates: op('rates.getPolicyRates'),
-		getReferenceRates: op('rates.getReferenceRates'),
+		listPolicy: op('rates.listPolicy'),
+		listReference: op('rates.listReference'),
 	},
 	realEstate: {
 		getRealEstateCountries: op('realEstate.getRealEstateCountries'),
@@ -177,19 +177,15 @@ export const eodhdEndpointSchemas = {
 		'exchanges.listMarketDetails',
 	),
 	'exchanges.listSymbols': eodhdSchemaEntry('exchanges.listSymbols'),
-	'fundamentals.getBulkFundamentals': eodhdSchemaEntry(
-		'fundamentals.getBulkFundamentals',
-	),
+	'fundamentals.listBulk': eodhdSchemaEntry('fundamentals.listBulk'),
 	'fundamentals.getExtended': eodhdSchemaEntry('fundamentals.getExtended'),
-	'fundamentals.getFundamentalData': eodhdSchemaEntry(
-		'fundamentals.getFundamentalData',
-	),
+	'fundamentals.get': eodhdSchemaEntry('fundamentals.get'),
 	'fundamentals.listBulkExtended': eodhdSchemaEntry(
 		'fundamentals.listBulkExtended',
 	),
-	'logos.getTickerLogo': eodhdSchemaEntry('logos.getTickerLogo'),
-	'logos.getTickerLogoSvg': eodhdSchemaEntry('logos.getTickerLogoSvg'),
-	'news.getFinancialNews': eodhdSchemaEntry('news.getFinancialNews'),
+	'logos.download': eodhdSchemaEntry('logos.download'),
+	'logos.downloadSvg': eodhdSchemaEntry('logos.downloadSvg'),
+	'news.list': eodhdSchemaEntry('news.list'),
 	'news.getNewsWordWeights': eodhdSchemaEntry('news.getNewsWordWeights'),
 	'news.getSentimentData': eodhdSchemaEntry('news.getSentimentData'),
 	'prices.getBulkEod': eodhdSchemaEntry('prices.getBulkEod'),
@@ -204,8 +200,8 @@ export const eodhdEndpointSchemas = {
 	'rates.getFundingStressSpreads': eodhdSchemaEntry(
 		'rates.getFundingStressSpreads',
 	),
-	'rates.getPolicyRates': eodhdSchemaEntry('rates.getPolicyRates'),
-	'rates.getReferenceRates': eodhdSchemaEntry('rates.getReferenceRates'),
+	'rates.listPolicy': eodhdSchemaEntry('rates.listPolicy'),
+	'rates.listReference': eodhdSchemaEntry('rates.listReference'),
 	'realEstate.getRealEstateCountries': eodhdSchemaEntry(
 		'realEstate.getRealEstateCountries',
 	),
@@ -361,7 +357,7 @@ export const eodhdEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve the list of tickers for a specific exchange.',
 	},
-	'fundamentals.getBulkFundamentals': {
+	'fundamentals.listBulk': {
 		riskLevel: 'read',
 		description: 'Retrieve bulk fundamental data for an exchange.',
 	},
@@ -370,7 +366,7 @@ export const eodhdEndpointMeta = {
 		description:
 			'Retrieve filtered fundamental data for a specific symbol (v1.1).',
 	},
-	'fundamentals.getFundamentalData': {
+	'fundamentals.get': {
 		riskLevel: 'read',
 		description: 'Retrieve filtered fundamental data for a specific symbol.',
 	},
@@ -378,15 +374,15 @@ export const eodhdEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve bulk fundamental data for an exchange (v1.1).',
 	},
-	'logos.getTickerLogo': {
+	'logos.download': {
 		riskLevel: 'read',
 		description: 'Get ticker logo (PNG).',
 	},
-	'logos.getTickerLogoSvg': {
+	'logos.downloadSvg': {
 		riskLevel: 'read',
 		description: 'Get ticker logo (SVG).',
 	},
-	'news.getFinancialNews': {
+	'news.list': {
 		riskLevel: 'read',
 		description: 'Retrieve financial news articles.',
 	},
@@ -431,11 +427,11 @@ export const eodhdEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get funding-stress spreads.',
 	},
-	'rates.getPolicyRates': {
+	'rates.listPolicy': {
 		riskLevel: 'read',
 		description: 'Get central bank policy rates.',
 	},
-	'rates.getReferenceRates': {
+	'rates.listReference': {
 		riskLevel: 'read',
 		description: 'Get reference interest rates.',
 	},

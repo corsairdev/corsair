@@ -248,7 +248,7 @@ it('follows a Cboe indices link using the account token', async () => {
 });
 
 it.each([
-	{ path: 'fundamentals', call: api.fundamentals.getFundamentalData },
+	{ path: 'fundamentals', call: api.fundamentals.get },
 	{ path: 'v1.1/fundamentals', call: api.fundamentals.getExtended },
 ])(
 	'preserves EODHD keyed statements and a selected scalar on /$path',
@@ -294,7 +294,7 @@ it('omits blank filters and validates the full result as JSON', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ General: { Code: 'AAPL' } }));
 	await expect(
-		api.fundamentals.getFundamentalData({ ticker: 'AAPL.US', filter: ' ' }),
+		api.fundamentals.get({ ticker: 'AAPL.US', filter: ' ' }),
 	).resolves.toMatchObject({ General: { Code: 'AAPL' } });
 	expect(
 		new URL(String(request.mock.calls[0]?.[0])).searchParams.has('filter'),
@@ -309,10 +309,6 @@ it('distinguishes a JSON scalar from a proxy text response', async () => {
 		)
 		.mockResolvedValueOnce(Response.json('AAPL'));
 	const input = { ticker: 'AAPL.US', filter: 'General::Code' };
-	await expect(api.fundamentals.getFundamentalData(input)).rejects.toThrow(
-		'not JSON',
-	);
-	await expect(api.fundamentals.getFundamentalData(input)).resolves.toBe(
-		'AAPL',
-	);
+	await expect(api.fundamentals.get(input)).rejects.toThrow('not JSON');
+	await expect(api.fundamentals.get(input)).resolves.toBe('AAPL');
 });

@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { eodhdEndpointMeta } from './endpoints/catalog';
 import {
 	EodhdManifestSchema,
@@ -113,7 +114,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getEodhdInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [

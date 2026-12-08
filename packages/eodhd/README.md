@@ -40,15 +40,15 @@ pnpm add @corsair-dev/eodhd
 | `exchanges.list` | `eodhd.api.exchanges.list` | `read` | List supported exchanges. |
 | `exchanges.listMarketDetails` | `eodhd.api.exchanges.listMarketDetails` | `read` | List available exchanges (v2). |
 | `exchanges.listSymbols` | `eodhd.api.exchanges.listSymbols` | `read` | Retrieve the list of tickers for a specific exchange. |
-| `fundamentals.getBulkFundamentals` | `eodhd.api.fundamentals.getBulkFundamentals` | `read` | Retrieve bulk fundamental data for an exchange. |
+| `fundamentals.get` | `eodhd.api.fundamentals.get` | `read` | Retrieve filtered fundamental data for a specific symbol. |
 | `fundamentals.getExtended` | `eodhd.api.fundamentals.getExtended` | `read` | Retrieve filtered fundamental data for a specific symbol (v1.1). |
-| `fundamentals.getFundamentalData` | `eodhd.api.fundamentals.getFundamentalData` | `read` | Retrieve filtered fundamental data for a specific symbol. |
+| `fundamentals.listBulk` | `eodhd.api.fundamentals.listBulk` | `read` | Retrieve bulk fundamental data for an exchange. |
 | `fundamentals.listBulkExtended` | `eodhd.api.fundamentals.listBulkExtended` | `read` | Retrieve bulk fundamental data for an exchange (v1.1). |
-| `logos.getTickerLogo` | `eodhd.api.logos.getTickerLogo` | `read` | Get ticker logo (PNG). |
-| `logos.getTickerLogoSvg` | `eodhd.api.logos.getTickerLogoSvg` | `read` | Get ticker logo (SVG). |
-| `news.getFinancialNews` | `eodhd.api.news.getFinancialNews` | `read` | Retrieve financial news articles. |
+| `logos.download` | `eodhd.api.logos.download` | `read` | Get ticker logo (PNG). |
+| `logos.downloadSvg` | `eodhd.api.logos.downloadSvg` | `read` | Get ticker logo (SVG). |
 | `news.getNewsWordWeights` | `eodhd.api.news.getNewsWordWeights` | `read` | Top weighted news keywords for a ticker. |
 | `news.getSentimentData` | `eodhd.api.news.getSentimentData` | `read` | Retrieve market news sentiment data. |
+| `news.list` | `eodhd.api.news.list` | `read` | Retrieve financial news articles. |
 | `prices.getBulkEod` | `eodhd.api.prices.getBulkEod` | `read` | Retrieve bulk EOD, splits, or dividends data. |
 | `prices.getDelayedQuotes` | `eodhd.api.prices.getDelayedQuotes` | `read` | Retrieve delayed real-time stock prices. |
 | `prices.getEod` | `eodhd.api.prices.getEod` | `read` | Retrieve end-of-day historical price data. |
@@ -57,8 +57,8 @@ pnpm add @corsair-dev/eodhd
 | `prices.getTickData` | `eodhd.api.prices.getTickData` | `read` | Retrieve historical tick data. |
 | `prices.getUSQuoteDelayed` | `eodhd.api.prices.getUSQuoteDelayed` | `read` | Get US delayed stock quotes. |
 | `rates.getFundingStressSpreads` | `eodhd.api.rates.getFundingStressSpreads` | `read` | Get funding-stress spreads. |
-| `rates.getPolicyRates` | `eodhd.api.rates.getPolicyRates` | `read` | Get central bank policy rates. |
-| `rates.getReferenceRates` | `eodhd.api.rates.getReferenceRates` | `read` | Get reference interest rates. |
+| `rates.listPolicy` | `eodhd.api.rates.listPolicy` | `read` | Get central bank policy rates. |
+| `rates.listReference` | `eodhd.api.rates.listReference` | `read` | Get reference interest rates. |
 | `realEstate.getRealEstateCountries` | `eodhd.api.realEstate.getRealEstateCountries` | `read` | List covered real estate countries. |
 | `realEstate.getRealEstateDetailedPrices` | `eodhd.api.realEstate.getRealEstateDetailedPrices` | `read` | Get detailed real estate property prices. |
 | `realEstate.getRealEstateDetailedSeries` | `eodhd.api.realEstate.getRealEstateDetailedSeries` | `read` | List available detailed real estate series. |
