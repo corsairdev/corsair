@@ -406,3 +406,24 @@ describe('errors', () => {
 		).rejects.toThrow(/not text/);
 	});
 });
+
+it('rejects an empty project member selection before sending a delete', async () => {
+	await expect(
+		endpointFor('projectMembers.deleteMany')(ctx(), {
+			id: 'project-1',
+			person_id: [],
+		}),
+	).rejects.toThrow('person_id');
+	expect(calls).toHaveLength(0);
+});
+
+it('sends employment date filters in the query string', async () => {
+	reply(200, {});
+	await endpointFor('employments.list')(ctx(), {
+		person_id: '1',
+		'updated_at.gt': '2026-12-01T00:00:00Z',
+	});
+	expect(new URL(calls[0]?.url ?? '').searchParams.get('updated_at.gt')).toBe(
+		'2026-12-01T00:00:00Z',
+	);
+});
