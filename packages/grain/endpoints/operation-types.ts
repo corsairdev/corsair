@@ -61,6 +61,16 @@ export const GRAIN_OPERATION_IDS = [
 
 export type GrainOperationId = (typeof GRAIN_OPERATION_IDS)[number];
 
+type GrainUploadTranscript = {
+	language?: string;
+	segments: Array<{
+		speaker_key: string;
+		start: number;
+		end: number;
+		text: string;
+	}>;
+};
+
 export type GrainOperationInputs = {
 	'clips.create': {
 		/** Recording to clip */
@@ -236,12 +246,14 @@ export type GrainOperationInputs = {
 	} & (
 		| {
 				media_type: 'video' | 'audio';
-				attributes?: Record<string, GrainJsonValue>;
+				attributes?: Record<string, GrainJsonValue> & {
+					transcript?: GrainUploadTranscript;
+				};
 		  }
 		| {
 				media_type: 'transcript';
 				attributes: Record<string, GrainJsonValue> & {
-					transcript: { language?: string; segments: GrainJsonValue[] };
+					transcript: GrainUploadTranscript;
 				};
 		  }
 	);

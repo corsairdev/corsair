@@ -487,22 +487,33 @@ export function getGrainInputSchema(
 			Record<string, unknown>
 		>;
 		if (id === 'uploads.create') {
+			const transcriptSchema = z.object({
+				language: z.string().optional(),
+				segments: z
+					.array(
+						z.object({
+							speaker_key: z.string(),
+							start: z.number().nonnegative(),
+							end: z.number().nonnegative(),
+							text: z.string(),
+						}),
+					)
+					.min(1),
+			});
 			schema = schema.refine(
 				(input) => {
-					if (input.media_type !== 'transcript') return true;
 					const attributes = input.attributes;
 					const transcript = isRecord(attributes)
 						? attributes.transcript
 						: undefined;
-					return (
-						isRecord(transcript) &&
-						Array.isArray(transcript.segments) &&
-						transcript.segments.length > 0
-					);
+					if (transcript === undefined && input.media_type !== 'transcript')
+						return true;
+					return transcriptSchema.safeParse(transcript).success;
 				},
 				{
 					path: ['attributes', 'transcript'],
-					message: 'A transcript upload requires transcript entries',
+					message:
+						'Provide transcript segments with a speaker key, start, end, and text',
 				},
 			);
 		}

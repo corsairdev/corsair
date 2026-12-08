@@ -1,5 +1,5 @@
 import { ApiError } from 'corsair/http';
-import { createGrainOperation } from './endpoints';
+import { createGrainOperation, getGrainInputSchema } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { GrainContext } from './index';
 
@@ -242,4 +242,27 @@ it('checks media types and rejects an empty recording', async () => {
 	await expect(download(context, input)).rejects.toThrow();
 	await expect(download(context, input)).rejects.toThrow();
 	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('checks each transcript segment on an upload', () => {
+	const schema = getGrainInputSchema('uploads.create');
+	expect(
+		schema.safeParse({
+			media_type: 'transcript',
+			attributes: { transcript: { segments: [null] } },
+		}).success,
+	).toBe(false);
+	expect(
+		schema.safeParse({
+			media_type: 'transcript',
+			attributes: {
+				transcript: {
+					language: 'en',
+					segments: [
+						{ speaker_key: 's1', start: 0, end: 1500, text: 'Hello there.' },
+					],
+				},
+			},
+		}).success,
+	).toBe(true);
 });
