@@ -13,10 +13,12 @@ if (!token || !region) {
 }
 const live = token && region ? test : test.skip;
 live('lists calendars with Zoho Calendar OAuth', async () => {
-	await expect(
-		makeZohoCalendarRequest(
-			{ key: token ?? '', options: { region } },
-			{ method: 'GET', path: '/api/v1/calendars' },
-		),
-	).resolves.toMatchObject({ calendars: expect.any(Array) });
+	const response = await makeZohoCalendarRequest(
+		{ key: token ?? '', options: { region } },
+		{ method: 'GET', path: '/api/v1/calendars' },
+	);
+	expect(response).toHaveProperty('calendars');
+	expect(Array.isArray((response as { calendars: unknown }).calendars)).toBe(
+		true,
+	);
 });

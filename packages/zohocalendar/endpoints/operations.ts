@@ -500,7 +500,12 @@ export function createZohoCalendarOperation<Id extends ZohoCalendarOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
-			response = result === EMPTY ? { success: true } : result;
+			if (id === 'groups.list' && (result === '' || result === undefined)) {
+				// Zoho returns an empty 200 response for accounts without group calendars.
+				response = { groups: [] };
+			} else {
+				response = result === EMPTY ? { success: true } : result;
+			}
 		}
 
 		// The output schema is built from the documented response; a body that

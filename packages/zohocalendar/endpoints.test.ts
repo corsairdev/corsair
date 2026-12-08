@@ -112,6 +112,13 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+it('returns an empty group list when Zoho responds with an empty body', async () => {
+	reply(200, undefined);
+	await expect(endpointFor('groups.list')(ctx(), {})).resolves.toEqual({
+		groups: [],
+	});
+});
+
 describe('every operation', () => {
 	it.each(zohocalendarOperations.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',
