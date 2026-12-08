@@ -501,7 +501,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 }
 
 const EMAIL_ADDRESS =
-	/(?<![A-Z0-9.!#$%&'*+\/=?^_`{|}~-])[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi;
+	/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+(@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,})?/gi;
 
 function scrubText(value: string, sent: SentString[]): string {
 	// Match against the original string so redacting a sent domain or name
@@ -513,7 +513,11 @@ function scrubText(value: string, sent: SentString[]): string {
 			spans.push({ start, end: start + match[0].length });
 		}
 	};
-	collect(EMAIL_ADDRESS);
+	// Consume non-email runs too, so matching resumes after an address.
+	for (const match of value.matchAll(EMAIL_ADDRESS)) {
+		if (match[1])
+			spans.push({ start: match.index, end: match.index + match[0].length });
+	}
 	for (const item of sent) {
 		if (item.text.length > value.length) continue;
 		const literal = escapeRegExp(item.text);
