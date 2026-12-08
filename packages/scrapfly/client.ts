@@ -92,8 +92,11 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, honouring a numeric `Retry-After` (core
+ * reads seconds only; an HTTP date falls back to the backoff), with a backoff
+ * of 1, 2 and 4 seconds when the header is missing. Scrapfly's docs name no
+ * Retry-After form. The metered routes go through makeScrapflyMeteredRequest,
+ * which reads both forms.
  */
 export const SCRAPFLY_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
