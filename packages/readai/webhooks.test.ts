@@ -362,6 +362,38 @@ describe('handlers', () => {
 		});
 	});
 
+	it('routes by ?tenantId=: each tenant accepts only its own keys (X55)', async () => {
+		// The body names no Read AI account, so each tenant's webhook URL carries
+		// `?tenantId=<tenant>`; the key builder then gives the handler that
+		// tenant's stored keys. The plugin's webhookSecret option is the default
+		// tenant's only.
+		const keyBuilder = readai({ webhookSecret: OTHER })
+			.keyBuilder as unknown as (
+			ctx: unknown,
+			source: 'webhook',
+		) => Promise<string>;
+		const keysOf = (tenantId: string, stored: string) =>
+			keyBuilder(
+				{
+					tenantId,
+					keys: { get_webhook_signature: () => Promise.resolve(stored) },
+				},
+				'webhook',
+			);
+		const acme = await keysOf('acme', KEY_A);
+		const globex = await keysOf('globex', KEY_B);
+		expect([acme, globex]).toEqual([KEY_A, KEY_B]);
+		const toAcme = delivery(docsExample, KEY_A);
+		await expect(
+			readaiWebhooksNested.meetings.ended.handler(ctx(acme), toAcme),
+		).resolves.toMatchObject({ success: true });
+		await expect(
+			readaiWebhooksNested.meetings.ended.handler(ctx(globex), toAcme),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+		// The default tenant gets the option, not a stored key.
+		await expect(keysOf('default', KEY_A)).resolves.toBe(OTHER);
+	});
+
 	it('takes a delivery Hub already verified without a key', async () => {
 		const request = { ...delivery(docsExample, OTHER), hubVerified: true };
 		await expect(

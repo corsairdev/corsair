@@ -41,7 +41,10 @@ export type ReadaiPluginOptions = {
 	/**
 	 * `us` (default): api.read.ai and authn.read.ai. `eu`: prod-eu-api.read.ai
 	 * and authn-eu.read.ai, for EU accounts. It sets the API host and the
-	 * sign-in server, so one plugin instance serves one region.
+	 * sign-in server for every tenant: each region registers its own OAuth
+	 * client, and core builds the sign-in link and the code exchange from the
+	 * plugin's oauthConfig and one client per integration, so a per-tenant
+	 * region could not sign in. One plugin instance serves one region.
 	 */
 	region?: ReadaiRegion;
 	/**
