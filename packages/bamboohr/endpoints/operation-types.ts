@@ -3288,8 +3288,7 @@ export type BambooHRTimeTrackingTimesheetV1 = {
 export type BambooHRTimeTrackingTimesheetCollectionV1 =
 	Array<BambooHRTimeTrackingTimesheetV1>;
 
-/** Schema for time tracking bulk operation response */
-export type BambooHRTimeTrackingBulkResponseSchema = {
+export type BambooHRTimeTrackingBulkResponseSchema = Array<{
 	/** Indicates whether the operation was successful */
 	success?: boolean | null;
 	/** Response data containing ID and message */
@@ -3299,7 +3298,7 @@ export type BambooHRTimeTrackingBulkResponseSchema = {
 		/** Response message, typically used for error details */
 		message?: string | null;
 	} | null;
-};
+}>;
 
 /** Schema for time tracking delete operation response */
 export type BambooHRTimeTrackingDeleteResponseSchema = {

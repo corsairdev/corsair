@@ -152,13 +152,16 @@ it('reports the documented BadPage reason for an invalid cursor', async () => {
 	expect(errorHandlers.BAD_REQUEST_ERROR.match(failure as Error)).toBe(true);
 });
 
-function delivery(payload: unknown) {
+function delivery(
+	payload: unknown,
+	timestamp = String(Math.floor(Date.now() / 1000)),
+) {
 	const rawBody = JSON.stringify(payload);
 	return {
 		headers: {
-			'X-BambooHR-Timestamp': '1769884920',
+			'X-BambooHR-Timestamp': timestamp,
 			'X-BambooHR-Signature': createHmac('sha256', secret)
-				.update(`${rawBody}1769884920`)
+				.update(`${rawBody}${timestamp}`)
 				.digest('hex'),
 		},
 		rawBody,
@@ -230,4 +233,43 @@ describe('BambooHR signed webhooks', () => {
 			),
 		).toMatchObject({ success: false, statusCode: 400 });
 	});
+});
+
+it('preserves both successful and failed results in a bulk hour write', async () => {
+	const result = [
+		{ success: true, response: { id: 'entry-1' } },
+		{ success: false, response: { message: 'Unknown employee' } },
+	];
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(result, { status: 201 }));
+	const body = [
+		{
+			timeTrackingId: 'fixture-hour',
+			employeeId: 123,
+			dateHoursWorked: '2026-12-08',
+			rateType: 'REG',
+			hoursWorked: 4,
+		},
+	];
+	await expect(
+		createBambooHROperation('hours.createOrUpdateTimeTrackingHourRecords')(
+			apiContext,
+			{ body },
+		),
+	).resolves.toEqual(result);
+	expect(fetcher).toHaveBeenCalledWith(
+		'https://example-company.bamboohr.com/api/v1/timetracking/record',
+		expect.objectContaining({ method: 'POST' }),
+	);
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+
+it('rejects a signed webhook outside the retry window', async () => {
+	const old = String(Math.floor(Date.now() / 1000) - 4 * 60 * 60);
+	const request = delivery({ employees: [{ action: 'Updated' }] }, old);
+	const webhook = bamboohrWebhooksNested.employees.fieldsChanged;
+	await expect(
+		webhook.handler({ key: secret } as BambooHRContext, request),
+	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });

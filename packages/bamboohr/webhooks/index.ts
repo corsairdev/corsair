@@ -51,6 +51,17 @@ export function verifyBambooHRSignature(
 ) {
 	const headers = signedHeaders(request.headers);
 	if (!headers || !secret || request.rawBody === undefined) return false;
+	// BambooHR documents retries with delays of up to 80 minutes each and jitter.
+	const maxAgeSeconds = 3 * 60 * 60;
+	const futureSkewSeconds = 5 * 60;
+	if (!/^\d+$/.test(headers.timestamp)) return false;
+	const ageSeconds = Math.floor(Date.now() / 1000) - Number(headers.timestamp);
+	if (
+		!Number.isFinite(ageSeconds) ||
+		ageSeconds > maxAgeSeconds ||
+		ageSeconds < -futureSkewSeconds
+	)
+		return false;
 	const digest = createHmac('sha256', secret)
 		.update(request.rawBody)
 		.update(headers.timestamp)
