@@ -794,7 +794,7 @@ export const greenhouseEndpointMeta = {
 			"Lists approval flows on jobs and offers, with each flow's type and approval status. Read each flow's groups from `GET /v3/approver_groups` and their approvers from `GET /v3/approvers`. The call returns an empty list when approvals are turned off for the organization. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:approval_flows:list.",
 	},
 	'approvalFlows.replaceApproverGroups': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Replaces every approver group on an approval flow with the given ordered groups and returns the flow with them. On a started flow, it also restarts approval, clearing earlier decisions and emailing approval requests again. To swap one approver and keep the rest, use `PUT /v3/approver_groups/{id}/replace_approver`. The call fails with a not found error when approvals are turned off for the organization. Requires harvest:approval_flows:replace_approver_groups.',
 	},
@@ -814,7 +814,7 @@ export const greenhouseEndpointMeta = {
 			'Lists approver groups, the ordered steps of an approval flow, with how many approvals each step needs. Read the approvers in each group from `GET /v3/approvers`. The call returns an empty list when approvals are turned off for the organization. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:approver_groups:list.',
 	},
 	'approverGroups.replaceApprover': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Replaces one approver in an approver group with another user, leaving the rest of the flow unchanged. When the group's approvers have already been asked, the new approver is emailed an approval request too. To replace every group on a flow, use `PUT /v3/approval_flows/{id}/replace_approver_groups`. A group that is already approved or rejected cannot be changed, and the call returns 422. A group on an `open_job` flow cannot be changed while the job is open, and the call returns 422. The call fails with a forbidden error when approvals are turned off for the organization. Requires harvest:approver_groups:replace_approver.",
 	},
@@ -824,7 +824,7 @@ export const greenhouseEndpointMeta = {
 			"Lists approvers, the users assigned to approve in each approver group, with each one's status. The call returns an empty list when approvals are turned off for the organization. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:approvers:list.",
 	},
 	'attachments.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Attaches a file to an application and returns the attachment. Uploading a `resume` or `cover_letter` turns the application's existing one of that type into `other`. A `take_home_test` submits the application's open take-home test, which can email graders, and fails when there is no open take-home test. An `offer_letter` replaces every document on the current offer, signed letters included, and may restart its approvals. A `signed_offer_letter` replaces signed letters on every offer version. Both offer letter types fail when the application has no offer. A request rejected for no open take-home test or no offer attaches nothing. Requires harvest:attachments:create.",
 	},
@@ -1621,7 +1621,7 @@ export const greenhouseEndpointMeta = {
 			"Edits the text, `required` flag or position of a question or instruction line on an interview kit and returns it. Submitted scorecards show the new text, because they reference the question rather than a copy. Change its answer options with `PATCH /v3/scorecard_question_options/{id}` and its linked attributes with `PATCH /v3/scorecard_question_candidate_attributes/{id}`. The user must be a Site Admin, or a Job Admin who can edit the job's interview plan. Requires harvest:scorecard_questions:update.",
 	},
 	'scorecards.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a scorecard for an application against an interview kit and returns it. If the submitter already has a draft for that kit and application, it updates that draft instead. It submits the scorecard and sends progress notifications unless `status` is `draft`. Submitting links the scorecard to an interview on the kit's interview step. If there is no such interview and that step is active, it creates a completed one. Requires harvest:scorecards:create.",
 	},
@@ -1631,7 +1631,7 @@ export const greenhouseEndpointMeta = {
 			'Lists scorecards with their ratings, notes and status. To find feedback still owed, use `GET /v3/interviewers` instead, because a `draft` scorecard does not mean feedback is owed. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:scorecards:list.',
 	},
 	'scorecards.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Updates draft scorecard `{id}` and returns it. It writes only `{id}`, recording `submitter_id` on it as the submitting or last-editing user, who must be an active user you can read. It submits the scorecard when `status` is `complete`. If you leave out `status`, it keeps the current status of `{id}`. Submitting has the same side effects as `POST /v3/scorecards`. Requires harvest:scorecards:update.',
 	},

@@ -1270,7 +1270,7 @@ await corsair.greenhouse.api.approvalFlows.list({});
 
 Replaces every approver group on an approval flow with the given ordered groups and returns the flow with them. On a started flow, it also restarts approval, clearing earlier decisions and emailing approval requests again. To swap one approver and keep the rest, use `PUT /v3/approver_groups/{id}/replace_approver`. The call fails with a not found error when approvals are turned off for the organization. Requires harvest:approval_flows:replace_approver_groups.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.greenhouse.api.approvalFlows.replaceApproverGroups({
@@ -1505,7 +1505,7 @@ await corsair.greenhouse.api.approverGroups.list({});
 
 Replaces one approver in an approver group with another user, leaving the rest of the flow unchanged. When the group's approvers have already been asked, the new approver is emailed an approval request too. To replace every group on a flow, use `PUT /v3/approval_flows/{id}/replace_approver_groups`. A group that is already approved or rejected cannot be changed, and the call returns 422. A group on an `open_job` flow cannot be changed while the job is open, and the call returns 422. The call fails with a forbidden error when approvals are turned off for the organization. Requires harvest:approver_groups:replace_approver.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.greenhouse.api.approverGroups.replaceApprover({ id: 42, remove_user_id: 1, add_user_id: 1 });
@@ -1633,7 +1633,7 @@ await corsair.greenhouse.api.approvers.list({});
 
 Attaches a file to an application and returns the attachment. Uploading a `resume` or `cover_letter` turns the application's existing one of that type into `other`. A `take_home_test` submits the application's open take-home test, which can email graders, and fails when there is no open take-home test. An `offer_letter` replaces every document on the current offer, signed letters included, and may restart its approvals. A `signed_offer_letter` replaces signed letters on every offer version. Both offer letter types fail when the application has no offer. A request rejected for no open take-home test or no offer attaches nothing. Requires harvest:attachments:create.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.greenhouse.api.attachments.create({ application_id: 1, filename: 'example', type: 'resume' });
@@ -2681,7 +2681,12 @@ await corsair.greenhouse.api.boardJobs.list({ board_token: 'example-board' });
   } | null,
   absolute_url?: string | null,
   language?: string | null,
-  metadata?: null | null,
+  metadata?: {
+    id?: number | null,
+    name?: string | null,
+    value_type?: string | null,
+    value?: string | null
+  }[] | null,
   content?: string | null,
   departments?: {
     id?: number | null,
@@ -12437,7 +12442,7 @@ await corsair.greenhouse.api.scorecardQuestions.update({ id: 42 });
 
 Creates a scorecard for an application against an interview kit and returns it. If the submitter already has a draft for that kit and application, it updates that draft instead. It submits the scorecard and sends progress notifications unless `status` is `draft`. Submitting links the scorecard to an interview on the kit's interview step. If there is no such interview and that step is active, it creates a completed one. Requires harvest:scorecards:create.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.greenhouse.api.scorecards.create({
@@ -12643,7 +12648,7 @@ await corsair.greenhouse.api.scorecards.list({});
 
 Updates draft scorecard `{id}` and returns it. It writes only `{id}`, recording `submitter_id` on it as the submitting or last-editing user, who must be an active user you can read. It submits the scorecard when `status` is `complete`. If you leave out `status`, it keeps the current status of `{id}`. Submitting has the same side effects as `POST /v3/scorecards`. Requires harvest:scorecards:update.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.greenhouse.api.scorecards.update({

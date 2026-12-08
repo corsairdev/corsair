@@ -173,7 +173,11 @@ export function greenhouse<const T extends GreenhousePluginOptions>(
 					]);
 			if (accessToken) return accessToken;
 			if (!clientId || !clientSecret) return '';
-			return resolveToken(ctx.tenantId, { clientId, clientSecret, userId });
+			return resolveToken(ctx.tenantId, {
+				clientId,
+				clientSecret,
+				userId: options.userId ?? userId,
+			});
 		},
 	} satisfies InternalGreenhousePlugin;
 }

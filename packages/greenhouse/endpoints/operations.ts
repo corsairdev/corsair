@@ -404,7 +404,7 @@ export function createGreenhouseOperation<Id extends GreenhouseOperationId>(
 			if (id === 'boardApplications.submit' && body.questions) {
 				const questions = body.questions as Record<string, unknown>;
 				for (const [name, value] of Object.entries(questions)) {
-					if (!/^question_\d+$/.test(name))
+					if (!/^question_\d+(?:_(?:content|url)(?:_filename)?)?$/.test(name))
 						throw new Error('Invalid Greenhouse job question name');
 					body[name] = value;
 				}

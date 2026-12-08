@@ -315,3 +315,90 @@ describe('Greenhouse Recruiting webhooks', () => {
 		).toMatchObject({ success: false, statusCode: 401 });
 	});
 });
+
+it('uses the configured user when the Harvest credentials are stored', async () => {
+	const token = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(async (url, input) => {
+			expect(String(url)).toBe('https://auth.greenhouse.io/token');
+			expect(new URLSearchParams(String(input?.body)).get('sub')).toBe('42');
+			return Response.json({
+				access_token: 'fixture-access',
+				expires_in: 3600,
+			});
+		});
+	const plugin = greenhouse({ userId: '42' });
+	const resolve = plugin.keyBuilder as unknown as (
+		ctx: object,
+		source: 'endpoint',
+	) => Promise<string>;
+	await expect(
+		resolve(
+			{
+				keys: {
+					get_client_id: async () => 'fixture-client',
+					get_client_secret: async () => 'fixture-secret',
+					get_user_id: async () => '23',
+					get_api_key: async () => null,
+				},
+			},
+			'endpoint',
+		),
+	).resolves.toBe('fixture-access');
+	expect(token).toHaveBeenCalledTimes(1);
+});
+
+it('returns board job metadata as an array of exposed fields', async () => {
+	const page = {
+		jobs: [
+			{
+				id: 42,
+				metadata: [
+					{ id: 7, name: 'Level', value_type: 'text', value: 'Senior' },
+				],
+			},
+		],
+		meta: { total: 1 },
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(page));
+	await expect(
+		createGreenhouseOperation('boardJobs.list')(context(''), {
+			board_token: 'fixture',
+		}),
+	).resolves.toEqual(page);
+	expect(fetcher.mock.calls[0]?.[0]).toBe(
+		'https://boards-api.greenhouse.io/v1/boards/fixture/jobs',
+	);
+});
+
+it('forwards a custom question attachment and its filename', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	const questions = {
+		question_12345_content: 'Zml4dHVyZQ==',
+		question_12345_content_filename: 'fixture.txt',
+	};
+	await createGreenhouseOperation('boardApplications.submit')(
+		context('fixture-board'),
+		{
+			board_token: 'fixture',
+			id: 42,
+			first_name: 'Taylor',
+			last_name: 'Jordan',
+			email: 'candidate@example.test',
+			questions,
+		},
+	);
+	expect(fetcher.mock.calls[0]?.[0]).toBe(
+		'https://boards-api.greenhouse.io/v1/boards/fixture/jobs/42',
+	);
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+		first_name: 'Taylor',
+		last_name: 'Jordan',
+		email: 'candidate@example.test',
+		...questions,
+	});
+});

@@ -6960,7 +6960,12 @@ export type GreenhouseOperationOutputs = {
 			} | null;
 			absolute_url?: string | null;
 			language?: string | null;
-			metadata?: null;
+			metadata?: Array<{
+				id?: number | null;
+				name?: string | null;
+				value_type?: string | null;
+				value?: string | null;
+			}> | null;
 			content?: string | null;
 			departments?: Array<{
 				id?: number | null;
