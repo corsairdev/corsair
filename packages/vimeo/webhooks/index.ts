@@ -111,7 +111,9 @@ function handlerFor(type: Payload['webhook_type']): Handler {
 					error: 'Invalid Vimeo webhook signature',
 				};
 			}
-			const parsed = schema.safeParse(readBody(request.rawBody));
+			const parsed = schema.safeParse(
+				readBody(request.rawBody ?? request.payload),
+			);
 			if (!parsed.success) {
 				return {
 					success: false,

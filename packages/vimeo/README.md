@@ -14,9 +14,9 @@ pnpm add @corsair-dev/vimeo
 |-----------|--------------|------|-------------|
 | `apiApps.addWebhook` | `vimeo.api.apiApps.addWebhook` | `write` | Add a webhook for an app. |
 | `apiApps.deleteWebhook` | `vimeo.api.apiApps.deleteWebhook` | `destructive` | This method deletes the specified webhook. |
-| `apiApps.getWebhook` | `vimeo.api.apiApps.getWebhook` | `read` | This method returns the specified webhook. |
-| `apiApps.listWebhooks` | `vimeo.api.apiApps.listWebhooks` | `read` | Get all webhooks for an app. |
-| `apiApps.updateWebhook` | `vimeo.api.apiApps.updateWebhook` | `write` | This method updates the specified webhook. |
+| `apiApps.getWebhook` | `vimeo.api.apiApps.getWebhook` | `destructive` | This method returns the specified webhook. |
+| `apiApps.listWebhooks` | `vimeo.api.apiApps.listWebhooks` | `destructive` | Get all webhooks for an app. |
+| `apiApps.updateWebhook` | `vimeo.api.apiApps.updateWebhook` | `destructive` | This method updates the specified webhook. |
 | `categories.checkForVideo` | `vimeo.api.categories.checkForVideo` | `read` | Get a specific video in a category. |
 | `categories.checkIfUserSubscribed` | `vimeo.api.categories.checkIfUserSubscribed` | `read` | Check if the user follows a category. |
 | `categories.get` | `vimeo.api.categories.get` | `read` | Get a specific category. |

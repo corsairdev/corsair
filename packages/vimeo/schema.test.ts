@@ -102,18 +102,23 @@ describe('schemas', () => {
 				string,
 				Record<string, unknown>
 			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
+			const required = (o.input.required ?? []) as string[];
+			return (
+				required.length > 0 &&
+				required.every((name) => {
+					const field = properties[name];
+					return (
+						field?.['x-corsair-in'] === 'path' &&
+						field.type === 'string' &&
+						!field.format &&
+						!field.pattern &&
+						!field.enum
+					);
+				})
+			);
 		});
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Expected a matching operation');
 		const schema = getVimeoInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
@@ -162,16 +167,16 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
-		const wrong = vimeoOperations
-			.filter((o) => o.method === 'GET')
-			.filter(
-				(o) =>
-					vimeoEndpointMeta[o.id as keyof typeof vimeoEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('requires approval for operations that reveal or rotate a webhook secret', () => {
+		expect(vimeoEndpointMeta['apiApps.getWebhook'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(vimeoEndpointMeta['apiApps.listWebhooks'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(vimeoEndpointMeta['apiApps.updateWebhook'].riskLevel).toBe(
+			'destructive',
+		);
 	});
 
 	it('gives every operation a description', () => {

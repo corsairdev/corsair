@@ -25,6 +25,13 @@ it.each(Object.keys(vimeoEvents) as (keyof typeof vimeoEvents)[])(
 		await expect(
 			handler.handler(ctx, { headers, rawBody, payload: body }),
 		).resolves.toEqual({ success: true, data: body });
+		const deliveredFromHub = await handler.handler({} as VimeoContext, {
+			hubVerified: true,
+			headers: {},
+			payload: body,
+		});
+		expect(deliveredFromHub).toMatchObject({ success: true, data: body });
+		expect(deliveredFromHub?.statusCode ?? 200).toBe(200);
 		await expect(
 			handler.handler(ctx, { headers, rawBody: rawBody + ' ', payload: body }),
 		).resolves.toMatchObject({ success: false, statusCode: 401 });

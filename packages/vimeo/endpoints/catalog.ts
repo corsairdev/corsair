@@ -825,15 +825,15 @@ export const vimeoEndpointMeta = {
 		description: 'This method deletes the specified webhook.',
 	},
 	'apiApps.getWebhook': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'This method returns the specified webhook.',
 	},
 	'apiApps.listWebhooks': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get all webhooks for an app.',
 	},
 	'apiApps.updateWebhook': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'This method updates the specified webhook.',
 	},
 	'categories.checkForVideo': {
