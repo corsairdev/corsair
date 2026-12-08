@@ -418,7 +418,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			// Text fields and file names; file contents are never read.
 			value.forEach((entry, name) => {
 				if (typeof entry === 'string') {
-					visit(entry, depth + 1, secret);
+					visit(entry, depth + 1, secret || SECRET_KEY.test(name));
 					if (name === 'data') {
 						try {
 							visit(JSON.parse(entry), depth + 1, secret);

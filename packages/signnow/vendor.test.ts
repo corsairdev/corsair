@@ -139,47 +139,50 @@ it('uses the named account sandbox instead of the plugin production option', asy
 	});
 });
 
-it('authenticates the documented webhook envelope and handles Hub verification', async () => {
-	const payload = {
-		meta: {
-			event: 'user.document.open' as const,
-			timestamp: 1728310375,
-			environment: 'https://app.signnow.com/api',
-			callback_url:
-				'https://hooks.northwind.test/signnow?subscription_id=63c43ae8c6ea00aae8c516fd16decf8aa7bb2854',
-			metadata: { source: 'webhook' },
-			access_token: 'redaction-test-token',
-		},
-		content: { document_id: documentId, document_name: 'Sales Agreement' },
-	};
-	const rawBody = JSON.stringify(payload);
-	const signature = createHmac('sha256', ctx.key)
-		.update(rawBody)
-		.digest('base64');
-	const headers = { 'x-signnow-signature': signature };
-	const hook = signNowWebhooks.userDocumentOpen;
-	expect(matchSignNowTenant({ headers, body: payload })).toEqual({
-		linkType: 'signnow_subscription_id',
-		externalId: '63c43ae8c6ea00aae8c516fd16decf8aa7bb2854',
-	});
-	const result = await hook.handler(ctx, { headers, payload, rawBody });
-	expect(result).toMatchObject({
-		success: true,
-		data: { content: payload.content },
-	});
-	expect(JSON.stringify(result)).not.toContain('redaction-test-token');
-	expect(JSON.stringify(payload)).not.toContain('redaction-test-token');
-	await expect(
-		hook.handler(ctx, { headers, payload, rawBody: rawBody + '\n' }),
-	).resolves.toMatchObject({ statusCode: 401 });
-	await expect(
-		hook.handler({} as SignNowContext, {
-			headers: {},
-			payload,
-			hubVerified: true,
-		}),
-	).resolves.toMatchObject({ success: true });
-});
+it.each([{ metadata: { source: 'webhook' } }, { metadata: [] as [] }])(
+	'authenticates the signed webhook with metadata %p',
+	async ({ metadata }) => {
+		const payload = {
+			meta: {
+				event: 'user.document.open' as const,
+				timestamp: 1728310375,
+				environment: 'https://app.signnow.com/api',
+				callback_url:
+					'https://hooks.northwind.test/signnow?subscription_id=63c43ae8c6ea00aae8c516fd16decf8aa7bb2854',
+				metadata,
+				access_token: 'redaction-test-token',
+			},
+			content: { document_id: documentId, document_name: 'Sales Agreement' },
+		};
+		const rawBody = JSON.stringify(payload);
+		const signature = createHmac('sha256', ctx.key)
+			.update(rawBody)
+			.digest('base64');
+		const headers = { 'x-signnow-signature': signature };
+		const hook = signNowWebhooks.userDocumentOpen;
+		expect(matchSignNowTenant({ headers, body: payload })).toEqual({
+			linkType: 'signnow_subscription_id',
+			externalId: '63c43ae8c6ea00aae8c516fd16decf8aa7bb2854',
+		});
+		const result = await hook.handler(ctx, { headers, payload, rawBody });
+		expect(result).toMatchObject({
+			success: true,
+			data: { meta: { metadata }, content: payload.content },
+		});
+		expect(JSON.stringify(result)).not.toContain('redaction-test-token');
+		expect(JSON.stringify(payload)).not.toContain('redaction-test-token');
+		await expect(
+			hook.handler(ctx, { headers, payload, rawBody: rawBody + '\n' }),
+		).resolves.toMatchObject({ statusCode: 401 });
+		await expect(
+			hook.handler({} as SignNowContext, {
+				headers: {},
+				payload,
+				hubVerified: true,
+			}),
+		).resolves.toMatchObject({ success: true });
+	},
+);
 
 it('returns documented PDF download bytes as a file', async () => {
 	const pdf = new TextEncoder().encode('%PDF-1.4\n');
@@ -231,3 +234,29 @@ it.each(Object.entries(signNowEvents))(
 		});
 	},
 );
+
+it('redacts a one-character password echoed by the document upload endpoint', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json({ message: "Rejected password 'x'" }, { status: 400 }),
+		);
+	await expect(
+		createSignNowOperation('documents.upload')(ctx, {
+			file: {
+				base64: 'JVBERi0xLjQK',
+				filename: 'agreement.pdf',
+				contentType: 'application/pdf',
+			},
+			password: 'x',
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining("Rejected password '[REDACTED]'"),
+		body: { message: "Rejected password '[REDACTED]'" },
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.signnow.com/document',
+		expect.objectContaining({ method: 'POST' }),
+	);
+});

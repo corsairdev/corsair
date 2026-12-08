@@ -6,8 +6,8 @@ domain: signnow.com
 description: "Manage SignNow documents, templates, signature requests, and event subscriptions."
 recommendedAuth: oauth_2
 overviewNote: |
-  Register a SignNow app and choose the correct production or sandbox environment before authorizing. Store environment on each Corsair account. The default tenant can set environment in plugin options. Supply a short-lived access token for manual tests. Use getSignNowOAuthConfig with the account keys and an application access token to build the SignNow authorize and token URLs. Set secret_key and delete_access_token in the subscription attributes. Store the same key as webhook_signature on the Corsair account. Set subscription_id in your HTTPS callback URL to a tenant-owned identifier and link that value as signnow_subscription_id. The signed payload includes the original callback URL. Set the documented page, limit or offset to continue a list when those parameters are available.
-factory: {"note": "For the default tenant, supply the application access token from SignNow. For a named tenant, use getSignNowOAuthConfig with that account's stored environment and the application token to build the consent flow.", "options": {"appAccessToken": "SIGNNOW_APP_ACCESS_TOKEN"}}
+  Register a SignNow app and choose the correct production or sandbox environment before authorizing. Store environment on each Corsair account. For built-in sandbox consent on the default tenant, set `environment: 'sandbox'` in plugin options before authorizing. Built-in consent defaults to production. Supply a short-lived access token for manual tests. Use getSignNowOAuthConfig with the account keys and an application access token to build the SignNow authorize and token URLs. Set secret_key and delete_access_token in the subscription attributes. Store the same key as webhook_signature on the Corsair account. Set subscription_id in your HTTPS callback URL to a tenant-owned identifier and link that value as signnow_subscription_id. The signed payload includes the original callback URL. Set the documented page, limit or offset to continue a list when those parameters are available.
+factory: {"note": "For the default tenant, supply the application access token from SignNow. Set environment to sandbox for a default sandbox account. For a named tenant, use getSignNowOAuthConfig with that account's stored environment and the application token to build the consent flow.", "options": {"appAccessToken": "SIGNNOW_APP_ACCESS_TOKEN"}}
 examples:
   read:
     path: documents.get
@@ -679,7 +679,7 @@ apiExamples:
   webhookSubscriptions.callbacks.resend:
     args: {"callback_id": "328caaff-08d6-4461-bd52-bb2fbd556420", "subscription_id": "3cd9758f093545089954894be9da90af210741b0"}
   webhookSubscriptions.create:
-    args: {"event": "user.document.open", "entity_id": "3cd9758f093545089954894be9da90af210741b0", "attributes": {"callback": "https://hooks.northwind.test/signnow?subscription_id=63c43ae8c6ea00aae8c516fd16decf8aa7bb2854", "delete_access_token": true}}
+    args: {"event": "user.document.open", "entity_id": "3cd9758f093545089954894be9da90af210741b0", "attributes": {"callback": "https://hooks.northwind.test/signnow?subscription_id=63c43ae8c6ea00aae8c516fd16decf8aa7bb2854", "delete_access_token": true, "secret_key": "YOUR_SIGNNOW_SIGNING_SECRET"}}
   webhookSubscriptions.deactivate:
     args: {"subscription_id": "3cd9758f093545089954894be9da90af210741b0"}
   webhookSubscriptions.delete:
@@ -689,4 +689,4 @@ apiExamples:
   webhookSubscriptions.list:
     args: {}
   webhookSubscriptions.update:
-    args: {"subscription_id": "3cd9758f093545089954894be9da90af210741b0", "event": "user.document.open", "entity_id": "3cd9758f093545089954894be9da90af210741b0", "attributes": {"callback": "https://hooks.northwind.test/signnow?subscription_id=63c43ae8c6ea00aae8c516fd16decf8aa7bb2854", "delete_access_token": true}}
+    args: {"subscription_id": "3cd9758f093545089954894be9da90af210741b0", "event": "user.document.open", "entity_id": "3cd9758f093545089954894be9da90af210741b0", "attributes": {"callback": "https://hooks.northwind.test/signnow?subscription_id=63c43ae8c6ea00aae8c516fd16decf8aa7bb2854", "delete_access_token": true, "secret_key": "YOUR_SIGNNOW_SIGNING_SECRET"}}

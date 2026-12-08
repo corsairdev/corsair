@@ -21,7 +21,9 @@ function schemaFor<T extends EventName>(name: T) {
 					callback_url: z.string().nullish(),
 					access_token: z.string().nullish(),
 					initiator_id: z.string().nullish(),
-					metadata: z.record(z.string(), z.unknown()).nullish(),
+					metadata: z
+						.union([z.record(z.string(), z.unknown()), z.tuple([])])
+						.nullish(),
 				})
 				.passthrough(),
 			content: z.record(z.string(), z.unknown()).nullish(),
