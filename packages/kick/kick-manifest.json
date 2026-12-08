@@ -63,7 +63,8 @@
             "minimum": 7
           },
           "id": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": ["break_duration_seconds", "id"]
@@ -167,41 +168,6 @@
       }
     },
     {
-      "id": "categories.get",
-      "method": "GET",
-      "path": "/public/v1/categories/{category_id}",
-      "tag": "Other",
-      "summary": "Get Category",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "category_id": {
-            "type": "integer",
-            "description": "Category ID",
-            "x-corsair-in": "path"
-          }
-        },
-        "required": ["category_id"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "httpx.Response"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "data": {
-                "$ref": "endpoints.CategoryDetail"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
       "id": "categories.list",
       "method": "GET",
       "path": "/public/v2/categories",
@@ -282,7 +248,8 @@
               "type": "integer"
             },
             "description": "Broadcaster User IDs (cannot be used with slug)",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minItems": 1
           },
           "slug": {
             "type": "array",
@@ -290,7 +257,8 @@
               "type": "string"
             },
             "description": "Channel slugs (cannot be used with broadcaster_user_id)",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minItems": 1
           }
         }
       },
@@ -488,7 +456,8 @@
               "type": "integer"
             },
             "description": "Filter for livestreams in a specific category. A maximum of 25 category IDs can be provided.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "maxItems": 25
           },
           "language_code": {
             "type": "array",
@@ -496,7 +465,8 @@
               "type": "string"
             },
             "description": "Filter for livestreams in a specific language. Language code must be a valid BCP 47 language tag. A maximum of 25 languages can be provided.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "maxItems": 25
           },
           "limit": {
             "maximum": 1000,
@@ -644,7 +614,8 @@
             "minItems": 1,
             "items": {
               "type": "string"
-            }
+            },
+            "uniqueItems": true
           }
         },
         "required": ["ids"]
@@ -727,7 +698,8 @@
             "minItems": 1,
             "items": {
               "type": "string"
-            }
+            },
+            "uniqueItems": true
           }
         },
         "required": ["ids"]
@@ -877,7 +849,8 @@
               "type": "string"
             },
             "description": "Event subscription IDs",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minItems": 1
           }
         },
         "required": ["id"]
@@ -921,34 +894,6 @@
       }
     },
     {
-      "id": "tokens.introspect",
-      "method": "POST",
-      "path": "/public/v1/token/introspect",
-      "tag": "Other",
-      "summary": "Token Introspect",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {}
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "httpx.Response"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "data": {
-                "$ref": "endpoints.PostTokenIntrospectResponse"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
       "id": "users.list",
       "method": "GET",
       "path": "/public/v1/users",
@@ -965,7 +910,8 @@
               "type": "integer"
             },
             "description": "User IDs",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minItems": 1
           }
         }
       },
@@ -1005,7 +951,9 @@
               "type": "integer"
             },
             "description": "Broadcaster User IDs. A maximum of 100 user IDs can be provided.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minItems": 1,
+            "maxItems": 100
           }
         },
         "required": ["user_id"]
@@ -1120,29 +1068,6 @@
         },
         "status": {
           "type": "string"
-        }
-      }
-    },
-    "endpoints.CategoryDetail": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "integer"
-        },
-        "name": {
-          "type": "string"
-        },
-        "tags": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "thumbnail": {
-          "type": "string"
-        },
-        "viewer_count": {
-          "type": "integer"
         }
       }
     },
@@ -1614,26 +1539,6 @@
     },
     "endpoints.PostModerationBansResp": {
       "type": "object"
-    },
-    "endpoints.PostTokenIntrospectResponse": {
-      "type": "object",
-      "properties": {
-        "active": {
-          "type": "boolean"
-        },
-        "client_id": {
-          "type": "string"
-        },
-        "exp": {
-          "type": "integer"
-        },
-        "scope": {
-          "type": "string"
-        },
-        "token_type": {
-          "type": "string"
-        }
-      }
     },
     "endpoints.PublicKey": {
       "type": "object",

@@ -17,7 +17,7 @@ const event = {
 	'Kick-Event-Type': 'channel.followed',
 	'Kick-Event-Version': '1',
 };
-const context = { options: {} } as KickContext;
+const context = { options: { broadcasterId: 123456789 } } as KickContext;
 const handler = kickWebhooksNested.events.channelFollowed.handler;
 
 afterEach(() => jest.restoreAllMocks());
@@ -40,15 +40,18 @@ it('uses Kick’s RSA message format and rejects changes to the raw event body',
 	const { publicKey, privateKey } = generateKeyPairSync('rsa', {
 		modulusLength: 2048,
 	});
-	const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-		Response.json({
-			data: {
-				public_key: publicKey
-					.export({ type: 'spki', format: 'pem' })
-					.toString(),
-			},
-		}),
-	);
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected Kick key request'))
+		.mockResolvedValueOnce(
+			Response.json({
+				data: {
+					public_key: publicKey
+						.export({ type: 'spki', format: 'pem' })
+						.toString(),
+				},
+			}),
+		);
 	const signature = sign(
 		'RSA-SHA256',
 		Buffer.from(`${id}.${timestamp}.${rawBody}`),
@@ -66,6 +69,13 @@ it('uses Kick’s RSA message format and rejects changes to the raw event body',
 	await expect(
 		handler(context, { payload, headers, rawBody: rawBody + ' ' }),
 	).resolves.toMatchObject({ statusCode: 401 });
+	await expect(
+		handler({ options: {}, tenantId: 'other-tenant' } as KickContext, {
+			payload,
+			headers,
+			rawBody,
+		}),
+	).resolves.toMatchObject({ statusCode: 403 });
 	expect(fetchMock.mock.calls[0]?.[0]).toBe(
 		'https://api.kick.com/public/v1/public-key',
 	);

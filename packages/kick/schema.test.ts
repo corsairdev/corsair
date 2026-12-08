@@ -12,7 +12,7 @@ import {
 import { KICK_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = kickOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 28;
+const OPERATION_COUNT = 26;
 
 describe('kick-manifest.json', () => {
 	it('matches the manifest schema', () => {

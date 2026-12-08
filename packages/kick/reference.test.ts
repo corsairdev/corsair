@@ -3,7 +3,9 @@ import { ApiError } from 'corsair/http';
 import { kick } from './index';
 
 function connect() {
-	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected Kick request'));
 	return {
 		fetchMock,
 		api: createCorsair({ plugins: [kick({ key: 'mock-kick-channel-token' })] })
@@ -89,7 +91,9 @@ it('preserves Kick’s unauthorized message and status', async () => {
 });
 
 it('exchanges app credentials with Kick before calling the public API', async () => {
-	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected Kick request'));
 	fetchMock.mockResolvedValueOnce(
 		Response.json({ access_token: 'mock-kick-app-token', expires_in: 7200 }),
 	);
@@ -113,4 +117,30 @@ it('exchanges app credentials with Kick before calling the public API', async ()
 	expect(
 		new Headers(fetchMock.mock.calls[1]?.[1]?.headers).get('Authorization'),
 	).toBe('Bearer mock-kick-app-token');
+});
+
+it('rejects ambiguous filters, empty selectors, and duplicate redemption IDs before sending requests', async () => {
+	const { api, fetchMock } = connect();
+	await expect(
+		api.channels.list({ broadcaster_user_id: [114], slug: ['trainwreckstv'] }),
+	).rejects.toThrow(/IDs or slugs/);
+	await expect(api.users.list({ id: [] })).rejects.toThrow(/id/);
+	await expect(api.users.livestreams.list({ user_id: [] })).rejects.toThrow(
+		/user_id/,
+	);
+	await expect(api.subscriptions.deleteMany({ id: [] })).rejects.toThrow(/id/);
+	await expect(
+		api.rewards.redemptions.list({
+			id: ['01JBPWBS1CM7DQ1F1T4G6T37SF'],
+			status: 'accepted',
+		}),
+	).rejects.toThrow(/cannot be combined/);
+	const redemption = '01JBPWBS1CM7DQ1F1T4G6T37SF';
+	await expect(
+		api.rewards.redemptions.acceptMany({ ids: [redemption, redemption] }),
+	).rejects.toThrow(/must be unique/);
+	await expect(
+		api.ads.startBreak({ id: redemption, break_duration_seconds: 30 }),
+	).rejects.toThrow(/id/);
+	expect(fetchMock).not.toHaveBeenCalled();
 });

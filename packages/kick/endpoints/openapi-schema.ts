@@ -460,11 +460,53 @@ export function kickOperationFor(id: string): KickOperationDefinition {
 
 function buildInputSchema(operation: KickOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
-	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	if (!(schema instanceof z.ZodObject)) return schema;
+	const base = operation.request === 'none' ? schema.strict() : schema;
+	return base.superRefine((input, ctx) => {
+		const { id, broadcaster_user_id, slug, ids, reward_id, status, cursor } =
+			input;
+		if (operation.id === 'ads.startBreak' && !z.uuid().safeParse(id).success) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['id'],
+				message: 'The ad break ID must be a UUID',
+			});
+		}
+		if (
+			operation.id === 'channels.list' &&
+			broadcaster_user_id !== undefined &&
+			slug !== undefined
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['slug'],
+				message: 'Use broadcaster IDs or slugs on a single request',
+			});
+		}
+		if (
+			operation.id === 'rewards.redemptions.list' &&
+			id !== undefined &&
+			[reward_id, status, cursor].some((value) => value !== undefined)
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['id'],
+				message: 'A redemption ID cannot be combined with other filters',
+			});
+		}
+		if (
+			(operation.id === 'rewards.redemptions.acceptMany' ||
+				operation.id === 'rewards.redemptions.rejectMany') &&
+			Array.isArray(ids) &&
+			new Set(ids).size !== ids.length
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['ids'],
+				message: 'Redemption IDs must be unique',
+			});
+		}
+	});
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

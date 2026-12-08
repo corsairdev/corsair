@@ -18,7 +18,6 @@ export const KICK_OPERATION_IDS = [
 	'ads.startBreak',
 	'bans.create',
 	'bans.delete',
-	'categories.get',
 	'categories.list',
 	'channels.list',
 	'channels.update',
@@ -37,7 +36,6 @@ export const KICK_OPERATION_IDS = [
 	'subscriptions.createMany',
 	'subscriptions.deleteMany',
 	'subscriptions.list',
-	'tokens.introspect',
 	'users.list',
 	'users.livestreams.list',
 	'webhookKeys.get',
@@ -79,14 +77,6 @@ export type KickEndpointsAdBreakStatusItem = {
 	id?: string | null;
 	source?: string | null;
 	status?: string | null;
-};
-
-export type KickEndpointsCategoryDetail = {
-	id?: number | null;
-	name?: string | null;
-	tags?: Array<string> | null;
-	thumbnail?: string | null;
-	viewer_count?: number | null;
 };
 
 export type KickEndpointsCategoryResponse = {
@@ -262,14 +252,6 @@ export type KickEndpointsPostEventSubscription = {
 
 export type KickEndpointsPostModerationBansResp = Record<string, KickJsonValue>;
 
-export type KickEndpointsPostTokenIntrospectResponse = {
-	active?: boolean | null;
-	client_id?: string | null;
-	exp?: number | null;
-	scope?: string | null;
-	token_type?: string | null;
-};
-
 export type KickEndpointsPublicKey = {
 	public_key?: string | null;
 };
@@ -317,10 +299,6 @@ export type KickOperationInputs = {
 	'bans.delete': {
 		broadcaster_user_id: number;
 		user_id: number;
-	};
-	'categories.get': {
-		/** Category ID */
-		category_id: number;
 	};
 	'categories.list': {
 		/** Pagination cursor */
@@ -428,7 +406,6 @@ export type KickOperationInputs = {
 		/** Broadcaster User ID to filter by */
 		broadcaster_user_id?: number;
 	};
-	'tokens.introspect': Record<string, never>;
 	'users.list': {
 		/** User IDs */
 		id?: Array<number>;
@@ -453,9 +430,6 @@ export type KickOperationOutputs = {
 	};
 	'bans.delete': KickHttpxResponse & {
 		data?: KickEndpointsDeleteModerationBansResp | null;
-	};
-	'categories.get': KickHttpxResponse & {
-		data?: KickEndpointsCategoryDetail | null;
 	};
 	'categories.list': KickEndpointsPaginatedResponseEndpointsCategoryWithTags;
 	'channels.list': KickHttpxResponse & {
@@ -508,9 +482,6 @@ export type KickOperationOutputs = {
 	};
 	'subscriptions.list': KickHttpxResponse & {
 		data?: Array<KickEndpointsGetEventSubscription> | null;
-	};
-	'tokens.introspect': KickHttpxResponse & {
-		data?: KickEndpointsPostTokenIntrospectResponse | null;
 	};
 	'users.list': KickHttpxResponse & {
 		data?: Array<KickEndpointsGetUser> | null;

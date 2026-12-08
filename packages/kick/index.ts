@@ -41,6 +41,8 @@ export type KickPluginOptions = {
 	/** OAuth scopes for the app's user consent. */
 	oauthScopes?: string[];
 	webhookHooks?: InternalKickPlugin['webhookHooks'];
+	/** Broadcaster ownership for direct deliveries to the default tenant. */
+	broadcasterId?: number;
 	/** Create a Kick developer application and authorize a channel or use client credentials. */
 	key?: string;
 	hooks?: InternalKickPlugin['hooks'];

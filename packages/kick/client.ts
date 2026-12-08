@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { invalidateKickAppToken } from './auth';
 
 /**
  * Kick's HTTP API (https://api.kick.com/swagger/doc.json). Every route takes the account's API key in
@@ -115,8 +116,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, honouring `Retry-After` (seconds), with a backoff of 1, 2 and 4 seconds when the header is missing.
  */
 export const KICK_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -178,6 +178,7 @@ export async function makeKickRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
+			if (error.status === 401) invalidateKickAppToken(ctx.key);
 			throw withoutRequestData(error, ctx.key, base, options.sensitive);
 		}
 		throw error;
@@ -320,7 +321,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/pass|secret|token|credential|key$|otp|code$|user_id$|phone|number|email|address|to$|from$/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -386,6 +387,11 @@ function escapeRegExp(text: string): string {
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (
+		typeof value === 'number' &&
+		sent.some((entry) => entry.text === String(value))
+	)
+		return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {

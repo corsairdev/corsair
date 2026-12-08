@@ -13,7 +13,8 @@ const tokenFailure = z.object({
 	message: z.string().optional(),
 });
 type Token = { value: string; expiresAt: number };
-const tokens = new Map<string, Promise<Token>>();
+const tokens = new Map<string, Token>();
+const pendingTokens = new Map<string, Promise<Token>>();
 
 export async function getKickAppToken(
 	clientId: string,
@@ -24,24 +25,29 @@ export async function getKickAppToken(
 		.update(JSON.stringify([clientId, clientSecret]))
 		.digest('hex');
 	const active = tokens.get(id);
-	if (active) {
-		const token = await active;
-		if (token.expiresAt > Date.now() && token.value !== rejected)
-			return token.value;
-		if (tokens.get(id) === active) tokens.delete(id);
-		return getKickAppToken(clientId, clientSecret, rejected);
-	}
+	if (active && active.expiresAt > Date.now() && active.value !== rejected)
+		return active.value;
+	const inFlight = pendingTokens.get(id);
+	if (inFlight) return (await inFlight).value;
+	tokens.delete(id);
 	const pending = exchange(clientId, clientSecret);
-	if (tokens.size >= 128) {
-		const oldest = tokens.keys().next().value;
-		if (oldest !== undefined) tokens.delete(oldest);
-	}
-	tokens.set(id, pending);
+	pendingTokens.set(id, pending);
 	try {
-		return (await pending).value;
-	} catch (error) {
-		if (tokens.get(id) === pending) tokens.delete(id);
-		throw error;
+		const token = await pending;
+		if (tokens.size >= 128) {
+			const oldest = tokens.keys().next().value;
+			if (oldest !== undefined) tokens.delete(oldest);
+		}
+		tokens.set(id, token);
+		return token.value;
+	} finally {
+		if (pendingTokens.get(id) === pending) pendingTokens.delete(id);
+	}
+}
+
+export function invalidateKickAppToken(token: string) {
+	for (const [id, active] of tokens) {
+		if (active.value === token) tokens.delete(id);
 	}
 }
 
@@ -80,6 +86,9 @@ async function exchange(
 				body: { code, message },
 			},
 			`Kick ${response.status}${code ? ` (${code})` : ''}: ${message}`,
+			{
+				retryAfter: retryAfterMs(response.headers.get('Retry-After')),
+			},
 		);
 	}
 	const parsed = tokenResponse.safeParse(body);
@@ -91,4 +100,11 @@ async function exchange(
 		value: parsed.data.access_token,
 		expiresAt: Date.now() + Math.max(0, parsed.data.expires_in * 1000 - 30_000),
 	};
+}
+
+function retryAfterMs(value: string | null) {
+	if (value === null) return undefined;
+	if (/^\d+$/.test(value)) return Number(value) * 1000;
+	const time = Date.parse(value);
+	return Number.isFinite(time) ? Math.max(0, time - Date.now()) : undefined;
 }

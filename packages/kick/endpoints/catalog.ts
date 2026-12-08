@@ -19,7 +19,6 @@ export const kickEndpointsNested = {
 		delete: op('bans.delete'),
 	},
 	categories: {
-		get: op('categories.get'),
 		list: op('categories.list'),
 	},
 	channels: {
@@ -53,9 +52,6 @@ export const kickEndpointsNested = {
 		deleteMany: op('subscriptions.deleteMany'),
 		list: op('subscriptions.list'),
 	},
-	tokens: {
-		introspect: op('tokens.introspect'),
-	},
 	users: {
 		list: op('users.list'),
 		livestreams: {
@@ -73,7 +69,6 @@ export const kickEndpointSchemas = {
 	'ads.startBreak': kickSchemaEntry('ads.startBreak'),
 	'bans.create': kickSchemaEntry('bans.create'),
 	'bans.delete': kickSchemaEntry('bans.delete'),
-	'categories.get': kickSchemaEntry('categories.get'),
 	'categories.list': kickSchemaEntry('categories.list'),
 	'channels.list': kickSchemaEntry('channels.list'),
 	'channels.update': kickSchemaEntry('channels.update'),
@@ -96,7 +91,6 @@ export const kickEndpointSchemas = {
 	'subscriptions.createMany': kickSchemaEntry('subscriptions.createMany'),
 	'subscriptions.deleteMany': kickSchemaEntry('subscriptions.deleteMany'),
 	'subscriptions.list': kickSchemaEntry('subscriptions.list'),
-	'tokens.introspect': kickSchemaEntry('tokens.introspect'),
 	'users.list': kickSchemaEntry('users.list'),
 	'users.livestreams.list': kickSchemaEntry('users.livestreams.list'),
 	'webhookKeys.get': kickSchemaEntry('webhookKeys.get'),
@@ -122,10 +116,6 @@ export const kickEndpointMeta = {
 	'bans.delete': {
 		riskLevel: 'destructive',
 		description: 'Delete Moderation Bans.',
-	},
-	'categories.get': {
-		riskLevel: 'read',
-		description: 'Read a Kick category and its tags by ID.',
 	},
 	'categories.list': {
 		riskLevel: 'read',
@@ -200,10 +190,6 @@ export const kickEndpointMeta = {
 	'subscriptions.list': {
 		riskLevel: 'read',
 		description: 'Get Events Subscriptions.',
-	},
-	'tokens.introspect': {
-		riskLevel: 'read',
-		description: 'Check the active Kick access token and its scopes.',
 	},
 	'users.list': {
 		riskLevel: 'read',
