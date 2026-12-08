@@ -130,6 +130,8 @@ describe('Auth and limits', () => {
 	});
 
 	it('waits the Retry-After of a 429, then tries again', async () => {
+		// The 429 Readwise sent live on 2026-12-08 (21st books.list call in a minute),
+		// with a shorter wait: Retry-After "59" and the same detail with 59 seconds.
 		jest.useFakeTimers();
 		answer(
 			{
@@ -606,5 +608,20 @@ describe('Documents (Reader API v3)', () => {
 			createReadwiseOperation('documentTags.list')(ctx(), {}),
 		).resolves.toEqual(page);
 		expect(sent[0]?.url).toBe(`${API}/v3/tags/`);
+	});
+
+	it('bookTags.list: reads the plain list Readwise sent live, and the documented page', async () => {
+		// Live 2026-12-08: a plain list, with or without page_size; the docs show a page.
+		const tags = [{ id: 11311390, name: 'philosophy' }];
+		answer({ status: 200, body: tags });
+		await expect(
+			createReadwiseOperation('bookTags.list')(ctx(), { id: 1776 }),
+		).resolves.toEqual(tags);
+		expect(sent[0]?.url).toBe(`${API}/v2/books/1776/tags/`);
+		const page = { count: 1, next: null, previous: null, results: tags };
+		answer({ status: 200, body: page });
+		await expect(
+			createReadwiseOperation('bookTags.list')(ctx(), { id: 1776 }),
+		).resolves.toEqual(page);
 	});
 });

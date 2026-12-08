@@ -599,14 +599,16 @@ export type ReadwiseOperationOutputs = {
 		success: true;
 	};
 	'bookTags.get': ReadwiseTag;
-	'bookTags.list': {
-		/** Results in all pages. */
-		count?: number | null;
-		/** The next page URL; null on the last page. */
-		next?: string | null;
-		previous?: string | null;
-		results?: Array<ReadwiseTag> | null;
-	};
+	'bookTags.list':
+		| Array<ReadwiseTag>
+		| {
+				/** Results in all pages. */
+				count?: number | null;
+				/** The next page URL; null on the last page. */
+				next?: string | null;
+				previous?: string | null;
+				results?: Array<ReadwiseTag> | null;
+		  };
 	'bookTags.update': ReadwiseTag;
 	'books.get': ReadwiseBook;
 	'books.list': {

@@ -96,7 +96,8 @@ export const readwiseEndpointMeta = {
 	},
 	'bookTags.create': {
 		riskLevel: 'write',
-		description: 'Adds a tag to a book and answers with the tag.',
+		description:
+			'Adds a tag to a book and answers with the tag. A name the book already has is a 400 ("The fields user_book, name must make a unique set." in our test).',
 	},
 	'bookTags.delete': {
 		riskLevel: 'destructive',
@@ -111,7 +112,7 @@ export const readwiseEndpointMeta = {
 	'bookTags.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the tags on one book, 100 per page by default (1,000 at most), with `count` and `next`.',
+			'Lists the tags on one book. The docs show a page (`count`, `next`, `results`, 100 per page by default, 1,000 at most), but Readwise answered a plain list of tags in our test on 2026-12-08, with or without `page_size` and `page`; this operation returns whichever of the two Readwise sends. (`highlightTags.list` does answer a page.)',
 	},
 	'bookTags.update': {
 		riskLevel: 'write',
@@ -135,7 +136,7 @@ export const readwiseEndpointMeta = {
 	'dailyReview.complete': {
 		riskLevel: 'write',
 		description:
-			"Marks the latest daily review complete and answers with its id and `review_completed: true`. Takes no input: the docs' examples send no body.",
+			'Marks the latest daily review complete and answers with its id and `review_completed: true`. Takes no input: the docs\' examples send no body. With no daily review yet (a new account, in our test) Readwise answers 404 `{"detail": "Review not found."}`.',
 	},
 	'dailyReview.get': {
 		riskLevel: 'read',
@@ -155,7 +156,7 @@ export const readwiseEndpointMeta = {
 	'documents.createHighlight': {
 		riskLevel: 'write',
 		description:
-			'Highlights a passage of a saved document: `parent_id` is the document and `content` the passage as it reads in the document\'s content (`documents.list` with `withHtmlContent: true` shows it). A passage Reader can\'t find is a 400 and nothing is created. A passage already highlighted answers `200` with that highlight, and its note is set to `notes` when sent (`""` clears it). Readwise allows 50 requests a minute on this route.',
+			'Highlights a passage of a saved document: `parent_id` is the document and `content` the passage as it reads in the document\'s content (`documents.list` with `withHtmlContent: true` shows it). A passage Reader can\'t find is a 400 ("Text not found in document.") and nothing is created: copy it exactly, quotes and punctuation included. A passage already highlighted answers `200` with that highlight, and its note is set to `notes` when sent (`""` clears it). Readwise allows 50 requests a minute on this route.',
 	},
 	'documents.delete': {
 		riskLevel: 'destructive',
@@ -204,7 +205,7 @@ export const readwiseEndpointMeta = {
 	'highlights.createMany': {
 		riskLevel: 'write',
 		description:
-			'Saves one or more highlights to the account, from the same or several books, articles or podcasts. Readwise de-dupes highlights by title, author, text and source URL: sending the same four again does nothing. A highlight with a `highlight_url` that was sent before gets the new `text` (an update). The answer lists the books that were created or updated, each with `modified_highlights`: the ids of the highlights this request created or changed.',
+			"Saves one or more highlights to the account, from the same or several books, articles or podcasts. Readwise de-dupes highlights by title, author, text and source URL: sending the same four again creates nothing new (in our test the answer still listed that highlight's id in `modified_highlights`). A highlight with a `highlight_url` that was sent before gets the new `text` (an update). The answer lists the books that were created or updated, each with `modified_highlights`: the ids of the highlights this request created or changed.",
 	},
 	'highlights.delete': {
 		riskLevel: 'destructive',
