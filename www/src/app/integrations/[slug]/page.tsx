@@ -12,6 +12,13 @@ type PageProps = {
 	params: Promise<{ slug: string }>;
 };
 
+// Without this the route renders on every request, uncached. An empty list
+// renders each app page on its first visit and caches it, without adding ~900
+// pages to the build; the catalog cache tags still refresh it.
+export function generateStaticParams(): { slug: string }[] {
+	return [];
+}
+
 export async function generateMetadata({
 	params,
 }: PageProps): Promise<Metadata> {
