@@ -1,18 +1,7 @@
 import type { GithubWebhooks } from '../index';
-import { pullRequestRecordFromWebhook } from '../persistence';
-import type { PullRequest } from './types';
+import { toPullRequestChanges } from './changes';
+import { saveChanges } from './save';
 import { createGithubEventMatch, verifyGithubWebhookSignature } from './types';
-
-async function upsertPR(
-	ctx: Parameters<GithubWebhooks['pullRequestOpened']['handler']>[0],
-	pr: PullRequest,
-) {
-	if (!ctx.db.pullRequests) return;
-	await ctx.db.pullRequests.upsertByEntityId(
-		pr.id.toString(),
-		pullRequestRecordFromWebhook(pr),
-	);
-}
 
 export const pullRequestOpened: GithubWebhooks['pullRequestOpened'] = {
 	match: createGithubEventMatch('pull_request', 'opened'),
@@ -36,13 +25,14 @@ export const pullRequestOpened: GithubWebhooks['pullRequestOpened'] = {
 			repository: event.repository.full_name,
 		});
 
-		try {
-			await upsertPR(ctx, event.pull_request);
-		} catch (error) {
-			console.warn('Failed to save pull request to database:', error);
-		}
+		const saved = await saveChanges(ctx, toPullRequestChanges(event));
+		if ('error' in saved) return saved;
 
-		return { success: true, data: event };
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -68,13 +58,14 @@ export const pullRequestClosed: GithubWebhooks['pullRequestClosed'] = {
 			repository: event.repository.full_name,
 		});
 
-		try {
-			await upsertPR(ctx, event.pull_request);
-		} catch (error) {
-			console.warn('Failed to update pull request in database:', error);
-		}
+		const saved = await saveChanges(ctx, toPullRequestChanges(event));
+		if ('error' in saved) return saved;
 
-		return { success: true, data: event };
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -103,13 +94,14 @@ export const pullRequestSynchronize: GithubWebhooks['pullRequestSynchronize'] =
 				repository: event.repository.full_name,
 			});
 
-			try {
-				await upsertPR(ctx, event.pull_request);
-			} catch (error) {
-				console.warn('Failed to update pull request in database:', error);
-			}
+			const saved = await saveChanges(ctx, toPullRequestChanges(event));
+			if ('error' in saved) return saved;
 
-			return { success: true, data: event };
+			return {
+				success: true,
+				corsairEntityId: saved.corsairEntityId,
+				data: event,
+			};
 		},
 	};
 
@@ -133,13 +125,14 @@ export const pullRequestReopened: GithubWebhooks['pullRequestReopened'] = {
 			repository: event.repository.full_name,
 		});
 
-		try {
-			await upsertPR(ctx, event.pull_request);
-		} catch (error) {
-			console.warn('Failed to update pull request in database:', error);
-		}
+		const saved = await saveChanges(ctx, toPullRequestChanges(event));
+		if ('error' in saved) return saved;
 
-		return { success: true, data: event };
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -164,13 +157,14 @@ export const pullRequestLabeled: GithubWebhooks['pullRequestLabeled'] = {
 			repository: event.repository.full_name,
 		});
 
-		try {
-			await upsertPR(ctx, event.pull_request);
-		} catch (error) {
-			console.warn('Failed to update pull request in database:', error);
-		}
+		const saved = await saveChanges(ctx, toPullRequestChanges(event));
+		if ('error' in saved) return saved;
 
-		return { success: true, data: event };
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -196,13 +190,14 @@ export const pullRequestUnlabeled: GithubWebhooks['pullRequestUnlabeled'] = {
 			repository: event.repository.full_name,
 		});
 
-		try {
-			await upsertPR(ctx, event.pull_request);
-		} catch (error) {
-			console.warn('Failed to update pull request in database:', error);
-		}
+		const saved = await saveChanges(ctx, toPullRequestChanges(event));
+		if ('error' in saved) return saved;
 
-		return { success: true, data: event };
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -229,13 +224,14 @@ export const pullRequestReviewRequested: GithubWebhooks['pullRequestReviewReques
 				repository: event.repository.full_name,
 			});
 
-			try {
-				await upsertPR(ctx, event.pull_request);
-			} catch (error) {
-				console.warn('Failed to update pull request in database:', error);
-			}
+			const saved = await saveChanges(ctx, toPullRequestChanges(event));
+			if ('error' in saved) return saved;
 
-			return { success: true, data: event };
+			return {
+				success: true,
+				corsairEntityId: saved.corsairEntityId,
+				data: event,
+			};
 		},
 	};
 
@@ -261,13 +257,14 @@ export const pullRequestReadyForReview: GithubWebhooks['pullRequestReadyForRevie
 				repository: event.repository.full_name,
 			});
 
-			try {
-				await upsertPR(ctx, event.pull_request);
-			} catch (error) {
-				console.warn('Failed to update pull request in database:', error);
-			}
+			const saved = await saveChanges(ctx, toPullRequestChanges(event));
+			if ('error' in saved) return saved;
 
-			return { success: true, data: event };
+			return {
+				success: true,
+				corsairEntityId: saved.corsairEntityId,
+				data: event,
+			};
 		},
 	};
 
@@ -293,12 +290,107 @@ export const pullRequestConvertedToDraft: GithubWebhooks['pullRequestConvertedTo
 				repository: event.repository.full_name,
 			});
 
-			try {
-				await upsertPR(ctx, event.pull_request);
-			} catch (error) {
-				console.warn('Failed to update pull request in database:', error);
-			}
+			const saved = await saveChanges(ctx, toPullRequestChanges(event));
+			if ('error' in saved) return saved;
 
-			return { success: true, data: event };
+			return {
+				success: true,
+				corsairEntityId: saved.corsairEntityId,
+				data: event,
+			};
 		},
 	};
+
+export const pullRequestEdited: GithubWebhooks['pullRequestEdited'] = {
+	match: createGithubEventMatch('pull_request', 'edited'),
+
+	handler: async (ctx, request) => {
+		const verification = verifyGithubWebhookSignature(request, ctx.key);
+		if (!verification.valid) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: verification.error || 'Signature verification failed',
+			};
+		}
+		const event = request.payload;
+		if (event.action !== 'edited') return { success: false, data: undefined };
+
+		console.log('GitHub Pull Request Edited:', {
+			number: event.number,
+			repository: event.repository.full_name,
+		});
+
+		const saved = await saveChanges(ctx, toPullRequestChanges(event));
+		if ('error' in saved) return saved;
+
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
+	},
+};
+
+export const pullRequestAssigned: GithubWebhooks['pullRequestAssigned'] = {
+	match: createGithubEventMatch('pull_request', 'assigned'),
+
+	handler: async (ctx, request) => {
+		const verification = verifyGithubWebhookSignature(request, ctx.key);
+		if (!verification.valid) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: verification.error || 'Signature verification failed',
+			};
+		}
+		const event = request.payload;
+		if (event.action !== 'assigned') return { success: false, data: undefined };
+
+		console.log('GitHub Pull Request Assigned:', {
+			number: event.number,
+			repository: event.repository.full_name,
+		});
+
+		const saved = await saveChanges(ctx, toPullRequestChanges(event));
+		if ('error' in saved) return saved;
+
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
+	},
+};
+
+export const pullRequestUnassigned: GithubWebhooks['pullRequestUnassigned'] = {
+	match: createGithubEventMatch('pull_request', 'unassigned'),
+
+	handler: async (ctx, request) => {
+		const verification = verifyGithubWebhookSignature(request, ctx.key);
+		if (!verification.valid) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: verification.error || 'Signature verification failed',
+			};
+		}
+		const event = request.payload;
+		if (event.action !== 'unassigned')
+			return { success: false, data: undefined };
+
+		console.log('GitHub Pull Request Unassigned:', {
+			number: event.number,
+			repository: event.repository.full_name,
+		});
+
+		const saved = await saveChanges(ctx, toPullRequestChanges(event));
+		if ('error' in saved) return saved;
+
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
+	},
+};
