@@ -353,7 +353,7 @@ pnpm add @corsair-dev/bird
 | `esims.deleteReleaseEsim` | `bird.api.esims.deleteReleaseEsim` | `destructive` | Release an eSIM using the Bird API. |
 | `esims.get` | `bird.api.esims.get` | `read` | Get an eSIM using the Bird API. |
 | `esims.getAssignment` | `bird.api.esims.getAssignment` | `read` | Get an eSIM assignment. |
-| `esims.getCredentials` | `bird.api.esims.getCredentials` | `read` | Get eSIM install credentials. |
+| `esims.getCredentials` | `bird.api.esims.getCredentials` | `destructive` | Get eSIM install credentials. |
 | `esims.getOfferCheckoutOptions` | `bird.api.esims.getOfferCheckoutOptions` | `read` | Get eSIM checkout options. |
 | `esims.getOfferRecurrence` | `bird.api.esims.getOfferRecurrence` | `read` | Get recurring eSIM offer terms. |
 | `esims.getOrder` | `bird.api.esims.getOrder` | `read` | Get an order using the Bird API. |
@@ -403,11 +403,11 @@ pnpm add @corsair-dev/bird
 | `quotas.listWorkspaceQuotas` | `bird.api.quotas.listWorkspaceQuotas` | `read` | List workspace quotas. |
 | `rateLimits.listWorkspaceRateLimits` | `bird.api.rateLimits.listWorkspaceRateLimits` | `read` | List workspace rate limits. |
 | `realtimeApps.create` | `bird.api.realtimeApps.create` | `write` | Create a Realtime app. |
-| `realtimeApps.createKey` | `bird.api.realtimeApps.createKey` | `write` | Create a Realtime app key. |
+| `realtimeApps.createKey` | `bird.api.realtimeApps.createKey` | `destructive` | Create a Realtime app key. |
 | `realtimeApps.delete` | `bird.api.realtimeApps.delete` | `destructive` | Delete a Realtime app. |
 | `realtimeApps.get` | `bird.api.realtimeApps.get` | `read` | Get a Realtime app using the Bird API. |
 | `realtimeApps.list` | `bird.api.realtimeApps.list` | `read` | List Realtime apps using the Bird API. |
-| `realtimeApps.listKeys` | `bird.api.realtimeApps.listKeys` | `read` | List a Realtime app's keys. |
+| `realtimeApps.listKeys` | `bird.api.realtimeApps.listKeys` | `destructive` | List a Realtime app's keys. |
 | `realtimeApps.listRegions` | `bird.api.realtimeApps.listRegions` | `read` | List Realtime regions. |
 | `realtimeApps.revokeKey` | `bird.api.realtimeApps.revokeKey` | `destructive` | Revoke a Realtime app key. |
 | `realtimeApps.update` | `bird.api.realtimeApps.update` | `write` | Update a Realtime app. |

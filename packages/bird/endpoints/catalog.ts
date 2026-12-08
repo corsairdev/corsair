@@ -3317,7 +3317,7 @@ export const birdEndpointMeta = {
 		description: 'Get an eSIM assignment.',
 	},
 	'esims.getCredentials': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get eSIM install credentials.',
 	},
 	'esims.getOfferCheckoutOptions': {
@@ -3512,7 +3512,7 @@ export const birdEndpointMeta = {
 		description: 'Create a Realtime app.',
 	},
 	'realtimeApps.createKey': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a Realtime app key.',
 	},
 	'realtimeApps.delete': {
@@ -3529,7 +3529,7 @@ export const birdEndpointMeta = {
 		description: 'List Realtime apps using the Bird API.',
 	},
 	'realtimeApps.listKeys': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: "List a Realtime app's keys.",
 	},
 	'realtimeApps.listRegions': {

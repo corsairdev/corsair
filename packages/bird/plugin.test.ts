@@ -45,9 +45,9 @@ describe('bird plugin', () => {
 
 	it('prefers the key from options', async () => {
 		const plugin = bird({ ...{}, key: 'from-options' });
-		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
-			'from-options',
-		);
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+		).resolves.toBe('from-options');
 	});
 
 	it('reads the stored key', async () => {

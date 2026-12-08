@@ -46,6 +46,7 @@ it.each(Object.entries(birdEvents) as [keyof typeof birdEvents, string][])(
 			},
 		};
 		const request = delivery(body);
+		const { recipient: _recipient, ...data } = body.data;
 		const webhook = birdWebhooksNested.events[name];
 		expect(webhook.match(request)).toBe(true);
 		expect(matchBirdTenant(request)).toEqual({
@@ -55,8 +56,16 @@ it.each(Object.entries(birdEvents) as [keyof typeof birdEvents, string][])(
 		await expect(webhook.handler(ctx, request)).resolves.toEqual({
 			success: true,
 			statusCode: 200,
-			data: body,
+			data: { ...body, data },
 		});
+		await expect(
+			webhook.handler({ options: {} } as BirdContext, {
+				...request,
+				headers: {},
+				rawBody: undefined,
+				hubVerified: true,
+			}),
+		).resolves.toMatchObject({ success: true, statusCode: 200 });
 		await expect(
 			webhook.handler(ctx, { ...request, rawBody: '{}' }),
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
@@ -77,4 +86,20 @@ it('acknowledges the documented signed synthetic probe without emitting a delive
 		success: false,
 		statusCode: 401,
 	});
+});
+
+it('accepts the Hub-verified registration probe without a local key', async () => {
+	const inbound = delivery({ type: 'email.delivered', test: true });
+	const request = {
+		...inbound,
+		headers: {},
+		rawBody: undefined,
+		hubVerified: true,
+	};
+	await expect(
+		birdWebhooksNested.registration.probe.handler(
+			{ options: {} } as BirdContext,
+			request,
+		),
+	).resolves.toEqual({ success: true, statusCode: 200 });
 });

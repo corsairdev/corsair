@@ -80,6 +80,24 @@ function schemaFor<T extends EventType>(type: T) {
 	});
 }
 type Event<T extends EventType> = z.output<ReturnType<typeof schemaFor<T>>>;
+function removeContactData<T>(value: T): T {
+	if (Array.isArray(value))
+		return value.map((entry) => removeContactData(entry)) as T;
+	if (value && typeof value === 'object') {
+		return Object.fromEntries(
+			Object.entries(value)
+				.filter(
+					([key]) =>
+						!/^(?:e-?mail|email_address|(?:from|to)_address|recipient|sender|phone_number|contact|recording_url|transcript|content|body)$/i.test(
+							key,
+						),
+				)
+				.map(([key, entry]) => [key, removeContactData(entry)]),
+		) as T;
+	}
+	return value;
+}
+
 function eventFor<T extends EventType>(
 	type: T,
 ): CorsairWebhook<BirdContext, unknown, Event<T>> {
@@ -99,7 +117,11 @@ function eventFor<T extends EventType>(
 			const parsed = schemaFor(type).safeParse(value);
 			if (!parsed.success || fields.safeParse(value).data?.test === true)
 				return { success: false, statusCode: 400, error: 'Invalid Bird event' };
-			return { success: true, statusCode: 200, data: parsed.data };
+			return {
+				success: true,
+				statusCode: 200,
+				data: removeContactData(parsed.data),
+			};
 		},
 	};
 }
@@ -149,7 +171,7 @@ export const birdWebhookSchemas = {
 	'registration.probe': {
 		description: 'Acknowledge the signed Bird test event.',
 		get payload() {
-			return z.undefined();
+			return fields.extend({ test: z.literal(true) });
 		},
 	},
 };

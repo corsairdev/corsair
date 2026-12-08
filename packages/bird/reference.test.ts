@@ -133,7 +133,7 @@ it('maps Bird’s auth error envelope and preserves the provider’s reason', as
 	if (!(error instanceof ApiError)) throw error;
 	expect(error).toMatchObject({
 		status: 401,
-		message: 'Bird 401: Invalid API key',
+		message: 'Bird 401 [E01001]: Invalid API key',
 	});
 	expect(errorHandlers.AUTH_ERROR.match(error)).toBe(true);
 	check(fetch, 0, 'GET', 'https://us1.platform.bird.com/v1/workspace');
