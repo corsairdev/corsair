@@ -76,6 +76,28 @@ it('passes the city autocomplete text without converting it to a path', async ()
 	);
 });
 
+it.each([
+	{
+		operation: 'pointsOfInterest.searchByCoordinates',
+		url: 'https://dataservice.accuweather.com/locations/v1/poi/geoposition/search?q=40.7128%2C-74.0060',
+		call: () =>
+			api.pointsOfInterest.searchByCoordinates({ q: '40.7128,-74.0060' }),
+	},
+	{
+		operation: 'storms.getActive',
+		url: 'https://dataservice.accuweather.com/tropical/v1/gov/storms/active/AL/1',
+		call: () => api.storms.getActive({ basin: 'AL', govId: 1 }),
+	},
+	{
+		operation: 'storms.listForecasts',
+		url: 'https://dataservice.accuweather.com/tropical/v1/gov/storms/2025/AL/1/forecasts',
+		call: () => api.storms.listForecasts({ year: 2025, basin: 'AL', govId: 1 }),
+	},
+])('preserves the live JSON null from $operation', async ({ url, call }) => {
+	get(url, null);
+	await expect(call()).resolves.toBeNull();
+});
+
 it('uses the returned lightning page count to request the next offset', async () => {
 	const answer = {
 		pageCount: 2,

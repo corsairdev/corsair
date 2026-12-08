@@ -496,8 +496,8 @@ function buildOutputSchema(
 ): z.ZodType {
 	if (operation.response === 'empty') return AccuweatherEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
+	// The response schema controls whether JSON null is valid. A missing body
+	// requires a route that permits a bodiless response (`emptyOk`).
 	if (operation.response === 'text') return AccuweatherTextResponseSchema;
 	const schema = schemaFromOpenApi(
 		operation.output,
