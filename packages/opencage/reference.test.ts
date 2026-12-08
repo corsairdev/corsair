@@ -158,3 +158,39 @@ it('does not follow a redirect that includes the API key', async () => {
 	});
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it.each(['en\r', 'en\n', 'en\0'])(
+	'validates Accept-Language before sending %j',
+	async (acceptLanguage) => {
+		const mock = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.geocoding.lookup({ q: 'Berlin', acceptLanguage }),
+		).rejects.toThrow('acceptLanguage');
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+
+it('keeps the documented road annotation field types', async () => {
+	// https://opencagedata.com/api#annotations
+	const result = {
+		results: [
+			{
+				annotations: {
+					roadinfo: {
+						maxspeed: 140,
+						oneway: 'yes',
+						surface: 'asphalt',
+						width: '7.5',
+					},
+				},
+			},
+		],
+	};
+	expectGet(
+		'https://api.opencagedata.com/geocode/v1/json?q=-22.6792%2C+14.5272&roadinfo=1&key=fixture-key',
+		Response.json(result),
+	);
+	await expect(
+		api.geocoding.lookup({ q: '-22.6792, 14.5272', roadinfo: 1 }),
+	).resolves.toEqual(result);
+});

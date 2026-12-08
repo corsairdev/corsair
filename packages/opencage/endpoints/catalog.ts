@@ -38,7 +38,7 @@ export const opencageEndpointMeta = {
 	'geocoding.googleCompatible': {
 		riskLevel: 'read',
 		description:
-			'Return a forward or reverse lookup in the Google-compatible JSON format.',
+			'Return a forward lookup in the Google-compatible JSON format.',
 	},
 	'geocoding.lookup': {
 		riskLevel: 'read',

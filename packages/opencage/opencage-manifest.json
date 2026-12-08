@@ -101,6 +101,7 @@
           "acceptLanguage": {
             "type": "string",
             "minLength": 1,
+            "pattern": "^[ -~]+(?![\\s\\S])",
             "x-corsair-in": "header",
             "x-corsair-header": "Accept-Language",
             "x-corsair-name": "Accept-Language"
@@ -117,7 +118,7 @@
       "method": "GET",
       "path": "/geocode/v1/google-v3-json",
       "tag": "Other",
-      "summary": "Return a forward or reverse lookup in the Google-compatible JSON format",
+      "summary": "Return a forward lookup in the Google-compatible JSON format",
       "request": "none",
       "response": "json",
       "input": {
@@ -172,6 +173,33 @@
                         },
                         "lng": {
                           "type": "string"
+                        }
+                      }
+                    },
+                    "bounds": {
+                      "type": "object",
+                      "properties": {
+                        "northeast": {
+                          "type": "object",
+                          "properties": {
+                            "lat": {
+                              "type": "string"
+                            },
+                            "lng": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "southwest": {
+                          "type": "object",
+                          "properties": {
+                            "lat": {
+                              "type": "string"
+                            },
+                            "lng": {
+                              "type": "string"
+                            }
+                          }
                         }
                       }
                     },
@@ -311,6 +339,7 @@
           "acceptLanguage": {
             "type": "string",
             "minLength": 1,
+            "pattern": "^[ -~]+(?![\\s\\S])",
             "x-corsair-in": "header",
             "x-corsair-header": "Accept-Language",
             "x-corsair-name": "Accept-Language"
@@ -421,6 +450,7 @@
           "acceptLanguage": {
             "type": "string",
             "minLength": 1,
+            "pattern": "^[ -~]+(?![\\s\\S])",
             "x-corsair-in": "header",
             "x-corsair-header": "Accept-Language",
             "x-corsair-name": "Accept-Language"
@@ -1504,7 +1534,14 @@
                         "type": "string"
                       },
                       "maxspeed": {
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
                       },
                       "maxweight": {
                         "type": "number"
@@ -1513,9 +1550,16 @@
                         "type": "number"
                       },
                       "oneway": {
-                        "type": "number",
                         "enum": [0, 1],
-                        "description": "Whether the road is one-way (1) or two-way (0)"
+                        "description": "Whether the road is one-way (1) or two-way (0)",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
                       },
                       "road": {
                         "type": "string"
@@ -1535,13 +1579,27 @@
                         "description": "Units used for speed limits"
                       },
                       "surface": {
-                        "type": "number"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
                       },
                       "toll": {
                         "type": "string"
                       },
                       "width": {
-                        "type": "number"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
                       }
                     },
                     "required": ["drive_on", "speed_in"]

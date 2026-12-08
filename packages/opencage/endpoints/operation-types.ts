@@ -453,20 +453,20 @@ export type OpenCageResponse = {
 				drive_on?: string | null;
 				lanes?: number | null;
 				maxheight?: string | null;
-				maxspeed?: string | null;
+				maxspeed?: (string | number) | null;
 				maxweight?: number | null;
 				maxwidth?: number | null;
 				/** Whether the road is one-way (1) or two-way (0) */
-				oneway?: number | null;
+				oneway?: (string | number) | null;
 				road?: string | null;
 				road_reference?: string | null;
 				road_reference_intl?: string | null;
 				road_type?: string | null;
 				/** Units used for speed limits */
 				speed_in?: string | null;
-				surface?: number | null;
+				surface?: (string | number) | null;
 				toll?: string | null;
-				width?: number | null;
+				width?: (string | number) | null;
 			} | null;
 			/** Sun rise and set times for the location */
 			sun?: {
@@ -699,6 +699,16 @@ export type OpenCageOperationOutputs = {
 				location?: {
 					lat?: string | null;
 					lng?: string | null;
+				} | null;
+				bounds?: {
+					northeast?: {
+						lat?: string | null;
+						lng?: string | null;
+					} | null;
+					southwest?: {
+						lat?: string | null;
+						lng?: string | null;
+					} | null;
 				} | null;
 				location_type?: string | null;
 			} | null;
