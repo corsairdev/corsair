@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { splunkAccountFields } from './auth';
+import { resolveSplunkTarget, splunkAccountFields } from './auth';
 import { splunkOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { splunk } from './index';
@@ -43,31 +43,39 @@ describe('splunk plugin', () => {
 		});
 	});
 
-	it('prefers the key from options', async () => {
-		const plugin = splunk({
-			...{ instanceUrl: 'https://splunk.sandbox.example:8089' },
-			key: 'from-options',
-		});
-		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
-			'from-options',
-		);
-	});
-
-	it('reads the stored key', async () => {
+	it('uses the option token and the default Bearer scheme', async () => {
 		const plugin = splunk({
 			instanceUrl: 'https://splunk.sandbox.example:8089',
+			key: 'from-options',
 		});
-		await expect(
-			keyBuilderOf(plugin)(
-				{
-					keys: {
-						get_api_key: () => Promise.resolve('stored'),
-						get_instance_url: async () => 'https://splunk.sandbox.example:8089',
-					},
+		const key = await keyBuilderOf(plugin)(
+			{ keys: { get_auth_scheme: async () => 'Splunk' } },
+			'endpoint',
+		);
+		const target = await resolveSplunkTarget({ key, options: {} });
+		expect(target.headers.Authorization).toBe('Bearer from-options');
+	});
+
+	it('pins the stored token to its origin and scheme', async () => {
+		const key = await keyBuilderOf(splunk())(
+			{
+				keys: {
+					get_api_key: async () => 'stored',
+					get_instance_url: async () => 'https://splunk.sandbox.example:8089',
+					get_auth_scheme: async () => 'Splunk',
 				},
-				'endpoint',
-			),
-		).resolves.toBe('stored');
+			},
+			'endpoint',
+		);
+		const target = await resolveSplunkTarget({
+			key,
+			options: {},
+			keys: {
+				get_instance_url: async () => 'https://another.example:8089',
+			},
+		});
+		expect(target.base).toBe('https://splunk.sandbox.example:8089');
+		expect(target.headers.Authorization).toBe('Splunk stored');
 	});
 
 	it('asks for a connection when no key is stored', async () => {

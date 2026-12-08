@@ -304,6 +304,13 @@ export function nextCursorFrom(
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
+function bodyActionRequires(action: unknown, priority: unknown, ttl: unknown) {
+	return (
+		(action === 'setpriority' && priority === undefined) ||
+		(action === 'setttl' && ttl === undefined)
+	);
+}
+
 export function createSplunkOperation<Id extends SplunkOperationId>(
 	id: Id,
 ): SplunkOperationEndpoint<Id> {
@@ -370,6 +377,14 @@ export function createSplunkOperation<Id extends SplunkOperationId>(
 			rawPathValues.add(pathParameters[field.wire] as string);
 		}
 
+		if (id === 'jobs.control') {
+			if (bodyActionRequires(valid.action, valid.priority, valid.ttl)) {
+				throw new Error(
+					`Invalid input for ${id}: provide ${valid.action === 'setttl' ? 'ttl' : 'priority'} for the requested action`,
+				);
+			}
+		}
+
 		const request: SplunkRequest = {
 			method: operation.method,
 			path: route,
@@ -384,6 +399,9 @@ export function createSplunkOperation<Id extends SplunkOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
+			...(id === 'jobs.create' && valid.exec_mode === 'blocking'
+				? { timeoutMs: 300_000 }
+				: {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			...(operation.host ? { host: operation.host } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),

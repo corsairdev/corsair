@@ -321,7 +321,13 @@ export function splunkErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Splunk ${status}: ${reason || statusText || 'request failed'}`;
+	const code =
+		textOf(fields.errorCode) ??
+		textOf(fields.error_code) ??
+		textOf(fields.code) ??
+		textOf(fields.errorType) ??
+		(typeof fields.code === 'number' ? String(fields.code) : undefined);
+	const text = `Splunk ${status}: ${[code, reason || statusText].filter(Boolean).join(' ')}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -436,17 +442,20 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		let text = value.replace(
+			/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,63}/gi,
+			REDACTED,
+		);
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(
 							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
+							'gi',
 						),
 						REDACTED,
 					)
-				: text.split(item.text).join(REDACTED);
+				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
 		return text;
 	}

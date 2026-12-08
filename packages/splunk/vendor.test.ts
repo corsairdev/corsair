@@ -150,3 +150,44 @@ it('redacts an echoed form value from the response error', async () => {
 	});
 	expect(JSON.stringify(error)).not.toContain(search);
 });
+
+it('validates job control arguments and supports preview actions', async () => {
+	const control = createSplunkOperation('jobs.control');
+	await expect(
+		control(ctx, { search_id: 'mysearch_02151949', action: 'setttl' }),
+	).rejects.toThrow(/ttl/);
+	await expect(
+		control(ctx, {
+			search_id: 'mysearch_02151949',
+			action: 'setpriority',
+			priority: 11,
+		}),
+	).rejects.toThrow(/priority/);
+	expect(mockFetch).not.toHaveBeenCalled();
+	mockFetch.mockResolvedValueOnce(json({ messages: [] }));
+	await control(ctx, {
+		search_id: 'mysearch_02151949',
+		action: 'enablepreview',
+	});
+	expect(mockFetch).toHaveBeenCalledWith(
+		'https://splunk.sandbox.example:8089/services/search/jobs/mysearch_02151949/control?output_mode=json',
+		expect.objectContaining({ method: 'POST', body: 'action=enablepreview' }),
+	);
+});
+
+it('redacts a partial email echo from a search error', async () => {
+	mockFetch.mockResolvedValueOnce(
+		json(
+			{ messages: [{ type: 'ERROR', text: 'Bad filter for ada@example.com' }] },
+			400,
+		),
+	);
+	const error: unknown = await createSplunkOperation('jobs.create')(ctx, {
+		search: 'search user="ADA@EXAMPLE.COM"',
+	}).catch((err: unknown) => err);
+	expect(error).toMatchObject({
+		status: 400,
+		message: 'Splunk 400: Bad filter for [REDACTED]',
+	});
+	expect(JSON.stringify(error)).not.toContain('ada@example.com');
+});

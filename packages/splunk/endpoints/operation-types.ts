@@ -185,7 +185,9 @@ export type SplunkOperationInputs = {
 			| 'touch'
 			| 'save'
 			| 'setpriority'
-			| 'setttl';
+			| 'setttl'
+			| 'enablepreview'
+			| 'disablepreview';
 		priority?: number;
 		ttl?: number;
 	};

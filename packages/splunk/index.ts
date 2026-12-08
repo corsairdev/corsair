@@ -10,14 +10,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
 import type { SplunkAuthOptions } from './auth';
-import {
-	checkSplunkStoredPairing,
-	resolveSplunkTarget,
-	splunkAccountFields,
-} from './auth';
-import { tryGetStoredKey } from './client';
+import { bindSplunkKey, splunkAccountFields } from './auth';
 import {
 	splunkEndpointMeta as generatedEndpointMeta,
 	splunkEndpointSchemas,
@@ -130,31 +124,10 @@ export function splunk<const T extends SplunkPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: SplunkKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) {
-				if (!options.instanceUrl) {
-					throw new AuthMissingError(
-						'splunk',
-						'api_key',
-						'Set instanceUrl with the option API key.',
-					);
-				}
-				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
-				await resolveSplunkTarget({
-					key: options.key,
-					options,
-					keys: ctx.keys,
-				});
-				return options.key;
-			}
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('splunk', 'api_key');
-			// A stored key belongs to the stored site: a site option pointing
-			// elsewhere would hand it to another host, so that needs its own key.
-			await checkSplunkStoredPairing(options, ctx.keys);
-			await resolveSplunkTarget({ key: storedKey, options, keys: ctx.keys });
-			return storedKey;
+			return bindSplunkKey(
+				(ctx.tenantId ?? 'default') === 'default' ? options : {},
+				ctx.keys,
+			);
 		},
 	} satisfies InternalSplunkPlugin;
 }

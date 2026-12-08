@@ -7,7 +7,7 @@ description: "Run searches and manage indexes, saved searches, dashboards and al
 recommendedAuth: api_key
 overviewNote: |
   Use the Splunk management HTTPS origin, usually port 8089. The account needs the capabilities for the operations you use. Splunk Cloud exposes a subset of the management endpoints. Jobs that run arbitrary SPL require destructive permission because SPL can modify data or send email.
-factory: {"note": "Set the HTTPS management origin, including its port if applicable. For a trusted private certificate authority, configure the Node runtime to trust that CA.", "options": {"instanceUrl": "https://splunk.sandbox.example:8089"}}
+factory: {"options": {}, "note": "Set instance_url and auth_scheme for the tenant alongside api_key. For example, run `pnpm corsair setup --plugin=splunk --tenant=acme api_key=<token> instance_url=https://splunk.northwind.test:8089 auth_scheme=Bearer`. For the default tenant, you can pass the key and instanceUrl directly to the plugin. Normal search jobs return a search ID. Poll jobs.get for completion. Blocking jobs have a five-minute HTTP deadline."}
 examples:
   read:
     path: indexes.list
@@ -27,7 +27,7 @@ apiExamples:
   apps.list:
     args: {}
   apps.update:
-    args: {"name": "main"}
+    args: {"name": "search", "visible": true}
   dashboards.create:
     args: {"owner": "nobody", "app": "search", "name": "main", "eai:data": "<dashboard><label>System status</label></dashboard>"}
   dashboards.delete:
@@ -37,7 +37,7 @@ apiExamples:
   dashboards.list:
     args: {"owner": "nobody", "app": "search"}
   dashboards.update:
-    args: {"owner": "nobody", "app": "search", "name": "main"}
+    args: {"owner": "nobody", "app": "search", "name": "system_status", "eai:data": "<dashboard><label>System status</label></dashboard>"}
   firedAlerts.delete:
     args: {"name": "main"}
   firedAlerts.get:
@@ -49,7 +49,7 @@ apiExamples:
   indexVolumes.list:
     args: {}
   indexes.create:
-    args: {"name": "main"}
+    args: {"name": "corsair_sandbox_events"}
   indexes.delete:
     args: {"name": "main"}
   indexes.get:
@@ -57,7 +57,7 @@ apiExamples:
   indexes.list:
     args: {"count": 20}
   indexes.update:
-    args: {"name": "main"}
+    args: {"name": "corsair_sandbox_events", "maxTotalDataSizeMB": 512}
   jobs.control:
     args: {"search_id": "mysearch_02151949", "action": "cancel"}
   jobs.create:
@@ -91,7 +91,7 @@ apiExamples:
   savedSearches.listHistory:
     args: {"owner": "nobody", "app": "search", "name": "main"}
   savedSearches.update:
-    args: {"owner": "nobody", "app": "search", "name": "main"}
+    args: {"owner": "nobody", "app": "search", "name": "system_errors", "description": "Show recent internal errors"}
   searchCommands.get:
     args: {"name": "main"}
   searchCommands.list:
