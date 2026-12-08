@@ -231,6 +231,6 @@ it('masks unfamiliar email addresses in the provider error message', async () =>
 	await expect(
 		createHeyReachOperation('account.checkKey')(ctx, {}),
 	).rejects.toMatchObject({
-		message: 'HeyReach 401: Key belongs to [email]',
+		message: 'HeyReach 401: Key belongs to [REDACTED]',
 	});
 });

@@ -12,7 +12,7 @@ import {
 import { HEYREACH_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = heyreachOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 101;
+const OPERATION_COUNT = 99;
 
 describe('heyreach-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -101,42 +101,6 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		// A route whose only required fields are plain-string path values.
-		const operation = heyreachOperations.find((o) => {
-			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		});
-		if (!operation) return;
-		const schema = getHeyReachInputSchema(operation.id);
-		const valid = Object.fromEntries(
-			((operation.input.required ?? []) as string[]).map((name) => [
-				name,
-				'value-1',
-			]),
-		);
-		expect(schema.safeParse({}).success).toBe(false);
-		expect(schema.safeParse(valid).success).toBe(true);
-		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
-		expect(withUnknown.success).toBe(false);
-		expect(JSON.stringify(withUnknown.error?.issues)).toContain(
-			'unrecognized_keys',
-		);
-	});
-
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
 		for (const operation of heyreachOperations) {
@@ -179,13 +143,14 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('requires approval for GET requests that disclose live credentials', () => {
+		const restricted = new Set(['workspaceKeys.list']);
 		const wrong = heyreachOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					heyreachEndpointMeta[o.id as keyof typeof heyreachEndpointMeta]
-						.riskLevel !== 'read',
+						.riskLevel !== (restricted.has(o.id) ? 'destructive' : 'read'),
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

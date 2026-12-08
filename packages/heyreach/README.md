@@ -1,6 +1,6 @@
 # @corsair-dev/heyreach
 
-Manage HeyReach campaigns, lists, conversations, voice, and workspaces (101 operations).
+Manage HeyReach campaigns, lists, conversations, voice, and workspaces (99 operations).
 
 ## Install
 
@@ -22,7 +22,6 @@ pnpm add @corsair-dev/heyreach
 | `blockedLeads.list` | `heyreach.api.blockedLeads.list` | `read` | Get a paginated collection of the blacklisted leads in your workspace, newest first. The blacklist is workspace-scoped - each workspace keeps its own, and an API key only ever sees its own workspace's entries. |
 | `blockedLeads.removeMany` | `heyreach.api.blockedLeads.removeMany` | `destructive` | Remove up to **100** leads from your workspace's blacklist. |
 | `campaignLeads.addMany` | `heyreach.api.campaignLeads.addMany` | `destructive` | Add leads to a campaign. Add up to 100 leads per request. If a LinkedIn account Idis specified in the AccountLeadPairs, that lead will be mapped to the accountin the campaign. Same as the **AddLeadsToCampaign** request, however this request returns counts for how many of the leads were added, how many were update and how many failed to be added. |
-| `campaignLeads.addProfiles` | `heyreach.api.campaignLeads.addProfiles` | `destructive` | Add leads to a campaign. Add up to 100 leads per request. If a LinkedIn account Idis specified in the AccountLeadPairs, that lead will be mapped to the accountin the campaign. |
 | `campaignLeads.list` | `heyreach.api.campaignLeads.list` | `read` | Gets the leads that are in a campaign. |
 | `campaignLeads.stop` | `heyreach.api.campaignLeads.stop` | `destructive` | _Stops a lead in a campaign_. |
 | `campaignLeads.updateCustomFields` | `heyreach.api.campaignLeads.updateCustomFields` | `write` | Update (upsert) custom fields on a lead in a campaign. Keys are field names, values are field values. |
@@ -58,7 +57,6 @@ pnpm add @corsair-dev/heyreach
 | `listCompanies.list` | `heyreach.api.listCompanies.list` | `read` | Get a paginated collection of companies from a company list. Get up to 1000 companies per request. |
 | `listLeadProfiles.deleteMany` | `heyreach.api.listLeadProfiles.deleteMany` | `destructive` | Deletes the specified leads from a lead list by LinkedIn profile url. |
 | `listLeads.addMany` | `heyreach.api.listLeads.addMany` | `write` | Add leads to a lead list. Add up to 100 leads per request. Same as the **AddLeadsToList** request, however this request returns counts for how many of the leads were added, how many were update and how many failed to be added. |
-| `listLeads.addProfiles` | `heyreach.api.listLeads.addProfiles` | `write` | Add leads to a lead list. Add up to 100 leads per request. |
 | `listLeads.deleteMany` | `heyreach.api.listLeads.deleteMany` | `destructive` | Deletes the specified leads from a lead list. |
 | `listLeads.list` | `heyreach.api.listLeads.list` | `read` | Get a paginated collection of leads from a lead list. Get up to 1000 leads per request. |
 | `listLeads.updateCustomFields` | `heyreach.api.listLeads.updateCustomFields` | `write` | Update (upsert) custom fields on a lead in a list. Keys are field names, values are field values. |
@@ -108,7 +106,7 @@ pnpm add @corsair-dev/heyreach
 | `webhooks.list` | `heyreach.api.webhooks.list` | `read` | Get webhooks data using HeyReach. |
 | `webhooks.update` | `heyreach.api.webhooks.update` | `write` | Update webhooks data using HeyReach. |
 | `workspaceKeys.createMany` | `heyreach.api.workspaceKeys.createMany` | `destructive` | Generate new API/Integration (Make, Zapier, N8N etc...) keys in a given workspace. Available API key types: **PUBLIC, N8N, MAKE, ZAPIER, MCP**. |
-| `workspaceKeys.list` | `heyreach.api.workspaceKeys.list` | `read` | Get Public API, Make, Zapier, N8N and other relevant integration keys for a given workspace. |
+| `workspaceKeys.list` | `heyreach.api.workspaceKeys.list` | `destructive` | Get Public API, Make, Zapier, N8N and other relevant integration keys for a given workspace. |
 | `workspaces.create` | `heyreach.api.workspaces.create` | `write` | Create new workspace in your organization. |
 | `workspaces.list` | `heyreach.api.workspaces.list` | `read` | List all workspaces in your organization. |
 | `workspaces.update` | `heyreach.api.workspaces.update` | `write` | Update a given workspace in your organization. |

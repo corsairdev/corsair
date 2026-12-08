@@ -28,7 +28,6 @@ export const heyreachEndpointsNested = {
 	},
 	campaignLeads: {
 		addMany: op('campaignLeads.addMany'),
-		addProfiles: op('campaignLeads.addProfiles'),
 		list: op('campaignLeads.list'),
 		stop: op('campaignLeads.stop'),
 		updateCustomFields: op('campaignLeads.updateCustomFields'),
@@ -84,7 +83,6 @@ export const heyreachEndpointsNested = {
 	},
 	listLeads: {
 		addMany: op('listLeads.addMany'),
-		addProfiles: op('listLeads.addProfiles'),
 		deleteMany: op('listLeads.deleteMany'),
 		list: op('listLeads.list'),
 		updateCustomFields: op('listLeads.updateCustomFields'),
@@ -183,7 +181,6 @@ export const heyreachEndpointSchemas = {
 	'blockedLeads.list': heyreachSchemaEntry('blockedLeads.list'),
 	'blockedLeads.removeMany': heyreachSchemaEntry('blockedLeads.removeMany'),
 	'campaignLeads.addMany': heyreachSchemaEntry('campaignLeads.addMany'),
-	'campaignLeads.addProfiles': heyreachSchemaEntry('campaignLeads.addProfiles'),
 	'campaignLeads.list': heyreachSchemaEntry('campaignLeads.list'),
 	'campaignLeads.stop': heyreachSchemaEntry('campaignLeads.stop'),
 	'campaignLeads.updateCustomFields': heyreachSchemaEntry(
@@ -225,7 +222,6 @@ export const heyreachEndpointSchemas = {
 		'listLeadProfiles.deleteMany',
 	),
 	'listLeads.addMany': heyreachSchemaEntry('listLeads.addMany'),
-	'listLeads.addProfiles': heyreachSchemaEntry('listLeads.addProfiles'),
 	'listLeads.deleteMany': heyreachSchemaEntry('listLeads.deleteMany'),
 	'listLeads.list': heyreachSchemaEntry('listLeads.list'),
 	'listLeads.updateCustomFields': heyreachSchemaEntry(
@@ -347,11 +343,6 @@ export const heyreachEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Add leads to a campaign. Add up to 100 leads per request. If a LinkedIn account Idis specified in the AccountLeadPairs, that lead will be mapped to the accountin the campaign. Same as the **AddLeadsToCampaign** request, however this request returns counts for how many of the leads were added, how many were update and how many failed to be added.',
-	},
-	'campaignLeads.addProfiles': {
-		riskLevel: 'destructive',
-		description:
-			'Add leads to a campaign. Add up to 100 leads per request. If a LinkedIn account Idis specified in the AccountLeadPairs, that lead will be mapped to the accountin the campaign.',
 	},
 	'campaignLeads.list': {
 		riskLevel: 'read',
@@ -511,10 +502,6 @@ export const heyreachEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Add leads to a lead list. Add up to 100 leads per request. Same as the **AddLeadsToList** request, however this request returns counts for how many of the leads were added, how many were update and how many failed to be added.',
-	},
-	'listLeads.addProfiles': {
-		riskLevel: 'write',
-		description: 'Add leads to a lead list. Add up to 100 leads per request.',
 	},
 	'listLeads.deleteMany': {
 		riskLevel: 'destructive',
@@ -755,7 +742,7 @@ export const heyreachEndpointMeta = {
 			'Generate new API/Integration (Make, Zapier, N8N etc...) keys in a given workspace. Available API key types: **PUBLIC, N8N, MAKE, ZAPIER, MCP**.',
 	},
 	'workspaceKeys.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Get Public API, Make, Zapier, N8N and other relevant integration keys for a given workspace.',
 	},

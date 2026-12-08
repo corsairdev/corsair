@@ -25,7 +25,6 @@ export const HEYREACH_OPERATION_IDS = [
 	'blockedLeads.list',
 	'blockedLeads.removeMany',
 	'campaignLeads.addMany',
-	'campaignLeads.addProfiles',
 	'campaignLeads.list',
 	'campaignLeads.stop',
 	'campaignLeads.updateCustomFields',
@@ -61,7 +60,6 @@ export const HEYREACH_OPERATION_IDS = [
 	'listCompanies.list',
 	'listLeadProfiles.deleteMany',
 	'listLeads.addMany',
-	'listLeads.addProfiles',
 	'listLeads.deleteMany',
 	'listLeads.list',
 	'listLeads.updateCustomFields',
@@ -208,32 +206,6 @@ export type HeyReachBlacklistAddLeadsBlacklistRequestLeadsItemInput = {
 	profileUrl: string;
 };
 
-export type HeyReachCampaignsAddLeadsToCampaignCampaignsRequestAccountLeadPairsItemInput =
-	{
-		linkedInAccountId: number;
-		lead: HeyReachCampaignsAddLeadsToCampaignCampaignsRequestAccountLeadPairsItemLeadInput;
-	};
-
-export type HeyReachCampaignsAddLeadsToCampaignCampaignsRequestAccountLeadPairsItemLeadInput =
-	{
-		firstName: string;
-		lastName: string;
-		location: string;
-		summary: string;
-		companyName: string;
-		position: string;
-		about: string;
-		emailAddress: string;
-		customUserFields: Array<HeyReachCampaignsAddLeadsToCampaignCampaignsRequestAccountLeadPairsItemLeadCustomUserFieldsItemInput>;
-		profileUrl: string;
-	};
-
-export type HeyReachCampaignsAddLeadsToCampaignCampaignsRequestAccountLeadPairsItemLeadCustomUserFieldsItemInput =
-	{
-		name: string;
-		value: string;
-	};
-
 export type HeyReachCampaignsAddLeadsToCampaignV2CampaignsRequestAccountLeadPairsItemInput =
 	{
 		linkedInAccountId: number;
@@ -305,25 +277,6 @@ export type HeyReachLinkedInAccountsUpdateProxyLinkedInAccountsRequestCustomProx
 		port: number;
 		username: string;
 		password: string;
-	};
-
-export type HeyReachListsAddLeadsToListListsRequestLeadsItemInput = {
-	firstName: string;
-	lastName: string;
-	location: string;
-	summary: string;
-	companyName: string;
-	position: string;
-	about: string;
-	emailAddress: string;
-	customUserFields: Array<HeyReachListsAddLeadsToListListsRequestLeadsItemCustomUserFieldsItemInput>;
-	profileUrl: string;
-};
-
-export type HeyReachListsAddLeadsToListListsRequestLeadsItemCustomUserFieldsItemInput =
-	{
-		name: string;
-		value: string;
 	};
 
 export type HeyReachListsAddLeadsToListV2ListsRequestLeadsItemInput = {
@@ -1908,12 +1861,6 @@ export type HeyReachOperationInputs = {
 		resumeFinishedCampaign: boolean;
 		resumePausedCampaign: boolean;
 	};
-	'campaignLeads.addProfiles': {
-		campaignId: number;
-		accountLeadPairs: Array<HeyReachCampaignsAddLeadsToCampaignCampaignsRequestAccountLeadPairsItemInput>;
-		resumeFinishedCampaign: boolean;
-		resumePausedCampaign: boolean;
-	};
 	'campaignLeads.list': {
 		campaignId: number;
 		offset: number;
@@ -2110,10 +2057,6 @@ export type HeyReachOperationInputs = {
 		leads: Array<HeyReachListsAddLeadsToListV2ListsRequestLeadsItemInput>;
 		listId: number;
 	};
-	'listLeads.addProfiles': {
-		leads: Array<HeyReachListsAddLeadsToListListsRequestLeadsItemInput>;
-		listId: number;
-	};
 	'listLeads.deleteMany': {
 		listId: number;
 		leadMemberIds: Array<string>;
@@ -2219,7 +2162,7 @@ export type HeyReachOperationInputs = {
 		username: string;
 		password: string;
 		twoFactorAuthKey: string;
-		inboxScrapeMode: string;
+		inboxScrapeMode: 'AllTime' | 'HeyReachOnly';
 		proxyCountryCode?: string;
 		customProxy?: HeyReachLinkedInAccountsConnectLinkedInAccountsRequestCustomProxyInput;
 	}>;
@@ -2264,7 +2207,7 @@ export type HeyReachOperationInputs = {
 	};
 	'senders.updateInboxConfiguration': {
 		accountId: number;
-		inboxScrapeMode: string;
+		inboxScrapeMode: 'AllTime' | 'HeyReachOnly';
 	};
 	'senders.updateProxy': ChooseProxy<{
 		accountId: number;
@@ -2429,7 +2372,6 @@ export type HeyReachOperationOutputs = {
 		success: true;
 	};
 	'campaignLeads.addMany': HeyReachCampaignsAddLeadsToCampaignV2CampaignsResponse;
-	'campaignLeads.addProfiles': number;
 	'campaignLeads.list': HeyReachCampaignsGetLeadsFromCampaignCampaignsResponse;
 	'campaignLeads.stop': {
 		/** HeyReach accepted the call; it answered with no body. */
@@ -2489,7 +2431,6 @@ export type HeyReachOperationOutputs = {
 	'listCompanies.list': HeyReachListsGetCompaniesFromListListsResponse;
 	'listLeadProfiles.deleteMany': HeyReachListsDeleteLeadsFromListByProfileUrlListsResponse;
 	'listLeads.addMany': HeyReachListsAddLeadsToListV2ListsResponse;
-	'listLeads.addProfiles': number;
 	'listLeads.deleteMany': {
 		/** HeyReach accepted the call; it answered with no body. */
 		success: true;

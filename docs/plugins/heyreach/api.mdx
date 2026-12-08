@@ -49,8 +49,8 @@ Gets the overall stats broken down per campaign for the specified filters.
 await corsair.heyreach.api.analytics.getByCampaign({
 	accountIds: [123],
 	campaignIds: [123],
-	startDate: 'example',
-	endDate: 'example',
+	startDate: '2025-01-01',
+	endDate: '2025-01-31',
 });
 ```
 
@@ -142,8 +142,8 @@ Gets the overall stats for the specified filters.
 await corsair.heyreach.api.analytics.getOverall({
 	accountIds: [123],
 	campaignIds: [123],
-	startDate: 'example',
-	endDate: 'example',
+	startDate: '2025-01-01',
+	endDate: '2025-01-31',
 });
 ```
 
@@ -261,7 +261,7 @@ Add up to **100** companies to your workspace's blacklist in one call. Leads wor
 
 ```ts
 await corsair.heyreach.api.blockedCompanies.addMany({
-	companies: [{ url: 'https://example.com/article' }],
+	companies: [{ url: 'https://northwind.test/article' }],
 });
 ```
 
@@ -322,8 +322,8 @@ Get a paginated collection of the blacklisted companies in your workspace, newes
 await corsair.heyreach.api.blockedCompanies.list({
 	offset: 0,
 	limit: 25,
-	search: 'example',
-	matchingStatus: 'example',
+	search: 'Northwind',
+	matchingStatus: 'Customer kickoff',
 });
 ```
 
@@ -410,7 +410,7 @@ Add up to **100** leads to your workspace's blacklist in one call. A blacklisted
 
 ```ts
 await corsair.heyreach.api.blockedLeads.addMany({
-	leads: [{ profileUrl: 'https://www.linkedin.com/in/sample-member' }],
+	leads: [{ profileUrl: 'https://www.linkedin.com/in/jane-doe' }],
 });
 ```
 
@@ -471,8 +471,8 @@ Get a paginated collection of the blacklisted leads in your workspace, newest fi
 await corsair.heyreach.api.blockedLeads.list({
 	offset: 0,
 	limit: 25,
-	search: 'example',
-	matchingStatus: 'example',
+	search: 'Northwind',
+	matchingStatus: 'Customer kickoff',
 });
 ```
 
@@ -568,16 +568,16 @@ await corsair.heyreach.api.campaignLeads.addMany({
 	accountLeadPairs: [{
 		linkedInAccountId: 1,
 		lead: {
-			firstName: 'example',
-			lastName: 'example',
-			location: 'example',
-			summary: 'example',
-			companyName: 'example',
-			position: 'example',
-			about: 'example',
-			emailAddress: 'ada@example.com',
-			customUserFields: [{ name: 'Conference follow-up', value: 'example' }],
-			profileUrl: 'https://www.linkedin.com/in/sample-member',
+			firstName: 'Jane',
+			lastName: 'Doe',
+			location: 'London, United Kingdom',
+			summary: 'Northwind',
+			companyName: 'Northwind',
+			position: 'Customer kickoff',
+			about: 'Northwind',
+			emailAddress: 'jane.doe@northwind.test',
+			customUserFields: [{ name: 'Conference follow-up', value: 'Northwind' }],
+			profileUrl: 'https://www.linkedin.com/in/jane-doe',
 		},
 	}],
 	resumeFinishedCampaign: true,
@@ -630,79 +630,6 @@ await corsair.heyreach.api.campaignLeads.addMany({
 | `updatedLeadsCount` | `number \| null` | No | — |
 | `failedLeadsCount` | `number \| null` | No | — |
 
-
-
----
-
-### addProfiles
-
-`campaignLeads.addProfiles`
-
-Add leads to a campaign. Add up to 100 leads per request. If a LinkedIn account Idis specified in the AccountLeadPairs, that lead will be mapped to the accountin the campaign.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.heyreach.api.campaignLeads.addProfiles({
-	campaignId: 123,
-	accountLeadPairs: [{
-		linkedInAccountId: 1,
-		lead: {
-			firstName: 'example',
-			lastName: 'example',
-			location: 'example',
-			summary: 'example',
-			companyName: 'example',
-			position: 'example',
-			about: 'example',
-			emailAddress: 'ada@example.com',
-			customUserFields: [{ name: 'Conference follow-up', value: 'example' }],
-			profileUrl: 'https://www.linkedin.com/in/sample-member',
-		},
-	}],
-	resumeFinishedCampaign: true,
-	resumePausedCampaign: true,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `campaignId` | `number` | Yes | — |
-| `accountLeadPairs` | `object[]` | Yes | — |
-| `resumeFinishedCampaign` | `boolean` | Yes | — |
-| `resumePausedCampaign` | `boolean` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="accountLeadPairs full type">
-
-```ts
-{
-  linkedInAccountId: number,
-  lead: {
-    firstName: string,
-    lastName: string,
-    location: string,
-    summary: string,
-    companyName: string,
-    position: string,
-    about: string,
-    emailAddress: string,
-    customUserFields: {
-      name: string,
-      value: string
-    }[],
-    profileUrl: string
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `number`
 
 
 ---
@@ -791,7 +718,7 @@ _Stops a lead in a campaign_.
 **Risk:** `destructive`
 
 ```ts
-await corsair.heyreach.api.campaignLeads.stop({ campaignId: 123, leadMemberId: 'example', leadUrl: 'https://example.com/callback' });
+await corsair.heyreach.api.campaignLeads.stop({ campaignId: 123, leadMemberId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', leadUrl: 'https://northwind.test/callback' });
 ```
 
 **Input**
@@ -825,7 +752,7 @@ Update (upsert) custom fields on a lead in a campaign. Keys are field names, val
 ```ts
 await corsair.heyreach.api.campaignLeads.updateCustomFields({
 	campaignId: 123,
-	leadMemberIdOrUrl: 'https://example.com/callback',
+	leadMemberIdOrUrl: 'https://northwind.test/callback',
 	customFields: {},
 });
 ```
@@ -1353,7 +1280,7 @@ Get a paginated collection of all campaigns. Get up to 100 campaigns per request
 await corsair.heyreach.api.campaigns.list({
 	offset: 0,
 	keyword: '',
-	statuses: ['example'],
+	statuses: ['Customer kickoff'],
 	accountIds: [123],
 	limit: 25,
 });
@@ -1422,9 +1349,9 @@ Gets Campaigns for a Lead.
 
 ```ts
 await corsair.heyreach.api.campaigns.listForLead({
-	email: 'ada@example.com',
-	linkedinId: 'example',
-	profileUrl: 'https://www.linkedin.com/in/sample-member',
+	email: 'jane.doe@northwind.test',
+	linkedinId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	profileUrl: 'https://www.linkedin.com/in/jane-doe',
 	offset: 0,
 	limit: 25,
 });
@@ -1944,7 +1871,7 @@ Get my network data using HeyReach.
 **Risk:** `read`
 
 ```ts
-await corsair.heyreach.api.connections.check({ senderAccountId: 1, leadProfileUrl: 'https://example.com/callback', leadLinkedInId: 'example' });
+await corsair.heyreach.api.connections.check({ senderAccountId: 1, leadProfileUrl: 'https://northwind.test/callback', leadLinkedInId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -2037,7 +1964,7 @@ Get a LinkedIn conversation with its messages by Id.
 **Risk:** `read`
 
 ```ts
-await corsair.heyreach.api.conversations.get({ accountId: 123, conversationId: 'example' });
+await corsair.heyreach.api.conversations.get({ accountId: 123, conversationId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -2140,14 +2067,14 @@ Get a cursor-paginated collection of LinkedIn conversations. Up to 100 items per
 ```ts
 await corsair.heyreach.api.conversations.list({
 	limit: 25,
-	from: 'example',
-	to: 'example',
+	from: 'agent@northwind.test',
+	to: 'jane.doe@northwind.test',
 	filters: {
-		linkedInAccountIds: ['example'],
+		linkedInAccountIds: ['8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d'],
 		campaignIds: [123],
-		searchString: 'example',
-		tags: ['example'],
-		latestAutoTagNames: ['example'],
+		searchString: 'Northwind',
+		tags: ['Customer kickoff'],
+		latestAutoTagNames: ['Customer kickoff'],
 	},
 });
 ```
@@ -2269,7 +2196,7 @@ Mark a given conversation as seen or unseen based on the seen parameter.
 **Risk:** `write`
 
 ```ts
-await corsair.heyreach.api.conversations.setSeen({ conversationId: 'example', linkedInAccountId: 1, seen: true });
+await corsair.heyreach.api.conversations.setSeen({ conversationId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', linkedInAccountId: 1, seen: true });
 ```
 
 **Input**
@@ -2409,7 +2336,7 @@ Polls the status of an email-enrichment job created via `enrich-email`.
 **Risk:** `read`
 
 ```ts
-await corsair.heyreach.api.enrichment.getEmailJob({ jobId: 'example' });
+await corsair.heyreach.api.enrichment.getEmailJob({ jobId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -2456,7 +2383,7 @@ Creates an email-enrichment job for a single lead.
 **Risk:** `destructive`
 
 ```ts
-await corsair.heyreach.api.enrichment.startEmailJob({ profileUrl: 'https://www.linkedin.com/in/sample-member' });
+await corsair.heyreach.api.enrichment.startEmailJob({ profileUrl: 'https://www.linkedin.com/in/jane-doe' });
 ```
 
 **Input**
@@ -2490,9 +2417,9 @@ Update leads data using HeyReach.
 
 ```ts
 await corsair.heyreach.api.leads.addTags({
-	leadProfileUrl: 'https://example.com/callback',
-	leadLinkedInId: 'example',
-	tags: ['example'],
+	leadProfileUrl: 'https://northwind.test/callback',
+	leadLinkedInId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	tags: ['Customer kickoff'],
 	createTagIfNotExisting: true,
 });
 ```
@@ -2527,7 +2454,7 @@ Get leads data using HeyReach.
 **Risk:** `read`
 
 ```ts
-await corsair.heyreach.api.leads.get({ profileUrl: 'https://www.linkedin.com/in/sample-member' });
+await corsair.heyreach.api.leads.get({ profileUrl: 'https://www.linkedin.com/in/jane-doe' });
 ```
 
 **Input**
@@ -2579,9 +2506,9 @@ Replaces Tags to Lead.
 
 ```ts
 await corsair.heyreach.api.leads.replaceTags({
-	leadProfileUrl: 'https://example.com/callback',
-	leadLinkedInId: 'example',
-	tags: ['example'],
+	leadProfileUrl: 'https://northwind.test/callback',
+	leadLinkedInId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	tags: ['Customer kickoff'],
 	createTagIfNotExisting: true,
 });
 ```
@@ -2619,7 +2546,7 @@ Create one or multiple tags for your workspace. You can assign these tags to lea
 
 ```ts
 await corsair.heyreach.api.leadTags.createMany({
-	tags: [{ displayName: 'example', color: 'example' }],
+	tags: [{ displayName: 'Customer kickoff', color: '#4285F4' }],
 });
 ```
 
@@ -2669,7 +2596,7 @@ Get leads data using HeyReach.
 **Risk:** `read`
 
 ```ts
-await corsair.heyreach.api.leadTags.listForLead({ profileUrl: 'https://www.linkedin.com/in/sample-member' });
+await corsair.heyreach.api.leadTags.listForLead({ profileUrl: 'https://www.linkedin.com/in/jane-doe' });
 ```
 
 **Input**
@@ -2758,7 +2685,7 @@ Deletes the specified leads from a lead list by LinkedIn profile url.
 ```ts
 await corsair.heyreach.api.listLeadProfiles.deleteMany({
 	listId: 23,
-	profileUrls: ['https://www.linkedin.com/in/sample-member'],
+	profileUrls: ['https://www.linkedin.com/in/jane-doe'],
 });
 ```
 
@@ -2794,16 +2721,16 @@ Add leads to a lead list. Add up to 100 leads per request. Same as the **AddLead
 ```ts
 await corsair.heyreach.api.listLeads.addMany({
 	leads: [{
-		firstName: 'example',
-		lastName: 'example',
-		location: 'example',
-		summary: 'example',
-		companyName: 'example',
-		position: 'example',
-		about: 'example',
-		emailAddress: 'ada@example.com',
-		customUserFields: [{ name: 'Conference follow-up', value: 'example' }],
-		profileUrl: 'https://www.linkedin.com/in/sample-member',
+		firstName: 'Jane',
+		lastName: 'Doe',
+		location: 'London, United Kingdom',
+		summary: 'Northwind',
+		companyName: 'Northwind',
+		position: 'Customer kickoff',
+		about: 'Northwind',
+		emailAddress: 'jane.doe@northwind.test',
+		customUserFields: [{ name: 'Conference follow-up', value: 'Northwind' }],
+		profileUrl: 'https://www.linkedin.com/in/jane-doe',
 	}],
 	listId: 23,
 });
@@ -2853,69 +2780,6 @@ await corsair.heyreach.api.listLeads.addMany({
 
 ---
 
-### addProfiles
-
-`listLeads.addProfiles`
-
-Add leads to a lead list. Add up to 100 leads per request.
-
-**Risk:** `write`
-
-```ts
-await corsair.heyreach.api.listLeads.addProfiles({
-	leads: [{
-		firstName: 'example',
-		lastName: 'example',
-		location: 'example',
-		summary: 'example',
-		companyName: 'example',
-		position: 'example',
-		about: 'example',
-		emailAddress: 'ada@example.com',
-		customUserFields: [{ name: 'Conference follow-up', value: 'example' }],
-		profileUrl: 'https://www.linkedin.com/in/sample-member',
-	}],
-	listId: 23,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `leads` | `object[]` | Yes | — |
-| `listId` | `number` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="leads full type">
-
-```ts
-{
-  firstName: string,
-  lastName: string,
-  location: string,
-  summary: string,
-  companyName: string,
-  position: string,
-  about: string,
-  emailAddress: string,
-  customUserFields: {
-    name: string,
-    value: string
-  }[],
-  profileUrl: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `number`
-
-
----
-
 ### deleteMany
 
 `listLeads.deleteMany`
@@ -2927,7 +2791,7 @@ Deletes the specified leads from a lead list.
 ```ts
 await corsair.heyreach.api.listLeads.deleteMany({
 	listId: 23,
-	leadMemberIds: ['example'],
+	leadMemberIds: ['8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d'],
 });
 ```
 
@@ -2963,11 +2827,11 @@ await corsair.heyreach.api.listLeads.list({
 	listId: 23,
 	offset: 0,
 	keyword: '',
-	leadProfileUrl: 'https://example.com/callback',
-	leadLinkedInId: 'example',
+	leadProfileUrl: 'https://northwind.test/callback',
+	leadLinkedInId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
 	limit: 25,
-	createdFrom: 'example',
-	createdTo: 'example',
+	createdFrom: '2025-01-01T00:00:00Z',
+	createdTo: '2025-01-31T23:59:59Z',
 });
 ```
 
@@ -3036,7 +2900,7 @@ Update (upsert) custom fields on a lead in a list. Keys are field names, values 
 ```ts
 await corsair.heyreach.api.listLeads.updateCustomFields({
 	listId: 23,
-	leadMemberIdOrUrl: 'https://example.com/callback',
+	leadMemberIdOrUrl: 'https://northwind.test/callback',
 	customFields: {},
 });
 ```
@@ -3163,7 +3027,7 @@ Get a paginated collection of all company and lead lists. Get up to 100 lists pe
 await corsair.heyreach.api.lists.list({
 	offset: 0,
 	keyword: '',
-	listType: 'example',
+	listType: 'USER_LIST',
 	campaignIds: [123],
 	limit: 25,
 });
@@ -3218,9 +3082,9 @@ Gets Lists for a Lead.
 
 ```ts
 await corsair.heyreach.api.lists.listForLead({
-	email: 'ada@example.com',
-	linkedinId: 'example',
-	profileUrl: 'https://www.linkedin.com/in/sample-member',
+	email: 'jane.doe@northwind.test',
+	linkedinId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	profileUrl: 'https://www.linkedin.com/in/jane-doe',
 	offset: 0,
 	limit: 25,
 });
@@ -3272,7 +3136,7 @@ Send a message to a LinkedIn conversation.
 **Risk:** `destructive`
 
 ```ts
-await corsair.heyreach.api.messages.send({ message: 'example', conversationId: 'example', linkedInAccountId: 1 });
+await corsair.heyreach.api.messages.send({ message: 'Can we confirm the project schedule?', conversationId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', linkedInAccountId: 1 });
 ```
 
 **Input**
@@ -3307,7 +3171,7 @@ Delete a LinkedIn account by its ID. This soft-deletes the LinkedIn account.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.heyreach.api.organizationSenders.delete({ linkedInAccountId: 'example' });
+await corsair.heyreach.api.organizationSenders.delete({ linkedInAccountId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -3432,7 +3296,7 @@ Get information about a given user.
 **Risk:** `read`
 
 ```ts
-await corsair.heyreach.api.organizationUsers.get({ userId: 'example' });
+await corsair.heyreach.api.organizationUsers.get({ userId: 'USRe9d9e29e9b4a4d7f4cddd38a662f4f' });
 ```
 
 **Input**
@@ -3521,8 +3385,8 @@ Invite one or multiple users as admins in your organization. The invitation emai
 
 ```ts
 await corsair.heyreach.api.organizationUsers.inviteAdmins({
-	inviterEmail: 'ada@example.com',
-	emails: ['ada@example.com'],
+	inviterEmail: 'jane.doe@northwind.test',
+	emails: ['jane.doe@northwind.test'],
 });
 ```
 
@@ -3568,8 +3432,8 @@ Invite one or multiple users as managers in your organization. Manager users are
 
 ```ts
 await corsair.heyreach.api.organizationUsers.inviteManagers({
-	inviterEmail: 'ada@example.com',
-	emails: ['ada@example.com'],
+	inviterEmail: 'jane.doe@northwind.test',
+	emails: ['jane.doe@northwind.test'],
 	workspaceIds: [42],
 });
 ```
@@ -3620,7 +3484,7 @@ Invite one or multiple users in your organization. Specify the relevant permissi
 
 ```ts
 await corsair.heyreach.api.organizationUsers.inviteMembers({
-	inviterEmail: 'ada@example.com',
+	inviterEmail: 'jane.doe@northwind.test',
 	workspaceIds: [42],
 	permissions: {
 		viewLinkedInSenders: true,
@@ -3638,7 +3502,7 @@ await corsair.heyreach.api.organizationUsers.inviteMembers({
 		viewNotifications: true,
 		manageNotifications: true,
 	},
-	emails: ['ada@example.com'],
+	emails: ['jane.doe@northwind.test'],
 });
 ```
 
@@ -3714,8 +3578,8 @@ Get all existing and invited users in your organization. Filter by role and invi
 ```ts
 await corsair.heyreach.api.organizationUsers.list({
 	offset: 0,
-	role: 'example',
-	invitationStatus: ['example'],
+	role: 'Member',
+	invitationStatus: ['Customer kickoff'],
 	limit: 25,
 });
 ```
@@ -3806,10 +3670,10 @@ Connect a LinkedIn account using username and password. Returns immediately; pol
 
 ```ts
 await corsair.heyreach.api.senders.connect({
-	username: 'sales@example.com',
+	username: 'sales@northwind.test',
 	password: 'your-linkedin-password',
 	twoFactorAuthKey: '',
-	inboxScrapeMode: 'Default',
+	inboxScrapeMode: 'AllTime',
 	proxyCountryCode: 'US',
 });
 ```
@@ -3824,7 +3688,7 @@ await corsair.heyreach.api.senders.connect({
   username: string,
   password: string,
   twoFactorAuthKey: string,
-  inboxScrapeMode: string,
+  inboxScrapeMode: AllTime | HeyReachOnly,
   customProxy: {
     host: string,
     port: number,
@@ -3835,7 +3699,7 @@ await corsair.heyreach.api.senders.connect({
   username: string,
   password: string,
   twoFactorAuthKey: string,
-  inboxScrapeMode: string,
+  inboxScrapeMode: AllTime | HeyReachOnly,
   proxyCountryCode: string
 }
 ```
@@ -4271,7 +4135,7 @@ Submit a PIN for an account awaiting PIN verification. 409 if the account is not
 **Risk:** `write`
 
 ```ts
-await corsair.heyreach.api.senders.submitPin({ accountId: 123, pin: 'example' });
+await corsair.heyreach.api.senders.submitPin({ accountId: 123, pin: 'your-pin' });
 ```
 
 **Input**
@@ -4302,7 +4166,7 @@ Update the inbox scrape configuration. Controls how far back inbox messages are 
 **Risk:** `write`
 
 ```ts
-await corsair.heyreach.api.senders.updateInboxConfiguration({ accountId: 123, inboxScrapeMode: 'example' });
+await corsair.heyreach.api.senders.updateInboxConfiguration({ accountId: 123, inboxScrapeMode: 'AllTime' });
 ```
 
 **Input**
@@ -4310,7 +4174,7 @@ await corsair.heyreach.api.senders.updateInboxConfiguration({ accountId: 123, in
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `accountId` | `number` | Yes | — |
-| `inboxScrapeMode` | `string` | Yes | — |
+| `inboxScrapeMode` | `AllTime \| HeyReachOnly` | Yes | — |
 
 
 
@@ -4728,7 +4592,7 @@ Download the audio of a voice message. Take the ids from **GetChatroom**: the co
 **Risk:** `read`
 
 ```ts
-await corsair.heyreach.api.voiceMessages.download({ accountId: 123, conversationId: 'example', messageId: 'example' });
+await corsair.heyreach.api.voiceMessages.download({ accountId: 123, conversationId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', messageId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -4958,8 +4822,8 @@ Update webhooks data using HeyReach.
 
 ```ts
 await corsair.heyreach.api.webhooks.create({
-	webhookName: 'example',
-	webhookUrl: 'https://example.com/callback',
+	webhookName: 'Customer kickoff',
+	webhookUrl: 'https://northwind.test/callback',
 	eventType: 'CONNECTION_REQUEST_SENT',
 	campaignIds: [123],
 });
@@ -5164,7 +5028,7 @@ Generate new API/Integration (Make, Zapier, N8N etc...) keys in a given workspac
 **Risk:** `destructive`
 
 ```ts
-await corsair.heyreach.api.workspaceKeys.createMany({ workspaceId: 42, apiKeyType: 'example' });
+await corsair.heyreach.api.workspaceKeys.createMany({ workspaceId: 42, apiKeyType: 'FULL_ACCESS' });
 ```
 
 **Input**
@@ -5193,7 +5057,7 @@ await corsair.heyreach.api.workspaceKeys.createMany({ workspaceId: 42, apiKeyTyp
 
 Get Public API, Make, Zapier, N8N and other relevant integration keys for a given workspace.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.heyreach.api.workspaceKeys.list({ workspaceId: 42 });
@@ -5243,7 +5107,7 @@ Create new workspace in your organization.
 **Risk:** `write`
 
 ```ts
-await corsair.heyreach.api.workspaces.create({ workspaceName: 'example' });
+await corsair.heyreach.api.workspaces.create({ workspaceName: 'Customer kickoff' });
 ```
 
 **Input**
@@ -5324,7 +5188,7 @@ Update a given workspace in your organization.
 ```ts
 await corsair.heyreach.api.workspaces.update({
 	workspaceId: 42,
-	workspaceName: 'example',
+	workspaceName: 'Customer kickoff',
 	seatsLimit: { value: 1 },
 });
 ```
@@ -5377,8 +5241,8 @@ Get all users in a given workspace along with their role and permissions.
 await corsair.heyreach.api.workspaceUsers.list({
 	workspaceId: 42,
 	offset: 0,
-	role: 'example',
-	invitationStatus: ['example'],
+	role: 'Member',
+	invitationStatus: ['Customer kickoff'],
 	limit: 25,
 });
 ```

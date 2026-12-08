@@ -117,14 +117,18 @@ export function heyreach<const T extends HeyReachPluginOptions>(
 			const { DEFAULT: callerDefault, ...callerHandlers } =
 				options.errorHandlers || {};
 			return {
-				...specificDefaults,
 				...callerHandlers,
+				...Object.fromEntries(
+					Object.entries(specificDefaults).filter(
+						([name]) => !(name in callerHandlers),
+					),
+				),
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),
 		keyBuilder: async (ctx: HeyReachKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 			const storedKey = await tryGetStoredKey(() => ctx.keys.get_api_key());
 			if (!storedKey) throw new AuthMissingError('heyreach', 'api_key');
 			return storedKey;
