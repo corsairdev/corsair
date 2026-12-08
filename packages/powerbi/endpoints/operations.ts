@@ -225,7 +225,7 @@ export function isUsableFile(
 	}
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
-		.replace(/^[\s﻿]+/, '');
+		.replace(/^[\s�]+/, '');
 	return !/^<(!doctype html|html)/i.test(head);
 }
 
@@ -395,7 +395,7 @@ export function createPowerBiOperation<Id extends PowerBiOperationId>(
 		request.responseHeader = operation.responseHeader;
 		if (
 			id === 'datasetRefreshes.start' ||
-			id === 'workspaceDatasetRefreshes.start'
+			id === 'datasetRefreshes.startForWorkspace'
 		) {
 			const enhanced = Object.keys(body).some(
 				(field) => field !== 'notifyOption',

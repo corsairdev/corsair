@@ -116,7 +116,8 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a body-less operation with a required path');
 		const schema = getPowerBiInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
@@ -190,6 +191,6 @@ it('preserves per-object status in both refresh detail schemas', () => {
 		detail,
 	);
 	expect(
-		getPowerBiOutputSchema('workspaceDatasetRefreshes.get').parse(detail),
+		getPowerBiOutputSchema('datasetRefreshes.getForWorkspace').parse(detail),
 	).toEqual(detail);
 });

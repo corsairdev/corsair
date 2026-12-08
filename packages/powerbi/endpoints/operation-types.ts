@@ -14,64 +14,64 @@ export type PowerBiJsonValue =
 
 export const POWERBI_OPERATION_IDS = [
 	'dashboards.create',
+	'dashboards.createForWorkspace',
 	'dashboards.delete',
+	'dashboards.deleteForWorkspace',
 	'dashboards.get',
+	'dashboards.getForWorkspace',
 	'dashboards.list',
+	'dashboards.listForWorkspace',
 	'dataflowTransactions.list',
 	'dataflows.delete',
 	'dataflows.list',
 	'dataflows.refresh',
 	'dataflows.update',
 	'datasetRefreshes.cancel',
+	'datasetRefreshes.cancelForWorkspace',
 	'datasetRefreshes.get',
+	'datasetRefreshes.getForWorkspace',
 	'datasetRefreshes.list',
+	'datasetRefreshes.listForWorkspace',
 	'datasetRefreshes.start',
+	'datasetRefreshes.startForWorkspace',
 	'datasetSources.list',
+	'datasetSources.listForWorkspace',
 	'datasets.delete',
+	'datasets.deleteForWorkspace',
 	'datasets.get',
+	'datasets.getForWorkspace',
 	'datasets.list',
+	'datasets.listForWorkspace',
 	'datasets.query',
+	'datasets.queryForWorkspace',
 	'datasets.update',
+	'datasets.updateForWorkspace',
 	'imports.get',
+	'imports.getForWorkspace',
 	'imports.list',
+	'imports.listForWorkspace',
 	'pages.get',
+	'pages.getForWorkspace',
 	'pages.list',
+	'pages.listForWorkspace',
 	'refreshSchedules.get',
+	'refreshSchedules.getForWorkspace',
 	'refreshSchedules.update',
+	'refreshSchedules.updateForWorkspace',
 	'reports.clone',
+	'reports.cloneForWorkspace',
 	'reports.delete',
+	'reports.deleteForWorkspace',
 	'reports.get',
+	'reports.getForWorkspace',
 	'reports.list',
+	'reports.listForWorkspace',
 	'reports.rebind',
+	'reports.rebindForWorkspace',
 	'tiles.get',
+	'tiles.getForWorkspace',
 	'tiles.list',
-	'workspaceDashboards.create',
-	'workspaceDashboards.delete',
-	'workspaceDashboards.get',
-	'workspaceDashboards.list',
-	'workspaceDatasetRefreshes.cancel',
-	'workspaceDatasetRefreshes.get',
-	'workspaceDatasetRefreshes.list',
-	'workspaceDatasetRefreshes.start',
-	'workspaceDatasetSources.list',
-	'workspaceDatasets.delete',
-	'workspaceDatasets.get',
-	'workspaceDatasets.list',
-	'workspaceDatasets.query',
-	'workspaceDatasets.update',
-	'workspaceImports.get',
-	'workspaceImports.list',
-	'workspacePages.get',
-	'workspacePages.list',
-	'workspaceRefreshSchedules.get',
-	'workspaceRefreshSchedules.update',
-	'workspaceReports.clone',
-	'workspaceReports.delete',
-	'workspaceReports.get',
-	'workspaceReports.list',
-	'workspaceReports.rebind',
-	'workspaceTiles.get',
-	'workspaceTiles.list',
+	'tiles.listForWorkspace',
 	'workspaceUsers.add',
 	'workspaceUsers.list',
 	'workspaceUsers.remove',
@@ -852,7 +852,19 @@ export type PowerBiOperationInputs = {
 		/** The name of the new dashboard */
 		name: string;
 	};
+	'dashboards.createForWorkspace': {
+		/** The workspace ID */
+		groupId: string;
+		/** The name of the new dashboard */
+		name: string;
+	};
 	'dashboards.delete': {
+		/** The dashboard ID */
+		dashboardId: string;
+	};
+	'dashboards.deleteForWorkspace': {
+		/** The workspace ID */
+		groupId: string;
 		/** The dashboard ID */
 		dashboardId: string;
 	};
@@ -860,7 +872,17 @@ export type PowerBiOperationInputs = {
 		/** The dashboard ID */
 		dashboardId: string;
 	};
+	'dashboards.getForWorkspace': {
+		/** The workspace ID */
+		groupId: string;
+		/** The dashboard ID */
+		dashboardId: string;
+	};
 	'dashboards.list': Record<string, never>;
+	'dashboards.listForWorkspace': {
+		/** The workspace ID */
+		groupId: string;
+	};
 	'dataflowTransactions.list': {
 		/** The workspace ID */
 		groupId: string;
@@ -910,13 +932,37 @@ export type PowerBiOperationInputs = {
 		/** The refresh ID */
 		refreshId: string;
 	};
+	'datasetRefreshes.cancelForWorkspace': {
+		/** The workspace ID */
+		groupId: string;
+		/** The dataset ID */
+		datasetId: string;
+		/** The refresh ID */
+		refreshId: string;
+	};
 	'datasetRefreshes.get': {
 		/** The dataset ID */
 		datasetId: string;
 		/** The refresh ID */
 		refreshId: string;
 	};
+	'datasetRefreshes.getForWorkspace': {
+		/** The workspace ID */
+		groupId: string;
+		/** The dataset ID */
+		datasetId: string;
+		/** The refresh ID */
+		refreshId: string;
+	};
 	'datasetRefreshes.list': {
+		/** The dataset ID */
+		datasetId: string;
+		/** The requested number of entries in the refresh history. If not provided, the default is the last available 60 entries. */
+		top?: number;
+	};
+	'datasetRefreshes.listForWorkspace': {
+		/** The workspace ID */
+		groupId: string;
 		/** The dataset ID */
 		datasetId: string;
 		/** The requested number of entries in the refresh history. If not provided, the default is the last available 60 entries. */
@@ -960,143 +1006,7 @@ export type PowerBiOperationInputs = {
 		/** If a `timeout` is specified, each data refresh attempt on the semantic model will adhere to that timeout. Note that a single refresh request can include multiple attempts if `retryCount` is specified, which may cause the total refresh duration to exceed the specified timeout. For instance,… */
 		timeout?: string;
 	};
-	'datasetSources.list': {
-		/** The dataset ID */
-		datasetId: string;
-	};
-	'datasets.delete': {
-		/** The dataset ID */
-		datasetId: string;
-	};
-	'datasets.get': {
-		/** The dataset ID */
-		datasetId: string;
-	};
-	'datasets.list': Record<string, never>;
-	'datasets.query': {
-		/** The dataset ID */
-		datasetId: string;
-		/** The list of dataset queries to execute */
-		queries: Array<PowerBiDatasetExecuteQueriesQueryInput>;
-		/** The serialization settings for the result set */
-		serializerSettings?: PowerBiDatasetExecuteQueriesSerializationSettingsInput;
-		/** The UPN of a user to be impersonated. If the model is not RLS enabled, this will be ignored. */
-		impersonatedUserName?: string;
-	};
-	'datasets.update': {
-		/** The dataset ID */
-		datasetId: string;
-		/** The dataset storage mode */
-		targetStorageMode?: string;
-		queryScaleOutSettings?: PowerBiDatasetQueryScaleOutSettingsInput;
-	};
-	'imports.get': {
-		/** The import ID */
-		importId: string;
-	};
-	'imports.list': Record<string, never>;
-	'pages.get': {
-		/** The report ID */
-		reportId: string;
-		/** The page name */
-		pageName: string;
-	};
-	'pages.list': {
-		/** The report ID */
-		reportId: string;
-	};
-	'refreshSchedules.get': {
-		/** The dataset ID */
-		datasetId: string;
-	};
-	'refreshSchedules.update': {
-		/** The dataset ID */
-		datasetId: string;
-		/** An object that contains the details of a refresh schedule */
-		value: PowerBiRefreshScheduleInput;
-	};
-	'reports.clone': {
-		/** The report ID */
-		reportId: string;
-		/** The new report name */
-		name: string;
-		/** Optional. Parameter for specifying the target workspace ID. An empty GUID (`00000000-0000-0000-0000-000000000000`) indicates **My workspace**. If this parameter isn't provided, the new report will be cloned within the same workspace as the source report. */
-		targetWorkspaceId?: string;
-		/** Optional. Parameter for specifying the target associated dataset ID. If not provided, the new report will be associated with the same dataset as the source report. */
-		targetModelId?: string;
-	};
-	'reports.delete': {
-		/** The report ID */
-		reportId: string;
-	};
-	'reports.get': {
-		/** The report ID */
-		reportId: string;
-	};
-	'reports.list': Record<string, never>;
-	'reports.rebind': {
-		/** The report ID */
-		reportId: string;
-		/** The new dataset for the rebound report. If the dataset resides in a different workspace than the report, a shared dataset will be created in the report's workspace. */
-		datasetId: string;
-	};
-	'tiles.get': {
-		/** The dashboard ID */
-		dashboardId: string;
-		/** The tile ID */
-		tileId: string;
-	};
-	'tiles.list': {
-		/** The dashboard ID */
-		dashboardId: string;
-	};
-	'workspaceDashboards.create': {
-		/** The workspace ID */
-		groupId: string;
-		/** The name of the new dashboard */
-		name: string;
-	};
-	'workspaceDashboards.delete': {
-		/** The workspace ID */
-		groupId: string;
-		/** The dashboard ID */
-		dashboardId: string;
-	};
-	'workspaceDashboards.get': {
-		/** The workspace ID */
-		groupId: string;
-		/** The dashboard ID */
-		dashboardId: string;
-	};
-	'workspaceDashboards.list': {
-		/** The workspace ID */
-		groupId: string;
-	};
-	'workspaceDatasetRefreshes.cancel': {
-		/** The workspace ID */
-		groupId: string;
-		/** The dataset ID */
-		datasetId: string;
-		/** The refresh ID */
-		refreshId: string;
-	};
-	'workspaceDatasetRefreshes.get': {
-		/** The workspace ID */
-		groupId: string;
-		/** The dataset ID */
-		datasetId: string;
-		/** The refresh ID */
-		refreshId: string;
-	};
-	'workspaceDatasetRefreshes.list': {
-		/** The workspace ID */
-		groupId: string;
-		/** The dataset ID */
-		datasetId: string;
-		/** The requested number of entries in the refresh history. If not provided, the default is the last available 60 entries. */
-		top?: number;
-	};
-	'workspaceDatasetRefreshes.start': {
+	'datasetRefreshes.startForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The dataset ID */
@@ -1136,28 +1046,51 @@ export type PowerBiOperationInputs = {
 		/** If a `timeout` is specified, each data refresh attempt on the semantic model will adhere to that timeout. Note that a single refresh request can include multiple attempts if `retryCount` is specified, which may cause the total refresh duration to exceed the specified timeout. For instance,… */
 		timeout?: string;
 	};
-	'workspaceDatasetSources.list': {
+	'datasetSources.list': {
+		/** The dataset ID */
+		datasetId: string;
+	};
+	'datasetSources.listForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		datasetId: string;
 	};
-	'workspaceDatasets.delete': {
+	'datasets.delete': {
+		/** The dataset ID */
+		datasetId: string;
+	};
+	'datasets.deleteForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The dataset ID */
 		datasetId: string;
 	};
-	'workspaceDatasets.get': {
+	'datasets.get': {
+		/** The dataset ID */
+		datasetId: string;
+	};
+	'datasets.getForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The dataset ID */
 		datasetId: string;
 	};
-	'workspaceDatasets.list': {
+	'datasets.list': Record<string, never>;
+	'datasets.listForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 	};
-	'workspaceDatasets.query': {
+	'datasets.query': {
+		/** The dataset ID */
+		datasetId: string;
+		/** The list of dataset queries to execute */
+		queries: Array<PowerBiDatasetExecuteQueriesQueryInput>;
+		/** The serialization settings for the result set */
+		serializerSettings?: PowerBiDatasetExecuteQueriesSerializationSettingsInput;
+		/** The UPN of a user to be impersonated. If the model is not RLS enabled, this will be ignored. */
+		impersonatedUserName?: string;
+	};
+	'datasets.queryForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The dataset ID */
@@ -1169,7 +1102,14 @@ export type PowerBiOperationInputs = {
 		/** The UPN of a user to be impersonated. If the model is not RLS enabled, this will be ignored. */
 		impersonatedUserName?: string;
 	};
-	'workspaceDatasets.update': {
+	'datasets.update': {
+		/** The dataset ID */
+		datasetId: string;
+		/** The dataset storage mode */
+		targetStorageMode?: string;
+		queryScaleOutSettings?: PowerBiDatasetQueryScaleOutSettingsInput;
+	};
+	'datasets.updateForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The dataset ID */
@@ -1178,17 +1118,28 @@ export type PowerBiOperationInputs = {
 		targetStorageMode?: string;
 		queryScaleOutSettings?: PowerBiDatasetQueryScaleOutSettingsInput;
 	};
-	'workspaceImports.get': {
+	'imports.get': {
+		/** The import ID */
+		importId: string;
+	};
+	'imports.getForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The import ID */
 		importId: string;
 	};
-	'workspaceImports.list': {
+	'imports.list': Record<string, never>;
+	'imports.listForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 	};
-	'workspacePages.get': {
+	'pages.get': {
+		/** The report ID */
+		reportId: string;
+		/** The page name */
+		pageName: string;
+	};
+	'pages.getForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The report ID */
@@ -1196,19 +1147,33 @@ export type PowerBiOperationInputs = {
 		/** The page name */
 		pageName: string;
 	};
-	'workspacePages.list': {
+	'pages.list': {
+		/** The report ID */
+		reportId: string;
+	};
+	'pages.listForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The report ID */
 		reportId: string;
 	};
-	'workspaceRefreshSchedules.get': {
+	'refreshSchedules.get': {
+		/** The dataset ID */
+		datasetId: string;
+	};
+	'refreshSchedules.getForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The dataset ID */
 		datasetId: string;
 	};
-	'workspaceRefreshSchedules.update': {
+	'refreshSchedules.update': {
+		/** The dataset ID */
+		datasetId: string;
+		/** An object that contains the details of a refresh schedule */
+		value: PowerBiRefreshScheduleInput;
+	};
+	'refreshSchedules.updateForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The dataset ID */
@@ -1216,7 +1181,17 @@ export type PowerBiOperationInputs = {
 		/** An object that contains the details of a refresh schedule */
 		value: PowerBiRefreshScheduleInput;
 	};
-	'workspaceReports.clone': {
+	'reports.clone': {
+		/** The report ID */
+		reportId: string;
+		/** The new report name */
+		name: string;
+		/** Optional. Parameter for specifying the target workspace ID. An empty GUID (`00000000-0000-0000-0000-000000000000`) indicates **My workspace**. If this parameter isn't provided, the new report will be cloned within the same workspace as the source report. */
+		targetWorkspaceId?: string;
+		/** Optional. Parameter for specifying the target associated dataset ID. If not provided, the new report will be associated with the same dataset as the source report. */
+		targetModelId?: string;
+	};
+	'reports.cloneForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The report ID */
@@ -1228,23 +1203,38 @@ export type PowerBiOperationInputs = {
 		/** Optional. Parameter for specifying the target associated dataset ID. If not provided, the new report will be associated with the same dataset as the source report. */
 		targetModelId?: string;
 	};
-	'workspaceReports.delete': {
+	'reports.delete': {
+		/** The report ID */
+		reportId: string;
+	};
+	'reports.deleteForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The report ID */
 		reportId: string;
 	};
-	'workspaceReports.get': {
+	'reports.get': {
+		/** The report ID */
+		reportId: string;
+	};
+	'reports.getForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The report ID */
 		reportId: string;
 	};
-	'workspaceReports.list': {
+	'reports.list': Record<string, never>;
+	'reports.listForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 	};
-	'workspaceReports.rebind': {
+	'reports.rebind': {
+		/** The report ID */
+		reportId: string;
+		/** The new dataset for the rebound report. If the dataset resides in a different workspace than the report, a shared dataset will be created in the report's workspace. */
+		datasetId: string;
+	};
+	'reports.rebindForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The report ID */
@@ -1252,7 +1242,13 @@ export type PowerBiOperationInputs = {
 		/** The new dataset for the rebound report. If the dataset resides in a different workspace than the report, a shared dataset will be created in the report's workspace. */
 		datasetId: string;
 	};
-	'workspaceTiles.get': {
+	'tiles.get': {
+		/** The dashboard ID */
+		dashboardId: string;
+		/** The tile ID */
+		tileId: string;
+	};
+	'tiles.getForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The dashboard ID */
@@ -1260,7 +1256,11 @@ export type PowerBiOperationInputs = {
 		/** The tile ID */
 		tileId: string;
 	};
-	'workspaceTiles.list': {
+	'tiles.list': {
+		/** The dashboard ID */
+		dashboardId: string;
+	};
+	'tiles.listForWorkspace': {
 		/** The workspace ID */
 		groupId: string;
 		/** The dashboard ID */
@@ -1362,12 +1362,19 @@ export type PowerBiOperationInputs = {
 
 export type PowerBiOperationOutputs = {
 	'dashboards.create': PowerBiDashboard;
+	'dashboards.createForWorkspace': PowerBiDashboard;
 	'dashboards.delete': {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
+	'dashboards.deleteForWorkspace': {
+		/** PowerBi accepted the call; it answered with no body. */
+		success: true;
+	};
 	'dashboards.get': PowerBiDashboard;
+	'dashboards.getForWorkspace': PowerBiDashboard;
 	'dashboards.list': PowerBiDashboards;
+	'dashboards.listForWorkspace': PowerBiDashboards;
 	'dataflowTransactions.list': PowerBiDataflowTransactions;
 	'dataflows.delete': {
 		/** PowerBi accepted the call; it answered with no body. */
@@ -1386,99 +1393,92 @@ export type PowerBiOperationOutputs = {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
+	'datasetRefreshes.cancelForWorkspace': {
+		/** PowerBi accepted the call; it answered with no body. */
+		success: true;
+	};
 	'datasetRefreshes.get': PowerBiDatasetRefreshDetail;
+	'datasetRefreshes.getForWorkspace': PowerBiDatasetRefreshDetail;
 	'datasetRefreshes.list': PowerBiRefreshes;
+	'datasetRefreshes.listForWorkspace': PowerBiRefreshes;
 	'datasetRefreshes.start':
 		| string
 		| {
 				/** PowerBi accepted the call; it answered with no body. */ success: true;
 		  };
-	'datasetSources.list': PowerBiDatasources;
-	'datasets.delete': {
-		/** PowerBi accepted the call; it answered with no body. */
-		success: true;
-	};
-	'datasets.get': PowerBiDataset;
-	'datasets.list': PowerBiDatasets;
-	'datasets.query': PowerBiDatasetExecuteQueriesResponse;
-	'datasets.update': {
-		/** PowerBi accepted the call; it answered with no body. */
-		success: true;
-	};
-	'imports.get': PowerBiImport;
-	'imports.list': PowerBiImports;
-	'pages.get': PowerBiPage;
-	'pages.list': PowerBiPages;
-	'refreshSchedules.get': PowerBiRefreshSchedule;
-	'refreshSchedules.update': {
-		/** PowerBi accepted the call; it answered with no body. */
-		success: true;
-	};
-	'reports.clone': PowerBiReport;
-	'reports.delete': {
-		/** PowerBi accepted the call; it answered with no body. */
-		success: true;
-	};
-	'reports.get': PowerBiReport;
-	'reports.list': PowerBiReports;
-	'reports.rebind': {
-		/** PowerBi accepted the call; it answered with no body. */
-		success: true;
-	};
-	'tiles.get': PowerBiTile;
-	'tiles.list': PowerBiTiles;
-	'workspaceDashboards.create': PowerBiDashboard;
-	'workspaceDashboards.delete': {
-		/** PowerBi accepted the call; it answered with no body. */
-		success: true;
-	};
-	'workspaceDashboards.get': PowerBiDashboard;
-	'workspaceDashboards.list': PowerBiDashboards;
-	'workspaceDatasetRefreshes.cancel': {
-		/** PowerBi accepted the call; it answered with no body. */
-		success: true;
-	};
-	'workspaceDatasetRefreshes.get': PowerBiDatasetRefreshDetail;
-	'workspaceDatasetRefreshes.list': PowerBiRefreshes;
-	'workspaceDatasetRefreshes.start':
+	'datasetRefreshes.startForWorkspace':
 		| string
 		| {
 				/** PowerBi accepted the call; it answered with no body. */ success: true;
 		  };
-	'workspaceDatasetSources.list': PowerBiDatasources;
-	'workspaceDatasets.delete': {
+	'datasetSources.list': PowerBiDatasources;
+	'datasetSources.listForWorkspace': PowerBiDatasources;
+	'datasets.delete': {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
-	'workspaceDatasets.get': PowerBiDataset;
-	'workspaceDatasets.list': PowerBiDatasets;
-	'workspaceDatasets.query': PowerBiDatasetExecuteQueriesResponse;
-	'workspaceDatasets.update': {
+	'datasets.deleteForWorkspace': {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
-	'workspaceImports.get': PowerBiImport;
-	'workspaceImports.list': PowerBiImports;
-	'workspacePages.get': PowerBiPage;
-	'workspacePages.list': PowerBiPages;
-	'workspaceRefreshSchedules.get': PowerBiRefreshSchedule;
-	'workspaceRefreshSchedules.update': {
+	'datasets.get': PowerBiDataset;
+	'datasets.getForWorkspace': PowerBiDataset;
+	'datasets.list': PowerBiDatasets;
+	'datasets.listForWorkspace': PowerBiDatasets;
+	'datasets.query': PowerBiDatasetExecuteQueriesResponse;
+	'datasets.queryForWorkspace': PowerBiDatasetExecuteQueriesResponse;
+	'datasets.update': {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
-	'workspaceReports.clone': PowerBiReport;
-	'workspaceReports.delete': {
+	'datasets.updateForWorkspace': {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
-	'workspaceReports.get': PowerBiReport;
-	'workspaceReports.list': PowerBiReports;
-	'workspaceReports.rebind': {
+	'imports.get': PowerBiImport;
+	'imports.getForWorkspace': PowerBiImport;
+	'imports.list': PowerBiImports;
+	'imports.listForWorkspace': PowerBiImports;
+	'pages.get': PowerBiPage;
+	'pages.getForWorkspace': PowerBiPage;
+	'pages.list': PowerBiPages;
+	'pages.listForWorkspace': PowerBiPages;
+	'refreshSchedules.get': PowerBiRefreshSchedule;
+	'refreshSchedules.getForWorkspace': PowerBiRefreshSchedule;
+	'refreshSchedules.update': {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
-	'workspaceTiles.get': PowerBiTile;
-	'workspaceTiles.list': PowerBiTiles;
+	'refreshSchedules.updateForWorkspace': {
+		/** PowerBi accepted the call; it answered with no body. */
+		success: true;
+	};
+	'reports.clone': PowerBiReport;
+	'reports.cloneForWorkspace': PowerBiReport;
+	'reports.delete': {
+		/** PowerBi accepted the call; it answered with no body. */
+		success: true;
+	};
+	'reports.deleteForWorkspace': {
+		/** PowerBi accepted the call; it answered with no body. */
+		success: true;
+	};
+	'reports.get': PowerBiReport;
+	'reports.getForWorkspace': PowerBiReport;
+	'reports.list': PowerBiReports;
+	'reports.listForWorkspace': PowerBiReports;
+	'reports.rebind': {
+		/** PowerBi accepted the call; it answered with no body. */
+		success: true;
+	};
+	'reports.rebindForWorkspace': {
+		/** PowerBi accepted the call; it answered with no body. */
+		success: true;
+	};
+	'tiles.get': PowerBiTile;
+	'tiles.getForWorkspace': PowerBiTile;
+	'tiles.list': PowerBiTiles;
+	'tiles.listForWorkspace': PowerBiTiles;
 	'workspaceUsers.add': {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;

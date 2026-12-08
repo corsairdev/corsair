@@ -45,6 +45,7 @@ export type PowerBiCallContext = {
 	key: string;
 	_refreshAuth?: () => Promise<string>;
 	options: { baseUrl?: string };
+	tenantId?: string;
 };
 
 /**
@@ -100,7 +101,10 @@ export type PowerBiRequest = {
 
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else PowerBi's own. */
 export function baseUrlOf(ctx: PowerBiCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined;
 	if (!configured) return POWERBI_API_BASE;
 	const url = new URL(configured);
 	if (/[?#]/.test(configured))
