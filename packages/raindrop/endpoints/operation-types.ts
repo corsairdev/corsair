@@ -2,7 +2,10 @@
 // fetched 2026-12-08); raindrop-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
-// response fields at runtime. Regenerate rather than edit.
+// response fields at runtime. The generator is kept outside this repository:
+// to change an operation, edit its entry in raindrop-manifest.json (the runtime
+// contract) and its types here to match; schema.test.ts checks both list the
+// same operations, not their fields.
 
 import type { FileInput, FileOutput } from 'corsair/http';
 
@@ -148,10 +151,26 @@ export type RaindropHighlight = {
 	raindropRef?: number | null;
 };
 
-export type RaindropImportFolder = {
+/** A bookmark of the parsed file (the fields of raindrops.create it can fill). */
+export type RaindropImportBookmark = {
+	/** URL. */
+	link?: string | null;
 	title?: string | null;
-	folders?: Array<Record<string, RaindropJsonValue>> | null;
-	bookmarks?: Array<Record<string, RaindropJsonValue>> | null;
+	/** Description. */
+	excerpt?: string | null;
+	note?: string | null;
+	tags?: Array<string> | null;
+	/** Update date. */
+	lastUpdate?: string | null;
+};
+
+/** A folder of the parsed file, with its own folders nested the same way. */
+export type RaindropImportFolder = {
+	/** Name of the folder. */
+	title?: string | null;
+	/** Folders inside this one. */
+	folders?: Array<RaindropImportFolder> | null;
+	bookmarks?: Array<RaindropImportBookmark> | null;
 };
 
 /** A bookmark ("raindrop"). */
@@ -326,7 +345,7 @@ export type RaindropOperationInputs = {
 		sort?: 'title' | '-title' | '-count';
 		/** `true` expands all, `false` collapses all. */
 		expanded?: boolean;
-	};
+	} & ({ sort: 'title' | '-title' | '-count' } | { expanded: boolean });
 	'collections.updateCollaboratorRole': {
 		/** The collection id. */
 		id: number;
@@ -504,7 +523,7 @@ export type RaindropOperationInputs = {
 	};
 	'raindrops.deleteMany': {
 		/** The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: "update or remove methods not support `0` yet". */
-		collectionId: number;
+		collectionId: number | -1 | -99;
 		/** A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search). */
 		search?: string;
 		/** Include the raindrops of nested collections. */
@@ -600,28 +619,49 @@ export type RaindropOperationInputs = {
 		/** `{}` to parse the link's metadata (cover, type, html) again in the background. */
 		pleaseParse?: Record<string, RaindropJsonValue>;
 		/** Highlights to add, change or remove; the ones left out stay as they are. */
-		highlights?: Array<{
-			/** The highlight to change or remove; leave it out to add one. */
-			_id?: string;
-			/** Text of a new highlight, or `""` to remove the highlight `_id`. */
-			text?: string;
-			/** Color (`yellow` by default). */
-			color?:
-				| 'blue'
-				| 'brown'
-				| 'cyan'
-				| 'gray'
-				| 'green'
-				| 'indigo'
-				| 'orange'
-				| 'pink'
-				| 'purple'
-				| 'red'
-				| 'teal'
-				| 'yellow';
-			/** Note. */
-			note?: string;
-		}>;
+		highlights?: Array<
+			{
+				/** The highlight to change or remove; leave it out to add one. */
+				_id?: string;
+				/** Text of a new highlight, or `""` to remove the highlight `_id`. */
+				text?: string;
+				/** Color (`yellow` by default). */
+				color?:
+					| 'blue'
+					| 'brown'
+					| 'cyan'
+					| 'gray'
+					| 'green'
+					| 'indigo'
+					| 'orange'
+					| 'pink'
+					| 'purple'
+					| 'red'
+					| 'teal'
+					| 'yellow';
+				/** Note. */
+				note?: string;
+			} & (
+				| { text: string }
+				| {
+						_id: string;
+						color:
+							| 'blue'
+							| 'brown'
+							| 'cyan'
+							| 'gray'
+							| 'green'
+							| 'indigo'
+							| 'orange'
+							| 'pink'
+							| 'purple'
+							| 'red'
+							| 'teal'
+							| 'yellow';
+				  }
+				| { _id: string; note: string }
+			)
+		>;
 		/** A reminder for the raindrop. */
 		reminder?: {
 			/** When, as `YYYY-MM-DDTHH:mm:ss.sssZ`. */
@@ -630,7 +670,7 @@ export type RaindropOperationInputs = {
 	};
 	'raindrops.updateMany': {
 		/** The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: "update or remove methods not support `0` yet". */
-		collectionId: number;
+		collectionId: number | -1 | -99;
 		/** A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search). */
 		search?: string;
 		/** Include the raindrops of nested collections. */
@@ -726,13 +766,54 @@ export type RaindropOperationInputs = {
 			/** Root collection ids, in order. */
 			collections: Array<number>;
 		}>;
-	};
+	} & (
+		| { fullName: string }
+		| {
+				config: {
+					/** Broken links finder. */
+					broken_level?: 'basic' | 'default' | 'strict' | 'off';
+					/** Bookmark preview style. */
+					font_color?: 'sunset' | 'night' | '';
+					/** Bookmark preview font size. */
+					font_size?: number;
+					/** Interface language. */
+					lang?: string;
+					/** Last viewed collection id. */
+					last_collection?: number;
+					/** Default bookmark sort. */
+					raindrops_sort?:
+						| 'title'
+						| '-title'
+						| '-sort'
+						| 'domain'
+						| '-domain'
+						| '+lastUpdate'
+						| '-lastUpdate';
+					/** Default bookmark view. */
+					raindrops_view?: 'grid' | 'list' | 'simple' | 'masonry';
+				};
+		  }
+		| {
+				groups: Array<{
+					/** Name of the group. */
+					title: string;
+					/** Whether the group is collapsed. */
+					hidden?: boolean;
+					/** Position (ascending). */
+					sort?: number;
+					/** Root collection ids, in order. */
+					collections: Array<number>;
+				}>;
+		  }
+	);
 };
 
 export type RaindropOperationOutputs = {
-	'backups.create': {
-		result?: boolean | null;
-	};
+	'backups.create':
+		| string
+		| {
+				result?: boolean | null;
+		  };
 	'backups.download': FileOutput;
 	'backups.list': {
 		result?: boolean | null;

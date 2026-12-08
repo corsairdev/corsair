@@ -15,13 +15,21 @@
         "properties": {}
       },
       "output": {
-        "type": "object",
-        "additionalProperties": true,
-        "properties": {
-          "result": {
-            "type": "boolean"
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The documented text acknowledgment."
+          },
+          {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "result": {
+                "type": "boolean"
+              }
+            }
           }
-        }
+        ]
       }
     },
     {
@@ -1549,7 +1557,16 @@
         "type": "object",
         "properties": {
           "collectionId": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "integer",
+                "enum": [-1, -99]
+              }
+            ],
             "description": "The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: \"update or remove methods not support `0` yet\".",
             "x-corsair-in": "path"
           },
@@ -1989,7 +2006,18 @@
                   "type": "string",
                   "description": "Note."
                 }
-              }
+              },
+              "anyOf": [
+                {
+                  "required": ["text"]
+                },
+                {
+                  "required": ["_id", "color"]
+                },
+                {
+                  "required": ["_id", "note"]
+                }
+              ]
             },
             "description": "Highlights to add, change or remove; the ones left out stay as they are."
           },
@@ -2034,7 +2062,16 @@
         "type": "object",
         "properties": {
           "collectionId": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "integer",
+                "enum": [-1, -99]
+              }
+            ],
             "description": "The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: \"update or remove methods not support `0` yet\".",
             "x-corsair-in": "path"
           },
@@ -2683,25 +2720,57 @@
         }
       }
     },
+    "ImportBookmark": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "A bookmark of the parsed file (the fields of raindrops.create it can fill).",
+      "properties": {
+        "link": {
+          "type": "string",
+          "description": "URL."
+        },
+        "title": {
+          "type": "string"
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "Description."
+        },
+        "note": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lastUpdate": {
+          "type": "string",
+          "description": "Update date."
+        }
+      }
+    },
     "ImportFolder": {
       "type": "object",
       "additionalProperties": true,
+      "description": "A folder of the parsed file, with its own folders nested the same way.",
       "properties": {
         "title": {
-          "type": "string"
+          "type": "string",
+          "description": "Name of the folder."
         },
         "folders": {
           "type": "array",
           "items": {
-            "type": "object",
-            "additionalProperties": true
-          }
+            "$ref": "ImportFolder"
+          },
+          "description": "Folders inside this one."
         },
         "bookmarks": {
           "type": "array",
           "items": {
-            "type": "object",
-            "additionalProperties": true
+            "$ref": "ImportBookmark"
           }
         }
       }

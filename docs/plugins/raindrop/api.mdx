@@ -14,9 +14,9 @@ description: "API reference for the Raindrop.io plugin in Corsair: every `raindr
 
 `backups.create`
 
-Starts a new backup; it takes some time and then appears in backups.list. Raindrop also emails the account owner the HTML export when it is ready.
+Starts a new backup; it takes some time and then appears in backups.list. Raindrop also emails the account owner the HTML export when it is ready. The docs show a text answer ("We will send you email with html export file when it's ready!"); live it answered `{ "result": true }`. The output is either. Needs approval because it sends an email (R8); the backup can't be deleted through the API.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.raindrop.api.backups.create({});
@@ -25,12 +25,18 @@ await corsair.raindrop.api.backups.create({});
 **Input:** _empty object_
 
 
-**Output**
+**Output:** `string \| object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `result` | `boolean \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```ts
+string | {
+  result?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1369,8 +1375,24 @@ string | {
 {
   title?: string | null,
   folders?: {
+    title?: string | null,
+    folders?: (recursive)[] | null,
+    bookmarks?: {
+      link?: string | null,
+      title?: string | null,
+      excerpt?: string | null,
+      note?: string | null,
+      tags?: string[] | null,
+      lastUpdate?: string | null
+    }[] | null
   }[] | null,
   bookmarks?: {
+    link?: string | null,
+    title?: string | null,
+    excerpt?: string | null,
+    note?: string | null,
+    tags?: string[] | null,
+    lastUpdate?: string | null
   }[] | null
 }[] | null
 ```
@@ -1761,7 +1783,7 @@ await corsair.raindrop.api.raindrops.deleteMany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `collectionId` | `number` | Yes | The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: "update or remove methods not support `0` yet". |
+| `collectionId` | `number \| -1 \| -99` | Yes | The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: "update or remove methods not support `0` yet". |
 | `search` | `string` | No | A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search). |
 | `nested` | `boolean` | No | Include the raindrops of nested collections. |
 | `ids` | `number[]` | No | Only these raindrops. |
@@ -2265,7 +2287,7 @@ await corsair.raindrop.api.raindrops.updateMany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `collectionId` | `number` | Yes | The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: "update or remove methods not support `0` yet". |
+| `collectionId` | `number \| -1 \| -99` | Yes | The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: "update or remove methods not support `0` yet". |
 | `search` | `string` | No | A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search). |
 | `nested` | `boolean` | No | Include the raindrops of nested collections. |
 | `ids` | `number[]` | No | Only these raindrops. |
@@ -2424,7 +2446,7 @@ Uploads a file (an image, PDF or other supported format) as a new raindrop, in `
 
 ```ts
 await corsair.raindrop.api.raindrops.uploadFile({
-	file: { base64: 'JVBERi0xLjQKJcOkw7zDtsOfCg==', filename: 'File name.pdf', contentType: 'application/pdf' },
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==', filename: 'screenshot.png', contentType: 'image/png' },
 	collectionId: '8492393',
 });
 ```

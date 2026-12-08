@@ -144,9 +144,10 @@ export const raindropEndpointSchemas = {
 
 export const raindropEndpointMeta = {
 	'backups.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Starts a new backup; it takes some time and then appears in backups.list. Raindrop also emails the account owner the HTML export when it is ready.',
+			'Starts a new backup; it takes some time and then appears in backups.list. Raindrop also emails the account owner the HTML export when it is ready. The docs show a text answer ("We will send you email with html export file when it\'s ready!"); live it answered `{ "result": true }`. The output is either. Needs approval because it sends an email (R8); the backup can\'t be deleted through the API.',
 	},
 	'backups.download': {
 		riskLevel: 'read',

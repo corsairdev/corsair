@@ -197,6 +197,22 @@ describe('Overview and authentication', () => {
 });
 
 describe('Collections', () => {
+	it('collections.updateAll and user.update: refuse an input with no field to change', async () => {
+		await expect(
+			// `never` because the types require one of the fields.
+			createRaindropOperation('collections.updateAll')(ctx(), {} as never),
+		).rejects.toThrow('Raindrop needs at least one of: sort, expanded');
+		await expect(
+			createRaindropOperation('user.update')(ctx(), {} as never),
+		).rejects.toThrow('Raindrop needs at least one of');
+		expect(sent).toHaveLength(0);
+		answer({ status: 200, body: { result: true } });
+		await createRaindropOperation('collections.updateAll')(ctx(), {
+			expanded: false,
+		});
+		expect(jsonBody()).toEqual({ expanded: false });
+	});
+
 	it('collections.get: returns the documented collection', async () => {
 		const page = {
 			result: true,
@@ -306,6 +322,56 @@ describe('Raindrops', () => {
 		});
 	});
 
+	it('raindrops.update: a highlight needs text, or its _id and a change', async () => {
+		for (const highlight of [
+			{ color: 'red' as const },
+			{ _id: '62388e9e48b63606f41e44a6' },
+		]) {
+			await expect(
+				createRaindropOperation('raindrops.update')(ctx(), {
+					id: 373777232,
+					// `never` because these items are the ones the types refuse.
+					highlights: [highlight as never],
+				}),
+			).rejects.toThrow('Raindrop needs at least one of');
+		}
+		expect(sent).toHaveLength(0);
+		answer({
+			status: 200,
+			body: { result: true, item: { _id: 373777232, highlights: [] } },
+		});
+		await createRaindropOperation('raindrops.update')(ctx(), {
+			id: 373777232,
+			highlights: [{ _id: '62388e9e48b63606f41e44a6', note: 'New note' }],
+		});
+		expect(jsonBody()).toEqual({
+			highlights: [{ _id: '62388e9e48b63606f41e44a6', note: 'New note' }],
+		});
+	});
+
+	it('raindrops.updateMany and deleteMany: refuse collection 0 before sending, take -99', async () => {
+		await expect(
+			createRaindropOperation('raindrops.updateMany')(ctx(), {
+				collectionId: 0,
+				ids: [1],
+				important: true,
+			}),
+		).rejects.toThrow('Invalid input');
+		await expect(
+			createRaindropOperation('raindrops.deleteMany')(ctx(), {
+				collectionId: 0,
+				ids: [1],
+			}),
+		).rejects.toThrow('Invalid input');
+		expect(sent).toHaveLength(0);
+		answer({ status: 200, body: { result: true, modified: 1 } });
+		await createRaindropOperation('raindrops.deleteMany')(ctx(), {
+			collectionId: -99,
+			ids: [1],
+		});
+		expect(sent[0]?.url).toBe('https://api.raindrop.io/rest/v1/raindrops/-99');
+	});
+
 	it('raindrops.deleteMany: sends the ids in a DELETE body and returns the count', async () => {
 		answer({ status: 200, body: { result: true, modified: 330 } });
 		await expect(
@@ -394,6 +460,55 @@ describe('Raindrops', () => {
 });
 
 describe('Highlights, filters, tags and import', () => {
+	it('import.parseFile: returns the documented nested folders', async () => {
+		const bookmark = (link: string, title: string) => ({
+			link,
+			title,
+			lastUpdate: '2016-09-13T11:17:09.000Z',
+			tags: ['tag'],
+			excerpt: '',
+		});
+		const page = {
+			result: true,
+			items: [
+				{
+					title: 'Web',
+					folders: [
+						{
+							title: 'Default',
+							folders: [],
+							bookmarks: [bookmark('https://aaa.com/a', 'Name 1')],
+						},
+					],
+					bookmarks: [bookmark('https://bbb.com/b', 'Name 2')],
+				},
+			],
+		};
+		answer({ status: 200, body: page });
+		const file = {
+			base64: Buffer.from(
+				'<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<DL><p>\n<DT><A HREF="https://bbb.com/b">Name 2</A>\n</DL><p>\n',
+			).toString('base64'),
+			filename: 'bookmarks.html',
+			contentType: 'text/html',
+		};
+		await expect(
+			createRaindropOperation('import.parseFile')(ctx(), { import: file }),
+		).resolves.toEqual(page);
+		expect(sent[0]?.url).toBe('https://api.raindrop.io/rest/v1/import/file');
+		// A bookmark link that isn't text is not the documented shape.
+		answer({
+			status: 200,
+			body: {
+				result: true,
+				items: [{ title: 'Web', bookmarks: [{ link: 42 }] }],
+			},
+		});
+		await expect(
+			createRaindropOperation('import.parseFile')(ctx(), { import: file }),
+		).rejects.toThrow();
+	});
+
 	it('highlights.list: returns the documented page', async () => {
 		const page = {
 			result: true,
@@ -537,5 +652,45 @@ describe('Backups and export', () => {
 		expect(file).toEqual(
 			expect.objectContaining({ contentType: 'text/csv', byteLength: 25 }),
 		);
+	});
+
+	it('backups.download: refuses an HTML page or an empty body for a CSV, takes HTML for html', async () => {
+		const page = '<!DOCTYPE html><html><body>Sign in</body></html>';
+		const download = (format: 'csv' | 'html') =>
+			createRaindropOperation('backups.download')(ctx(), {
+				id: '659d42a35ffbb2eb5ae1cb86',
+				format,
+			});
+		answer({ status: 200, body: page, contentType: 'text/html' });
+		await expect(download('csv')).rejects.toThrow(
+			'Raindrop backups.download answered without a file',
+		);
+		answer({ status: 200, body: page, contentType: 'text/plain' });
+		await expect(download('csv')).rejects.toThrow('answered without a file');
+		answer({ status: 200 });
+		await expect(download('csv')).rejects.toThrow('answered without a file');
+		answer({ status: 200, body: page, contentType: 'text/html' });
+		await expect(download('html')).resolves.toEqual(
+			expect.objectContaining({ contentType: 'text/html' }),
+		);
+		// An empty CSV (a collection with no raindrops) is still a file.
+		answer({ status: 200, body: '', contentType: 'text/csv' });
+		await expect(download('csv')).resolves.toEqual(
+			expect.objectContaining({ contentType: 'text/csv', byteLength: 0 }),
+		);
+	});
+
+	it('backups.create: accepts the documented text and the JSON seen live', async () => {
+		const text =
+			"We will send you email with html export file when it's ready!";
+		answer({ status: 200, body: text, contentType: 'text/plain' });
+		await expect(
+			createRaindropOperation('backups.create')(ctx(), {}),
+		).resolves.toBe(text);
+		expect(sent[0]?.url).toBe('https://api.raindrop.io/rest/v1/backup');
+		answer({ status: 200, body: { result: true } });
+		await expect(
+			createRaindropOperation('backups.create')(ctx(), {}),
+		).resolves.toEqual({ result: true });
 	});
 });

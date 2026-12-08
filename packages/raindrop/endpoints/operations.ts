@@ -187,29 +187,48 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 	return `raindrop-${what}${extension ? `.${extension}` : ''}`;
 }
 
+/** The content type each requested file format comes back as. */
+const FORMAT_TYPES: Record<string, string> = {
+	csv: 'text/csv',
+	html: 'text/html',
+	zip: 'application/zip',
+	pdf: 'application/pdf',
+	json: 'application/json',
+};
+
 /**
- * A download's body is usable when it isn't empty or an HTML page (a login
- * page, a proxy error), unless the route documents HTML.
+ * A download's body is usable when it is a file of the requested kind: not an
+ * empty answer, and not an HTML page (a login page, a proxy error) unless the
+ * caller asked for HTML. With no `format` to go by, HTML is a file when the
+ * route documents it.
  */
 export function isUsableFile(
 	operation: RaindropOperationDefinition,
 	bytes: Uint8Array,
 	contentType: string | null | undefined,
+	format?: string,
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
-	if (type.includes('html')) return false;
-	// An empty file is a file when it comes back with a type the route
-	// documents; an empty body without one is a proxy or a dropped answer.
+	const documented = (operation.fileTypes ?? []).map((t) => t.toLowerCase());
+	const requested = format?.toLowerCase();
+	const wantsHtml =
+		requested !== undefined
+			? requested === 'html'
+			: documented.some((t) => t.includes('html'));
+	// An empty file is a file when it comes back with the requested type (or,
+	// with no format, one the route documents); an empty body without one is a
+	// proxy or a dropped answer.
 	if (bytes.byteLength === 0) {
-		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
+		const expected = requested ? FORMAT_TYPES[requested] : undefined;
+		return (
+			type !== '' && (expected ? type === expected : documented.includes(type))
 		);
 	}
+	if (type.includes('html')) return wantsHtml;
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
-		.replace(/^[\s﻿]+/, '');
-	return !/^<(!doctype html|html)/i.test(head);
+		.replace(/^[\s\uFEFF]+/, '');
+	return wantsHtml || !/^<(!doctype html|html)/i.test(head);
 }
 
 // `unknown` because the value came from core's binary transport.
@@ -322,7 +341,12 @@ export function createRaindropOperation<Id extends RaindropOperationId>(
 			const binary = await makeRaindropRequest(ctx, request);
 			if (!isBinaryResponse(binary))
 				throw new Error('Raindrop returned no file');
-			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
+			// The format the caller asked for (`csv`, `html`, ...), where the route takes one.
+			const format =
+				typeof parsedInput.data.format === 'string'
+					? parsedInput.data.format
+					: undefined;
+			if (!isUsableFile(operation, binary.bytes, binary.contentType, format)) {
 				throw new Error(`Raindrop ${id} answered without a file`);
 			}
 			response = toFileOutput(binary.bytes, binary.contentType, {

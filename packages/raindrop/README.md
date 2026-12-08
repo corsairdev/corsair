@@ -12,7 +12,7 @@ pnpm add @corsair-dev/raindrop
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `backups.create` | `raindrop.api.backups.create` | `write` | Starts a new backup; it takes some time and then appears in backups.list. Raindrop also emails the account owner the HTML export when it is ready. |
+| `backups.create` | `raindrop.api.backups.create` | `destructive` | Starts a new backup; it takes some time and then appears in backups.list. Raindrop also emails the account owner the HTML export when it is ready. The docs show a text answer ("We will send you email with html export file when it's ready!"); live it answered `{ "result": true }`. The output is either. Needs approval because it sends an email (R8); the backup can't be deleted through the API. |
 | `backups.download` | `raindrop.api.backups.download` | `read` | Downloads one backup as an HTML or CSV file. |
 | `backups.list` | `raindrop.api.backups.list` | `read` | Returns the account's backups, newest first, each with its `_id` and `created` date (use the id with backups.download). |
 | `collections.acceptInvitation` | `raindrop.api.collections.acceptInvitation` | `destructive` | Joins a shared collection with the secret token from the invitation email. Returns the `role` given. Needs approval because it joins the account to another person's collection (an access change). |

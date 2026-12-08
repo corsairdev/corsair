@@ -165,12 +165,13 @@ describe('risk levels (R8)', () => {
 	});
 
 	it('marks every GET read, except the one that starts a backup', () => {
-		// GET /backup starts a backup, and Raindrop emails the owner the export.
+		// GET /backup starts a backup and Raindrop emails the owner the export:
+		// an operation that sends a message is destructive (R8).
 		expect(
 			raindropEndpointMeta[
 				'backups.create' as keyof typeof raindropEndpointMeta
 			].riskLevel,
-		).toBe('write');
+		).toBe('destructive');
 		const wrong = raindropOperations
 			.filter((o) => o.method === 'GET' && o.id !== 'backups.create')
 			.filter(
