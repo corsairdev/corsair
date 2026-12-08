@@ -357,6 +357,34 @@ describe('SmartRecruiters API, literal docs examples', () => {
 		expect((error as ApiError).message).not.toContain('85000');
 	});
 
+	it('drops a small number from the body when an error echoes it', async () => {
+		// Any number in the body is customer data (a salary of 7500), whatever its size.
+		respond([
+			400,
+			{
+				errors: [
+					{ code: 'INVALID', message: 'Compensation min 7500 is above max' },
+				],
+			},
+		]);
+		const error = await createSmartRecruitersOperation('jobs.create')(
+			context(),
+			{
+				title: 'Senior Backend Engineer',
+				function: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
+				industry: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
+				experienceLevel: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
+				location: { city: 'New York', countryCode: 'us' },
+				compensation: { min: 7500, max: 7000, currency: 'USD' },
+			},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toContain(
+			'Compensation min [REDACTED] is above max',
+		);
+		expect((error as ApiError).message).not.toContain('7500');
+	});
+
 	it('answers { success: true } only for a body-less 204; a body comes back as sent', async () => {
 		const template = {
 			id: 'f2b7c1d4-3e5a-4b6c-9d8e-7f6a5b4c3d2e',
