@@ -1,9 +1,9 @@
 import type { EntityChange, WebhookRequest } from 'corsair/core';
-import { logEventFromContext } from 'corsair/core';
+import { logEventFromContext, saveChanges } from 'corsair/core';
 import { makeNotionRequest } from '../client';
 import type { NotionContext, NotionWebhooks } from '../index';
+import { resolveNotionKey } from '../key';
 import { toPageChanges, toPageDeleteChanges } from './changes';
-import { saveChanges } from './save';
 import type { PageEvent, PageEventType } from './types';
 import { createNotionMatch, verifyNotionWebhookSignature } from './types';
 
@@ -35,7 +35,11 @@ function pageHook<T extends PageEventType>(type: T, logName: string) {
 					type === 'page.deleted'
 						? toPageDeleteChanges(event)
 						: toPageChanges(
-								await makeNotionRequest(`v1/pages/${event.entity.id}`, ctx.key),
+								await makeNotionRequest(
+									`v1/pages/${event.entity.id}`,
+									// ctx.key is the signing secret in a webhook
+									await resolveNotionKey(ctx.options, ctx as never, 'endpoint'),
+								),
 							);
 			} catch (error) {
 				return {
@@ -45,10 +49,22 @@ function pageHook<T extends PageEventType>(type: T, logName: string) {
 				};
 			}
 
-			const failed = await saveChanges(ctx, changes);
-			if (failed) return failed;
+			const saved = await saveChanges(ctx, changes);
+			if ('error' in saved) return saved;
 
-			await logEventFromContext(ctx, logName, { ...event }, 'completed');
+			await logEventFromContext(
+				ctx,
+				logName,
+				{
+					id: event.id,
+					type: event.type,
+					timestamp: event.timestamp,
+					workspace_id: event.workspace_id,
+					entity_id: event.entity.id,
+					entity_type: event.entity.type,
+				},
+				'completed',
+			);
 			return { success: true, data: event };
 		},
 	};

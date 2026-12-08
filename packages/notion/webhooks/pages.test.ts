@@ -1,4 +1,8 @@
+import { createHmac } from 'node:crypto';
+import { logEventFromContext } from 'corsair/core';
+import { bindWebhooksRecursively } from '../../corsair/core/webhooks/bind';
 import { makeNotionRequest } from '../client';
+import { notion } from '../index';
 import { NotionWebhooks } from './index';
 
 jest.mock('../client', () => ({ makeNotionRequest: jest.fn() }));
@@ -43,7 +47,15 @@ function makeCtx(stored?: unknown) {
 		upsertByEntityId: jest.fn(async () => ({ id: 'row-1' })),
 		deleteByEntityId: jest.fn(async () => true),
 	};
-	return { ctx: { key: 'tok', db: { pages } } as any, pages };
+	return {
+		ctx: {
+			key: 'signing-secret',
+			options: { key: 'api-tok' },
+			database: {},
+			db: { pages },
+		} as any,
+		pages,
+	};
 }
 
 const req = (body: unknown) =>
@@ -78,7 +90,10 @@ describe('notion page webhooks', () => {
 			const res: any = await hook.handler(ctx, req(e));
 
 			expect(res.success).toBe(true);
-			expect(fetchPage).toHaveBeenCalledWith(`v1/pages/${e.entity.id}`, 'tok');
+			expect(fetchPage).toHaveBeenCalledWith(
+				`v1/pages/${e.entity.id}`,
+				'api-tok',
+			);
 			expect(pages.upsertByEntityId).toHaveBeenCalledWith(
 				e.entity.id,
 				expect.objectContaining({
@@ -145,5 +160,78 @@ describe('notion page webhooks', () => {
 			hubVerified: undefined,
 		});
 		expect(res).toMatchObject({ success: false, statusCode: 401 });
+	});
+});
+
+describe('notion page webhooks through webhook binding', () => {
+	const e = event('page.created');
+	const raw = JSON.stringify(e);
+	const signed = {
+		payload: e,
+		body: e,
+		rawBody: raw,
+		headers: {
+			'x-notion-signature': `sha256=${createHmac('sha256', 'sig-secret').update(raw).digest('hex')}`,
+		},
+	};
+
+	async function deliver(request: unknown, signature: string | null) {
+		const plugin = notion({ authType: 'api_key' });
+		const pages = {
+			findByEntityId: jest.fn(async () => null),
+			upsertByEntityId: jest.fn(async () => ({ id: 'row-1' })),
+			deleteByEntityId: jest.fn(async () => true),
+		};
+		const tree: Record<string, any> = {};
+		bindWebhooksRecursively({
+			webhooks: { pageCreated: NotionWebhooks.pageCreated },
+			hooks: undefined,
+			ctx: {
+				options: plugin.options,
+				authType: 'api_key',
+				keys: {
+					get_api_key: async () => 'api-token',
+					get_webhook_signature: async () => signature,
+				},
+				database: {},
+				db: { pages },
+			},
+			webhooksTree: tree,
+			keyBuilder: plugin.keyBuilder as any,
+		});
+		fetchPage.mockResolvedValue(livePage('2026-12-05T23:55:00.000Z'));
+		return tree.pageCreated.handler(request);
+	}
+
+	it('fetches the page with the API credential, not the signing secret', async () => {
+		const res: any = await deliver(signed, 'sig-secret');
+		expect(res.success).toBe(true);
+		expect(fetchPage).toHaveBeenCalledWith(
+			`v1/pages/${e.entity.id}`,
+			'api-token',
+		);
+	});
+
+	it('fetches the page with the API credential on a hub-verified delivery', async () => {
+		const res: any = await deliver({ ...signed, hubVerified: true }, null);
+		expect(res.success).toBe(true);
+		expect(fetchPage).toHaveBeenCalledWith(
+			`v1/pages/${e.entity.id}`,
+			'api-token',
+		);
+	});
+
+	it('logs ids only, never the workspace name or people', async () => {
+		(logEventFromContext as jest.Mock).mockClear();
+		await deliver({ ...signed, hubVerified: true }, null);
+		const logged = (logEventFromContext as jest.Mock).mock.calls[0]![2];
+		expect(logged).toEqual({
+			id: e.id,
+			type: e.type,
+			timestamp: e.timestamp,
+			workspace_id: e.workspace_id,
+			entity_id: e.entity.id,
+			entity_type: e.entity.type,
+		});
 	});
 });
