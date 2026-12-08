@@ -2071,9 +2071,18 @@ Creating a message flow in CallRail.
 await corsair.callrail.api.messageFlows.create({
 	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
 	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
-	name: 'Follow up',
-	initial_step_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
-	steps: {},
+	name: 'Intake number message flow',
+	initial_step_id: 'response-01',
+	steps: {
+		'response-01': {
+			id: 'response-01',
+			type: 'sms_response',
+			initial_step: true,
+			next_step_id: null,
+			message: 'Thanks for reaching out.',
+			first_text: true,
+		},
+	},
 });
 ```
 
@@ -2916,7 +2925,7 @@ Create a Summary Email Subscription in CallRail.
 await corsair.callrail.api.summaryEmails.create({
 	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
 	frequency: ['daily'],
-	config: {},
+	config: { summary_statistics: true },
 });
 ```
 
@@ -3021,7 +3030,7 @@ Delete a Summary Email Subscription in CallRail.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.callrail.api.summaryEmails.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', summary_email_id: 'jane.doe@northwind.test' });
+await corsair.callrail.api.summaryEmails.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', summary_email_id: 'CSS8154748ae6bd4e278a7cddd38a662f4f' });
 ```
 
 **Input**
@@ -3052,7 +3061,7 @@ Retrieving a Summary Email Subscription in CallRail.
 **Risk:** `read`
 
 ```ts
-await corsair.callrail.api.summaryEmails.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', summary_email_id: 'jane.doe@northwind.test' });
+await corsair.callrail.api.summaryEmails.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', summary_email_id: 'CSS8154748ae6bd4e278a7cddd38a662f4f' });
 ```
 
 **Input**
@@ -3193,8 +3202,8 @@ Update a Summary Email Subscription in CallRail.
 ```ts
 await corsair.callrail.api.summaryEmails.update({
 	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
-	summary_email_id: 'jane.doe@northwind.test',
-	config: {},
+	summary_email_id: 'CSS8154748ae6bd4e278a7cddd38a662f4f',
+	config: { summary_statistics: true },
 });
 ```
 
@@ -3475,11 +3484,13 @@ Create a source or session tracking number in CallRail.
 ```ts
 await corsair.callrail.api.trackers.create({
 	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
-	name: 'Follow up',
-	type: 'session',
 	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
+	name: 'Search intake',
+	type: 'session',
 	call_flow: {},
-	source: 'google',
+	source: {
+		google: ['paid', 'organic'],
+	},
 });
 ```
 
@@ -3925,8 +3936,8 @@ await corsair.callrail.api.users.create({
 	first_name: 'Jane',
 	last_name: 'Doe',
 	email: 'jane.doe@northwind.test',
-	role: 'Member',
-	companies: ['Northwind'],
+	role: 'reporting',
+	companies: ['COM8154748ae6bd4e278a7cddd38a662f4f'],
 });
 ```
 
