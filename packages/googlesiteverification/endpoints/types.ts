@@ -1,6 +1,23 @@
 // Generated from Google Discovery documents.
 
 export type GoogleSiteVerificationEndpointInputs = {
+	'webResource.create': {
+		verificationMethod:
+			| 'ANALYTICS'
+			| 'DNS'
+			| 'DNS_CNAME'
+			| 'DNS_TXT'
+			| 'FILE'
+			| 'META'
+			| 'TAG_MANAGER';
+		body: {
+			site: {
+				type: 'ANDROID_APP' | 'INET_DOMAIN' | 'SITE';
+				identifier: string;
+			};
+			owners?: Array<string>;
+		};
+	};
 	'webResource.delete': { id: string };
 	'webResource.get': { id: string };
 	'webResource.getToken': {
@@ -17,23 +34,6 @@ export type GoogleSiteVerificationEndpointInputs = {
 				| 'FILE'
 				| 'META'
 				| 'TAG_MANAGER';
-		};
-	};
-	'webResource.insert': {
-		verificationMethod:
-			| 'ANALYTICS'
-			| 'DNS'
-			| 'DNS_CNAME'
-			| 'DNS_TXT'
-			| 'FILE'
-			| 'META'
-			| 'TAG_MANAGER';
-		body: {
-			site: {
-				type: 'ANDROID_APP' | 'INET_DOMAIN' | 'SITE';
-				identifier: string;
-			};
-			owners?: Array<string>;
 		};
 	};
 	'webResource.list': Record<string, never>;
@@ -82,10 +82,10 @@ export type Out_siteVerification_SiteVerificationWebResourceResource = {
 };
 
 export type GoogleSiteVerificationEndpointOutputs = {
+	'webResource.create': Out_siteVerification_SiteVerificationWebResourceResource | null;
 	'webResource.delete': { [key: string]: unknown };
 	'webResource.get': Out_siteVerification_SiteVerificationWebResourceResource | null;
 	'webResource.getToken': Out_siteVerification_SiteVerificationWebResourceGettokenResponse | null;
-	'webResource.insert': Out_siteVerification_SiteVerificationWebResourceResource | null;
 	'webResource.list': Out_siteVerification_SiteVerificationWebResourceListResponse | null;
 	'webResource.patch': Out_siteVerification_SiteVerificationWebResourceResource | null;
 	'webResource.update': Out_siteVerification_SiteVerificationWebResourceResource | null;

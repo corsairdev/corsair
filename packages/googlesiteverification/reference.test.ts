@@ -50,7 +50,7 @@ it('confirms ownership using verificationMethod in the query', async () => {
 	const response = { id: 'proof-1', ...body };
 	const http = mockHttp().mockResolvedValueOnce(Response.json(response));
 	expect(
-		await execute('webResource.insert', ctx, {
+		await execute('webResource.create', ctx, {
 			verificationMethod: 'DNS_TXT',
 			body,
 		}),

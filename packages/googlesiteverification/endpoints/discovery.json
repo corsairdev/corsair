@@ -8,6 +8,69 @@
   },
   "scopes": ["https://www.googleapis.com/auth/siteverification"],
   "operations": {
+    "webResource.create": {
+      "specId": "siteVerification.webResource.insert",
+      "method": "POST",
+      "base": "https://www.googleapis.com/siteVerification/v1/",
+      "path": "webResource",
+      "params": {
+        "verificationMethod": "query"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "verificationMethod": {
+            "type": "string",
+            "enum": [
+              "ANALYTICS",
+              "DNS",
+              "DNS_CNAME",
+              "DNS_TXT",
+              "FILE",
+              "META",
+              "TAG_MANAGER"
+            ]
+          },
+          "body": {
+            "type": "object",
+            "required": ["site"],
+            "properties": {
+              "site": {
+                "type": "object",
+                "required": ["type", "identifier"],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["ANDROID_APP", "INET_DOMAIN", "SITE"]
+                  },
+                  "identifier": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "owners": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "required": ["verificationMethod", "body"]
+      },
+      "output": {
+        "ref": "siteVerification.SiteVerificationWebResourceResource"
+      },
+      "risk": "write",
+      "description": "Attempt verification of a website or domain.",
+      "scopes": [
+        "https://www.googleapis.com/auth/siteverification",
+        "https://www.googleapis.com/auth/siteverification.verify_only"
+      ]
+    },
     "webResource.delete": {
       "specId": "siteVerification.webResource.delete",
       "method": "DELETE",
@@ -110,69 +173,6 @@
       },
       "risk": "read",
       "description": "Get a verification token for placing on a website or domain.",
-      "scopes": [
-        "https://www.googleapis.com/auth/siteverification",
-        "https://www.googleapis.com/auth/siteverification.verify_only"
-      ]
-    },
-    "webResource.insert": {
-      "specId": "siteVerification.webResource.insert",
-      "method": "POST",
-      "base": "https://www.googleapis.com/siteVerification/v1/",
-      "path": "webResource",
-      "params": {
-        "verificationMethod": "query"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "verificationMethod": {
-            "type": "string",
-            "enum": [
-              "ANALYTICS",
-              "DNS",
-              "DNS_CNAME",
-              "DNS_TXT",
-              "FILE",
-              "META",
-              "TAG_MANAGER"
-            ]
-          },
-          "body": {
-            "type": "object",
-            "required": ["site"],
-            "properties": {
-              "site": {
-                "type": "object",
-                "required": ["type", "identifier"],
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "enum": ["ANDROID_APP", "INET_DOMAIN", "SITE"]
-                  },
-                  "identifier": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              },
-              "owners": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              }
-            }
-          }
-        },
-        "required": ["verificationMethod", "body"]
-      },
-      "output": {
-        "ref": "siteVerification.SiteVerificationWebResourceResource"
-      },
-      "risk": "write",
-      "description": "Attempt verification of a website or domain.",
       "scopes": [
         "https://www.googleapis.com/auth/siteverification",
         "https://www.googleapis.com/auth/siteverification.verify_only"
