@@ -8,6 +8,10 @@ description: "API reference for the Deepline plugin in Corsair: every `deepline.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 85 of Deepline's 115 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Auth
 
 ### status
@@ -4578,57 +4582,6 @@ List a Play's saved versions, newest first
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.plays.versions.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Play name, or prebuilt reference such as prebuilt/&lt;name&gt;, as returned by plays.list. |
-| `full` | `boolean` | No | Include each revision’s source code and pipeline. Large; leave unset for summaries. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `versions` | `object[]` | Yes | — |
-| `playName` | `string` | No | — |
-| `definitionName` | `string` | No | — |
-| `revisionWindow` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="versions full type">
-
-```ts
-{
-  _id?: string,
-  version: number,
-  description?: string | null,
-  createdAt?: number,
-  updatedAt?: number,
-  isLive?: boolean,
-  isWorking?: boolean
-}[]
-```
-</Accordion>
-
-<Accordion title="revisionWindow full type">
-
-```ts
-{
-  order: string,
-  complete: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### versions.publish
@@ -4638,29 +4591,6 @@ await corsair.deepline.api.plays.versions.list({});
 Make a Play version live; its cron and webhook triggers then run that version (may spend credits)
 
 **Risk:** `destructive`
-
-```ts
-await corsair.deepline.api.plays.versions.publish({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
-| `revisionId` | `string` | No | Revision _id from plays.versions.list to make live. Omit to make the current working revision live. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean` | Yes | — |
-| `name` | `string` | Yes | — |
-| `liveVersion` | `number \| null` | No | — |
-
-
 
 ---
 
@@ -4674,39 +4604,6 @@ Read credits billed to up to 100 runs and whether they are settling
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.runs.billing({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runIds` | `string[]` | Yes | One to 100 run ids to read billed credits for. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runs` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="runs full type">
-
-```ts
-{
-  runId: string,
-  credits?: number,
-  settling: boolean
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### children
@@ -4716,45 +4613,6 @@ await corsair.deepline.api.runs.billing({});
 List one page of async child Runs
 
 **Risk:** `read`
-
-```ts
-await corsair.deepline.api.runs.children({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | The runId returned by the related Deepline API call. |
-| `launchKey` | `string` | Yes | Authored ctx.runPlayAsync launch key. |
-| `cursor` | `string` | No | Opaque cursor returned by the previous page. |
-| `limit` | `number` | No | Page size from 1 through 50; defaults to 50. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `children` | `object[]` | Yes | — |
-| `nextCursor` | `string \| null` | Yes | — |
-| `hasMore` | `boolean` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="children full type">
-
-```ts
-{
-  runId: string,
-  playName?: string | null | null,
-  launchKey?: string | null | null,
-  status: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4766,58 +4624,6 @@ Search structured run events across the workspace or one run
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.runs.events({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `since` | `string` | No | Inclusive UTC timestamp. Defaults to one hour before the request. A window spans at most seven days; events are kept seven days. |
-| `until` | `string` | No | Exclusive UTC timestamp. Defaults to the request time. |
-| `runId` | `string` | No | Only events for this run. Omit to search the whole workspace. |
-| `playName` | `string` | No | Exact Play name. |
-| `kind` | `string` | No | Exact dotted event kind, such as step.failed. |
-| `jsonpath` | `string` | No | JSONPath equality predicates joined with &&, at most eight and 512 bytes, e.g. $.level == "error". |
-| `includePayloads` | `boolean` | No | Include saved event details and receipt results. Limits the page to ten events. |
-| `limit` | `number` | No | Page size: default 100, maximum 200; at most 10 with payloads. |
-| `cursor` | `string` | No | nextCursor from the previous page. Reuse that page’s since, until and filters. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `events` | `object[]` | Yes | — |
-| `nextCursor` | `string \| null` | Yes | — |
-| `since` | `string` | Yes | — |
-| `until` | `string` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="events full type">
-
-```ts
-{
-  eventId: string,
-  occurredAt: string,
-  ingestedAt?: string,
-  runId: string,
-  playName?: string | null,
-  kind: string,
-  level?: string | null | null,
-  message?: string | null | null,
-  searchDoc?: Record<string, any>,
-  eventPayload?: Record<string, any>,
-  payload?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### get
@@ -4827,72 +4633,6 @@ await corsair.deepline.api.runs.events({});
 Get one Play run status
 
 **Risk:** `read`
-
-```ts
-await corsair.deepline.api.runs.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | The runId returned by the related Deepline API call. |
-| `full` | `boolean` | No | true selects the legacy detail wrapper: status and result are top-level, and the compact package is nested under package. |
-| `include` | `string` | No | Optional comma-separated expansions: nodeStates, runInsights, configuration. |
-| `billing` | `boolean` | No | false omits billing enrichment from full or runInsights reads. |
-| `watchSnapshot` | `boolean` | No | true returns the bounded status snapshot used by SDK watch. |
-
-The default is the canonical run package. full true returns the legacy wrapper; watchSnapshot true returns a bounded snapshot.
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  schemaVersion: 1,
-  kind: play_run,
-  run: {
-    id: string,
-    playName: string,
-    status: string,
-    dashboardUrl?: string | null,
-    runUrl?: string | null
-  },
-  steps: Record<string, any>[],
-  outputs: Record<string, any>,
-  datasets: Record<string, any>[],
-  next: Record<string, any>
-} | {
-  status: string,
-  result?: any | null,
-  package: {
-    schemaVersion: 1,
-    kind: play_run,
-    run: {
-      id: string,
-      playName: string,
-      status: string,
-      dashboardUrl?: string | null,
-      runUrl?: string | null
-    },
-    steps: Record<string, any>[],
-    outputs: Record<string, any>,
-    datasets: Record<string, any>[],
-    next: Record<string, any>
-  }
-} | {
-  runId: string,
-  snapshot: Record<string, any>,
-  terminalStatus?: any | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -4904,61 +4644,6 @@ Search and page workspace run history
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.runs.history({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `search` | `string` | No | Case-insensitive substring, at most 200 characters. |
-| `cursor` | `string` | No | Opaque continuation bound to the same workspace and search. |
-| `type` | `all \| plays \| monitors` | No | Search all, Play or Monitor runs by recorded trigger metadata; requires search. |
-| `limit` | `number` | No | Maximum indexed history entries examined in this page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runs` | `object[]` | Yes | — |
-| `nextCursor` | `string \| null` | Yes | — |
-| `hasMore` | `boolean` | Yes | — |
-| `avatarsByName` | `Record<string, string> \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="runs full type">
-
-```ts
-{
-  runId: string,
-  workflowId: string,
-  workflowName: string,
-  playScope?: string | null | null,
-  status: string,
-  createdAt: number,
-  updatedAt: number,
-  callerName?: string | null | null,
-  callerEmail?: string | null | null,
-  authorName?: string | null | null,
-  authorEmail?: string | null | null,
-  callerAgent?: string | null | null,
-  executionMode?: string | null | null,
-  bindingId?: string | null | null,
-  parentWorkflowName?: string | null | null,
-  outputRowCount?: number | null | null,
-  hasOutput?: boolean | null,
-  billingTotalCredits?: number | null,
-  triggerSource?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### input
@@ -4968,30 +4653,6 @@ await corsair.deepline.api.runs.history({});
 Read the exact original input retained for a run
 
 **Risk:** `read`
-
-```ts
-await corsair.deepline.api.runs.input({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | — |
-| `input` | `Record<string, any> \| any[]` | Yes | — |
-| `bytes` | `number` | Yes | — |
-| `sha256` | `string \| null \| null` | No | — |
-| `replayedFromRunId` | `string \| null \| null` | No | — |
-
-
 
 ---
 
@@ -5003,57 +4664,6 @@ List Play runs filtered by Play, status or run id
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.runs.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `play` | `string` | No | Saved Play name to list runs for. |
-| `status` | `string` | No | Run status to filter by, such as running, queued, waiting, completed, failed or cancelled. |
-| `runId` | `string` | No | Return only this run id. Unknown ids return HTTP 404. |
-| `node` | `string` | No | Mermaid node id; adds that node's latest settled input and output to each run. Requires play. |
-| `limit` | `number` | No | Maximum runs to return in this page. |
-| `offset` | `number` | No | Zero-based page offset. A non-zero offset requires play; status-only lists are not paginated. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runs` | `object[]` | Yes | — |
-| `playName` | `string \| null \| null` | No | — |
-| `total` | `number` | No | — |
-| `offset` | `number` | No | — |
-| `limit` | `number` | No | — |
-| `hasMore` | `boolean` | No | — |
-
-<AccordionGroup>
-<Accordion title="runs full type">
-
-```ts
-{
-  runId: string,
-  workflowId?: string | null,
-  playName?: string | null | null,
-  parentRunId?: string | null | null,
-  rootRunId?: string | null | null,
-  status: string,
-  startedAt?: number | string | null | null,
-  createdAt?: number | string | null | null,
-  finishedAt?: number | string | null | null,
-  billingTotalCredits?: number | null,
-  billingMaxCreditsPerRun?: number | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### logs
@@ -5063,51 +4673,6 @@ await corsair.deepline.api.runs.list({});
 Read retained run logs; continue with lastSeq as afterSeq
 
 **Risk:** `read`
-
-```ts
-await corsair.deepline.api.runs.logs({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | — |
-| `afterSeq` | `number` | No | — |
-| `limit` | `number` | No | — |
-| `view` | `failed` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | — |
-| `entries` | `object[]` | Yes | — |
-| `totalLogCount` | `number` | No | — |
-| `firstSeq` | `number \| null` | No | — |
-| `lastSeq` | `number \| null` | No | — |
-| `lastStoredSeq` | `number` | No | — |
-| `hasMore` | `boolean` | No | — |
-| `logsTruncated` | `boolean` | No | — |
-| `view` | `string` | No | — |
-| `association` | `string` | No | — |
-| `warning` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="entries full type">
-
-```ts
-{
-  seq: number,
-  line: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5119,49 +4684,6 @@ Read retained tool results for a run by receipt key, without executing tools
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.runs.receipts({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
-| `keys` | `string[]` | Yes | Receipt keys from exported evidence or execution metadata, at most 2048 characters each. Sent in batches of 100; results keep this order. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | — |
-| `receipts` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="receipts full type">
-
-```ts
-{
-  receiptKey: string,
-  status?: string,
-  result?: {
-    status: string,
-    job_id?: string,
-    toolResponse: Record<string, any>
-  },
-  error?: {
-    code: string,
-    message: string
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### rerun
@@ -5171,34 +4693,6 @@ await corsair.deepline.api.runs.receipts({});
 Start a new run from a past run's input and revision (may spend credits)
 
 **Risk:** `destructive`
-
-```ts
-await corsair.deepline.api.runs.rerun({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
-| `idempotencyKey` | `string` | Yes | Required, sent as Idempotency-Key. Persist it before calling: the same run and key always resolve to the same rerun, so reusing it after an uncertain result never starts a second paid run. |
-| `inputOverrides` | `Record<string, string \| number \| boolean \| null>` | No | Scalar edits to fields present in the original input. They apply only to the new run. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | — |
-| `replayedFromRunId` | `string` | Yes | — |
-| `revisionId` | `string \| null \| null` | No | — |
-| `status` | `string` | Yes | — |
-| `deduplicated` | `boolean` | No | — |
-| `rateLimited` | `Record<string, any> \| null` | No | — |
-| `next` | `Record<string, any>` | No | — |
-
-
 
 ---
 
@@ -5210,28 +4704,6 @@ Continue a failed or cancelled run in place (may spend credits)
 
 **Risk:** `destructive`
 
-```ts
-await corsair.deepline.api.runs.resume({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | — |
-| `resumed` | `true` | Yes | — |
-| `epoch` | `number` | Yes | — |
-
-
-
 ---
 
 ### status
@@ -5241,68 +4713,6 @@ await corsair.deepline.api.runs.resume({});
 Read the lifecycle status and progress counters of one run
 
 **Risk:** `read`
-
-```ts
-await corsair.deepline.api.runs.status({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  available: false,
-  runId: string
-} | {
-  available: true,
-  runId: string,
-  lifecycle: {
-    status: string,
-    updatedAt: number,
-    startedAt?: number | null | null,
-    finishedAt?: number | null | null
-  },
-  activity?: Record<string, any> | null,
-  calls?: {
-    logicalCalls: {
-      value: number | null,
-      confirmed: boolean
-    },
-    providerRequests: {
-      value: number | null,
-      confirmed: boolean
-    },
-    provider429s: {
-      value: number | null,
-      confirmed: boolean
-    }
-  },
-  steps?: {
-    observed: number,
-    running: number,
-    completed: number,
-    failed: number,
-    skipped: number,
-    confirmed: boolean
-  },
-  mapStepWork?: Record<string, any>,
-  datasets?: Record<string, any>,
-  wait?: Record<string, any>
-}
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -5314,34 +4724,6 @@ Stop one running Play run
 
 **Risk:** `destructive`
 
-```ts
-await corsair.deepline.api.runs.stop({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
-| `reason` | `string` | No | Reason recorded with the stop request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `runId` | `string` | Yes | — |
-| `state` | `string` | No | — |
-| `stopped` | `boolean` | Yes | — |
-| `cancelling` | `boolean` | No | — |
-| `hitlCancelledCount` | `number` | No | — |
-| `hitlCancellationPending` | `boolean` | No | — |
-| `staleSchedulerState` | `boolean` | No | — |
-| `error` | `string` | No | — |
-
-
-
 ---
 
 ### stopAll
@@ -5351,60 +4733,6 @@ await corsair.deepline.api.runs.stop({});
 Stop every active run in the workspace; dryRun only lists them
 
 **Risk:** `destructive`
-
-```ts
-await corsair.deepline.api.runs.stopAll({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `dryRun` | `boolean` | No | true lists the active runs a stop-all would target without stopping any. |
-| `reason` | `string` | No | Reason recorded with the stop request. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  dryRun: true,
-  scope: string,
-  includesChildren: boolean,
-  candidateCount: number,
-  truncated: boolean,
-  runs: {
-    runId: string,
-    playName?: string | null | null,
-    status?: string | null | null,
-    parentRunId?: string | null | null
-  }[]
-} | {
-  stopped: number,
-  cancelling?: number,
-  failed: number,
-  skipped: number,
-  partial?: boolean,
-  runs: {
-    runId: string,
-    state?: string,
-    stopped: boolean,
-    cancelling?: boolean,
-    hitlCancelledCount?: number,
-    hitlCancellationPending?: boolean,
-    staleSchedulerState?: boolean,
-    error?: string,
-    status?: string | null | null
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -5418,60 +4746,6 @@ Search tools, monitor types, plays, and docs
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.search.query({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `q` | `string` | No | The task or capability to search for. Omit when filtering only by categories or search_terms. |
-| `types` | `string` | No | Comma-separated kinds to search: tools, monitors, prebuilts, custom, plays (prebuilts and custom), or docs. Omit to search everything. |
-| `exclude` | `string` | No | Comma-separated kinds to leave out, using the same names as types. Applied after types. |
-| `categories` | `string` | No | Comma-separated tool categories to filter. |
-| `search_terms` | `string` | No | Comma-separated capability terms to rank and filter by, including when q is empty. |
-| `limit` | `number` | No | Maximum ranked results to return. |
-| `offset` | `number` | No | Zero-based offset into the ranked result set. |
-| `task` | `string` | No | Optional. What the caller is trying to accomplish, in one sentence: the input it has and the result it needs, not a restatement of q. Used to rank candidates; up to 300 characters are used. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `results` | `object[]` | Yes | — |
-| `kinds` | `string[]` | Yes | — |
-| `search_ref` | `string \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `offset` | `number \| null` | No | — |
-| `limit` | `number \| null` | No | — |
-| `next_offset` | `number \| null` | No | — |
-| `total_is_exact` | `boolean \| null` | No | — |
-| `may_have_more` | `boolean \| null` | No | — |
-| `truncated` | `boolean \| null` | No | — |
-| `query` | `string \| null` | No | — |
-| `categories` | `string[] \| null` | No | — |
-| `search_terms` | `string[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  id: string,
-  kind: string,
-  displayName?: string | null,
-  description?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ## Secrets
@@ -5484,52 +4758,6 @@ Check whether a secret is active for the org or a Play, without its value
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.secrets.inspect({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Secret name; normalized to uppercase, for example HUBSPOT_TOKEN. |
-| `playName` | `string` | No | Bare Play name. An active Play secret takes precedence over the org secret; omit to check the org secret only. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `name` | `string` | Yes | — |
-| `playName` | `string \| null` | Yes | — |
-| `reason` | `active \| missing \| disabled \| empty \| invalid_version` | Yes | — |
-| `secret` | `object \| null` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="secret full type">
-
-```ts
-{
-  _id: string,
-  orgId: string,
-  scope: org | play,
-  playName?: string | null,
-  name: string,
-  note?: string | null,
-  status: string,
-  hasValue: boolean,
-  createdAt: number,
-  updatedAt: number,
-  lastUsedAt?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -5539,42 +4767,6 @@ await corsair.deepline.api.secrets.inspect({});
 List Play secret metadata (never values)
 
 **Risk:** `read`
-
-```ts
-await corsair.deepline.api.secrets.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `secrets` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="secrets full type">
-
-```ts
-{
-  _id: string,
-  orgId: string,
-  scope: org | play,
-  playName?: string | null,
-  name: string,
-  note?: string | null,
-  status: string,
-  hasValue: boolean,
-  createdAt: number,
-  updatedAt: number,
-  lastUsedAt?: number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5586,57 +4778,6 @@ Create or rotate a Play or org secret (replaces the stored value; value never re
 
 **Risk:** `destructive`
 
-```ts
-await corsair.deepline.api.secrets.set({});
-```
-
-**Input:** `object`
-
-<AccordionGroup>
-<Accordion title="Input full type">
-
-```ts
-{
-  name: string,
-  value: string,
-  scope?: org | play,
-  playName?: string,
-  note?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `secret` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="secret full type">
-
-```ts
-{
-  _id: string,
-  orgId: string,
-  scope: org | play,
-  playName?: string | null,
-  name: string,
-  note?: string | null,
-  status: string,
-  hasValue: boolean,
-  createdAt: number,
-  updatedAt: number,
-  lastUsedAt?: number | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### updateNote
@@ -5646,48 +4787,6 @@ await corsair.deepline.api.secrets.set({});
 Add, replace or clear the non-sensitive note on one secret
 
 **Risk:** `write`
-
-```ts
-await corsair.deepline.api.secrets.updateNote({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `secretId` | `string` | Yes | The _id of the secret from secrets.list. |
-| `note` | `string` | Yes | Non-sensitive note to store on the secret; an empty string clears it. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `secret` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="secret full type">
-
-```ts
-{
-  _id: string,
-  orgId: string,
-  scope: org | play,
-  playName?: string | null,
-  name: string,
-  note?: string | null,
-  status: string,
-  hasValue: boolean,
-  createdAt: number,
-  updatedAt: number,
-  lastUsedAt?: number | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5701,56 +4800,6 @@ Describe an AI Gateway model: metadata, provider options and an example input
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.tools.describeModel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `model` | `string` | Yes | Exact lowercase AI Gateway model id, for example openai/gpt-4o-mini. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `schemaVersion` | `1` | Yes | — |
-| `model` | `string` | Yes | — |
-| `provider` | `string` | Yes | — |
-| `modelMetadata` | `Record<string, any> \| null` | Yes | — |
-| `providerOptions` | `object` | Yes | — |
-| `exampleInput` | `object` | Yes | — |
-| `caveats` | `string[]` | Yes | — |
-| `sources` | `string[]` | Yes | — |
-| `inferencePricing` | `Record<string, any>` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="providerOptions full type">
-
-```ts
-{
-  gateway: Record<string, any>,
-  selectedProvider?: Record<string, any> | null
-}
-```
-</Accordion>
-
-<Accordion title="exampleInput full type">
-
-```ts
-{
-  model: string,
-  providerOptions: Record<string, any>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### execute
@@ -5760,64 +4809,6 @@ await corsair.deepline.api.tools.describeModel({});
 Execute one provider-backed tool (may spend credits or perform external actions)
 
 **Risk:** `destructive`
-
-```ts
-await corsair.deepline.api.tools.execute({ toolId: 'free_simple_company_search', idempotencyKey: 'company-lookup-001', payload: { sql: "SELECT company_name, normalized_domain FROM companies WHERE normalized_domain = 'example.com' LIMIT 1" } });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `toolId` | `string` | Yes | The toolId returned by the related Deepline API call. |
-| `idempotencyKey` | `string` | No | Optional caller-owned execution key. Case-sensitive, 1–200 ASCII letters, digits, period, underscore, colon, or hyphen. Persist before dispatch. Changed input conflicts; expired keys cannot be reused. |
-| `payload` | `Record<string, any>` | Yes | Input matching the selected tool input schema. |
-
-May spend credits or perform external actions. Send the provider input under payload. Preserve idempotencyKey before dispatch and reuse it for recovery.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | Yes | — |
-| `job_id` | `string \| null` | No | — |
-| `meta` | `Record<string, any> \| null` | No | — |
-| `result` | `any` | No | — |
-| `toolResponse` | `object \| null` | No | — |
-| `extractedLists` | `Record<string, any> \| null` | No | — |
-| `extractedValues` | `Record<string, any> \| null` | No | — |
-| `billing` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="toolResponse full type">
-
-```ts
-{
-  rawV2?: any | null,
-  view?: string | null,
-  responseMeta?: Record<string, any> | null
-} | null
-```
-</Accordion>
-
-<Accordion title="billing full type">
-
-```ts
-{
-  credits_charged?: number | null,
-  cost_usd?: number | null,
-  pricing_status?: string | null,
-  settlement_status?: string | null,
-  estimated_credits?: number | null,
-  estimated_cost_usd?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5829,48 +4820,6 @@ Describe one provider-backed tool
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.tools.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `toolId` | `string` | Yes | The toolId returned by the related Deepline API call. |
-
-Returns the tool's input contract, output contract, access requirements and pricing. Read it before tools.execute.
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  toolId: string,
-  provider: string,
-  operationId: string,
-  description: string,
-  inputSchema?: Record<string, any> | null,
-  outputSchema?: Record<string, any> | null
-} | {
-  toolId: string,
-  provider: string,
-  description: string,
-  kind: string,
-  callable: false,
-  payload_schema?: Record<string, any> | null,
-  streams?: Record<string, any>[] | null,
-  variants?: Record<string, any>[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### list
@@ -5880,48 +4829,6 @@ Returns the tool's input contract, output contract, access requirements and pric
 List callable provider tools
 
 **Risk:** `read`
-
-```ts
-await corsair.deepline.api.tools.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `categories` | `string` | No | Comma-separated tool categories to include. |
-| `tags` | `string` | No | Comma-separated tool tags to include. |
-| `grep` | `string` | No | Literal terms to match against tool metadata. |
-| `compact` | `boolean` | No | Set false to include input and output schemas. |
-| `grep_mode` | `all \| any \| phrase` | No | How to combine literal grep terms. |
-
-Use a narrow grep or categories filter for large catalogs. compact false includes provider schemas.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `tools` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="tools full type">
-
-```ts
-{
-  toolId: string,
-  provider: string,
-  operationId: string,
-  description: string,
-  inputSchema?: Record<string, any> | null,
-  outputSchema?: Record<string, any> | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5933,43 +4840,6 @@ List discoverable providers with tool counts and categories, or only recent addi
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.tools.providers({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `changed` | `boolean` | No | Set true to list only recently added providers, with their catalog version and release date. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `providers` | `object[]` | Yes | — |
-| `total` | `number` | No | — |
-
-<AccordionGroup>
-<Accordion title="providers full type">
-
-```ts
-{
-  provider: string,
-  displayName: string,
-  toolCount: number,
-  categories: string[],
-  version?: string | null,
-  releasedAt?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### quote
@@ -5980,62 +4850,6 @@ Price an ai_inference, deeplineagent or ai_evaluate payload without running it
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.tools.quote({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `toolId` | `ai_inference \| deeplineagent \| ai_evaluate` | Yes | Inference tool to price. Dynamic quotes exist only for ai_inference, deeplineagent and ai_evaluate. |
-| `payload` | `Record<string, any>` | Yes | The exact tool payload you plan to execute (for example model, prompt or messages, maxOutputTokens). Nothing runs; only the price is computed. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `quality` | `bounded_max \| estimate_only \| unavailable` | Yes | — |
-| `estimate` | `object` | Yes | — |
-| `authorization` | `object` | Yes | — |
-| `settlement` | `string` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="estimate full type">
-
-```ts
-{
-  quality: bounded_max | estimate_only | unavailable,
-  credits?: number,
-  assumptions: {
-    modelCallCount: number,
-    estimatedInputTokens: number,
-    estimatedOutputTokens: number
-  }
-}
-```
-</Accordion>
-
-<Accordion title="authorization full type">
-
-```ts
-{
-  quality: bounded_max | estimate_only | unavailable,
-  maximumCredits?: number,
-  assumptions: {
-    modelCallCount: number,
-    estimatedInputTokens: number,
-    estimatedOutputTokens: number
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### search
@@ -6045,54 +4859,6 @@ await corsair.deepline.api.tools.quote({});
 Search callable provider tools
 
 **Risk:** `read`
-
-```ts
-await corsair.deepline.api.tools.search({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `q` | `string` | No | The task or capability to search for. Omit when filtering only by categories or search_terms. |
-| `categories` | `string` | No | Comma-separated tool categories to filter. |
-| `search_terms` | `string` | No | Comma-separated capability terms to rank and filter by, including when q is empty. |
-| `limit` | `number` | No | Maximum ranked tools to return. |
-| `offset` | `number` | No | Zero-based offset into the ranked result set. |
-| `task` | `string` | No | Optional. What the caller is trying to accomplish, in one sentence: the input it has and the result it needs, not a restatement of q. Used to rank candidates; up to 300 characters are used. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `tools` | `object[]` | Yes | — |
-| `count` | `number` | No | — |
-| `total` | `number` | No | — |
-| `offset` | `number` | No | — |
-| `limit` | `number` | No | — |
-| `next_offset` | `number \| null` | No | — |
-| `truncated` | `boolean` | No | — |
-| `total_is_exact` | `boolean` | No | — |
-| `may_have_more` | `boolean` | No | — |
-
-<AccordionGroup>
-<Accordion title="tools full type">
-
-```ts
-{
-  toolId: string,
-  provider: string,
-  operation: string,
-  description: string,
-  inputFields?: string[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6106,41 +4872,6 @@ List one page of workspace members and their grants
 
 **Risk:** `read`
 
-```ts
-await corsair.deepline.api.workspace.members.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cursor` | `string` | No | Continuation cursor from the previous page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `members` | `object[]` | Yes | — |
-| `cursor` | `string \| null` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  id: string,
-  userId: string,
-  role: string,
-  grants: string[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### serviceAccounts.list
@@ -6150,48 +4881,6 @@ await corsair.deepline.api.workspace.members.list({});
 List workspace service accounts and key metadata (prefix and last 4 only)
 
 **Risk:** `read`
-
-```ts
-await corsair.deepline.api.workspace.serviceAccounts.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `serviceAccounts` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="serviceAccounts full type">
-
-```ts
-{
-  id: string,
-  userId: string,
-  memberId?: string | null,
-  name: string,
-  role?: string | null,
-  createdAt: number,
-  createdByUserId: string,
-  activeKeyCount: number,
-  lastUsedAt?: number | null,
-  keys?: {
-    id: string,
-    keyPrefix: string,
-    keyLast4: string,
-    status: string,
-    createdAt: number,
-    lastUsedAt?: number | null
-  }[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 

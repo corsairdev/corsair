@@ -8,6 +8,10 @@ description: "API reference for the CallRail plugin in Corsair: every `callrail.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 60 of CallRail's 70 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Accounts
 
 ### get
@@ -3481,140 +3485,6 @@ Create a source or session tracking number in CallRail.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.callrail.api.trackers.create({
-	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
-	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
-	name: 'Search intake',
-	type: 'session',
-	call_flow: {},
-	source: {
-		google: ['paid', 'organic'],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `name` | `string \| string` | Yes | — |
-| `type` | `session \| source` | Yes | — |
-| `company_id` | `string` | Yes | An ID indicating which company the tracker belongs to. |
-| `call_flow` | `object` | Yes | — |
-| `message_flow` | `object` | No | An object describing what happens when a tracking number receives a new inbound text message. `sms_enabled` must be `true` to use a message flow. See [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more information. |
-| `pool_size` | `number` | No | How many phone numbers to allocate to this tracker. Must be between 4 and 50. |
-| `pool_numbers` | `object` | No | An object describing constraints for provisioning tracking phone numbers. See [Requesting a Number](https://apidocs.callrail.com/v3/requesting-a-number.md). |
-| `source` | `string \| object` | Yes | — |
-| `swap_targets` | `string[]` | No | The telephone number(s) to target for replacement on your website. When this Tracker applies, this number will be replaced with a tracking phone number. No formatting is required, as the script will search for all possible formats. If no swap targets are provided, the destination number will be used. |
-| `whisper_message` | `string \| string` | No | — |
-| `sms_enabled` | `boolean` | No | Allows text messages to be sent and received by this tracker. This setting is currently only supported for local phone numbers in the US and Canada. |
-| `tracking_number` | `object` | No | An object describing what constraints the tracking phone number should have. See [Requesting a Number](https://apidocs.callrail.com/v3/requesting-a-number.md). |
-| `campaign_name` | `string` | No | The Campaign Name for this tracker. This can only be set for source trackers. |
-
-<AccordionGroup>
-<Accordion title="call_flow full type">
-
-```ts
-{
-} | {
-}
-```
-</Accordion>
-
-<Accordion title="message_flow full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="pool_numbers full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="source full type">
-
-```ts
-string | {
-} | {
-}
-```
-</Accordion>
-
-<Accordion title="tracking_number full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `destination_number` | `string \| null` | No | — |
-| `tracking_numbers` | `string[] \| null` | No | — |
-| `whisper_message` | `string \| null` | No | — |
-| `sms_supported` | `boolean \| null` | No | — |
-| `sms_enabled` | `boolean \| null` | No | — |
-| `company` | `object \| null` | No | — |
-| `call_flow` | `object \| null` | No | — |
-| `source` | `object \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `disabled_at` | `any \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="company full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="call_flow full type">
-
-```ts
-{
-  type?: string | null,
-  recording_enabled?: boolean | null,
-  destination_number?: string | null,
-  greeting_text?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="source full type">
-
-```ts
-{
-  google?: string[] | null,
-  bing?: string[] | null,
-  yahoo?: string[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### delete
@@ -3624,27 +3494,6 @@ string | {
 Disabling a Tracker in CallRail.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.callrail.api.trackers.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tracker_id: 'TRK8154748ae6bd4e278a7cddd38a662f4f' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `tracker_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -3656,76 +3505,6 @@ Retrieving a Single Tracker in CallRail.
 
 **Risk:** `read`
 
-```ts
-await corsair.callrail.api.trackers.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tracker_id: 'TRK8154748ae6bd4e278a7cddd38a662f4f' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `tracker_id` | `string` | Yes | — |
-| `fields` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `destination_number` | `string \| null` | No | — |
-| `tracking_numbers` | `string[] \| null` | No | — |
-| `whisper_message` | `string \| null` | No | — |
-| `sms_enabled` | `boolean \| null` | No | — |
-| `sms_supported` | `boolean \| null` | No | — |
-| `company` | `object \| null` | No | — |
-| `call_flow` | `object \| null` | No | — |
-| `source` | `object \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `disabled_at` | `any \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="company full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="call_flow full type">
-
-```ts
-{
-  type?: string | null,
-  recording_enabled?: boolean | null,
-  destination_number?: string | null,
-  greeting_text?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="source full type">
-
-```ts
-{
-  type?: string | null,
-  search_engine?: string | null,
-  search_type?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -3736,73 +3515,6 @@ Listing All Trackers in CallRail.
 
 **Risk:** `read`
 
-```ts
-await corsair.callrail.api.trackers.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `company_id` | `string` | No | Limit response to trackers belonging to a single company. |
-| `page` | `number` | No | — |
-| `per_page` | `number` | No | — |
-| `sort` | `string` | No | — |
-| `order` | `asc \| desc` | No | — |
-| `fields` | `string` | No | — |
-| `search` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `number \| null` | No | — |
-| `per_page` | `number \| null` | No | — |
-| `total_pages` | `number \| null` | No | — |
-| `total_records` | `number \| null` | No | — |
-| `trackers` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="trackers full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  type?: string | null,
-  status?: string | null,
-  destination_number?: string | null,
-  tracking_numbers?: string[] | null,
-  whisper_message?: any | null,
-  sms_enabled?: boolean | null,
-  sms_supported?: boolean | null,
-  company?: {
-    id?: string | null,
-    name?: string | null
-  } | null,
-  call_flow?: {
-    type?: string | null,
-    recording_enabled?: boolean | null,
-    destination_number?: string | null,
-    greeting_text?: string | null
-  } | null,
-  source?: {
-    type?: string | null,
-    search_engine?: string | null,
-    search_type?: string | null
-  } | null,
-  created_at?: string | null,
-  disabled_at?: any | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -3812,111 +3524,6 @@ await corsair.callrail.api.trackers.list({ account_id: 'ACC8154748ae6bd4e278a7cd
 Update a source or session tracking number in CallRail.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.callrail.api.trackers.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tracker_id: 'TRK8154748ae6bd4e278a7cddd38a662f4f' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `tracker_id` | `string` | Yes | — |
-| `name` | `string` | No | Name of the tracker. |
-| `pool_size` | `number` | No | The count of phone numbers to allocate to this pool. To prevent unexpected loss of live phone numbers, this size can only be increased. *Numbers may not be available immediately after updating pool size. |
-| `whisper_message` | `string` | No | A 'Whisper Message' is a short message that plays to the call recipient before the call is connected. The caller does not hear this message. If the whisper message contains `[source]`, it will whisper the detected source of the caller. |
-| `swap_targets` | `string[]` | No | The telephone number(s) to target for replacement on your website. When this Tracker applies, this number will be replaced with a tracking phone number. No formatting is required, as the script will search for all possible formats. If no swap targets are provided, the destination number will be used. |
-| `call_flow` | `object` | No | An object describing what happens to the customer's call. See [Configuring Call Flows](https://apidocs.callrail.com/v3/configuring-call-flows.md). |
-| `message_flow` | `object` | No | An object describing what happens when a tracking number receives a new inbound text message. `sms_enabled` must be `true` to use a message flow. See [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more information. |
-| `source` | `string \| object` | No | — |
-| `sms_enabled` | `boolean` | No | Allows text messages to be sent and received by this tracker. This setting is currently only supported for local phone numbers in the US and Canada. |
-| `replace_tracking_number` | `string \| string` | No | — |
-| `campaign_name` | `string` | No | The Campaign Name for this tracker. This can only be set for source trackers. |
-
-<AccordionGroup>
-<Accordion title="call_flow full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="message_flow full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="source full type">
-
-```ts
-string | {
-} | {
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `destination_number` | `string \| null` | No | — |
-| `tracking_numbers` | `string[] \| null` | No | — |
-| `whisper_message` | `string \| null` | No | — |
-| `sms_supported` | `boolean \| null` | No | — |
-| `sms_enabled` | `boolean \| null` | No | — |
-| `company` | `object \| null` | No | — |
-| `call_flow` | `object \| null` | No | — |
-| `source` | `object \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `disabled_at` | `any \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="company full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="call_flow full type">
-
-```ts
-{
-  type?: string | null,
-  recording_enabled?: boolean | null,
-  destination_number?: string | null,
-  greeting_text?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="source full type">
-
-```ts
-{
-  google?: string[] | null,
-  bing?: string[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3930,57 +3537,6 @@ Creating a User in CallRail.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.callrail.api.users.create({
-	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
-	first_name: 'Jane',
-	last_name: 'Doe',
-	email: 'jane.doe@northwind.test',
-	role: 'reporting',
-	companies: ['COM8154748ae6bd4e278a7cddd38a662f4f'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `first_name` | `string` | Yes | The user’s first name. |
-| `last_name` | `string` | Yes | The user’s last name. |
-| `email` | `string` | Yes | The email address the user will use to log in to CallRail and receive call or text message notifications. |
-| `role` | `string` | Yes | What level of access the user should have to your CallRail Account or Companies. One of "admin", "reporting", or "manager". |
-| `companies` | `any[]` | Yes | A list of company IDs that the user should be able to access. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `email` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `role` | `string \| null` | No | — |
-| `first_name` | `string \| null` | No | — |
-| `last_name` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `companies` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="companies full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### delete
@@ -3990,27 +3546,6 @@ await corsair.callrail.api.users.create({
 Deleting a User in CallRail.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.callrail.api.users.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', user_id: 'USRe9d9e29e9b4a4d7f4cddd38a662f4f' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `user_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -4022,46 +3557,6 @@ Retrieving a Single User in CallRail.
 
 **Risk:** `read`
 
-```ts
-await corsair.callrail.api.users.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', user_id: 'USRe9d9e29e9b4a4d7f4cddd38a662f4f' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `user_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `email` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `role` | `string \| null` | No | — |
-| `first_name` | `string \| null` | No | — |
-| `last_name` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `companies` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="companies full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -4071,57 +3566,6 @@ await corsair.callrail.api.users.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38
 Listing All Users in CallRail.
 
 **Risk:** `read`
-
-```ts
-await corsair.callrail.api.users.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `company_id` | `string` | No | Limit response to users belonging to a single company. |
-| `page` | `number` | No | — |
-| `per_page` | `number` | No | — |
-| `sort` | `string` | No | — |
-| `order` | `asc \| desc` | No | — |
-| `search` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `number \| null` | No | — |
-| `per_page` | `number \| null` | No | — |
-| `total_pages` | `number \| null` | No | — |
-| `total_records` | `number \| null` | No | — |
-| `users` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="users full type">
-
-```ts
-{
-  email?: string | null,
-  id?: string | null,
-  created_at?: string | null,
-  role?: string | null,
-  first_name?: string | null,
-  last_name?: string | null,
-  name?: string | null,
-  companies?: {
-    id?: string | null,
-    name?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4133,49 +3577,5 @@ Updating a User in CallRail.
 
 **Risk:** `write`
 
-```ts
-await corsair.callrail.api.users.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', user_id: 'USRe9d9e29e9b4a4d7f4cddd38a662f4f' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `account_id` | `string` | Yes | — |
-| `user_id` | `string` | Yes | — |
-| `first_name` | `string` | No | The user’s first name. Names can only be managed for the user associated with the API Key used in the request. API requests to manage other user's names will result in an error. |
-| `last_name` | `string` | No | The user’s last name. Names can only be managed for the user associated with the API Key used in the request. API requests to manage other user's names will result in an error. |
-| `email` | `string` | No | The email address the user will use to log in to CallRail and receive call or text message notifications. The user's `current_password` must be provided in the request in order to update their email address. Email can only be managed for the user associated with the API Key used in the request. API requests to manage other user's email will result in an error. |
-| `current_password` | `string` | No | The password used to log in to CallRail. Passwords cannot be updated via the API - they can only be reset or changed in the app UI. Please refer to our support articles for instructions on how to [change](https://support.callrail.com/hc/en-us/articles/5711755805197-Updating-your-login-information) or [reset](https://support.callrail.com/hc/en-us/articles/8828006066829) your password. |
-| `companies` | `any[]` | No | A list of company IDs that the user should be able to access. To remove a user from one or more companies, only include company IDs the user should be able to access. Account Administrator users have access to all companies in the account. Company access can only be managed for users with roles of manager, reporting, or notification. See [User Roles](https://apidocs.callrail.com/v3/user-roles.md) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `email` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `role` | `string \| null` | No | — |
-| `first_name` | `string \| null` | No | — |
-| `last_name` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `companies` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="companies full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
+

@@ -8,6 +8,10 @@ description: "API reference for the AgentPhone plugin in Corsair: every `agentph
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 65 of AgentPhone's 93 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Agents
 
 ### attachNumber
@@ -3383,63 +3387,6 @@ List SIP trunks for the current account.
 
 **Risk:** `read`
 
-```ts
-await corsair.agentphone.api.sipTrunks.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  provider?: string | null,
-  encrypted?: boolean | null,
-  transport?: string | null,
-  mediaEncryption?: string | null,
-  transfers?: string | null,
-  transferCallerId?: string | null,
-  terminationSipUri?: string | null,
-  originationUris?: {
-    name?: string | null,
-    sip_uri?: string | null,
-    priority?: number | null,
-    weight?: number | null
-  }[] | null,
-  allowedIps?: {
-    name?: string | null,
-    cidr?: string | null
-  }[] | null,
-  proxyIps?: string[] | null,
-  createdAt?: string | null,
-  credentials?: {
-    username?: string | null,
-    password?: string | null | null,
-    passwordLast4?: string | null | null,
-    credentialListName?: string | null | null
-  }[] | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -3449,110 +3396,6 @@ await corsair.agentphone.api.sipTrunks.list({});
 Update a SIP trunk (name, transfers, origination URIs).
 
 **Risk:** `write`
-
-```ts
-await corsair.agentphone.api.sipTrunks.update({ trunkId: '123e4567-e89b-42d3-a456-426614174000' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `trunkId` | `string` | Yes | — |
-| `subAccountId` | `string` | No | — |
-| `name` | `string` | No | Display name. |
-| `transfers` | `all \| sip \| none` | No | Which transfers the trunk allows. |
-| `transfer_caller_id` | `transferee \| transferor` | No | Alias of "transfer_caller_id"; send one or the other. |
-| `transferCallerId` | `transferee \| transferor` | No | Alias of "transfer_caller_id"; send one or the other. |
-| `origination` | `object` | No | Where inbound calls to this trunk are delivered. |
-| `originationUris` | `object[]` | No | Alias of "origination.uris" matching the shape responses use, so the list a GET returns can be sent back as-is. Send either this or "origination", not both. iMessage-number trunks accept at most one URI. |
-
-<AccordionGroup>
-<Accordion title="origination full type">
-
-```ts
-{
-  uris?: {
-    sip_uri: string,
-    name?: string,
-    priority?: number | null,
-    weight?: number | null
-  }[]
-}
-```
-</Accordion>
-
-<Accordion title="originationUris full type">
-
-```ts
-{
-  sip_uri: string,
-  name?: string,
-  priority?: number | null,
-  weight?: number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `provider` | `string \| null` | No | — |
-| `encrypted` | `boolean \| null` | No | — |
-| `transport` | `string \| null` | No | — |
-| `mediaEncryption` | `string \| null` | No | — |
-| `transfers` | `string \| null` | No | — |
-| `transferCallerId` | `string \| null` | No | — |
-| `terminationSipUri` | `string \| null` | No | — |
-| `originationUris` | `object[] \| null` | No | — |
-| `allowedIps` | `object[] \| null` | No | — |
-| `proxyIps` | `string[] \| null` | No | — |
-| `createdAt` | `string \| null` | No | — |
-| `credentials` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="originationUris full type">
-
-```ts
-{
-  name?: string | null,
-  sip_uri?: string | null,
-  priority?: number | null,
-  weight?: number | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="allowedIps full type">
-
-```ts
-{
-  name?: string | null,
-  cidr?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="credentials full type">
-
-```ts
-{
-  username?: string | null,
-  password?: string | null | null,
-  passwordLast4?: string | null | null,
-  credentialListName?: string | null | null
-}[] | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3566,22 +3409,6 @@ Create Sub Account.
 
 **Risk:** `write`
 
-```ts
-await corsair.agentphone.api.subAccounts.create({ name: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-| `name` | `string` | Yes | — |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### delete
@@ -3591,22 +3418,6 @@ await corsair.agentphone.api.subAccounts.create({ name: 'example' });
 Delete Sub Account.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.agentphone.api.subAccounts.delete({ sub_account_id: '123e4567-e89b-42d3-a456-426614174000' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sub_account_id` | `string` | Yes | — |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -3618,24 +3429,6 @@ List Sub Accounts.
 
 **Risk:** `read`
 
-```ts
-await corsair.agentphone.api.subAccounts.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number \| null` | No | — |
-| `offset` | `number` | No | — |
-| `stats_days` | `number \| null` | No | — |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### update
@@ -3645,23 +3438,6 @@ await corsair.agentphone.api.subAccounts.list({});
 Update Sub Account.
 
 **Risk:** `write`
-
-```ts
-await corsair.agentphone.api.subAccounts.update({ sub_account_id: '123e4567-e89b-42d3-a456-426614174000', name: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sub_account_id` | `string` | Yes | — |
-| `subAccountId` | `string` | No | — |
-| `name` | `string` | Yes | — |
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -3675,63 +3451,6 @@ Get usage statistics for the current account.
 
 **Risk:** `read`
 
-```ts
-await corsair.agentphone.api.usage.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `reportGeneratedAt` | `string \| null` | No | — |
-| `numbers` | `object \| null` | No | — |
-| `stats` | `object \| null` | No | — |
-| `periodStart` | `string \| null` | No | — |
-| `periodEnd` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="numbers full type">
-
-```ts
-{
-  used?: number | null,
-  limit?: number | null,
-  remaining?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="stats full type">
-
-```ts
-{
-  totalMessages?: number | null,
-  messagesLast24h?: number | null,
-  messagesLast7d?: number | null,
-  messagesLast30d?: number | null,
-  smsSegmentsLast30d?: number | null,
-  totalCalls?: number | null,
-  callsLast24h?: number | null,
-  callsLast7d?: number | null,
-  callsLast30d?: number | null,
-  totalWebhookDeliveries?: number | null,
-  successfulWebhookDeliveries?: number | null,
-  failedWebhookDeliveries?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getByAgent
@@ -3741,48 +3460,6 @@ await corsair.agentphone.api.usage.get({});
 Get Usage By Agent.
 
 **Risk:** `read`
-
-```ts
-await corsair.agentphone.api.usage.getByAgent({ period: 'week' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `period` | `week \| month \| year` | Yes | — |
-| `tz` | `string \| null` | No | IANA timezone, e.g. America/New_York |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `reportGeneratedAt` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-| `period` | `string \| null` | No | — |
-| `periodStart` | `string \| null` | No | — |
-| `periodEnd` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  agentId?: string | null | null,
-  agentName?: string | null,
-  messages?: number | null,
-  calls?: number | null,
-  totalSeconds?: number | null,
-  isOrphan?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3794,45 +3471,6 @@ Get usage statistics broken down by phone number, with linked agent info.
 
 **Risk:** `read`
 
-```ts
-await corsair.agentphone.api.usage.getByNumber({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `reportGeneratedAt` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  numberId?: string | null,
-  phoneNumber?: string | null,
-  country?: string | null,
-  status?: string | null,
-  agentId?: string | null | null,
-  agentName?: string | null | null,
-  messages?: number | null,
-  calls?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getDaily
@@ -3843,43 +3481,6 @@ Get daily usage breakdown for the last N days (up to 365). Returns per-day count
 
 **Risk:** `read`
 
-```ts
-await corsair.agentphone.api.usage.getDaily({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `days` | `number` | No | — |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `reportGeneratedAt` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-| `days` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  date?: string | null,
-  messages?: number | null,
-  calls?: number | null,
-  webhooks?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMonthly
@@ -3889,43 +3490,6 @@ await corsair.agentphone.api.usage.getDaily({});
 Get monthly usage aggregation for the last N months. Returns per-month totals of messages, calls, and webhook deliveries.
 
 **Risk:** `read`
-
-```ts
-await corsair.agentphone.api.usage.getMonthly({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `months` | `number` | No | — |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `reportGeneratedAt` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-| `months` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  month?: string | null,
-  messages?: number | null,
-  calls?: number | null,
-  webhooks?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3939,29 +3503,6 @@ Check a code for a challenge created with verification.send.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.agentphone.api.verification.check({ verification_id: 'example', code: '123456' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-| `verification_id` | `string` | Yes | Verification ID returned from /v1/verify/send |
-| `code` | `string` | Yes | 6-digit verification code |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `result` | `string \| null` | No | One of `ok`, `incorrect`, `exhausted`, `expired`, or `already_verified`. |
-| `attempts_remaining` | `number \| null \| null` | No | Checks left before the verification is exhausted. 0 once it reaches a final state. |
-
-
-
 ---
 
 ### send
@@ -3971,28 +3512,6 @@ await corsair.agentphone.api.verification.check({ verification_id: 'example', co
 Start an AgentPhone Verify challenge for a recipient who has requested verification.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.agentphone.api.verification.send({ phone_number: '+12025550101' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-| `phone_number` | `string` | Yes | Phone number in E.164 format (e.g. +639277372243) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `verification_id` | `string \| null` | No | Pass this to POST /v1/verify/check along with the code the user entered. |
-| `status` | `string \| null` | No | Verification status. `pending` until the code is checked. |
-
-
 
 ---
 
@@ -4006,21 +3525,6 @@ Remove the master webhook for this account.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.agentphone.api.webhooks.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### get
@@ -4030,32 +3534,6 @@ await corsair.agentphone.api.webhooks.delete({});
 Get the master webhook configuration for this account.
 
 **Risk:** `read`
-
-```ts
-await corsair.agentphone.api.webhooks.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `url` | `string \| null` | No | — |
-| `secret` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `contextLimit` | `number \| null` | No | — |
-| `timeout` | `number \| null` | No | — |
-| `createdAt` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -4067,29 +3545,6 @@ Lightweight all-time delivery counts using indexed COUNT queries.
 
 **Risk:** `read`
 
-```ts
-await corsair.agentphone.api.webhooks.getAllTimeStats({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `total` | `number \| null` | No | — |
-| `success` | `number \| null` | No | — |
-| `failed` | `number \| null` | No | — |
-| `successRate` | `number \| null` | No | — |
-
-
-
 ---
 
 ### getDeliveryStats
@@ -4099,43 +3554,6 @@ await corsair.agentphone.api.webhooks.getAllTimeStats({});
 Aggregated delivery stats for the account's webhooks over the last N hours.
 
 **Risk:** `read`
-
-```ts
-await corsair.agentphone.api.webhooks.getDeliveryStats({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `hours` | `number` | No | — |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `total` | `number \| null` | No | — |
-| `success` | `number \| null` | No | — |
-| `failed` | `number \| null` | No | — |
-| `pending` | `number \| null` | No | — |
-| `successRate` | `number \| null` | No | — |
-| `byEventType` | `Record<string, Record<string, number>> \| null` | No | — |
-| `byHour` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="byHour full type">
-
-```ts
-{
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4147,54 +3565,6 @@ Get paginated webhook delivery attempts for all account webhooks.
 
 **Risk:** `read`
 
-```ts
-await corsair.agentphone.api.webhooks.listDeliveries({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
-| `hours` | `number \| null` | No | — |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `offset` | `number \| null` | No | — |
-| `limit` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id?: string | null,
-  messageId?: string | null | null,
-  eventType?: string | null | null,
-  channel?: string | null | null,
-  status?: string | null,
-  httpStatus?: number | null | null,
-  errorMessage?: string | null | null,
-  responseBody?: string | null | null,
-  attemptCount?: number | null,
-  lastAttemptAt?: string | null | null,
-  nextRetryAt?: string | null | null,
-  createdAt?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### test
@@ -4205,37 +3575,6 @@ Send a test webhook to verify the endpoint is working.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.agentphone.api.webhooks.test({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `agentId` | `string \| null` | No | Agent ID to include in the test payload |
-| `subAccountId` | `string` | No | — |
-| `payload` | `object \| null` | No | Optional overrides for the synthetic agent.message a test delivery carries. Everything is optional and defaults to the historical sample values, so a bare POST behaves exactly as before. Overrides let a handler that routes on `to` / `from` (one webhook serving many sub-accounts) exercise its real path without buying a number first. The event only ever goes to the calling account's own configured webhook, so `to` is just a string here. |
-
-<AccordionGroup>
-<Accordion title="payload full type">
-
-```ts
-{
-  from?: string | null,
-  to?: string | null,
-  message?: string | null,
-  channel?: sms | imessage | mms | whatsapp | rcs | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### upsert
@@ -4245,35 +3584,6 @@ await corsair.agentphone.api.webhooks.test({});
 Save the account-level webhook. Store the signing secret returned by AgentPhone and update the webhook handler whenever the secret changes.
 
 **Risk:** `write`
-
-```ts
-await corsair.agentphone.api.webhooks.upsert({ url: 'https://example.com/hooks/agentphone' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-| `url` | `string` | Yes | — |
-| `contextLimit` | `number \| null` | No | — |
-| `timeout` | `number \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `url` | `string \| null` | No | — |
-| `secret` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `contextLimit` | `number \| null` | No | — |
-| `timeout` | `number \| null` | No | — |
-| `createdAt` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -4287,26 +3597,6 @@ Complete Embedded Signup: exchange the code, store the connection, and onboard t
 
 **Risk:** `write`
 
-```ts
-await corsair.agentphone.api.whatsapp.connect({ code: '123456' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-| `code` | `string` | Yes | Exchangeable token code from Embedded Signup |
-| `waba_id` | `string \| null` | No | Customer WABA ID from the ES message event. Optional: when the browser handoff is blocked we discover it from the exchanged token. |
-| `phone_number_id` | `string \| null` | No | Customer business phone number ID (absent for WABA-only signups) |
-| `business_id` | `string \| null` | No | Customer business portfolio ID |
-| `agent_id` | `string \| null` | No | Optional agent to attach the number to |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### connectNumber
@@ -4316,24 +3606,6 @@ await corsair.agentphone.api.whatsapp.connect({ code: '123456' });
 Connect an additional number from an already-connected WABA: validates the number belongs to the WABA, registers it for Cloud API use, and binds it (dual-channel when the E.164 already exists on this account).
 
 **Risk:** `write`
-
-```ts
-await corsair.agentphone.api.whatsapp.connectNumber({ connectionId: '123e4567-e89b-42d3-a456-426614174000', phone_number_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | — |
-| `subAccountId` | `string` | No | — |
-| `phone_number_id` | `string` | Yes | Meta phone_number_id of a number on this WABA |
-| `agentId` | `string \| null` | No | Optional agent to attach the number to |
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -4345,67 +3617,6 @@ Submit a template, authored or from Meta's Template Library.
 
 **Risk:** `write`
 
-```ts
-await corsair.agentphone.api.whatsapp.createTemplate({
-	connectionId: '123e4567-e89b-42d3-a456-426614174000',
-	name: 'order_status_update',
-	category: 'UTILITY',
-	components: [{
-		type: 'BODY',
-		text: 'Your order {{1}} is ready for pickup.',
-		example: {
-			body_text: [['1042']],
-		},
-	}],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | — |
-| `subAccountId` | `string` | No | — |
-| `name` | `string` | Yes | Template name. Meta requires lowercase letters, digits and underscores, and it must be unique on the WABA. |
-| `language` | `string` | No | Meta language code, e.g. en_US or es_MX. |
-| `category` | `string` | Yes | MARKETING, UTILITY, or AUTHENTICATION. Meta may recategorize based on the content. |
-| `parameter_format` | `string \| null` | No | How the body's placeholders are written: POSITIONAL for &#123;&#123;1&#125;&#125;, &#123;&#123;2&#125;&#125; or NAMED for &#123;&#123;first_name&#125;&#125;. Omit for Meta's default, POSITIONAL. A template's format also dictates the shape you must send: positional templates take an array of variables, named templates take an object keyed by parameter name. |
-| `components` | `object[] \| null` | No | Meta's component array, passed through as given. Must include a BODY. Required unless `library_template_name` is set, which supplies its own. Positional: [&#123;"type": "BODY", "text": "Your order &#123;&#123;1&#125;&#125; has shipped.", "example": &#123;"body_text": [["1234"]]&#125;&#125;]. Named: [&#123;"type": "BODY", "text": "Thanks &#123;&#123;first_name&#125;&#125;!", "example": &#123;"body_text_named_params": [&#123;"param_name": "first_name", "example": "Pablo"&#125;]&#125;&#125;]. Components containing variables require an `example` or Meta rejects the submission. |
-| `library_template_name` | `string \| null` | No | Build from Meta's Template Library instead of authoring one. Use the library entry's slug, e.g. "appointment_confirmation_1" (visible under each card in WhatsApp Manager &gt; Template library). A library template used unchanged skips Meta's review and is usable immediately, so this is the fastest route to a sendable template. Omit `components` when using it. |
-| `library_template_button_inputs` | `object[] \| null` | No | Library templates only: fills in the buttons the library entry ships with. Each entry takes &#123;"type", "phone_number", "url", "otp_type", "zero_tap_terms_accepted", "supported_apps"&#125; as the button requires — a URL button needs your url, a CALL button your phone number. |
-| `library_template_body_inputs` | `object \| null` | No | Library templates only: toggles the optional body lines a library entry offers. &#123;"add_contact_number", "add_learn_more_link", "add_security_recommendation", "add_track_package_link", "code_expiration_minutes"&#125;. |
-
-<AccordionGroup>
-<Accordion title="components full type">
-
-```ts
-{
-}[] | null
-```
-</Accordion>
-
-<Accordion title="library_template_button_inputs full type">
-
-```ts
-{
-}[] | null
-```
-</Accordion>
-
-<Accordion title="library_template_body_inputs full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### deleteTemplate
@@ -4415,24 +3626,6 @@ await corsair.agentphone.api.whatsapp.createTemplate({
 Delete a template by name.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.agentphone.api.whatsapp.deleteTemplate({ connectionId: '123e4567-e89b-42d3-a456-426614174000', name: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | — |
-| `name` | `string` | Yes | Template name to delete. |
-| `hsm_id` | `string \| null` | No | Optional template id. Narrows the delete to that single language version instead of every variant under the name. Meta requires `name` alongside it. |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -4444,22 +3637,6 @@ Disconnect a WABA: mark the connection disconnected and release its numbers.
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.agentphone.api.whatsapp.disconnect({ connectionId: '123e4567-e89b-42d3-a456-426614174000' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | — |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### getStatus
@@ -4469,21 +3646,6 @@ await corsair.agentphone.api.whatsapp.disconnect({ connectionId: '123e4567-e89b-
 Whatsapp Status.
 
 **Risk:** `read`
-
-```ts
-await corsair.agentphone.api.whatsapp.getStatus({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -4495,22 +3657,6 @@ Whatsapp Available Numbers.
 
 **Risk:** `read`
 
-```ts
-await corsair.agentphone.api.whatsapp.listAvailableNumbers({ connectionId: '123e4567-e89b-42d3-a456-426614174000' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | — |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### listTemplates
@@ -4520,26 +3666,6 @@ await corsair.agentphone.api.whatsapp.listAvailableNumbers({ connectionId: '123e
 List the WABA's message templates and their approval status.
 
 **Risk:** `read`
-
-```ts
-await corsair.agentphone.api.whatsapp.listTemplates({ connectionId: '123e4567-e89b-42d3-a456-426614174000' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | — |
-| `name` | `string \| null` | No | Filter to one template name (all of its language variants). |
-| `status` | `string \| null` | No | Filter by approval status, e.g. APPROVED or PENDING. |
-| `category` | `string \| null` | No | Filter by category: MARKETING, UTILITY, or AUTHENTICATION. |
-| `language` | `string \| null` | No | Filter by language code, e.g. en_US. |
-| `subAccountId` | `string` | No | — |
-
-
-
-**Output:** `any`
-
 
 ---
 

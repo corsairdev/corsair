@@ -8,6 +8,10 @@ description: "API reference for the WooCommerce plugin in Corsair: every `woocom
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 93 of WooCommerce's 155 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Coupons
 
 ### batch
@@ -1067,9 +1071,9 @@ await corsair.woocommerce.api.orders.list({
 
 `orders.notes.create`
 
-Create a order note for a order
+Add a note to an order; with customer_note true WooCommerce emails it to the customer
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.woocommerce.api.orders.notes.create({ order_id: 1001, note: 'Packed and ready to ship.', customer_note: false });
@@ -3648,22 +3652,6 @@ Delete a product tag (WooCommerce needs force true)
 
 **Risk:** `destructive`
 
-```ts
-await corsair.woocommerce.api.products.tags.delete({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### tags.get
@@ -3673,22 +3661,6 @@ await corsair.woocommerce.api.products.tags.delete({ id: 42 });
 Get one product tag
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.products.tags.get({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -3700,39 +3672,6 @@ List the product tags of a product, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.products.tags.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific ids. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. Applies to hierarchical taxonomies only. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `id \| include \| name \| slug \| term_group \| description \| count` | No | Sort collection by resource attribute. |
-| `hide_empty` | `boolean` | No | Whether to hide resources not assigned to any products. |
-| `parent` | `number` | No | Limit result set to resources assigned to a specific parent. Applies to hierarchical taxonomies only. |
-| `product` | `number` | No | Limit result set to resources assigned to a specific product. |
-| `slug` | `string \| string[]` | No | Limit result set to resources with a specific slug. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### tags.update
@@ -3742,24 +3681,6 @@ await corsair.woocommerce.api.products.tags.list({});
 Update a product tag: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.products.tags.update({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `name` | `string` | No | Tag name. |
-| `slug` | `string` | No | An alphanumeric identifier for the resource unique to its type. |
-| `description` | `string` | No | HTML description of the resource. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -3771,172 +3692,6 @@ Update a product: only the fields you pass change
 
 **Risk:** `write`
 
-```ts
-await corsair.woocommerce.api.products.update({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `name` | `string` | No | Product name. |
-| `slug` | `string` | No | Product slug. |
-| `date_created` | `string \| null` | No | The date the product was created, in the site's timezone. |
-| `date_created_gmt` | `string \| null` | No | The date the product was created, as GMT. |
-| `type` | `simple \| grouped \| external \| variable` | No | Product type. |
-| `status` | `draft \| pending \| private \| publish \| future \| auto-draft \| trash` | No | Product status (post status). |
-| `featured` | `boolean` | No | Featured product. |
-| `catalog_visibility` | `visible \| catalog \| search \| hidden` | No | Catalog visibility. |
-| `description` | `string` | No | Product description. |
-| `short_description` | `string` | No | Product short description. |
-| `sku` | `string` | No | Stock Keeping Unit. |
-| `global_unique_id` | `string` | No | GTIN, UPC, EAN or ISBN. |
-| `regular_price` | `string` | No | Product regular price. |
-| `sale_price` | `string` | No | Product sale price. |
-| `date_on_sale_from` | `string \| null` | No | Start date of sale price, in the site's timezone. |
-| `date_on_sale_from_gmt` | `string \| null` | No | Start date of sale price, as GMT. |
-| `date_on_sale_to` | `string \| null` | No | End date of sale price, in the site's timezone. |
-| `date_on_sale_to_gmt` | `string \| null` | No | End date of sale price, in the site's timezone. |
-| `virtual` | `boolean` | No | If the product is virtual. |
-| `downloadable` | `boolean` | No | If the product is downloadable. |
-| `downloads` | `object[]` | No | List of downloadable files. |
-| `download_limit` | `number` | No | Number of times downloadable files can be downloaded after purchase. |
-| `download_expiry` | `number` | No | Number of days until access to downloadable files expires. |
-| `external_url` | `string` | No | Product external URL. Only for external products. |
-| `button_text` | `string` | No | Product external button text. Only for external products. |
-| `tax_status` | `taxable \| shipping \| none` | No | Tax status. |
-| `tax_class` | `string` | No | Tax class. |
-| `manage_stock` | `boolean` | No | Stock management at product level. |
-| `stock_quantity` | `number` | No | Stock quantity. |
-| `stock_status` | `instock \| outofstock \| onbackorder` | No | Controls the stock status of the product. |
-| `backorders` | `no \| notify \| yes` | No | If managing stock, this controls if backorders are allowed. |
-| `low_stock_amount` | `number \| null` | No | Low Stock amount for the product. |
-| `sold_individually` | `boolean` | No | Allow one item to be bought in a single order. |
-| `weight` | `string` | No | Product weight (lbs). |
-| `dimensions` | `object` | No | Product dimensions. |
-| `shipping_class` | `string` | No | Shipping class slug. |
-| `reviews_allowed` | `boolean` | No | Allow reviews. |
-| `post_password` | `string` | No | Post password. |
-| `upsell_ids` | `number[]` | No | List of up-sell products IDs. |
-| `cross_sell_ids` | `number[]` | No | List of cross-sell products IDs. |
-| `parent_id` | `number` | No | Product parent ID. |
-| `purchase_note` | `string` | No | Optional note to send the customer after purchase. |
-| `categories` | `object[]` | No | List of categories. |
-| `brands` | `object[]` | No | List of brands. |
-| `tags` | `object[]` | No | List of tags. |
-| `images` | `object[]` | No | List of images. |
-| `attributes` | `object[]` | No | List of attributes. |
-| `default_attributes` | `object[]` | No | Defaults variation attributes. |
-| `menu_order` | `number` | No | Menu order, used to custom sort products. |
-| `meta_data` | `object[]` | No | Meta data. |
-| `customs_commodity_code` | `string \| null` | No | Customs commodity code containing 6 to 14 digits. Punctuation and spaces are removed. |
-| `customs_country_of_origin` | `string \| null` | No | Two-letter country of origin code. |
-| `customs_description` | `string \| null` | No | Plain-text customs description, up to 35 characters, without emoji or special symbols such as ™. |
-
-<AccordionGroup>
-<Accordion title="downloads full type">
-
-```ts
-{
-  id?: string,
-  name?: string,
-  file?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="dimensions full type">
-
-```ts
-{
-  length?: string,
-  width?: string,
-  height?: string
-}
-```
-</Accordion>
-
-<Accordion title="categories full type">
-
-```ts
-{
-  id?: number
-}[]
-```
-</Accordion>
-
-<Accordion title="brands full type">
-
-```ts
-{
-  id?: number
-}[]
-```
-</Accordion>
-
-<Accordion title="tags full type">
-
-```ts
-{
-  id?: number
-}[]
-```
-</Accordion>
-
-<Accordion title="images full type">
-
-```ts
-{
-  id?: number,
-  src?: string,
-  name?: string,
-  alt?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="attributes full type">
-
-```ts
-{
-  id?: number,
-  name?: string,
-  position?: number,
-  visible?: boolean,
-  variation?: boolean,
-  options?: string[]
-}[]
-```
-</Accordion>
-
-<Accordion title="default_attributes full type">
-
-```ts
-{
-  id?: number,
-  name?: string,
-  option?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="meta_data full type">
-
-```ts
-{
-  key?: string,
-  value?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### variations.batch
@@ -3946,24 +3701,6 @@ await corsair.woocommerce.api.products.update({ id: 42 });
 Create, update and delete up to 100 variations in one call
 
 **Risk:** `destructive`
-
-```ts
-await corsair.woocommerce.api.products.variations.batch({ product_id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product_id` | `number` | Yes | Unique identifier for the variable product. |
-| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
-| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
-| `delete` | `number[]` | No | Ids of records to delete (permanently). |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -3975,115 +3712,6 @@ Create a variation for a product
 
 **Risk:** `write`
 
-```ts
-await corsair.woocommerce.api.products.variations.create({
-	product_id: 42,
-	regular_price: '49.00',
-	attributes: [{ id: 1, option: 'Large' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product_id` | `number` | Yes | Unique identifier for the variable product. |
-| `description` | `string` | No | Variation description. |
-| `sku` | `string` | No | Stock Keeping Unit. |
-| `global_unique_id` | `string` | No | GTIN, UPC, EAN or ISBN. |
-| `regular_price` | `string` | No | Variation regular price. |
-| `sale_price` | `string` | No | Variation sale price. |
-| `date_on_sale_from` | `string \| null` | No | Start date of sale price, in the site's timezone. |
-| `date_on_sale_from_gmt` | `string \| null` | No | Start date of sale price, as GMT. |
-| `date_on_sale_to` | `string \| null` | No | End date of sale price, in the site's timezone. |
-| `date_on_sale_to_gmt` | `string \| null` | No | End date of sale price, in the site's timezone. |
-| `status` | `draft \| pending \| private \| publish` | No | Variation status. |
-| `virtual` | `boolean` | No | If the variation is virtual. |
-| `downloadable` | `boolean` | No | If the variation is downloadable. |
-| `downloads` | `object[]` | No | List of downloadable files. |
-| `download_limit` | `number` | No | Number of times downloadable files can be downloaded after purchase. |
-| `download_expiry` | `number` | No | Number of days until access to downloadable files expires. |
-| `tax_status` | `taxable \| shipping \| none` | No | Tax status. |
-| `tax_class` | `string` | No | Tax class. |
-| `manage_stock` | `boolean \| string` | No | Stock management at variation level. |
-| `stock_quantity` | `number` | No | Stock quantity. |
-| `stock_status` | `instock \| outofstock \| onbackorder` | No | Controls the stock status of the product. |
-| `backorders` | `no \| notify \| yes` | No | If managing stock, this controls if backorders are allowed. |
-| `low_stock_amount` | `number \| null` | No | Low Stock amount for the variation. |
-| `weight` | `string` | No | Variation weight (lbs). |
-| `dimensions` | `object` | No | Variation dimensions. |
-| `shipping_class` | `string` | No | Shipping class slug. |
-| `image` | `object` | No | Variation image data. |
-| `gallery_image_ids` | `number[]` | No | Variation gallery image IDs, excluding the featured image (which is set via "image"). Mirrors how galleries work on parent products. |
-| `attributes` | `object[]` | No | List of attributes. |
-| `menu_order` | `number` | No | Menu order, used to custom sort products. |
-| `meta_data` | `object[]` | No | Meta data. |
-| `customs_commodity_code` | `string \| null` | No | Customs commodity code containing 6 to 14 digits. Punctuation and spaces are removed. In view context, an empty value inherits the parent value; in edit context, only the stored value is returned (null when inherited). |
-| `customs_country_of_origin` | `string \| null` | No | Two-letter country of origin code. In view context, an empty value inherits the parent value; in edit context, only the stored value is returned (null when inherited). |
-| `customs_description` | `string \| null` | No | Plain-text customs description, up to 35 characters, without emoji or special symbols such as ™. In view context, an empty value inherits the parent value; in edit context, only the stored value is returned (null when inherited). |
-
-<AccordionGroup>
-<Accordion title="downloads full type">
-
-```ts
-{
-  id?: string,
-  name?: string,
-  file?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="dimensions full type">
-
-```ts
-{
-  length?: string,
-  width?: string,
-  height?: string
-}
-```
-</Accordion>
-
-<Accordion title="image full type">
-
-```ts
-{
-  id?: number,
-  src?: string,
-  name?: string,
-  alt?: string
-}
-```
-</Accordion>
-
-<Accordion title="attributes full type">
-
-```ts
-{
-  id?: number,
-  name?: string,
-  option?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="meta_data full type">
-
-```ts
-{
-  key?: string,
-  value?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### variations.delete
@@ -4094,200 +3722,15 @@ Delete a variation; without force true it goes to the trash
 
 **Risk:** `destructive`
 
-```ts
-await corsair.woocommerce.api.products.variations.delete({ product_id: 42, id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product_id` | `number` | Yes | Unique identifier for the variable product. |
-| `id` | `number` | Yes | Unique identifier for the variation. |
-| `force` | `boolean` | No | Whether to bypass trash and force deletion. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### variations.generate
 
 `products.variations.generate`
 
-Create every missing variation from a variable product's attributes
+Create every missing variation from a variable product's attributes; with delete true it also permanently deletes variations that no longer match and duplicate variations (even ones with a valid attribute combination)
 
-**Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.products.variations.generate({ product_id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product_id` | `number` | Yes | Unique identifier for the variable product. |
-| `delete` | `boolean` | No | Deletes unused variations. |
-| `default_values` | `object` | No | Default values for generated variations. |
-| `description` | `string` | No | Variation description. |
-| `sku` | `string` | No | Stock Keeping Unit. |
-| `global_unique_id` | `string` | No | GTIN, UPC, EAN or ISBN. |
-| `regular_price` | `string` | No | Variation regular price. |
-| `sale_price` | `string` | No | Variation sale price. |
-| `date_on_sale_from` | `string \| null` | No | Start date of sale price, in the site's timezone. |
-| `date_on_sale_from_gmt` | `string \| null` | No | Start date of sale price, as GMT. |
-| `date_on_sale_to` | `string \| null` | No | End date of sale price, in the site's timezone. |
-| `date_on_sale_to_gmt` | `string \| null` | No | End date of sale price, in the site's timezone. |
-| `status` | `draft \| pending \| private \| publish` | No | Variation status. |
-| `virtual` | `boolean` | No | If the variation is virtual. |
-| `downloadable` | `boolean` | No | If the variation is downloadable. |
-| `downloads` | `object[]` | No | List of downloadable files. |
-| `download_limit` | `number` | No | Number of times downloadable files can be downloaded after purchase. |
-| `download_expiry` | `number` | No | Number of days until access to downloadable files expires. |
-| `tax_status` | `taxable \| shipping \| none` | No | Tax status. |
-| `tax_class` | `string` | No | Tax class. |
-| `manage_stock` | `boolean \| string` | No | Stock management at variation level. |
-| `stock_quantity` | `number` | No | Stock quantity. |
-| `stock_status` | `instock \| outofstock \| onbackorder` | No | Controls the stock status of the product. |
-| `backorders` | `no \| notify \| yes` | No | If managing stock, this controls if backorders are allowed. |
-| `low_stock_amount` | `number \| null` | No | Low Stock amount for the variation. |
-| `weight` | `string` | No | Variation weight (lbs). |
-| `dimensions` | `object` | No | Variation dimensions. |
-| `shipping_class` | `string` | No | Shipping class slug. |
-| `image` | `object` | No | Variation image data. |
-| `gallery_image_ids` | `number[]` | No | Variation gallery image IDs, excluding the featured image (which is set via "image"). Mirrors how galleries work on parent products. |
-| `attributes` | `object[]` | No | List of attributes. |
-| `menu_order` | `number` | No | Menu order, used to custom sort products. |
-| `meta_data` | `object[]` | No | Meta data. |
-| `customs_commodity_code` | `string \| null` | No | Customs commodity code containing 6 to 14 digits. Punctuation and spaces are removed. In view context, an empty value inherits the parent value; in edit context, only the stored value is returned (null when inherited). |
-| `customs_country_of_origin` | `string \| null` | No | Two-letter country of origin code. In view context, an empty value inherits the parent value; in edit context, only the stored value is returned (null when inherited). |
-| `customs_description` | `string \| null` | No | Plain-text customs description, up to 35 characters, without emoji or special symbols such as ™. In view context, an empty value inherits the parent value; in edit context, only the stored value is returned (null when inherited). |
-
-<AccordionGroup>
-<Accordion title="default_values full type">
-
-```ts
-{
-  description?: string,
-  sku?: string,
-  global_unique_id?: string,
-  regular_price?: string,
-  sale_price?: string,
-  date_on_sale_from?: string | null,
-  date_on_sale_from_gmt?: string | null,
-  date_on_sale_to?: string | null,
-  date_on_sale_to_gmt?: string | null,
-  status?: draft | pending | private | publish,
-  virtual?: boolean,
-  downloadable?: boolean,
-  downloads?: {
-    id?: string,
-    name?: string,
-    file?: string
-  }[],
-  download_limit?: number,
-  download_expiry?: number,
-  tax_status?: taxable | shipping | none,
-  tax_class?: string,
-  manage_stock?: boolean | string,
-  stock_quantity?: number,
-  stock_status?: instock | outofstock | onbackorder,
-  backorders?: no | notify | yes,
-  low_stock_amount?: number | null,
-  weight?: string,
-  dimensions?: {
-    length?: string,
-    width?: string,
-    height?: string
-  },
-  shipping_class?: string,
-  image?: {
-    id?: number,
-    src?: string,
-    name?: string,
-    alt?: string
-  },
-  gallery_image_ids?: number[],
-  attributes?: {
-    id?: number,
-    name?: string,
-    option?: string
-  }[],
-  menu_order?: number,
-  meta_data?: {
-    key?: string,
-    value?: any
-  }[],
-  customs_commodity_code?: string | null,
-  customs_country_of_origin?: string | null,
-  customs_description?: string | null
-}
-```
-</Accordion>
-
-<Accordion title="downloads full type">
-
-```ts
-{
-  id?: string,
-  name?: string,
-  file?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="dimensions full type">
-
-```ts
-{
-  length?: string,
-  width?: string,
-  height?: string
-}
-```
-</Accordion>
-
-<Accordion title="image full type">
-
-```ts
-{
-  id?: number,
-  src?: string,
-  name?: string,
-  alt?: string
-}
-```
-</Accordion>
-
-<Accordion title="attributes full type">
-
-```ts
-{
-  id?: number,
-  name?: string,
-  option?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="meta_data full type">
-
-```ts
-{
-  key?: string,
-  value?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
+**Risk:** `destructive`
 
 ---
 
@@ -4299,24 +3742,6 @@ Get one variation
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.products.variations.get({ product_id: 42, id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product_id` | `number` | Yes | Unique identifier for the variable product. |
-| `id` | `number` | Yes | Unique identifier for the variation. |
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `image_size` | `string` | No | Image size to return. Accepts any registered WordPress image size. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### variations.list
@@ -4327,73 +3752,6 @@ List the variations of a product, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.products.variations.list({ product_id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product_id` | `number` | Yes | Unique identifier for the variable product. |
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `after` | `string` | No | Limit response to resources published after a given ISO8601 compliant date. |
-| `before` | `string` | No | Limit response to resources published before a given ISO8601 compliant date. |
-| `modified_after` | `string` | No | Limit response to resources modified after a given ISO8601 compliant date. |
-| `modified_before` | `string` | No | Limit response to resources modified before a given ISO8601 compliant date. |
-| `dates_are_gmt` | `boolean` | No | Whether to consider GMT post dates when limiting response by published or modified date. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific ids. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `date \| id \| include \| title \| slug \| modified \| menu_order` | No | Sort collection by object attribute. |
-| `parent` | `number[]` | No | Limit result set to those of particular parent IDs. |
-| `parent_exclude` | `number[]` | No | Limit result set to all items except those of a particular parent ID. |
-| `slug` | `string` | No | Limit result set to products with a specific slug. |
-| `status` | `any \| future \| trash \| draft \| pending \| private \| publish` | No | Limit result set to products assigned a specific status. |
-| `sku` | `string` | No | Limit result set to products with specific SKU(s). Use commas to separate. |
-| `on_sale` | `boolean` | No | Limit result set to products on sale. |
-| `min_price` | `string` | No | Limit result set to products based on a minimum price. |
-| `max_price` | `string` | No | Limit result set to products based on a maximum price. |
-| `include_meta` | `string[]` | No | Limit meta_data to specific keys. |
-| `exclude_meta` | `string[]` | No | Ensure meta_data excludes specific keys. |
-| `image_size` | `string` | No | Use a specific registered image size for the returned variation image src. Falls back to the full size if the requested size is not registered. |
-| `stock_status` | `instock \| outofstock \| onbackorder` | No | Limit result set to products with specified stock status. |
-| `has_price` | `boolean` | No | Limit result set to products with or without price. |
-| `attributes` | `object[]` | No | Limit result set to products with specified attributes. |
-| `virtual` | `boolean` | No | Limit result set to virtual product variations. |
-| `downloadable` | `boolean` | No | Limit result set to downloadable product variations. |
-| `include_status` | `(any \| future \| trash \| draft \| pending \| private \| publish)[]` | No | Limit result set to product variations with any of the statuses. |
-| `exclude_status` | `(future \| trash \| draft \| pending \| private \| publish)[]` | No | Exclude product variations with any of the statuses from result set. |
-| `pos_products_only` | `boolean` | No | Limit result set to variations visible in Point of Sale. |
-
-<AccordionGroup>
-<Accordion title="attributes full type">
-
-```ts
-{
-  attribute?: string,
-  term?: string,
-  terms?: any[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### variations.update
@@ -4403,112 +3761,6 @@ await corsair.woocommerce.api.products.variations.list({ product_id: 42 });
 Update a variation: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.products.variations.update({ product_id: 42, id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product_id` | `number` | Yes | Unique identifier for the variable product. |
-| `id` | `number` | Yes | Unique identifier for the variation. |
-| `description` | `string` | No | Variation description. |
-| `sku` | `string` | No | Stock Keeping Unit. |
-| `global_unique_id` | `string` | No | GTIN, UPC, EAN or ISBN. |
-| `regular_price` | `string` | No | Variation regular price. |
-| `sale_price` | `string` | No | Variation sale price. |
-| `date_on_sale_from` | `string \| null` | No | Start date of sale price, in the site's timezone. |
-| `date_on_sale_from_gmt` | `string \| null` | No | Start date of sale price, as GMT. |
-| `date_on_sale_to` | `string \| null` | No | End date of sale price, in the site's timezone. |
-| `date_on_sale_to_gmt` | `string \| null` | No | End date of sale price, in the site's timezone. |
-| `status` | `draft \| pending \| private \| publish` | No | Variation status. |
-| `virtual` | `boolean` | No | If the variation is virtual. |
-| `downloadable` | `boolean` | No | If the variation is downloadable. |
-| `downloads` | `object[]` | No | List of downloadable files. |
-| `download_limit` | `number` | No | Number of times downloadable files can be downloaded after purchase. |
-| `download_expiry` | `number` | No | Number of days until access to downloadable files expires. |
-| `tax_status` | `taxable \| shipping \| none` | No | Tax status. |
-| `tax_class` | `string` | No | Tax class. |
-| `manage_stock` | `boolean \| string` | No | Stock management at variation level. |
-| `stock_quantity` | `number` | No | Stock quantity. |
-| `stock_status` | `instock \| outofstock \| onbackorder` | No | Controls the stock status of the product. |
-| `backorders` | `no \| notify \| yes` | No | If managing stock, this controls if backorders are allowed. |
-| `low_stock_amount` | `number \| null` | No | Low Stock amount for the variation. |
-| `weight` | `string` | No | Variation weight (lbs). |
-| `dimensions` | `object` | No | Variation dimensions. |
-| `shipping_class` | `string` | No | Shipping class slug. |
-| `image` | `object` | No | Variation image data. |
-| `gallery_image_ids` | `number[]` | No | Variation gallery image IDs, excluding the featured image (which is set via "image"). Mirrors how galleries work on parent products. |
-| `attributes` | `object[]` | No | List of attributes. |
-| `menu_order` | `number` | No | Menu order, used to custom sort products. |
-| `meta_data` | `object[]` | No | Meta data. |
-| `customs_commodity_code` | `string \| null` | No | Customs commodity code containing 6 to 14 digits. Punctuation and spaces are removed. In view context, an empty value inherits the parent value; in edit context, only the stored value is returned (null when inherited). |
-| `customs_country_of_origin` | `string \| null` | No | Two-letter country of origin code. In view context, an empty value inherits the parent value; in edit context, only the stored value is returned (null when inherited). |
-| `customs_description` | `string \| null` | No | Plain-text customs description, up to 35 characters, without emoji or special symbols such as ™. In view context, an empty value inherits the parent value; in edit context, only the stored value is returned (null when inherited). |
-
-<AccordionGroup>
-<Accordion title="downloads full type">
-
-```ts
-{
-  id?: string,
-  name?: string,
-  file?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="dimensions full type">
-
-```ts
-{
-  length?: string,
-  width?: string,
-  height?: string
-}
-```
-</Accordion>
-
-<Accordion title="image full type">
-
-```ts
-{
-  id?: number,
-  src?: string,
-  name?: string,
-  alt?: string
-}
-```
-</Accordion>
-
-<Accordion title="attributes full type">
-
-```ts
-{
-  id?: number,
-  name?: string,
-  option?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="meta_data full type">
-
-```ts
-{
-  key?: string,
-  value?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4522,46 +3774,6 @@ List refunds across all orders, one page at a time
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.refunds.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `after` | `string` | No | Limit response to resources published after a given ISO8601 compliant date. |
-| `before` | `string` | No | Limit response to resources published before a given ISO8601 compliant date. |
-| `modified_after` | `string` | No | Limit response to resources modified after a given ISO8601 compliant date. |
-| `modified_before` | `string` | No | Limit response to resources modified before a given ISO8601 compliant date. |
-| `dates_are_gmt` | `boolean` | No | Whether to consider GMT post dates when limiting response by published or modified date. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific ids. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `date \| id \| include \| title \| slug \| modified` | No | Sort collection by object attribute. |
-| `parent` | `number[]` | No | Limit result set to those of particular parent IDs. |
-| `parent_exclude` | `number[]` | No | Limit result set to all items except those of a particular parent ID. |
-| `dp` | `number` | No | Number of decimal points to use in each resource. |
-| `order_item_display_meta` | `boolean` | No | Only show meta which is meant to be displayed for an order. |
-| `include_meta` | `string[]` | No | Limit meta_data to specific keys. |
-| `exclude_meta` | `string[]` | No | Ensure meta_data excludes specific keys. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ## Reports
@@ -4574,21 +3786,6 @@ Get coupon totals by type
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.reports.couponTotals({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### customerTotals
@@ -4598,21 +3795,6 @@ await corsair.woocommerce.api.reports.couponTotals({});
 Get customer totals (paying and non-paying)
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.reports.customerTotals({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -4624,21 +3806,6 @@ List the available reports
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.reports.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### orderTotals
@@ -4648,21 +3815,6 @@ await corsair.woocommerce.api.reports.list({});
 Get order totals by status
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.reports.orderTotals({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -4674,21 +3826,6 @@ Get product totals by type
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.reports.productTotals({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### reviewTotals
@@ -4698,21 +3835,6 @@ await corsair.woocommerce.api.reports.productTotals({});
 Get review totals by rating
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.reports.reviewTotals({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -4724,24 +3846,6 @@ Get the sales report (gross and net sales, orders, items, tax, shipping, discoun
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.reports.sales({ period: 'month' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-| `period` | `week \| month \| last_month \| year` | No | Report period. |
-| `date_min` | `string` | No | Return sales for a specific start date, the date need to be in the YYYY-MM-DD format. |
-| `date_max` | `string` | No | Return sales for a specific end date, the date need to be in the YYYY-MM-DD format. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### topSellers
@@ -4751,24 +3855,6 @@ await corsair.woocommerce.api.reports.sales({ period: 'month' });
 Get the top-selling products for a period or date range
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.reports.topSellers({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-| `period` | `week \| month \| last_month \| year` | No | Report period. |
-| `date_min` | `string` | No | Return sales for a specific start date, the date need to be in the YYYY-MM-DD format. |
-| `date_max` | `string` | No | Return sales for a specific end date, the date need to be in the YYYY-MM-DD format. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -4782,24 +3868,6 @@ Update several settings of a group in one call
 
 **Risk:** `destructive`
 
-```ts
-await corsair.woocommerce.api.settings.batch({ group_id: 'general' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `group_id` | `string` | Yes | Settings group id (`general`, `products`, `tax`, `shipping`, `checkout`, `account`, `email`, `advanced` ...). |
-| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
-| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
-| `delete` | `number[]` | No | Ids of records to delete (permanently). |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### batchAll
@@ -4809,23 +3877,6 @@ await corsair.woocommerce.api.settings.batch({ group_id: 'general' });
 Update settings across groups in one call
 
 **Risk:** `destructive`
-
-```ts
-await corsair.woocommerce.api.settings.batchAll({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
-| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
-| `delete` | `number[]` | No | Ids of records to delete (permanently). |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4837,23 +3888,6 @@ Get one setting
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.settings.get({ group_id: 'general', id: '42' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `group_id` | `string` | Yes | Settings group id (`general`, `products`, `tax`, `shipping`, `checkout`, `account`, `email`, `advanced` ...). |
-| `id` | `string` | Yes | Unique identifier for the resource. |
-| `group` | `string` | No | Settings group ID. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### groups
@@ -4863,16 +3897,6 @@ await corsair.woocommerce.api.settings.get({ group_id: 'general', id: '42' });
 List the settings groups (general, products, tax, shipping, checkout, account, email, advanced ...)
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.settings.groups({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -4884,22 +3908,6 @@ List every setting in a group with its value, type and options
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.settings.list({ group_id: 'general' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `group_id` | `string` | Yes | Settings group id (`general`, `products`, `tax`, `shipping`, `checkout`, `account`, `email`, `advanced` ...). |
-| `group` | `string` | No | Settings group ID. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### update
@@ -4909,24 +3917,6 @@ await corsair.woocommerce.api.settings.list({ group_id: 'general' });
 Update one setting value
 
 **Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.settings.update({ group_id: 'general', id: 'woocommerce_currency', value: 'EUR' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `group_id` | `string` | Yes | Settings group id (`general`, `products`, `tax`, `shipping`, `checkout`, `account`, `email`, `advanced` ...). |
-| `id` | `string` | Yes | Unique identifier for the resource. |
-| `group` | `string` | No | Settings group ID. |
-| `value` | `any` | No | Setting value. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4940,22 +3930,6 @@ Create a shipping zone
 
 **Risk:** `write`
 
-```ts
-await corsair.woocommerce.api.shipping.zones.create({ name: 'Example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Shipping zone name. |
-| `order` | `number` | No | Shipping zone order. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### zones.delete
@@ -4965,22 +3939,6 @@ await corsair.woocommerce.api.shipping.zones.create({ name: 'Example' });
 Delete a shipping zone (WooCommerce needs force true)
 
 **Risk:** `destructive`
-
-```ts
-await corsair.woocommerce.api.shipping.zones.delete({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique ID for the resource. |
-| `force` | `boolean` | No | Whether to bypass trash and force deletion. |
-
-
-
-**Output:** `unknown \| unknown`
-
 
 ---
 
@@ -4992,21 +3950,6 @@ Get one shipping zone
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.shipping.zones.get({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique ID for the resource. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### zones.list
@@ -5016,16 +3959,6 @@ await corsair.woocommerce.api.shipping.zones.get({ id: 42 });
 List shipping zones
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.shipping.zones.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -5037,21 +3970,6 @@ List zone locations
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.shipping.zones.locations.list({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique ID for the resource. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### zones.locations.replace
@@ -5061,23 +3979,6 @@ await corsair.woocommerce.api.shipping.zones.locations.list({ id: 42 });
 Replace every location (country, state, postcode) of a shipping zone
 
 **Risk:** `destructive`
-
-```ts
-await corsair.woocommerce.api.shipping.zones.locations.replace({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique ID for the resource. |
-| `code` | `string` | No | Shipping zone location code. |
-| `type` | `postcode \| state \| country \| continent` | No | Shipping zone location type. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -5089,36 +3990,6 @@ Create a shipping method
 
 **Risk:** `write`
 
-```ts
-await corsair.woocommerce.api.shipping.zones.methods.create({ zone_id: 1, method_id: 'flat_rate' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `zone_id` | `number` | Yes | Unique ID for the zone. |
-| `order` | `number` | No | Shipping method sort order. |
-| `enabled` | `boolean` | No | Shipping method enabled status. |
-| `settings` | `object` | No | Shipping method settings. |
-| `method_id` | `any` | Yes | Shipping method ID. |
-
-<AccordionGroup>
-<Accordion title="settings full type">
-
-```ts
-{
-  value?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### zones.methods.delete
@@ -5128,23 +3999,6 @@ await corsair.woocommerce.api.shipping.zones.methods.create({ zone_id: 1, method
 Delete a shipping method (WooCommerce needs force true)
 
 **Risk:** `destructive`
-
-```ts
-await corsair.woocommerce.api.shipping.zones.methods.delete({ zone_id: 1, instance_id: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `zone_id` | `number` | Yes | Unique ID for the zone. |
-| `instance_id` | `number` | Yes | Unique ID for the instance. |
-| `force` | `boolean` | No | Whether to bypass trash and force deletion. |
-
-
-
-**Output:** `unknown \| unknown`
-
 
 ---
 
@@ -5156,22 +4010,6 @@ Get one shipping method
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.shipping.zones.methods.get({ zone_id: 1, instance_id: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `zone_id` | `number` | Yes | Unique ID for the zone. |
-| `instance_id` | `number` | Yes | Unique ID for the instance. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### zones.methods.list
@@ -5181,21 +4019,6 @@ await corsair.woocommerce.api.shipping.zones.methods.get({ zone_id: 1, instance_
 List shipping methods
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.shipping.zones.methods.list({ zone_id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `zone_id` | `number` | Yes | Unique ID for the zone. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -5207,36 +4030,6 @@ Update a shipping method: only the fields you pass change
 
 **Risk:** `write`
 
-```ts
-await corsair.woocommerce.api.shipping.zones.methods.update({ zone_id: 1, instance_id: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `zone_id` | `number` | Yes | Unique ID for the zone. |
-| `instance_id` | `number` | Yes | Unique ID for the instance. |
-| `order` | `number` | No | Shipping method sort order. |
-| `enabled` | `boolean` | No | Shipping method enabled status. |
-| `settings` | `object` | No | Shipping method settings. |
-
-<AccordionGroup>
-<Accordion title="settings full type">
-
-```ts
-{
-  value?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### zones.update
@@ -5246,23 +4039,6 @@ await corsair.woocommerce.api.shipping.zones.methods.update({ zone_id: 1, instan
 Update a shipping zone: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.shipping.zones.update({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique ID for the resource. |
-| `name` | `string` | No | Shipping zone name. |
-| `order` | `number` | No | Shipping zone order. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5276,22 +4052,6 @@ Get one shipping method type
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.shippingMethods.get({ id: '42' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Unique identifier for the resource. |
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -5301,21 +4061,6 @@ await corsair.woocommerce.api.shippingMethods.get({ id: '42' });
 List shipping method types
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.shippingMethods.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -5329,21 +4074,6 @@ Get the system status report: environment, database, active plugins, theme, sett
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.systemStatus.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### tools.get
@@ -5353,21 +4083,6 @@ await corsair.woocommerce.api.systemStatus.get({});
 Get one system status tool
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.systemStatus.tools.get({ id: '42' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Unique identifier for the resource. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5379,21 +4094,6 @@ List system status tools
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.systemStatus.tools.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### tools.run
@@ -5403,26 +4103,6 @@ await corsair.woocommerce.api.systemStatus.tools.list({});
 Run a system status tool (clear transients, regenerate product lookup tables, delete orphaned variations ...)
 
 **Risk:** `destructive`
-
-```ts
-await corsair.woocommerce.api.systemStatus.tools.run({ id: '42' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | A unique identifier for the tool. |
-| `name` | `string` | No | Tool name. |
-| `action` | `string` | No | What running the tool will do. |
-| `description` | `string` | No | Tool description. |
-| `success` | `boolean` | No | Did the tool run successfully? |
-| `message` | `string` | No | Tool return message. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5436,23 +4116,6 @@ Create, update and delete up to 100 tax rates in one call
 
 **Risk:** `destructive`
 
-```ts
-await corsair.woocommerce.api.taxes.batch({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
-| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
-| `delete` | `number[]` | No | Ids of records to delete (permanently). |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### classes.create
@@ -5462,21 +4125,6 @@ await corsair.woocommerce.api.taxes.batch({});
 Create a tax class for a tax rate
 
 **Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.taxes.classes.create({ name: 'Example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Tax class name. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5488,22 +4136,6 @@ Delete a tax class (WooCommerce needs force true)
 
 **Risk:** `destructive`
 
-```ts
-await corsair.woocommerce.api.taxes.classes.delete({ slug: 'reduced-rate' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | Unique slug for the resource. |
-| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### classes.get
@@ -5513,21 +4145,6 @@ await corsair.woocommerce.api.taxes.classes.delete({ slug: 'reduced-rate' });
 Get one tax class
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.taxes.classes.get({ slug: 'reduced-rate' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | Unique slug for the resource. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -5539,21 +4156,6 @@ List the tax classes of a tax rate
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.taxes.classes.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### create
@@ -5563,33 +4165,6 @@ await corsair.woocommerce.api.taxes.classes.list({});
 Create a tax rate
 
 **Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.taxes.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `country` | `string` | No | Country ISO 3166 code. |
-| `state` | `string` | No | State code. |
-| `postcode` | `string` | No | Postcode/ZIP, it doesn't support multiple values. Deprecated as of WooCommerce 5.3, 'postcodes' should be used instead. |
-| `city` | `string` | No | City name, it doesn't support multiple values. Deprecated as of WooCommerce 5.3, 'cities' should be used instead. |
-| `rate` | `string` | No | Tax rate. |
-| `name` | `string` | No | Tax rate name. |
-| `priority` | `number` | No | Tax priority. |
-| `compound` | `boolean` | No | Whether or not this is a compound rate. |
-| `shipping` | `boolean` | No | Whether or not this tax rate also gets applied to shipping. |
-| `order` | `number` | No | Indicates the order that will appear in queries. |
-| `class` | `standard \| reduced-rate \| zero-rate` | No | Tax class. |
-| `postcodes` | `string[]` | No | List of postcodes / ZIPs. Introduced in WooCommerce 5.3. |
-| `cities` | `string[]` | No | List of city names. Introduced in WooCommerce 5.3. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5601,22 +4176,6 @@ Delete a tax rate (WooCommerce needs force true)
 
 **Risk:** `destructive`
 
-```ts
-await corsair.woocommerce.api.taxes.delete({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### get
@@ -5626,22 +4185,6 @@ await corsair.woocommerce.api.taxes.delete({ id: 42 });
 Get one tax rate
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.taxes.get({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5653,33 +4196,6 @@ List tax rates, one page at a time
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.taxes.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `id \| order \| priority` | No | Sort collection by object attribute. |
-| `class` | `standard \| reduced-rate \| zero-rate` | No | Sort by tax class. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### update
@@ -5689,34 +4205,6 @@ await corsair.woocommerce.api.taxes.list({});
 Update a tax rate: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.taxes.update({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `country` | `string` | No | Country ISO 3166 code. |
-| `state` | `string` | No | State code. |
-| `postcode` | `string` | No | Postcode/ZIP, it doesn't support multiple values. Deprecated as of WooCommerce 5.3, 'postcodes' should be used instead. |
-| `city` | `string` | No | City name, it doesn't support multiple values. Deprecated as of WooCommerce 5.3, 'cities' should be used instead. |
-| `rate` | `string` | No | Tax rate. |
-| `name` | `string` | No | Tax rate name. |
-| `priority` | `number` | No | Tax priority. |
-| `compound` | `boolean` | No | Whether or not this is a compound rate. |
-| `shipping` | `boolean` | No | Whether or not this tax rate also gets applied to shipping. |
-| `order` | `number` | No | Indicates the order that will appear in queries. |
-| `class` | `standard \| reduced-rate \| zero-rate` | No | Tax class. |
-| `postcodes` | `string[]` | No | List of postcodes / ZIPs. Introduced in WooCommerce 5.3. |
-| `cities` | `string[]` | No | List of city names. Introduced in WooCommerce 5.3. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5730,72 +4218,6 @@ List variations across all products, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.variations.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `after` | `string` | No | Limit response to resources published after a given ISO8601 compliant date. |
-| `before` | `string` | No | Limit response to resources published before a given ISO8601 compliant date. |
-| `modified_after` | `string` | No | Limit response to resources modified after a given ISO8601 compliant date. |
-| `modified_before` | `string` | No | Limit response to resources modified before a given ISO8601 compliant date. |
-| `dates_are_gmt` | `boolean` | No | Whether to consider GMT post dates when limiting response by published or modified date. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific ids. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `date \| id \| include \| title \| slug \| modified \| menu_order` | No | Sort collection by object attribute. |
-| `parent` | `number[]` | No | Limit result set to those of particular parent IDs. |
-| `parent_exclude` | `number[]` | No | Limit result set to all items except those of a particular parent ID. |
-| `slug` | `string` | No | Limit result set to products with a specific slug. |
-| `status` | `any \| future \| trash \| draft \| pending \| private \| publish` | No | Limit result set to products assigned a specific status. |
-| `sku` | `string` | No | Limit result set to products with specific SKU(s). Use commas to separate. |
-| `on_sale` | `boolean` | No | Limit result set to products on sale. |
-| `min_price` | `string` | No | Limit result set to products based on a minimum price. |
-| `max_price` | `string` | No | Limit result set to products based on a maximum price. |
-| `include_meta` | `string[]` | No | Limit meta_data to specific keys. |
-| `exclude_meta` | `string[]` | No | Ensure meta_data excludes specific keys. |
-| `image_size` | `string` | No | Use a specific registered image size for the returned variation image src. Falls back to the full size if the requested size is not registered. |
-| `stock_status` | `instock \| outofstock \| onbackorder` | No | Limit result set to products with specified stock status. |
-| `has_price` | `boolean` | No | Limit result set to products with or without price. |
-| `attributes` | `object[]` | No | Limit result set to products with specified attributes. |
-| `virtual` | `boolean` | No | Limit result set to virtual product variations. |
-| `downloadable` | `boolean` | No | Limit result set to downloadable product variations. |
-| `include_status` | `(any \| future \| trash \| draft \| pending \| private \| publish)[]` | No | Limit result set to product variations with any of the statuses. |
-| `exclude_status` | `(future \| trash \| draft \| pending \| private \| publish)[]` | No | Exclude product variations with any of the statuses from result set. |
-| `pos_products_only` | `boolean` | No | Limit result set to variations visible in Point of Sale. |
-
-<AccordionGroup>
-<Accordion title="attributes full type">
-
-```ts
-{
-  attribute?: string,
-  term?: string,
-  terms?: any[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ## Webhooks
@@ -5808,23 +4230,6 @@ Create, update and delete up to 100 webhooks in one call
 
 **Risk:** `destructive`
 
-```ts
-await corsair.woocommerce.api.webhooks.batch({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
-| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
-| `delete` | `number[]` | No | Ids of records to delete (permanently). |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### create
@@ -5834,30 +4239,6 @@ await corsair.woocommerce.api.webhooks.batch({});
 Create a webhook: a topic (order.created, product.updated, customer.deleted, coupon.restored or action.&lt;hook&gt;), a delivery URL and a secret. With a secret, the plugin's webhooks verify the deliveries
 
 **Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.webhooks.create({
-	name: 'Order created',
-	topic: 'order.created',
-	delivery_url: 'https://example.com/hooks/corsair',
-	secret: 'a-long-random-secret',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | No | A friendly name for the webhook. |
-| `status` | `active \| paused \| disabled` | No | Webhook status. |
-| `topic` | `string` | Yes | Webhook topic. |
-| `secret` | `string` | No | Secret key used to generate a hash of the delivered webhook and provided in the request headers. This will default to a MD5 hash from the current user's ID\|username if not provided. |
-| `delivery_url` | `string` | Yes | Webhook delivery URL. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5869,22 +4250,6 @@ Delete a webhook (WooCommerce needs force true)
 
 **Risk:** `destructive`
 
-```ts
-await corsair.woocommerce.api.webhooks.delete({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### get
@@ -5894,22 +4259,6 @@ await corsair.woocommerce.api.webhooks.delete({ id: 42 });
 Get one webhook
 
 **Risk:** `read`
-
-```ts
-await corsair.woocommerce.api.webhooks.get({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5921,38 +4270,6 @@ List webhooks, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.woocommerce.api.webhooks.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `after` | `string` | No | Limit response to resources published after a given ISO8601 compliant date. |
-| `before` | `string` | No | Limit response to resources published before a given ISO8601 compliant date. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific ids. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. Takes precedence over the page parameter. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `date \| id \| title` | No | Sort collection by object attribute. |
-| `status` | `all \| active \| paused \| disabled` | No | Limit result set to webhooks assigned a specific status. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### update
@@ -5962,25 +4279,6 @@ await corsair.woocommerce.api.webhooks.list({});
 Update a webhook: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.woocommerce.api.webhooks.update({ id: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the resource. |
-| `name` | `string` | No | A friendly name for the webhook. |
-| `status` | `active \| paused \| disabled` | No | Webhook status. |
-| `topic` | `string` | No | Webhook topic. |
-| `secret` | `string` | No | Secret key used to generate a hash of the delivered webhook and provided in the request headers. This will default to a MD5 hash from the current user's ID\|username if not provided. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 

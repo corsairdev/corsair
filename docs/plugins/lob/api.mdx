@@ -8,6 +8,10 @@ description: "API reference for the Lob plugin in Corsair: every `lob.api.*` ope
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 60 of Lob's 105 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Account
 
 ### getBalance
@@ -3599,140 +3603,6 @@ Send a real letter that Lob prints, stuffs and mails. Each piece is billed and c
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.lob.api.letters.send({ to: 'adr_210a8d4b0b76d77b', from: 'adr_fa64eaa6b3f335', file: '<html>Invoice 1234 due Friday</html>', color: false, use_type: 'operational', idempotency_key: 'invoice-1234' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `to` | `string \| object` | Yes | Recipient: an address ID (adr_...) or an inline address. |
-| `from` | `string \| object` | Yes | Return address: an address ID (adr_...) or an inline address. |
-| `file` | `string \| string \| string` | Yes | HTML string (up to 10000 characters), tmpl_... template ID, or an https URL to an html, pdf, png or jpg file. |
-| `color` | `boolean` | Yes | Print in color. Lob requires this field; it defaults to false when omitted server-side. |
-| `extra_service` | `certified \| certified_return_receipt \| registered \| null` | No | Adds USPS tracking; certified and registered add fees. |
-| `double_sided` | `boolean` | No | Print on both sides of the paper. Defaults to true. |
-| `address_placement` | `top_first_page \| insert_blank_page \| bottom_first_page_center \| bottom_first_page` | No | Where the address window sits. Defaults to 'top_first_page'. |
-| `size` | `us_letter \| us_legal` | No | Paper size. Defaults to 'us_letter'; only accepted with Lob-Version 2024-01-01 or newer. |
-| `use_type` | `marketing \| operational \| null` | Yes | The send's purpose for Lob's mail-use tracking: 'marketing' or 'operational'. null is accepted only when the Lob account has a default use_type set in its settings. |
-| `mail_type` | `usps_first_class \| usps_standard` | No | Postage class. Defaults to 'usps_first_class'. |
-| `merge_variables` | `Record<string, any> \| null` | No | Per-mailpiece template variables, keyed by merge variable name. |
-| `send_date` | `string` | No | ISO 8601 date (2026-01-01) or datetime; Lob schedules production after it, up to 180 days out. |
-| `description` | `string` | No | — |
-| `metadata` | `Record<string, string>` | No | — |
-| `return_envelope` | `boolean \| string` | No | Include a return envelope: true for the standard one, or a custom envelope ID. |
-| `perforated_page` | `number` | No | Page to perforate for a tear-off; needs return_envelope. |
-| `custom_envelope` | `string` | No | env_ ID of a custom envelope. |
-| `cards` | `string[]` | No | card_ IDs of cards to insert (one per letter). |
-| `billing_group_id` | `string` | No | bg_ ID of the billing group to charge. |
-| `qr_code` | `object` | No | Print a tracked QR code on the piece. |
-| `fsc` | `boolean` | No | Print on FSC-certified paper. |
-| `print_speed` | `core` | No | Production speed. Only 'core' is offered. |
-| `service_request_number` | `string \| null` | No | SR# of an approved USPS promotion to apply. Top-level only: Lob ignores it inside merge_variables. |
-| `lob_version` | `string` | No | Sent as the Lob-Version header, such as '2024-01-01'; letter size needs 2024-01-01 or newer. |
-| `idempotency_key` | `string` | No | Deduplication key, at most 256 characters. Lob replays within 24 hours return the original mailpiece instead of creating a duplicate. |
-
-Bills a physical mailpiece. `color` is required by Lob (defaults to false server-side). `extra_service` adds certified or registered tracking and its fees. With an `idempotency_key`, replays within 24 hours return the original piece.
-
-<AccordionGroup>
-<Accordion title="to full type">
-
-```ts
-string | {
-  name?: string,
-  company?: string,
-  phone?: string,
-  email?: string,
-  address_line1: string,
-  address_line2?: string,
-  address_city?: string,
-  address_state?: string,
-  address_zip?: string,
-  address_country?: string
-}
-```
-</Accordion>
-
-<Accordion title="from full type">
-
-```ts
-string | {
-  name?: string,
-  company?: string,
-  phone?: string,
-  email?: string,
-  address_line1: string,
-  address_line2?: string,
-  address_city?: string,
-  address_state?: string,
-  address_zip?: string,
-  address_country?: string
-}
-```
-</Accordion>
-
-<Accordion title="qr_code full type">
-
-```ts
-{
-  position: relative,
-  redirect_url?: string,
-  width: string,
-  top?: string,
-  right?: string,
-  left?: string,
-  bottom?: string,
-  pages?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `to` | `Record<string, any> \| null` | No | — |
-| `from` | `Record<string, any> \| null` | No | — |
-| `carrier` | `string \| null` | No | — |
-| `thumbnails` | `Record<string, any>[] \| null` | No | — |
-| `expected_delivery_date` | `string \| null` | No | — |
-| `url` | `string \| null` | No | — |
-| `template_id` | `string \| null` | No | — |
-| `template_version_id` | `string \| null` | No | — |
-| `tracking_events` | `Record<string, any>[] \| null` | No | — |
-| `tracking_number` | `string \| null` | No | Present on certified and registered mail. |
-| `extra_service` | `string \| null` | No | — |
-| `return_address` | `any` | No | — |
-| `campaign_id` | `string \| null` | No | — |
-| `use_type` | `string \| null` | No | — |
-| `fsc` | `boolean \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `failure_reason` | `Record<string, any> \| null` | No | — |
-| `color` | `boolean \| null` | No | — |
-| `double_sided` | `boolean \| null` | No | — |
-| `address_placement` | `string \| null` | No | — |
-| `perforated_page` | `number \| null` | No | — |
-| `return_envelope` | `any` | No | — |
-| `custom_envelope` | `any` | No | — |
-| `cards` | `any` | No | — |
-| `buckslips` | `any` | No | — |
-| `mail_type` | `string \| null` | No | — |
-| `merge_variables` | `Record<string, any> \| null` | No | — |
-| `send_date` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-
-
-
 ---
 
 ## Links
@@ -3745,38 +3615,6 @@ Create a short link that redirects to a long URL
 
 **Risk:** `write`
 
-```ts
-await corsair.lob.api.links.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `redirect_link` | `string` | Yes | The long URL. |
-| `title` | `string` | No | — |
-| `domain` | `string` | No | A configured custom domain; Lob's own domain when omitted. |
-| `slug` | `string` | No | Custom path for the short link. |
-| `metadata` | `Record<string, string>` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `title` | `string \| null` | No | — |
-| `domain_id` | `string \| null` | No | — |
-| `redirect_link` | `string \| null` | No | — |
-| `short_link` | `string \| null` | No | — |
-| `metadata` | `any` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `object` | `string \| null` | No | — |
-
-
-
 ---
 
 ### delete
@@ -3786,27 +3624,6 @@ await corsair.lob.api.links.create({});
 Permanently delete a short link; printed copies stop resolving
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.lob.api.links.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The short link's ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-
-
 
 ---
 
@@ -3818,34 +3635,6 @@ Read one short link
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.links.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The short link's ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `title` | `string \| null` | No | — |
-| `domain_id` | `string \| null` | No | — |
-| `redirect_link` | `string \| null` | No | — |
-| `short_link` | `string \| null` | No | — |
-| `metadata` | `any` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `object` | `string \| null` | No | — |
-
-
-
 ---
 
 ### list
@@ -3856,54 +3645,6 @@ Page through short links, optionally by campaign or domain
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.links.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
-| `before` | `string` | No | Cursor from previous_url: rows before this one. |
-| `after` | `string` | No | Cursor from next_url: rows after this one. |
-| `campaign_id` | `string` | No | — |
-| `domain_id` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | — |
-| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
-| `previous_url` | `string \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  title?: string | null,
-  domain_id?: string | null,
-  redirect_link?: string | null,
-  short_link?: string | null,
-  metadata?: any,
-  created_at?: string | null,
-  updated_at?: string | null,
-  object?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -3913,37 +3654,6 @@ await corsair.lob.api.links.list({});
 Change a short link's target URL, title or metadata
 
 **Risk:** `write`
-
-```ts
-await corsair.lob.api.links.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The short link's ID. |
-| `redirect_link` | `string` | Yes | — |
-| `title` | `string` | No | — |
-| `metadata` | `Record<string, string>` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `title` | `string \| null` | No | — |
-| `domain_id` | `string \| null` | No | — |
-| `redirect_link` | `string \| null` | No | — |
-| `short_link` | `string \| null` | No | — |
-| `metadata` | `any` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `object` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -3957,27 +3667,6 @@ Cancel a postcard before it goes to production. Works only within the cancellati
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.lob.api.postcards.cancel({ id: 'psc_208e45e48d271294' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The postcard's ID, prefixed with psc_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-
-
-
 ---
 
 ### get
@@ -3987,54 +3676,6 @@ await corsair.lob.api.postcards.cancel({ id: 'psc_208e45e48d271294' });
 Read one postcard by its psc_ ID, including print status and the signed PDF preview URL
 
 **Risk:** `read`
-
-```ts
-await corsair.lob.api.postcards.get({ id: 'psc_208e45e48d271294' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The postcard's ID, prefixed with psc_. |
-
-The signed `url` expires after 30 days. `status` moves through `rendered` and `processed` (or `failed` with a `failure_reason`).
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `size` | `string \| null` | No | — |
-| `to` | `Record<string, any> \| null` | No | — |
-| `from` | `Record<string, any> \| null` | No | — |
-| `carrier` | `string \| null` | No | — |
-| `thumbnails` | `Record<string, any>[] \| null` | No | — |
-| `expected_delivery_date` | `string \| null` | No | — |
-| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
-| `front_template_id` | `string \| null` | No | — |
-| `back_template_id` | `string \| null` | No | — |
-| `front_template_version_id` | `string \| null` | No | — |
-| `back_template_version_id` | `string \| null` | No | — |
-| `tracking_events` | `Record<string, any>[] \| null` | No | — |
-| `campaign_id` | `string \| null` | No | — |
-| `use_type` | `string \| null` | No | — |
-| `fsc` | `boolean \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `failure_reason` | `Record<string, any> \| null` | No | — |
-| `mail_type` | `string \| null` | No | — |
-| `merge_variables` | `Record<string, any> \| null` | No | — |
-| `send_date` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -4046,117 +3687,6 @@ Page through postcards with cursors and filters (status, size, campaign, send da
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.postcards.list({ limit: 10, status: 'rendered', include: ['total_count'], sort_by: { date_created: 'desc' } });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
-| `before` | `string` | No | Cursor from previous_url: rows before this one. |
-| `after` | `string` | No | Cursor from next_url: rows after this one. |
-| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
-| `date_created` | `object` | No | ISO 8601 bounds on the creation time. |
-| `metadata` | `Record<string, string>` | No | Only rows whose metadata carries every given key and value. |
-| `campaign_id` | `string` | No | — |
-| `status` | `processed \| rendered \| failed` | No | Render status. |
-| `scheduled` | `boolean` | No | True for pieces with a future send_date only. |
-| `send_date` | `object` | No | ISO 8601 bounds on send_date. |
-| `mail_type` | `usps_first_class \| usps_standard` | No | — |
-| `sort_by` | `object` | No | Sort by date_created or send_date, not both. |
-| `size` | `(4x6 \| 6x9 \| 6x11)[]` | No | Only these sizes. |
-
-<AccordionGroup>
-<Accordion title="date_created full type">
-
-```ts
-{
-  gt?: string,
-  gte?: string,
-  lt?: string,
-  lte?: string
-}
-```
-</Accordion>
-
-<Accordion title="send_date full type">
-
-```ts
-{
-  gt?: string,
-  gte?: string,
-  lt?: string,
-  lte?: string
-}
-```
-</Accordion>
-
-<Accordion title="sort_by full type">
-
-```ts
-{
-  date_created: asc | desc
-} | {
-  send_date: asc | desc
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | — |
-| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
-| `previous_url` | `string \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  description?: string | null,
-  size?: string | null,
-  to?: Record<string, any> | null,
-  from?: Record<string, any> | null,
-  carrier?: string | null,
-  thumbnails?: Record<string, any>[] | null,
-  expected_delivery_date?: string | null,
-  url?: string | null,
-  front_template_id?: string | null,
-  back_template_id?: string | null,
-  front_template_version_id?: string | null,
-  back_template_version_id?: string | null,
-  tracking_events?: Record<string, any>[] | null,
-  campaign_id?: string | null,
-  use_type?: string | null,
-  fsc?: boolean | null,
-  status?: string | null,
-  failure_reason?: Record<string, any> | null,
-  mail_type?: string | null,
-  merge_variables?: Record<string, any> | null,
-  send_date?: string | null,
-  metadata?: Record<string, string> | null,
-  date_created?: string | null,
-  date_modified?: string | null,
-  deleted?: boolean | null,
-  object?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### send
@@ -4166,124 +3696,6 @@ await corsair.lob.api.postcards.list({ limit: 10, status: 'rendered', include: [
 Send a real postcard that Lob prints and mails. Each piece is billed and cannot be recalled once in production; pass an idempotency_key so a replay returns the original instead of mailing twice
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.lob.api.postcards.send({ to: 'adr_210a8d4b0b76d77b', front: '<html style="font-size:36px">Sale ends Friday</html>', back: '<html style="font-size:24px">Acme Logistics</html>', use_type: 'marketing', idempotency_key: 'welcome-series-42' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `to` | `string \| object` | Yes | Recipient: an address ID (adr_...) or an inline address. |
-| `from` | `string \| object` | No | Return address. Lob falls back to a permanent return address on file when omitted. |
-| `front` | `string \| string \| string` | Yes | HTML string (up to 10000 characters), tmpl_... template ID, or an https URL to an html, pdf, png or jpg file. |
-| `back` | `string \| string \| string` | Yes | HTML string (up to 10000 characters), tmpl_... template ID, or an https URL to an html, pdf, png or jpg file. |
-| `size` | `4x6 \| 6x9 \| 6x11` | No | Postcard size. Defaults to '4x6'. |
-| `use_type` | `marketing \| operational \| null` | Yes | The send's purpose for Lob's mail-use tracking: 'marketing' or 'operational'. null is accepted only when the Lob account has a default use_type set in its settings. |
-| `mail_type` | `usps_first_class \| usps_standard` | No | Postage class. Defaults to 'usps_first_class'. |
-| `merge_variables` | `Record<string, any> \| null` | No | Per-mailpiece template variables, keyed by merge variable name. |
-| `send_date` | `string` | No | ISO 8601 date (2026-01-01) or datetime; Lob schedules production after it, up to 180 days out. |
-| `description` | `string` | No | — |
-| `metadata` | `Record<string, string>` | No | — |
-| `billing_group_id` | `string` | No | bg_ ID of the billing group to charge. |
-| `qr_code` | `object` | No | Print a tracked QR code on the piece. |
-| `fsc` | `boolean` | No | Print on FSC-certified paper. |
-| `print_speed` | `core` | No | Production speed. Only 'core' is offered. |
-| `service_request_number` | `string \| null` | No | SR# of an approved USPS promotion to apply. Top-level only: Lob ignores it inside merge_variables. |
-| `idempotency_key` | `string` | No | Deduplication key, at most 256 characters. Lob replays within 24 hours return the original mailpiece instead of creating a duplicate. |
-
-Bills a physical mailpiece. `use_type` is required by Lob and accepts `marketing` or `operational` (`null` only when the account has a default use type set in Lob's settings); `size` defaults to 4x6. With an `idempotency_key`, replays within 24 hours return the original piece.
-
-<AccordionGroup>
-<Accordion title="to full type">
-
-```ts
-string | {
-  name?: string,
-  company?: string,
-  phone?: string,
-  email?: string,
-  address_line1: string,
-  address_line2?: string,
-  address_city?: string,
-  address_state?: string,
-  address_zip?: string,
-  address_country?: string
-}
-```
-</Accordion>
-
-<Accordion title="from full type">
-
-```ts
-string | {
-  name?: string,
-  company?: string,
-  phone?: string,
-  email?: string,
-  address_line1: string,
-  address_line2?: string,
-  address_city?: string,
-  address_state?: string,
-  address_zip?: string,
-  address_country?: string
-}
-```
-</Accordion>
-
-<Accordion title="qr_code full type">
-
-```ts
-{
-  position: relative,
-  redirect_url?: string,
-  width: string,
-  top?: string,
-  right?: string,
-  left?: string,
-  bottom?: string,
-  pages?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `size` | `string \| null` | No | — |
-| `to` | `Record<string, any> \| null` | No | — |
-| `from` | `Record<string, any> \| null` | No | — |
-| `carrier` | `string \| null` | No | — |
-| `thumbnails` | `Record<string, any>[] \| null` | No | — |
-| `expected_delivery_date` | `string \| null` | No | — |
-| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
-| `front_template_id` | `string \| null` | No | — |
-| `back_template_id` | `string \| null` | No | — |
-| `front_template_version_id` | `string \| null` | No | — |
-| `back_template_version_id` | `string \| null` | No | — |
-| `tracking_events` | `Record<string, any>[] \| null` | No | — |
-| `campaign_id` | `string \| null` | No | — |
-| `use_type` | `string \| null` | No | — |
-| `fsc` | `boolean \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `failure_reason` | `Record<string, any> \| null` | No | — |
-| `mail_type` | `string \| null` | No | — |
-| `merge_variables` | `Record<string, any> \| null` | No | — |
-| `send_date` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -4297,63 +3709,6 @@ List QR code scan analytics for mailpieces, optionally only scanned codes or giv
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.qrCodes.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
-| `offset` | `number` | No | Rows to skip. Defaults to 0. |
-| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
-| `date_created` | `object` | No | — |
-| `scanned` | `boolean` | No | Only scanned or unscanned codes. |
-| `resource_ids` | `string[]` | No | Only these mailpiece IDs. |
-
-<AccordionGroup>
-<Accordion title="date_created full type">
-
-```ts
-{
-  gt?: string,
-  gte?: string,
-  lt?: string,
-  lte?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `total_count` | `number \| null` | No | — |
-| `scanned_count` | `number \| null` | No | — |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  resource_id?: string | null,
-  date_created?: string | null,
-  number_of_scans?: number | null,
-  scans?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ## Resource Proofs
@@ -4366,40 +3721,6 @@ Render a proof of a postcard, letter or self mailer for review, without mailing 
 
 **Risk:** `write`
 
-```ts
-await corsair.lob.api.resourceProofs.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `resource_type` | `postcard \| letter \| self_mailer` | Yes | — |
-| `resource_parameters` | `Record<string, any>` | Yes | The mailpiece fields to render, as for a send, such as &#123; to, front, back &#125; for a postcard. |
-| `template_id` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `resource_type` | `string \| null` | No | — |
-| `template_id` | `string \| null` | No | — |
-| `resource_parameters` | `any` | No | — |
-| `status` | `string \| null` | No | — |
-| `url` | `string \| null` | No | — |
-| `thumbnails` | `any` | No | — |
-
-
-
 ---
 
 ### get
@@ -4410,38 +3731,6 @@ Read one resource proof by its res_prf_ ID, including the rendered PDF URL
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.resourceProofs.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The resource proof's ID, prefixed with res_prf_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `resource_type` | `string \| null` | No | — |
-| `template_id` | `string \| null` | No | — |
-| `resource_parameters` | `any` | No | — |
-| `status` | `string \| null` | No | — |
-| `url` | `string \| null` | No | — |
-| `thumbnails` | `any` | No | — |
-
-
-
 ---
 
 ### update
@@ -4451,39 +3740,6 @@ await corsair.lob.api.resourceProofs.get({});
 Re-render a resource proof with a different template
 
 **Risk:** `write`
-
-```ts
-await corsair.lob.api.resourceProofs.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The resource proof's ID, prefixed with res_prf_. |
-| `template_id` | `string` | Yes | tmpl_ ID to render instead. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `resource_type` | `string \| null` | No | — |
-| `template_id` | `string \| null` | No | — |
-| `resource_parameters` | `any` | No | — |
-| `status` | `string \| null` | No | — |
-| `url` | `string \| null` | No | — |
-| `thumbnails` | `any` | No | — |
-
-
 
 ---
 
@@ -4497,30 +3753,6 @@ Find the US ZIP and ZIP+4 areas nearest a latitude and longitude, sorted by dist
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.reverseGeocode.lookup({ latitude: 37.777456, longitude: -122.393039, size: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `latitude` | `number` | Yes | — |
-| `longitude` | `number` | Yes | — |
-| `size` | `number` | No | How many nearby ZIP+4 areas to return. Defaults to 5. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `addresses` | `Record<string, any>[] \| null` | No | — |
-| `object` | `string \| null` | No | — |
-
-
-
 ---
 
 ## Self Mailers
@@ -4533,27 +3765,6 @@ Cancel a self mailer before it goes to production. A cancelled piece cannot be r
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.lob.api.selfMailers.cancel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The self mailer's ID, prefixed with sfm_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-
-
-
 ---
 
 ### get
@@ -4563,52 +3774,6 @@ await corsair.lob.api.selfMailers.cancel({});
 Read one self mailer by its sfm_ ID, including status and tracking events
 
 **Risk:** `read`
-
-```ts
-await corsair.lob.api.selfMailers.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The self mailer's ID, prefixed with sfm_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `to` | `any` | No | — |
-| `from` | `any` | No | — |
-| `carrier` | `string \| null` | No | — |
-| `thumbnails` | `any` | No | — |
-| `expected_delivery_date` | `string \| null` | No | — |
-| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
-| `tracking_events` | `any` | No | — |
-| `campaign_id` | `string \| null` | No | — |
-| `use_type` | `string \| null` | No | — |
-| `fsc` | `boolean \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `failure_reason` | `any` | No | — |
-| `mail_type` | `string \| null` | No | — |
-| `merge_variables` | `any` | No | — |
-| `send_date` | `string \| null` | No | — |
-| `size` | `string \| null` | No | — |
-| `inside_template_id` | `string \| null` | No | — |
-| `outside_template_id` | `string \| null` | No | — |
-| `inside_template_version_id` | `string \| null` | No | — |
-| `outside_template_version_id` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -4620,117 +3785,6 @@ Page through self mailers with cursors and filters (status, size, campaign, send
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.selfMailers.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
-| `before` | `string` | No | Cursor from previous_url: rows before this one. |
-| `after` | `string` | No | Cursor from next_url: rows after this one. |
-| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
-| `date_created` | `object` | No | ISO 8601 bounds on the creation time. |
-| `metadata` | `Record<string, string>` | No | Only rows whose metadata carries every given key and value. |
-| `campaign_id` | `string` | No | — |
-| `status` | `processed \| rendered \| failed` | No | Render status. |
-| `scheduled` | `boolean` | No | True for pieces with a future send_date only. |
-| `send_date` | `object` | No | ISO 8601 bounds on send_date. |
-| `mail_type` | `usps_first_class \| usps_standard` | No | — |
-| `sort_by` | `object` | No | Sort by date_created or send_date, not both. |
-| `size` | `(6x18_bifold \| 11x9_bifold \| 12x9_bifold \| 17.75x9_trifold)[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="date_created full type">
-
-```ts
-{
-  gt?: string,
-  gte?: string,
-  lt?: string,
-  lte?: string
-}
-```
-</Accordion>
-
-<Accordion title="send_date full type">
-
-```ts
-{
-  gt?: string,
-  gte?: string,
-  lt?: string,
-  lte?: string
-}
-```
-</Accordion>
-
-<Accordion title="sort_by full type">
-
-```ts
-{
-  date_created: asc | desc
-} | {
-  send_date: asc | desc
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | — |
-| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
-| `previous_url` | `string \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  description?: string | null,
-  metadata?: Record<string, string> | null,
-  date_created?: string | null,
-  date_modified?: string | null,
-  deleted?: boolean | null,
-  object?: string | null,
-  to?: any,
-  from?: any,
-  carrier?: string | null,
-  thumbnails?: any,
-  expected_delivery_date?: string | null,
-  url?: string | null,
-  tracking_events?: any,
-  campaign_id?: string | null,
-  use_type?: string | null,
-  fsc?: boolean | null,
-  status?: string | null,
-  failure_reason?: any,
-  mail_type?: string | null,
-  merge_variables?: any,
-  send_date?: string | null,
-  size?: string | null,
-  inside_template_id?: string | null,
-  outside_template_id?: string | null,
-  inside_template_version_id?: string | null,
-  outside_template_version_id?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### send
@@ -4740,122 +3794,6 @@ await corsair.lob.api.selfMailers.list({});
 Print and mail a real self mailer (a folded piece, no envelope). Billed per piece and not recallable once in production; pass an idempotency_key
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.lob.api.selfMailers.send({ to: 'adr_210a8d4b0b76d77b', inside: 'tmpl_inside', outside: 'tmpl_outside', size: '6x18_bifold', use_type: 'marketing', idempotency_key: 'spring-promo-adr_210a8d4b0b76d77b' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `to` | `string \| object` | Yes | Recipient: an address ID (adr_...) or an inline address. |
-| `from` | `string \| object` | No | Return address: an address ID (adr_...) or an inline address. |
-| `use_type` | `marketing \| operational \| null` | Yes | The send's purpose for Lob's mail-use tracking: 'marketing' or 'operational'. null is accepted only when the Lob account has a default use_type set in its settings. |
-| `mail_type` | `usps_first_class \| usps_standard` | No | Postage class. Defaults to 'usps_first_class'. |
-| `merge_variables` | `Record<string, any> \| null` | No | Per-mailpiece template variables, keyed by merge variable name. |
-| `send_date` | `string` | No | ISO 8601 date (2026-01-01) or datetime; Lob schedules production after it, up to 180 days out. |
-| `description` | `string` | No | — |
-| `metadata` | `Record<string, string>` | No | — |
-| `billing_group_id` | `string` | No | bg_ ID of the billing group to charge. |
-| `print_speed` | `core` | No | Production speed. Only 'core' is offered. |
-| `idempotency_key` | `string` | No | Deduplication key, at most 256 characters. Lob replays within 24 hours return the original mailpiece instead of creating a duplicate. |
-| `inside` | `string \| string \| string` | Yes | HTML string (up to 10000 characters), tmpl_... template ID, or an https URL to an html, pdf, png or jpg file. |
-| `outside` | `string \| string \| string` | Yes | HTML string (up to 10000 characters), tmpl_... template ID, or an https URL to an html, pdf, png or jpg file. |
-| `size` | `6x18_bifold \| 11x9_bifold \| 12x9_bifold \| 17.75x9_trifold` | No | Self mailer size. Defaults to '6x18_bifold'. |
-| `qr_code` | `object` | No | Print a tracked QR code on the piece. |
-| `fsc` | `boolean` | No | Print on FSC-certified paper. |
-| `service_request_number` | `string \| null` | No | SR# of an approved USPS promotion to apply. Top-level only: Lob ignores it inside merge_variables. |
-
-<AccordionGroup>
-<Accordion title="to full type">
-
-```ts
-string | {
-  name?: string,
-  company?: string,
-  phone?: string,
-  email?: string,
-  address_line1: string,
-  address_line2?: string,
-  address_city?: string,
-  address_state?: string,
-  address_zip?: string,
-  address_country?: string
-}
-```
-</Accordion>
-
-<Accordion title="from full type">
-
-```ts
-string | {
-  name?: string,
-  company?: string,
-  phone?: string,
-  email?: string,
-  address_line1: string,
-  address_line2?: string,
-  address_city?: string,
-  address_state?: string,
-  address_zip?: string,
-  address_country?: string
-}
-```
-</Accordion>
-
-<Accordion title="qr_code full type">
-
-```ts
-{
-  position: relative,
-  redirect_url?: string,
-  width: string,
-  top?: string,
-  right?: string,
-  left?: string,
-  bottom?: string,
-  pages?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `to` | `any` | No | — |
-| `from` | `any` | No | — |
-| `carrier` | `string \| null` | No | — |
-| `thumbnails` | `any` | No | — |
-| `expected_delivery_date` | `string \| null` | No | — |
-| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
-| `tracking_events` | `any` | No | — |
-| `campaign_id` | `string \| null` | No | — |
-| `use_type` | `string \| null` | No | — |
-| `fsc` | `boolean \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `failure_reason` | `any` | No | — |
-| `mail_type` | `string \| null` | No | — |
-| `merge_variables` | `any` | No | — |
-| `send_date` | `string \| null` | No | — |
-| `size` | `string \| null` | No | — |
-| `inside_template_id` | `string \| null` | No | — |
-| `outside_template_id` | `string \| null` | No | — |
-| `inside_template_version_id` | `string \| null` | No | — |
-| `outside_template_version_id` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -4869,27 +3807,6 @@ Cancel a snap pack before it goes to production. A cancelled piece cannot be res
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.lob.api.snapPacks.cancel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The snap pack's ID, prefixed with ord_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-
-
-
 ---
 
 ### get
@@ -4899,53 +3816,6 @@ await corsair.lob.api.snapPacks.cancel({});
 Read one snap pack by its ord_ ID, including status and tracking events
 
 **Risk:** `read`
-
-```ts
-await corsair.lob.api.snapPacks.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The snap pack's ID, prefixed with ord_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `to` | `any` | No | — |
-| `from` | `any` | No | — |
-| `carrier` | `string \| null` | No | — |
-| `thumbnails` | `any` | No | — |
-| `expected_delivery_date` | `string \| null` | No | — |
-| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
-| `tracking_events` | `any` | No | — |
-| `campaign_id` | `string \| null` | No | — |
-| `use_type` | `string \| null` | No | — |
-| `fsc` | `boolean \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `failure_reason` | `any` | No | — |
-| `mail_type` | `string \| null` | No | — |
-| `merge_variables` | `any` | No | — |
-| `send_date` | `string \| null` | No | — |
-| `size` | `string \| null` | No | — |
-| `inside_template_id` | `string \| null` | No | — |
-| `outside_template_id` | `string \| null` | No | — |
-| `inside_template_version_id` | `string \| null` | No | — |
-| `outside_template_version_id` | `string \| null` | No | — |
-| `color` | `boolean \| null` | No | — |
-
-
 
 ---
 
@@ -4957,117 +3827,6 @@ Page through snap packs with cursors and filters (status, campaign, send date, m
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.snapPacks.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
-| `before` | `string` | No | Cursor from previous_url: rows before this one. |
-| `after` | `string` | No | Cursor from next_url: rows after this one. |
-| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
-| `date_created` | `object` | No | ISO 8601 bounds on the creation time. |
-| `metadata` | `Record<string, string>` | No | Only rows whose metadata carries every given key and value. |
-| `campaign_id` | `string` | No | — |
-| `status` | `processed \| rendered \| failed` | No | Render status. |
-| `scheduled` | `boolean` | No | True for pieces with a future send_date only. |
-| `send_date` | `object` | No | ISO 8601 bounds on send_date. |
-| `mail_type` | `usps_first_class \| usps_standard` | No | — |
-| `sort_by` | `object` | No | Sort by date_created or send_date, not both. |
-
-<AccordionGroup>
-<Accordion title="date_created full type">
-
-```ts
-{
-  gt?: string,
-  gte?: string,
-  lt?: string,
-  lte?: string
-}
-```
-</Accordion>
-
-<Accordion title="send_date full type">
-
-```ts
-{
-  gt?: string,
-  gte?: string,
-  lt?: string,
-  lte?: string
-}
-```
-</Accordion>
-
-<Accordion title="sort_by full type">
-
-```ts
-{
-  date_created: asc | desc
-} | {
-  send_date: asc | desc
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | — |
-| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
-| `previous_url` | `string \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  description?: string | null,
-  metadata?: Record<string, string> | null,
-  date_created?: string | null,
-  date_modified?: string | null,
-  deleted?: boolean | null,
-  object?: string | null,
-  to?: any,
-  from?: any,
-  carrier?: string | null,
-  thumbnails?: any,
-  expected_delivery_date?: string | null,
-  url?: string | null,
-  tracking_events?: any,
-  campaign_id?: string | null,
-  use_type?: string | null,
-  fsc?: boolean | null,
-  status?: string | null,
-  failure_reason?: any,
-  mail_type?: string | null,
-  merge_variables?: any,
-  send_date?: string | null,
-  size?: string | null,
-  inside_template_id?: string | null,
-  outside_template_id?: string | null,
-  inside_template_version_id?: string | null,
-  outside_template_version_id?: string | null,
-  color?: boolean | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### send
@@ -5077,122 +3836,6 @@ await corsair.lob.api.snapPacks.list({});
 Print and mail a real snap pack (a sealed pressure-seal mailer). Billed per piece and not recallable once in production; pass an idempotency_key
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.lob.api.snapPacks.send({ to: 'adr_210a8d4b0b76d77b', inside: 'tmpl_inside', outside: 'tmpl_outside', use_type: 'operational', idempotency_key: 'statement-2026-12-adr_210a8d4b0b76d77b' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `to` | `string \| object` | Yes | Recipient: an address ID (adr_...) or an inline address. |
-| `from` | `string \| object` | No | Return address: an address ID (adr_...) or an inline address. |
-| `use_type` | `marketing \| operational \| null` | Yes | The send's purpose for Lob's mail-use tracking: 'marketing' or 'operational'. null is accepted only when the Lob account has a default use_type set in its settings. |
-| `mail_type` | `usps_first_class \| usps_standard` | No | Postage class. Defaults to 'usps_first_class'. |
-| `merge_variables` | `Record<string, any> \| null` | No | Per-mailpiece template variables, keyed by merge variable name. |
-| `send_date` | `string` | No | ISO 8601 date (2026-01-01) or datetime; Lob schedules production after it, up to 180 days out. |
-| `description` | `string` | No | — |
-| `metadata` | `Record<string, string>` | No | — |
-| `billing_group_id` | `string` | No | bg_ ID of the billing group to charge. |
-| `print_speed` | `core` | No | Production speed. Only 'core' is offered. |
-| `idempotency_key` | `string` | No | Deduplication key, at most 256 characters. Lob replays within 24 hours return the original mailpiece instead of creating a duplicate. |
-| `inside` | `string \| string \| string` | Yes | HTML string (up to 10000 characters), tmpl_... template ID, or an https URL to an html, pdf, png or jpg file. |
-| `outside` | `string \| string \| string` | Yes | HTML string (up to 10000 characters), tmpl_... template ID, or an https URL to an html, pdf, png or jpg file. |
-| `size` | `8.5x11` | No | Only '8.5x11'. |
-| `color` | `boolean` | No | Print in color. |
-| `qr_code` | `object` | No | Print a tracked QR code on the piece. |
-
-<AccordionGroup>
-<Accordion title="to full type">
-
-```ts
-string | {
-  name?: string,
-  company?: string,
-  phone?: string,
-  email?: string,
-  address_line1: string,
-  address_line2?: string,
-  address_city?: string,
-  address_state?: string,
-  address_zip?: string,
-  address_country?: string
-}
-```
-</Accordion>
-
-<Accordion title="from full type">
-
-```ts
-string | {
-  name?: string,
-  company?: string,
-  phone?: string,
-  email?: string,
-  address_line1: string,
-  address_line2?: string,
-  address_city?: string,
-  address_state?: string,
-  address_zip?: string,
-  address_country?: string
-}
-```
-</Accordion>
-
-<Accordion title="qr_code full type">
-
-```ts
-{
-  position: relative,
-  redirect_url?: string,
-  width: string,
-  top?: string,
-  right?: string,
-  left?: string,
-  bottom?: string,
-  pages?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `to` | `any` | No | — |
-| `from` | `any` | No | — |
-| `carrier` | `string \| null` | No | — |
-| `thumbnails` | `any` | No | — |
-| `expected_delivery_date` | `string \| null` | No | — |
-| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
-| `tracking_events` | `any` | No | — |
-| `campaign_id` | `string \| null` | No | — |
-| `use_type` | `string \| null` | No | — |
-| `fsc` | `boolean \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `failure_reason` | `any` | No | — |
-| `mail_type` | `string \| null` | No | — |
-| `merge_variables` | `any` | No | — |
-| `send_date` | `string \| null` | No | — |
-| `size` | `string \| null` | No | — |
-| `inside_template_id` | `string \| null` | No | — |
-| `outside_template_id` | `string \| null` | No | — |
-| `inside_template_version_id` | `string \| null` | No | — |
-| `outside_template_version_id` | `string \| null` | No | — |
-| `color` | `boolean \| null` | No | — |
-
-
 
 ---
 
@@ -5206,38 +3849,6 @@ Save an HTML template that mailpieces can name by tmpl_ ID
 
 **Risk:** `write`
 
-```ts
-await corsair.lob.api.templates.create({ html: '<html>Hi {{name}}</html>', engine: 'handlebars', description: 'Welcome card' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `html` | `string` | Yes | — |
-| `description` | `string` | No | — |
-| `metadata` | `Record<string, string>` | No | — |
-| `engine` | `legacy \| handlebars` | No | Template engine. Defaults to 'legacy'. |
-| `required_vars` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `versions` | `any` | No | — |
-| `published_version` | `any` | No | — |
-
-
-
 ---
 
 ### delete
@@ -5247,27 +3858,6 @@ await corsair.lob.api.templates.create({ html: '<html>Hi {{name}}</html>', engin
 Permanently delete a template and its versions
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.lob.api.templates.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-
-
 
 ---
 
@@ -5279,34 +3869,6 @@ Read one template by its tmpl_ ID, with its published version
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.templates.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `versions` | `any` | No | — |
-| `published_version` | `any` | No | — |
-
-
-
 ---
 
 ### list
@@ -5317,69 +3879,6 @@ Page through templates with cursors, date and metadata filters
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.templates.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
-| `before` | `string` | No | Cursor from previous_url: rows before this one. |
-| `after` | `string` | No | Cursor from next_url: rows after this one. |
-| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
-| `date_created` | `object` | No | — |
-| `metadata` | `Record<string, string>` | No | Only rows whose metadata carries every given key and value. |
-
-<AccordionGroup>
-<Accordion title="date_created full type">
-
-```ts
-{
-  gt?: string,
-  gte?: string,
-  lt?: string,
-  lte?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | — |
-| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
-| `previous_url` | `string \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  description?: string | null,
-  metadata?: Record<string, string> | null,
-  date_created?: string | null,
-  date_modified?: string | null,
-  deleted?: boolean | null,
-  object?: string | null,
-  versions?: any,
-  published_version?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -5389,36 +3888,6 @@ await corsair.lob.api.templates.list({});
 Change a template's description or which version is published
 
 **Risk:** `write`
-
-```ts
-await corsair.lob.api.templates.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
-| `description` | `string` | No | — |
-| `published_version` | `string` | No | vrsn_ ID to publish. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `versions` | `any` | No | — |
-| `published_version` | `any` | No | — |
-
-
 
 ---
 
@@ -5432,41 +3901,6 @@ Add a new HTML version to a template
 
 **Risk:** `write`
 
-```ts
-await corsair.lob.api.templateVersions.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `template_id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
-| `html` | `string` | Yes | — |
-| `description` | `string` | No | — |
-| `engine` | `legacy \| handlebars` | No | Template engine. Defaults to 'legacy'. |
-| `required_vars` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `html` | `string \| null` | No | — |
-| `engine` | `string \| null` | No | — |
-| `required_vars` | `string[] \| null` | No | — |
-| `suggest_json_editor` | `boolean \| null` | No | — |
-| `merge_variables` | `any` | No | — |
-
-
-
 ---
 
 ### delete
@@ -5476,28 +3910,6 @@ await corsair.lob.api.templateVersions.create({});
 Permanently delete a template version (not the published one)
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.lob.api.templateVersions.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `template_id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
-| `id` | `string` | Yes | The template version's ID, prefixed with vrsn_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-
-
 
 ---
 
@@ -5509,38 +3921,6 @@ Read one template version by its vrsn_ ID
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.templateVersions.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `template_id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
-| `id` | `string` | Yes | The template version's ID, prefixed with vrsn_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `html` | `string \| null` | No | — |
-| `engine` | `string \| null` | No | — |
-| `required_vars` | `string[] \| null` | No | — |
-| `suggest_json_editor` | `boolean \| null` | No | — |
-| `merge_variables` | `any` | No | — |
-
-
-
 ---
 
 ### list
@@ -5551,72 +3931,6 @@ Page through a template's versions
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.templateVersions.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `template_id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
-| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
-| `before` | `string` | No | Cursor from previous_url: rows before this one. |
-| `after` | `string` | No | Cursor from next_url: rows after this one. |
-| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
-| `date_created` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="date_created full type">
-
-```ts
-{
-  gt?: string,
-  gte?: string,
-  lt?: string,
-  lte?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string \| null` | No | — |
-| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
-| `previous_url` | `string \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  description?: string | null,
-  metadata?: Record<string, string> | null,
-  date_created?: string | null,
-  date_modified?: string | null,
-  deleted?: boolean | null,
-  object?: string | null,
-  html?: string | null,
-  engine?: string | null,
-  required_vars?: string[] | null,
-  suggest_json_editor?: boolean | null,
-  merge_variables?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -5626,41 +3940,6 @@ await corsair.lob.api.templateVersions.list({});
 Change a template version's description, engine or required variables
 
 **Risk:** `write`
-
-```ts
-await corsair.lob.api.templateVersions.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `template_id` | `string` | Yes | The template's ID, prefixed with tmpl_. |
-| `id` | `string` | Yes | The template version's ID, prefixed with vrsn_. |
-| `description` | `string` | No | — |
-| `engine` | `legacy \| handlebars` | No | Template engine. Defaults to 'legacy'. |
-| `required_vars` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `metadata` | `Record<string, string> \| null` | No | — |
-| `date_created` | `string \| null` | No | — |
-| `date_modified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `object` | `string \| null` | No | — |
-| `html` | `string \| null` | No | — |
-| `engine` | `string \| null` | No | — |
-| `required_vars` | `string[] \| null` | No | — |
-| `suggest_json_editor` | `boolean \| null` | No | — |
-| `merge_variables` | `any` | No | — |
-
-
 
 ---
 
@@ -5674,46 +3953,6 @@ Create an audience upload for a campaign and map its CSV columns to address fiel
 
 **Risk:** `write`
 
-```ts
-await corsair.lob.api.uploads.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `campaignId` | `string` | Yes | cmp_ ID the audience is for. |
-| `requiredAddressColumnMapping` | `Record<string, string \| null>` | No | CSV column for each required address field (name, address_line1, address_city, address_state, address_zip). |
-| `optionalAddressColumnMapping` | `Record<string, string \| null>` | No | — |
-| `mergeVariableColumnMapping` | `Record<string, string \| null>` | No | CSV column for each template merge variable. |
-| `metadata` | `Record<string, any>` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `accountId` | `string \| null` | No | — |
-| `campaignId` | `string \| null` | No | — |
-| `mode` | `string \| null` | No | — |
-| `failuresUrl` | `string \| null` | No | — |
-| `originalFilename` | `string \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `totalMailpieces` | `number \| null` | No | — |
-| `failedMailpieces` | `number \| null` | No | — |
-| `validatedMailpieces` | `number \| null` | No | — |
-| `bytesProcessed` | `number \| null` | No | — |
-| `dateCreated` | `string \| null` | No | — |
-| `dateModified` | `string \| null` | No | — |
-| `requiredAddressColumnMapping` | `any` | No | — |
-| `optionalAddressColumnMapping` | `any` | No | — |
-| `mergeVariableColumnMapping` | `any` | No | — |
-| `metadata` | `any` | No | — |
-
-
-
 ---
 
 ### createExport
@@ -5723,28 +3962,6 @@ await corsair.lob.api.uploads.create({});
 Start an export of an upload's rows (all, failures or successes)
 
 **Risk:** `write`
-
-```ts
-await corsair.lob.api.uploads.createExport({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
-| `type` | `all \| failures \| successes` | No | Which rows to export. Defaults to all. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string \| null` | No | — |
-| `exportId` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -5756,29 +3973,6 @@ Permanently delete an audience upload
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.lob.api.uploads.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
-
-Lob answers 204 with no body; the plugin returns `{ id, deleted: true }`.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-
-
-
 ---
 
 ### get
@@ -5788,42 +3982,6 @@ Lob answers 204 with no body; the plugin returns `{ id, deleted: true }`.
 Read one upload by its upl_ ID, including processing state and row counts
 
 **Risk:** `read`
-
-```ts
-await corsair.lob.api.uploads.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `accountId` | `string \| null` | No | — |
-| `campaignId` | `string \| null` | No | — |
-| `mode` | `string \| null` | No | — |
-| `failuresUrl` | `string \| null` | No | — |
-| `originalFilename` | `string \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `totalMailpieces` | `number \| null` | No | — |
-| `failedMailpieces` | `number \| null` | No | — |
-| `validatedMailpieces` | `number \| null` | No | — |
-| `bytesProcessed` | `number \| null` | No | — |
-| `dateCreated` | `string \| null` | No | — |
-| `dateModified` | `string \| null` | No | — |
-| `requiredAddressColumnMapping` | `any` | No | — |
-| `optionalAddressColumnMapping` | `any` | No | — |
-| `mergeVariableColumnMapping` | `any` | No | — |
-| `metadata` | `any` | No | — |
-
-
 
 ---
 
@@ -5835,34 +3993,6 @@ Read an upload export, including its download URL once ready
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.uploads.getExport({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
-| `export_id` | `string` | Yes | The export's ID, prefixed with ex_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `dateCreated` | `string \| null` | No | — |
-| `dateModified` | `string \| null` | No | — |
-| `deleted` | `boolean \| null` | No | — |
-| `s3Url` | `string \| null` | No | Signed download URL once the export is done. |
-| `state` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-| `uploadId` | `string \| null` | No | — |
-
-
-
 ---
 
 ### getReport
@@ -5872,33 +4002,6 @@ await corsair.lob.api.uploads.getExport({});
 Page through an upload's per-row validation report
 
 **Risk:** `read`
-
-```ts
-await corsair.lob.api.uploads.getReport({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
-| `status` | `Validated \| Failed \| Processing` | No | — |
-| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
-| `offset` | `number` | No | Rows to skip. Defaults to 0. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `Record<string, any>[] \| null` | No | — |
-| `next_url` | `string \| null` | No | — |
-| `prev_url` | `string \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `total_count` | `number \| null` | No | — |
-
-
 
 ---
 
@@ -5910,50 +4013,6 @@ List audience uploads, optionally for one campaign
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.uploads.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `campaignId` | `string` | No | Only uploads for this cmp_ ID. |
-
-Lob answers a bare array here, not the list envelope.
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  accountId?: string | null,
-  campaignId?: string | null,
-  mode?: string | null,
-  failuresUrl?: string | null,
-  originalFilename?: string | null,
-  state?: string | null,
-  totalMailpieces?: number | null,
-  failedMailpieces?: number | null,
-  validatedMailpieces?: number | null,
-  bytesProcessed?: number | null,
-  dateCreated?: string | null,
-  dateModified?: string | null,
-  requiredAddressColumnMapping?: any,
-  optionalAddressColumnMapping?: any,
-  mergeVariableColumnMapping?: any,
-  metadata?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### update
@@ -5964,47 +4023,6 @@ Change an upload's column mappings or metadata
 
 **Risk:** `write`
 
-```ts
-await corsair.lob.api.uploads.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
-| `originalFilename` | `string` | No | — |
-| `requiredAddressColumnMapping` | `Record<string, string \| null>` | No | CSV column for each required address field (name, address_line1, address_city, address_state, address_zip). |
-| `optionalAddressColumnMapping` | `Record<string, string \| null>` | No | — |
-| `mergeVariableColumnMapping` | `Record<string, string \| null>` | No | CSV column for each template merge variable. |
-| `metadata` | `Record<string, any>` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `accountId` | `string \| null` | No | — |
-| `campaignId` | `string \| null` | No | — |
-| `mode` | `string \| null` | No | — |
-| `failuresUrl` | `string \| null` | No | — |
-| `originalFilename` | `string \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `totalMailpieces` | `number \| null` | No | — |
-| `failedMailpieces` | `number \| null` | No | — |
-| `validatedMailpieces` | `number \| null` | No | — |
-| `bytesProcessed` | `number \| null` | No | — |
-| `dateCreated` | `string \| null` | No | — |
-| `dateModified` | `string \| null` | No | — |
-| `requiredAddressColumnMapping` | `any` | No | — |
-| `optionalAddressColumnMapping` | `any` | No | — |
-| `mergeVariableColumnMapping` | `any` | No | — |
-| `metadata` | `any` | No | — |
-
-
-
 ---
 
 ### uploadFile
@@ -6014,45 +4032,6 @@ await corsair.lob.api.uploads.update({});
 Attach the audience CSV file (at most 50 MiB here) to an upload; Lob validates its rows asynchronously
 
 **Risk:** `write`
-
-```ts
-await corsair.lob.api.uploads.uploadFile({ id: 'upl_71be866e430b11e9', file: 'https://example.com/audience.csv' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The upload's ID, prefixed with upl_. |
-| `file` | `string \| object` | Yes | The audience CSV, at most 50 MiB (the plugin reads it into memory; Lob accepts up to 500 MB): a public URL, &#123;url, filename?&#125;, or &#123;base64, filename?&#125;. |
-
-<AccordionGroup>
-<Accordion title="file full type">
-
-```ts
-string | {
-  url: string,
-  filename?: string,
-  contentType?: string
-} | {
-  base64: string,
-  filename?: string,
-  contentType?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string \| null` | No | — |
-| `filename` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -6066,80 +4045,6 @@ Verify up to 20 US addresses in one synchronous call; each row comes back as a v
 
 **Risk:** `read`
 
-```ts
-await corsair.lob.api.usVerifications.bulk({ addresses: [{ primary_line: '210 King Street', zip_code: '94107' }, { primary_line: 'Ave Wilson Churchill 123', city: 'Rio Piedras', state: 'PR', zip_code: '00926' }] });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `addresses` | `object[]` | Yes | Up to 20 US addresses, verified synchronously in one call. |
-| `case` | `upper \| proper` | No | Casing of the returned address lines: 'upper' (default) or 'proper'. |
-
-Requires a live API key; a test key answers a dummy response. Each input row returns a verification or a row error, and the top-level `errors` flag says whether any row failed.
-
-<AccordionGroup>
-<Accordion title="addresses full type">
-
-```ts
-{
-  recipient?: string,
-  primary_line?: string,
-  secondary_line?: string,
-  urbanization?: string,
-  city?: string,
-  state?: string,
-  zip_code?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `addresses` | `object[]` | Yes | One result per input, in order: a verification, or a row error whose 'error' object carries message and code. |
-| `errors` | `boolean \| null` | No | True when at least one row failed. |
-
-<AccordionGroup>
-<Accordion title="addresses full type">
-
-```ts
-(
-  {
-    id?: string | null,
-    recipient?: string | null,
-    primary_line?: string | null,
-    secondary_line?: string | null,
-    urbanization?: string | null,
-    last_line?: string | null,
-    deliverability?: string | null,
-    valid_address?: boolean | null,
-    components?: Record<string, any> | null,
-    deliverability_analysis?: Record<string, any> | null,
-    lob_confidence_score?: {
-      score?: number | null,
-      level?: string | null
-    } | null,
-    object?: string | null
-  } | {
-    error: {
-      message?: string | null,
-      status_code?: number | null,
-      code?: string | null
-    }
-  }
-)[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### verify
@@ -6149,59 +4054,6 @@ Requires a live API key; a test key answers a dummy response. Each input row ret
 Verify one US address with USPS data and get its deliverability, standardized components and confidence score
 
 **Risk:** `read`
-
-```ts
-await corsair.lob.api.usVerifications.verify({ primary_line: '210 King Street', city: 'San Francisco', state: 'CA', zip_code: '94107', case: 'proper' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `recipient` | `string` | No | — |
-| `primary_line` | `string` | No | Delivery line, such as '210 King Street'. |
-| `secondary_line` | `string` | No | — |
-| `urbanization` | `string` | No | Puerto Rico urbanization name, when the address has one. |
-| `city` | `string` | No | — |
-| `state` | `string` | No | — |
-| `zip_code` | `string` | No | — |
-| `address` | `string` | No | Full address on one line. When set, it replaces the component fields. |
-| `case` | `upper \| proper` | No | Casing of the returned address lines: 'upper' (default) or 'proper'. |
-
-Verify with either the single-line `address` field, or the component fields (`primary_line` plus `zip_code`, or `primary_line` plus `city` and `state`). Test keys simulate outcomes: a primary line containing `undeliverable` comes back undeliverable.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `recipient` | `string \| null` | No | — |
-| `primary_line` | `string \| null` | No | — |
-| `secondary_line` | `string \| null` | No | — |
-| `urbanization` | `string \| null` | No | — |
-| `last_line` | `string \| null` | No | — |
-| `deliverability` | `string \| null` | No | — |
-| `valid_address` | `boolean \| null` | No | — |
-| `components` | `Record<string, any> \| null` | No | — |
-| `deliverability_analysis` | `Record<string, any> \| null` | No | — |
-| `lob_confidence_score` | `object \| null` | No | — |
-| `object` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="lob_confidence_score full type">
-
-```ts
-{
-  score?: number | null,
-  level?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6214,47 +4066,6 @@ Verify with either the single-line `address` field, or the component fields (`pr
 Look up a 5-digit US ZIP code and get its cities, county, FIPS code and default city
 
 **Risk:** `read`
-
-```ts
-await corsair.lob.api.zip.usZipLookup({ zip_code: '94107' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `zip_code` | `string` | Yes | A 5-digit US ZIP code, such as 94107. |
-
-Accepts exactly five digits. The first city in `cities` is the USPS default and carries `preferred: true`.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `zip_code` | `string \| null` | No | — |
-| `cities` | `object[]` | Yes | Cities sharing the ZIP; the USPS default city is first with preferred: true. |
-| `zip_code_type` | `string \| null` | No | — |
-| `object` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="cities full type">
-
-```ts
-{
-  city?: string | null,
-  state?: string | null,
-  county?: string | null,
-  county_fips?: string | null,
-  preferred?: boolean | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 

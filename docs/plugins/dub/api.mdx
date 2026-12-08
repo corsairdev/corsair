@@ -8,6 +8,10 @@ description: "API reference for the Dub plugin in Corsair: every `dub.api.*` ope
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 45 of Dub's 63 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Analytics
 
 ### retrieve
@@ -3642,110 +3646,6 @@ List all partners: list all partners for a partner program.
 
 **Risk:** `read`
 
-```ts
-await corsair.dub.api.partners.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupId` | `string` | No | A filter on the list based on the partner's `groupId` field. |
-| `status` | `pending \| approved \| rejected \| invited \| declined \| deactivated \| banned \| archived` | No | A filter on the list based on the partner's `status` field. |
-| `country` | `string` | No | A filter on the list based on the partner's `country` field. |
-| `sortBy` | `createdAt \| totalClicks \| totalLeads \| totalConversions \| totalSaleAmount \| totalCommissions \| netRevenue \| earningsPerClick \| averageLifetimeValue \| clickToLeadRate \| clickToConversionRate \| leadToConversionRate \| returnOnAdSpend` | No | The field to sort the partners by. The default is `totalSaleAmount`. |
-| `sortOrder` | `asc \| desc` | No | The sort order. The default is `desc`. |
-| `email` | `string` | No | Filter the partner list based on the partner's `email`. The value must be a string. Takes precedence over `search`. |
-| `tenantId` | `string` | No | Filter the partner list based on the partner's `tenantId`. The value must be a string. Combines with the other filters. |
-| `search` | `string` | No | A search query to filter partners by ID, name, email, company name, description, social platforms, or referral links. Partial matches are supported. |
-| `page` | `number` | No | The page number for pagination. The first page is `1`. |
-| `pageSize` | `number` | No | The number of items per page. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  username?: string | null,
-  email?: string | null,
-  image?: string | null,
-  description?: string | null,
-  country?: string | null,
-  companyName?: string | null,
-  networkStatus?: string | null,
-  defaultPayoutMethod?: string | null,
-  paypalEmail?: string | null,
-  stripeConnectId?: string | null,
-  payoutsEnabledAt?: string | null,
-  identityVerifiedAt?: string | null,
-  programId?: string | null,
-  groupId?: string | null,
-  partnerId?: string | null,
-  tenantId?: string | null,
-  createdAt?: string | null,
-  status?: string | null,
-  links?: {
-    id?: string | null,
-    domain?: string | null,
-    key?: string | null,
-    shortLink?: string | null,
-    url?: string | null,
-    clicks?: number | null,
-    leads?: number | null,
-    conversions?: number | null,
-    sales?: number | null,
-    saleAmount?: number | null
-  }[] | null,
-  totalCommissions?: number | null,
-  clickRewardId?: string | null,
-  leadRewardId?: string | null,
-  saleRewardId?: string | null,
-  referralRewardId?: string | null,
-  customRewardId?: string | null,
-  discountId?: string | null,
-  applicationId?: string | null,
-  bannedAt?: string | null,
-  bannedReason?: string | null,
-  application?: {
-    rejectionReason?: string | null,
-    rejectionNote?: string | null,
-    reviewedAt?: string | null
-  } | null,
-  tags?: {
-    id?: string | null,
-    name?: string | null
-  }[] | null,
-  totalClicks?: number | null,
-  totalLeads?: number | null,
-  totalConversions?: number | null,
-  totalSales?: number | null,
-  totalSaleAmount?: number | null,
-  netRevenue?: number | null,
-  earningsPerClick?: number | null,
-  averageLifetimeValue?: number | null,
-  clickToLeadRate?: number | null,
-  clickToConversionRate?: number | null,
-  leadToConversionRate?: number | null,
-  returnOnAdSpend?: number | null,
-  website?: string | null,
-  youtube?: string | null,
-  twitter?: string | null,
-  linkedin?: string | null,
-  instagram?: string | null,
-  tiktok?: string | null,
-  trustedAt?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### listLinks
@@ -3755,42 +3655,6 @@ await corsair.dub.api.partners.list({});
 Retrieve a partner's links: retrieve a partner's links by their partner ID or tenant ID.
 
 **Risk:** `read`
-
-```ts
-await corsair.dub.api.partners.listLinks({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `partnerId` | `string \| null` | No | The ID of the partner to create a link for. Will take precedence over `tenantId` if provided. |
-| `tenantId` | `string \| null` | No | The ID of the partner in your system. If both `partnerId` and `tenantId` are not provided, an error will be thrown. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  domain?: string | null,
-  key?: string | null,
-  shortLink?: string | null,
-  url?: string | null,
-  clicks?: number | null,
-  leads?: number | null,
-  conversions?: number | null,
-  sales?: number | null,
-  saleAmount?: number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -3802,65 +3666,6 @@ List all partners in the network: list the partners in the Dub partner network f
 
 **Risk:** `read`
 
-```ts
-await corsair.dub.api.partners.listNetwork({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `discover \| invited \| recruited \| ignored` | No | Filter the list of partners by their status for your program. `discover` returns the partners that are not in your program and that you have not ignored, ranked by relevance. |
-| `country` | `string` | No | Filter the list of partners by country (ISO 3166-1 alpha-2). |
-| `starred` | `boolean \| null` | No | Filter the list of partners by whether you starred them. Only applies to the `discover` status. |
-| `sortBy` | `relevance \| subscribers` | No | The field to sort the `discover` list by. `subscribers` needs `platform`. The other statuses are sorted by the most recent action. |
-| `platform` | `website \| youtube \| twitter \| linkedin \| instagram \| tiktok` | No | Only return partners with a verified profile on this platform. |
-| `partnerIds` | `string \| string[]` | No | Only return the partners with these IDs (comma-separated, up to 100). |
-| `page` | `number` | No | The page number for pagination. The first page is `1`. |
-| `pageSize` | `number` | No | The number of items per page. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  companyName?: string | null,
-  country?: string | null,
-  profileType?: string | null,
-  image?: string | null,
-  description?: string | null,
-  createdAt?: string | null,
-  networkStatus?: string | null,
-  monthlyTraffic?: string | null,
-  preferredEarningStructures?: string[] | null,
-  salesChannels?: string[] | null,
-  identityVerificationStatus?: string | null,
-  identityVerifiedAt?: string | null,
-  starredAt?: string | null,
-  invitedAt?: string | null,
-  ignoredAt?: string | null,
-  recruitedAt?: string | null,
-  categories?: string[] | null,
-  platforms?: {
-    type?: string | null,
-    identifier?: string | null,
-    verifiedAt?: string | null,
-    subscribers?: number | null,
-    posts?: number | null,
-    views?: number | null
-  }[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### updateGroup
@@ -3870,29 +3675,6 @@ await corsair.dub.api.partners.listNetwork({});
 Update the group of partners: move up to 100 partners enrolled in your program into a group. They get the group's rewards and discount. Partners already in the group are skipped, unless…
 
 **Risk:** `write`
-
-```ts
-await corsair.dub.api.partners.updateGroup({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `partnerIds` | `string[]` | No | The IDs of the partners to update, up to 100. Provide either `partnerIds` or `tenantIds`, not both. |
-| `tenantIds` | `string[]` | No | The tenant IDs of the partners to update, up to 100. Provide either `partnerIds` or `tenantIds`, not both. |
-| `groupId` | `string` | Yes | The ID of the group to move the partners to. |
-| `disableGroupMove` | `boolean` | No | Whether to stop the group's move rules from moving these partners to another group. `true` turns this on and requires an Advanced plan or above. `false` turns it off on any plan, and leaving it out… |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `count` | `number \| null` | No | — |
-
-
 
 ---
 
@@ -3904,30 +3686,6 @@ Update the tags of partners: add and remove partner tags on up to 100 partners e
 
 **Risk:** `write`
 
-```ts
-await corsair.dub.api.partners.updateTags({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `partnerIds` | `string[]` | No | The IDs of the partners to update, up to 100. Provide either `partnerIds` or `tenantIds`, not both. |
-| `tenantIds` | `string[]` | No | The tenant IDs of the partners to update, up to 100. Provide either `partnerIds` or `tenantIds`, not both. |
-| `addTagIds` | `string[]` | No | The IDs of the partner tags to add to the partners, up to 10. |
-| `removeTagIds` | `string[]` | No | The IDs of the partner tags to remove from the partners, up to 10. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `added` | `number \| null` | No | — |
-| `removed` | `number \| null` | No | — |
-
-
-
 ---
 
 ### upsertLink
@@ -3937,137 +3695,6 @@ await corsair.dub.api.partners.updateTags({});
 Upsert a link for a partner: upsert a link for a partner that is enrolled in your program. If a link with the same URL already exists, return it (or update it if there are any changes).…
 
 **Risk:** `write`
-
-```ts
-await corsair.dub.api.partners.upsertLink({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `partnerId` | `string \| null` | No | The ID of the partner to create a link for. Will take precedence over `tenantId` if provided. |
-| `tenantId` | `string \| null` | No | The ID of the partner in your system. If both `partnerId` and `tenantId` are not provided, an error will be thrown. |
-| `url` | `string` | Yes | The URL to upsert for. |
-| `key` | `string` | No | The short link slug. If not provided, a random 7-character slug will be generated. |
-| `comments` | `string \| null` | No | The comments for the short link. |
-| `linkProps` | `object` | No | Additional properties that you can pass to the partner's short link. Will be used to override the default link properties for this partner. |
-
-<AccordionGroup>
-<Accordion title="linkProps full type">
-
-```ts
-{
-  externalId?: string | null,
-  tenantId?: string | null,
-  prefix?: string,
-  archived?: boolean,
-  tagIds?: string | string[],
-  tagNames?: string | string[],
-  comments?: string | null,
-  expiresAt?: string | null,
-  expiredUrl?: string | null,
-  password?: string | null,
-  proxy?: boolean,
-  title?: string | null,
-  description?: string | null,
-  image?: string | null,
-  video?: string | null,
-  rewrite?: boolean,
-  ios?: string | null,
-  android?: string | null,
-  doIndex?: boolean,
-  testVariants?: {
-    url: string,
-    percentage: number
-  }[] | null,
-  testStartedAt?: string | null,
-  testCompletedAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `domain` | `string \| null` | No | — |
-| `key` | `string \| null` | No | — |
-| `url` | `string \| null` | No | — |
-| `trackConversion` | `boolean \| null` | No | — |
-| `externalId` | `string \| null` | No | — |
-| `tenantId` | `string \| null` | No | — |
-| `programId` | `string \| null` | No | — |
-| `partnerId` | `string \| null` | No | — |
-| `archived` | `boolean \| null` | No | — |
-| `expiresAt` | `string \| null` | No | — |
-| `expiredUrl` | `string \| null` | No | — |
-| `disabledAt` | `string \| null` | No | — |
-| `password` | `string \| null` | No | — |
-| `proxy` | `boolean \| null` | No | — |
-| `title` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `image` | `string \| null` | No | — |
-| `video` | `string \| null` | No | — |
-| `rewrite` | `boolean \| null` | No | — |
-| `doIndex` | `boolean \| null` | No | — |
-| `ios` | `string \| null` | No | — |
-| `android` | `string \| null` | No | — |
-| `geo` | `Record<string, any> \| null` | No | — |
-| `publicStats` | `boolean \| null` | No | — |
-| `tags` | `object[] \| null` | No | — |
-| `folderId` | `string \| null` | No | — |
-| `comments` | `string \| null` | No | — |
-| `shortLink` | `string \| null` | No | — |
-| `qrCode` | `string \| null` | No | — |
-| `utm_source` | `string \| null` | No | — |
-| `utm_medium` | `string \| null` | No | — |
-| `utm_campaign` | `string \| null` | No | — |
-| `utm_term` | `string \| null` | No | — |
-| `utm_content` | `string \| null` | No | — |
-| `testVariants` | `object[] \| null` | No | — |
-| `testStartedAt` | `string \| null` | No | — |
-| `testCompletedAt` | `string \| null` | No | — |
-| `userId` | `string \| null` | No | — |
-| `workspaceId` | `string \| null` | No | — |
-| `clicks` | `number \| null` | No | — |
-| `leads` | `number \| null` | No | — |
-| `conversions` | `number \| null` | No | — |
-| `sales` | `number \| null` | No | — |
-| `saleAmount` | `number \| null` | No | — |
-| `lastClicked` | `string \| null` | No | — |
-| `createdAt` | `string \| null` | No | — |
-| `updatedAt` | `string \| null` | No | — |
-| `projectId` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="tags full type">
-
-```ts
-{
-  id: string,
-  name?: string | null,
-  color?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="testVariants full type">
-
-```ts
-{
-  url?: string | null,
-  percentage?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4081,74 +3708,6 @@ List all payouts: retrieve a paginated list of payouts for your partner program.
 
 **Risk:** `read`
 
-```ts
-await corsair.dub.api.payouts.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `pending \| processing \| processed \| sent \| completed \| failed \| canceled` | No | Filter the list of payouts by their corresponding status. |
-| `partnerId` | `string` | No | Filter the list of payouts by the associated partner. When specified, takes precedence over `tenantId`. |
-| `tenantId` | `string` | No | Filter the list of payouts by the associated partner's `tenantId` (their unique ID within your database). |
-| `invoiceId` | `string` | No | Filter the list of payouts by invoice ID (the unique ID of the invoice you receive for each batch payout you process on Dub). Pending payouts will not have an invoice ID. |
-| `groupId` | `string` | No | Filter the list of payouts by the associated partner group. Supports advanced filtering: single value, multiple values (comma-separated), or exclusion (prefix with `-`). Examples: `group_abc`,… |
-| `partnerTagId` | `string` | No | Filter the list of payouts by the associated partner tag. Supports advanced filtering: single value, multiple values (comma-separated), or exclusion (prefix with `-`). Examples: `ptag_abc`,… |
-| `sortBy` | `amount \| initiatedAt \| paidAt` | No | The field to sort the list of payouts by. |
-| `sortOrder` | `asc \| desc` | No | The sort order for the list of payouts. |
-| `page` | `number` | No | The page number for pagination. The first page is `1`. |
-| `pageSize` | `number` | No | The number of items per page. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  invoiceId?: string | null,
-  amount?: number | null,
-  currency?: string | null,
-  status?: string | null,
-  description?: string | null,
-  periodStart?: string | null,
-  periodEnd?: string | null,
-  createdAt?: string | null,
-  updatedAt?: string | null,
-  initiatedAt?: string | null,
-  paidAt?: string | null,
-  failureReason?: string | null,
-  mode?: string | null,
-  method?: string | null,
-  traceId?: string | null,
-  partner?: {
-    id?: string | null,
-    name?: string | null,
-    email?: string | null,
-    image?: string | null,
-    defaultPayoutMethod?: string | null,
-    payoutsEnabledAt?: string | null,
-    country?: string | null,
-    networkStatus?: string | null,
-    groupId?: string | null,
-    tenantId?: string | null
-  } | null,
-  user?: {
-    id?: string | null,
-    name?: string | null,
-    email?: string | null,
-    image?: string | null
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ## Program Applications
@@ -4161,30 +3720,6 @@ Approve a partner application: approve a pending partner application to your pro
 
 **Risk:** `destructive`
 
-```ts
-await corsair.dub.api.programApplications.approve({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `partnerId` | `string` | Yes | The ID of the partner to approve. |
-| `applicationId` | `string` | No | The ID of the application to approve. If not provided, the partner's most recent pending or rejected application is used. For a partner who is already approved in the program, only a pending… |
-| `groupId` | `string \| null` | No | The ID of the group to assign the partner to. If not provided, the partner will be assigned to the group they applied to, or the program's default group if no application group is set. |
-| `tagIds` | `string[]` | No | The IDs of the partner tags to assign as part of approval. Existing tags are kept. Takes priority over `tagNames` only when it contains at least one ID. |
-| `tagNames` | `string[]` | No | The names of the partner tags to assign as part of approval. Existing tags are kept. Ignored only when `tagIds` contains at least one ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `partnerId` | `string \| null` | No | — |
-
-
-
 ---
 
 ### list
@@ -4195,71 +3730,6 @@ List all program applications: retrieve a paginated list of applications for you
 
 **Risk:** `read`
 
-```ts
-await corsair.dub.api.programApplications.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `country` | `string` | No | A filter on the list based on the partner's `country` field. |
-| `groupId` | `string` | No | A filter on the list based on the partner's `groupId` field. |
-| `sortOrder` | `asc \| desc` | No | The sort order. The default is `desc`. |
-| `search` | `string` | No | Filter applications by name, email, or company name. Partial matches are supported. An exact partner ID is also matched. |
-| `status` | `pending \| approved \| rejected` | No | Filter applications by status. One of `pending`, `approved`, or `rejected`. Defaults to `pending`. |
-| `page` | `number` | No | The page number for pagination. The first page is `1`. |
-| `pageSize` | `number` | No | The number of items per page. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  createdAt?: string | null,
-  partner?: {
-    id?: string | null,
-    name?: string | null,
-    companyName?: string | null,
-    email?: string | null,
-    image?: string | null,
-    description?: string | null,
-    country?: string | null,
-    groupId?: string | null,
-    status?: string | null,
-    website?: string | null,
-    youtube?: string | null,
-    twitter?: string | null,
-    linkedin?: string | null,
-    instagram?: string | null,
-    tiktok?: string | null,
-    networkStatus?: string | null,
-    defaultPayoutMethod?: string | null,
-    payoutsEnabledAt?: string | null,
-    platforms?: {
-      type?: string | null,
-      identifier?: string | null,
-      verifiedAt?: string | null,
-      subscribers?: number | null,
-      posts?: number | null,
-      views?: number | null
-    }[] | null
-  } | null,
-  applicationFormData?: {
-    label?: string | null,
-    value?: string | null
-  }[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### reject
@@ -4269,31 +3739,6 @@ await corsair.dub.api.programApplications.list({});
 Reject a partner application: reject a pending partner application to your program. The partner will be notified via email that their application was not approved. (emails the partner)
 
 **Risk:** `destructive`
-
-```ts
-await corsair.dub.api.programApplications.reject({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `partnerId` | `string` | Yes | The ID of the partner to reject. |
-| `rejectionReason` | `needsMoreDetail \| doesNotMeetRequirements \| notTheRightFit \| other` | No | The reason for rejecting the partner application. This will be shared with the partner via email. |
-| `rejectionNote` | `string` | No | Additional details about the rejection. This will be shared with the partner via email. |
-| `reapplicationTimeframe` | `instant \| standard \| never` | No | The mode for reapplying for the program. `instant`: The partner can reapply immediately. `standard`: The partner can reapply after 30 days. `never`: The partner can never reapply for the program.… |
-| `flagForFraud` | `boolean` | No | Whether to flag the partner for fraud review by the Dub team. Cannot be combined with `reapplicationTimeframe: instant`. |
-| `flagForFraudReason` | `string` | No | The reason for flagging the partner for fraud. Required when flagForFraud is true. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `partnerId` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -4307,32 +3752,6 @@ Generate an SVG QR code for a URL; the document comes back as the svg string
 
 **Risk:** `read`
 
-```ts
-await corsair.dub.api.qr.get({ url: 'https://dub.sh/try', size: 512 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string` | Yes | The URL to encode into the QR code. |
-| `size` | `number` | No | — |
-| `level` | `L \| M \| Q \| H` | No | — |
-| `fgColor` | `string` | No | — |
-| `bgColor` | `string` | No | — |
-| `margin` | `number` | No | — |
-| `format` | `svg` | No | SVG only. PNG is left out because it answers binary, which the plugin does not decode. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `svg` | `string` | Yes | — |
-
-
-
 ---
 
 ## Tags
@@ -4345,29 +3764,6 @@ Create a tag with an optional color
 
 **Risk:** `write`
 
-```ts
-await corsair.dub.api.tags.create({ name: 'Announcement', color: 'red' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `color` | `red \| yellow \| green \| blue \| purple \| brown \| gray \| pink` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string \| null` | No | — |
-| `color` | `string \| null` | No | — |
-
-
-
 ---
 
 ### delete
@@ -4377,26 +3773,6 @@ await corsair.dub.api.tags.create({ name: 'Announcement', color: 'red' });
 Permanently delete a tag and remove it from every link
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.dub.api.tags.delete({ id: 'tag_1KAP4C9G2F' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The ID of the tag to delete. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
 
 ---
 
@@ -4408,47 +3784,6 @@ List tags with search, sorting and page paging
 
 **Risk:** `read`
 
-```ts
-await corsair.dub.api.tags.list({ search: 'ann', pageSize: 50 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sortBy` | `name \| createdAt` | No | — |
-| `sortOrder` | `asc \| desc` | No | — |
-| `search` | `string` | No | — |
-| `ids` | `string[]` | No | — |
-| `page` | `number` | No | — |
-| `pageSize` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | — |
-| `page` | `number` | Yes | — |
-| `pageSize` | `number` | Yes | — |
-| `nextPage` | `number \| null` | Yes | The next page while this one came back full; null once it came back short. A full last page leads to one empty page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id: string,
-  name?: string | null,
-  color?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -4458,30 +3793,6 @@ await corsair.dub.api.tags.list({ search: 'ann', pageSize: 50 });
 Rename a tag or change its color
 
 **Risk:** `write`
-
-```ts
-await corsair.dub.api.tags.update({ id: 'tag_1KAP4C9G2F', name: 'Launch' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The ID of the tag to update. |
-| `name` | `string` | No | — |
-| `color` | `red \| yellow \| green \| blue \| purple \| brown \| gray \| pink` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string \| null` | No | — |
-| `color` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -4495,78 +3806,6 @@ Record a lead conversion attributed to a click; there is no delete, so a tracked
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.dub.api.track.lead({ clickId: 'click_1KAP4CD1E2', eventName: 'Sign up', customerExternalId: 'ext_123456' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `clickId` | `string` | Yes | The click ID from the dub_id cookie. An empty string asks Dub to reuse the last click of the customer. |
-| `eventName` | `string` | Yes | — |
-| `customerExternalId` | `string` | Yes | — |
-| `customerName` | `string \| null` | No | — |
-| `customerEmail` | `string \| null` | No | — |
-| `customerAvatar` | `string \| null` | No | — |
-| `mode` | `async \| wait \| deferred` | No | — |
-| `eventQuantity` | `number \| null` | No | — |
-| `metadata` | `Record<string, any> \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `click` | `object \| null` | No | — |
-| `link` | `object \| null` | No | — |
-| `customer` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="click full type">
-
-```ts
-{
-  id?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="link full type">
-
-```ts
-{
-  id?: string | null,
-  domain?: string | null,
-  key?: string | null,
-  shortLink?: string | null,
-  url?: string | null,
-  partnerId?: string | null,
-  programId?: string | null,
-  tenantId?: string | null,
-  externalId?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="customer full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  email?: string | null,
-  avatar?: string | null,
-  externalId?: string | null,
-  createdAt?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### open
@@ -4577,42 +3816,6 @@ Track a deep link open event: this endpoint is used to track when a user opens y
 
 **Risk:** `write`
 
-```ts
-await corsair.dub.api.track.open({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deepLink` | `string` | No | The deep link that brought the user to the app. If left blank, Dub will fallback to probabilistic tracking by using the `dubDomain` parameter to check if there is an associated click event for the… |
-| `dubDomain` | `string` | No | Your deep link custom domain on Dub (e.g. `acme.link`). This is used in probabilistic tracking to check if there is an associated click event for the user's IP address. Learn more: https://d.to/ddl |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `clickId` | `string \| null` | No | — |
-| `link` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="link full type">
-
-```ts
-{
-  id?: string | null,
-  domain?: string | null,
-  key?: string | null,
-  url?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### sale
@@ -4622,68 +3825,6 @@ await corsair.dub.api.track.open({});
 Record a sale conversion in cents attributed to a customer; invoiceId deduplicates, but a tracked sale cannot be undone
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.dub.api.track.sale({ customerExternalId: 'ext_123456', amount: 4900, eventName: 'Invoice paid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerExternalId` | `string` | Yes | — |
-| `amount` | `number` | Yes | The sale amount in cents, or the full integer for zero-decimal currencies. |
-| `currency` | `string` | No | — |
-| `eventName` | `string` | No | — |
-| `paymentProcessor` | `stripe \| shopify \| polar \| paddle \| apple \| revenuecat \| lemonsqueezy \| dub \| custom` | No | — |
-| `invoiceId` | `string \| null` | No | Acts as an idempotency key: only one sale is recorded per invoice ID. |
-| `metadata` | `Record<string, any> \| null` | No | — |
-| `leadEventName` | `string \| null` | No | — |
-| `clickId` | `string \| null` | No | — |
-| `customerName` | `string \| null` | No | — |
-| `customerEmail` | `string \| null` | No | — |
-| `customerAvatar` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `eventName` | `string \| null` | No | — |
-| `customer` | `object \| null` | No | — |
-| `sale` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="customer full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  email?: string | null,
-  avatar?: string | null,
-  externalId?: string | null,
-  createdAt?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sale full type">
-
-```ts
-{
-  amount?: number | null,
-  currency?: string | null,
-  paymentProcessor?: string | null,
-  invoiceId?: string | null,
-  metadata?: Record<string, any> | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 

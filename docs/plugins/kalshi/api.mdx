@@ -8,6 +8,10 @@ description: "API reference for the Kalshi plugin in Corsair: every `kalshi.api.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 56 of Kalshi's 125 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Account
 
 ### apiUsageLevelProgress
@@ -3118,69 +3122,6 @@ Get Historical Orders
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.historical.orders({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticker` | `string` | No | Filter by market ticker |
-| `min_ts` | `number` | No | Filter items after this Unix timestamp |
-| `max_ts` | `number` | No | Filter items before this Unix timestamp |
-| `limit` | `number` | No | Number of results per page. Defaults to 100. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orders` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="orders full type">
-
-```ts
-{
-  order_id?: string | null,
-  user_id?: string | null,
-  client_order_id?: string | null,
-  ticker?: string | null,
-  side?: string | null,
-  action?: string | null,
-  outcome_side?: string | null,
-  book_side?: string | null,
-  type?: string | null,
-  status?: string | null,
-  yes_price_dollars?: string | null,
-  no_price_dollars?: string | null,
-  fill_count_fp?: string | null,
-  remaining_count_fp?: string | null,
-  initial_count_fp?: string | null,
-  taker_fill_cost_dollars?: string | null,
-  maker_fill_cost_dollars?: string | null,
-  taker_fees_dollars?: string | null,
-  maker_fees_dollars?: string | null,
-  expiration_time?: string | null | null,
-  created_time?: string | null | null,
-  last_update_time?: string | null | null,
-  self_trade_prevention_type?: string | null | null,
-  order_group_id?: string | null | null,
-  cancel_order_on_pause?: boolean | null,
-  subaccount_number?: number | null | null,
-  exchange_index?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### positions
@@ -3191,65 +3132,6 @@ Get Historical Positions
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.historical.positions({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticker` | `string` | No | Filter by market ticker |
-| `event_ticker` | `string` | No | Event ticker to filter by. Only a single event ticker is supported. |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `limit` | `number` | No | Number of results per page. Defaults to 100. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cursor` | `string \| null` | No | The Cursor represents a pointer to the next page of records in the pagination. Use the value returned here in the cursor query parameter for this end-point to get the next page containing limit records. An empty value of this field indicates there is no next page. |
-| `market_positions` | `object[] \| null` | No | List of market positions |
-| `event_positions` | `object[] \| null` | No | List of event positions |
-
-<AccordionGroup>
-<Accordion title="market_positions full type">
-
-```ts
-{
-  ticker?: string | null,
-  exchange_index?: number | null,
-  total_traded_dollars?: string | null,
-  position_fp?: string | null,
-  market_exposure_dollars?: string | null,
-  realized_pnl_dollars?: string | null,
-  fees_paid_dollars?: string | null,
-  last_updated_ts?: string | null,
-  netting_enabled?: boolean | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="event_positions full type">
-
-```ts
-{
-  event_ticker?: string | null,
-  total_cost_dollars?: string | null,
-  total_cost_shares_fp?: string | null,
-  event_exposure_dollars?: string | null,
-  realized_pnl_dollars?: string | null,
-  fees_paid_dollars?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### trades
@@ -3259,52 +3141,6 @@ await corsair.kalshi.api.historical.positions({});
 Get Historical Trades
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.historical.trades({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticker` | `string` | No | Filter by market ticker |
-| `min_ts` | `number` | No | Filter items after this Unix timestamp |
-| `max_ts` | `number` | No | Filter items before this Unix timestamp |
-| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 1000. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-| `is_block_trade` | `boolean` | No | Filter trades by whether they are block trades. Omit to return all trades. Set to `true` to return only block trades. Set to `false` to return only non-block trades. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `trades` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="trades full type">
-
-```ts
-{
-  trade_id?: string | null,
-  ticker?: string | null,
-  count_fp?: string | null,
-  yes_price_dollars?: string | null,
-  no_price_dollars?: string | null,
-  taker_side?: string | null,
-  taker_outcome_side?: string | null,
-  taker_book_side?: string | null,
-  created_time?: string | null,
-  is_block_trade?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3318,55 +3154,6 @@ List designated liquidity provider programs. In Kalshi's spec, but every Kalshi 
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.incentives.dlpPrograms({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `bidding_periods` | `object[] \| null` | No | Programs whose round is taking bids now. |
-| `incentivized_series` | `object[] \| null` | No | Programs whose DLPs are selected and whose incentive period has not ended. |
-
-<AccordionGroup>
-<Accordion title="bidding_periods full type">
-
-```ts
-{
-  id?: string | null,
-  category?: string | null,
-  title?: string | null,
-  series_tickers?: string[] | null,
-  period_start?: string | null,
-  period_end?: string | null,
-  target_dlps?: number | null,
-  closes_ts?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="incentivized_series full type">
-
-```ts
-{
-  id?: string | null,
-  category?: string | null,
-  title?: string | null,
-  series_tickers?: string[] | null,
-  period_start?: string | null,
-  period_end?: string | null,
-  selected_dlps?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### programs
@@ -3377,57 +3164,6 @@ Get Incentives
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.incentives.programs({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `all \| active \| upcoming \| closed \| paid_out` | No | Status filter. Can be "all", "active", "upcoming", "closed", or "paid_out". Default is "all". |
-| `type` | `all \| liquidity \| volume \| margin_maker_volume \| margin_taker_volume` | No | Type filter. Can be "all", "liquidity", "volume", "margin_maker_volume", or "margin_taker_volume". Default is "all". |
-| `incentive_description` | `string` | No | Filter by exact incentive description. |
-| `series_ticker` | `string` | No | Filter to one series' incentives. |
-| `event_ticker` | `string` | No | Filter to one event's incentives. A perpetual's incentives belong to no event. |
-| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 10000. |
-| `cursor` | `string` | No | Cursor for pagination |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `incentive_programs` | `object[] \| null` | No | — |
-| `next_cursor` | `string \| null` | No | Cursor for pagination to get the next page of results |
-
-<AccordionGroup>
-<Accordion title="incentive_programs full type">
-
-```ts
-{
-  id?: string | null,
-  market_id?: string | null,
-  market_ticker?: string | null,
-  series_ticker?: string | null,
-  event_ticker?: string | null,
-  incentive_type?: string | null,
-  incentive_description?: string | null,
-  start_date?: string | null,
-  end_date?: string | null,
-  period_reward?: number | null,
-  paid_out?: boolean | null,
-  discount_factor_bps?: number | null | null,
-  target_size_fp?: string | null | null,
-  max_reward_per_account?: number | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### schedules
@@ -3437,47 +3173,6 @@ await corsair.kalshi.api.incentives.programs({});
 Get Incentive Schedules
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.incentives.schedules({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `schedules` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="schedules full type">
-
-```ts
-{
-  series_ticker?: string | null,
-  series_title?: string | null,
-  series_category?: string | null,
-  event_ticker?: string | null,
-  event_title?: string | null,
-  incentive_type?: string | null,
-  source?: string | null,
-  reward?: number | null,
-  window_days?: number | null,
-  discount_factor_bps?: number | null | null,
-  target_size_fp?: string | null | null,
-  ends?: string | null | null,
-  description?: string | null,
-  all_markets?: boolean | null,
-  posted_ts?: string | null,
-  updated_ts?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3491,43 +3186,6 @@ Get Multiple Live Data
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.liveData.batch({
-	milestone_ids: ['3fa85f64-5717-4562-b3fc-2c963f66afa6'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `milestone_ids` | `string[]` | Yes | Array of milestone IDs |
-| `include_player_stats` | `boolean` | No | When true, includes player-level statistics in the live data response. Supported for Pro Football, Pro Basketball, and College Men's Basketball milestones that have player ID mappings configured. Has no effect for other sports or milestones without player mappings. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `live_datas` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="live_datas full type">
-
-```ts
-{
-  type?: string | null,
-  details?: {
-  } | null,
-  milestone_id?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### event
@@ -3537,43 +3195,6 @@ await corsair.kalshi.api.liveData.batch({
 Get Event Live Data
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.liveData.event({ event_ticker: 'KXNBAGAME-26DEC06LACMIN' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `event_ticker` | `string` | Yes | Event ticker |
-| `range` | `string` | No | Optional chart range hint (e.g. `15min`, `1h`, `1d`). When the underlying live data type supports it, restricts the returned timeseries to the requested window. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `live_data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="live_data full type">
-
-```ts
-{
-  type?: string | null,
-  details?: {
-  } | null,
-  is_historical?: boolean | null,
-  default_range?: string | null,
-  range_options?: string[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3585,40 +3206,6 @@ Get Game Stats
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.liveData.gameStats({ milestone_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `milestone_id` | `string` | Yes | Milestone ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pbp` | `object \| null` | No | Play-by-play data organized by period. |
-
-<AccordionGroup>
-<Accordion title="pbp full type">
-
-```ts
-{
-  periods?: {
-    events?: {
-    }[] | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### get
@@ -3628,42 +3215,6 @@ await corsair.kalshi.api.liveData.gameStats({ milestone_id: '3fa85f64-5717-4562-
 Get Live Data (with type)
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.liveData.get({ type: 'basketball', milestone_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `type` | `string` | Yes | Type of live data |
-| `milestone_id` | `string` | Yes | Milestone ID |
-| `include_player_stats` | `boolean` | No | When true, includes player-level statistics in the live data response. Supported for Pro Football, Pro Basketball, and College Men's Basketball milestones that have player ID mappings configured. Has no effect for other sports or milestones without player mappings. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `live_data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="live_data full type">
-
-```ts
-{
-  type?: string | null,
-  details?: {
-  } | null,
-  milestone_id?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3675,41 +3226,6 @@ Get Live Data
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.liveData.getByMilestone({ milestone_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `milestone_id` | `string` | Yes | Milestone ID |
-| `include_player_stats` | `boolean` | No | When true, includes player-level statistics in the live data response. Supported for Pro Football, Pro Basketball, and College Men's Basketball milestones that have player ID mappings configured. Has no effect for other sports or milestones without player mappings. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `live_data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="live_data full type">
-
-```ts
-{
-  type?: string | null,
-  details?: {
-  } | null,
-  milestone_id?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### weather
@@ -3720,57 +3236,6 @@ Get Weather Index
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.liveData.weather({ city: 'NYC' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `city` | `string` | Yes | Index city ID (e.g. `miami`) |
-| `from` | `number` | No | Window start, unix milliseconds (inclusive). Defaults to `to` minus 24 hours. Must be paired with `to` unless `last_sec` is used. |
-| `to` | `number` | No | Window end, unix milliseconds (inclusive). Defaults to now. |
-| `last_sec` | `number` | No | Trailing window in seconds; equivalent to `from=now-last_sec`, `to=now`. Mutually exclusive with `from`/`to`. |
-| `detailed` | `boolean` | No | Include per-station audit readings on every point. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `city` | `string \| null` | No | Index city ID. |
-| `config_version` | `string \| null` | No | Index configuration version of the newest returned point (e.g. `miami-temperature-v1.0`). Empty when no points matched the window. |
-| `units` | `string \| null` | No | Always `fahrenheit`. |
-| `timeseries` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="timeseries full type">
-
-```ts
-{
-  t?: number | null,
-  v?: number | null,
-  status?: string | null,
-  contributors?: number | null,
-  receipt_basis?: string | null,
-  stations?: {
-    station_id?: string | null,
-    code?: string | null,
-    source?: string | null,
-    temp_f?: number | null,
-    obs_time_ms?: number | null,
-    received_at_ms?: number | null,
-    primary_code?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### weatherCalibrations
@@ -3780,51 +3245,6 @@ await corsair.kalshi.api.liveData.weather({ city: 'NYC' });
 Get Weather Index Calibrations
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.liveData.weatherCalibrations({ city: 'NYC' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `city` | `string` | Yes | Index city ID (e.g. `miami`) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `city` | `string \| null` | No | Index city ID. |
-| `units` | `string \| null` | No | Always `celsius` — offsets and the city reference are Celsius quantities from the index methodology (the published index value itself is Fahrenheit). |
-| `calibrations` | `object[] \| null` | No | Configuration records, ascending by effective time. |
-
-<AccordionGroup>
-<Accordion title="calibrations full type">
-
-```ts
-{
-  config_version?: string | null,
-  published_at_ms?: number | null,
-  effective_at_ms?: number | null,
-  change_reason?: string | null,
-  calibration_window_start_ms?: number | null,
-  calibration_window_end_ms?: number | null,
-  city_reference_c?: number | null,
-  stations?: {
-    station_id?: string | null,
-    weight?: number | null,
-    offset_c?: number | null,
-    update_note?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3838,73 +3258,6 @@ Batch Get Market Candlesticks
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.markets.batchCandlesticks({
-	market_tickers: 'example',
-	start_ts: 1764547200,
-	end_ts: 1764633600,
-	period_interval: 60,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `market_tickers` | `string` | Yes | Comma-separated list of market tickers (maximum 100) |
-| `start_ts` | `number` | Yes | Start timestamp in Unix seconds |
-| `end_ts` | `number` | Yes | End timestamp in Unix seconds |
-| `period_interval` | `number` | Yes | Candlestick period interval in minutes |
-| `include_latest_before_start` | `boolean` | No | If true, prepends the latest candlestick available before the start_ts. This synthetic candlestick is created by: 1. Finding the most recent real candlestick before start_ts 2. Projecting it forward to the first period boundary (calculated as the next period interval after start_ts) 3. Setting all OHLC prices to null, and `previous_price` to the close price from the real candlestick |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `markets` | `object[] \| null` | No | Array of market candlestick data, one entry per requested market. |
-
-<AccordionGroup>
-<Accordion title="markets full type">
-
-```ts
-{
-  market_ticker?: string | null,
-  candlesticks?: {
-    end_period_ts?: number | null,
-    yes_bid?: {
-      open_dollars?: string | null,
-      low_dollars?: string | null,
-      high_dollars?: string | null,
-      close_dollars?: string | null
-    } | null,
-    yes_ask?: {
-      open_dollars?: string | null,
-      low_dollars?: string | null,
-      high_dollars?: string | null,
-      close_dollars?: string | null
-    } | null,
-    price?: {
-      open_dollars?: string | null | null,
-      low_dollars?: string | null | null,
-      high_dollars?: string | null | null,
-      close_dollars?: string | null | null,
-      mean_dollars?: string | null | null,
-      previous_dollars?: string | null | null,
-      min_dollars?: string | null | null,
-      max_dollars?: string | null | null
-    } | null,
-    volume_fp?: string | null,
-    open_interest_fp?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### candlesticks
@@ -3914,73 +3267,6 @@ await corsair.kalshi.api.markets.batchCandlesticks({
 Get OHLC candlesticks for a market over a time range, by minute, hour or day
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.markets.candlesticks({
-	series_ticker: 'KXNBAGAME',
-	ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
-	start_ts: 1764547200,
-	end_ts: 1764633600,
-	period_interval: 60,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `series_ticker` | `string` | Yes | Series ticker - the series that contains the target market |
-| `ticker` | `string` | Yes | Market ticker - unique identifier for the specific market |
-| `start_ts` | `number` | Yes | Start timestamp (Unix timestamp). Candlesticks will include those ending on or after this time. |
-| `end_ts` | `number` | Yes | End timestamp (Unix timestamp). Candlesticks will include those ending on or before this time. |
-| `period_interval` | `1 \| 60 \| 1440` | Yes | Time period length of each candlestick in minutes. Valid values are 1 (1 minute), 60 (1 hour), or 1440 (1 day). |
-| `include_latest_before_start` | `boolean` | No | If true, prepends the latest candlestick available before the start_ts. This synthetic candlestick is created by: 1. Finding the most recent real candlestick before start_ts 2. Projecting it forward to the first period boundary (calculated as the next period interval after start_ts) 3. Setting all OHLC prices to null, and `previous_price` to the close price from the real candlestick |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticker` | `string \| null` | No | Unique identifier for the market. |
-| `candlesticks` | `object[] \| null` | No | Array of candlestick data points for the specified time range. |
-
-<AccordionGroup>
-<Accordion title="candlesticks full type">
-
-```ts
-{
-  end_period_ts?: number | null,
-  yes_bid?: {
-    open_dollars?: string | null,
-    low_dollars?: string | null,
-    high_dollars?: string | null,
-    close_dollars?: string | null
-  } | null,
-  yes_ask?: {
-    open_dollars?: string | null,
-    low_dollars?: string | null,
-    high_dollars?: string | null,
-    close_dollars?: string | null
-  } | null,
-  price?: {
-    open_dollars?: string | null | null,
-    low_dollars?: string | null | null,
-    high_dollars?: string | null | null,
-    close_dollars?: string | null | null,
-    mean_dollars?: string | null | null,
-    previous_dollars?: string | null | null,
-    min_dollars?: string | null | null,
-    max_dollars?: string | null | null
-  } | null,
-  volume_fp?: string | null,
-  open_interest_fp?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3992,100 +3278,6 @@ Get a market by ticker, including its price ranges and exchange_index (shard)
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.markets.get({ ticker: 'KXNBAGAME-26DEC06LACMIN-MIN' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticker` | `string` | Yes | Market ticker |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `market` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="market full type">
-
-```ts
-{
-  ticker?: string | null,
-  event_ticker?: string | null,
-  market_type?: string | null,
-  title?: string | null,
-  subtitle?: string | null,
-  yes_sub_title?: string | null,
-  no_sub_title?: string | null,
-  created_time?: string | null,
-  updated_time?: string | null,
-  open_time?: string | null,
-  close_time?: string | null,
-  expected_expiration_time?: string | null | null,
-  latest_expiration_time?: string | null,
-  settlement_timer_seconds?: number | null,
-  status?: string | null,
-  yes_bid_dollars?: string | null,
-  yes_bid_size_fp?: string | null,
-  yes_ask_dollars?: string | null,
-  yes_ask_size_fp?: string | null,
-  no_bid_dollars?: string | null,
-  no_ask_dollars?: string | null,
-  last_price_dollars?: string | null,
-  volume_fp?: string | null,
-  volume_24h_fp?: string | null,
-  result?: string | null,
-  can_close_early?: boolean | null,
-  open_interest_fp?: string | null,
-  notional_value_dollars?: string | null,
-  previous_yes_bid_dollars?: string | null,
-  previous_yes_ask_dollars?: string | null,
-  previous_price_dollars?: string | null,
-  settlement_value_dollars?: string | null | null,
-  settlement_ts?: string | null | null,
-  settlement_bounds_type?: string | null,
-  settlement_floor_dollars?: string | null | null,
-  expiration_value?: string | null,
-  occurrence_datetime?: string | null | null,
-  fee_waiver_expiration_time?: string | null | null,
-  early_close_condition?: string | null | null,
-  strike_type?: string | null,
-  floor_strike?: number | null | null,
-  cap_strike?: number | null | null,
-  functional_strike?: string | null | null,
-  custom_strike?: {
-  } | null | null,
-  rules_primary?: string | null,
-  rules_secondary?: string | null,
-  mve_collection_ticker?: string | null,
-  mve_selected_legs?: {
-    event_ticker?: string | null,
-    market_ticker?: string | null,
-    side?: string | null,
-    yes_settlement_value_dollars?: string | null | null
-  }[] | null,
-  allowed_leg_misses?: number | null,
-  primary_participant_key?: string | null | null,
-  price_level_structure?: string | null,
-  price_ranges?: {
-    start?: string | null,
-    end?: string | null,
-    step?: string | null
-  }[] | null,
-  is_provisional?: boolean | null,
-  exchange_index?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -4095,115 +3287,6 @@ await corsair.kalshi.api.markets.get({ ticker: 'KXNBAGAME-26DEC06LACMIN-MIN' });
 List markets with filters and cursor pagination; each market carries its exchange_index
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.markets.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 1000. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-| `event_ticker` | `string` | No | Event ticker to filter by. Only a single event ticker is supported. |
-| `series_ticker` | `string` | No | Filter by series ticker |
-| `min_created_ts` | `number` | No | Filter items that created after this Unix timestamp |
-| `max_created_ts` | `number` | No | Filter items that created before this Unix timestamp |
-| `min_updated_ts` | `number` | No | Return markets with metadata updated later than this Unix timestamp (in seconds). Tracks non-trading changes only. May be combined with max_updated_ts and mve_filter=exclude. May also be combined with series_ticker, which requires mve_filter=exclude. Incompatible with other filters. |
-| `max_updated_ts` | `number` | No | Return markets with metadata updated at or before this Unix timestamp (in seconds). Tracks non-trading changes only. May be combined with min_updated_ts and mve_filter=exclude. May also be combined with series_ticker, which requires mve_filter=exclude. Incompatible with other filters. |
-| `max_close_ts` | `number` | No | Filter items that close before this Unix timestamp |
-| `min_close_ts` | `number` | No | Filter items that close after this Unix timestamp |
-| `min_settled_ts` | `number` | No | Filter items that settled after this Unix timestamp |
-| `max_settled_ts` | `number` | No | Filter items that settled before this Unix timestamp |
-| `status` | `unopened \| open \| paused \| closed \| settled \| ""` | No | Filter by market status. Leave empty to return markets with any status. |
-| `tickers` | `string` | No | Filter by specific market tickers. Comma-separated list of market tickers to retrieve. |
-| `mve_filter` | `only \| exclude` | No | Filter by multivariate events (combos). 'only' returns only multivariate events, 'exclude' excludes multivariate events. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `markets` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="markets full type">
-
-```ts
-{
-  ticker?: string | null,
-  event_ticker?: string | null,
-  market_type?: string | null,
-  title?: string | null,
-  subtitle?: string | null,
-  yes_sub_title?: string | null,
-  no_sub_title?: string | null,
-  created_time?: string | null,
-  updated_time?: string | null,
-  open_time?: string | null,
-  close_time?: string | null,
-  expected_expiration_time?: string | null | null,
-  latest_expiration_time?: string | null,
-  settlement_timer_seconds?: number | null,
-  status?: string | null,
-  yes_bid_dollars?: string | null,
-  yes_bid_size_fp?: string | null,
-  yes_ask_dollars?: string | null,
-  yes_ask_size_fp?: string | null,
-  no_bid_dollars?: string | null,
-  no_ask_dollars?: string | null,
-  last_price_dollars?: string | null,
-  volume_fp?: string | null,
-  volume_24h_fp?: string | null,
-  result?: string | null,
-  can_close_early?: boolean | null,
-  open_interest_fp?: string | null,
-  notional_value_dollars?: string | null,
-  previous_yes_bid_dollars?: string | null,
-  previous_yes_ask_dollars?: string | null,
-  previous_price_dollars?: string | null,
-  settlement_value_dollars?: string | null | null,
-  settlement_ts?: string | null | null,
-  settlement_bounds_type?: string | null,
-  settlement_floor_dollars?: string | null | null,
-  expiration_value?: string | null,
-  occurrence_datetime?: string | null | null,
-  fee_waiver_expiration_time?: string | null | null,
-  early_close_condition?: string | null | null,
-  strike_type?: string | null,
-  floor_strike?: number | null | null,
-  cap_strike?: number | null | null,
-  functional_strike?: string | null | null,
-  custom_strike?: {
-  } | null | null,
-  rules_primary?: string | null,
-  rules_secondary?: string | null,
-  mve_collection_ticker?: string | null,
-  mve_selected_legs?: {
-    event_ticker?: string | null,
-    market_ticker?: string | null,
-    side?: string | null,
-    yes_settlement_value_dollars?: string | null | null
-  }[] | null,
-  allowed_leg_misses?: number | null,
-  primary_participant_key?: string | null | null,
-  price_level_structure?: string | null,
-  price_ranges?: {
-    start?: string | null,
-    end?: string | null,
-    step?: string | null
-  }[] | null,
-  is_provisional?: boolean | null,
-  exchange_index?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4215,39 +3298,6 @@ Get the order book for a market
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.markets.orderbook({ ticker: 'KXNBAGAME-26DEC06LACMIN-MIN' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticker` | `string` | Yes | Market ticker |
-| `depth` | `number` | No | Number of price levels to return per side, counted from the best bid. Omit it or pass 0 for all levels; pass 1-100 for a specific depth. Values below 0 or above 100 are rejected with 400. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orderbook_fp` | `object \| null` | No | Orderbook with fixed-point contract counts (fp) in all dollar price levels. |
-
-<AccordionGroup>
-<Accordion title="orderbook_fp full type">
-
-```ts
-{
-  yes_dollars?: string[][] | null,
-  no_dollars?: string[][] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### orderbooks
@@ -4258,43 +3308,6 @@ Get Multiple Market Orderbooks
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.markets.orderbooks({
-	tickers: ['KXNBAGAME-26DEC06LACMIN-MIN'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `tickers` | `string[]` | Yes | List of market tickers to fetch orderbooks for |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orderbooks` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="orderbooks full type">
-
-```ts
-{
-  ticker?: string | null,
-  orderbook_fp?: {
-    yes_dollars?: string[][] | null,
-    no_dollars?: string[][] | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### trades
@@ -4304,52 +3317,6 @@ await corsair.kalshi.api.markets.orderbooks({
 List recent trades, optionally for one market
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.markets.trades({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 1000. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-| `ticker` | `string` | No | Filter by market ticker |
-| `min_ts` | `number` | No | Filter items after this Unix timestamp |
-| `max_ts` | `number` | No | Filter items before this Unix timestamp |
-| `is_block_trade` | `boolean` | No | Filter trades by whether they are block trades. Omit to return all trades. Set to `true` to return only block trades. Set to `false` to return only non-block trades. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `trades` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="trades full type">
-
-```ts
-{
-  trade_id?: string | null,
-  ticker?: string | null,
-  count_fp?: string | null,
-  yes_price_dollars?: string | null,
-  no_price_dollars?: string | null,
-  taker_side?: string | null,
-  taker_outcome_side?: string | null,
-  taker_book_side?: string | null,
-  created_time?: string | null,
-  is_block_trade?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4363,50 +3330,6 @@ Get Milestone
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.milestones.get({ milestone_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `milestone_id` | `string` | Yes | Milestone ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `milestone` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="milestone full type">
-
-```ts
-{
-  id?: string | null,
-  category?: string | null,
-  type?: string | null,
-  start_date?: string | null,
-  end_date?: string | null | null,
-  related_event_tickers?: string[] | null,
-  title?: string | null,
-  notification_message?: string | null,
-  source_id?: string | null | null,
-  source_ids?: Record<string, string> | null,
-  details?: {
-  } | null,
-  primary_event_tickers?: string[] | null,
-  last_updated_ts?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -4416,59 +3339,6 @@ await corsair.kalshi.api.milestones.get({ milestone_id: '3fa85f64-5717-4562-b3fc
 Get Milestones
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.milestones.list({ limit: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | Yes | Number of milestones to return per page |
-| `minimum_start_date` | `string` | No | Minimum start date to filter milestones. Format RFC3339 timestamp |
-| `category` | `string` | No | Filter by milestone category. E.g. Sports, Elections, Esports, Crypto. |
-| `competition` | `string` | No | Filter by competition. E.g. Pro Football, Pro Basketball (M), Pro Baseball, Pro Hockey, College Football. |
-| `source_id` | `string` | No | Filter by source id |
-| `type` | `string` | No | Filter by milestone type. E.g. football_game, basketball_game, soccer_tournament_multi_leg, baseball_game, hockey_match, political_race. |
-| `related_event_ticker` | `string` | No | Filter by related event ticker |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results |
-| `min_updated_ts` | `number` | No | Filter milestones with metadata updated after this Unix timestamp (in seconds). Use this to efficiently poll for changes. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `milestones` | `object[] \| null` | No | List of milestones. |
-| `cursor` | `string \| null` | No | Cursor for pagination. |
-
-<AccordionGroup>
-<Accordion title="milestones full type">
-
-```ts
-{
-  id?: string | null,
-  category?: string | null,
-  type?: string | null,
-  start_date?: string | null,
-  end_date?: string | null | null,
-  related_event_tickers?: string[] | null,
-  title?: string | null,
-  notification_message?: string | null,
-  source_id?: string | null | null,
-  source_ids?: Record<string, string> | null,
-  details?: {
-  } | null,
-  primary_event_tickers?: string[] | null,
-  last_updated_ts?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4482,120 +3352,6 @@ Create Market In Multivariate Event Collection
 
 **Risk:** `write`
 
-```ts
-await corsair.kalshi.api.multivariateCollections.createMarket({
-	collection_ticker: 'KXMVESPORTSMULTIGAMEEXTENDED',
-	selected_markets: [{ market_ticker: 'KXNBAGAME-26DEC06LACMIN-MIN', event_ticker: 'KXNBAGAME-26DEC06LACMIN', side: 'yes' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `collection_ticker` | `string` | Yes | Collection ticker |
-| `selected_markets` | `object[]` | Yes | List of selected markets that act as parameters to determine which market is created. |
-| `with_market_payload` | `boolean` | No | Whether to include the market payload in the response. |
-
-<AccordionGroup>
-<Accordion title="selected_markets full type">
-
-```ts
-{
-  market_ticker: string,
-  event_ticker: string,
-  side: yes | no
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `event_ticker` | `string \| null` | No | Event ticker for the created market. |
-| `market_ticker` | `string \| null` | No | Market ticker for the created market. |
-| `market` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="market full type">
-
-```ts
-{
-  ticker?: string | null,
-  event_ticker?: string | null,
-  market_type?: string | null,
-  title?: string | null,
-  subtitle?: string | null,
-  yes_sub_title?: string | null,
-  no_sub_title?: string | null,
-  created_time?: string | null,
-  updated_time?: string | null,
-  open_time?: string | null,
-  close_time?: string | null,
-  expected_expiration_time?: string | null | null,
-  latest_expiration_time?: string | null,
-  settlement_timer_seconds?: number | null,
-  status?: string | null,
-  yes_bid_dollars?: string | null,
-  yes_bid_size_fp?: string | null,
-  yes_ask_dollars?: string | null,
-  yes_ask_size_fp?: string | null,
-  no_bid_dollars?: string | null,
-  no_ask_dollars?: string | null,
-  last_price_dollars?: string | null,
-  volume_fp?: string | null,
-  volume_24h_fp?: string | null,
-  result?: string | null,
-  can_close_early?: boolean | null,
-  open_interest_fp?: string | null,
-  notional_value_dollars?: string | null,
-  previous_yes_bid_dollars?: string | null,
-  previous_yes_ask_dollars?: string | null,
-  previous_price_dollars?: string | null,
-  settlement_value_dollars?: string | null | null,
-  settlement_ts?: string | null | null,
-  settlement_bounds_type?: string | null,
-  settlement_floor_dollars?: string | null | null,
-  expiration_value?: string | null,
-  occurrence_datetime?: string | null | null,
-  fee_waiver_expiration_time?: string | null | null,
-  early_close_condition?: string | null | null,
-  strike_type?: string | null,
-  floor_strike?: number | null | null,
-  cap_strike?: number | null | null,
-  functional_strike?: string | null | null,
-  custom_strike?: {
-  } | null | null,
-  rules_primary?: string | null,
-  rules_secondary?: string | null,
-  mve_collection_ticker?: string | null,
-  mve_selected_legs?: {
-    event_ticker?: string | null,
-    market_ticker?: string | null,
-    side?: string | null,
-    yes_settlement_value_dollars?: string | null | null
-  }[] | null,
-  allowed_leg_misses?: number | null,
-  primary_participant_key?: string | null | null,
-  price_level_structure?: string | null,
-  price_ranges?: {
-    start?: string | null,
-    end?: string | null,
-    step?: string | null
-  }[] | null,
-  is_provisional?: boolean | null,
-  exchange_index?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### get
@@ -4606,64 +3362,6 @@ Get Multivariate Event Collection
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.multivariateCollections.get({ collection_ticker: 'KXMVESPORTSMULTIGAMEEXTENDED' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `collection_ticker` | `string` | Yes | Collection ticker |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `multivariate_contract` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="multivariate_contract full type">
-
-```ts
-{
-  collection_ticker?: string | null,
-  series_ticker?: string | null,
-  exchange_index?: number | null,
-  title?: string | null,
-  description?: string | null,
-  open_date?: string | null,
-  close_date?: string | null,
-  associated_events?: {
-    ticker?: string | null,
-    is_yes_only?: boolean | null,
-    size_max?: number | null | null,
-    size_min?: number | null | null,
-    active_quoters?: string[] | null
-  }[] | null,
-  associated_event_tickers?: string[] | null,
-  is_ordered?: boolean | null,
-  is_single_market_per_event?: boolean | null,
-  is_all_yes?: boolean | null,
-  size_min?: number | null,
-  size_max?: number | null,
-  functional_description?: string | null,
-  price_level_structure?: string | null,
-  price_ranges?: {
-    start?: string | null,
-    end?: string | null,
-    step?: string | null
-  }[] | null,
-  allowed_leg_misses?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -4673,69 +3371,6 @@ await corsair.kalshi.api.multivariateCollections.get({ collection_ticker: 'KXMVE
 Get Multivariate Event Collections
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.multivariateCollections.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `unopened \| open \| closed` | No | Only return collections of a certain status. Can be unopened, open, or closed. |
-| `associated_event_ticker` | `string` | No | Only return collections associated with a particular event ticker. |
-| `series_ticker` | `string` | No | Only return collections with a particular series ticker. |
-| `limit` | `number` | No | Specify the maximum number of results. |
-| `cursor` | `string` | No | The Cursor represents a pointer to the next page of records in the pagination. This optional parameter, when filled, should be filled with the cursor string returned in a previous request to this end-point. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `multivariate_contracts` | `object[] \| null` | No | List of multivariate event collections. |
-| `cursor` | `string \| null` | No | The Cursor represents a pointer to the next page of records in the pagination. Use the value returned here in the cursor query parameter for this end-point to get the next page containing limit records. An empty value of this field indicates there is no next page. |
-
-<AccordionGroup>
-<Accordion title="multivariate_contracts full type">
-
-```ts
-{
-  collection_ticker?: string | null,
-  series_ticker?: string | null,
-  exchange_index?: number | null,
-  title?: string | null,
-  description?: string | null,
-  open_date?: string | null,
-  close_date?: string | null,
-  associated_events?: {
-    ticker?: string | null,
-    is_yes_only?: boolean | null,
-    size_max?: number | null | null,
-    size_min?: number | null | null,
-    active_quoters?: string[] | null
-  }[] | null,
-  associated_event_tickers?: string[] | null,
-  is_ordered?: boolean | null,
-  is_single_market_per_event?: boolean | null,
-  is_all_yes?: boolean | null,
-  size_min?: number | null,
-  size_max?: number | null,
-  functional_description?: string | null,
-  price_level_structure?: string | null,
-  price_ranges?: {
-    start?: string | null,
-    end?: string | null,
-    step?: string | null
-  }[] | null,
-  allowed_leg_misses?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4749,31 +3384,6 @@ Create Order Group
 
 **Risk:** `write`
 
-```ts
-await corsair.kalshi.api.orderGroups.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subaccount` | `number` | No | Optional subaccount number to use for this order group (0 for primary, 1-63 for subaccounts). Subaccount-restricted API keys must omit this field or pass their locked subaccount. |
-| `contracts_limit` | `number` | No | Specifies the maximum number of contracts that can be matched within this group over a rolling 15-second window. Whole contracts only. Provide contracts_limit or contracts_limit_fp; if both provided they must match. |
-| `contracts_limit_fp` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `exchange_index` | `number` | No | Identifier for an exchange shard. Defaults to 0. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_group_id` | `string \| null` | No | The unique identifier for the created order group |
-| `subaccount` | `number \| null` | No | Subaccount number that owns the created order group (0 for primary, 1-63 for subaccounts). |
-| `exchange_index` | `number \| null` | No | Identifier for an exchange shard. |
-
-
-
 ---
 
 ### delete
@@ -4783,35 +3393,6 @@ await corsair.kalshi.api.orderGroups.create({});
 Delete Order Group
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.kalshi.api.orderGroups.delete({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_group_id` | `string` | Yes | Order group ID |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `exchange_index` | `number` | No | Identifier for an exchange shard. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-} | {
-  success: true
-}
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -4823,30 +3404,6 @@ Get Order Group
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.orderGroups.get({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_group_id` | `string` | Yes | Order group ID |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `is_auto_cancel_enabled` | `boolean \| null` | No | Whether auto-cancel is enabled for this order group |
-| `contracts_limit_fp` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `orders` | `string[] \| null` | No | List of order IDs that belong to this order group |
-| `exchange_index` | `number \| null` | No | Identifier for an exchange shard. |
-
-
-
 ---
 
 ### list
@@ -4856,40 +3413,6 @@ await corsair.kalshi.api.orderGroups.get({ order_group_id: '3fa85f64-5717-4562-b
 Get Order Groups
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.orderGroups.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_groups` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="order_groups full type">
-
-```ts
-{
-  id?: string | null,
-  contracts_limit_fp?: string | null,
-  is_auto_cancel_enabled?: boolean | null,
-  exchange_index?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4901,35 +3424,6 @@ Reset Order Group
 
 **Risk:** `write`
 
-```ts
-await corsair.kalshi.api.orderGroups.reset({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_group_id` | `string` | Yes | Order group ID |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `exchange_index` | `number` | No | Identifier for an exchange shard. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-} | {
-  success: true
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### trigger
@@ -4940,35 +3434,6 @@ Trigger Order Group
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.kalshi.api.orderGroups.trigger({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_group_id` | `string` | Yes | Order group ID |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `exchange_index` | `number` | No | Identifier for an exchange shard. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-} | {
-  success: true
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### updateLimit
@@ -4978,37 +3443,6 @@ await corsair.kalshi.api.orderGroups.trigger({ order_group_id: '3fa85f64-5717-45
 Change an order group's contract limit. If the group has already reached the new limit, Kalshi triggers it and cancels every resting order in the group
 
 **Risk:** `destructive`
-
-```ts
-await corsair.kalshi.api.orderGroups.updateLimit({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_group_id` | `string` | Yes | Order group ID |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `exchange_index` | `number` | No | Identifier for an exchange shard. |
-| `contracts_limit` | `number` | No | New maximum number of contracts that can be matched within this group over a rolling 15-second window. Whole contracts only. Provide contracts_limit or contracts_limit_fp; if both provided they must match. |
-| `contracts_limit_fp` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-} | {
-  success: true
-}
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -5022,46 +3456,6 @@ Change an existing order's price or size; a new price can fill at once. Spends r
 
 **Risk:** `destructive`
 
-```ts
-await corsair.kalshi.api.orders.amend({
-	order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-	ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
-	side: 'bid',
-	count: '10.00',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_id` | `string` | Yes | Order ID |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `ticker` | `string` | Yes | Market ticker |
-| `side` | `bid \| ask` | Yes | Side of the book for an order or trade. For event markets, this refers to the YES leg only: `bid` means buy YES, `ask` means sell YES. (Selling YES is economically equivalent to buying NO at `1 - price`, but this endpoint quotes everything from the YES side.) |
-| `price` | `string` | No | New limit price in fixed-point dollars. Omit to keep the resting price. Event markets reject an explicit "0.0000", which requests a price change. |
-| `count` | `string` | Yes | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `client_order_id` | `string` | No | The original client-specified order ID to be amended |
-| `updated_client_order_id` | `string` | No | The new client-specified order ID after amendment |
-| `expiration_time` | `number` | No | New Unix expiration timestamp in seconds. Omit to preserve the current expiry, or use 0 to remove it (good-till-canceled). A nonzero expiry must be in the future. For an expiry-only amendment, omit the price and send the current total quantity to preserve queue position. |
-| `exchange_index` | `number` | No | Exchange shard index. If omitted, auto-routes when ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by ticker. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_id` | `string \| null` | No | — |
-| `client_order_id` | `string \| null` | No | — |
-| `remaining_count` | `string \| null \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `fill_count` | `string \| null \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `average_fill_price` | `string \| null \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
-| `average_fee_paid` | `string \| null \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
-| `ts_ms` | `number \| null` | No | Matching engine timestamp at which the amend was processed, as Unix epoch milliseconds. |
-
-
-
 ---
 
 ### batchCancel
@@ -5071,61 +3465,6 @@ await corsair.kalshi.api.orders.amend({
 Cancel several resting orders in one request
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.kalshi.api.orders.batchCancel({
-	orders: [{ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orders` | `object[]` | Yes | An array of orders to cancel, each optionally specifying a subaccount. |
-
-<AccordionGroup>
-<Accordion title="orders full type">
-
-```ts
-{
-  order_id: string,
-  subaccount?: number,
-  exchange_index?: number,
-  market_ticker?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orders` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="orders full type">
-
-```ts
-{
-  order_id?: string | null,
-  client_order_id?: string | null | null,
-  reduced_by?: string | null,
-  ts_ms?: number | null | null,
-  error?: {
-    code?: string | null,
-    message?: string | null,
-    details?: string | null
-  } | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5137,80 +3476,6 @@ Place several orders in one request; each order that fails carries its own error
 
 **Risk:** `destructive`
 
-```ts
-await corsair.kalshi.api.orders.batchCreate({
-	orders: [{
-		ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
-		side: 'bid',
-		count: '10.00',
-		price: '0.5600',
-		time_in_force: 'good_till_canceled',
-	}],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orders` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="orders full type">
-
-```ts
-{
-  ticker: string,
-  client_order_id?: string,
-  side: bid | ask,
-  count: string,
-  price: string,
-  expiration_time?: number,
-  time_in_force: fill_or_kill | good_till_canceled | immediate_or_cancel,
-  post_only?: boolean,
-  self_trade_prevention_type: taker_at_cross | maker,
-  cancel_order_on_pause?: boolean,
-  reduce_only?: boolean,
-  subaccount?: number,
-  order_group_id?: string,
-  exchange_index?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orders` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="orders full type">
-
-```ts
-{
-  order_id?: string | null,
-  client_order_id?: string | null | null,
-  fill_count?: string | null | null,
-  remaining_count?: string | null | null,
-  average_fill_price?: string | null | null,
-  average_fee_paid?: string | null | null,
-  ts_ms?: number | null | null,
-  error?: {
-    code?: string | null,
-    message?: string | null,
-    details?: string | null
-  } | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### cancel
@@ -5220,32 +3485,6 @@ await corsair.kalshi.api.orders.batchCreate({
 Cancel a resting order's remaining contracts; a cancelled order can't be restored
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.kalshi.api.orders.cancel({ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', market_ticker: 'KXNBAGAME-26DEC06LACMIN-MIN' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_id` | `string` | Yes | Order ID |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `exchange_index` | `number` | No | Identifier for an exchange shard. |
-| `market_ticker` | `string` | Yes | Market ticker. Required for auto-routing when exchange_index is omitted or -1. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_id` | `string \| null` | No | — |
-| `client_order_id` | `string \| null` | No | — |
-| `reduced_by` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `ts_ms` | `number \| null` | No | Matching engine timestamp at which the cancellation was processed, as Unix epoch milliseconds. |
-
-
 
 ---
 
@@ -5257,26 +3496,6 @@ Cancel every resting order on the account, or only one subaccount's
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.kalshi.api.orders.cancelAll({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### create
@@ -5286,52 +3505,6 @@ await corsair.kalshi.api.orders.cancelAll({});
 Place an order. Spends real money when the environment is production. Kalshi keeps a separate balance per exchange shard (exchange_index: 0 default, 1 combos, 2 crypto and commodities, 3 tennis, baseball and basketball); an API order is paid only from the balance on its market's shard. If it fails with insufficient_balance, move cash to that shard first with portfolio.transfers.create
 
 **Risk:** `destructive`
-
-```ts
-await corsair.kalshi.api.orders.create({
-	ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
-	side: 'bid',
-	count: '10.00',
-	price: '0.5600',
-	time_in_force: 'good_till_canceled',
-	exchange_index: 3,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticker` | `string` | Yes | — |
-| `client_order_id` | `string` | No | Optional client-assigned ID, up to 64 characters from letters, digits and `_ - : + = /`. It must be unique per subaccount on the market's exchange shard while the order is open. See [Order Errors](/getting_started/order_errors#client-order-ids). |
-| `side` | `bid \| ask` | Yes | Side of the book for an order or trade. For event markets, this refers to the YES leg only: `bid` means buy YES, `ask` means sell YES. (Selling YES is economically equivalent to buying NO at `1 - price`, but this endpoint quotes everything from the YES side.) |
-| `count` | `string` | Yes | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `price` | `string` | Yes | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
-| `expiration_time` | `number` | No | Optional Unix timestamp in seconds for when the order expires. To place an expiring order, set `time_in_force` to `good_till_canceled` and provide this `expiration_time`. `GTT` is an internal execution type and is not a valid API value for `time_in_force`. The `immediate_or_cancel` time-in-force value cannot be combined with `expiration_time`. |
-| `time_in_force` | `fill_or_kill \| good_till_canceled \| immediate_or_cancel` | Yes | Specifies how long the order remains active. Use `good_till_canceled` with `expiration_time` for an order that should rest until a specific expiration time; without `expiration_time`, `good_till_canceled` is a true good-till-canceled order. `GTT` is not a valid API value. |
-| `post_only` | `boolean` | No | — |
-| `self_trade_prevention_type` | `taker_at_cross \| maker` | No | The self-trade prevention type for orders. `taker_at_cross` cancels the taker order when it would trade against another order from the same user; execution stops and any partial fills already matched are executed. `maker` cancels the resting maker order and continues matching. Defaults to "taker_at_cross". |
-| `cancel_order_on_pause` | `boolean` | No | If this flag is set to true, the order will be canceled if the order is open and trading on the exchange is paused for any reason. |
-| `reduce_only` | `boolean` | No | Specifies whether the order place count should be capped by the member's current position. Orders with reduce_only set to true will be rejected unless time_in_force is immediate_or_cancel. |
-| `subaccount` | `number` | No | The subaccount number to use for this order. 0 is the primary subaccount. Subaccount-restricted API keys must omit this field or pass their locked subaccount. |
-| `order_group_id` | `string` | No | The order group this order is part of |
-| `exchange_index` | `number` | No | Exchange shard index. If omitted, auto-routes when ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by ticker. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_id` | `string \| null` | No | — |
-| `client_order_id` | `string \| null` | No | — |
-| `fill_count` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `remaining_count` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `average_fill_price` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
-| `average_fee_paid` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
-| `ts_ms` | `number \| null` | No | Matching engine timestamp at which the order was processed, as Unix epoch milliseconds. |
-
-
 
 ---
 
@@ -5343,34 +3516,6 @@ Reduce the remaining size of a resting order without changing its price or queue
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.kalshi.api.orders.decrease({ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_id` | `string` | Yes | Order ID |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `reduce_by` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `reduce_to` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `exchange_index` | `number` | No | Exchange shard index. If omitted, auto-routes when market_ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by market ticker. |
-| `market_ticker` | `string` | No | Market ticker used for auto-routing when exchange_index is omitted or -1. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_id` | `string \| null` | No | — |
-| `client_order_id` | `string \| null` | No | — |
-| `remaining_count` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-| `ts_ms` | `number \| null` | No | Matching engine timestamp at which the decrease was processed, as Unix epoch milliseconds. |
-
-
-
 ---
 
 ### get
@@ -5380,63 +3525,6 @@ await corsair.kalshi.api.orders.decrease({ order_id: '3fa85f64-5717-4562-b3fc-2c
 Get a single order by ID
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.orders.get({ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_id` | `string` | Yes | Order ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="order full type">
-
-```ts
-{
-  order_id?: string | null,
-  user_id?: string | null,
-  client_order_id?: string | null,
-  ticker?: string | null,
-  side?: string | null,
-  action?: string | null,
-  outcome_side?: string | null,
-  book_side?: string | null,
-  type?: string | null,
-  status?: string | null,
-  yes_price_dollars?: string | null,
-  no_price_dollars?: string | null,
-  fill_count_fp?: string | null,
-  remaining_count_fp?: string | null,
-  initial_count_fp?: string | null,
-  taker_fill_cost_dollars?: string | null,
-  maker_fill_cost_dollars?: string | null,
-  taker_fees_dollars?: string | null,
-  maker_fees_dollars?: string | null,
-  expiration_time?: string | null | null,
-  created_time?: string | null | null,
-  last_update_time?: string | null | null,
-  self_trade_prevention_type?: string | null | null,
-  order_group_id?: string | null | null,
-  cancel_order_on_pause?: boolean | null,
-  subaccount_number?: number | null | null,
-  exchange_index?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5448,72 +3536,6 @@ List orders, optionally filtered by status, market or exchange shard
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.orders.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticker` | `string` | No | Filter by market ticker |
-| `event_ticker` | `string` | No | Event tickers to filter by, as a comma-separated list (maximum 100). Events with no markets return no orders. |
-| `min_ts` | `number` | No | Filter items after this Unix timestamp |
-| `max_ts` | `number` | No | Filter items before this Unix timestamp |
-| `status` | `string` | No | Filter by status. Possible values depend on the endpoint. |
-| `limit` | `number` | No | Number of results per page. Defaults to 100. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
-| `exchange_index` | `number` | No | Filter results by exchange shard. Omit to return results from all exchange shards. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orders` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="orders full type">
-
-```ts
-{
-  order_id?: string | null,
-  user_id?: string | null,
-  client_order_id?: string | null,
-  ticker?: string | null,
-  side?: string | null,
-  action?: string | null,
-  outcome_side?: string | null,
-  book_side?: string | null,
-  type?: string | null,
-  status?: string | null,
-  yes_price_dollars?: string | null,
-  no_price_dollars?: string | null,
-  fill_count_fp?: string | null,
-  remaining_count_fp?: string | null,
-  initial_count_fp?: string | null,
-  taker_fill_cost_dollars?: string | null,
-  maker_fill_cost_dollars?: string | null,
-  taker_fees_dollars?: string | null,
-  maker_fees_dollars?: string | null,
-  expiration_time?: string | null | null,
-  created_time?: string | null | null,
-  last_update_time?: string | null | null,
-  self_trade_prevention_type?: string | null | null,
-  order_group_id?: string | null | null,
-  cancel_order_on_pause?: boolean | null,
-  subaccount_number?: number | null | null,
-  exchange_index?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### queuePosition
@@ -5524,26 +3546,6 @@ Get Order Queue Position
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.orders.queuePosition({ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `order_id` | `string` | Yes | Order ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `queue_position_fp` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
-
-
-
 ---
 
 ### queuePositions
@@ -5553,41 +3555,6 @@ await corsair.kalshi.api.orders.queuePosition({ order_id: '3fa85f64-5717-4562-b3
 Get Queue Positions for Orders
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.orders.queuePositions({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `market_tickers` | `string` | No | Comma-separated list of market tickers to filter by |
-| `event_ticker` | `string` | No | Event ticker to filter by |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `queue_positions` | `object[] \| null` | No | Queue positions for all matching orders |
-
-<AccordionGroup>
-<Accordion title="queue_positions full type">
-
-```ts
-{
-  order_id?: string | null,
-  market_ticker?: string | null,
-  queue_position_fp?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5601,44 +3568,6 @@ Get the account balance and portfolio value. exchange_index narrows balance and 
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.portfolio.balance({ exchange_index: 3 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `exchange_index` | `number` | No | Identifier for an exchange shard. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `balance` | `number \| null` | No | Member's available balance in cents for the requested account and exchange index. It includes all exchange indexes when `exchange_index` is omitted. |
-| `balance_dollars` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
-| `portfolio_value` | `number \| null` | No | DEPRECATED: Member's portfolio value in cents, rounded down to a whole cent, for the requested account and exchange index. It includes all exchange indexes when `exchange_index` is omitted. Use `portfolio_value_dollars` instead. |
-| `portfolio_value_dollars` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
-| `updated_ts` | `number \| null` | No | Unix timestamp of the last update to the balance. |
-| `balance_breakdown` | `object[] \| null` | No | Balance for every exchange index, summed across all subaccounts, including zero balances. Unaffected by the `subaccount` and `exchange_index` parameters. Omitted when access is restricted to a subaccount. |
-
-<AccordionGroup>
-<Accordion title="balance_breakdown full type">
-
-```ts
-{
-  exchange_index?: number | null,
-  balance?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### creditHistory
@@ -5648,46 +3577,6 @@ await corsair.kalshi.api.portfolio.balance({ exchange_index: 3 });
 Get Credit History
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.portfolio.creditHistory({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Number of results per page. Defaults to 100. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-| `min_ts` | `number` | No | Filter items after this Unix timestamp |
-| `max_ts` | `number` | No | Filter items before this Unix timestamp |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `credits` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | Pagination cursor; empty when there are no more results. |
-
-<AccordionGroup>
-<Accordion title="credits full type">
-
-```ts
-{
-  credit_id?: string | null,
-  type?: string | null,
-  status?: string | null,
-  amount_dollars?: string | null,
-  reason?: string | null,
-  created_time?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5699,45 +3588,6 @@ Get Deposits
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.portfolio.deposits({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 500. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deposits` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="deposits full type">
-
-```ts
-{
-  id?: string | null,
-  status?: string | null,
-  type?: string | null,
-  amount_cents?: number | null,
-  fee_cents?: number | null,
-  created_ts?: number | null,
-  finalized_ts?: number | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### fills
@@ -5747,62 +3597,6 @@ await corsair.kalshi.api.portfolio.deposits({});
 List order fills for the account
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.portfolio.fills({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticker` | `string` | No | Filter by market ticker. Accepts a comma-separated list of up to 100 market tickers. |
-| `order_id` | `string` | No | Filter by order ID |
-| `min_ts` | `number` | No | Filter items after this Unix timestamp |
-| `max_ts` | `number` | No | Filter items before this Unix timestamp |
-| `limit` | `number` | No | Number of results per page. Defaults to 100. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
-| `exchange_index` | `number` | No | Filter results by exchange shard. Omit to return results from all exchange shards. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `fills` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="fills full type">
-
-```ts
-{
-  fill_id?: string | null,
-  exchange_index?: number | null,
-  trade_id?: string | null,
-  order_id?: string | null,
-  ticker?: string | null,
-  market_ticker?: string | null,
-  side?: string | null,
-  action?: string | null,
-  outcome_side?: string | null,
-  book_side?: string | null,
-  count_fp?: string | null,
-  yes_price_dollars?: string | null,
-  no_price_dollars?: string | null,
-  is_taker?: boolean | null,
-  created_time?: string | null,
-  fee_cost?: string | null,
-  subaccount_number?: number | null | null,
-  ts?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5814,69 +3608,6 @@ List market and event positions. Includes closed markets awaiting settlement and
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.portfolio.positions({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cursor` | `string` | No | Cursor returned by the previous page. Keep filters and sort_by unchanged while paginating. |
-| `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 100. |
-| `count_filter` | `string` | No | Comma-separated filters combined with OR: `position` (non-zero net contracts), `total_traded` (any contracts traded, including fully exited positions). Omit for no count filter. |
-| `settlement_status` | `unsettled \| settled \| all` | No | Filters settlement state, not trading status: `unsettled` (default), `settled` (not yet archived), or `all` (both live states). |
-| `sort_by` | `event_ticker` | No | Order event groups by ticker ascending. Omit to use the default ordering. |
-| `ticker` | `string` | No | Filter by market ticker |
-| `event_ticker` | `string` | No | Event ticker to filter by. Only a single event ticker is supported. |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
-| `exchange_index` | `number` | No | Filter results by exchange shard. Omit to return results from all exchange shards. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cursor` | `string \| null` | No | The Cursor represents a pointer to the next page of records in the pagination. Use the value returned here in the cursor query parameter for this end-point to get the next page containing limit records. An empty value of this field indicates there is no next page. |
-| `market_positions` | `object[] \| null` | No | List of market positions |
-| `event_positions` | `object[] \| null` | No | List of event positions |
-
-<AccordionGroup>
-<Accordion title="market_positions full type">
-
-```ts
-{
-  ticker?: string | null,
-  exchange_index?: number | null,
-  total_traded_dollars?: string | null,
-  position_fp?: string | null,
-  market_exposure_dollars?: string | null,
-  realized_pnl_dollars?: string | null,
-  fees_paid_dollars?: string | null,
-  last_updated_ts?: string | null,
-  netting_enabled?: boolean | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="event_positions full type">
-
-```ts
-{
-  event_ticker?: string | null,
-  total_cost_dollars?: string | null,
-  total_cost_shares_fp?: string | null,
-  event_exposure_dollars?: string | null,
-  realized_pnl_dollars?: string | null,
-  fees_paid_dollars?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### restingOrderValue
@@ -5886,35 +3617,6 @@ await corsair.kalshi.api.portfolio.positions({});
 Get Total Resting Order Value
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.portfolio.restingOrderValue({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `total_resting_order_value` | `number \| null` | No | DEPRECATED: Total value of resting orders in cents, rounded down to a whole cent. Use `total_resting_order_value_dollars` instead. |
-| `total_resting_order_value_dollars` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
-| `resting_order_value_breakdown` | `object[] \| null` | No | Total value of resting orders broken down by exchange index, with each balance expressed as a fixed-point dollar string. |
-
-<AccordionGroup>
-<Accordion title="resting_order_value_breakdown full type">
-
-```ts
-{
-  exchange_index?: number | null,
-  balance?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5926,57 +3628,6 @@ List settled positions for the account
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.portfolio.settlements({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Number of results per page. Defaults to 100. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-| `ticker` | `string` | No | Filter by market ticker |
-| `event_ticker` | `string` | No | Event ticker to filter by. Only a single event ticker is supported. |
-| `min_ts` | `number` | No | Filter items after this Unix timestamp |
-| `max_ts` | `number` | No | Filter items before this Unix timestamp |
-| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `settlements` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="settlements full type">
-
-```ts
-{
-  ticker?: string | null,
-  exchange_index?: number | null,
-  event_ticker?: string | null,
-  market_result?: string | null,
-  yes_count_fp?: string | null,
-  yes_total_cost_dollars?: string | null,
-  no_count_fp?: string | null,
-  no_total_cost_dollars?: string | null,
-  revenue?: number | null,
-  revenue_dollars?: string | null,
-  settled_time?: string | null,
-  fee_cost?: string | null,
-  value?: number | null | null,
-  value_dollars?: string | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### subaccounts.balances
@@ -5986,35 +3637,6 @@ await corsair.kalshi.api.portfolio.settlements({});
 Get All Subaccount Balances
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.portfolio.subaccounts.balances({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subaccount_balances` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="subaccount_balances full type">
-
-```ts
-{
-  subaccount_number?: number | null,
-  exchange_index?: number | null,
-  balance?: string | null,
-  updated_ts?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6026,26 +3648,6 @@ Create Subaccount
 
 **Risk:** `write`
 
-```ts
-await corsair.kalshi.api.portfolio.subaccounts.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `exchange_index` | `number` | No | Identifier for an exchange shard. Defaults to 0 if unspecified. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subaccount_number` | `number \| null` | No | The sequential number assigned to this subaccount (1-63). |
-
-
-
 ---
 
 ### subaccounts.getNetting
@@ -6055,34 +3657,6 @@ await corsair.kalshi.api.portfolio.subaccounts.create({});
 Get Subaccount Netting
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.portfolio.subaccounts.getNetting({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `netting_configs` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="netting_configs full type">
-
-```ts
-{
-  subaccount_number?: number | null,
-  enabled?: boolean | null,
-  exchange_index?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6094,44 +3668,6 @@ Get Subaccount Transfers
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.portfolio.subaccounts.listTransfers({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Number of results per page. Defaults to 100. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transfers` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | Cursor for the next page of results. |
-
-<AccordionGroup>
-<Accordion title="transfers full type">
-
-```ts
-{
-  transfer_id?: string | null,
-  from_subaccount?: number | null,
-  to_subaccount?: number | null,
-  amount_cents?: number | null,
-  created_ts?: number | null,
-  exchange_index?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### subaccounts.transfer
@@ -6141,30 +3677,6 @@ await corsair.kalshi.api.portfolio.subaccounts.listTransfers({});
 Move cash between subaccounts on one exchange shard. amount_cents is in cents (not centicents)
 
 **Risk:** `write`
-
-```ts
-await corsair.kalshi.api.portfolio.subaccounts.transfer({
-	client_transfer_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-	from_subaccount: 1,
-	to_subaccount: 1,
-	amount_cents: 1,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `client_transfer_id` | `string` | Yes | Unique client-provided transfer ID for idempotency. |
-| `from_subaccount` | `number` | Yes | Source subaccount number (0 for primary, 1-63 for numbered subaccounts). |
-| `to_subaccount` | `number` | Yes | Destination subaccount number (0 for primary, 1-63 for numbered subaccounts). |
-| `amount_cents` | `number` | Yes | Amount to transfer in cents. |
-| `exchange_index` | `number` | No | Identifier for an exchange shard. Defaults to 0 if unspecified. |
-
-
-
-**Output:** _empty object_
-
 
 ---
 
@@ -6176,27 +3688,6 @@ Update Subaccount Netting
 
 **Risk:** `write`
 
-```ts
-await corsair.kalshi.api.portfolio.subaccounts.updateNetting({ subaccount_number: 1, enabled: true });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subaccount_number` | `number` | Yes | Subaccount number (0 for primary, 1-63 for subaccounts). |
-| `enabled` | `boolean` | Yes | Whether netting is enabled for this subaccount. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### targetAllocation.get
@@ -6206,34 +3697,6 @@ await corsair.kalshi.api.portfolio.subaccounts.updateNetting({ subaccount_number
 Get the target split of cash across exchange shards Kalshi rebalances to, if one is set
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.portfolio.targetAllocation.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `allocations` | `object[] \| null` | No | — |
-| `resting_margin_reservation` | `string \| null` | No | Collateral an automatic rebalance leaves behind for resting orders. `none` reserves no collateral for resting orders. `max` reserves the largest single market-side commitment. `sum` reserves the summed margin of every resting order. |
-
-<AccordionGroup>
-<Accordion title="allocations full type">
-
-```ts
-{
-  exchange_index?: number | null,
-  percent?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6245,48 +3708,6 @@ Set the percent of cash Kalshi keeps on each exchange shard (must add up to 100)
 
 **Risk:** `write`
 
-```ts
-await corsair.kalshi.api.portfolio.targetAllocation.set({
-	allocations: [{ exchange_index: 0, percent: 60 }, { exchange_index: 3, percent: 40 }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `allocations` | `object[]` | Yes | — |
-| `resting_margin_reservation` | `none \| max \| sum` | No | Defaults to `sum` when omitted. |
-
-<AccordionGroup>
-<Accordion title="allocations full type">
-
-```ts
-{
-  exchange_index: number,
-  percent: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-} | {
-  success: true
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### transfers.create
@@ -6296,40 +3717,6 @@ await corsair.kalshi.api.portfolio.targetAllocation.set({
 Move cash between exchange shards of your own account (Kalshi calls it an intra account transfer), e.g. from shard 0 to shard 3 before trading basketball markets. amount is in centicents: $1 = 10000. The transfer completes asynchronously; check it with portfolio.transfers.get
 
 **Risk:** `write`
-
-```ts
-await corsair.kalshi.api.portfolio.transfers.create({
-	source: 'event_contract',
-	destination: 'event_contract',
-	amount: 250000,
-	source_exchange_shard: 0,
-	destination_exchange_shard: 3,
-	client_transfer_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `client_transfer_id` | `string` | No | Client ID for duplicate prevention. Reuse only to retry the same request: if a transfer from the same source exchange instance and shard was already accepted with this ID, the request returns 409 and creates no new transfer. The returned transfer_id is always generated by Kalshi. Only supported for primary accounts. Transfers involving numbered subaccounts reject this field. If omitted, each request creates a new transfer. |
-| `source` | `event_contract \| margined` | Yes | The exchange instance type |
-| `destination` | `event_contract \| margined` | Yes | The exchange instance type |
-| `amount` | `number` | Yes | The amount to transfer in centicents |
-| `source_exchange_shard` | `number` | No | Source exchange shard index (default 0) |
-| `destination_exchange_shard` | `number` | No | Destination exchange shard index (default 0) |
-| `source_subaccount` | `number` | No | Source subaccount number (default 0 for the primary account). Only supported for event contract to event contract transfers. |
-| `destination_subaccount` | `number` | No | Destination subaccount number (default 0 for the primary account). Only supported for event contract to event contract transfers. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transfer_id` | `string \| null` | No | The ID of the transfer that was created |
-
-
 
 ---
 
@@ -6341,45 +3728,6 @@ Get one transfer between exchange shards, with its status (pending, complete or 
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.portfolio.transfers.get({ transfer_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transfer_id` | `string` | Yes | Transfer id returned by creation endpoint |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transfer` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="transfer full type">
-
-```ts
-{
-  transfer_id?: string | null,
-  client_transfer_id?: string | null,
-  source?: string | null,
-  destination?: string | null,
-  source_exchange_shard?: number | null,
-  destination_exchange_shard?: number | null,
-  amount?: string | null,
-  status?: string | null,
-  created_ts?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### transfers.list
@@ -6390,47 +3738,6 @@ List transfers between exchange shards, newest first
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.portfolio.transfers.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 500. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transfers` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | Cursor for the next page of results. Omitted when there are no further pages. |
-
-<AccordionGroup>
-<Accordion title="transfers full type">
-
-```ts
-{
-  transfer_id?: string | null,
-  client_transfer_id?: string | null,
-  source?: string | null,
-  destination?: string | null,
-  source_exchange_shard?: number | null,
-  destination_exchange_shard?: number | null,
-  amount?: string | null,
-  status?: string | null,
-  created_ts?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### withdrawals
@@ -6440,45 +3747,6 @@ await corsair.kalshi.api.portfolio.transfers.list({});
 Get Withdrawals
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.portfolio.withdrawals({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 500. |
-| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `withdrawals` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="withdrawals full type">
-
-```ts
-{
-  id?: string | null,
-  status?: string | null,
-  type?: string | null,
-  amount_cents?: number | null,
-  fee_cents?: number | null,
-  created_ts?: number | null,
-  finalized_ts?: number | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6492,36 +3760,6 @@ Get Filters for Sports
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.search.filtersBySport({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `filters_by_sports` | `object \| null` | No | Mapping of sports to their filter details |
-| `sport_ordering` | `string[] \| null` | No | Ordered list of sports for display |
-
-<AccordionGroup>
-<Accordion title="filters_by_sports full type">
-
-```ts
-Record<string, {
-  scopes?: string[] | null,
-  competitions?: Record<string, {
-    scopes?: string[] | null
-  }> | null
-}> | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### tagsByCategories
@@ -6531,21 +3769,6 @@ Record<string, {
 Get Tags for Series Categories
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.search.tagsByCategories({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `tags_by_categories` | `Record<string, string[] \| null> \| null` | No | Mapping of series categories to their associated tags |
-
-
 
 ---
 
@@ -6559,42 +3782,6 @@ Get Series Fee Changes
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.series.feeChanges({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `series_ticker` | `string` | No | — |
-| `show_historical` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `series_fee_change_arr` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="series_fee_change_arr full type">
-
-```ts
-{
-  id?: string | null,
-  series_ticker?: string | null,
-  fee_type?: string | null,
-  fee_multiplier?: number | null,
-  scheduled_ts?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### get
@@ -6605,57 +3792,6 @@ Get a series by ticker
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.series.get({ series_ticker: 'KXNBAGAME' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `series_ticker` | `string` | Yes | The ticker of the series to retrieve |
-| `include_volume` | `boolean` | No | If true, includes the total volume traded across all events in this series. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `series` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="series full type">
-
-```ts
-{
-  ticker?: string | null,
-  frequency?: string | null,
-  title?: string | null,
-  category?: string | null,
-  categories?: string[] | null,
-  tags?: string[] | null | null,
-  settlement_sources?: {
-    name?: string | null,
-    url?: string | null
-  }[] | null | null,
-  contract_url?: string | null,
-  contract_terms_url?: string | null,
-  product_metadata?: {
-  } | null | null,
-  fee_type?: string | null,
-  fee_multiplier?: number | null,
-  additional_prohibitions?: string[] | null | null,
-  volume_fp?: string | null,
-  last_updated_ts?: string | null,
-  exchange_index?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -6665,60 +3801,6 @@ await corsair.kalshi.api.series.get({ series_ticker: 'KXNBAGAME' });
 List event series, optionally by category or tags
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.series.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `category` | `string` | No | Return series whose `categories` list contains this value. A series can have more than one discovery category, so the `category` field of a returned series (its primary category) may differ from the filter value. Matching is exact and case-sensitive. |
-| `tags` | `string` | No | — |
-| `include_product_metadata` | `boolean` | No | — |
-| `include_volume` | `boolean` | No | If true, includes the total volume traded across all events in each series. |
-| `min_updated_ts` | `number` | No | Filter series with metadata updated after this Unix timestamp (in seconds). Use this to efficiently poll for changes. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `series` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="series full type">
-
-```ts
-{
-  ticker?: string | null,
-  frequency?: string | null,
-  title?: string | null,
-  category?: string | null,
-  categories?: string[] | null,
-  tags?: string[] | null | null,
-  settlement_sources?: {
-    name?: string | null,
-    url?: string | null
-  }[] | null | null,
-  contract_url?: string | null,
-  contract_terms_url?: string | null,
-  product_metadata?: {
-  } | null | null,
-  fee_type?: string | null,
-  fee_multiplier?: number | null,
-  additional_prohibitions?: string[] | null | null,
-  volume_fp?: string | null,
-  last_updated_ts?: string | null,
-  exchange_index?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6732,44 +3814,6 @@ Get Structured Target
 
 **Risk:** `read`
 
-```ts
-await corsair.kalshi.api.structuredTargets.get({ structured_target_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `structured_target_id` | `string` | Yes | Structured target ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `structured_target` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="structured_target full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  type?: string | null,
-  details?: {
-  } | null,
-  source_id?: string | null,
-  source_ids?: Record<string, string> | null,
-  last_updated_ts?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -6779,49 +3823,6 @@ await corsair.kalshi.api.structuredTargets.get({ structured_target_id: '3fa85f64
 Get Structured Targets
 
 **Risk:** `read`
-
-```ts
-await corsair.kalshi.api.structuredTargets.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ids` | `string[]` | No | Filter by specific structured target IDs. Pass multiple IDs by repeating the parameter (e.g. `?ids=uuid1&ids=uuid2`). |
-| `type` | `string` | No | Filter by structured target type |
-| `competition` | `string` | No | Filter by competition. Matches against the league, conference, division, or tour in the structured target details, or any entry in the details leagues array. |
-| `page_size` | `number` | No | Number of items per page (min 1, max 2000, default 100) |
-| `cursor` | `string` | No | Pagination cursor |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `structured_targets` | `object[] \| null` | No | — |
-| `cursor` | `string \| null` | No | Pagination cursor for the next page. Empty if there are no more results. |
-
-<AccordionGroup>
-<Accordion title="structured_targets full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  type?: string | null,
-  details?: {
-  } | null,
-  source_id?: string | null,
-  source_ids?: Record<string, string> | null,
-  last_updated_ts?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 

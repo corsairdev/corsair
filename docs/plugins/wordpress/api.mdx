@@ -8,6 +8,10 @@ description: "API reference for the WordPress plugin in Corsair: every `wordpres
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 104 of WordPress's 209 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Abilities
 
 ### categories.get
@@ -346,7 +350,7 @@ await corsair.wordpress.api.blockEditor.export({});
 
 Get (or create) the navigation menu the editor falls back to when a Navigation block has none
 
-**Risk:** `read`
+**Risk:** `write`
 
 ```ts
 await corsair.wordpress.api.blockEditor.navigationFallback({});
@@ -3959,48 +3963,6 @@ List pages, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.pages.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `after` | `string` | No | Limit response to posts published after a given ISO8601 compliant date. |
-| `modified_after` | `string` | No | Limit response to posts modified after a given ISO8601 compliant date. |
-| `author` | `number[]` | No | Limit result set to posts assigned to specific authors. |
-| `author_exclude` | `number[]` | No | Ensure result set excludes posts assigned to specific authors. |
-| `before` | `string` | No | Limit response to posts published before a given ISO8601 compliant date. |
-| `modified_before` | `string` | No | Limit response to posts modified before a given ISO8601 compliant date. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-| `menu_order` | `number` | No | Limit result set to posts with a specific menu_order value. |
-| `search_semantics` | `exact` | No | How to interpret the search input. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `author \| date \| id \| include \| modified \| parent \| relevance \| slug \| include_slugs \| title \| menu_order` | No | Sort collection by post attribute. |
-| `parent` | `number[]` | No | Limit result set to items with particular parent IDs. |
-| `parent_exclude` | `number[]` | No | Limit result set to all items except those of a particular parent ID. |
-| `search_columns` | `(post_title \| post_content \| post_excerpt)[]` | No | Array of column names to be searched. |
-| `slug` | `string[]` | No | Limit result set to posts with one or more specific slugs. |
-| `status` | `(publish \| future \| draft \| pending \| private \| trash \| auto-draft \| inherit \| request-pending \| request-confirmed \| request-failed \| request-completed \| any)[]` | No | Limit result set to posts assigned one or more statuses. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### revisions.delete
@@ -4010,23 +3972,6 @@ await corsair.wordpress.api.pages.list({});
 Delete a revision; WordPress needs force true for this type, which deletes it permanently
 
 **Risk:** `destructive`
-
-```ts
-await corsair.wordpress.api.pages.revisions.delete({ parent: 12, id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `number` | Yes | The ID for the parent of the revision. |
-| `id` | `number` | Yes | Unique identifier for the revision. |
-| `force` | `boolean` | No | Required to be true, as revisions do not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
 
 ---
 
@@ -4038,23 +3983,6 @@ Get one revision of a page
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.pages.revisions.get({ parent: 12, id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `number` | Yes | The ID for the parent of the revision. |
-| `id` | `number` | Yes | Unique identifier for the revision. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### revisions.list
@@ -4065,36 +3993,6 @@ List the revisions of a page, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.pages.revisions.list({ parent: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `number` | Yes | The ID for the parent of the revision. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `date \| id \| include \| relevance \| slug \| include_slugs \| title` | No | Sort collection by object attribute. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### update
@@ -4104,75 +4002,6 @@ await corsair.wordpress.api.pages.revisions.list({ parent: 12 });
 Update a page: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.pages.update({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the post. |
-| `date` | `string \| null` | No | The date the post was published, in the site's timezone. |
-| `date_gmt` | `string \| null` | No | The date the post was published, as GMT. |
-| `slug` | `string` | No | An alphanumeric identifier for the post unique to its type. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | A named status for the post. |
-| `password` | `string` | No | A password to protect access to the content and excerpt. |
-| `parent` | `number` | No | The ID for the parent of the post. |
-| `title` | `string \| object` | No | The title for the post. A string, or `{ raw }`. |
-| `content` | `string \| object` | No | The content for the post. A string, or `{ raw }`. |
-| `author` | `number` | No | The ID for the author of the post. |
-| `excerpt` | `string \| object` | No | The excerpt for the post. A string, or `{ raw }`. |
-| `featured_media` | `number` | No | The ID of the featured media for the post. |
-| `comment_status` | `open \| closed` | No | Whether or not comments are open on the post. |
-| `ping_status` | `open \| closed` | No | Whether or not the post can be pinged. |
-| `menu_order` | `number` | No | The order of the post in relation to other posts. |
-| `meta` | `object` | No | Meta fields. |
-| `template` | `string` | No | The theme file to use to display the post. |
-
-<AccordionGroup>
-<Accordion title="title full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="content full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="excerpt full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```ts
-{
-  footnotes?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4186,34 +4015,6 @@ Create a pattern category
 
 **Risk:** `write`
 
-```ts
-await corsair.wordpress.api.patternCategories.create({ name: 'core/latest-posts' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `description` | `string` | No | HTML description of the term. |
-| `name` | `string` | Yes | HTML title for the term. |
-| `slug` | `string` | No | An alphanumeric identifier for the term unique to its type. |
-| `meta` | `object` | No | Meta fields. |
-
-<AccordionGroup>
-<Accordion title="meta full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### delete
@@ -4223,22 +4024,6 @@ await corsair.wordpress.api.patternCategories.create({ name: 'core/latest-posts'
 Delete a pattern category; WordPress needs force true for this type, which deletes it permanently
 
 **Risk:** `destructive`
-
-```ts
-await corsair.wordpress.api.patternCategories.delete({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the term. |
-| `force` | `boolean` | No | Required to be true, as terms do not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
 
 ---
 
@@ -4250,22 +4035,6 @@ Get one pattern category
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.patternCategories.get({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the term. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -4276,38 +4045,6 @@ List pattern categories, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.patternCategories.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `id \| include \| name \| slug \| include_slugs \| term_group \| description \| count` | No | Sort collection by term attribute. |
-| `hide_empty` | `boolean` | No | Whether to hide terms not assigned to any posts. |
-| `post` | `number` | No | Limit result set to terms assigned to a specific post. |
-| `slug` | `string[]` | No | Limit result set to terms with one or more specific slugs. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### update
@@ -4317,35 +4054,6 @@ await corsair.wordpress.api.patternCategories.list({});
 Update a pattern category: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.patternCategories.update({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the term. |
-| `description` | `string` | No | HTML description of the term. |
-| `name` | `string` | No | HTML title for the term. |
-| `slug` | `string` | No | An alphanumeric identifier for the term unique to its type. |
-| `meta` | `object` | No | Meta fields. |
-
-<AccordionGroup>
-<Accordion title="meta full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4359,36 +4067,6 @@ Search the WordPress.org pattern directory
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.patternDirectory.search({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `category` | `number` | No | Limit results to those matching a category ID. |
-| `keyword` | `number` | No | Limit results to those matching a keyword ID. |
-| `slug` | `any[]` | No | Limit results to those matching a pattern (slug). |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `author \| date \| id \| include \| modified \| parent \| relevance \| slug \| include_slugs \| title \| favorite_count` | No | Sort collection by post attribute. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ## Plugins
@@ -4401,22 +4079,6 @@ Delete an inactive plugin's files from the site
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.plugins.delete({ plugin: 'akismet/akismet' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `plugin` | `string` | Yes | The plugin file without `.php`, for example `akismet/akismet`. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### get
@@ -4426,22 +4088,6 @@ await corsair.wordpress.api.plugins.delete({ plugin: 'akismet/akismet' });
 Get one plugin
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.plugins.get({ plugin: 'akismet/akismet' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `plugin` | `string` | Yes | The plugin file without `.php`, for example `akismet/akismet`. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4453,22 +4099,6 @@ Install a plugin from the WordPress.org directory by its slug, optionally activa
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.plugins.install({ slug: 'akismet', status: 'inactive' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | WordPress.org plugin directory slug. |
-| `status` | `inactive \| active` | No | The plugin activation status. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -4479,23 +4109,6 @@ List plugins
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.plugins.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `status` | `(inactive \| active)[]` | No | Limits results to plugins with the given status. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### update
@@ -4505,23 +4118,6 @@ await corsair.wordpress.api.plugins.list({});
 Activate or deactivate an installed plugin (status active, inactive or network-active)
 
 **Risk:** `destructive`
-
-```ts
-await corsair.wordpress.api.plugins.update({ plugin: 'akismet/akismet', status: 'active' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `plugin` | `string` | Yes | The plugin file without `.php`, for example `akismet/akismet`. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `status` | `inactive \| active` | No | The plugin activation status. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4535,78 +4131,6 @@ Create a autosave for a post
 
 **Risk:** `write`
 
-```ts
-await corsair.wordpress.api.posts.autosaves.create({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier of the record. |
-| `parent` | `number` | No | The ID for the parent of the autosave. |
-| `date` | `string \| null` | No | The date the post was published, in the site's timezone. |
-| `date_gmt` | `string \| null` | No | The date the post was published, as GMT. |
-| `slug` | `string` | No | An alphanumeric identifier for the post unique to its type. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | A named status for the post. |
-| `password` | `string` | No | A password to protect access to the content and excerpt. |
-| `title` | `string \| object` | No | The title for the post. A string, or `{ raw }`. |
-| `content` | `string \| object` | No | The content for the post. A string, or `{ raw }`. |
-| `author` | `number` | No | The ID for the author of the post. |
-| `excerpt` | `string \| object` | No | The excerpt for the post. A string, or `{ raw }`. |
-| `featured_media` | `number` | No | The ID of the featured media for the post. |
-| `comment_status` | `open \| closed` | No | Whether or not comments are open on the post. |
-| `ping_status` | `open \| closed` | No | Whether or not the post can be pinged. |
-| `format` | `standard \| aside \| chat \| gallery \| link \| image \| quote \| status \| video \| audio` | No | The format for the post. |
-| `meta` | `object` | No | Meta fields. |
-| `sticky` | `boolean` | No | Whether or not the post should be treated as sticky. |
-| `template` | `string` | No | The theme file to use to display the post. |
-| `categories` | `number[]` | No | The terms assigned to the post in the category taxonomy. |
-| `tags` | `number[]` | No | The terms assigned to the post in the post_tag taxonomy. |
-
-<AccordionGroup>
-<Accordion title="title full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="content full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="excerpt full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```ts
-{
-  footnotes?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### autosaves.get
@@ -4616,23 +4140,6 @@ string | {
 Get one autosave of a post
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.posts.autosaves.get({ parent: 12, id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `number` | Yes | The ID for the parent of the autosave. |
-| `id` | `number` | Yes | The ID for the autosave. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4644,23 +4151,6 @@ List the autosaves of a post
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.posts.autosaves.list({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier of the record. |
-| `parent` | `number` | No | The ID for the parent of the autosave. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### create
@@ -4670,81 +4160,6 @@ await corsair.wordpress.api.posts.autosaves.list({ id: 12 });
 Create a post
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.posts.create({
-	title: 'Launch notes',
-	content: '<p>What shipped this week.</p>',
-	status: 'draft',
-	categories: [1],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `date` | `string \| null` | No | The date the post was published, in the site's timezone. |
-| `date_gmt` | `string \| null` | No | The date the post was published, as GMT. |
-| `slug` | `string` | No | An alphanumeric identifier for the post unique to its type. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | A named status for the post. |
-| `password` | `string` | No | A password to protect access to the content and excerpt. |
-| `title` | `string \| object` | No | The title for the post. A string, or `{ raw }`. |
-| `content` | `string \| object` | No | The content for the post. A string, or `{ raw }`. |
-| `author` | `number` | No | The ID for the author of the post. |
-| `excerpt` | `string \| object` | No | The excerpt for the post. A string, or `{ raw }`. |
-| `featured_media` | `number` | No | The ID of the featured media for the post. |
-| `comment_status` | `open \| closed` | No | Whether or not comments are open on the post. |
-| `ping_status` | `open \| closed` | No | Whether or not the post can be pinged. |
-| `format` | `standard \| aside \| chat \| gallery \| link \| image \| quote \| status \| video \| audio` | No | The format for the post. |
-| `meta` | `object` | No | Meta fields. |
-| `sticky` | `boolean` | No | Whether or not the post should be treated as sticky. |
-| `template` | `string` | No | The theme file to use to display the post. |
-| `categories` | `number[]` | No | The terms assigned to the post in the category taxonomy. |
-| `tags` | `number[]` | No | The terms assigned to the post in the post_tag taxonomy. |
-
-<AccordionGroup>
-<Accordion title="title full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="content full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="excerpt full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```ts
-{
-  footnotes?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4756,22 +4171,6 @@ Delete a post; without force true it goes to the trash
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.posts.delete({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the post. |
-| `force` | `boolean` | No | Whether to bypass Trash and force deletion. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### get
@@ -4781,24 +4180,6 @@ await corsair.wordpress.api.posts.delete({ id: 12 });
 Get one post
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.posts.get({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the post. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `excerpt_length` | `number` | No | Override the default excerpt length. |
-| `password` | `string` | No | The password for the post if it is password protected. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -4810,112 +4191,6 @@ List posts, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.posts.list({
-	per_page: 5,
-	status: ['publish'],
-	orderby: 'date',
-	order: 'desc',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `after` | `string` | No | Limit response to posts published after a given ISO8601 compliant date. |
-| `modified_after` | `string` | No | Limit response to posts modified after a given ISO8601 compliant date. |
-| `author` | `number[]` | No | Limit result set to posts assigned to specific authors. |
-| `author_exclude` | `number[]` | No | Ensure result set excludes posts assigned to specific authors. |
-| `before` | `string` | No | Limit response to posts published before a given ISO8601 compliant date. |
-| `modified_before` | `string` | No | Limit response to posts modified before a given ISO8601 compliant date. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-| `search_semantics` | `exact` | No | How to interpret the search input. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `author \| date \| id \| include \| modified \| parent \| relevance \| slug \| include_slugs \| title` | No | Sort collection by post attribute. |
-| `search_columns` | `(post_title \| post_content \| post_excerpt)[]` | No | Array of column names to be searched. |
-| `slug` | `string[]` | No | Limit result set to posts with one or more specific slugs. |
-| `status` | `(publish \| future \| draft \| pending \| private \| trash \| auto-draft \| inherit \| request-pending \| request-confirmed \| request-failed \| request-completed \| any)[]` | No | Limit result set to posts assigned one or more statuses. |
-| `tax_relation` | `AND \| OR` | No | Limit result set based on relationship between multiple taxonomies. |
-| `categories` | `number[] \| object` | No | Limit result set to items with specific terms assigned in the categories taxonomy. |
-| `categories_exclude` | `number[] \| object` | No | Limit result set to items except those with specific terms assigned in the categories taxonomy. |
-| `tags` | `number[] \| object` | No | Limit result set to items with specific terms assigned in the tags taxonomy. |
-| `tags_exclude` | `number[] \| object` | No | Limit result set to items except those with specific terms assigned in the tags taxonomy. |
-| `sticky` | `boolean` | No | Limit result set to items that are sticky. |
-| `ignore_sticky` | `boolean` | No | Whether to ignore sticky posts or not. |
-| `format` | `(standard \| aside \| chat \| gallery \| link \| image \| quote \| status \| video \| audio)[]` | No | Limit result set to items assigned one or more given formats. |
-
-<AccordionGroup>
-<Accordion title="categories full type">
-
-```ts
-number[] | {
-  terms?: number[],
-  include_children?: boolean,
-  operator?: AND | OR
-} | number[] | {
-  terms?: number[],
-  include_children?: boolean,
-  operator?: AND | OR
-}
-```
-</Accordion>
-
-<Accordion title="categories_exclude full type">
-
-```ts
-number[] | {
-  terms?: number[],
-  include_children?: boolean
-} | number[] | {
-  terms?: number[],
-  include_children?: boolean
-}
-```
-</Accordion>
-
-<Accordion title="tags full type">
-
-```ts
-number[] | {
-  terms?: number[],
-  operator?: AND | OR
-} | number[] | {
-  terms?: number[],
-  operator?: AND | OR
-}
-```
-</Accordion>
-
-<Accordion title="tags_exclude full type">
-
-```ts
-number[] | {
-  terms?: number[]
-} | number[] | {
-  terms?: number[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### revisions.delete
@@ -4925,23 +4200,6 @@ number[] | {
 Delete a revision; WordPress needs force true for this type, which deletes it permanently
 
 **Risk:** `destructive`
-
-```ts
-await corsair.wordpress.api.posts.revisions.delete({ parent: 12, id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `number` | Yes | The ID for the parent of the revision. |
-| `id` | `number` | Yes | Unique identifier for the revision. |
-| `force` | `boolean` | No | Required to be true, as revisions do not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
 
 ---
 
@@ -4953,23 +4211,6 @@ Get one revision of a post
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.posts.revisions.get({ parent: 12, id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `number` | Yes | The ID for the parent of the revision. |
-| `id` | `number` | Yes | Unique identifier for the revision. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### revisions.list
@@ -4980,36 +4221,6 @@ List the revisions of a post, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.posts.revisions.list({ parent: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `number` | Yes | The ID for the parent of the revision. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `date \| id \| include \| relevance \| slug \| include_slugs \| title` | No | Sort collection by object attribute. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### update
@@ -5019,77 +4230,6 @@ await corsair.wordpress.api.posts.revisions.list({ parent: 12 });
 Update a post: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.posts.update({ id: 12, status: 'publish' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the post. |
-| `date` | `string \| null` | No | The date the post was published, in the site's timezone. |
-| `date_gmt` | `string \| null` | No | The date the post was published, as GMT. |
-| `slug` | `string` | No | An alphanumeric identifier for the post unique to its type. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | A named status for the post. |
-| `password` | `string` | No | A password to protect access to the content and excerpt. |
-| `title` | `string \| object` | No | The title for the post. A string, or `{ raw }`. |
-| `content` | `string \| object` | No | The content for the post. A string, or `{ raw }`. |
-| `author` | `number` | No | The ID for the author of the post. |
-| `excerpt` | `string \| object` | No | The excerpt for the post. A string, or `{ raw }`. |
-| `featured_media` | `number` | No | The ID of the featured media for the post. |
-| `comment_status` | `open \| closed` | No | Whether or not comments are open on the post. |
-| `ping_status` | `open \| closed` | No | Whether or not the post can be pinged. |
-| `format` | `standard \| aside \| chat \| gallery \| link \| image \| quote \| status \| video \| audio` | No | The format for the post. |
-| `meta` | `object` | No | Meta fields. |
-| `sticky` | `boolean` | No | Whether or not the post should be treated as sticky. |
-| `template` | `string` | No | The theme file to use to display the post. |
-| `categories` | `number[]` | No | The terms assigned to the post in the category taxonomy. |
-| `tags` | `number[]` | No | The terms assigned to the post in the post_tag taxonomy. |
-
-<AccordionGroup>
-<Accordion title="title full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="content full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="excerpt full type">
-
-```ts
-string | {
-  raw?: string
-}
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```ts
-{
-  footnotes?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5103,25 +4243,6 @@ GET any route on the site's REST API, such as a custom post type (`wp/v2/book`) 
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.rest.get({
-	route: 'wp/v2/book',
-	query: { per_page: 5 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `route` | `string` | Yes | The route under /wp-json, without a leading slash: `wp/v2/product`, `wp/v2/book/12`, `yoast/v1/get_head`, `acf/v3/options`. |
-| `query` | `Record<string, any>` | No | Query string parameters, sent as given (lists as `key[]`, objects as `key[sub]`). |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### send
@@ -5131,28 +4252,6 @@ await corsair.wordpress.api.rest.get({
 POST, PUT, PATCH or DELETE any route on the site's REST API (a custom post type, another plugin's route); returns the JSON as is
 
 **Risk:** `destructive`
-
-```ts
-await corsair.wordpress.api.rest.send({
-	route: 'wp/v2/book',
-	method: 'POST',
-	body: { title: 'Dune', status: 'draft' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `route` | `string` | Yes | The route under /wp-json, without a leading slash: `wp/v2/product`, `wp/v2/book/12`, `yoast/v1/get_head`, `acf/v3/options`. |
-| `method` | `POST \| PUT \| PATCH \| DELETE` | No | The HTTP method. Default POST. |
-| `query` | `Record<string, any>` | No | Query string parameters, sent as given (lists as `key[]`, objects as `key[sub]`). |
-| `body` | `Record<string, any>` | No | The JSON body. |
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -5166,34 +4265,6 @@ Search posts, terms or post formats across types, one page at a time: title, URL
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.search.query({ search: 'release notes', type: 'post', per_page: 5 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `type` | `post \| term \| post-format` | No | Limit results to items of an object type. |
-| `subtype` | `(post \| page \| category \| post_tag \| any)[]` | No | Limit results to items of one or more object subtypes. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ## Settings
@@ -5206,16 +4277,6 @@ Get the site's settings: title, tagline, URL, admin email, timezone, date and ti
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.settings.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### update
@@ -5225,40 +4286,6 @@ await corsair.wordpress.api.settings.get({});
 Update site settings: only the settings you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.settings.update({ title: 'Corsair Test Site', posts_per_page: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `title` | `string` | No | Site title. |
-| `description` | `string` | No | Site tagline. |
-| `url` | `string` | No | Site URL. |
-| `email` | `string` | No | This address is used for admin purposes, like new user notification. |
-| `timezone` | `string` | No | A city in the same timezone as you. |
-| `date_format` | `string` | No | A date format for all date strings. |
-| `time_format` | `string` | No | A time format for all time strings. |
-| `start_of_week` | `number` | No | A day number of the week that the week should start on. |
-| `language` | `string` | No | WordPress locale code. |
-| `use_smilies` | `boolean` | No | Convert emoticons like :-) and :-P to graphics on display. |
-| `default_category` | `number` | No | Default post category. |
-| `default_post_format` | `string` | No | Default post format. |
-| `posts_per_page` | `number` | No | Blog pages show at most. |
-| `show_on_front` | `string` | No | What to show on the front page |
-| `page_on_front` | `number` | No | The ID of the page that should be displayed on the front page |
-| `page_for_posts` | `number` | No | The ID of the page that should display the latest posts |
-| `default_ping_status` | `open \| closed` | No | Allow link notifications from other blogs (pingbacks and trackbacks) on new articles. |
-| `default_comment_status` | `open \| closed` | No | Allow people to submit comments on new posts. |
-| `site_logo` | `number` | No | Site logo. |
-| `site_icon` | `number` | No | Site icon. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5272,22 +4299,6 @@ Get one widget area (sidebar)
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.sidebars.get({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a registered sidebar |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -5298,21 +4309,6 @@ List widget areas (sidebars)
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.sidebars.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### update
@@ -5322,34 +4318,6 @@ await corsair.wordpress.api.sidebars.list({});
 Update a widget area (sidebar): only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.sidebars.update({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Unique identifier of the record. |
-| `widgets` | `object[]` | No | Nested widgets. |
-
-<AccordionGroup>
-<Accordion title="widgets full type">
-
-```ts
-(
-  {
-  } | string
-)[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5363,21 +4331,6 @@ Get the site's REST discovery document: name, description, URL, timezone, the na
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.site.index({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `any` | No | — |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ## Site Health
@@ -5390,16 +4343,6 @@ Run the Site Health test that checks the Authorization header reaches WordPress
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.siteHealth.authorizationHeader({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### backgroundUpdates
@@ -5409,16 +4352,6 @@ await corsair.wordpress.api.siteHealth.authorizationHeader({});
 Run the Site Health test that checks automatic background updates can work
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.siteHealth.backgroundUpdates({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5430,16 +4363,6 @@ Get the size of the site's directories (WordPress, themes, plugins, uploads, dat
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.siteHealth.directorySizes({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `any`
-
-
 ---
 
 ### dotorgCommunication
@@ -5449,16 +4372,6 @@ await corsair.wordpress.api.siteHealth.directorySizes({});
 Run the Site Health test that checks the site can reach WordPress.org
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.siteHealth.dotorgCommunication({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5470,16 +4383,6 @@ Run the Site Health test that checks the site is served over HTTPS
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.siteHealth.httpsStatus({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### loopbackRequests
@@ -5490,16 +4393,6 @@ Run the Site Health test that checks the site can make loopback requests to itse
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.siteHealth.loopbackRequests({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### pageCache
@@ -5509,16 +4402,6 @@ await corsair.wordpress.api.siteHealth.loopbackRequests({});
 Run the Site Health test that checks for a page cache and its response times
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.siteHealth.pageCache({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `any`
-
 
 ---
 
@@ -5532,22 +4415,6 @@ Get one post status
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.statuses.get({ status: 'publish' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | Yes | An alphanumeric identifier for the status. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -5557,21 +4424,6 @@ await corsair.wordpress.api.statuses.get({ status: 'publish' });
 List post statuses
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.statuses.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5585,34 +4437,6 @@ Create a tag
 
 **Risk:** `write`
 
-```ts
-await corsair.wordpress.api.tags.create({ name: 'changelog' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `description` | `string` | No | HTML description of the term. |
-| `name` | `string` | Yes | HTML title for the term. |
-| `slug` | `string` | No | An alphanumeric identifier for the term unique to its type. |
-| `meta` | `object` | No | Meta fields. |
-
-<AccordionGroup>
-<Accordion title="meta full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### delete
@@ -5622,22 +4446,6 @@ await corsair.wordpress.api.tags.create({ name: 'changelog' });
 Delete a tag; WordPress needs force true for this type, which deletes it permanently
 
 **Risk:** `destructive`
-
-```ts
-await corsair.wordpress.api.tags.delete({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the term. |
-| `force` | `boolean` | No | Required to be true, as terms do not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
 
 ---
 
@@ -5649,22 +4457,6 @@ Get one tag
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.tags.get({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the term. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -5675,38 +4467,6 @@ List tags, one page at a time, with search and filters
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.tags.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `id \| include \| name \| slug \| include_slugs \| term_group \| description \| count` | No | Sort collection by term attribute. |
-| `hide_empty` | `boolean` | No | Whether to hide terms not assigned to any posts. |
-| `post` | `number` | No | Limit result set to terms assigned to a specific post. |
-| `slug` | `string[]` | No | Limit result set to terms with one or more specific slugs. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### update
@@ -5716,35 +4476,6 @@ await corsair.wordpress.api.tags.list({});
 Update a tag: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.tags.update({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the term. |
-| `description` | `string` | No | HTML description of the term. |
-| `name` | `string` | No | HTML title for the term. |
-| `slug` | `string` | No | An alphanumeric identifier for the term unique to its type. |
-| `meta` | `object` | No | Meta fields. |
-
-<AccordionGroup>
-<Accordion title="meta full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5758,22 +4489,6 @@ Get one taxonomy
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.taxonomies.get({ taxonomy: 'category' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `taxonomy` | `string` | Yes | An alphanumeric identifier for the taxonomy. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -5783,22 +4498,6 @@ await corsair.wordpress.api.taxonomies.get({ taxonomy: 'category' });
 List taxonomies
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.taxonomies.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `type` | `string` | No | Limit results to taxonomies associated with a specific post type. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5812,50 +4511,6 @@ Create a autosave for a template part
 
 **Risk:** `write`
 
-```ts
-await corsair.wordpress.api.templateParts.autosaves.create({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `slug` | `string` | No | Unique slug identifying the template. |
-| `theme` | `string` | No | Theme identifier for the template. |
-| `type` | `string` | No | Type of template. |
-| `content` | `object \| string` | No | Content of template. |
-| `title` | `object \| string` | No | Title of template. |
-| `description` | `string` | No | Description of template. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | Status of template. |
-| `author` | `number` | No | The ID for the author of the template. |
-| `area` | `string` | No | Where the template part is intended for use (header, footer, etc.) |
-
-<AccordionGroup>
-<Accordion title="content full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-
-<Accordion title="title full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### autosaves.get
@@ -5865,23 +4520,6 @@ await corsair.wordpress.api.templateParts.autosaves.create({ id: '12' });
 Get one autosave of a template part
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.templateParts.autosaves.get({ parent: '12', id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `string` | Yes | The id of a template |
-| `id` | `number` | Yes | The ID for the autosave. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5893,22 +4531,6 @@ List the autosaves of a template part
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.templateParts.autosaves.list({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### create
@@ -5918,49 +4540,6 @@ await corsair.wordpress.api.templateParts.autosaves.list({ id: '12' });
 Create a template part
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.templateParts.create({ slug: 'hello-world' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | Unique slug identifying the template. |
-| `theme` | `string` | No | Theme identifier for the template. |
-| `type` | `string` | No | Type of template. |
-| `content` | `object \| string` | No | Content of template. |
-| `title` | `object \| string` | No | Title of template. |
-| `description` | `string` | No | Description of template. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | Status of template. |
-| `author` | `number` | No | The ID for the author of the template. |
-| `area` | `string` | No | Where the template part is intended for use (header, footer, etc.) |
-
-<AccordionGroup>
-<Accordion title="content full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-
-<Accordion title="title full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -5972,22 +4551,6 @@ Delete a template part; without force true it goes to the trash
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.templateParts.delete({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `force` | `boolean` | No | Whether to bypass Trash and force deletion. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### get
@@ -5997,22 +4560,6 @@ await corsair.wordpress.api.templateParts.delete({ id: '12' });
 Get one template part
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.templateParts.get({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6024,24 +4571,6 @@ List template parts
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.templateParts.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `wp_id` | `number` | No | Limit to the specified post id. |
-| `area` | `string` | No | Limit to the specified template part area. |
-| `post_type` | `string` | No | Post type to get the templates for. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### lookup
@@ -6051,23 +4580,6 @@ await corsair.wordpress.api.templateParts.list({});
 Find the fallback template part WordPress would use for a slug
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.templateParts.lookup({ slug: 'hello-world' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | The slug of the template to get the fallback for |
-| `is_custom` | `boolean` | No | Indicates if a template is custom or part of the template hierarchy |
-| `template_prefix` | `string` | No | The template prefix for the created template. This is used to extract the main template type, e.g. in `taxonomy-books` extracts the `taxonomy` |
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -6079,23 +4591,6 @@ Delete a revision; WordPress needs force true for this type, which deletes it pe
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.templateParts.revisions.delete({ parent: '12', id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `string` | Yes | The id of a template |
-| `id` | `number` | Yes | Unique identifier for the revision. |
-| `force` | `boolean` | No | Required to be true, as revisions do not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### revisions.get
@@ -6105,23 +4600,6 @@ await corsair.wordpress.api.templateParts.revisions.delete({ parent: '12', id: 1
 Get one revision of a template part
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.templateParts.revisions.get({ parent: '12', id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `string` | Yes | The id of a template |
-| `id` | `number` | Yes | Unique identifier for the revision. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6133,36 +4611,6 @@ List the revisions of a template part, one page at a time, with search and filte
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.templateParts.revisions.list({ parent: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `string` | Yes | The id of a template |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `date \| id \| include \| relevance \| slug \| include_slugs \| title` | No | Sort collection by object attribute. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### update
@@ -6172,50 +4620,6 @@ await corsair.wordpress.api.templateParts.revisions.list({ parent: '12' });
 Update a template part: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.templateParts.update({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `slug` | `string` | No | Unique slug identifying the template. |
-| `theme` | `string` | No | Theme identifier for the template. |
-| `type` | `string` | No | Type of template. |
-| `content` | `object \| string` | No | Content of template. |
-| `title` | `object \| string` | No | Title of template. |
-| `description` | `string` | No | Description of template. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | Status of template. |
-| `author` | `number` | No | The ID for the author of the template. |
-| `area` | `string` | No | Where the template part is intended for use (header, footer, etc.) |
-
-<AccordionGroup>
-<Accordion title="content full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-
-<Accordion title="title full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6229,49 +4633,6 @@ Create a autosave for a block template
 
 **Risk:** `write`
 
-```ts
-await corsair.wordpress.api.templates.autosaves.create({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `slug` | `string` | No | Unique slug identifying the template. |
-| `theme` | `string` | No | Theme identifier for the template. |
-| `type` | `string` | No | Type of template. |
-| `content` | `object \| string` | No | Content of template. |
-| `title` | `object \| string` | No | Title of template. |
-| `description` | `string` | No | Description of template. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | Status of template. |
-| `author` | `number` | No | The ID for the author of the template. |
-
-<AccordionGroup>
-<Accordion title="content full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-
-<Accordion title="title full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### autosaves.get
@@ -6281,23 +4642,6 @@ await corsair.wordpress.api.templates.autosaves.create({ id: '12' });
 Get one autosave of a block template
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.templates.autosaves.get({ parent: '12', id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `string` | Yes | The id of a template |
-| `id` | `number` | Yes | The ID for the autosave. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6309,22 +4653,6 @@ List the autosaves of a block template
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.templates.autosaves.list({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### create
@@ -6334,48 +4662,6 @@ await corsair.wordpress.api.templates.autosaves.list({ id: '12' });
 Create a block template
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.templates.create({ slug: 'hello-world' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | Unique slug identifying the template. |
-| `theme` | `string` | No | Theme identifier for the template. |
-| `type` | `string` | No | Type of template. |
-| `content` | `object \| string` | No | Content of template. |
-| `title` | `object \| string` | No | Title of template. |
-| `description` | `string` | No | Description of template. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | Status of template. |
-| `author` | `number` | No | The ID for the author of the template. |
-
-<AccordionGroup>
-<Accordion title="content full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-
-<Accordion title="title full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6387,22 +4673,6 @@ Delete a block template; without force true it goes to the trash
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.templates.delete({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `force` | `boolean` | No | Whether to bypass Trash and force deletion. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### get
@@ -6412,22 +4682,6 @@ await corsair.wordpress.api.templates.delete({ id: '12' });
 Get one block template
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.templates.get({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6439,24 +4693,6 @@ List block templates
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.templates.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `wp_id` | `number` | No | Limit to the specified post id. |
-| `area` | `string` | No | Limit to the specified template part area. |
-| `post_type` | `string` | No | Post type to get the templates for. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### lookup
@@ -6466,23 +4702,6 @@ await corsair.wordpress.api.templates.list({});
 Find the fallback template WordPress would use for a slug (for example `single-post`), when the theme has none of its own
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.templates.lookup({ slug: 'hello-world' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | The slug of the template to get the fallback for |
-| `is_custom` | `boolean` | No | Indicates if a template is custom or part of the template hierarchy |
-| `template_prefix` | `string` | No | The template prefix for the created template. This is used to extract the main template type, e.g. in `taxonomy-books` extracts the `taxonomy` |
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -6494,23 +4713,6 @@ Delete a revision; WordPress needs force true for this type, which deletes it pe
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.templates.revisions.delete({ parent: '12', id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `string` | Yes | The id of a template |
-| `id` | `number` | Yes | Unique identifier for the revision. |
-| `force` | `boolean` | No | Required to be true, as revisions do not support trashing. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### revisions.get
@@ -6520,23 +4722,6 @@ await corsair.wordpress.api.templates.revisions.delete({ parent: '12', id: 12 })
 Get one revision of a block template
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.templates.revisions.get({ parent: '12', id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `string` | Yes | The id of a template |
-| `id` | `number` | Yes | Unique identifier for the revision. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6548,36 +4733,6 @@ List the revisions of a block template, one page at a time, with search and filt
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.templates.revisions.list({ parent: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `string` | Yes | The id of a template |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `date \| id \| include \| relevance \| slug \| include_slugs \| title` | No | Sort collection by object attribute. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
-
 ---
 
 ### update
@@ -6587,49 +4742,6 @@ await corsair.wordpress.api.templates.revisions.list({ parent: '12' });
 Update a block template: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.templates.update({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of a template |
-| `slug` | `string` | No | Unique slug identifying the template. |
-| `theme` | `string` | No | Theme identifier for the template. |
-| `type` | `string` | No | Type of template. |
-| `content` | `object \| string` | No | Content of template. |
-| `title` | `object \| string` | No | Title of template. |
-| `description` | `string` | No | Description of template. |
-| `status` | `publish \| future \| draft \| pending \| private` | No | Status of template. |
-| `author` | `number` | No | The ID for the author of the template. |
-
-<AccordionGroup>
-<Accordion title="content full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-
-<Accordion title="title full type">
-
-```ts
-{
-  raw?: string
-} | string
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6643,21 +4755,6 @@ Get one theme
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.themes.get({ stylesheet: 'twentytwentyfive' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `stylesheet` | `string` | Yes | The theme's stylesheet. This uniquely identifies the theme. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -6667,21 +4764,6 @@ await corsair.wordpress.api.themes.get({ stylesheet: 'twentytwentyfive' });
 List themes
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.themes.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `(active \| inactive)[]` | No | Limit result set to themes assigned one or more statuses. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -6695,22 +4777,6 @@ Get one post type
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.types.get({ type: 'post' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `type` | `string` | Yes | An alphanumeric identifier for the post type. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -6720,21 +4786,6 @@ await corsair.wordpress.api.types.get({ type: 'post' });
 List post types
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.types.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6748,23 +4799,6 @@ Create an application password for a user; the response's `password` is shown on
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.users.applicationPasswords.create({ user_id: 'me', name: 'Corsair agent' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
-| `app_id` | `string \| ""` | No | A UUID provided by the application to uniquely identify it. It is recommended to use an UUID v5 with the URL or DNS namespace. |
-| `name` | `string` | Yes | The name of the application password. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### applicationPasswords.delete
@@ -6774,22 +4808,6 @@ await corsair.wordpress.api.users.applicationPasswords.create({ user_id: 'me', n
 Delete a application password
 
 **Risk:** `destructive`
-
-```ts
-await corsair.wordpress.api.users.applicationPasswords.delete({ user_id: 1, uuid: '6d8a6a1c-1a7b-4b2b-9d4e-8a1f2c3b4d5e' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
-| `uuid` | `string` | Yes | The application password uuid. |
-
-
-
-**Output:** `unknown \| unknown`
-
 
 ---
 
@@ -6801,21 +4819,6 @@ Revoke every application password of a user, the one this call uses included
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.users.applicationPasswords.deleteAll({ user_id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### applicationPasswords.get
@@ -6825,23 +4828,6 @@ await corsair.wordpress.api.users.applicationPasswords.deleteAll({ user_id: 1 })
 Get one application password of a user
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.users.applicationPasswords.get({ user_id: 1, uuid: '6d8a6a1c-1a7b-4b2b-9d4e-8a1f2c3b4d5e' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
-| `uuid` | `string` | Yes | The application password uuid. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6853,22 +4839,6 @@ Get the application password this call is made with (name, uuid, last used)
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.users.applicationPasswords.introspect({ user_id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### applicationPasswords.list
@@ -6878,22 +4848,6 @@ await corsair.wordpress.api.users.applicationPasswords.introspect({ user_id: 1 }
 List the application passwords of a user
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.users.applicationPasswords.list({ user_id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
 
 ---
 
@@ -6905,24 +4859,6 @@ Update a application password: only the fields you pass change
 
 **Risk:** `write`
 
-```ts
-await corsair.wordpress.api.users.applicationPasswords.update({ user_id: 1, uuid: '6d8a6a1c-1a7b-4b2b-9d4e-8a1f2c3b4d5e' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
-| `uuid` | `string` | Yes | The application password uuid. |
-| `app_id` | `string \| ""` | No | A UUID provided by the application to uniquely identify it. It is recommended to use an UUID v5 with the URL or DNS namespace. |
-| `name` | `string` | No | The name of the application password. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### create
@@ -6932,51 +4868,6 @@ await corsair.wordpress.api.users.applicationPasswords.update({ user_id: 1, uuid
 Create a user
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.users.create({
-	username: 'grace',
-	email: 'grace@example.com',
-	password: 'correct-horse-battery-staple',
-	roles: ['author'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `username` | `string` | Yes | Login name for the user. |
-| `name` | `string` | No | Display name for the user. |
-| `first_name` | `string` | No | First name for the user. |
-| `last_name` | `string` | No | Last name for the user. |
-| `email` | `string` | Yes | The email address for the user. |
-| `url` | `string` | No | URL of the user. |
-| `description` | `string` | No | Description of the user. |
-| `locale` | `"" \| en_US` | No | Locale for the user. |
-| `nickname` | `string` | No | The nickname for the user. |
-| `slug` | `string` | No | An alphanumeric identifier for the user. |
-| `roles` | `string[]` | No | Roles assigned to the user. |
-| `password` | `string` | Yes | Password for the user (never included). |
-| `meta` | `object` | No | Meta fields. |
-
-<AccordionGroup>
-<Accordion title="meta full type">
-
-```ts
-{
-  persisted_preferences?: {
-    _modified?: string
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -6988,23 +4879,6 @@ Delete a user; WordPress needs force true for this type, which deletes it perman
 
 **Risk:** `destructive`
 
-```ts
-await corsair.wordpress.api.users.delete({ id: 3, force: true, reassign: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the user. |
-| `force` | `boolean` | No | Required to be true, as users do not support trashing. |
-| `reassign` | `number` | Yes | Reassign the deleted user's posts and links to this user ID. |
-
-
-
-**Output:** `unknown \| unknown`
-
-
 ---
 
 ### deleteMe
@@ -7014,22 +4888,6 @@ await corsair.wordpress.api.users.delete({ id: 3, force: true, reassign: 1 });
 Delete the authenticated user's own account, reassigning their posts to another user (`reassign`, required with `force: true`)
 
 **Risk:** `destructive`
-
-```ts
-await corsair.wordpress.api.users.deleteMe({ force: true, reassign: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `force` | `boolean` | No | Required to be true, as users do not support trashing. |
-| `reassign` | `number` | Yes | Reassign the deleted user's posts and links to this user ID. |
-
-
-
-**Output:** `unknown \| unknown`
-
 
 ---
 
@@ -7041,22 +4899,6 @@ Get one user
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.users.get({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the user. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -7066,41 +4908,6 @@ await corsair.wordpress.api.users.get({ id: 12 });
 List users, one page at a time, with search and filters
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.users.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `page` | `number` | No | Current page of the collection. |
-| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
-| `search` | `string` | No | Limit results to those matching a string. |
-| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
-| `include` | `number[]` | No | Limit result set to specific IDs. |
-| `offset` | `number` | No | Offset the result set by a specific number of items. |
-| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
-| `orderby` | `id \| include \| name \| registered_date \| slug \| include_slugs \| email \| url` | No | Sort collection by user attribute. |
-| `slug` | `string[]` | No | Limit result set to users with one or more specific slugs. |
-| `roles` | `string[]` | No | Limit result set to users matching at least one specific role provided. Accepts csv list or single role. |
-| `capabilities` | `string[]` | No | Limit result set to users matching at least one specific capability provided. Accepts csv list or single capability. |
-| `who` | `authors` | No | Limit result set to users who are considered authors. |
-| `has_published_posts` | `boolean \| string[]` | No | Limit result set to users who have published posts. |
-| `search_columns` | `(email \| name \| id \| username \| slug)[]` | No | Array of column names to be searched. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `unknown[]` | Yes | One page of results. |
-| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
-
-
 
 ---
 
@@ -7112,21 +4919,6 @@ Get the user the application password belongs to: name, roles and (with context 
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.users.me({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### update
@@ -7137,47 +4929,6 @@ Update a user: only the fields you pass change
 
 **Risk:** `write`
 
-```ts
-await corsair.wordpress.api.users.update({ id: 12 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Unique identifier for the user. |
-| `username` | `string` | No | Login name for the user. |
-| `name` | `string` | No | Display name for the user. |
-| `first_name` | `string` | No | First name for the user. |
-| `last_name` | `string` | No | Last name for the user. |
-| `email` | `string` | No | The email address for the user. |
-| `url` | `string` | No | URL of the user. |
-| `description` | `string` | No | Description of the user. |
-| `locale` | `"" \| en_US` | No | Locale for the user. |
-| `nickname` | `string` | No | The nickname for the user. |
-| `slug` | `string` | No | An alphanumeric identifier for the user. |
-| `roles` | `string[]` | No | Roles assigned to the user. |
-| `password` | `string` | No | Password for the user (never included). |
-| `meta` | `object` | No | Meta fields. |
-
-<AccordionGroup>
-<Accordion title="meta full type">
-
-```ts
-{
-  persisted_preferences?: {
-    _modified?: string
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### updateMe
@@ -7187,46 +4938,6 @@ await corsair.wordpress.api.users.update({ id: 12 });
 Update the authenticated user's own profile
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.users.updateMe({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `username` | `string` | No | Login name for the user. |
-| `name` | `string` | No | Display name for the user. |
-| `first_name` | `string` | No | First name for the user. |
-| `last_name` | `string` | No | Last name for the user. |
-| `email` | `string` | No | The email address for the user. |
-| `url` | `string` | No | URL of the user. |
-| `description` | `string` | No | Description of the user. |
-| `locale` | `"" \| en_US` | No | Locale for the user. |
-| `nickname` | `string` | No | The nickname for the user. |
-| `slug` | `string` | No | An alphanumeric identifier for the user. |
-| `roles` | `string[]` | No | Roles assigned to the user. |
-| `password` | `string` | No | Password for the user (never included). |
-| `meta` | `object` | No | Meta fields. |
-
-<AccordionGroup>
-<Accordion title="meta full type">
-
-```ts
-{
-  persisted_preferences?: {
-    _modified?: string
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -7240,22 +4951,6 @@ Get the data views configuration the admin screens use for an entity
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.viewConfig.get({ kind: 'postType', name: 'core/latest-posts' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `kind` | `string` | Yes | Entity kind. |
-| `name` | `string` | Yes | Entity name. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ## Widgets
@@ -7268,39 +4963,6 @@ Create a widget
 
 **Risk:** `write`
 
-```ts
-await corsair.wordpress.api.widgets.create({ sidebar: 'sidebar-1' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | No | Unique identifier for the widget. |
-| `id_base` | `string` | No | The type of the widget. Corresponds to ID in widget-types endpoint. |
-| `sidebar` | `string` | Yes | The sidebar the widget belongs to. |
-| `instance` | `string \| object` | No | Instance settings of the widget, if supported. A string, or `{ raw }`. |
-| `form_data` | `string` | No | URL-encoded form data from the widget admin form. Used to update a widget that does not support instance. Write only. |
-
-<AccordionGroup>
-<Accordion title="instance full type">
-
-```ts
-string | {
-  encoded?: string,
-  hash?: string,
-  raw?: {
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### delete
@@ -7310,22 +4972,6 @@ string | {
 Delete a widget; WordPress needs force true for this type, which deletes it permanently
 
 **Risk:** `destructive`
-
-```ts
-await corsair.wordpress.api.widgets.delete({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Unique identifier of the record. |
-| `force` | `boolean` | No | Whether to force removal of the widget, or move it to the inactive sidebar. |
-
-
-
-**Output:** `unknown \| unknown`
-
 
 ---
 
@@ -7337,22 +4983,6 @@ Get one widget
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.widgets.get({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Unique identifier of the record. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
-
 ---
 
 ### list
@@ -7363,22 +4993,6 @@ List widgets
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.widgets.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-| `sidebar` | `string` | No | The sidebar to return widgets for. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### update
@@ -7388,39 +5002,6 @@ await corsair.wordpress.api.widgets.list({});
 Update a widget: only the fields you pass change
 
 **Risk:** `write`
-
-```ts
-await corsair.wordpress.api.widgets.update({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Unique identifier for the widget. |
-| `id_base` | `string` | No | The type of the widget. Corresponds to ID in widget-types endpoint. |
-| `sidebar` | `string` | No | The sidebar the widget belongs to. |
-| `instance` | `string \| object` | No | Instance settings of the widget, if supported. A string, or `{ raw }`. |
-| `form_data` | `string` | No | URL-encoded form data from the widget admin form. Used to update a widget that does not support instance. Write only. |
-
-<AccordionGroup>
-<Accordion title="instance full type">
-
-```ts
-string | {
-  encoded?: string,
-  hash?: string,
-  raw?: {
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -7434,33 +5015,6 @@ Encode a legacy widget's form data into the instance a widget block stores
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.widgetTypes.encode({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The widget type id. |
-| `instance` | `object` | No | Current instance settings of the widget. |
-| `form_data` | `string` | No | Serialized widget form data to encode into instance settings. |
-
-<AccordionGroup>
-<Accordion title="instance full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### get
@@ -7470,22 +5024,6 @@ await corsair.wordpress.api.widgetTypes.encode({ id: '12' });
 Get one widget type
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.widgetTypes.get({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The widget type id. |
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown`
-
 
 ---
 
@@ -7497,21 +5035,6 @@ List widget types
 
 **Risk:** `read`
 
-```ts
-await corsair.wordpress.api.widgetTypes.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
-
-
-
-**Output:** `unknown[]`
-
-
 ---
 
 ### render
@@ -7521,32 +5044,6 @@ await corsair.wordpress.api.widgetTypes.list({});
 Render a legacy widget instance to HTML
 
 **Risk:** `read`
-
-```ts
-await corsair.wordpress.api.widgetTypes.render({ id: '12' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The widget type id. |
-| `instance` | `object` | No | Current instance settings of the widget. |
-
-<AccordionGroup>
-<Accordion title="instance full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `any`
-
 
 ---
 

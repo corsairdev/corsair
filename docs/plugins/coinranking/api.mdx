@@ -8,6 +8,10 @@ description: "API reference for the Coinranking plugin in Corsair: every `coinra
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 43 of Coinranking's 60 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Assets
 
 ### list
@@ -438,19 +442,19 @@ await corsair.coinranking.api.coins.getGainsAndLosses({ uuid: 'Qwsogvtv82FCd', r
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | One entry per interval, oldest first. The live API returns this list directly under data, with numeric values; the published reference shows a gainsAndLosses object with string values. |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```ts
 {
-  gainsAndLosses?: {
-    timestamp?: number | null,
-    price?: string | null,
-    change?: string | null
-  }[] | null
-} | null
+  timestamp?: number | null,
+  change?: number | null,
+  open?: number | null,
+  close?: number | null,
+  partial?: boolean | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2580,7 +2584,7 @@ await corsair.coinranking.api.futuresCoins.listMarkets({ uuid: 'Qwsogvtv82FCd', 
     24hVolume?: string | null,
     minuteVolume?: string | null,
     openInterest?: string | null,
-    fundingRate?: string | null,
+    fundingRate?: number | null,
     fundingIntervalHours?: number | null,
     recommended?: boolean | null,
     filters?: any[] | null
@@ -3077,7 +3081,7 @@ await corsair.coinranking.api.futuresMarkets.list({ referenceCurrencyUuid: '5k-_
     24hVolume?: string | null,
     minuteVolume?: string | null,
     openInterest?: string | null,
-    fundingRate?: string | null,
+    fundingRate?: number | null,
     fundingIntervalHours?: number | null,
     recommended?: boolean | null,
     filters?: any[] | null
@@ -3114,42 +3118,6 @@ Get Coin ATR from Coinranking.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.indicators.getAtr({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the ATR data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
-| `interval` | `string` | No | The interval determines the granularity of each data point, and therefore what one ATR period means. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in whose terms the price is measured before the ATR is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint The returned atr is a price in this currency, so this choice sets both the calculation and the units it comes back in. The conversion happens before the calculation, so the ATR of a coin priced in Bitcoin is a genuinely different series from its ATR priced in US Dollars — not a rescaling of it. Default value: yhjMzLPhuIDl |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  startingAt?: number | null,
-  atr?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getFearAndGreed
@@ -3159,40 +3127,6 @@ await corsair.coinranking.api.indicators.getAtr({ uuid: 'Qwsogvtv82FCd', referen
 Get Fear and Greed Index.
 
 **Risk:** `read`
-
-```ts
-await corsair.coinranking.api.indicators.getFearAndGreed({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `timePeriod` | `24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the Fear and Greed Index data is returned. The number of data points and the default interval are determined by the time period. Every time period up to all is available. Your plan’s historical window applies to both preview and production requests. Default value: 24h Allowed values: 24h 7d 30d 3m 1y 3y 5y 10y all |
-| `interval` | `string` | No | The interval determines the granularity of each data point. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 24h hour 7d hour, day 30d hour, day 3m hour, day, week 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  timestamp?: number | null,
-  value?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3204,44 +3138,6 @@ Get Coin MACD from Coinranking.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.indicators.getMacd({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the MACD data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
-| `interval` | `string` | No | The interval determines the granularity of each data point, and therefore what one MACD length means. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in whose terms the price is measured before the MACD is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint All three values are expressed in the reference currency, and the conversion happens before the calculation rather than after — so a MACD priced in Bitcoin is a genuinely different series from one priced in US Dollars, not the same numbers rescaled. Default value: yhjMzLPhuIDl |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  startingAt?: number | null,
-  macd?: string | null,
-  macdSignal?: string | null,
-  macdHistogram?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMovingAverages
@@ -3251,51 +3147,6 @@ await corsair.coinranking.api.indicators.getMacd({ uuid: 'Qwsogvtv82FCd', refere
 Get Coin Moving Averages.
 
 **Risk:** `read`
-
-```ts
-await corsair.coinranking.api.indicators.getMovingAverages({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the moving average data is returned. The number of data points and the default interval are determined by the time period. Growth and higher plans can use every time period up to all. Preview requests follow your plan’s historical window: Free is limited to one year, Basic to five years, and Startup can use all available history. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
-| `interval` | `string` | No | The interval determines the granularity of each data point. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the moving average values are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  startingAt?: number | null,
-  ma20?: string | null,
-  ma50?: string | null,
-  ma100?: string | null,
-  ma200?: string | null,
-  ema20?: string | null,
-  ema50?: string | null,
-  ema100?: string | null,
-  ema200?: string | null,
-  bbUpper20?: string | null,
-  bbLower20?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3307,43 +3158,6 @@ Get Coin RSI from Coinranking.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.indicators.getRsi({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the RSI data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
-| `interval` | `string` | No | The interval determines the granularity of each data point, and therefore what one RSI period means. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in whose terms the price is measured before the RSI is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint The RSI itself is a dimensionless 0-100 reading, but it is not independent of this choice: the conversion happens before the calculation, so the RSI of a coin priced in Bitcoin is a genuinely different series from its RSI priced in US Dollars. Default value: yhjMzLPhuIDl |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  startingAt?: number | null,
-  rsi?: string | null,
-  rsiMa?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getSupertrend
@@ -3353,43 +3167,6 @@ await corsair.coinranking.api.indicators.getRsi({ uuid: 'Qwsogvtv82FCd', referen
 Get Coin Supertrend from Coinranking.
 
 **Risk:** `read`
-
-```ts
-await corsair.coinranking.api.indicators.getSupertrend({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the Supertrend data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
-| `interval` | `string` | No | The interval determines the granularity of each data point, and therefore what one Supertrend period means. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in whose terms the price is measured before the Supertrend is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint The returned supertrend is a price in this currency, and the conversion happens before the calculation — so this choice can change direction too, not just the units. A coin trending up against the US Dollar may be trending down against Bitcoin, and this endpoint will say so. Default value: yhjMzLPhuIDl |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  startingAt?: number | null,
-  supertrend?: string | null,
-  direction?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3403,90 +3180,6 @@ Get Coin by External Provider ID.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.mappings.findCoin({ provider: 'coingecko', providerId: 'bitcoin', referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `provider` | `string` | Yes | — |
-| `providerId` | `string` | Yes | — |
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y` | No | Time period where the change and sparkline are based on The maximum timePeriod is 1y for Free and 5y for all paid plans. This endpoint supports up to five years of data. These limits apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  coin?: {
-    uuid?: string | null,
-    symbol?: string | null,
-    name?: string | null,
-    description?: string | null,
-    color?: string | null,
-    iconUrl?: string | null,
-    websiteUrl?: string | null,
-    links?: {
-      name?: string | null,
-      url?: string | null,
-      type?: string | null
-    }[] | null,
-    supply?: {
-      confirmed?: boolean | null,
-      supplyAt?: number | null,
-      circulating?: string | null,
-      total?: string | null,
-      max?: string | null
-    } | null,
-    24hVolume?: string | null,
-    marketCap?: string | null,
-    fullyDilutedMarketCap?: string | null,
-    price?: string | null,
-    btcPrice?: string | null,
-    priceAt?: number | null,
-    change?: string | null,
-    rank?: number | null,
-    numberOfMarkets?: number | null,
-    numberOfExchanges?: number | null,
-    sparkline?: string[] | null,
-    allTimeHigh?: {
-      price?: string | null,
-      timestamp?: number | null
-    } | null,
-    coinrankingUrl?: string | null,
-    tier?: number | null,
-    lowVolume?: boolean | null,
-    listedAt?: number | null,
-    notices?: {
-      type?: string | null,
-      value?: string | null
-    }[] | null,
-    contractAddresses?: any[] | null,
-    tags?: string[] | null,
-    isWrappedTrustless?: boolean | null,
-    wrappedTo?: any | null,
-    coinGeckoId?: string | null,
-    coinMarketCapId?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ## Markets
@@ -3499,72 +3192,6 @@ Get Market Details from Coinranking.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.markets.get({ uuid: 'MP77r-vKf4', referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  market?: {
-    uuid?: string | null,
-    rank?: number | null,
-    base?: {
-      uuid?: string | null,
-      symbol?: string | null,
-      name?: string | null,
-      type?: string | null
-    } | null,
-    quote?: {
-      symbol?: string | null,
-      uuid?: string | null,
-      name?: string | null,
-      type?: string | null
-    } | null,
-    exchange?: {
-      name?: string | null,
-      uuid?: string | null,
-      iconUrl?: string | null,
-      websiteUrl?: string | null
-    } | null,
-    latestTicker?: {
-      createdAt?: number | null,
-      close?: string | null,
-      base24hVolume?: string | null,
-      quote24hVolume?: string | null
-    } | null,
-    marketShare?: string | null,
-    price?: string | null,
-    btcPrice?: string | null,
-    24hVolume?: string | null,
-    recommended?: boolean | null,
-    filters?: any[] | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -3574,83 +3201,6 @@ await corsair.coinranking.api.markets.get({ uuid: 'MP77r-vKf4', referenceCurrenc
 Get Markets from Coinranking.
 
 **Risk:** `read`
-
-```ts
-await corsair.coinranking.api.markets.list({ referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-| `limit` | `number` | No | Limit. Used for pagination. Only usable when no filters are applied Default value: 50 Size range: 0-5000 |
-| `orderBy` | `24hVolume \| price` | No | Sort by either 24h volume or price. Only usable when no filters are applied Default value: 24hVolume Allowed values: 24hVolume price |
-| `orderDirection` | `desc \| asc` | No | Sort in ascending or descending order. Only usable when no filters are applied. Default value: desc Allowed values: desc asc |
-| `search` | `string` | No | Filter the results by searching for coin names, symbols or exchange names. |
-| `cursor` | `string` | No | Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-| `pagination` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  stats?: {
-    24hVolume?: string | null,
-    total?: number | null
-  } | null,
-  markets?: {
-    uuid?: string | null,
-    base?: {
-      uuid?: string | null,
-      symbol?: string | null
-    } | null,
-    quote?: {
-      uuid?: string | null,
-      symbol?: string | null
-    } | null,
-    exchange?: {
-      name?: string | null,
-      uuid?: string | null,
-      iconUrl?: string | null
-    } | null,
-    24hVolume?: string | null,
-    price?: string | null,
-    btcPrice?: string | null,
-    rank?: number | null,
-    marketShare?: string | null,
-    recommended?: boolean | null,
-    filters?: any[] | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  limit?: number | null,
-  hasNextPage?: boolean | null,
-  hasPreviousPage?: boolean | null,
-  nextCursor?: string | null,
-  previousCursor?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3664,83 +3214,6 @@ Get Search Suggestions.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.search.suggest({ referenceCurrencyUuid: 'Qwsogvtv82FCd' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query` | `string` | No | Value to search on. Can be a part of a name or symbol, or a complete smart contract address. |
-| `types` | `string[]` | No | Suggestion buckets to search. Defaults to all buckets. You can provide a single value, repeated array values, or comma-separated values. The response includes every bucket; buckets that were not requested are returned as empty arrays. Allowed values: coins exchanges markets fiat categories commodities indices stocks all Default value: all |
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  coins?: {
-    uuid?: string | null,
-    iconUrl?: string | null,
-    name?: string | null,
-    symbol?: string | null,
-    price?: string | null
-  }[] | null,
-  exchanges?: {
-    uuid?: string | null,
-    iconUrl?: string | null,
-    name?: string | null,
-    recommended?: boolean | null
-  }[] | null,
-  markets?: {
-    uuid?: string | null,
-    baseSymbol?: string | null,
-    quoteSymbol?: string | null,
-    baseUuid?: string | null,
-    quoteUuid?: string | null,
-    exchangeIconUrl?: string | null,
-    exchangeName?: string | null,
-    exchangeUuid?: string | null,
-    recommended?: boolean | null
-  }[] | null,
-  fiat?: {
-    uuid?: string | null,
-    iconUrl?: string | null,
-    name?: string | null,
-    symbol?: string | null,
-    price?: string | null
-  }[] | null,
-  categories?: {
-    slug?: string | null,
-    shortname?: string | null,
-    name?: string | null,
-    iconUrl?: string | null,
-    numberOfCoins?: number | null
-  }[] | null,
-  commodities?: {
-  }[] | null,
-  indices?: {
-  }[] | null,
-  stocks?: {
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ## Stats
@@ -3753,57 +3226,6 @@ Get Global Stats from Coinranking.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.stats.get({ referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  totalCoins?: number | null,
-  totalMarkets?: number | null,
-  totalExchanges?: number | null,
-  totalMarketCap?: string | null,
-  total24hVolume?: string | null,
-  btcDominance?: number | null,
-  bestCoins?: {
-    uuid?: string | null,
-    symbol?: string | null,
-    name?: string | null,
-    iconUrl?: string | null,
-    coinrankingUrl?: string | null
-  }[] | null,
-  newestCoins?: {
-    uuid?: string | null,
-    symbol?: string | null,
-    name?: string | null,
-    iconUrl?: string | null,
-    coinrankingUrl?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getForCoins
@@ -3813,53 +3235,6 @@ await corsair.coinranking.api.stats.get({ referenceCurrencyUuid: '5k-_VTxqtCEI' 
 Get Stats for Selection of Coins.
 
 **Risk:** `read`
-
-```ts
-await corsair.coinranking.api.stats.getForCoins({ referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y` | No | Negative changes, positive changes and the change in market cap are influenced by the time period. The maximum timePeriod is 1y for Free and 5y for all paid plans. This endpoint supports up to five years of data. These limits apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y |
-| `uuids` | `string[]` | No | UUIDs to filter the list on. If you know the UUIDs of the coins you want to fetch, you can use this filter to get the specific coins. Uuids does not work in combination with tag. If you use both filters, the tag filter takes precedence. |
-| `tag` | `string` | No | Filter the list by a tag slug such as defi, stablecoin, or nft. When supplied, the tag takes precedence over the UUID filter. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  stats?: {
-    positiveChanges?: number | null,
-    negativeChanges?: number | null,
-    numberOfCoins?: number | null,
-    volume?: string | null,
-    volumeShare?: string | null,
-    marketCap?: string | null,
-    marketCapChange?: string | null,
-    marketCapShare?: string | null,
-    topCurrencySymbol?: string | null,
-    topCurrencyMarketCap?: string | null,
-    topCurrencyDominance?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3871,41 +3246,6 @@ Get Bitcoin Dominance History.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.stats.listBitcoinDominanceHistory({ referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the market caps are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| all` | No | Timeperiod where the percentage and marketCap are based on The maximum timePeriod is 1y for Free, 5y for Basic, and all for Startup and higher plans. These historical windows apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y all |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  timestamp?: number | null,
-  percentage?: number | null,
-  marketCap?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### listGlobalMarketCaps
@@ -3916,40 +3256,6 @@ Get Global Market Cap History.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.stats.listGlobalMarketCaps({ referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the market caps are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| all` | No | Timeperiod where the marketCap are based on The maximum timePeriod is 1y for Free, 5y for Basic, and all for Startup, Growth, and Professional. These historical windows apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y all |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  timestamp?: number | null,
-  marketCap?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### listGlobalTradingVolumes
@@ -3959,58 +3265,6 @@ await corsair.coinranking.api.stats.listGlobalMarketCaps({ referenceCurrencyUuid
 Get Global Trading Volume History.
 
 **Risk:** `read`
-
-```ts
-await corsair.coinranking.api.stats.listGlobalTradingVolumes({ referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the trading volumes are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-| `interval` | `day \| week \| month` | No | The interval determines the time period over which each trading volume item is calculated. day: the total volume traded in a single day week: the total volume traded over a week month: the total volume traded over an entire month Default value: day Allowed values: day week month |
-| `limit` | `number` | No | Limit. Limit the amount of time periods for which the intervalVolume are retrieved. For example, when interval=day and limit is 10, data will be returned for the last 10 days. The maximum amount of results you can fetch in one request is 100 for Free and 1000 for all paid plans, including previews where available. Default value: 50 Size range: 1-1000 |
-| `cursor` | `string` | No | Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-| `pagination` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  volumes?: {
-    timestamp?: number | null,
-    intervalVolume?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  limit?: number | null,
-  hasNextPage?: boolean | null,
-  hasPreviousPage?: boolean | null,
-  nextCursor?: string | null,
-  previousCursor?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4024,58 +3278,6 @@ Get Tag Details from Coinranking.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.tags.get({ slug: 'defi', referenceCurrencyUuid: '5k-_VTxqtCEI' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slug` | `string` | Yes | — |
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), the price of the reference currency is used in all the values that represent a price, e.g. 24hVolume and marketCap. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y` | No | Time period where the change and sparkline are based on The maximum timePeriod is 1y for Free and 5y for all paid plans. This endpoint supports up to five years of data. These limits apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  tag?: {
-    slug?: string | null,
-    shortname?: string | null,
-    name?: string | null,
-    type?: string | null,
-    description?: string | null,
-    iconUrl?: string | null,
-    hasContent?: boolean | null,
-    numberOfCoins?: number | null,
-    24hVolume?: string | null,
-    volumeShare?: string | null,
-    marketCap?: string | null,
-    marketCapChange?: string | null,
-    marketCapShare?: string | null,
-    topCurrencySymbol?: string | null,
-    topCurrencyMarketCap?: string | null,
-    topCurrencyDominance?: string | null,
-    coinrankingUrl?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -4086,75 +3288,5 @@ Get Tags from Coinranking.
 
 **Risk:** `read`
 
-```ts
-await corsair.coinranking.api.tags.list({ referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), the price of the reference currency is used in all the values that represent a price, e.g. 24hVolume and marketCap. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
-| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y` | No | Time period where the change and sparkline are based on The maximum timePeriod is 1y for Free and 5y for all paid plans. This endpoint supports up to five years of data. These limits apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y |
-| `type` | `category \| ecosystem` | No | Filter tags by type. Use this to get only categories or only ecosystems. Allowed values: category ecosystem |
-| `limit` | `number` | No | Limit. Used for pagination. The maximum amount of results you can fetch in one request is 100 for Free and 5000 for all paid plans, including previews where available. Default value: 50 |
-| `cursor` | `string` | No | Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-| `pagination` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  stats?: {
-    total?: number | null
-  } | null,
-  tags?: {
-    slug?: string | null,
-    shortname?: string | null,
-    name?: string | null,
-    type?: string | null,
-    description?: string | null,
-    iconUrl?: string | null,
-    hasContent?: boolean | null,
-    numberOfCoins?: number | null,
-    24hVolume?: string | null,
-    volumeShare?: string | null,
-    marketCap?: string | null,
-    marketCapChange?: string | null,
-    marketCapShare?: string | null,
-    topCurrencySymbol?: string | null,
-    topCurrencyMarketCap?: string | null,
-    topCurrencyDominance?: string | null,
-    coinrankingUrl?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  limit?: number | null,
-  hasNextPage?: boolean | null,
-  hasPreviousPage?: boolean | null,
-  nextCursor?: string | null,
-  previousCursor?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
+

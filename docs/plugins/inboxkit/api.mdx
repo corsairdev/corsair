@@ -8,6 +8,10 @@ description: "API reference for the InboxKit plugin in Corsair: every `inboxkit.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 61 of InboxKit's 181 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Account
 
 ### get
@@ -3590,59 +3594,6 @@ Delivery failures for one mailbox, with the reason the receiving server gave.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxBounceEvents({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 100. |
-| `offset` | `number` | No | Rows to skip before returning results. Accepts 0 to 100000. Defaults to 0. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  events?: {
-    message_id?: string | null,
-    subject?: string | null,
-    from?: string | null,
-    to?: string | null,
-    failed_recipients?: (string | null)[] | null,
-    received_at?: string | null,
-    event_type?: string | null,
-    bounce_cause?: string | null,
-    bounce_smtp_code?: number | null,
-    bounce_enhanced_code?: string | null,
-    bounce_reporting_mta?: string | null,
-    snippet?: string | null,
-    body_text?: string | null
-  }[] | null,
-  total?: number | null,
-  limit?: number | null,
-  offset?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMailboxDeliverability
@@ -3652,66 +3603,6 @@ await corsair.inboxkit.api.emailInsights.getMailboxBounceEvents({});
 Bounce and authentication detail for one mailbox.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxDeliverability({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  bounce_rate_percent?: number | null,
-  hard_bounces?: number | null,
-  soft_bounces?: number | null,
-  total_bounces?: number | null,
-  orphan_bounces?: number | null,
-  auto_reply_count?: number | null,
-  auto_reply_rate_percent?: number | null,
-  bounce_cause_breakdown?: {
-    cause?: string | null,
-    count?: number | null
-  }[] | null,
-  bounced_recipients?: {
-    recipient_email?: string | null,
-    bounce_count?: number | null,
-    hard_bounces?: number | null,
-    soft_bounces?: number | null,
-    last_bounce_timestamp?: string | null
-  }[] | null,
-  bounced_domains?: {
-    domain?: string | null,
-    total_bounces?: number | null,
-    hard_bounces?: number | null,
-    soft_bounces?: number | null
-  }[] | null,
-  spf_pass_rate?: number | null,
-  dkim_pass_rate?: number | null,
-  dmarc_pass_rate?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3723,52 +3614,6 @@ Seven-day activity summary for each mailbox in the workspace.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxesHealth({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Page of results to return, starting at 1. Defaults to 1. |
-| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 100. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  mailbox_id?: string | null,
-  status?: string | null,
-  total_7d?: number | null,
-  sent_7d?: number | null,
-  received_7d?: number | null,
-  reply_7d?: number | null,
-  bounce_7d?: number | null,
-  reply_rate_percent?: number | null,
-  bounce_rate_percent?: number | null,
-  last_event_at?: string | null,
-  sent_non_warmup_7d?: number | null,
-  sent_with_reply_7d?: number | null,
-  attributed_reply_rate_percent?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMailboxFirstTouchFunnel
@@ -3778,49 +3623,6 @@ await corsair.inboxkit.api.emailInsights.getMailboxesHealth({});
 Recipients one mailbox contacted for the first time, by day.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxFirstTouchFunnel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `recent_days` | `number` | No | Also return individual recipients first contacted in this many days. Accepts 1 to 90. Omit to return daily counts only. |
-| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  daily?: {
-    date?: string | null,
-    recipient_count?: number | null
-  }[] | null,
-  recent?: {
-    recipient?: string | null,
-    first_sent?: string | null
-  }[] | null,
-  data_from_parser_v4?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3832,45 +3634,6 @@ Activity status for one mailbox.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxHealth({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  mailbox_id?: string | null,
-  status?: string | null,
-  total_7d?: number | null,
-  total_30d?: number | null,
-  last_event_at?: string | null,
-  first_event_at?: string | null,
-  bounce_rate_30d?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMailboxMessageBreakdown
@@ -3880,63 +3643,6 @@ await corsair.inboxkit.api.emailInsights.getMailboxHealth({});
 Sent and received messages for one mailbox, by type and by day.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxMessageBreakdown({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  mailbox?: {
-    uid?: string | null,
-    email?: string | null,
-    provider?: string | null
-  } | null,
-  sent?: {
-    total_sent?: number | null,
-    new_emails?: number | null,
-    replies?: number | null
-  } | null,
-  received?: {
-    total_received?: number | null,
-    regular?: number | null,
-    auto_replies?: number | null,
-    bounces_hard?: number | null,
-    bounces_soft?: number | null
-  } | null,
-  by_day?: {
-    date?: string | null,
-    sent?: number | null,
-    received?: number | null,
-    replies?: number | null,
-    bounces?: number | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3948,59 +3654,6 @@ Sending volume and reply rate for one mailbox, by the recipient's email provider
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxRecipientEspBreakdown({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  rows?: {
-    esp_provider?: string | null,
-    esp_category?: string | null,
-    domain_count?: number | null,
-    recipient_count?: number | null,
-    send_count?: number | null,
-    replied_count?: number | null,
-    auto_replied_count?: number | null,
-    reply_rate?: number | null,
-    send_share?: number | null,
-    sample_domain?: string | null
-  }[] | null,
-  total_sends?: number | null,
-  total_replied?: number | null,
-  total_auto_replied?: number | null,
-  total_reply_rate?: number | null,
-  total_domains?: number | null,
-  total_recipients?: number | null,
-  classified_pct?: number | null,
-  period_days?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMailboxReplyRateByDomain
@@ -4010,48 +3663,6 @@ await corsair.inboxkit.api.emailInsights.getMailboxRecipientEspBreakdown({});
 Emails sent and replies received for one mailbox, by recipient domain.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxReplyRateByDomain({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  rows?: {
-    domain?: string | null,
-    sent?: number | null,
-    replied?: number | null,
-    reply_rate?: number | null
-  }[] | null,
-  total_sent?: number | null,
-  total_replied?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4063,48 +3674,6 @@ How quickly replies arrive at one mailbox, by day of week and hour.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxReplyTimeHeatmap({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  cells?: {
-    dow?: number | null,
-    hour?: number | null,
-    p50_seconds?: number | null,
-    p95_seconds?: number | null,
-    count?: number | null
-  }[] | null,
-  total_replies?: number | null,
-  data_from_parser_v4?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMailboxSendingIpBreakdown
@@ -4114,64 +3683,6 @@ await corsair.inboxkit.api.emailInsights.getMailboxReplyTimeHeatmap({});
 Sending IPs one mailbox used, with Gmail placement and blacklist status.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxSendingIpBreakdown({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  rows?: {
-    ip?: string | null,
-    sent?: number | null,
-    gmail_inbox_count?: number | null,
-    gmail_promotions_count?: number | null,
-    gmail_spam_count?: number | null,
-    gmail_unknown_count?: number | null,
-    inbox_rate?: number | null,
-    first_seen_at?: string | null,
-    last_seen_at?: string | null,
-    hostname?: string | null,
-    hostname_checked_at?: string | null,
-    blacklist_hits?: number | null,
-    blacklist_providers?: (string | null)[] | null,
-    blacklist_checked_at?: string | null
-  }[] | null,
-  total_sent?: number | null,
-  unique_ips?: number | null,
-  data_from_parser_v4?: string | null,
-  unknown_ip_excluded?: boolean | null,
-  notes?: {
-    bounce_attribution?: string | null,
-    placement_support?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4183,54 +3694,6 @@ Event totals and rates for one mailbox over a period.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxStats({ uid: '<mailbox uid>', period: 30 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  total?: number | null,
-  sent?: number | null,
-  received?: number | null,
-  reply?: number | null,
-  auto_reply?: number | null,
-  bounce_hard?: number | null,
-  bounce_soft?: number | null,
-  warmup_sent?: number | null,
-  warmup_received?: number | null,
-  first_event_at?: string | null,
-  last_event_at?: string | null,
-  bounce_rate?: number | null,
-  response_rate?: number | null,
-  bounce_rate_percent?: number | null,
-  reply_rate_percent?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMailboxSubjectAnalysis
@@ -4240,52 +3703,6 @@ await corsair.inboxkit.api.emailInsights.getMailboxStats({ uid: '<mailbox uid>',
 Most common subject line keywords for one mailbox, with length statistics.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxSubjectAnalysis({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 20. |
-| `direction` | `string` | No | Which messages to analyse. One of sent, received or all. Defaults to sent. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  period_days?: number | null,
-  common_keywords?: {
-    keyword?: string | null,
-    count?: number | null
-  }[] | null,
-  subject_length_stats?: {
-    avg_length?: number | null,
-    min_length?: number | null,
-    max_length?: number | null
-  } | null,
-  warmup_messages_filtered?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4297,51 +3714,6 @@ Domains one mailbox sent to most often.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxTopRecipientDomains({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 10. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  mailbox?: {
-    uid?: string | null,
-    email?: string | null,
-    provider?: string | null
-  } | null,
-  domains?: {
-    domain?: string | null,
-    email_count?: number | null,
-    unique_recipients?: number | null,
-    last_sent?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMailboxTopRecipients
@@ -4351,50 +3723,6 @@ await corsair.inboxkit.api.emailInsights.getMailboxTopRecipientDomains({});
 Addresses one mailbox sent to most often.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxTopRecipients({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 10. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  mailbox?: {
-    uid?: string | null,
-    email?: string | null,
-    provider?: string | null
-  } | null,
-  recipients?: {
-    email?: string | null,
-    email_count?: number | null,
-    last_sent?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4406,49 +3734,6 @@ Daily event counts for one mailbox, oldest first.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxTrends({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  bucket?: string | null,
-  total?: number | null,
-  sent?: number | null,
-  received?: number | null,
-  reply?: number | null,
-  auto_reply?: number | null,
-  bounce_hard?: number | null,
-  bounce_soft?: number | null,
-  warmup_sent?: number | null,
-  warmup_received?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMailboxVelocityOverlay
@@ -4458,44 +3743,6 @@ await corsair.inboxkit.api.emailInsights.getMailboxTrends({});
 Hourly sending and reply volume for one mailbox.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxVelocityOverlay({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  series?: {
-    hour?: string | null,
-    sent?: number | null,
-    replies?: number | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4507,66 +3754,6 @@ Warmup volume for one mailbox compared with real sending, with SPF, DKIM and DMA
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getMailboxWarmupStats({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  period_days?: number | null,
-  total_sent?: number | null,
-  warmup_sent?: number | null,
-  gross_sent?: number | null,
-  warmup_share_pct?: number | null,
-  daily?: {
-    date?: string | null,
-    warmup_sent?: number | null,
-    real_sent?: number | null
-  }[] | null,
-  reasons?: {
-    reason?: string | null,
-    count?: number | null
-  }[] | null,
-  top_peer_domains?: {
-    domain?: string | null,
-    count?: number | null
-  }[] | null,
-  sample_subjects?: (string | null)[] | null,
-  warmup_received?: number | null,
-  warmup_spf_pass_rate?: number | null,
-  warmup_dkim_pass_rate?: number | null,
-  warmup_dmarc_pass_rate?: number | null,
-  warmup_peer_senders?: {
-    domain?: string | null,
-    count?: number | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getOverview
@@ -4577,49 +3764,6 @@ Totals and rates across every mailbox in the workspace for a period.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.emailInsights.getOverview({ period: 7 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  total?: number | null,
-  sent?: number | null,
-  received?: number | null,
-  reply?: number | null,
-  auto_reply?: number | null,
-  bounce_hard?: number | null,
-  bounce_soft?: number | null,
-  active_mailboxes?: number | null,
-  bounce_rate?: number | null,
-  reply_rate?: number | null,
-  last_updated?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getWorkspaceActivity
@@ -4629,44 +3773,6 @@ await corsair.inboxkit.api.emailInsights.getOverview({ period: 7 });
 Most recent email events across the workspace, newest first.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.emailInsights.getWorkspaceActivity({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | True when the request succeeded. |
-| `data` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  event_id?: string | null,
-  mailbox_id?: string | null,
-  event_type?: string | null,
-  from?: string | null,
-  subject?: string | null,
-  received_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4680,59 +3786,6 @@ Delete a rule. Its mailboxes stop forwarding.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.forwarding.deleteRule({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Rule UID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `rule` | `object \| null` | No | — |
-| `mailboxes` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="rule full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="mailboxes full type">
-
-```ts
-{
-  uid?: string | null,
-  mode?: string | null,
-  rule?: string | null,
-  status?: string | null,
-  replaces?: {
-    mode?: string | null,
-    forwarding_email?: string | null,
-    rule?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getCapabilities
@@ -4742,68 +3795,6 @@ await corsair.inboxkit.api.forwarding.deleteRule({});
 What advanced forwarding can filter on for Google and Microsoft mailboxes, and the limits.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.forwarding.getCapabilities({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  modes?: (string | null)[] | null,
-  matches?: (string | null)[] | null,
-  limits?: {
-    max_mailboxes_per_request?: number | null
-  } | null,
-  platforms?: {
-    GOOGLE?: {
-      platforms?: (string | null)[] | null,
-      locations?: Record<string, any> | null,
-      notes?: Record<string, any> | null,
-      limits?: {
-        max_conditions?: number | null,
-        max_value_length?: number | null,
-        max_regex_length?: number | null,
-        max_rules_per_domain?: number | null
-      } | null
-    } | null,
-    MICROSOFT?: {
-      platforms?: (string | null)[] | null,
-      locations?: Record<string, any> | null,
-      notes?: Record<string, any> | null,
-      limits?: {
-        max_conditions?: number | null,
-        max_value_length?: number | null,
-        max_pattern_length?: number | null,
-        max_mailboxes_per_rule?: number | null,
-        max_rules_per_tenant?: number | null
-      } | null
-    } | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4815,59 +3806,6 @@ One advanced forwarding rule.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.forwarding.getRule({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Rule UID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `rule` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="rule full type">
-
-```ts
-{
-  uid?: string | null,
-  platform?: string | null,
-  scope?: string | null,
-  match?: string | null,
-  conditions?: {
-    location?: string | null,
-    header_name?: string | null,
-    match?: string | null,
-    value?: string | null
-  }[] | null,
-  forwarding_email?: string | null,
-  mailboxes?: {
-    uid?: string | null,
-    email?: string | null
-  }[] | null,
-  status?: string | null,
-  last_error?: string | null,
-  applied_at?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### listJobs
@@ -4877,75 +3815,6 @@ await corsair.inboxkit.api.forwarding.getRule({});
 Status of forwarding jobs.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.forwarding.listJobs({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Page number (defaults to 1) |
-| `limit` | `number` | No | Number of items per page (defaults to 10, max 100) |
-| `mailbox_uid` | `string` | No | Filter jobs by a specific mailbox UID |
-| `status` | `pending \| queued \| processing \| completed \| failed \| retrying \| cancelled \| switching` | No | Filter jobs by status. "switching" means the new setup is working and the old one is being removed. |
-| `action` | `enable \| disable \| update` | No | Filter jobs by action type |
-| `mode` | `off \| simple \| advanced` | No | Filter jobs by requested mode |
-| `rule` | `string` | No | Filter jobs by rule UID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `jobs` | `object[] \| null` | No | Array of forwarding job objects with full details |
-| `pagination` | `object \| null` | No | Pagination details |
-
-<AccordionGroup>
-<Accordion title="jobs full type">
-
-```ts
-{
-  mailbox_uid?: string | null,
-  mailbox_email?: string | null,
-  forwarding_email?: string | null,
-  action?: string | null,
-  status?: string | null,
-  status_message?: string | null,
-  error_message?: string | null,
-  attempts?: number | null,
-  max_attempts?: number | null,
-  created_at?: string | null,
-  updated_at?: string | null,
-  completed_at?: string | null,
-  last_attempt_at?: string | null,
-  next_retry_at?: string | null,
-  mode?: string | null,
-  rule?: string | null,
-  cutover_after?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  page?: number | null,
-  limit?: number | null,
-  total?: number | null,
-  pages?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4957,73 +3826,6 @@ Advanced forwarding rules, newest first, with conditions, mailboxes and status.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.forwarding.listRules({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Page number (defaults to 1) |
-| `limit` | `number` | No | Number of items per page (defaults to 25, max 100) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `rules` | `object[] \| null` | No | — |
-| `pagination` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="rules full type">
-
-```ts
-{
-  uid?: string | null,
-  platform?: string | null,
-  scope?: string | null,
-  match?: string | null,
-  conditions?: {
-    location?: string | null,
-    header_name?: string | null,
-    match?: string | null,
-    value?: string | null
-  }[] | null,
-  forwarding_email?: string | null,
-  mailboxes?: {
-    uid?: string | null,
-    email?: string | null
-  }[] | null,
-  status?: string | null,
-  last_error?: string | null,
-  applied_at?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  page?: number | null,
-  limit?: number | null,
-  total?: number | null,
-  pages?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### remove
@@ -5033,44 +3835,6 @@ await corsair.inboxkit.api.forwarding.listRules({});
 Turn off forwarding for mailboxes.
 
 **Risk:** `write`
-
-```ts
-await corsair.inboxkit.api.forwarding.remove({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | Yes | Array of mailbox UIDs to remove forwarding from |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `jobs` | `object[] \| null` | No | Array of forwarding job objects |
-
-<AccordionGroup>
-<Accordion title="jobs full type">
-
-```ts
-{
-  mailbox_uid?: string | null,
-  action?: string | null,
-  status?: string | null,
-  mode?: string | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5082,48 +3846,6 @@ Forward all mail from these mailboxes to one address. Setup takes a few minutes;
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.forwarding.setup({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | Yes | Array of mailbox UIDs (Google, Microsoft or Azure) |
-| `forwarding_email` | `string` | Yes | Email address to forward messages to |
-
-Every message to these mailboxes goes to `forwarding_email` too. Setup takes a few minutes; follow it with `forwarding.listJobs`.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `jobs` | `object[] \| null` | No | Array of forwarding job objects |
-
-<AccordionGroup>
-<Accordion title="jobs full type">
-
-```ts
-{
-  mailbox_uid?: string | null,
-  forwarding_email?: string | null,
-  action?: string | null,
-  status?: string | null,
-  mode?: string | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### setupAdvanced
@@ -5133,118 +3855,6 @@ Every message to these mailboxes goes to `forwarding_email` too. Setup takes a f
 Forward only the messages that match your conditions. A rule is created per Google domain or Microsoft account, and replaces any forwarding the mailbox had.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.forwarding.setupAdvanced({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | Yes | Array of mailbox UIDs (Google, Microsoft or Azure), up to 500 |
-| `forwarding_email` | `string` | Yes | Email address to forward messages to |
-| `mode` | `advanced` | Yes | Must be "advanced" |
-| `match` | `all \| any` | No | Advanced only. all: every condition must match. any: at least one must match. Default "all". |
-| `conditions` | `object[]` | Yes | What a message must match to be forwarded |
-
-`mode` must be `advanced`. Replaces any forwarding the mailbox had.
-
-<AccordionGroup>
-<Accordion title="conditions full type">
-
-```ts
-{
-  location: subject | body | sender | recipients_header | envelope_sender | header | full_headers | message_type,
-  header_name?: string,
-  match: regex | not_regex | contains | not_contains | equals | not_equals,
-  value: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `jobs` | `object[] \| null` | No | Array of forwarding job objects |
-| `mailboxes` | `object[] \| null` | No | One entry per mailbox, with the mode it was set to |
-| `rules` | `object[] \| null` | No | Advanced only: the rules created. Mailboxes are grouped into one rule per Google domain or Microsoft account. |
-
-<AccordionGroup>
-<Accordion title="jobs full type">
-
-```ts
-{
-  mailbox_uid?: string | null,
-  forwarding_email?: string | null,
-  action?: string | null,
-  status?: string | null,
-  mode?: string | null,
-  rule?: string | null,
-  replaces?: {
-    mode?: string | null,
-    forwarding_email?: string | null,
-    rule?: string | null
-  } | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="mailboxes full type">
-
-```ts
-{
-  uid?: string | null,
-  mode?: string | null,
-  rule?: string | null,
-  status?: string | null,
-  replaces?: {
-    mode?: string | null,
-    forwarding_email?: string | null,
-    rule?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="rules full type">
-
-```ts
-{
-  uid?: string | null,
-  platform?: string | null,
-  scope?: string | null,
-  match?: string | null,
-  conditions?: {
-    location?: string | null,
-    header_name?: string | null,
-    match?: string | null,
-    value?: string | null
-  }[] | null,
-  forwarding_email?: string | null,
-  mailboxes?: {
-    uid?: string | null,
-    email?: string | null
-  }[] | null,
-  status?: string | null,
-  last_error?: string | null,
-  applied_at?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5256,46 +3866,6 @@ Change the forwarding address of mailboxes that already forward.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.forwarding.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | Yes | Array of mailbox UIDs (Google, Microsoft or Azure) |
-| `forwarding_email` | `string` | Yes | New email address to forward messages to |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `jobs` | `object[] \| null` | No | Array of forwarding job objects |
-
-<AccordionGroup>
-<Accordion title="jobs full type">
-
-```ts
-{
-  mailbox_uid?: string | null,
-  forwarding_email?: string | null,
-  action?: string | null,
-  status?: string | null,
-  mode?: string | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### updateRule
@@ -5305,95 +3875,6 @@ await corsair.inboxkit.api.forwarding.update({});
 Change a rule's conditions, match, forwarding address or mailboxes.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.forwarding.updateRule({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Rule UID |
-| `forwarding_email` | `string` | No | New address to forward to |
-| `match` | `all \| any` | No | all: every condition must match. any: at least one must match. |
-| `conditions` | `object[]` | No | Replaces all the rule's conditions |
-| `uids` | `string[]` | No | The full list of mailbox UIDs for this rule (same Google domain or Microsoft account) |
-
-<AccordionGroup>
-<Accordion title="conditions full type">
-
-```ts
-{
-  location: subject | body | sender | recipients_header | envelope_sender | header | full_headers | message_type,
-  header_name?: string,
-  match: regex | not_regex | contains | not_contains | equals | not_equals,
-  value: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `rule` | `object \| null` | No | — |
-| `mailboxes` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="rule full type">
-
-```ts
-{
-  uid?: string | null,
-  platform?: string | null,
-  scope?: string | null,
-  match?: string | null,
-  conditions?: {
-    location?: string | null,
-    header_name?: string | null,
-    match?: string | null,
-    value?: string | null
-  }[] | null,
-  forwarding_email?: string | null,
-  mailboxes?: {
-    uid?: string | null,
-    email?: string | null
-  }[] | null,
-  status?: string | null,
-  last_error?: string | null,
-  applied_at?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="mailboxes full type">
-
-```ts
-{
-  uid?: string | null,
-  mode?: string | null,
-  rule?: string | null,
-  status?: string | null,
-  replaces?: {
-    mode?: string | null,
-    forwarding_email?: string | null,
-    rule?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5407,89 +3888,6 @@ SPENDS MONEY. Run an inbox placement test from your mailboxes, once or on a sche
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.inboxkit.api.inboxPlacement.createTest({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `sender_mailbox_ids` | `string[]` | Yes | Array of mailbox UIDs (UUID format, not MongoDB _id) |
-| `test_name` | `string` | Yes | Name for the test (required) |
-| `frequency` | `once \| weekly \| biweekly \| monthly \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday \| sunday` | No | Test frequency. Use 'once' for one-time test, or specify recurring schedule. Default "once". |
-| `types` | `(personal_gmail \| personal_outlook \| business_gmail \| business_outlook)[]` | No | Receiver mailbox types to test against. If not specified, all types are used. |
-| `custom_subject` | `string` | No | Custom email subject line (max 500 characters) |
-| `custom_body` | `string` | No | Custom email body content (max 50000 characters) |
-| `sending_interval` | `number` | No | Interval between sending emails in minutes (1-60). Default 1. |
-| `payment_method` | `CREDITS \| INBOX_PLACEMENT_TOKENS` | No | Payment method to use. CREDITS uses wallet balance ($0.05/mailbox), INBOX_PLACEMENT_TOKENS uses tokens (1 token/mailbox). Default "CREDITS". |
-
-Spends money, from the wallet or credits. With a `frequency`, it repeats and is charged each time.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-| `test` | `object \| null` | No | — |
-| `schedule` | `object \| null` | No | Only present if frequency is not 'once' |
-| `billing` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="test full type">
-
-```ts
-{
-  id?: string | null,
-  test_code?: string | null,
-  test_name?: string | null,
-  status?: string | null,
-  sender_mailboxes?: {
-    email?: string | null,
-    platform?: string | null,
-    profile_picture?: string | null,
-    full_name?: string | null
-  }[] | null,
-  receiver_mailboxes?: {
-    email?: string | null,
-    type?: string | null
-  }[] | null,
-  created_at?: string | null,
-  expires_at?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="schedule full type">
-
-```ts
-{
-  id?: string | null,
-  frequency?: string | null,
-  next_run_at?: string | null,
-  status?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="billing full type">
-
-```ts
-{
-  amount_charged?: number | null,
-  currency?: string | null,
-  payment_method?: string | null,
-  balance_remaining?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### deleteScheduled
@@ -5499,27 +3897,6 @@ Spends money, from the wallet or credits. With a `frequency`, it repeats and is 
 Delete a scheduled inbox placement test.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.inboxkit.api.inboxPlacement.deleteScheduled({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The scheduled test ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -5531,47 +3908,6 @@ One scheduled inbox placement test.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.inboxPlacement.getScheduled({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The scheduled test ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-| `schedule` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="schedule full type">
-
-```ts
-{
-  id?: string | null,
-  test_name?: string | null,
-  frequency?: string | null,
-  status?: string | null,
-  next_run_at?: string | null,
-  last_run_at?: string | null,
-  total_runs?: number | null,
-  sender_mailbox_ids?: (string | null)[] | null,
-  created_at?: string | null,
-  updated_at?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getTest
@@ -5581,77 +3917,6 @@ await corsair.inboxkit.api.inboxPlacement.getScheduled({});
 Results of one inbox placement test.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.inboxPlacement.getTest({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `testCode` | `string` | Yes | The test code (e.g., IPT-ABC123XYZ) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-| `test` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="test full type">
-
-```ts
-{
-  id?: string | null,
-  test_code?: string | null,
-  test_name?: string | null,
-  status?: string | null,
-  sender_mailboxes?: {
-    email?: string | null,
-    platform?: string | null,
-    mailbox_id?: string | null,
-    profile_picture?: string | null,
-    full_name?: string | null
-  }[] | null,
-  receiver_mailboxes?: {
-    email?: string | null,
-    type?: string | null
-  }[] | null,
-  created_at?: string | null,
-  started_at?: string | null,
-  completed_at?: string | null,
-  expires_at?: string | null,
-  estimated_completion_at?: string | null,
-  summary?: {
-    totalFound?: number | null,
-    totalPrimary?: number | null,
-    totalSpam?: number | null,
-    totalPromotions?: number | null,
-    totalOther?: number | null,
-    totalNotFound?: number | null,
-    overallScore?: number | null,
-    byProvider?: Record<string, any> | null
-  } | null,
-  results?: {
-    receiverEmail?: string | null,
-    receiverType?: string | null,
-    senders?: (Record<string, any> | null)[] | null
-  }[] | null,
-  errors?: {
-    message?: string | null,
-    timestamp?: string | null
-  }[] | null,
-  emails_sent?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5663,48 +3928,6 @@ Scheduled inbox placement tests.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.inboxPlacement.listScheduled({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-| `schedules` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="schedules full type">
-
-```ts
-{
-  id?: string | null,
-  test_name?: string | null,
-  frequency?: string | null,
-  status?: string | null,
-  next_run_at?: string | null,
-  last_run_at?: string | null,
-  total_runs?: number | null,
-  sender_mailbox_ids?: (string | null)[] | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### listTests
@@ -5714,78 +3937,6 @@ await corsair.inboxkit.api.inboxPlacement.listScheduled({});
 Inbox placement tests.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.inboxPlacement.listTests({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `number` | No | Page number for pagination |
-| `limit` | `number` | No | Results per page (max 100) |
-| `status` | `string` | No | Filter by status |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-| `tests` | `object[] \| null` | No | — |
-| `pagination` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="tests full type">
-
-```ts
-{
-  id?: string | null,
-  test_code?: string | null,
-  test_name?: string | null,
-  status?: string | null,
-  sender_mailboxes?: {
-    email?: string | null,
-    platform?: string | null,
-    profile_picture?: string | null,
-    full_name?: string | null
-  }[] | null,
-  receiver_mailboxes?: {
-    email?: string | null,
-    type?: string | null
-  }[] | null,
-  created_at?: string | null,
-  started_at?: string | null,
-  completed_at?: string | null,
-  summary?: {
-    totalFound?: number | null,
-    totalPrimary?: number | null,
-    totalSpam?: number | null,
-    totalPromotions?: number | null,
-    totalOther?: number | null,
-    totalNotFound?: number | null,
-    overallScore?: number | null,
-    byProvider?: Record<string, any> | null
-  } | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  page?: number | null,
-  limit?: number | null,
-  total?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5797,27 +3948,6 @@ Pause a scheduled inbox placement test.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.inboxPlacement.pauseScheduled({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The scheduled test ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
-
 ---
 
 ### resumeScheduled
@@ -5827,28 +3957,6 @@ await corsair.inboxkit.api.inboxPlacement.pauseScheduled({});
 CAN SPEND MONEY. Resume a scheduled inbox placement test, so its later runs are charged.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.inboxPlacement.resumeScheduled({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The scheduled test ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `next_run_at` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -5862,42 +3970,6 @@ Mark an alert as acknowledged.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.infraGuard.acknowledgeAlert({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `alert_uid` | `string` | Yes | Alert UID to acknowledge |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null,
-  acknowledged_at?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### cancel
@@ -5907,61 +3979,6 @@ await corsair.inboxkit.api.infraGuard.acknowledgeAlert({});
 Stop InfraGuard monitoring and billing for domains.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.infraGuard.cancel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `domain_uids` | `string[]` | Yes | Domain UIDs to cancel InfraGuard for |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `results` | `object \| null` | No | — |
-| `summary` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  success?: {
-    domain_uid?: string | null,
-    subscription_uid?: string | null,
-    domain_name?: string | null,
-    action?: string | null
-  }[] | null,
-  failed?: {
-    domain_uid?: string | null,
-    reason?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="summary full type">
-
-```ts
-{
-  total_requested?: number | null,
-  success_count?: number | null,
-  failed_count?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5973,42 +3990,6 @@ Dismiss an action item.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.infraGuard.dismissActionItem({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `action_item_uid` | `string` | Yes | Action item UID to dismiss |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null,
-  dismissed_at?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### enable
@@ -6018,65 +3999,6 @@ await corsair.inboxkit.api.infraGuard.dismissActionItem({});
 SPENDS MONEY. Turn on InfraGuard monitoring for domains, billed per domain.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.inboxkit.api.infraGuard.enable({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `domain_uids` | `string[]` | Yes | Domain UIDs to enable InfraGuard for |
-
-Spends money. Billed per domain; see `infraGuard.getPricing`.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `results` | `object \| null` | No | — |
-| `summary` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  success?: {
-    domain_uid?: string | null,
-    subscription_uid?: string | null,
-    domain_name?: string | null,
-    action?: string | null
-  }[] | null,
-  failed?: {
-    domain_uid?: string | null,
-    reason?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="summary full type">
-
-```ts
-{
-  total_requested?: number | null,
-  success_count?: number | null,
-  failed_count?: number | null,
-  total_cost?: number | null,
-  price_per_domain?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6088,93 +4010,6 @@ The InfraGuard subscription of one domain.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.infraGuard.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Domain UID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `subscription` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="subscription full type">
-
-```ts
-{
-  uid?: string | null,
-  domain_uid?: string | null,
-  domain_name?: string | null,
-  status?: string | null,
-  blacklist_status?: string | null,
-  dns_watchdog_status?: string | null,
-  bounce_status?: string | null,
-  health_score?: number | null,
-  bounce_rate?: number | null,
-  bounce_trend?: string | null,
-  bounce_thresholds?: {
-    warning?: number | null,
-    critical?: number | null
-  } | null,
-  price_per_month?: number | null,
-  next_billing_date?: string | null,
-  started_at?: string | null,
-  cancelled_at?: string | null,
-  alert_preferences?: {
-    email_notifications?: boolean | null,
-    in_app_notifications?: boolean | null
-  } | null,
-  ipt_enabled?: boolean | null,
-  ipt_receiver_types?: (string | null)[] | null,
-  ipt_test_day?: string | null,
-  ipt_frequency?: string | null,
-  ipt_next_scheduled_run?: string | null,
-  ipt_last_run?: string | null,
-  ipt_total_tests_run?: number | null,
-  latest_blacklist_check?: {
-    uid?: string | null,
-    status?: string | null,
-    summary?: Record<string, any> | null,
-    checked_at?: string | null
-  } | null,
-  latest_dns_check?: {
-    uid?: string | null,
-    status?: string | null,
-    expected_ns?: (string | null)[] | null,
-    actual_ns?: (string | null)[] | null,
-    checked_at?: string | null
-  } | null,
-  latest_bounce_check?: {
-    bounce_rate?: number | null,
-    total_emails?: number | null,
-    bounced_emails?: number | null,
-    status?: string | null,
-    trend?: string | null,
-    checked_at?: string | null
-  } | null,
-  domain?: {
-    nameservers?: (string | null)[] | null
-  } | null,
-  created_at?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getActionItemStats
@@ -6184,44 +4019,6 @@ await corsair.inboxkit.api.infraGuard.get({});
 Action item counts for the workspace.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.infraGuard.getActionItemStats({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `stats` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="stats full type">
-
-```ts
-{
-  total?: number | null,
-  critical?: number | null,
-  warning?: number | null,
-  advisory?: number | null,
-  pending?: number | null,
-  resolved?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6233,60 +4030,6 @@ Blacklist checks of one domain over time.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.infraGuard.getBlacklistHistory({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Domain UID |
-| `page` | `number` | No | Page number |
-| `limit` | `number` | No | Items per page |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `pages` | `number \| null` | No | — |
-| `current_page` | `number \| null` | No | — |
-| `limit` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  test_code?: string | null,
-  status?: string | null,
-  summary?: Record<string, any> | null,
-  results?: {
-    value?: string | null,
-    type?: string | null,
-    domain?: string | null,
-    overall_status?: string | null,
-    summary?: Record<string, any> | null,
-    findings?: any[] | null,
-    checked_at?: string | null
-  }[] | null,
-  checked_at?: string | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getBounceHistory
@@ -6296,56 +4039,6 @@ await corsair.inboxkit.api.infraGuard.getBlacklistHistory({});
 Bounce checks of one domain over time.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.infraGuard.getBounceHistory({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Domain UID |
-| `page` | `number` | No | Page number |
-| `limit` | `number` | No | Items per page |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `pages` | `number \| null` | No | — |
-| `current_page` | `number \| null` | No | — |
-| `limit` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  bounce_rate?: number | null,
-  total_emails?: number | null,
-  bounced_emails?: number | null,
-  hard_bounces?: number | null,
-  soft_bounces?: number | null,
-  status?: string | null,
-  trend?: string | null,
-  period_start?: string | null,
-  period_end?: string | null,
-  checked_at?: string | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6357,50 +4050,6 @@ Current bounce metrics of one domain.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.infraGuard.getBounceMetrics({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Domain UID |
-| `period_days` | `number` | No | Number of days to analyze |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  bounceRate?: number | null,
-  totalEmails?: number | null,
-  bouncedEmails?: number | null,
-  hardBounces?: number | null,
-  softBounces?: number | null,
-  status?: string | null,
-  thresholds?: {
-    warning?: number | null,
-    critical?: number | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getDnsHistory
@@ -6410,54 +4059,6 @@ await corsair.inboxkit.api.infraGuard.getBounceMetrics({});
 DNS checks of one domain over time.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.infraGuard.getDnsHistory({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Domain UID |
-| `page` | `number` | No | Page number |
-| `limit` | `number` | No | Items per page |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `pages` | `number \| null` | No | — |
-| `current_page` | `number \| null` | No | — |
-| `limit` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null,
-  expected_ns?: (string | null)[] | null,
-  actual_ns?: (string | null)[] | null,
-  added_ns?: (string | null)[] | null,
-  removed_ns?: (string | null)[] | null,
-  error_message?: string | null,
-  checked_at?: string | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6469,33 +4070,6 @@ InfraGuard pricing.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.infraGuard.getPricing({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `price_per_domain` | `number \| null` | No | Price per domain per month |
-| `currency` | `string \| null` | No | — |
-| `billing_cycle` | `string \| null` | No | — |
-| `active_subscriptions` | `number \| null` | No | Number of active subscriptions |
-| `pending_subscriptions` | `number \| null` | No | Number of pending subscriptions |
-| `total_subscriptions` | `number \| null` | No | Total non-cancelled subscriptions |
-| `monthly_cost` | `number \| null` | No | Current monthly cost for active subscriptions |
-
-
-
 ---
 
 ### getStats
@@ -6505,50 +4079,6 @@ await corsair.inboxkit.api.infraGuard.getPricing({});
 InfraGuard statistics for the workspace.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.infraGuard.getStats({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `stats` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="stats full type">
-
-```ts
-{
-  protected_count?: number | null,
-  active_count?: number | null,
-  past_due_count?: number | null,
-  monthly_total?: number | null,
-  healthy_count?: number | null,
-  warning_count?: number | null,
-  critical_count?: number | null,
-  ipt_enabled_count?: number | null,
-  total_ipt_tests?: number | null,
-  last_check_time?: string | null,
-  active_alerts?: number | null,
-  price_per_domain?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6560,70 +4090,6 @@ Domains protected by InfraGuard, with their health.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.infraGuard.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Page number. Default 1. |
-| `limit` | `number` | No | Items per page. Default 10. |
-| `status` | `active \| pending_activation \| cancelled \| past_due \| paused` | No | Filter by subscription status |
-| `include_cancelled` | `boolean` | No | Include cancelled subscriptions in results. Default false. |
-| `search` | `string` | No | Search by domain name (partial match, case-insensitive) |
-| `health` | `healthy \| warning \| critical \| unknown` | No | Filter by overall health status |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `subscriptions` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `pages` | `number \| null` | No | — |
-| `current_page` | `number \| null` | No | — |
-| `limit` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="subscriptions full type">
-
-```ts
-{
-  uid?: string | null,
-  domain_uid?: string | null,
-  domain_name?: string | null,
-  status?: string | null,
-  blacklist_status?: string | null,
-  dns_watchdog_status?: string | null,
-  bounce_status?: string | null,
-  health_score?: number | null,
-  bounce_rate?: number | null,
-  bounce_trend?: string | null,
-  price_per_month?: number | null,
-  started_at?: string | null,
-  next_billing_date?: string | null,
-  ipt_enabled?: boolean | null,
-  ipt_frequency?: string | null,
-  ipt_test_day?: string | null,
-  ipt_next_scheduled_run?: string | null,
-  ipt_total_tests_run?: number | null,
-  last_blacklist_check?: string | null,
-  last_dns_watchdog_check?: string | null,
-  last_bounce_check?: string | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### listActionItems
@@ -6633,65 +4099,6 @@ await corsair.inboxkit.api.infraGuard.list({});
 InfraGuard action items, filtered by domain, category, severity or status.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.infraGuard.listActionItems({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Default 1. |
-| `limit` | `number` | No | Default 20. |
-| `domain_uid` | `string` | No | Filter by domain UID |
-| `category` | `bounce_rate \| inbox_placement \| blacklist \| dns_health \| mailbox \| domain \| trend` | No | Filter by category |
-| `severity` | `critical \| warning \| advisory` | No | Filter by severity |
-| `status` | `pending \| in_progress \| resolved \| dismissed \| all` | No | Filter by status. 'pending' includes both pending and in_progress. Default "pending". |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `action_items` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `pages` | `number \| null` | No | — |
-| `current_page` | `number \| null` | No | — |
-| `limit` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="action_items full type">
-
-```ts
-{
-  uid?: string | null,
-  domain_name?: string | null,
-  category?: string | null,
-  severity?: string | null,
-  title?: string | null,
-  description?: string | null,
-  steps?: {
-    step?: number | null,
-    description?: string | null,
-    completed?: boolean | null
-  }[] | null,
-  status?: string | null,
-  trigger_rule?: string | null,
-  metadata?: Record<string, any> | null,
-  created_at?: string | null,
-  resolved_at?: string | null,
-  dismissed_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6703,60 +4110,6 @@ InfraGuard alerts, filtered by domain, status, severity or type.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.infraGuard.listAlerts({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Default 1. |
-| `limit` | `number` | No | Default 20. |
-| `domain_uid` | `string` | No | Filter alerts by domain UID |
-| `status` | `active \| acknowledged \| resolved \| dismissed \| all` | No | Filter by status. 'active' includes both active and acknowledged alerts. Default "active". |
-| `severity` | `info \| warning \| critical` | No | Filter by severity |
-| `alert_type` | `blacklist_detected \| dns_change_detected \| bounce_rate_warning \| bounce_rate_critical \| bounce_rate_recovered \| check_failed \| payment_failed \| ipt_failed \| ipt_low_score` | No | Filter by alert type |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `alerts` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `pages` | `number \| null` | No | — |
-| `current_page` | `number \| null` | No | — |
-| `limit` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="alerts full type">
-
-```ts
-{
-  uid?: string | null,
-  domain_name?: string | null,
-  alert_type?: string | null,
-  severity?: string | null,
-  title?: string | null,
-  message?: string | null,
-  status?: string | null,
-  metadata?: Record<string, any> | null,
-  created_at?: string | null,
-  acknowledged_at?: string | null,
-  resolved_at?: string | null,
-  resolution_note?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### resolveActionItem
@@ -6766,42 +4119,6 @@ await corsair.inboxkit.api.infraGuard.listAlerts({});
 Mark an action item as resolved.
 
 **Risk:** `write`
-
-```ts
-await corsair.inboxkit.api.infraGuard.resolveActionItem({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `action_item_uid` | `string` | Yes | Action item UID to resolve |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null,
-  resolved_at?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6813,44 +4130,6 @@ Mark an alert as resolved, with an optional note.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.infraGuard.resolveAlert({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `alert_uid` | `string` | Yes | Alert UID to resolve |
-| `note` | `string` | No | Optional resolution note explaining what was done |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null,
-  resolved_at?: string | null,
-  resolution_note?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### triggerCheck
@@ -6861,43 +4140,6 @@ Run an InfraGuard check on a domain now.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.infraGuard.triggerCheck({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `domain_uid` | `string` | Yes | Domain UID |
-| `check_type` | `all \| blacklist \| dns \| bounce` | No | Type of check to trigger. Default "all". |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  domain_uid?: string | null,
-  domain_name?: string | null,
-  check_type?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### updateSettings
@@ -6907,82 +4149,6 @@ await corsair.inboxkit.api.infraGuard.triggerCheck({});
 Change a domain's alert preferences, bounce thresholds and scheduled placement tests.
 
 **Risk:** `write`
-
-```ts
-await corsair.inboxkit.api.infraGuard.updateSettings({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `domain_uid` | `string` | Yes | Domain UID |
-| `alert_preferences` | `object` | No | Notification settings |
-| `bounce_thresholds` | `object` | No | Bounce rate alert thresholds (warning must be less than critical) |
-| `ipt_enabled` | `boolean` | No | Enable or disable inbox placement testing |
-| `ipt_receiver_types` | `(personal_gmail \| personal_outlook \| business_gmail \| business_outlook)[]` | No | Types of test inboxes to send to |
-| `ipt_test_day` | `sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday` | No | Day of the week to run IPT tests |
-| `ipt_frequency` | `weekly \| biweekly` | No | How often to run IPT tests |
-
-<AccordionGroup>
-<Accordion title="alert_preferences full type">
-
-```ts
-{
-  email_notifications?: boolean,
-  in_app_notifications?: boolean
-}
-```
-</Accordion>
-
-<Accordion title="bounce_thresholds full type">
-
-```ts
-{
-  warning?: number,
-  critical?: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  domain_uid?: string | null,
-  alert_preferences?: {
-    email_notifications?: boolean | null,
-    in_app_notifications?: boolean | null
-  } | null,
-  bounce_thresholds?: {
-    warning?: number | null,
-    critical?: number | null
-  } | null,
-  ipt_enabled?: boolean | null,
-  ipt_receiver_types?: (string | null)[] | null,
-  ipt_test_day?: string | null,
-  ipt_frequency?: string | null,
-  ipt_next_scheduled_run?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6996,59 +4162,6 @@ Add or replace the signature on several mailboxes.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.mailboxes.addSignature({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to add/update signature for |
-| `signature` | `string` | Yes | HTML signature string to apply to mailboxes |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `results` | `object \| null` | No | — |
-| `summary` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  updated?: (string | null)[] | null,
-  created?: (string | null)[] | null,
-  failed?: {
-    uid?: string | null,
-    reason?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="summary full type">
-
-```ts
-{
-  total_requested?: number | null,
-  updated_count?: number | null,
-  created_count?: number | null,
-  failed_count?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### buy
@@ -7058,86 +4171,6 @@ await corsair.inboxkit.api.mailboxes.addSignature({});
 SPENDS MONEY. Buy mailboxes on domains already in the workspace, from subscription slots, the wallet, or (Azure) always the wallet. Never repeat after a timeout without checking mailboxes.list first.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.inboxkit.api.mailboxes.buy({ mailboxes: [{ first_name: 'Jane', last_name: 'Doe', domain_name: 'example.com', username: 'jane', platform: 'GOOGLE' }] });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailboxes` | `object[]` | Yes | Mailbox configurations |
-| `use_wallet_balance` | `boolean` | No | Controls the payment method for this purchase. When set to false (default), mailboxes are allocated from your subscription's available mailbox slots at no additional credit cost. |
-| `warmup_addon_enabled` | `boolean` | No | Adds warmup to every mailbox in this request. Default false. |
-
-Spends money, from subscription slots by default, or the wallet with `use_wallet_balance: true`. Azure always uses the wallet. Send all mailboxes in one call, and never repeat after a timeout without checking `mailboxes.list`.
-
-<AccordionGroup>
-<Accordion title="mailboxes full type">
-
-```ts
-{
-  first_name: string,
-  last_name: string,
-  profile_picture?: string | null,
-  username: string,
-  platform: GOOGLE | MICROSOFT | AZURE,
-  domain_name: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Whether the request encountered an error. |
-| `message` | `string \| null` | No | A human-readable message describing the result. |
-| `mailboxes` | `object[] \| null` | No | List of mailboxes that have been scheduled for provisioning. |
-| `warmup_addon` | `object \| null` | No | Warmup added with this purchase. Returned only when warmup_addon_enabled was true. |
-
-<AccordionGroup>
-<Accordion title="mailboxes full type">
-
-```ts
-{
-  uid?: string | null,
-  domain_name?: string | null,
-  first_name?: string | null,
-  last_name?: string | null,
-  username?: string | null,
-  platform?: string | null,
-  status?: string | null,
-  renewal_date?: string | null,
-  renewal_cycle?: string | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="warmup_addon full type">
-
-```ts
-{
-  enabled?: boolean | null,
-  status?: string | null,
-  subscriptions_created?: number | null,
-  skipped?: number | null,
-  price_per_mailbox?: number | null,
-  total_cost?: number | null,
-  message?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7149,29 +4182,6 @@ Schedule mailboxes for cancellation. Billing stops at the next renewal.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.mailboxes.cancel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | Yes | Mailbox UIDs to cancel |
-| `domain_uids` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
-
 ---
 
 ### changePassword
@@ -7181,31 +4191,6 @@ await corsair.inboxkit.api.mailboxes.cancel({});
 Change a mailbox's password. Anything signed in with the old password, such as a sequencer, stops working.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.mailboxes.changePassword({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | No | Mailbox UID |
-| `password` | `string` | No | New password |
-
-Anything signed in with the old password, such as a sequencer, stops working until it gets the new one.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -7217,31 +4202,6 @@ Change a mailbox's username, which changes its email address.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.mailboxes.changeUsername({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | No | Mailbox UID |
-| `username` | `string` | No | New username |
-
-Changes the mailbox's email address, which can disturb warmup and sequencers using it.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
-
 ---
 
 ### checkAvailability
@@ -7251,29 +4211,6 @@ Changes the mailbox's email address, which can disturb warmup and sequencers usi
 Whether a username is free on a domain. Takes no workspace.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.mailboxes.checkAvailability({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `username` | `string` | Yes | Username to check availability for |
-| `domain` | `string` | Yes | Domain to check username availability for |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `available` | `boolean \| null` | No | Whether the username is available |
-
-
 
 ---
 
@@ -7285,58 +4222,6 @@ Delete the signature from several mailboxes.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.mailboxes.deleteSignature({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to delete signatures for |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `results` | `object \| null` | No | — |
-| `summary` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  deleted?: (string | null)[] | null,
-  not_found_signature?: (string | null)[] | null,
-  failed?: {
-    uid?: string | null,
-    reason?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="summary full type">
-
-```ts
-{
-  total_requested?: number | null,
-  deleted_count?: number | null,
-  not_found_signature_count?: number | null,
-  failed_count?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### generateTotp
@@ -7346,32 +4231,6 @@ await corsair.inboxkit.api.mailboxes.deleteSignature({});
 A current two-factor code for a mailbox. Keep the result out of logs and shared chats.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.mailboxes.generateTotp({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID |
-
-Returns a working two-factor code.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `totp` | `string \| null` | No | Generated TOTP code |
-| `expires_at` | `number \| null` | No | Timestamp |
-
-
 
 ---
 
@@ -7383,65 +4242,6 @@ One mailbox by uid.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.mailboxes.get({ uid: '<mailbox uid>' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `mailbox` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="mailbox full type">
-
-```ts
-{
-  uid?: string | null,
-  first_name?: string | null,
-  last_name?: string | null,
-  username?: string | null,
-  platform?: string | null,
-  status?: string | null,
-  domain?: string | null,
-  profile_picture?: string | null,
-  sequencers?: {
-    name?: string | null,
-    status?: string | null
-  }[] | null,
-  signature?: string | null,
-  mailbox_reactivation_status?: string | null,
-  domain_name?: string | null,
-  forwarding_email?: string | null,
-  is_admin?: boolean | null,
-  tags?: (string | null)[] | null,
-  mailbox_update_status?: string | null,
-  sequencer_status?: string | null,
-  dns_propagation_status?: string | null,
-  renewal_date?: string | null,
-  renewal_cycle?: string | null,
-  renewal_status?: string | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getFailureReason
@@ -7451,49 +4251,6 @@ await corsair.inboxkit.api.mailboxes.get({ uid: '<mailbox uid>' });
 Why a mailbox failed to set up.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.mailboxes.getFailureReason({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Unique identifier of the mailbox |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `data` | `object \| null` | No | Failure reason details |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  email?: string | null,
-  status?: string | null,
-  is_failed?: boolean | null,
-  failure_message?: string | null,
-  failure_code?: string | null,
-  action_required?: boolean | null,
-  internal_status?: string | null,
-  original_reason?: string | null,
-  inherited_from_admin?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7505,47 +4262,6 @@ The most recent resetup job for a domain.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.mailboxes.getResetupStatus({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `domain_uid` | `string` | No | Domain UID. Either `domain_uid` or `domain_name` is required. |
-| `domain_name` | `string` | No | Domain name. Used when domain_uid is not supplied. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `resetup` | `object \| null` | No | Most recent resetup job for the domain. `null` when no resetup has ever been scheduled for it. Sensitive credential fields are stripped from the response. |
-
-<AccordionGroup>
-<Accordion title="resetup full type">
-
-```ts
-{
-  uid?: string | null,
-  domain?: string | null,
-  domain_name?: string | null,
-  team?: string | null,
-  workspace?: string | null,
-  status?: string | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getStatus
@@ -7555,55 +4271,6 @@ await corsair.inboxkit.api.mailboxes.getResetupStatus({});
 Status of mailboxes by uid or domain.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.mailboxes.getStatus({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | No | Mailbox UIDs to check status for |
-| `domain_uids` | `string[]` | No | Check mailbox status by domain uids |
-| `page` | `number` | No | — |
-| `limit` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `mailboxes` | `object[] \| null` | No | Mailboxes with current status |
-| `page` | `number \| null` | No | — |
-| `limit` | `number \| null` | No | — |
-| `total` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="mailboxes full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null,
-  first_name?: string | null,
-  last_name?: string | null,
-  username?: string | null,
-  platform?: string | null,
-  mailbox_reactivation_status?: string | null,
-  mailbox_update_status?: string | null,
-  sequencer_status?: string | null,
-  dns_propagation_status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7615,72 +4282,6 @@ The workspace's mailboxes. Paginated, with filters by keyword, domain, platform,
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.mailboxes.list({ limit: 50, status: 'active' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Default 1. |
-| `limit` | `number` | No | Default 10. |
-| `keyword` | `string` | No | — |
-| `domain` | `string` | No | — |
-| `domain_uid` | `string` | No | — |
-| `platform` | `string` | No | — |
-| `status` | `active \| inactive \| scheduled \| scheduled_for_cancellation \| cancelled \| pending \| processing \| waiting_for_dns_propagation \| failed \| deleted \| suspended \| archived \| waiting_for_activation_email \| activation_email_received \| configuring_workspace \| configuring_dns \| configuring_dkim \| configuring_auth \| finalizing_setup \| renewal_failed` | No | — |
-| `uids` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `mailboxes` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | Total number of mailboxes |
-| `pages` | `number \| null` | No | Total number of pages |
-| `current_page` | `number \| null` | No | Current page number |
-| `limit` | `number \| null` | No | Items per page |
-
-<AccordionGroup>
-<Accordion title="mailboxes full type">
-
-```ts
-{
-  uid?: string | null,
-  domain_name?: string | null,
-  forwarding_email?: string | null,
-  first_name?: string | null,
-  last_name?: string | null,
-  profile_picture?: string | null,
-  username?: string | null,
-  platform?: string | null,
-  status?: string | null,
-  is_admin?: boolean | null,
-  tags?: (string | null)[] | null,
-  sequencers?: (Record<string, any> | null)[] | null,
-  createdAt?: string | null,
-  updatedAt?: string | null,
-  renewal_date?: string | null,
-  mailbox_update_status?: string | null,
-  sequencer_status?: string | null,
-  dns_propagation_status?: string | null,
-  renewal_cycle?: string | null,
-  renewal_status?: string | null,
-  mailbox_reactivation_status?: string | null,
-  prepaid_until?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### reactivate
@@ -7690,50 +4291,6 @@ await corsair.inboxkit.api.mailboxes.list({ limit: 50, status: 'active' });
 CAN SPEND MONEY. Reactivate Microsoft 365 and Azure mailboxes scheduled for cancellation or whose renewal failed. With allow_charge a re-purchase may be charged to the wallet.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.mailboxes.reactivate({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | Yes | Mailbox UIDs to reactivate (max 1000) |
-| `allow_charge` | `boolean` | No | Set to `true` to approve an automatic re-purchase when a mailbox's license has expired. Defaults to `false`: those mailboxes wait for your approval instead of being charged. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `batch_id` | `string \| null` | No | Identifier for this request |
-| `results` | `object \| null` | No | — |
-| `allow_charge` | `boolean \| null` | No | Whether automatic re-purchase was approved for this request |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  success?: {
-    uid?: string | null,
-    action?: string | null
-  }[] | null,
-  failed?: {
-    uid?: string | null,
-    error?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7745,49 +4302,6 @@ SPENDS MONEY. Approve the charge for Microsoft 365 and Azure mailboxes paused at
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.inboxkit.api.mailboxes.reactivateRebuy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | Yes | UIDs of mailboxes with `mailbox_reactivation_status: needs_rebuy` (max 1000) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `charged` | `number \| null` | No | Credits charged to your wallet |
-| `batch_id` | `string \| null` | No | Identifier for this request |
-| `results` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  success?: {
-    uid?: string | null,
-    action?: string | null
-  }[] | null,
-  failed?: {
-    uid?: string | null,
-    error?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### resetup
@@ -7797,51 +4311,6 @@ await corsair.inboxkit.api.mailboxes.reactivateRebuy({});
 Schedule a renewal-resetup for Google Workspace mailboxes. Mail delivery on the domain is paused for up to 24 hours while it runs.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.mailboxes.resetup({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailbox_uids` | `string[]` | Yes | Mailbox UIDs to resetup (1-2000). The list may span multiple domains; the endpoint groups by domain and creates one resetup job per domain. |
-| `domain_uid` | `string` | No | Optional. When supplied, the entire selection must belong to this domain — a multi-domain selection paired with domain_uid is rejected with 400. |
-
-Mail delivery on the domain is paused for up to 24 hours while this runs. It starts 5 days before the admin mailbox's renewal date, or right away if that's closer.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | Top-level status. One of: 'Resetup scheduled', 'Some resetups scheduled; some domains were skipped', 'No resetups could be scheduled'. |
-| `results` | `object[] \| null` | No | Per-domain outcome. The request groups mailbox_uids by domain and creates one resetup job per domain — each domain is validated independently, so the array can… |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  error?: boolean | null,
-  domain_uid?: string | null,
-  domain_name?: string | null,
-  resetup_uid?: string | null,
-  mailbox_uids_to_reprovision?: (string | null)[] | null,
-  mailbox_uids_to_backup?: (string | null)[] | null,
-  scheduled_run_at?: string | null,
-  deferred?: boolean | null,
-  message?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7853,34 +4322,6 @@ A mailbox's plaintext password, secret and app password, by uid or email. Keep t
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.mailboxes.showCredentials({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | No | Mailbox UID |
-| `email` | `string` | No | — |
-
-Returns the plaintext password, 2FA secret and app password. The call needs one of `uid` or `email`.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `password` | `string \| null` | No | Mailbox password |
-| `secret` | `string \| null` | No | Mailbox secret |
-| `app_password` | `string \| null` | No | App-specific password |
-
-
-
 ---
 
 ### uncancel
@@ -7890,47 +4331,6 @@ Returns the plaintext password, 2FA secret and app password. The call needs one 
 CAN SPEND MONEY. Undo a scheduled cancellation for Google Workspace mailboxes within the 10-day recovery window, so billing continues.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.mailboxes.uncancel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | Yes | Mailbox UIDs to uncancel (max 1000) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `results` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  success?: {
-    uid?: string | null,
-    action?: string | null
-  }[] | null,
-  failed?: {
-    uid?: string | null,
-    error?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7942,34 +4342,6 @@ Update a mailbox's first or last name, profile picture or tags. To change its ad
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.mailboxes.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID |
-| `first_name` | `string` | No | First name |
-| `last_name` | `string` | No | Last name |
-| `profile_picture` | `string` | No | Profile picture URL |
-| `tags` | `string[]` | No | Tags for the mailbox |
-
-InboxKit's API also takes `user_name` here. The plugin leaves it out because it can change a live mailbox's address; use `mailboxes.changeUsername`.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
-
 ---
 
 ### updateProfilePicture
@@ -7979,29 +4351,6 @@ InboxKit's API also takes `user_name` here. The plugin leaves it out because it 
 Set a mailbox's profile picture from a URL.
 
 **Risk:** `write`
-
-```ts
-await corsair.inboxkit.api.mailboxes.updateProfilePicture({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID |
-| `profile_picture` | `string` | Yes | Profile picture URL |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -8015,80 +4364,6 @@ SPENDS MONEY. Order new domains and their mailboxes in one request, charged to t
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.inboxkit.api.orders.place({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `contact_details` | `object` | No | Top-level contact details for domain registration. If provided and valid, used for all domains unless overridden. |
-| `domains` | `object[]` | Yes | List of domains to register and provision mailboxes for. |
-| `warmup_addon_enabled` | `boolean` | No | Adds warmup to every mailbox in this order. The first month of warmup for each mailbox is charged to your wallet when the order is placed, at your warmup price (see Get Warmup Pricing). Default false. |
-
-Spends money, charged to the wallet: the order and the first month of any warmup. If the wallet can't cover both, the order isn't placed. Never repeat after a timeout without checking `domains.list`.
-
-<AccordionGroup>
-<Accordion title="contact_details full type">
-
-```ts
-{
-  first_name: string,
-  last_name: string,
-  email: string,
-  phone: string,
-  organization?: string,
-  address_line1: string,
-  address_line2?: string,
-  city: string,
-  state: string,
-  country: string,
-  postal_code: string
-}
-```
-</Accordion>
-
-<Accordion title="domains full type">
-
-```ts
-{
-  name: string,
-  redirect_url: string,
-  registration_years?: number,
-  contact_details?: {
-    first_name: string,
-    last_name: string,
-    email: string,
-    phone: string,
-    organization?: string,
-    address_line1: string,
-    address_line2?: string,
-    city: string,
-    state: string,
-    country: string,
-    postal_code: string
-  },
-  mailboxes: {
-    email: string,
-    first_name: string,
-    last_name: string,
-    platform?: GOOGLE | MICROSOFT | AZURE,
-    sequencer_uid?: string,
-    profile_pic_url?: string
-  }[],
-  consent_screen_url?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** _empty object_
-
-
 ---
 
 ## Prewarm
@@ -8101,88 +4376,6 @@ SPENDS MONEY. Buy prewarmed domains with every active mailbox on them, charged t
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.inboxkit.api.prewarm.buy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `domains` | `object[]` | Yes | The domains to buy, at least one. |
-| `sequencer_uid` | `string` | No | Connect the mailboxes to this sequencer after the handover. |
-| `keep_warming` | `boolean` | No | Keep warming the mailboxes for up to 12 weeks after the handover. Defaults to `true`. |
-
-Spends money. The price is charged to the wallet when the order is placed, and the handover runs in the background; follow it with `prewarm.getOrderStatus`. Never repeat after a timeout without checking.
-
-<AccordionGroup>
-<Accordion title="domains full type">
-
-```ts
-{
-  domain_id?: string,
-  domain_name?: string,
-  consent_screen_url?: string,
-  domain_redirect_url?: string,
-  mailboxes?: {
-    mailbox_id?: string,
-    username?: string,
-    email?: string,
-    new_username?: string,
-    first_name?: string,
-    new_first_name?: string,
-    last_name?: string,
-    new_last_name?: string,
-    profile_picture?: string,
-    new_profile_picture?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | What happened. |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  order_uid?: string | null,
-  order_id?: string | null,
-  status?: string | null,
-  total_domains?: number | null,
-  total_mailboxes?: number | null,
-  total_price?: number | null,
-  domains?: {
-    domain_id?: string | null,
-    domain_name?: string | null,
-    mailboxes_count?: number | null,
-    mailbox_ids?: (string | null)[] | null,
-    consent_screen_url?: string | null,
-    domain_redirect_url?: string | null
-  }[] | null,
-  sequencer_uid?: string | null,
-  buyer?: {
-    team_uid?: string | null,
-    workspace_uid?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### checkAvailability
@@ -8192,55 +4385,6 @@ Spends money. The price is charged to the wallet when the order is placed, and t
 Whether prewarmed domains are still for sale.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.prewarm.checkAvailability({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `domains` | `string[]` | Yes | Array of domain names to check availability |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Always false for successful responses |
-| `total` | `number \| null` | No | Total number of domains checked |
-| `available` | `number \| null` | No | Number of domains available for purchase |
-| `unavailable` | `number \| null` | No | Number of domains not available for purchase |
-| `breakdown` | `object \| null` | No | Breakdown of unavailability reasons |
-| `domains` | `object[] \| null` | No | Detailed availability status for each domain |
-
-<AccordionGroup>
-<Accordion title="breakdown full type">
-
-```ts
-{
-  not_in_inventory?: number | null,
-  already_ordered?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="domains full type">
-
-```ts
-{
-  domain?: string | null,
-  available?: boolean | null,
-  reason?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -8252,71 +4396,6 @@ Status of a prewarmed domain order.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.prewarm.getOrderStatus({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `order_uid` | `string` | Yes | order_uid |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if an error occurred |
-| `message` | `string \| null` | No | Response message |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  order_uid?: string | null,
-  status?: string | null,
-  buyer?: {
-    team_uid?: string | null,
-    team_name?: string | null,
-    workspace_uid?: string | null,
-    workspace_name?: string | null
-  } | null,
-  domains?: {
-    domain_id?: string | null,
-    domain_name?: string | null,
-    mailboxes_count?: number | null,
-    dns_records_count?: number | null,
-    consent_screen_url?: string | null
-  }[] | null,
-  sequencer_uid?: string | null,
-  stats?: {
-    total_domains?: number | null,
-    total_mailboxes?: number | null,
-    total_dns_records?: number | null
-  } | null,
-  pricing?: {
-    price_per_mailbox?: number | null,
-    total_price?: number | null
-  } | null,
-  processing?: {
-    started_at?: string | null,
-    completed_at?: string | null,
-    error_message?: string | null
-  } | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### searchDomains
@@ -8327,72 +4406,6 @@ Search prewarmed domains for sale.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.prewarm.searchDomains({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Page number for pagination. Default 1. |
-| `limit` | `number` | No | Number of results per page. Default 10. |
-| `keyword` | `string` | No | Keyword to search in domain names (fuzzy search) |
-| `domain_name` | `string` | No | Specific domain name to search for |
-| `domain_id` | `string` | No | Specific domain ID to search for |
-| `domain_ids` | `string[]` | No | Array of domain IDs to search for |
-| `tlds` | `string[]` | No | Filter by TLDs (e.g., ['com', 'net', '.org']) |
-| `platform` | `GOOGLE \| MICROSOFT` | No | Filter domains by platform |
-| `min_age_days` | `number \| null` | No | Minimum domain age in days |
-| `max_age_days` | `number \| null` | No | Maximum domain age in days |
-| `min_available_mailboxes` | `number` | No | Minimum number of available mailboxes. Default 0. |
-| `status` | `active \| inactive` | No | Domain status. Default "active". |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  domains?: {
-    _id?: string | null,
-    name?: string | null,
-    tld?: string | null,
-    status?: string | null,
-    platform?: string | null,
-    domain_age_days?: number | null,
-    available_mailboxes?: number | null,
-    price_per_mailbox?: number | null,
-    domain_price?: number | null,
-    total_price?: number | null,
-    mailboxes?: (Record<string, any> | null)[] | null,
-    createdAt?: string | null,
-    uid?: string | null,
-    price_per_tenant?: number | null
-  }[] | null,
-  pagination?: {
-    page?: number | null,
-    limit?: number | null,
-    total?: number | null,
-    pages?: number | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### searchMailboxes
@@ -8402,76 +4415,6 @@ await corsair.inboxkit.api.prewarm.searchDomains({});
 Search prewarmed mailboxes for sale.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.prewarm.searchMailboxes({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `domain_id` | `string` | No | Domain ID |
-| `domain_ids` | `string[]` | No | Domain IDs |
-| `first_name` | `string` | No | Filter by first name |
-| `last_name` | `string` | No | Filter by last name |
-| `full_name` | `string` | No | Filter by full name (exact match) |
-| `gender` | `male \| female` | No | Filter by gender |
-| `domain` | `string` | No | Filter by domain name (third priority, after domain_id/domain_ids) |
-| `domain_age_min` | `number` | No | Minimum domain age in days |
-| `domain_age_max` | `number` | No | Maximum domain age in days |
-| `platform` | `GOOGLE \| MICROSOFT` | No | Filter by platform |
-| `page` | `number` | No | Default 1. |
-| `limit` | `number` | No | Default 10. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  mailboxes?: {
-    _id?: string | null,
-    email?: string | null,
-    username?: string | null,
-    first_name?: string | null,
-    last_name?: string | null,
-    full_name?: string | null,
-    gender?: string | null,
-    profile_picture?: string | null,
-    platform?: string | null,
-    status?: string | null,
-    is_admin?: boolean | null,
-    domain_id?: string | null,
-    domain_name?: string | null,
-    domain_age_days?: number | null,
-    createdAt?: string | null,
-    updatedAt?: string | null,
-    uid?: string | null,
-    price_per_mailbox?: number | null
-  }[] | null,
-  pagination?: {
-    page?: number | null,
-    limit?: number | null,
-    total?: number | null,
-    pages?: number | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -8485,47 +4428,6 @@ Connect a sequencer account such as Instantly, Smartlead or Lemlist, with the fi
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.sequencers.add({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `name` | `string` | Yes | Display name for the sequencer in your workspace. |
-| `platform` | `string` | Yes | Sequencer platform identifier (for example: instantly, smartlead, lemlist, emailbison). Use List sequencer platforms to discover supported values. |
-| `sequencer_login` | `string` | No | Username or email for the sequencer account. Some platforms use a different field name — check List sequencer platforms for the exact name. |
-| `sequencer_password` | `string` | No | Password for the sequencer account. |
-| `sequencer_workspace` | `string` | No | Workspace or organization name on the sequencer. Used by platforms with multiple workspaces (instantly, emailbison, lemlist, plusvibe, reachinbox, manyreach, hothawk, automailer). |
-| `workspace_id` | `string` | No | Workspace identifier on the sequencer. Used by salesforge and warmforge (optional) and by masterinbox, where it is REQUIRED. |
-| `app_url` | `string` | No | Application URL for self-hosted instances (e.g., your EmailBison subdomain). |
-| `client_id` | `string` | No | OAuth client ID from your sequencer account (used by EmailBison to authenticate and link mailboxes). |
-| `api_key` | `string` | No | API key for the sequencer account. Optional in general, but required to enable warmup configuration, tag assignment, and the auto_reconnect_mailboxes flag. Validated against the platform when supplied. |
-| `tags` | `string[]` | No | Tag IDs to assign to this sequencer (use Get sequencer tags to retrieve available IDs). Requires a valid API key. |
-| `enable_warmup` | `boolean` | No | Turn on the platform's built-in warmup for mailboxes connected to this sequencer. Requires a valid API key. |
-| `warmup_enable_custom_tracking` | `boolean` | No | Use custom tracking domains during warmup. Requires a valid API key. |
-| `warmup_limit` | `number` | No | Maximum number of warmup emails sent per mailbox per day. Requires a valid API key. |
-| `warmup_replyrate` | `number` | No | Target reply rate for warmup emails, as a percentage (0–100). Requires a valid API key. |
-| `warmup_increment` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| disable \| disabled` | No | How many additional warmup emails to add each day. For Smartlead the minimum is "5". For Instantly the maximum is "4". Requires a valid API key. |
-| `auto_reconnect_mailboxes` | `boolean` | No | Automatically reconnect mailboxes to this sequencer if they get disconnected. Setting this to true requires an API key on the sequencer (the platform's API is used to perform the reconnect). |
-| `sender_name` | `string` | No | Sender name for the mailboxes. MailToaster requires it. |
-
-InboxKit's API also takes `auto_export_enabled`. The plugin leaves it out because it sends new mailboxes' credentials to the sequencer with no further call; turn it on in the dashboard if you want it. InboxKit's docs write `warmup_increment` with stray quotes and its MCP server says `disable` where the docs say `disabled`, so both spellings are accepted.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `uid` | `string \| null` | No | Created sequencer unique identifier |
-
-
-
 ---
 
 ### delete
@@ -8535,41 +4437,6 @@ InboxKit's API also takes `auto_export_enabled`. The plugin leaves it out becaus
 Remove sequencers from the workspace. Mailboxes can no longer be exported to them.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.sequencers.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | Yes | Array of sequencer UIDs to delete |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  deletedCount?: number | null,
-  requestedCount?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -8581,77 +4448,6 @@ Send mailboxes into a sequencer, which receives their credentials. Runs in the b
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.sequencers.exportMailboxes({ sequencer_uid: '<sequencer uid>', mailbox_uids: ['<mailbox uid>'] });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `sequencer_uid` | `string` | Yes | — |
-| `mailbox_uids` | `string[]` | Yes | — |
-
-The sequencer receives each mailbox's credentials. Mailboxes already connected to it are skipped, and weekly export limits apply per mailbox.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `results` | `object \| null` | No | — |
-| `exports` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  total_mailboxes?: number | null,
-  new_exports_created?: number | null,
-  duplicate_exports_skipped?: number | null,
-  weekly_limit_reached?: number | null,
-  active_exports_to_this_sequencer?: number | null,
-  weekly_export_limit?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="exports full type">
-
-```ts
-{
-  created?: {
-    uid?: string | null,
-    sequencer_uid?: string | null,
-    mailbox_uid?: string | null,
-    mailbox_email?: string | null,
-    status?: string | null,
-    client_id_processed?: boolean | null,
-    created_at?: string | null
-  }[] | null,
-  duplicates?: {
-    mailbox_uid?: string | null,
-    mailbox_email?: string | null,
-    status?: string | null,
-    existing_sequencer_uid?: string | null,
-    restriction_reason?: string | null,
-    next_available_at?: any,
-    last_export_date?: string | null,
-    weekly_exports_used?: number | null,
-    weekly_exports_limit?: number | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getExportStatus
@@ -8661,74 +4457,6 @@ The sequencer receives each mailbox's credentials. Mailboxes already connected t
 Status of mailbox exports, with the error if a connection failed.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.sequencers.getExportStatus({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uids` | `string[]` | No | Filter the response to a specific set of export job IDs. |
-| `limit` | `number` | No | How many results to return per page (1–100, default 50). |
-| `offset` | `number` | No | Number of results to skip for pagination. Default 0. |
-| `status` | `queued \| pending \| processing \| completed \| errored \| failed \| cancelled` | No | Return only export jobs in this status. |
-| `sequencer_uid` | `string` | No | Return only export jobs that targeted this sequencer. |
-| `mailbox_uids` | `string[]` | No | Return only export jobs for these mailboxes. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | List of export jobs, each with the sequencer it targeted and the mailbox it tried to connect. |
-| `pagination` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  _id?: string | null,
-  uid?: string | null,
-  sequencer_uid?: string | null,
-  sequencer_platform?: string | null,
-  sequencer_name?: string | null,
-  sequencer_platform_name?: string | null,
-  sequencer_logo?: string | null,
-  mailbox_uid?: string | null,
-  mailbox_email?: string | null,
-  mailbox_count?: number | null,
-  status?: string | null,
-  error_message?: string | null,
-  attempts?: number | null,
-  completed_at?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null,
-  failure_details?: Record<string, any> | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  total?: number | null,
-  limit?: number | null,
-  offset?: number | null,
-  hasMore?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -8740,41 +4468,6 @@ Tags on a sequencer account, using its platform and API key. Only Instantly has 
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.sequencers.getTags({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `platform` | `string` | Yes | Sequencer platform identifier (for example: instantly, smartlead, lemlist, emailbison). |
-| `api_key` | `string` | Yes | API key for the sequencer account. The key is validated against the platform before tags are returned. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `tags` | `object[] \| null` | No | List of available tags |
-
-<AccordionGroup>
-<Accordion title="tags full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -8784,85 +4477,6 @@ await corsair.inboxkit.api.sequencers.getTags({});
 Sequencers connected to the workspace, filtered by platform, status, keyword or uid.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.sequencers.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
-| `sequencer_platforms` | `string[]` | No | — |
-| `keyword` | `string` | No | — |
-| `status` | `string` | No | — |
-| `uids` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object[] \| null` | No | — |
-| `pagination` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  _id?: string | null,
-  uid?: string | null,
-  name?: string | null,
-  platform?: string | null,
-  username?: string | null,
-  status?: string | null,
-  status_reason?: string | null,
-  workspace_name?: string | null,
-  consent_url?: string | null,
-  createdAt?: string | null,
-  updatedAt?: string | null,
-  platform_metadata?: {
-    platform_name?: string | null,
-    logo?: string | null,
-    client_id?: string | null,
-    cname?: string | null,
-    version?: string | null,
-    ui_config?: {
-      theme?: string | null,
-      layout?: string | null,
-      submit_button_text?: string | null,
-      loading_text?: string | null,
-      responsive?: boolean | null
-    } | null,
-    fields?: (Record<string, any> | null)[] | null
-  } | null,
-  status_reason_type?: string | null,
-  status_reason_updated_at?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  total?: number | null,
-  limit?: number | null,
-  offset?: number | null,
-  hasMore?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -8874,46 +4488,6 @@ Every sequencer platform InboxKit supports, with the fields each one needs to co
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.sequencers.listPlatforms({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `platforms` | `object[] \| null` | No | Sequencer platforms available in your workspace. |
-
-<AccordionGroup>
-<Accordion title="platforms full type">
-
-```ts
-{
-  platform?: string | null,
-  name?: string | null,
-  logo?: string | null,
-  fields?: {
-    name?: string | null,
-    type?: string | null,
-    required?: boolean | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -8924,38 +4498,6 @@ Rename a sequencer, rotate its credentials or change its auto-reconnect setting.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.sequencers.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | ID of the sequencer to update. |
-| `name` | `string` | Yes | Display name for the sequencer in your workspace. |
-| `platform` | `string` | Yes | Sequencer platform identifier (for example: instantly, smartlead, lemlist, emailbison). |
-| `username` | `string` | No | Username or email for the sequencer account. Optional: leave it out to keep the current one. |
-| `password` | `string` | No | Password for the sequencer account. Optional: leave it out to keep the current one. Not used by `sendkit`, `brandjet`, `supersend`, `ken`, `automailer`, `mailstrike`, and `outboundry`. |
-| `api_key` | `string` | No | API key for the sequencer account. Validated against the platform when changed. |
-| `workspace_name` | `string` | No | Workspace or organization name for platforms that have multiple workspaces. Pass an empty string to clear. |
-| `auto_reconnect_mailboxes` | `boolean` | No | Automatically reconnect mailboxes to this sequencer if they get disconnected. Setting this to true requires the sequencer to have an API key (either already saved or supplied in this request). |
-
-InboxKit's API also takes `auto_export_enabled`. The plugin leaves it out for the same reason as on `sequencers.add`.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `uid` | `string \| null` | No | Updated sequencer unique identifier |
-
-
-
 ---
 
 ### verifyLemlistOtp
@@ -8965,35 +4507,6 @@ InboxKit's API also takes `auto_export_enabled`. The plugin leaves it out for th
 Resume a Lemlist connection paused with verification_required, using the link and code from its email.
 
 **Risk:** `write`
-
-```ts
-await corsair.inboxkit.api.sequencers.verifyLemlistOtp({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `verification_id` | `string` | Yes | From the /v1/api/sequencers/add 202 response. |
-| `verification_url` | `string` | Yes | The confirmation URL from the Lemlist verification email. Right-click the verify button in the email and choose Copy link address. |
-| `otp` | `string` | Yes | 6-digit code from the verification email |
-| `email` | `string` | Yes | Same email passed to /v1/api/sequencers/add. |
-| `password` | `string` | Yes | Same password passed to /v1/api/sequencers/add. |
-| `name` | `string` | No | Optional display name for the sequencer record (same as /v1/api/sequencers/add). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `uid` | `string \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -9007,69 +4520,6 @@ Add, remove or replace tags on domains or mailboxes in bulk.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.tags.assign({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `entityType` | `domains \| mailboxes` | Yes | Type of entities to assign tags to |
-| `entityUids` | `string[]` | Yes | Array of entity UIDs |
-| `tagUids` | `string[]` | No | Array of tag UIDs to assign |
-| `action` | `add \| remove \| set` | Yes | Action to perform - add tags to existing, remove specific tags, or set/replace all tags. Default "add". |
-| `createMissingTags` | `boolean` | No | Whether to create tags if they don't exist. Default false. |
-| `newTags` | `object[]` | No | New tags to create (if createMissingTags is true) |
-
-<AccordionGroup>
-<Accordion title="newTags full type">
-
-```ts
-{
-  name?: string,
-  hexColor?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  entitiesUpdated?: number | null,
-  totalEntities?: number | null,
-  tags?: (string | null)[] | null,
-  action?: string | null,
-  createdTags?: {
-    uid?: string | null,
-    name?: string | null,
-    hexColor?: string | null
-  }[] | null,
-  updatedEntities?: {
-    uid?: string | null,
-    tags?: (string | null)[] | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### create
@@ -9079,50 +4529,6 @@ await corsair.inboxkit.api.tags.assign({});
 Create a tag in the workspace.
 
 **Risk:** `write`
-
-```ts
-await corsair.inboxkit.api.tags.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `name` | `string` | Yes | Tag name |
-| `hexColor` | `string` | No | Hex color code. Default "#3B82F6". |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `tag` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="tag full type">
-
-```ts
-{
-  uid?: string | null,
-  name?: string | null,
-  hexColor?: string | null,
-  usageCount?: number | null,
-  usedBy?: {
-    domains?: number | null,
-    mailboxes?: number | null
-  } | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -9134,28 +4540,6 @@ Delete a tag and remove it from everything it is on.
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.inboxkit.api.tags.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Tag UID to delete |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
-
 ---
 
 ### list
@@ -9165,49 +4549,6 @@ await corsair.inboxkit.api.tags.delete({});
 All tags in the workspace.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.tags.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `tags` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | Total number of tags |
-
-<AccordionGroup>
-<Accordion title="tags full type">
-
-```ts
-{
-  uid?: string | null,
-  name?: string | null,
-  hexColor?: string | null,
-  usageCount?: number | null,
-  usedBy?: {
-    domains?: number | null,
-    mailboxes?: number | null
-  } | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -9221,50 +4562,6 @@ Add a website to mask domains to. It must then be verified with a TXT record.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.verifiedDomains.add({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | Domain or URL of your website. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | `true` when the request worked. |
-| `data` | `object \| null` | No | The destination you added. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  domain?: string | null,
-  status?: string | null,
-  is_grandfathered?: boolean | null,
-  verified_at?: string | null,
-  last_checked_at?: string | null,
-  last_error?: string | null,
-  created_at?: string | null,
-  txt_record?: {
-    type?: string | null,
-    name?: string | null,
-    value?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -9274,45 +4571,6 @@ await corsair.inboxkit.api.verifiedDomains.add({});
 Websites the team has added for URL masking, with each one's status and TXT record.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.verifiedDomains.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | `true` when the request worked. |
-| `data` | `object[] \| null` | No | Your destinations. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  domain?: string | null,
-  status?: string | null,
-  is_grandfathered?: boolean | null,
-  verified_at?: string | null,
-  last_checked_at?: string | null,
-  last_error?: string | null,
-  created_at?: string | null,
-  txt_record?: {
-    type?: string | null,
-    name?: string | null,
-    value?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -9324,26 +4582,6 @@ Remove a website from the verified destinations.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.verifiedDomains.remove({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | `uid` of the destination, from List verified destinations or Add a destination to verify. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | `true` when the destination was removed. |
-
-
-
 ---
 
 ### verify
@@ -9353,52 +4591,6 @@ await corsair.inboxkit.api.verifiedDomains.remove({});
 Check whether the TXT record for a destination is published, and mark it verified if so.
 
 **Risk:** `write`
-
-```ts
-await corsair.inboxkit.api.verifiedDomains.verify({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | `uid` of the destination, from List verified destinations or Add a destination to verify. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | `true` when the check ran. |
-| `verified` | `boolean \| null` | No | `true` when the TXT record was found. |
-| `data` | `object \| null` | No | The destination, with its updated status. |
-| `message` | `string \| null` | No | Result of the check. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uid?: string | null,
-  domain?: string | null,
-  status?: string | null,
-  is_grandfathered?: boolean | null,
-  verified_at?: string | null,
-  last_checked_at?: string | null,
-  last_error?: string | null,
-  created_at?: string | null,
-  txt_record?: {
-    type?: string | null,
-    name?: string | null,
-    value?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -9412,61 +4604,6 @@ SPENDS MONEY. Add warmup to mailboxes, billed monthly. Mailboxes that are not re
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.inboxkit.api.warmup.add({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to add warmup to (max 100) |
-| `activate_immediately` | `boolean` | No | Whether to activate warmup immediately for active mailboxes (deducts credits). Default false. |
-
-Spends money. Billed monthly per mailbox. Mailboxes that aren't ready wait as `pending_activation` and start on their own; `activate_immediately` charges the first month now for the active ones.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `subscriptions` | `object[] \| null` | No | Array of created warmup subscription objects |
-| `errors` | `object[] \| null` | No | Errors for mailboxes that failed (only present if errors occurred) |
-| `skipped` | `number \| null` | No | Number of mailboxes skipped (already have warmup) |
-
-<AccordionGroup>
-<Accordion title="subscriptions full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null,
-  mailbox_email?: string | null,
-  price_per_month?: number | null,
-  started_at?: string | null,
-  next_billing_date?: string | null,
-  createdAt?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="errors full type">
-
-```ts
-{
-  mailbox_uid?: string | null,
-  error?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### addSmtpMailboxes
@@ -9476,85 +4613,6 @@ Spends money. Billed monthly per mailbox. Mailboxes that aren't ready wait as `p
 SPENDS MONEY. Connect up to 10 SMTP mailboxes you own and start their warmup. The first month is charged to the wallet for each one that signs in.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.inboxkit.api.warmup.addSmtpMailboxes({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailboxes` | `object[]` | Yes | 1 to 10 mailboxes. |
-| `update_existing` | `boolean` | No | Optional, default false. When true, a mailbox already connected in this workspace gets the new sign-in details. If its warmup is running, they are tested first and warmup restarts from day one. Never charged. |
-
-Spends money. Your wallet must cover every new mailbox in the request or the whole request is refused. A mailbox that can't sign in is listed under `errors` and isn't charged.
-
-<AccordionGroup>
-<Accordion title="mailboxes full type">
-
-```ts
-{
-  email: string,
-  display_name?: string,
-  smtp_host: string,
-  smtp_port: number,
-  smtp_username?: string,
-  smtp_password: string,
-  smtp_secure?: boolean,
-  imap_host?: string,
-  imap_port?: number,
-  imap_username?: string,
-  imap_password?: string,
-  imap_secure?: boolean
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | false when the request was processed. |
-| `message` | `string \| null` | No | Summary of the result. |
-| `results` | `object[] \| null` | No | One result per mailbox, in request order. |
-| `summary` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  email?: string | null,
-  status?: string | null,
-  reason?: string | null,
-  message?: string | null,
-  external_mailbox_uid?: string | null,
-  subscription_uid?: string | null,
-  amount_charged?: number | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="summary full type">
-
-```ts
-{
-  started?: number | null,
-  updated?: number | null,
-  failed?: number | null,
-  skipped?: number | null,
-  total_charged?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -9566,60 +4624,6 @@ Stop warmup and its billing for mailboxes. The mailboxes stay connected.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.warmup.cancel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to cancel warmup for (max 100). Active warmups will be stopped before cancellation. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `results` | `object \| null` | No | — |
-| `summary` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  success?: {
-    mailbox_uid?: string | null,
-    subscription_uid?: string | null,
-    action?: string | null
-  }[] | null,
-  failed?: {
-    mailbox_uid?: string | null,
-    reason?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="summary full type">
-
-```ts
-{
-  total_requested?: number | null,
-  success_count?: number | null,
-  failed_count?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### createConnectLink
@@ -9629,87 +4633,6 @@ await corsair.inboxkit.api.warmup.cancel({});
 CAN SPEND MONEY. A one-time sign-in link to connect a Google Workspace or Microsoft 365 mailbox you own. Anyone with the link can use it; with start_warmup the first month is charged when it connects.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.warmup.createConnectLink({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `platform` | `GOOGLE \| MICROSOFT` | Yes | GOOGLE for Google Workspace, MICROSOFT for Microsoft 365. |
-| `email` | `string` | No | Optional. When set, only this mailbox can complete the sign-in. |
-| `start_warmup` | `boolean` | No | Optional, default false. When true, warmup starts and the first month is charged as soon as the mailbox connects. |
-
-`connect_url` is returned only once, works once and lasts 72 hours. Anyone with it can use it. With `start_warmup` the first month is charged when the mailbox connects.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | false when the link was created. |
-| `message` | `string \| null` | No | Summary. |
-| `connection` | `object \| null` | No | — |
-| `setup` | `object \| null` | No | One-time admin setup for the platform. |
-
-<AccordionGroup>
-<Accordion title="connection full type">
-
-```ts
-{
-  connection_id?: string | null,
-  platform?: string | null,
-  status?: string | null,
-  failure_reason?: string | null,
-  failure_message?: string | null,
-  email?: string | null,
-  start_warmup?: boolean | null,
-  external_mailbox_uid?: string | null,
-  subscription_uid?: string | null,
-  created_at?: string | null,
-  completed_at?: string | null,
-  expires_at?: string | null,
-  external_mailbox?: {
-    uid?: string | null,
-    email?: string | null,
-    display_name?: string | null,
-    platform?: string | null,
-    connection_type?: string | null,
-    status?: string | null,
-    status_reason?: string | null,
-    status_message?: string | null,
-    warmup?: {
-      subscription_uid?: string | null,
-      status?: string | null,
-      health_status?: string | null
-    } | null,
-    connected_at?: string | null,
-    disconnected_at?: string | null,
-    created_at?: string | null
-  } | null,
-  connect_url?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="setup full type">
-
-```ts
-{
-  client_id?: string | null,
-  scopes?: (string | null)[] | null,
-  admin_console_url?: string | null,
-  admin_consent_url?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -9721,56 +4644,6 @@ Disconnect a mailbox you connected yourself and cancel its warmup. Connecting it
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.warmup.disconnectMailbox({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | UID of the mailbox, starting with ext_mbx_. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | false when the mailbox is disconnected. |
-| `message` | `string \| null` | No | Summary. |
-| `mailbox` | `object \| null` | No | — |
-| `warmup_cancelled` | `boolean \| null` | No | true when a running warmup was cancelled. |
-
-<AccordionGroup>
-<Accordion title="mailbox full type">
-
-```ts
-{
-  uid?: string | null,
-  email?: string | null,
-  display_name?: string | null,
-  platform?: string | null,
-  connection_type?: string | null,
-  status?: string | null,
-  status_reason?: string | null,
-  status_message?: string | null,
-  warmup?: {
-    subscription_uid?: string | null,
-    status?: string | null,
-    health_status?: string | null
-  } | null,
-  connected_at?: string | null,
-  disconnected_at?: string | null,
-  created_at?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### get
@@ -9780,77 +4653,6 @@ await corsair.inboxkit.api.warmup.disconnectMailbox({});
 The warmup subscription of one mailbox, with its current settings.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.warmup.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `uid` | `string` | Yes | Mailbox UID to get warmup details for |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `subscription` | `object \| null` | No | Warmup subscription details |
-
-<AccordionGroup>
-<Accordion title="subscription full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null,
-  mailbox_email?: string | null,
-  price_per_month?: number | null,
-  health_status?: string | null,
-  started_at?: string | null,
-  paused_at?: string | null,
-  cancelled_at?: string | null,
-  next_billing_date?: string | null,
-  cached_stats?: {
-    emails_sent?: number | null,
-    emails_received?: number | null,
-    health_score?: number | null,
-    inbox_rate?: number | null,
-    current_volume?: number | null,
-    target_volume?: number | null,
-    warmup_day?: number | null,
-    config?: {
-      starting_volume?: number | null,
-      daily_increase?: number | null,
-      target_volume?: number | null,
-      reply_rates?: {
-        inbox?: Record<string, any> | null,
-        promotions?: Record<string, any> | null,
-        spam?: number | null
-      } | null
-    } | null
-  } | null,
-  mailbox?: {
-    uid?: string | null,
-    username?: string | null,
-    domain_name?: string | null,
-    first_name?: string | null,
-    last_name?: string | null,
-    platform?: string | null,
-    status?: string | null
-  } | null,
-  createdAt?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -9862,69 +4664,6 @@ What happened to a link from warmup.createConnectLink.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.warmup.getConnectLink({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `connection_id` | `string` | Yes | The connection_id returned by Create a Connect Link. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | false when the link was found. |
-| `message` | `string \| null` | No | Summary. |
-| `connection` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="connection full type">
-
-```ts
-{
-  connection_id?: string | null,
-  platform?: string | null,
-  status?: string | null,
-  failure_reason?: string | null,
-  failure_message?: string | null,
-  email?: string | null,
-  start_warmup?: boolean | null,
-  external_mailbox_uid?: string | null,
-  subscription_uid?: string | null,
-  created_at?: string | null,
-  completed_at?: string | null,
-  expires_at?: string | null,
-  external_mailbox?: {
-    uid?: string | null,
-    email?: string | null,
-    display_name?: string | null,
-    platform?: string | null,
-    connection_type?: string | null,
-    status?: string | null,
-    status_reason?: string | null,
-    status_message?: string | null,
-    warmup?: {
-      subscription_uid?: string | null,
-      status?: string | null,
-      health_status?: string | null
-    } | null,
-    connected_at?: string | null,
-    disconnected_at?: string | null,
-    created_at?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getPricing
@@ -9934,33 +4673,6 @@ await corsair.inboxkit.api.warmup.getConnectLink({});
 The monthly warmup price per mailbox.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.warmup.getPricing({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `price_per_mailbox` | `number \| null` | No | Price per mailbox per month |
-| `currency` | `string \| null` | No | Currency code |
-| `billing_cycle` | `string \| null` | No | Billing cycle |
-| `active_subscriptions` | `number \| null` | No | Number of active warmup subscriptions |
-| `pending_subscriptions` | `number \| null` | No | Number of pending activation subscriptions |
-| `total_subscriptions` | `number \| null` | No | Total non-cancelled subscriptions |
-| `monthly_cost` | `number \| null` | No | Current monthly cost for active subscriptions |
-
-
 
 ---
 
@@ -9972,51 +4684,6 @@ Warmup counts for the workspace.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.warmup.getStats({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `stats` | `object \| null` | No | Aggregated warmup statistics for the workspace |
-
-<AccordionGroup>
-<Accordion title="stats full type">
-
-```ts
-{
-  totalCount?: number | null,
-  monthlyTotal?: number | null,
-  activeCount?: number | null,
-  pendingCount?: number | null,
-  pausedCount?: number | null,
-  pastDueCount?: number | null,
-  excellentHealthCount?: number | null,
-  goodHealthCount?: number | null,
-  warningHealthCount?: number | null,
-  criticalHealthCount?: number | null,
-  totalEmailsSent?: number | null,
-  totalEmailsReceived?: number | null,
-  avgHealthScore?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -10026,78 +4693,6 @@ await corsair.inboxkit.api.warmup.getStats({});
 Warmup subscriptions in the workspace.
 
 **Risk:** `read`
-
-```ts
-await corsair.inboxkit.api.warmup.list({ status: 'active', limit: 25 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Page number for pagination. Default 1. |
-| `limit` | `number` | No | Number of items per page. Default 10. |
-| `status` | `active \| paused \| pending_activation \| cancelled \| past_due` | No | Filter by warmup subscription status |
-| `include_cancelled` | `boolean` | No | Include cancelled subscriptions in results. Default false. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | Indicates if there was an error |
-| `message` | `string \| null` | No | Human-readable response message |
-| `subscriptions` | `object[] \| null` | No | Array of warmup subscription objects |
-| `total` | `number \| null` | No | Total number of subscriptions matching the query |
-| `pages` | `number \| null` | No | Total number of pages |
-| `current_page` | `number \| null` | No | Current page number |
-| `limit` | `number \| null` | No | Items per page |
-
-<AccordionGroup>
-<Accordion title="subscriptions full type">
-
-```ts
-{
-  uid?: string | null,
-  status?: string | null,
-  mailbox_email?: string | null,
-  price_per_month?: number | null,
-  health_status?: string | null,
-  started_at?: string | null,
-  next_billing_date?: string | null,
-  cached_stats?: {
-    emails_sent?: number | null,
-    emails_received?: number | null,
-    health_score?: number | null,
-    inbox_rate?: number | null,
-    current_volume?: number | null,
-    target_volume?: number | null,
-    warmup_day?: number | null,
-    config?: {
-      starting_volume?: number | null,
-      daily_increase?: number | null,
-      target_volume?: number | null,
-      reply_rates?: Record<string, any> | null
-    } | null
-  } | null,
-  mailbox?: {
-    uid?: string | null,
-    username?: string | null,
-    domain_name?: string | null,
-    first_name?: string | null,
-    last_name?: string | null,
-    platform?: string | null,
-    status?: string | null
-  } | null,
-  createdAt?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -10109,62 +4704,6 @@ Mailboxes you connected yourself, newest first.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.warmup.listConnectedMailboxes({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `page` | `number` | No | Page number, default 1. |
-| `limit` | `number` | No | Mailboxes per page, 1 to 100, default 10. |
-| `status` | `string` | No | connected (default) or disconnected. |
-| `platform` | `string` | No | GOOGLE, MICROSOFT or SMTP. Leave out for all. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | false when the list was retrieved. |
-| `message` | `string \| null` | No | Summary. |
-| `mailboxes` | `object[] \| null` | No | The mailboxes on this page. |
-| `total` | `number \| null` | No | Mailboxes matching the filters. |
-| `pages` | `number \| null` | No | Number of pages. |
-| `current_page` | `number \| null` | No | This page. |
-| `limit` | `number \| null` | No | Mailboxes per page. |
-
-<AccordionGroup>
-<Accordion title="mailboxes full type">
-
-```ts
-{
-  uid?: string | null,
-  email?: string | null,
-  display_name?: string | null,
-  platform?: string | null,
-  connection_type?: string | null,
-  status?: string | null,
-  status_reason?: string | null,
-  status_message?: string | null,
-  warmup?: {
-    subscription_uid?: string | null,
-    status?: string | null,
-    health_status?: string | null
-  } | null,
-  connected_at?: string | null,
-  disconnected_at?: string | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### pause
@@ -10174,60 +4713,6 @@ await corsair.inboxkit.api.warmup.listConnectedMailboxes({});
 Pause warmup for mailboxes.
 
 **Risk:** `write`
-
-```ts
-await corsair.inboxkit.api.warmup.pause({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to pause warmup for (max 100). Only active subscriptions can be paused. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `results` | `object \| null` | No | — |
-| `summary` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  success?: {
-    mailbox_uid?: string | null,
-    subscription_uid?: string | null,
-    action?: string | null
-  }[] | null,
-  failed?: {
-    mailbox_uid?: string | null,
-    reason?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="summary full type">
-
-```ts
-{
-  total_requested?: number | null,
-  success_count?: number | null,
-  failed_count?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -10239,60 +4724,6 @@ Resume warmup for mailboxes.
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.warmup.resume({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to resume warmup for (max 100). Only paused subscriptions can be resumed. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `results` | `object \| null` | No | — |
-| `summary` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  success?: {
-    mailbox_uid?: string | null,
-    subscription_uid?: string | null,
-    action?: string | null
-  }[] | null,
-  failed?: {
-    mailbox_uid?: string | null,
-    reason?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="summary full type">
-
-```ts
-{
-  total_requested?: number | null,
-  success_count?: number | null,
-  failed_count?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### updateSettings
@@ -10302,86 +4733,6 @@ await corsair.inboxkit.api.warmup.resume({});
 Change warmup settings for mailboxes. Only the settings you send change.
 
 **Risk:** `write`
-
-```ts
-await corsair.inboxkit.api.warmup.updateSettings({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
-| `mailbox_uids` | `string[]` | Yes | UIDs of the mailboxes to update, 1 to 100 per request. A UID sent more than once is updated once. |
-| `settings` | `object` | Yes | The settings to change. Send at least one. Settings you leave out stay as they are. |
-
-<AccordionGroup>
-<Accordion title="settings full type">
-
-```ts
-{
-  starting_volume?: number,
-  daily_increase?: number,
-  target_volume?: number,
-  reply_rates?: {
-    inbox?: {
-      min?: number,
-      max?: number
-    },
-    promotions?: {
-      min?: number,
-      max?: number
-    },
-    spam?: number
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | false when the request was processed. |
-| `message` | `string \| null` | No | Summary of the result. |
-| `results` | `object \| null` | No | — |
-| `summary` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  success?: {
-    mailbox_uid?: string | null,
-    subscription_uid?: string | null,
-    settings?: Record<string, any> | null,
-    skipped_settings?: (string | null)[] | null
-  }[] | null,
-  failed?: {
-    mailbox_uid?: string | null,
-    reason?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="summary full type">
-
-```ts
-{
-  total_requested?: number | null,
-  success_count?: number | null,
-  failed_count?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -10395,31 +4746,6 @@ Create a workspace. All team members are copied into it unless admins_only is se
 
 **Risk:** `write`
 
-```ts
-await corsair.inboxkit.api.workspaces.create({ name: 'Client A' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Workspace name |
-| `admins_only` | `boolean` | No | Optional. If true, only team members with role=admin are copied into the new workspace as initial members; member-role rows (people invited to specific previous workspaces) are skipped. Default false. |
-
-InboxKit's API also takes `webhook_url` here. The plugin leaves it out because that URL can receive mailbox passwords; set it with `workspaces.updateWebhook`.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `uid` | `string \| null` | No | Created workspace unique identifier |
-
-
-
 ---
 
 ### delete
@@ -10429,27 +4755,6 @@ InboxKit's API also takes `webhook_url` here. The plugin leaves it out because t
 Delete a workspace permanently.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.inboxkit.api.workspaces.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | Workspace unique identifier to delete |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -10461,56 +4766,6 @@ One workspace by uid.
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.workspaces.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | Workspace unique identifier |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `workspace` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="workspace full type">
-
-```ts
-{
-  uid?: string | null,
-  name?: string | null,
-  webhook_url?: string | null,
-  use_shared_billing?: boolean | null,
-  members?: {
-    email?: string | null,
-    role?: string | null,
-    full_name?: string | null,
-    uid?: string | null
-  }[] | null,
-  domains?: number | null,
-  assigned_domains?: number | null,
-  assignable_domains?: number | null,
-  created_at?: string | null,
-  updated_at?: string | null,
-  workspace_type?: string | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### inviteMember
@@ -10520,34 +4775,6 @@ await corsair.inboxkit.api.workspaces.get({});
 Invite someone to a workspace, or resend an invite. Sends them an email and gives them access to its domains and mailboxes.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.workspaces.inviteMember({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `email` | `string` | Yes | Email address of the person to invite |
-| `name` | `string` | No | Display name for the member. Defaults to email prefix if omitted. |
-| `role` | `admin \| member` | Yes | Role to assign. admin = full access including member management. member = standard access. |
-| `workspace_uid` | `string` | Yes | UID of the workspace to invite the member to. Get this from the List Workspaces endpoint. |
-| `resend` | `boolean` | No | Set to true to resend a pending invitation that was already sent. Default false. |
-
-Sends the person an email and gives them access to the workspace's domains and mailboxes.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `invitation_sent` | `boolean \| null` | No | true if the invitation email was successfully delivered to the upstream provider. |
-| `message` | `string \| null` | No | Human-readable status. On invitation_sent=true: "Workspace invitation sent successfully.". |
-
-
 
 ---
 
@@ -10559,44 +4786,6 @@ Every workspace in the team, with its uid. Pass a uid as workspaceId to the oper
 
 **Risk:** `read`
 
-```ts
-await corsair.inboxkit.api.workspaces.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `workspaces` | `object[] \| null` | No | List of workspaces |
-
-<AccordionGroup>
-<Accordion title="workspaces full type">
-
-```ts
-{
-  uid?: string | null,
-  name?: string | null,
-  team?: string | null,
-  webhook_url?: string | null,
-  use_shared_billing?: boolean | null,
-  domains?: number | null,
-  assigned_domains?: number | null,
-  assignable_domains?: number | null,
-  created_at?: string | null,
-  updated_at?: string | null,
-  workspace_type?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -10607,31 +4796,6 @@ Rename a workspace and set its webhook URL. That URL can receive mailbox passwor
 
 **Risk:** `destructive`
 
-```ts
-await corsair.inboxkit.api.workspaces.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | Workspace unique identifier |
-| `name` | `string` | Yes | New workspace name |
-| `webhook_url` | `string` | Yes | New webhook URL for notifications |
-
-`webhook_url` can receive mailbox passwords in plaintext for this workspace when the team has no team-level URL. Only point it at an endpoint you control, over HTTPS.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
-
 ---
 
 ### updateWebhook
@@ -10641,30 +4805,6 @@ await corsair.inboxkit.api.workspaces.update({});
 Set a workspace's webhook URL. That URL can receive mailbox passwords in plaintext, so only point it at an endpoint you control.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.inboxkit.api.workspaces.updateWebhook({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | Workspace unique identifier |
-| `webhook_url` | `string` | Yes | New webhook URL for notifications |
-
-This URL can receive mailbox passwords in plaintext for this workspace when the team has no team-level URL. Only point it at an endpoint you control, over HTTPS.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `error` | `boolean \| null` | No | — |
-| `message` | `string \| null` | No | — |
-
-
 
 ---
 

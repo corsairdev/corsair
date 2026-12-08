@@ -8,6 +8,10 @@ description: "API reference for the Egnyte plugin in Corsair: every `egnyte.api.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 73 of Egnyte's 146 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Ai
 
 ### agentsAsk.create
@@ -3736,55 +3740,6 @@ Partially update a group.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.egnyte.api.groups.update({ groupId: 'a1004249-5e29-438f-ad72-b4e90af14ee7', displayName: 'Sales' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupId` | `string` | Yes | Group ID. |
-| `displayName` | `string` | No | — |
-| `owners` | `string[]` | No | — |
-| `members` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  value: number,
-  operation?: delete
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique group identifier (UUID) |
-| `displayName` | `string \| null` | No | Display name of the group |
-| `members` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  value?: string | null,
-  display?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ## Hybrid Search
@@ -3796,61 +3751,6 @@ await corsair.egnyte.api.groups.update({ groupId: 'a1004249-5e29-438f-ad72-b4e90
 Hybrid semantic and keyword search.
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.hybridSearch.create({ query: 'Presentation' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query` | `string` | Yes | Natural language search query |
-| `semanticWeight` | `number` | No | Weight given to semantic (vector) search vs keyword search (0=keyword only, 1=semantic only) |
-| `folderPath` | `string` | No | Restrict search to files under this folder path |
-| `limit` | `number` | No | Maximum number of results to return |
-| `fileTypes` | `string[]` | No | List of file extensions to include (e.g. ["pdf","docx"]) |
-| `dateFrom` | `string` | No | Filter files modified on or after this ISO 8601 date |
-| `dateTo` | `string` | No | Filter files modified on or before this ISO 8601 date |
-| `createdBy` | `number` | No | Filter by user ID of file creator |
-| `modifiedBy` | `number` | No | Filter by user ID of last modifier |
-| `includeArchived` | `boolean` | No | Whether to include archived files in results |
-| `page` | `number` | No | Zero-based page number for pagination |
-| `size` | `number` | No | Number of results per page |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `results` | `object[] \| null` | No | — |
-| `totalElements` | `number \| null` | No | — |
-| `totalPages` | `number \| null` | No | — |
-| `number` | `number \| null` | No | — |
-| `size` | `number \| null` | No | — |
-| `first` | `boolean \| null` | No | — |
-| `last` | `boolean \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  filename?: string | null,
-  entryId?: string | null,
-  objectId?: string | null,
-  chunks?: {
-    chunkId?: string | null,
-    score?: number | null,
-    text?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3864,46 +3764,6 @@ List recently accessed files.
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.insights.files.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `folder_path` | `string` | No | Restricts results to files within the specified folder path. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `recentFiles` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="recentFiles full type">
-
-```ts
-{
-  name?: string | null,
-  path?: string | null,
-  size?: number | null,
-  entry_id?: string | null,
-  group_id?: string | null,
-  uploaded_by?: string | null,
-  num_versions?: number | null,
-  last_modified?: number | null,
-  last_accessed?: number | null,
-  recommendation_type?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ## Links
@@ -3916,63 +3776,6 @@ Create a link (POST /pubapi/v1/links).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.egnyte.api.links.create({ path: 'Shared/Documents', type: 'file' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `string` | Yes | Absolute path to the target file or folder. |
-| `type` | `file \| folder \| upload` | Yes | Type of link: `file`, `folder`, or `upload`. |
-| `accessibility` | `anyone \| password \| domain \| recipients` | No | Who can access the link. |
-| `useDefaultSettings` | `boolean` | No | If true, uses domain-level defaults for accessibility. |
-| `send_email` | `boolean` | No | If true, Egnyte sends the link via email to recipients. |
-| `recipients` | `string[]` | No | Array of email addresses (required if send_email is true). |
-| `message` | `string` | No | Personal message for link email. |
-| `copy_me` | `boolean` | No | If true, sends a copy of the link email to the creator. |
-| `notify` | `boolean` | No | Whether to send notifications to the creator when the link is accessed. |
-| `link_to_current` | `boolean` | No | If true, link always refers to the current version of the file. |
-| `expiry_date` | `string` | No | Link expiration date in YYYY-MM-DD format. |
-| `expiry_clicks` | `number` | No | Number of clicks before link expires (1-10). |
-| `add_file_name` | `boolean` | No | If true, appends the filename to the link URL. |
-| `password` | `string` | No | Password for password-protected links. |
-| `protection` | `string` | No | Set to PREVIEW for preview-only link, or NONE for standard. |
-| `folder_per_recipient` | `boolean` | No | If true, each recipient's uploads are placed in a separate folder. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `links` | `object[] \| null` | No | — |
-| `path` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-| `accessibility` | `string \| null` | No | — |
-| `notify` | `boolean \| null` | No | — |
-| `link_to_current` | `boolean \| null` | No | — |
-| `creation_date` | `string \| null` | No | — |
-| `created_by` | `string \| null` | No | — |
-| `expiry_date` | `string \| null` | No | — |
-| `expiry_clicks` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="links full type">
-
-```ts
-{
-  id?: string | null,
-  url?: string | null,
-  recipients?: string[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### delete
@@ -3982,26 +3785,6 @@ await corsair.egnyte.api.links.create({ path: 'Shared/Documents', type: 'file' }
 Delete a link (DELETE /pubapi/v1/links/&#123;linkId&#125;).
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.egnyte.api.links.delete({ linkId: 'owTMm8H8Sg' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `linkId` | `string` | Yes | The unique identifier of the link. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -4013,40 +3796,6 @@ Get link details (GET /pubapi/v1/links/&#123;linkId&#125;).
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.links.get({ linkId: 'owTMm8H8Sg' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `linkId` | `string` | Yes | The unique identifier of the link. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique link identifier |
-| `url` | `string \| null` | No | Full URL of the link |
-| `path` | `string \| null` | No | Absolute path of the target file or folder |
-| `type` | `string \| null` | No | Link type |
-| `accessibility` | `string \| null` | No | Access level |
-| `protection` | `string \| null` | No | PREVIEW for preview-only links, otherwise NONE |
-| `recipients` | `string[] \| null` | No | — |
-| `notify` | `boolean \| null` | No | — |
-| `link_to_current` | `boolean \| null` | No | — |
-| `creation_date` | `string \| null` | No | ISO-8601 timestamp of link creation |
-| `created_by` | `string \| null` | No | Username of the link creator |
-| `resource_id` | `string \| null` | No | Group ID (file links) or folder ID (folder/upload links) |
-| `expiry_clicks` | `number \| null` | No | Number of clicks remaining before expiration |
-| `expiry_date` | `string \| null` | No | ISO-8601 timestamp of expiration |
-| `last_accessed` | `string \| null` | No | ISO-8601 timestamp of last access |
-
-
-
 ---
 
 ### list
@@ -4056,59 +3805,6 @@ await corsair.egnyte.api.links.get({ linkId: 'owTMm8H8Sg' });
 List links (v2) (GET /pubapi/v2/links).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.links.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `string` | No | — |
-| `username` | `string` | No | — |
-| `created_before` | `string` | No | — |
-| `created_after` | `string` | No | — |
-| `type` | `file \| folder` | No | — |
-| `accessibility` | `anyone \| password \| domain \| recipients` | No | — |
-| `offset` | `number` | No | — |
-| `count` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `links` | `object[] \| null` | No | Array of link objects with full details |
-| `count` | `number \| null` | No | Number of links returned |
-
-<AccordionGroup>
-<Accordion title="links full type">
-
-```ts
-{
-  id?: string | null,
-  url?: string | null,
-  path?: string | null,
-  type?: string | null,
-  accessibility?: string | null,
-  protection?: string | null,
-  recipients?: string[] | null,
-  notify?: boolean | null,
-  link_to_current?: boolean | null,
-  creation_date?: string | null,
-  created_by?: string | null,
-  resource_id?: string | null,
-  expiry_clicks?: number | null,
-  expiry_date?: string | null,
-  last_accessed?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4122,34 +3818,6 @@ Add Comment (POST /pubapi/v1/notes).
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.notes.create({ path: 'Shared/Documents', body: 'Quarterly planning' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `string` | Yes | Path to the file or folder |
-| `body` | `string` | Yes | Text of the comment |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | UUID of the comment |
-| `message` | `string \| null` | No | Text content of the comment |
-| `username` | `string \| null` | No | Username of the comment author |
-| `can_delete` | `boolean \| null` | No | Whether the current user can delete this comment |
-| `creation_time` | `string \| null` | No | ISO-8601 timestamp of when the comment was created |
-| `formatted_name` | `string \| null` | No | Display name of the comment author |
-| `file_path` | `string \| null` | No | Path to the file or folder the comment is attached to |
-| `group_id` | `string \| null` | No | UUID of the file/folder group |
-
-
-
 ---
 
 ### deleteByNoteId
@@ -4159,26 +3827,6 @@ await corsair.egnyte.api.notes.create({ path: 'Shared/Documents', body: 'Quarter
 Delete a comment (DELETE /pubapi/v1/notes/&#123;noteId&#125;).
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.egnyte.api.notes.deleteByNoteId({ noteId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `noteId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -4190,26 +3838,6 @@ Delete Comment (DELETE /pubapi/v1/notes/&#123;UUID&#125;).
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.egnyte.api.notes.deleteByUUID({ UUID: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `UUID` | `string` | Yes | The identification tag for the comment that should be deleted. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### getByNoteId
@@ -4219,33 +3847,6 @@ await corsair.egnyte.api.notes.deleteByUUID({ UUID: '3f0e6a2c-8b1d-4c7e-9a52-1d2
 Get comment details.
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.notes.getByNoteId({ noteId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `noteId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | UUID of the comment |
-| `message` | `string \| null` | No | Text content of the comment |
-| `username` | `string \| null` | No | Username of the comment author |
-| `can_delete` | `boolean \| null` | No | Whether the current user can delete this comment |
-| `creation_time` | `string \| null` | No | ISO-8601 timestamp of when the comment was created |
-| `formatted_name` | `string \| null` | No | Display name of the comment author |
-| `file_path` | `string \| null` | No | Path to the file or folder the comment is attached to |
-| `group_id` | `string \| null` | No | UUID of the file/folder group |
-
-
 
 ---
 
@@ -4257,33 +3858,6 @@ Show Comment (GET /pubapi/v1/notes/&#123;UUID&#125;).
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.notes.getByUUID({ UUID: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `UUID` | `string` | Yes | The ID for the desired comment. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | UUID of the comment |
-| `message` | `string \| null` | No | Text content of the comment |
-| `username` | `string \| null` | No | Username of the comment author |
-| `can_delete` | `boolean \| null` | No | Whether the current user can delete this comment |
-| `creation_time` | `string \| null` | No | ISO-8601 timestamp of when the comment was created |
-| `formatted_name` | `string \| null` | No | Display name of the comment author |
-| `file_path` | `string \| null` | No | Path to the file or folder the comment is attached to |
-| `group_id` | `string \| null` | No | UUID of the file/folder group |
-
-
-
 ---
 
 ### list
@@ -4293,51 +3867,6 @@ await corsair.egnyte.api.notes.getByUUID({ UUID: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f
 List Comments (GET /pubapi/v1/notes).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.notes.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `file` | `string` | No | URL encoded path to the item for which you want to see the comments. If omitted, all comments for the domain are returned (admin only). |
-| `start_time` | `string` | No | Return comments after this ISO 8601 timestamp. |
-| `end_time` | `string` | No | Return comments before this ISO 8601 timestamp. |
-| `count` | `number` | No | Number of results to return. Maximum 100; defaults to 25. |
-| `offset` | `number` | No | Zero-based index used to paginate the list of comments. Defaults to 0. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `total_results` | `number \| null` | No | Total number of comments matching the query |
-| `count` | `number \| null` | No | Number of comments returned |
-| `offset` | `number \| null` | No | Zero-based index of the first result |
-| `notes` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="notes full type">
-
-```ts
-{
-  id?: string | null,
-  message?: string | null,
-  username?: string | null,
-  can_delete?: boolean | null,
-  creation_time?: string | null,
-  formatted_name?: string | null,
-  file_path?: string | null,
-  group_id?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4351,30 +3880,6 @@ Set Folder Permissions (v2).
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.perms.create({ path: 'Shared/Documents' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `string` | Yes | Full path to the folder (e.g., Shared/Documents). Do not include a leading slash. Forward slashes within the value are part of the path. |
-| `userPerms` | `Record<string, None \| Nav \| Viewer Only \| Viewer \| Editor \| Full \| Owner>` | No | Map of username to permission level. |
-| `groupPerms` | `Record<string, None \| Nav \| Viewer Only \| Viewer \| Editor \| Full \| Owner>` | No | Map of group name to permission level. |
-| `inheritsPermissions` | `boolean` | No | Whether this folder should inherit permissions from its parent. Only include when changing inheritance status. |
-| `keepParentPermissions` | `boolean` | No | Only valid when inheritsPermissions is false. When setting inheritsPermissions to false, whether to copy currently inherited permissions to this folder. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### get
@@ -4385,28 +3890,6 @@ Get Folder Permissions (v2).
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.perms.get({ path: 'Shared/Documents' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `string` | Yes | Full path to the folder (e.g., Shared/Documents). Do not include a leading slash. Forward slashes within the value are part of the path. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userPerms` | `Record<string, string> \| null` | No | Map of username to permission level. |
-| `groupPerms` | `Record<string, string> \| null` | No | Map of group name to permission level. |
-| `inheritsPermissions` | `boolean \| null` | No | Whether this folder inherits permissions from its parent. |
-
-
-
 ---
 
 ### user.get
@@ -4416,27 +3899,6 @@ await corsair.egnyte.api.perms.get({ path: 'Shared/Documents' });
 Get Effective Permissions for a User.
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.perms.user.get({ username: 'egnytedev', folder: '/Shared/Documents' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `username` | `string` | Yes | The username to get effective permissions for. |
-| `folder` | `string` | Yes | Absolute path to the folder (e.g., /Shared/Documents). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `permission` | `string \| null` | No | The permission level assigned to a user or group. |
-
-
 
 ---
 
@@ -4450,35 +3912,6 @@ List Procore projects.
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.procore.companyProjects.list({ companyId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `companyId` | `string` | Yes | Procore company ID |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: number | null,
-  name?: string | null,
-  isSynced?: boolean | null,
-  companyId?: number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### sync.create
@@ -4488,38 +3921,6 @@ await corsair.egnyte.api.procore.companyProjects.list({ companyId: '328caaff-08d
 Create sync project.
 
 **Risk:** `write`
-
-```ts
-await corsair.egnyte.api.procore.sync.create({ folderPath: '/Shared/Projects', companyId: '328caaff-08d6-4461-bd52-bb2fbd556420', procoreProjectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `folderPath` | `string` | Yes | Egnyte folder path (e.g. /Shared/folder) |
-| `procoreFolderPaths` | `string` | No | Comma-separated Procore folder paths to include (e.g. /01 Design Files,/03 Safety/01 Inbound). If omitted, the entire project is synced. |
-| `companyId` | `string` | Yes | Procore company ID |
-| `procoreProjectId` | `string` | Yes | Procore project ID to sync |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Synced project ID |
-| `jobId` | `string \| null` | No | Synced project job ID |
-| `egnyteDomain` | `string \| null` | No | Egnyte domain |
-| `egnyteFolderPath` | `string \| null` | No | Egnyte folder path |
-| `procoreFolderPaths` | `any[] \| null` | No | Synced Procore paths |
-| `procoreServiceAccountId` | `string \| null` | No | Procore service account ID |
-| `procoreProjectId` | `number \| null` | No | Procore project ID |
-| `procoreProjectName` | `string \| null` | No | Procore project name |
-| `syncType` | `string \| null` | No | Sync option |
-| `companyId` | `number \| null` | No | Procore company ID |
-
-
 
 ---
 
@@ -4531,26 +3932,6 @@ Remove sync project.
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.egnyte.api.procore.sync.delete({ syncId: '11111111-2222-3333-4444-555555555555' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `syncId` | `string` | Yes | UUID of the synced project |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### sync.get
@@ -4560,54 +3941,6 @@ await corsair.egnyte.api.procore.sync.delete({ syncId: '11111111-2222-3333-4444-
 Synced project details.
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.procore.sync.get({ syncId: '11111111-2222-3333-4444-555555555555' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `syncId` | `string` | Yes | UUID of the synced project (e.g. 11111111-2222-3333-4444-555555555555) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Synced project ID |
-| `jobId` | `string \| null` | No | Synced project job ID |
-| `folder` | `string \| null` | No | Egnyte folder path |
-| `procoreFolderPaths` | `any[] \| null` | No | Procore folder paths |
-| `project` | `string \| null` | No | Procore project name |
-| `procoreProjectId` | `number \| null` | No | Procore project ID |
-| `serviceAccountName` | `string \| null` | No | Service account name |
-| `syncType` | `string \| null` | No | Sync option |
-| `lastSuccessTime` | `string \| null` | No | Timestamp of last successful sync |
-| `isHealthy` | `boolean \| null` | No | — |
-| `isHealthyNote` | `string \| null \| null` | No | Error description when isHealthy is false |
-| `skipped` | `object[] \| null` | No | Files skipped due to errors; empty array when isHealthy is true |
-
-<AccordionGroup>
-<Accordion title="skipped full type">
-
-```ts
-{
-  path?: string | null,
-  size?: number | null,
-  source?: string | null,
-  errorCode?: string | null,
-  version?: string | null,
-  ctime?: number | null,
-  checksum?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4619,46 +3952,6 @@ List synced projects.
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.procore.sync.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  jobId?: string | null,
-  folder?: string | null,
-  procoreFolderPaths?: any[] | null,
-  project?: string | null,
-  procoreProjectId?: number | null,
-  serviceAccountName?: string | null,
-  syncType?: string | null,
-  lastSuccessTime?: string | null,
-  isHealthy?: boolean | null,
-  isHealthyNote?: string | null | null,
-  skipped?: {
-    path?: string | null,
-    size?: number | null,
-    source?: string | null,
-    errorCode?: string | null,
-    version?: string | null,
-    ctime?: number | null,
-    checksum?: string | null
-  }[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### sync.update
@@ -4668,37 +3961,6 @@ await corsair.egnyte.api.procore.sync.list({});
 Update sync option (PATCH /pubapi/v1/procore/sync/&#123;syncId&#125;).
 
 **Risk:** `write`
-
-```ts
-await corsair.egnyte.api.procore.sync.update({ syncId: '11111111-2222-3333-4444-555555555555', syncOption: '2-way sync' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `syncId` | `string` | Yes | UUID of the synced project |
-| `syncOption` | `2-way sync \| no sync` | Yes | New sync type |
-| `procoreFolderPaths` | `string` | No | Comma-separated Procore folder paths. If omitted, the entire project is synced. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Synced project ID |
-| `jobId` | `string \| null` | No | Synced project job ID |
-| `egnyteDomain` | `string \| null` | No | Egnyte domain |
-| `egnyteFolderPath` | `string \| null` | No | Egnyte folder path |
-| `procoreFolderPaths` | `any[] \| null` | No | Synced Procore paths |
-| `procoreServiceAccountId` | `string \| null` | No | Procore service account ID |
-| `procoreProjectId` | `number \| null` | No | Procore project ID |
-| `procoreProjectName` | `string \| null` | No | Procore project name |
-| `syncType` | `string \| null` | No | Sync option |
-| `companyId` | `number \| null` | No | Procore company ID |
-
-
 
 ---
 
@@ -4712,37 +3974,6 @@ Mark folder as project.
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.projectFolders.create({ rootFolderId: '328caaff-08d6-4461-bd52-bb2fbd556420', name: 'Quarterly planning', status: 'pending' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `rootFolderId` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `description` | `string` | No | — |
-| `status` | `pending \| in-progress \| completed \| on-hold \| canceled` | Yes | — |
-| `startDate` | `string` | No | — |
-| `completionDate` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `rootFolderId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `startDate` | `string \| null` | No | — |
-| `completionDate` | `string \| null` | No | — |
-
-
-
 ---
 
 ### get
@@ -4753,54 +3984,6 @@ Get project details.
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.projectFolders.get({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `string` | Yes | The project ID assigned when the project folder was created |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `rootFolderId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `projectId` | `string \| null` | No | — |
-| `customerName` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `location` | `object \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `startDate` | `string \| null` | No | — |
-| `createdBy` | `number \| null` | No | — |
-| `lastUpdatedBy` | `number \| null` | No | — |
-| `creationTime` | `string \| null` | No | — |
-| `lastModifiedTime` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="location full type">
-
-```ts
-{
-  streetAddress1?: string | null,
-  streetAddress2?: string | null,
-  city?: string | null,
-  state?: string | null,
-  country?: string | null,
-  postalCode?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -4810,48 +3993,6 @@ await corsair.egnyte.api.projectFolders.get({ projectId: '328caaff-08d6-4461-bd5
 List all projects (GET /pubapi/v2/project-folders).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.projectFolders.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `startIndex` | `number` | No | The 1‑based index of the first result (pagination) |
-| `count` | `number` | No | Number of entries per page (max 100) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `itemsPerPage` | `number \| null` | No | — |
-| `totalResults` | `number \| null` | No | — |
-| `startIndex` | `number \| null` | No | — |
-| `resources` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="resources full type">
-
-```ts
-{
-  id?: string | null,
-  rootFolderId?: string | null,
-  name?: string | null,
-  projectId?: string | null,
-  customerName?: string | null,
-  status?: string | null,
-  startDate?: string | null,
-  completionDate?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4865,53 +4006,6 @@ Create a namespace (POST /pubapi/v1/properties/namespace).
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.properties.namespace.create({
-	name: 'Quarterly planning',
-	scope: 'public',
-	keys: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Unique namespace identifier. |
-| `scope` | `public \| protected \| private` | Yes | Visibility of the namespace. |
-| `displayName` | `string` | No | Display name shown in the UI. |
-| `inheritable` | `boolean` | No | Whether metadata is inherited by child items. |
-| `metadataScopeType` | `GLOBAL \| FOLDER_SCOPE \| DOCUMENT_TYPE` | No | Scope type for the namespace. |
-| `associatedFolderIds` | `string[]` | No | Folder IDs to associate (only when metadataScopeType is FOLDER_SCOPE). |
-| `documentTypes` | `(PDF \| DOCUMENT \| SPREADSHEET \| PRESENTATION \| IMAGE \| AUDIO_VIDEO \| TEXT_SOURCE_CODE \| GOOGLE_FILE \| EMAIL \| CAD \| ARCHIVE)[]` | No | Document type categories (required when metadataScopeType is DOCUMENT_TYPE). |
-| `keys` | `object` | Yes | Definitions of keys in the namespace. The object's property names are the key names. |
-
-<AccordionGroup>
-<Accordion title="keys full type">
-
-```ts
-Record<string, {
-  type: integer | string | decimal | date | enum | labels | multi_value_enum,
-  displayName?: string,
-  priority?: number,
-  helpText: string,
-  data?: string[],
-  timezoneIndependent?: boolean
-}>
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### namespace.delete
@@ -4921,27 +4015,6 @@ Record<string, {
 Delete a namespace (DELETE /pubapi/v1/properties/namespace/&#123;namespaceName&#125;).
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.egnyte.api.properties.namespace.delete({ namespaceName: 'my-namespace' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `namespaceName` | `string` | Yes | — |
-| `forceDelete` | `Yes` | No | Set to `Yes` to force delete a namespace that is in use. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -4953,62 +4026,6 @@ Get namespace keys (GET /pubapi/v1/properties/namespace/&#123;namespaceName&#125
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.properties.namespace.get({ namespaceName: 'my-namespace' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `namespaceName` | `string` | Yes | The namespace identifier. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string \| null` | No | Namespace identifier. |
-| `displayName` | `string \| null` | No | Display name shown in the UI. |
-| `priority` | `number \| null` | No | Display order priority. |
-| `scope` | `string \| null` | No | Namespace scope. |
-| `schemaSystemGenerated` | `boolean \| null` | No | Whether the schema was system-generated. |
-| `inheritable` | `boolean \| null` | No | Whether metadata is inherited by child items. |
-| `metadataScopeType` | `string \| null` | No | Scope type. |
-| `keys` | `object \| null` | No | Map of metadata keys and their definitions. |
-| `folderAssociations` | `object[] \| null` | No | Folders associated with this namespace (only when metadataScopeType is FOLDER_SCOPE). |
-| `hasAccessToAllAssociations` | `boolean \| null` | No | Whether the user has access to all associated folders. |
-| `documentTypes` | `string[] \| null` | No | Document type categories (only when metadataScopeType is DOCUMENT_TYPE). |
-| `documentExtensions` | `string[] \| null` | No | File extensions matching the document types. |
-
-<AccordionGroup>
-<Accordion title="keys full type">
-
-```ts
-Record<string, {
-  type?: string | null,
-  displayName?: string | null,
-  priority?: number | null,
-  helpText?: string | null,
-  data?: string[] | null
-}> | null
-```
-</Accordion>
-
-<Accordion title="folderAssociations full type">
-
-```ts
-{
-  folderId?: string | null,
-  path?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### namespace.list
@@ -5018,52 +4035,6 @@ Record<string, {
 List namespaces (GET /pubapi/v1/properties/namespace).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.properties.namespace.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `includeFolderAssociations` | `boolean` | No | Include folder association details in the response. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  name?: string | null,
-  displayName?: string | null,
-  priority?: number | null,
-  scope?: string | null,
-  schemaSystemGenerated?: boolean | null,
-  inheritable?: boolean | null,
-  metadataScopeType?: string | null,
-  keys?: Record<string, {
-    type?: string | null,
-    displayName?: string | null,
-    priority?: number | null,
-    helpText?: string | null,
-    data?: string[] | null
-  }> | null,
-  folderAssociations?: {
-    folderId?: string | null,
-    path?: string | null
-  }[] | null,
-  hasAccessToAllAssociations?: boolean | null,
-  documentTypes?: string[] | null,
-  documentExtensions?: string[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -5075,88 +4046,6 @@ Update namespace attributes.
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.properties.namespace.update({ namespaceName: 'my-namespace' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `namespaceName` | `string` | Yes | — |
-| `displayName` | `string` | No | Display name shown in the UI. |
-| `priorities` | `Record<string, number>` | No | Map of key names to priority values. |
-| `folderAssociation` | `object` | No | Folders to associate or dissociate. Do not combine with documentTypeAssociation. |
-| `documentTypeAssociation` | `object` | No | Document types to associate or dissociate. Do not combine with folderAssociation. |
-
-<AccordionGroup>
-<Accordion title="folderAssociation full type">
-
-```ts
-{
-  associateFolderIds?: string[],
-  dissociateFolderIds?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="documentTypeAssociation full type">
-
-```ts
-{
-  associateDocumentTypes?: string[],
-  dissociateDocumentTypes?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string \| null` | No | Namespace identifier. |
-| `displayName` | `string \| null` | No | Display name shown in the UI. |
-| `priority` | `number \| null` | No | Display order priority. |
-| `scope` | `string \| null` | No | Namespace scope. |
-| `schemaSystemGenerated` | `boolean \| null` | No | Whether the schema was system-generated. |
-| `inheritable` | `boolean \| null` | No | Whether metadata is inherited by child items. |
-| `metadataScopeType` | `string \| null` | No | Scope type. |
-| `keys` | `object \| null` | No | Map of metadata keys and their definitions. |
-| `folderAssociations` | `object[] \| null` | No | Folders associated with this namespace (only when metadataScopeType is FOLDER_SCOPE). |
-| `hasAccessToAllAssociations` | `boolean \| null` | No | Whether the user has access to all associated folders. |
-| `documentTypes` | `string[] \| null` | No | Document type categories (only when metadataScopeType is DOCUMENT_TYPE). |
-| `documentExtensions` | `string[] \| null` | No | File extensions matching the document types. |
-
-<AccordionGroup>
-<Accordion title="keys full type">
-
-```ts
-Record<string, {
-  type?: string | null,
-  displayName?: string | null,
-  priority?: number | null,
-  helpText?: string | null,
-  data?: string[] | null
-}> | null
-```
-</Accordion>
-
-<Accordion title="folderAssociations full type">
-
-```ts
-{
-  folderId?: string | null,
-  path?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### namespaceKeys.create
@@ -5166,38 +4055,6 @@ Record<string, {
 Create a metadata key.
 
 **Risk:** `write`
-
-```ts
-await corsair.egnyte.api.properties.namespaceKeys.create({
-	namespaceName: 'my-namespace',
-	key: 'Quarterly planning',
-	type: 'integer',
-	helpText: 'Quarterly planningxx',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `namespaceName` | `string` | Yes | — |
-| `key` | `string` | Yes | Name of the key to create. |
-| `type` | `integer \| string \| decimal \| date \| enum \| labels \| multi_value_enum` | Yes | — |
-| `displayName` | `string` | No | — |
-| `priority` | `number` | No | — |
-| `helpText` | `string` | Yes | Tooltip description for the field. Must be between 20 and 200 characters. |
-| `data` | `string[]` | No | — |
-| `timezoneIndependent` | `boolean` | No | Only applies to `date`-type keys. Defaults to `false` (timezone-dependent) when omitted. Set to `true` to opt in to timezone-independent behavior. Cannot be reverted to `false` once set to `true`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -5209,28 +4066,6 @@ Delete a metadata key.
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.egnyte.api.properties.namespaceKeys.delete({ namespaceName: 'my-namespace', keyName: 'string-key' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `namespaceName` | `string` | Yes | — |
-| `keyName` | `string` | Yes | — |
-| `forceDelete` | `Yes` | No | Set to `Yes` to force delete a key that is in use. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### namespaceKeys.update
@@ -5240,33 +4075,6 @@ await corsair.egnyte.api.properties.namespaceKeys.delete({ namespaceName: 'my-na
 Update a metadata key.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.egnyte.api.properties.namespaceKeys.update({ namespaceName: 'my-namespace', keyName: 'string-key' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `namespaceName` | `string` | Yes | — |
-| `keyName` | `string` | Yes | — |
-| `displayName` | `string` | No | — |
-| `helpText` | `string` | No | Tooltip description for the field. If provided, must be between 20 and 200 characters. |
-| `priority` | `number` | No | — |
-| `type` | `integer \| string \| decimal \| date \| enum \| labels \| multi_value_enum` | No | — |
-| `data` | `string[]` | No | — |
-| `timezoneIndependent` | `boolean` | No | Only applies to `date`-type keys. Once set to `true`, cannot be changed back to `false`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -5278,29 +4086,6 @@ Delete data for a single key.
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.egnyte.api.properties.namespaceKeysData.delete({ namespaceName: 'my-namespace', keyName: 'string-key' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `namespaceName` | `string` | Yes | Name of the namespace. |
-| `keyName` | `string` | Yes | Name of the key. |
-| `forceDelete` | `Yes` | No | Set to `Yes` to force delete data that is in use. |
-| `body` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### namespaceKeysData.deleteMany
@@ -5310,46 +4095,6 @@ await corsair.egnyte.api.properties.namespaceKeysData.delete({ namespaceName: 'm
 Delete data for multiple keys.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.egnyte.api.properties.namespaceKeysData.deleteMany({
-	namespaceName: 'my-namespace',
-	keyDataDeletions: [{
-		key: 'Quarterly planning',
-		data: ['Quarterly planning'],
-	}],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `namespaceName` | `string` | Yes | Name of the namespace. |
-| `forceDelete` | `Yes` | No | Set to `Yes` to force delete data that is in use. |
-| `keyDataDeletions` | `object[]` | Yes | Array of objects specifying keys and data values to delete. |
-
-<AccordionGroup>
-<Accordion title="keyDataDeletions full type">
-
-```ts
-{
-  key: string,
-  data: string[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -5361,31 +4106,6 @@ Create a custom field definition.
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.properties.projectTagCustomFields.create({ displayName: 'Project Managers', type: 'string', helpText: 'Quarterly planningxx' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `displayName` | `string` | Yes | Display name (max 40 characters). The internal `name` key is auto-derived (lowercase, spaces → hyphens). |
-| `type` | `string \| integer \| decimal \| date \| enum \| labels \| multi_value_enum` | Yes | Data type for the field. `enum` = dropdown with single select; `multi_value_enum` = dropdown with multi select; `labels` = multi-value free-text field. |
-| `data` | `string[]` | No | Predefined values. Required for `enum` and `multi_value_enum`. Optional for `labels`. Must not be provided for primitive types. |
-| `helpText` | `string` | Yes | Custom field description. Must be between 20 and 200 characters. |
-| `priority` | `number` | No | Display order in project settings (0–65535). Omitting appends the field last. |
-| `timezoneIndependent` | `boolean` | No | Only applies to `date`-type fields. When `true`, values must be UTC midnight milliseconds. Defaults to `false` (timezone-dependent) when omitted. Set to `true` to opt in to timezone-independent behavior. Cannot be reverted to `false` once set. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### projectTagCustomFields.delete
@@ -5395,27 +4115,6 @@ await corsair.egnyte.api.properties.projectTagCustomFields.create({ displayName:
 Delete a custom field definition.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.egnyte.api.properties.projectTagCustomFields.delete({ field_name: 'project_category' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `field_name` | `string` | Yes | The unique internal name of the custom field. |
-| `forceDelete` | `Yes` | No | Set to `Yes` to force delete a custom field that is in use. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -5427,40 +4126,6 @@ List all custom field definitions.
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.properties.projectTagCustomFields.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `keys` | `object \| null` | No | Dictionary of custom field definitions, keyed by field name. |
-
-<AccordionGroup>
-<Accordion title="keys full type">
-
-```ts
-Record<string, {
-  name?: string | null,
-  displayName?: string | null,
-  type?: string | null,
-  data?: string[] | null,
-  helpText?: string | null,
-  priority?: number | null,
-  createdAt?: string | null,
-  updatedAt?: string | null,
-  timezoneIndependent?: boolean | null
-}> | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### projectTagCustomFields.update
@@ -5471,31 +4136,6 @@ Update a custom field definition.
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.properties.projectTagCustomFields.update({ field_name: 'project_category' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `field_name` | `string` | Yes | The unique internal name of the custom field. |
-| `displayName` | `string` | No | New display name (max 40 characters). |
-| `helpText` | `string` | No | Updated field description. If provided, must be between 20 and 200 characters. |
-| `priority` | `number` | No | New display order (0–65535). Omitting leaves existing order unchanged. |
-| `data` | `string[]` | No | Predefined values to set or append. For `enum`: new values replace existing values. For `multi_value_enum` and `labels`: new values are appended to existing values. |
-| `timezoneIndependent` | `boolean` | No | Only applies to `date`-type fields. Once set to `true`, cannot be changed back to `false`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### projectTagCustomFieldsData.update
@@ -5505,31 +4145,6 @@ await corsair.egnyte.api.properties.projectTagCustomFields.update({ field_name: 
 Delete custom field definition data.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.egnyte.api.properties.projectTagCustomFieldsData.update({
-	field_name: 'project_category',
-	body: ['Quarterly planning'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `field_name` | `string` | Yes | The unique internal name of the custom field. |
-| `forceDelete` | `Yes` | No | Set to `Yes` to force delete a custom field that is in use. |
-| `body` | `string[]` | Yes | Array of predefined values to delete from the custom field. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -5543,56 +4158,6 @@ Create group (POST /pubapi/scim/v2/Groups).
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.scim.groups.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | No | — |
-| `displayName` | `string` | No | — |
-| `members` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  value?: string,
-  display?: string,
-  username?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `displayName` | `string \| null` | No | — |
-| `members` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  value?: string | null,
-  display?: string | null,
-  username?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### groups.get
@@ -5602,41 +4167,6 @@ await corsair.egnyte.api.scim.groups.create({});
 Get group (GET /pubapi/scim/v2/Groups/&#123;groupId&#125;).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.scim.groups.get({ groupId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupId` | `string` | Yes | Group ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `displayName` | `string \| null` | No | — |
-| `members` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  value?: string | null,
-  display?: string | null,
-  username?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5648,57 +4178,6 @@ Replace group (PUT /pubapi/scim/v2/Groups/&#123;groupId&#125;).
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.scim.groups.replace({ groupId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupId` | `string` | Yes | Group ID |
-| `id` | `string` | No | — |
-| `displayName` | `string` | No | — |
-| `members` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  value?: string,
-  display?: string,
-  username?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `displayName` | `string \| null` | No | — |
-| `members` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  value?: string | null,
-  display?: string | null,
-  username?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### groups.update
@@ -5708,59 +4187,6 @@ await corsair.egnyte.api.scim.groups.replace({ groupId: '328caaff-08d6-4461-bd52
 Update group (PATCH /pubapi/scim/v2/Groups/&#123;groupId&#125;).
 
 **Risk:** `write`
-
-```ts
-await corsair.egnyte.api.scim.groups.update({
-	groupId: '328caaff-08d6-4461-bd52-bb2fbd556420',
-	Operations: [{ op: 'replace', path: 'displayName', value: 'Project Managers' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupId` | `string` | Yes | Group ID |
-| `Operations` | `object[]` | Yes | — |
-| `schemas` | `string[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="Operations full type">
-
-```ts
-{
-  op: string,
-  path: string,
-  value: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `displayName` | `string \| null` | No | — |
-| `members` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  value?: string | null,
-  display?: string | null,
-  username?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5772,102 +4198,6 @@ Create user (POST /pubapi/scim/v2/Users).
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.scim.users.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | No | — |
-| `userName` | `string` | No | — |
-| `externalId` | `string` | No | — |
-| `name` | `object` | No | — |
-| `emails` | `object[]` | No | — |
-| `active` | `boolean` | No | — |
-| `groups` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName?: string,
-  familyName?: string
-}
-```
-</Accordion>
-
-<Accordion title="emails full type">
-
-```ts
-{
-  value?: string,
-  type?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="groups full type">
-
-```ts
-{
-  value?: string,
-  display?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `userName` | `string \| null` | No | — |
-| `externalId` | `string \| null` | No | — |
-| `name` | `object \| null` | No | — |
-| `emails` | `object[] \| null` | No | — |
-| `active` | `boolean \| null` | No | — |
-| `groups` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName?: string | null,
-  familyName?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="emails full type">
-
-```ts
-{
-  value?: string | null,
-  type?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="groups full type">
-
-```ts
-{
-  value?: string | null,
-  display?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### users.get
@@ -5877,64 +4207,6 @@ await corsair.egnyte.api.scim.users.create({});
 Get user (GET /pubapi/scim/v2/Users/&#123;userId&#125;).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.scim.users.get({ userId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userId` | `string` | Yes | User ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `userName` | `string \| null` | No | — |
-| `externalId` | `string \| null` | No | — |
-| `name` | `object \| null` | No | — |
-| `emails` | `object[] \| null` | No | — |
-| `active` | `boolean \| null` | No | — |
-| `groups` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName?: string | null,
-  familyName?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="emails full type">
-
-```ts
-{
-  value?: string | null,
-  type?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="groups full type">
-
-```ts
-{
-  value?: string | null,
-  display?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5946,103 +4218,6 @@ Replace user (PUT /pubapi/scim/v2/Users/&#123;userId&#125;).
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.scim.users.replace({ userId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userId` | `string` | Yes | User ID |
-| `id` | `number` | No | — |
-| `userName` | `string` | No | — |
-| `externalId` | `string` | No | — |
-| `name` | `object` | No | — |
-| `emails` | `object[]` | No | — |
-| `active` | `boolean` | No | — |
-| `groups` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName?: string,
-  familyName?: string
-}
-```
-</Accordion>
-
-<Accordion title="emails full type">
-
-```ts
-{
-  value?: string,
-  type?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="groups full type">
-
-```ts
-{
-  value?: string,
-  display?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `userName` | `string \| null` | No | — |
-| `externalId` | `string \| null` | No | — |
-| `name` | `object \| null` | No | — |
-| `emails` | `object[] \| null` | No | — |
-| `active` | `boolean \| null` | No | — |
-| `groups` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName?: string | null,
-  familyName?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="emails full type">
-
-```ts
-{
-  value?: string | null,
-  type?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="groups full type">
-
-```ts
-{
-  value?: string | null,
-  display?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### users.update
@@ -6052,82 +4227,6 @@ await corsair.egnyte.api.scim.users.replace({ userId: '328caaff-08d6-4461-bd52-b
 Update user (PATCH /pubapi/scim/v2/Users/&#123;userId&#125;).
 
 **Risk:** `write`
-
-```ts
-await corsair.egnyte.api.scim.users.update({
-	userId: '328caaff-08d6-4461-bd52-bb2fbd556420',
-	Operations: [{ op: 'replace', path: 'name.givenName', value: 'Susan' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userId` | `string` | Yes | User ID |
-| `Operations` | `object[]` | Yes | — |
-| `schemas` | `string[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="Operations full type">
-
-```ts
-{
-  op: string,
-  path: string,
-  value: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `userName` | `string \| null` | No | — |
-| `externalId` | `string \| null` | No | — |
-| `name` | `object \| null` | No | — |
-| `emails` | `object[] \| null` | No | — |
-| `active` | `boolean \| null` | No | — |
-| `groups` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName?: string | null,
-  familyName?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="emails full type">
-
-```ts
-{
-  value?: string | null,
-  type?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="groups full type">
-
-```ts
-{
-  value?: string | null,
-  display?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6141,66 +4240,6 @@ Search files and folders (v1).
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.search.list({ query: 'Presentation' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query` | `string` | Yes | Search string (3–100 characters) |
-| `offset` | `number` | No | 0‑based index of the first result |
-| `count` | `number` | No | Number of results per page (1–20) |
-| `folder` | `string` | No | Limit search to a specific folder and its descendants (URL‑encoded path) |
-| `modified_before` | `string` | No | Return items modified before this ISO‑8601 timestamp |
-| `modified_after` | `string` | No | Return items modified after this ISO‑8601 timestamp |
-| `uploaded_before` | `string` | No | Return items uploaded before this ISO‑8601 timestamp |
-| `uploaded_after` | `string` | No | Return items uploaded after this ISO‑8601 timestamp |
-| `type` | `FILE \| FOLDER` | No | Restrict search to file or folder objects |
-| `snippet_requested` | `boolean` | No | Whether to include snippets in the results. |
-| `sort_by` | `last_modified \| size \| name \| score` | No | Field used for sorting |
-| `sort_direction` | `ascending \| descending` | No | Sort direction |
-| `file_query_fields` | `ALL \| FILENAME \| COMMENTS \| CONTENT` | No | Search files in specific fields. |
-| `folder_query_fields` | `ALL \| FOLDERNAME \| DESCRIPTION` | No | Search folders in specific fields. |
-| `query_operator` | `ANY \| ALL` | No | Match all words or any word. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `results` | `object[] \| null` | No | — |
-| `total_count` | `number \| null` | No | — |
-| `offset` | `number \| null` | No | — |
-| `count` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  name?: string | null,
-  path?: string | null,
-  type?: string | null,
-  size?: number | null,
-  snippet?: string | null,
-  entry_id?: string | null,
-  group_id?: string | null,
-  last_modified?: string | null,
-  uploaded_by?: string | null,
-  uploaded_by_username?: string | null,
-  num_versions?: number | null,
-  snippet_html?: string | null,
-  is_folder?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### query
@@ -6211,98 +4250,6 @@ Search with custom metadata (v2).
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.search.query({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query` | `string` | No | Keyword search string (3–100 characters). Either query or custom_metadata is required. |
-| `offset` | `number` | No | — |
-| `count` | `number` | No | — |
-| `folder` | `string` | No | Limit results to items in this folder and its descendants. Do NOT URL-encode when using v2. |
-| `modified_before` | `number` | No | Limit results to items modified before this Unix timestamp in milliseconds. |
-| `modified_after` | `number` | No | Limit results to items modified after this Unix timestamp in milliseconds. |
-| `uploaded_before` | `number` | No | Limit results to items uploaded before this Unix timestamp in milliseconds. |
-| `uploaded_after` | `number` | No | Limit results to items uploaded after this Unix timestamp in milliseconds. |
-| `type` | `FILE \| FOLDER \| ALL` | No | Filter by item type. |
-| `snippet_requested` | `boolean` | No | Whether to include text snippets in results. |
-| `sort_by` | `score \| last_modified \| size \| name` | No | — |
-| `sort_direction` | `ascending \| descending` | No | — |
-| `query_operator` | `ANY \| ALL` | No | — |
-| `file_query_fields` | `(ALL \| FILENAME \| COMMENTS \| CONTENT)[]` | No | Search files in specific fields. |
-| `folder_query_fields` | `(ALL \| FOLDERNAME \| DESCRIPTION)[]` | No | Search folders in specific fields. |
-| `mlt` | `string[]` | No | Array of document entry IDs to use as reference for similarity search. |
-| `mltt` | `string[]` | No | Array of text strings to use as reference for similarity search. |
-| `namespaces` | `string[]` | No | Array of namespace names to include in results. |
-| `custom_metadata` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="custom_metadata full type">
-
-```ts
-{
-  namespace: string,
-  key: string,
-  operator: string,
-  value?: any,
-  range?: {
-    start?: any,
-    end?: any
-  },
-  values?: any[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `count` | `number \| null` | No | — |
-| `offset` | `number \| null` | No | — |
-| `total_count` | `number \| null` | No | — |
-| `hasMore` | `boolean \| null` | No | true if there are more results available. |
-| `results` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  name?: string | null,
-  path?: string | null,
-  type?: string | null,
-  size?: number | null,
-  snippet?: string | null,
-  snippet_html?: string | null,
-  entry_id?: string | null,
-  group_id?: string | null,
-  last_modified?: string | null,
-  uploaded_by?: string | null,
-  uploaded_by_username?: string | null,
-  num_versions?: number | null,
-  is_folder?: boolean | null,
-  score?: number | null,
-  custom_properties?: {
-    scope?: string | null,
-    namespace?: string | null,
-    key?: string | null,
-    value?: string | null,
-    valueToStampOnFile?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### queryBasic
@@ -6312,46 +4259,6 @@ await corsair.egnyte.api.search.query({});
 Search metadata (POST /pubapi/v1/search).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.search.queryBasic({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `type` | `ALL \| FOLDER \| FILE` | No | Item types to search. |
-| `has_key` | `object[]` | No | Find items with specific keys. |
-| `key_with_value` | `object[]` | No | Find items where a key contains a specific value (substring match). |
-
-<AccordionGroup>
-<Accordion title="has_key full type">
-
-```ts
-{
-  namespace: string,
-  key: string
-}[]
-```
-</Accordion>
-
-<Accordion title="key_with_value full type">
-
-```ts
-{
-  namespace: string,
-  key: string,
-  value: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** _empty object_
-
 
 ---
 
@@ -6365,27 +4272,6 @@ Get folder mapping for a Salesforce record.
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.sfdc.foldermap.get({ recordId: '328caaff-08d6-4461' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `recordId` | `string` | Yes | 18‑character Salesforce record ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `string \| null` | No | Path to the corresponding Egnyte folder |
-| `folder_id` | `string \| null` | No | UUID of the Egnyte folder |
-
-
-
 ---
 
 ## Upload Requests
@@ -6398,53 +4284,6 @@ Create Upload Request.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.egnyte.api.uploadRequests.create({
-	name: 'Quarterly planning',
-	dueDate: '2023-02-22',
-	folderId: '6e4465e9-2713-4b16-a787-3560b50f2236',
-	templateId: '74403afb-1f9b-43f4-b219-a5acd29c41e0',
-	assignees: [{ userId: 1 }],
-	assigneeInstructions: 'Provide the following documents to help us create your account',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Name of the upload request. |
-| `dueDate` | `string` | Yes | Due date and time in ISO 8601 format. |
-| `folderId` | `string` | Yes | ID of the folder where uploaded files will be stored. |
-| `templateId` | `string` | Yes | Template ID obtained from the List Templates endpoint. |
-| `assignees` | `object[]` | Yes | Array of assignee objects. Each object must contain either `userId` (integer) for an internal user or `externalEmail` (string) for an external user — not both. |
-| `assigneeInstructions` | `string` | Yes | Instructions displayed to assignees. Use the default instructions from the template or provide custom text. |
-
-<AccordionGroup>
-<Accordion title="assignees full type">
-
-```ts
-(
-  {
-    userId: number
-  } | {
-    externalEmail: string
-  }
-)[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique identifier for the newly created upload request. |
-
-
-
 ---
 
 ### templates.list
@@ -6454,31 +4293,6 @@ await corsair.egnyte.api.uploadRequests.create({
 List Templates (GET /pubapi/v1/upload-requests/templates).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.uploadRequests.templates.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  templateId?: string | null,
-  version?: string | null,
-  name?: string | null,
-  status?: string | null,
-  assigneeInstructions?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -6492,97 +4306,6 @@ Create a user (POST /pubapi/v2/users).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.egnyte.api.users.create({
-	userName: 'jsmith',
-	email: 'jsmith@acme.test',
-	name: { givenName: 'Jane', familyName: 'Smith' },
-	active: true,
-	authType: 'egnyte',
-	userType: 'standard',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userName` | `string` | Yes | — |
-| `externalId` | `string` | No | — |
-| `email` | `string` | Yes | — |
-| `name` | `object` | Yes | — |
-| `active` | `boolean` | Yes | — |
-| `sendInvite` | `boolean` | No | — |
-| `language` | `string` | No | — |
-| `authType` | `string` | Yes | — |
-| `userType` | `string` | Yes | — |
-| `role` | `string` | No | — |
-| `idpUserId` | `string` | No | — |
-| `userPrincipalName` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName: string,
-  familyName: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `userName` | `string \| null` | No | — |
-| `externalId` | `string \| null` | No | — |
-| `email` | `string \| null` | No | — |
-| `name` | `object \| null` | No | — |
-| `active` | `boolean \| null` | No | — |
-| `locked` | `boolean \| null` | No | — |
-| `authType` | `string \| null` | No | — |
-| `userType` | `string \| null` | No | — |
-| `role` | `string \| null` | No | — |
-| `language` | `string \| null` | No | — |
-| `idpUserId` | `string \| null` | No | — |
-| `userPrincipalName` | `string \| null` | No | — |
-| `createdDate` | `string \| null` | No | — |
-| `lastModificationDate` | `string \| null` | No | — |
-| `lastActiveDate` | `string \| null \| null` | No | — |
-| `expiryDate` | `string \| null \| null` | No | — |
-| `deleteOnExpiry` | `boolean \| null \| null` | No | — |
-| `groups` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName?: string | null,
-  familyName?: string | null,
-  formatted?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="groups full type">
-
-```ts
-{
-  displayName?: string | null,
-  value?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### delete
@@ -6592,26 +4315,6 @@ await corsair.egnyte.api.users.create({
 Delete a user (DELETE /pubapi/v2/users/&#123;id&#125;).
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.egnyte.api.users.delete({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | The unique user id |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -6623,67 +4326,6 @@ Get a single user (GET /pubapi/v2/users/&#123;id&#125;).
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.users.get({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | The unique user id |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `userName` | `string \| null` | No | — |
-| `externalId` | `string \| null` | No | — |
-| `email` | `string \| null` | No | — |
-| `name` | `object \| null` | No | — |
-| `active` | `boolean \| null` | No | — |
-| `locked` | `boolean \| null` | No | — |
-| `authType` | `string \| null` | No | — |
-| `userType` | `string \| null` | No | — |
-| `role` | `string \| null` | No | — |
-| `language` | `string \| null` | No | — |
-| `idpUserId` | `string \| null` | No | — |
-| `userPrincipalName` | `string \| null` | No | — |
-| `createdDate` | `string \| null` | No | — |
-| `lastModificationDate` | `string \| null` | No | — |
-| `lastActiveDate` | `string \| null \| null` | No | — |
-| `expiryDate` | `string \| null \| null` | No | — |
-| `deleteOnExpiry` | `boolean \| null \| null` | No | — |
-| `groups` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName?: string | null,
-  familyName?: string | null,
-  formatted?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="groups full type">
-
-```ts
-{
-  displayName?: string | null,
-  value?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getCurrent
@@ -6693,24 +4335,6 @@ await corsair.egnyte.api.users.get({ id: 1 });
 Get user information for a token.
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.users.getCurrent({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | User ID |
-| `first_name` | `string \| null` | No | User's first name |
-| `last_name` | `string \| null` | No | User's last name |
-| `username` | `string \| null` | No | Egnyte username |
-
-
 
 ---
 
@@ -6722,67 +4346,6 @@ List users (GET /pubapi/v2/users).
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.users.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `startIndex` | `number` | No | 1‑based index of the first search result. Defaults to 1. |
-| `count` | `number` | No | Maximum number of users to return. Must be a non‑negative integer and defaults to 100. |
-| `filter` | `string` | No | Filter expression to limit results to users matching specified attributes (e.g. `userName eq "john"`). Supported attributes include userName, email and externalId. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `totalResults` | `number \| null` | No | — |
-| `itemsPerPage` | `number \| null` | No | — |
-| `startIndex` | `number \| null` | No | — |
-| `resources` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="resources full type">
-
-```ts
-{
-  id?: number | null,
-  userName?: string | null,
-  externalId?: string | null,
-  email?: string | null,
-  name?: {
-    givenName?: string | null,
-    familyName?: string | null,
-    formatted?: string | null
-  } | null,
-  active?: boolean | null,
-  locked?: boolean | null,
-  authType?: string | null,
-  userType?: string | null,
-  role?: string | null,
-  language?: string | null,
-  idpUserId?: string | null,
-  userPrincipalName?: string | null,
-  createdDate?: string | null,
-  lastModificationDate?: string | null,
-  lastActiveDate?: string | null | null,
-  expiryDate?: string | null | null,
-  deleteOnExpiry?: boolean | null | null,
-  groups?: {
-    displayName?: string | null,
-    value?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -6792,78 +4355,6 @@ await corsair.egnyte.api.users.list({});
 Update a user (PATCH /pubapi/v2/users/&#123;id&#125;).
 
 **Risk:** `destructive`
-
-```ts
-await corsair.egnyte.api.users.update({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | The unique user id |
-| `email` | `string` | No | — |
-| `familyName` | `string` | No | — |
-| `givenName` | `string` | No | — |
-| `active` | `boolean` | No | — |
-| `sendInvite` | `boolean` | No | — |
-| `language` | `string` | No | — |
-| `authType` | `string` | No | — |
-| `userType` | `string` | No | — |
-| `role` | `string` | No | — |
-| `idpUserId` | `string` | No | — |
-| `userPrincipalName` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `userName` | `string \| null` | No | — |
-| `externalId` | `string \| null` | No | — |
-| `email` | `string \| null` | No | — |
-| `name` | `object \| null` | No | — |
-| `active` | `boolean \| null` | No | — |
-| `locked` | `boolean \| null` | No | — |
-| `authType` | `string \| null` | No | — |
-| `userType` | `string \| null` | No | — |
-| `role` | `string \| null` | No | — |
-| `language` | `string \| null` | No | — |
-| `idpUserId` | `string \| null` | No | — |
-| `userPrincipalName` | `string \| null` | No | — |
-| `createdDate` | `string \| null` | No | — |
-| `lastModificationDate` | `string \| null` | No | — |
-| `lastActiveDate` | `string \| null \| null` | No | — |
-| `expiryDate` | `string \| null \| null` | No | — |
-| `deleteOnExpiry` | `boolean \| null \| null` | No | — |
-| `groups` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="name full type">
-
-```ts
-{
-  givenName?: string | null,
-  familyName?: string | null,
-  formatted?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="groups full type">
-
-```ts
-{
-  displayName?: string | null,
-  value?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6877,32 +4368,6 @@ Register a webhook (POST /pubapi/v1/webhooks).
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.webhooks.create({ url: 'https://docs.corsair.dev/' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string` | Yes | The HTTPS endpoint that will receive webhook notifications |
-| `eventType` | `string[]` | No | One or more event types to subscribe to. Supported categories: `fs:*`, `link:*`, `comment:*`, `permission:*`, `meta:*`, `workflow:*`, `group:*`, `user:*`. Use a category wildcard (e.g. `fs:*`) to subscribe to all events in that category, or a specific event name (e.g. `fs:add_file`). If omitted, subscribes to all events. |
-| `path` | `string` | No | Comma‑separated list of folder paths to scope the webhook. Maximum 100 paths. |
-| `authHeader` | `string` | No | Optional header name used to send a custom authentication value with webhook requests |
-| `authHeaderValue` | `string` | No | Optional value associated with `authHeader` |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `string \| null` | No | Unique identifier for the registered webhook |
-| `expires` | `number \| null` | No | Unix timestamp when the webhook registration expires |
-| `status` | `string \| null` | No | Current status of the webhook |
-
-
-
 ---
 
 ### delete
@@ -6912,26 +4377,6 @@ await corsair.egnyte.api.webhooks.create({ url: 'https://docs.corsair.dev/' });
 Unregister a webhook.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.egnyte.api.webhooks.delete({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `string` | Yes | Identifier of the webhook to delete |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -6943,32 +4388,6 @@ Get webhook details.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.egnyte.api.webhooks.get({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `string` | Yes | Identifier of the webhook |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `string \| null` | No | Unique identifier for the webhook |
-| `expires` | `number \| null` | No | Unix timestamp when the webhook registration expires |
-| `status` | `string \| null` | No | Current status of the webhook |
-| `eventType` | `string[] \| null` | No | Subscribed event types |
-| `path` | `string \| null` | No | Comma-separated list of monitored folder paths |
-| `authHeader` | `string \| null` | No | Custom authorization header value |
-| `url` | `string \| null` | No | Endpoint receiving webhook notifications |
-
-
-
 ---
 
 ### getStatus
@@ -6978,28 +4397,6 @@ await corsair.egnyte.api.webhooks.get({ webhookId: 'c9ac0519-284a-4bee-9574-30ae
 Get webhook status (GET /pubapi/v1/webhooks/&#123;webhookId&#125;/status).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.webhooks.getStatus({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `string` | Yes | Identifier of the webhook |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `string \| null` | No | Unique identifier for the webhook |
-| `expires` | `number \| null` | No | Unix timestamp when the webhook registration expires |
-| `status` | `string \| null` | No | Current status of the webhook |
-
-
 
 ---
 
@@ -7011,29 +4408,6 @@ List registered webhooks.
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.webhooks.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  webhookId?: string | null,
-  expires?: number | null,
-  status?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### replace
@@ -7044,32 +4418,6 @@ Update a webhook (PUT /pubapi/v1/webhooks/&#123;webhookId&#125;).
 
 **Risk:** `write`
 
-```ts
-await corsair.egnyte.api.webhooks.replace({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc', url: 'https://docs.corsair.dev/' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `string` | Yes | Identifier of the webhook to update |
-| `url` | `string` | Yes | The HTTPS endpoint where Egnyte will send event notifications |
-| `eventType` | `string[]` | No | List of event types to subscribe to. Minimum 1 item if provided. Supported categories: `fs:*`, `link:*`, `comment:*`, `permission:*`, `meta:*`, `workflow:*`, `group:*`, `user:*`. Use a category wildcard (e.g. `fs:*`) or a specific event name (e.g. `fs:add_file`). |
-| `path` | `string` | No | Comma-separated list of folder paths to monitor. Maximum 100 paths. |
-| `status` | `enabled \| disabled` | No | Webhook status |
-| `authHeader` | `string` | No | Custom authorization header value sent with webhook notifications |
-| `authHeaderValue` | `string` | No | Optional value associated with `authHeader` |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### setStatus
@@ -7079,29 +4427,6 @@ await corsair.egnyte.api.webhooks.replace({ webhookId: 'c9ac0519-284a-4bee-9574-
 Set webhook status (POST /pubapi/v1/webhooks/&#123;webhookId&#125;/status).
 
 **Risk:** `write`
-
-```ts
-await corsair.egnyte.api.webhooks.setStatus({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc', status: 'enabled' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `string` | Yes | Identifier of the webhook |
-| `status` | `enabled \| disabled` | Yes | The desired new status of the webhook |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `string \| null` | No | Unique identifier for the webhook |
-| `expires` | `number \| null` | No | Unix timestamp when the webhook registration expires |
-| `status` | `string \| null` | No | Current status of the webhook |
-
-
 
 ---
 
@@ -7115,26 +4440,6 @@ Cancel a workflow (POST /pubapi/v1/workflows/&#123;workflowId&#125;/cancel).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.egnyte.api.workflows.cancel({ workflowId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workflowId` | `string` | Yes | Identifier of the workflow to cancel |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### create
@@ -7144,63 +4449,6 @@ await corsair.egnyte.api.workflows.cancel({ workflowId: '328caaff-08d6-4461-bd52
 Create a workflow (POST /pubapi/v1/workflows).
 
 **Risk:** `destructive`
-
-```ts
-await corsair.egnyte.api.workflows.create({
-	name: 'Quarterly planning',
-	file: { groupId: '328caaff-08d6-4461-bd52-bb2fbd556420' },
-	steps: [{
-		name: 'Quarterly planning',
-		type: 'TODO',
-		stepOptions: {
-			assignees: [1],
-		},
-	}],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Name of the workflow |
-| `file` | `object` | Yes | Identifier of the file on which the workflow is created |
-| `reasonForChange` | `string` | No | — |
-| `workflowType` | `TODO \| APPROVAL \| REVIEW_APPROVE` | No | — |
-| `steps` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="file full type">
-
-```ts
-{
-  groupId: string
-}
-```
-</Accordion>
-
-<Accordion title="steps full type">
-
-```ts
-{
-  name: string,
-  description?: string,
-  type: TODO | REVIEW | APPROVAL,
-  stepOptions: {
-    assignees: number[],
-    minMustComplete?: number,
-    dueDate?: string,
-    signatureRequired?: boolean
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -7212,21 +4460,6 @@ Get workflow details.
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.workflows.get({ workflowId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workflowId` | `string` | Yes | The unique workflow identifier |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### list
@@ -7236,29 +4469,6 @@ await corsair.egnyte.api.workflows.get({ workflowId: '328caaff-08d6-4461-bd52-bb
 List workflows (GET /pubapi/v1/workflows).
 
 **Risk:** `read`
-
-```ts
-await corsair.egnyte.api.workflows.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `assignerId` | `number` | No | Return workflows created by a specific user |
-| `assigneeId` | `number` | No | Return workflows assigned to a specific user |
-| `groupId` | `string` | No | Return workflows created on a specific file (groupId of the file) |
-| `status` | `string` | No | Filter workflows by status (NOT_STARTED, IN_PROGRESS, BEING_CANCELLED, CANCELLED, SUSPENDED, COMPLETED) |
-| `completionStatus` | `string` | No | Filter completed workflows by approval status (APPROVED, REJECTED) |
-| `limit` | `number` | No | Maximum number of workflows to return. Defaults to 25 and must be between 1 and 25. |
-| `offset` | `number` | No | Zero‑based index used for pagination |
-| `sortBy` | `string` | No | Sort by NAME, CREATION_DATE, DUE_DATE, COMPLETION_DATE, WORKFLOW_STATUS or WORKFLOW_COMPLETION_STATUS. |
-| `sortDirection` | `string` | No | Sort direction (ASC or DESC) |
-
-
-
-**Output:** `any`
-
 
 ---
 
@@ -7270,25 +4480,6 @@ List tasks assigned to the current user.
 
 **Risk:** `read`
 
-```ts
-await corsair.egnyte.api.workflows.tasks.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string` | No | Filter tasks by status. Valid values are NOT_STARTED, IN_PROGRESS, BEING_CANCELLED, CANCELLED, SUSPENDED, APPROVED, REJECTED or COMPLETED. |
-| `limit` | `number` | No | Maximum number of tasks to return per request. Defaults to 50 and must be between 1 and 50. |
-| `offset` | `number` | No | Zero‑based index used with limit to paginate results. Defaults to 0. |
-| `sortBy` | `string` | No | Field by which to sort results. Accepts NAME, DUE_DATE, STATUS or TASK_TYPE and defaults to DUE_DATE. |
-| `sortDirection` | `string` | No | Sort direction. Either ASC or DESC. Defaults to ASC. |
-
-
-
-**Output:** `any`
-
-
 ---
 
 ### tasksCompletionSignal.create
@@ -7299,25 +4490,5 @@ Send completion signal for a webhook task.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.egnyte.api.workflows.tasksCompletionSignal.create({ workflowId: '328caaff-08d6-4461-bd52-bb2fbd556420', taskId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workflowId` | `string` | Yes | Identifier of the workflow |
-| `taskId` | `string` | Yes | Identifier of the task to mark as completed |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
-
-
-
 ---
+

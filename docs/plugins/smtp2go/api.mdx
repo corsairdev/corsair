@@ -8,6 +8,10 @@ description: "API reference for the SMTP2GO plugin in Corsair: every `smtp2go.ap
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 62 of SMTP2GO's 69 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Activity
 
 ### search
@@ -3489,53 +3493,6 @@ Change a template by id, optionally moving it to a new id
 
 **Risk:** `write`
 
-```ts
-await corsair.smtp2go.api.templates.edit({ id: 'order-receipt', subject: 'New subject' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The template to change. |
-| `new_id` | `string` | No | Move the template to a new id. |
-| `template_name` | `string` | No | — |
-| `subject` | `string` | No | — |
-| `html_body` | `string` | No | — |
-| `text_body` | `string` | No | — |
-| `template_variables` | `Record<string, any>` | No | — |
-| `tags` | `string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_id` | `string` | Yes | — |
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  template_name?: string | null,
-  name?: string | null,
-  subject?: string | null,
-  html_body?: string | null,
-  text_body?: string | null,
-  template_variables?: Record<string, any> | null,
-  tags?: string[] | null,
-  last_updated?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -3546,54 +3503,6 @@ List email templates by name or tag, one page of 100 at a time with a continue_t
 
 **Risk:** `read`
 
-```ts
-await corsair.smtp2go.api.templates.list({ page_size: 100 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `fuzzy_search` | `boolean` | No | — |
-| `search_terms` | `string[]` | No | Terms matched against template names. |
-| `tags` | `string[]` | No | — |
-| `sort_direction` | `string` | No | — |
-| `page_size` | `number` | No | Defaults to 100. |
-| `continue_token` | `string` | No | The continue_token from the previous page. |
-
-`page_size` defaults to 100; `continue_token` is null on the last page.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_id` | `string` | Yes | — |
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  templates: {
-    id?: string | null,
-    name?: string | null,
-    template_name?: string | null,
-    subject?: string | null,
-    tags?: string[] | null,
-    last_updated?: string | null
-  }[],
-  total_count?: number | null,
-  continue_token?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### view
@@ -3603,45 +3512,6 @@ await corsair.smtp2go.api.templates.list({ page_size: 100 });
 Read one template with its subject, HTML and text bodies, tags and variables
 
 **Risk:** `read`
-
-```ts
-await corsair.smtp2go.api.templates.view({ id: '5355878' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The template id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_id` | `string` | Yes | — |
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  subject?: string | null,
-  html_body?: string | null,
-  text_body?: string | null,
-  tags?: string[] | null,
-  template_variables?: Record<string, any> | null,
-  last_updated?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3655,63 +3525,6 @@ Register a webhook URL for chosen email (or SMS) events, in form or JSON output,
 
 **Risk:** `write`
 
-```ts
-await corsair.smtp2go.api.webhooks.add({ url: 'https://example.com/smtp2go-events', events: ['delivered', 'open', 'click', 'spam', 'bounce'], output_format: 'json' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string` | Yes | The https URL events are posted to. |
-| `events` | `string[]` | No | Email events to receive: 'delivered', 'unsubscribe', 'spam', 'bounce', 'processed', 'reject', 'click', 'open'. Defaults to all. |
-| `sms_events` | `string[]` | No | — |
-| `headers` | `string[]` | No | Email headers echoed to the webhook. |
-| `usernames` | `string[]` | No | Restrict the webhook to these SMTP users. |
-| `output_format` | `form \| json` | No | Defaults to 'form'. |
-| `auth_header_type` | `string` | No | — |
-| `auth_header_value` | `string` | No | — |
-| `custom_headers` | `string[]` | No | Extra headers sent with every delivery. |
-| `subaccount_id` | `string` | No | — |
-
-`output_format` accepts `form` or `json` and defaults to `form`. With no
-`events` list the webhook receives all email events. Set `auth_header_type`
-and `auth_header_value`, and store the value as the plugin's webhook
-secret: the plugin's `email.event` and `sms.event` webhooks receive the
-deliveries and check that header.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_id` | `string` | Yes | — |
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: number | null,
-  url?: string | null,
-  events?: string[] | null,
-  sms_events?: string[] | null,
-  headers?: string | string[] | null,
-  usernames?: string | string[] | null,
-  output_format?: string | null,
-  auth_header_type?: string | null,
-  auth_header_value?: string | null,
-  disabled?: boolean | null,
-  custom_headers?: string[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### edit
@@ -3721,59 +3534,6 @@ deliveries and check that header.
 Change a webhook registration by id; the edit replaces its settings, so pass url every time and auth_header_type/auth_header_value again or the Authorization header is dropped
 
 **Risk:** `write`
-
-```ts
-await corsair.smtp2go.api.webhooks.edit({ id: 4320, url: 'https://example.com/hooks/smtp2go', disabled: true, auth_header_type: 'bearer', auth_header_value: '<token>' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | The webhook registration to change. |
-| `url` | `string` | Yes | The webhook URL; required on every edit, even when unchanged. |
-| `events` | `string[]` | No | — |
-| `sms_events` | `string[]` | No | — |
-| `headers` | `string[]` | No | — |
-| `usernames` | `string[]` | No | — |
-| `output_format` | `form \| json` | No | — |
-| `disabled` | `boolean` | No | — |
-| `auth_header_type` | `string` | No | — |
-| `auth_header_value` | `string` | No | — |
-| `custom_headers` | `string[]` | No | — |
-| `subaccount_id` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_id` | `string` | Yes | — |
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: number | null,
-  url?: string | null,
-  events?: string[] | null,
-  sms_events?: string[] | null,
-  headers?: string | string[] | null,
-  usernames?: string | string[] | null,
-  output_format?: string | null,
-  auth_header_type?: string | null,
-  auth_header_value?: string | null,
-  disabled?: boolean | null,
-  custom_headers?: string[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3785,52 +3545,6 @@ Read the account webhook registration with its events, output format and auth he
 
 **Risk:** `read`
 
-```ts
-await corsair.smtp2go.api.webhooks.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subaccount_id` | `string` | No | — |
-
-Returns an array of registrations in `data`, each with its `events`,
-`output_format` and auth header settings (an empty array when there are
-none). The reference shows a single object; the live API answers an array.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_id` | `string` | Yes | — |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: number | null,
-  url?: string | null,
-  events?: string[] | null,
-  sms_events?: string[] | null,
-  headers?: string | string[] | null,
-  usernames?: string | string[] | null,
-  output_format?: string | null,
-  auth_header_type?: string | null,
-  auth_header_value?: string | null,
-  disabled?: boolean | null,
-  custom_headers?: string[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### remove
@@ -3840,51 +3554,6 @@ none). The reference shows a single object; the live API answers an array.
 Remove a webhook registration by id; deliveries to that URL stop
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.smtp2go.api.webhooks.remove({ id: 4320 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | The webhook registration to remove. |
-| `subaccount_id` | `string` | No | — |
-
-Removals are permanent; deliveries to that URL stop.
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_id` | `string` | Yes | — |
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: number | null,
-  url?: string | null,
-  events?: string[] | null,
-  sms_events?: string[] | null,
-  headers?: string | string[] | null,
-  usernames?: string | string[] | null,
-  output_format?: string | null,
-  auth_header_type?: string | null,
-  auth_header_value?: string | null,
-  disabled?: boolean | null,
-  custom_headers?: string[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 

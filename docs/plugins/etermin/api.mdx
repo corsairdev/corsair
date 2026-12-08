@@ -8,6 +8,10 @@ description: "API reference for the eTermin plugin in Corsair: every `etermin.ap
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 63 of eTermin's 70 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Anchor Time Dates
 
 ### create
@@ -2755,22 +2759,6 @@ Delete a working slot for a specific date. Only one of the following parameters 
 
 **Risk:** `destructive`
 
-```ts
-await corsair.etermin.api.workingTimeDates.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `calendarid` | `number` | No | ID of the calendar, every working slot for specific days will be deleted |
-| `id` | `number` | No | ID of the working time that needs to be deleted |
-
-
-
-**Output:** _empty object_
-
-
 ---
 
 ### list
@@ -2781,34 +2769,6 @@ Get working time slots for specific dates
 
 **Risk:** `read`
 
-```ts
-await corsair.etermin.api.workingTimeDates.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `calendarid` | `number` | Yes | CalendarID of the calendar you need the working times for |
-| `join` | `number` | No | Set to 1 for the same information but with names instead of numbers |
-| `start` | `string` | No | Start date from when the workingtimes should be shown. Format needs to be yyyy-mm-dd |
-| `end` | `string` | No | End date until the workingtimes should be shown. Needs the start parameter. Format needs to be yyyy-mm-dd |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### update
@@ -2818,34 +2778,6 @@ await corsair.etermin.api.workingTimeDates.list({});
 Update an existing working slot for a specific date
 
 **Risk:** `write`
-
-```ts
-await corsair.etermin.api.workingTimeDates.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the working time that needs to be changed |
-| `start` | `string` | Yes | Start date/time of working time e.g. 2019-07-14 09:00 |
-| `end` | `string` | Yes | End date/time of working time e.g. 2019-07-14 18:00 |
-| `calendarid` | `number` | Yes | ID of the calendar |
-| `reason` | `string` | No | Reason of the specific working time (this is only visible internally) |
-| `slottype` | `number` | No | 0 if time slots should be valid for internal and external (online booked) appointments. 1 if timeslots are only valid for interal (manually entered) appointments |
-| `nrapps` | `number` | No | Amount of appointments that are bookable in this working slot. (-1 = unlimited) |
-| `overwriteday` | `boolean` | No | true, if the workingtime for this day should be disabled |
-| `serviceids` | `string` | No | List of services that work with this working slot |
-| `allserviceidsrequired` | `number` | No | Defines how the validity of the services are checked. Exclusive means that only the services provided with the parameter validwithserviceid are allowed. If not exclusive, every service the calendar is activated for can be used. &lt;br&gt; 0 = one service needs to be selected &lt;br&gt; 1 = all services need to be selected exclusively &lt;br&gt; 2 = all services need to be selected &lt;br&gt; 3 = one service needs to be selected exclusively) |
-| `locationid` | `number` | No | ID of the location for this working slot if locations are used in working times |
-| `oneoff` | `boolean` | No | true, if this timeslot needs a specific link (requires exactly one service for the validwithserviceid parameter) |
-| `oneoffcode` | `string` | No | Specific code that is used for the oneoff-link if oneoff is true |
-| `waitinglist` | `boolean` | No | true, if this timeslot should be filled with appointments from the waitinglist |
-
-
-
-**Output:** _empty object_
-
 
 ---
 
@@ -2859,32 +2791,6 @@ Creates a new working slot
 
 **Risk:** `write`
 
-```ts
-await corsair.etermin.api.workingTimes.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `start` | `string` | Yes | Start time of the slot, e.g. 09:00 |
-| `end` | `string` | Yes | End time of the slot, e.g. 17:00 |
-| `calendarid` | `number` | Yes | ID of the calendar |
-| `weekday` | `string` | Yes | ID of the weekday 1 = Sunday, 7 = Saturday. You can add several weekdays separated by a comma e.g. 2,3,5 |
-| `enable` | `number` | No | 0 if the time slot should exist but not being considered yet |
-| `slottype` | `number` | No | 0 if time slots should be valid for internal and external (online booked) appointments. 1 if timeslots are only valid for interal (manually entered) appointments |
-| `validwithserviceid` | `string` | No | List of services that work with this working slot |
-| `allserviceidsrequired` | `number` | No | Defines how the validity of the services are checked. Exclusive means that only the services provided with the parameter validwithserviceid are allowed. If not exclusive, every service the calendar is activated for can be used. &lt;br&gt; 0 = one service needs to be selected &lt;br&gt; 1 = all services need to be selected exclusively &lt;br&gt; 2 = all services need to be selected &lt;br&gt; 3 = one service needs to be selected exclusively) |
-| `nrapps` | `number` | No | Amount of appointments that are bookable in this working slot. (-1 = unlimited) |
-| `weektype` | `number` | No | Defines in which interval the time slot should be shown &lt;br&gt; 0 = Every week &lt;br&gt; 1 = Odd weeks &lt;br&gt; 2 = Even weeks &lt;br&gt; 3 = First occurrence in month &lt;br&gt; 4 = second occurrence in month &lt;br&gt; 5 = third occurrence in month &lt;br&gt; 6 = fourth occurrence in month &lt;br&gt; 7 = Every 3 weeks first occurrence &lt;br&gt; 8 = Every 3 weeks second occurrence &lt;br&gt; 9 = Every 3 weeks third occurrence &lt;br&gt; 10 = fifth occurrence in month &lt;br&gt; 11 = Every 4 weeks first occurrence &lt;br&gt; 12 = Every 4 weeks second occurrence &lt;br&gt; 13 = Every 4 weeks third occurrence &lt;br&gt; 14 = Every 4 weeks fourth occurrence |
-| `locationid` | `number` | No | ID of the location for this working slot if locations are used in working times |
-| `calendarintervalid` | `number` | No | ID of the period for this working slot if periods are used in working times |
-
-
-
-**Output:** _empty object_
-
-
 ---
 
 ### delete
@@ -2894,22 +2800,6 @@ await corsair.etermin.api.workingTimes.create({});
 Deletes a working slot
 
 **Risk:** `destructive`
-
-```ts
-await corsair.etermin.api.workingTimes.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `calendarid` | `number` | Yes | ID of the calendar |
-| `id` | `number` | No | ID of the working time that needs to be deleted. If not provided, every working slot of the calendar will be deleted |
-
-
-
-**Output:** _empty object_
-
 
 ---
 
@@ -2921,33 +2811,6 @@ Get working time slots for weekdays
 
 **Risk:** `read`
 
-```ts
-await corsair.etermin.api.workingTimes.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `calendarid` | `number` | No | CalendarID of the calendar you need the working times for |
-| `all` | `boolean` | No | Use this parameter instead of calendarid, if you want the workingtimes of all calendars |
-| `join` | `number` | No | Set to 1 for the same information but with names instead of numbers |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### update
@@ -2957,33 +2820,6 @@ await corsair.etermin.api.workingTimes.list({});
 Update an existing working slot
 
 **Risk:** `write`
-
-```ts
-await corsair.etermin.api.workingTimes.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the working time that needs to be changed |
-| `start` | `string` | No | Start time of the slot, e.g. 09:00 |
-| `end` | `string` | No | End time of the slot, e.g. 17:00 |
-| `calendarid` | `number` | No | ID of the calendar |
-| `weekday` | `string` | No | ID of the weekday 1 = Sunday, 7 = Saturday. You can add several weekdays separated by a comma e.g. 2,3,5 |
-| `enable` | `number` | No | 0 if the time slot should exist but not being considered yet |
-| `slottype` | `number` | No | 0 if time slots should be valid for internal and external (online booked) appointments. 1 if timeslots are only valid for interal (manually entered) appointments |
-| `validwithserviceid` | `string` | No | List of services that work with this working slot |
-| `allserviceidsrequired` | `number` | No | Defines how the validity of the services are checked. Exclusive means that only the services provided with the parameter validwithserviceid are allowed. If not exclusive, every service the calendar is activated for can be used. &lt;br&gt; 0 = one service needs to be selected &lt;br&gt; 1 = all services need to be selected exclusively &lt;br&gt; 2 = all services need to be selected &lt;br&gt; 3 = one service needs to be selected exclusively) |
-| `nrapps` | `number` | No | Amount of appointments that are bookable in this working slot. (-1 = unlimited) |
-| `weektype` | `number` | No | Defines in which interval the time slot should be shown &lt;br&gt; 0 = Every week &lt;br&gt; 1 = Odd weeks &lt;br&gt; 2 = Even weeks &lt;br&gt; 3 = First occurrence in month &lt;br&gt; 4 = second occurrence in month &lt;br&gt; 5 = third occurrence in month &lt;br&gt; 6 = fourth occurrence in month &lt;br&gt; 7 = Every 3 weeks first occurrence &lt;br&gt; 8 = Every 3 weeks second occurrence &lt;br&gt; 9 = Every 3 weeks third occurrence &lt;br&gt; 10 = fifth occurrence in month &lt;br&gt; 11 = Every 4 weeks first occurrence &lt;br&gt; 12 = Every 4 weeks second occurrence &lt;br&gt; 13 = Every 4 weeks third occurrence &lt;br&gt; 14 = Every 4 weeks fourth occurrence |
-| `locationid` | `number` | No | ID of the location for this working slot if locations are used in working times |
-| `calendarintervalid` | `number` | No | ID of the period for this working slot if periods are used in working times |
-
-
-
-**Output:** _empty object_
-
 
 ---
 

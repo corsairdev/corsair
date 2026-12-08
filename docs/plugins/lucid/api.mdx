@@ -8,6 +8,10 @@ description: "API reference for the Lucid plugin in Corsair: every `lucid.api.*`
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 71 of Lucid's 156 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Accounts
 
 ### me.get
@@ -3781,111 +3785,6 @@ Get/Export Document.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.documents.get({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document to be retrieved or exported. |
-| `page` | `number` | No | 1-based page index of the document to export. Defaults to the first page. Only a single page is allowed. Optional for export operation. Cannot be provided when pageId is provided. |
-| `pageId` | `string` | No | Specific page of the document to export. Only a single page is allowed. Optional for export operation. Cannot be provided when page is provided. |
-| `crop` | `string` | No | Specifies the crop settings for the document export. Optional for export operation. Possible values are * Default (no crop parameter) - Exports the entire page canvas area that contains your content. Automatically adjusts to include all items on the page, including the space between them and maintains the relative positioning and spacing of your document elements * `x, y, width, height` - Crop to the specified region (in pixels) on the page. Example crop=1000,300,30,7 * Note: The region (in pixels) is accurate to the number of pixels on the canvas. The number of pixels of the outputted image will only match the crop window at a DPI of 160. * `content` - Crop to page content. Example crop=content |
-| `includePageFill` | `boolean` | No | Whether PNG exports include the page background. Defaults to true. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `breakoutBoards` | `object[] \| null` | No | Active, visible breakout boards accessible to the caller, in board order. Included in document metadata responses. |
-| `parentBoard` | `object \| null` | No | Accessible parent board of a visible breakout board. Separate from the parent folder. |
-| `documentId` | `string \| null` | No | Unique ID of the document |
-| `title` | `string \| null` | No | Title of the document |
-| `editUrl` | `string \| null` | No | Link to edit the document |
-| `viewUrl` | `string \| null` | No | Link to view the document |
-| `version` | `number \| null` | No | Most recent version |
-| `pageCount` | `number \| null` | No | Number of pages within the document |
-| `canEdit` | `boolean \| null` | No | If requesting user can edit the document |
-| `created` | `string \| null` | No | Date and time of when the document was created |
-| `creatorId` | `number \| null` | No | ID of user who created and owns the document |
-| `lastModified` | `string \| null` | No | Date and time of when the document was last modified |
-| `lastModifiedUserId` | `number \| null` | No | ID of user who most recently modified the document |
-| `customAttributes` | `object[] \| null` | No | List of any custom attributes belonging to the document. Populated for Enterprise Accounts only. |
-| `customTags` | `string[] \| null` | No | List of any custom tags assigned to the document |
-| `product` | `string \| null` | No | The Lucid Suite product that a document was created in. |
-| `status` | `string \| null \| null` | No | Current assigned status of the document |
-| `classification` | `string \| null \| null` | No | Current assigned classification of the document |
-| `classificationId` | `string \| null \| null` | No | Current assigned classification ID of the document. |
-| `trashed` | `string \| null \| null` | No | If defined, the timestamp when the document was moved to the trash |
-| `parent` | `number \| null \| null` | No | ID of the parent folder |
-| `repository` | `object \| null` | No | — |
-| `accountId` | `number \| null \| null` | No | ID of Lucid account that owns the document |
-| `owner` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="breakoutBoards full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="parentBoard full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="customAttributes full type">
-
-```ts
-{
-  type?: string | null,
-  name?: string | null | null,
-  value?: string | number | (
-    {
-      name?: string | null,
-      value?: string | null | null
-    } | string
-  )[] | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="repository full type">
-
-```ts
-{
-  repositoryId?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="owner full type">
-
-```ts
-{
-  id?: number | null,
-  type?: string | null,
-  name?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### images.get
@@ -3895,28 +3794,6 @@ await corsair.lucid.api.documents.get({ id: '328caaff-08d6-4461-bd52-bb2fbd55642
 Get Document Image (GET /documents/&#123;documentId&#125;/images/&#123;imageId&#125;).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.documents.images.get({ documentId: '110808fd-4553-4316-bccf-4f25ff59a532', imageId: 'image_328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document that owns the image. |
-| `imageId` | `string` | Yes | ID of the image within the document. Use the full ID including the prefix. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `downloadUrl` | `string \| null` | No | Temporary URL for downloading the original image with a GET request. |
-| `expires` | `string \| null` | No | Time when the download URL expires. |
-
-
 
 ---
 
@@ -3928,132 +3805,6 @@ Create from External File.
 
 **Risk:** `write`
 
-```ts
-await corsair.lucid.api.documents.import({
-	file: { base64: 'PGRlZmluaXRpb25zIHhtbG5zPSJodHRwOi8vd3d3Lm9tZy5vcmcvc3BlYy9CUE1OLzIwMTAwNTI0L01PREVMIiB0YXJnZXROYW1lc3BhY2U9InVybjpub3J0aHdpbmQ6b3JkZXIiPjxwcm9jZXNzIGlkPSJvcmRlcnMiPjxzdGFydEV2ZW50IGlkPSJzdGFydCIvPjxlbmRFdmVudCBpZD0iZW5kIi8+PHNlcXVlbmNlRmxvdyBpZD0ic3RhcnQtdG8tZW5kIiBzb3VyY2VSZWY9InN0YXJ0IiB0YXJnZXRSZWY9ImVuZCIvPjwvcHJvY2Vzcz48L2RlZmluaXRpb25zPg==', filename: 'orders.bpmn', contentType: 'application/xml' },
-	type: 'x-application/vnd.lucid.bpmn',
-	product: 'lucidchart',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `file` | `string \| object \| custom` | Yes | The file from which to import the document. |
-| `type` | `x-application/vnd.lucid.bpmn \| x-application/vnd.lucid.drawio \| x-application/vnd.lucid.visio \| x-application/vnd.lucid.gliffy \| x-application/vnd.lucid.board` | Yes | The type of file provided for import. Supported types: * `x-application/vnd.lucid.bpmn` — BPMN files (.bpmn, .xpdl) for Lucidchart * `x-application/vnd.lucid.drawio` — draw.io files (.drawio, .xml) for Lucidchart * `x-application/vnd.lucid.visio` — Visio files (.vsdx, .vdx) for Lucidchart * `x-application/vnd.lucid.gliffy` — Gliffy files (.gliffy, .gon, .gxml) for Lucidchart * `x-application/vnd.lucid.board` — Board files (.pdf) for Lucidspark |
-| `product` | `lucidchart \| lucidspark` | Yes | The Lucid Suite product types that can be created. |
-| `title` | `string` | No | Title that should be given to the newly imported document. If no title is specified, the document will be automatically assigned the file name. |
-| `parent` | `number` | No | Folder ID for the new document. |
-
-<AccordionGroup>
-<Accordion title="file full type">
-
-```ts
-string | {
-  url: string,
-  filename?: string,
-  contentType?: string
-} | {
-  base64: string,
-  filename?: string,
-  contentType?: string
-} | custom
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `breakoutBoards` | `object[] \| null` | No | Active, visible breakout boards accessible to the caller, in board order. Included in document metadata responses. |
-| `parentBoard` | `object \| null` | No | Accessible parent board of a visible breakout board. Separate from the parent folder. |
-| `documentId` | `string \| null` | No | Unique ID of the document |
-| `title` | `string \| null` | No | Title of the document |
-| `editUrl` | `string \| null` | No | Link to edit the document |
-| `viewUrl` | `string \| null` | No | Link to view the document |
-| `version` | `number \| null` | No | Most recent version |
-| `pageCount` | `number \| null` | No | Number of pages within the document |
-| `canEdit` | `boolean \| null` | No | If requesting user can edit the document |
-| `created` | `string \| null` | No | Date and time of when the document was created |
-| `creatorId` | `number \| null` | No | ID of user who created and owns the document |
-| `lastModified` | `string \| null` | No | Date and time of when the document was last modified |
-| `lastModifiedUserId` | `number \| null` | No | ID of user who most recently modified the document |
-| `customAttributes` | `object[] \| null` | No | List of any custom attributes belonging to the document. Populated for Enterprise Accounts only. |
-| `customTags` | `string[] \| null` | No | List of any custom tags assigned to the document |
-| `product` | `string \| null` | No | The Lucid Suite product that a document was created in. |
-| `status` | `string \| null \| null` | No | Current assigned status of the document |
-| `classification` | `string \| null \| null` | No | Current assigned classification of the document |
-| `classificationId` | `string \| null \| null` | No | Current assigned classification ID of the document. |
-| `trashed` | `string \| null \| null` | No | If defined, the timestamp when the document was moved to the trash |
-| `parent` | `number \| null \| null` | No | ID of the parent folder |
-| `repository` | `object \| null` | No | — |
-| `accountId` | `number \| null \| null` | No | ID of Lucid account that owns the document |
-| `owner` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="breakoutBoards full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="parentBoard full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="customAttributes full type">
-
-```ts
-{
-  type?: string | null,
-  name?: string | null | null,
-  value?: string | number | (
-    {
-      name?: string | null,
-      value?: string | null | null
-    } | string
-  )[] | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="repository full type">
-
-```ts
-{
-  repositoryId?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="owner full type">
-
-```ts
-{
-  id?: number | null,
-  type?: string | null,
-  name?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### importJobs.create
@@ -4063,65 +3814,6 @@ string | {
 Create Asynchronously.
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.documents.importJobs.create({
-	file: { base64: 'UEsDBBQAAAAAAAAAIQDna6hTWwAAAFsAAAANAAAAZG9jdW1lbnQuanNvbnsidmVyc2lvbiI6IDEsICJwYWdlcyI6IFt7ImlkIjogIm5ldHdvcmsiLCAidGl0bGUiOiAiTmV0d29yayIsICJzaGFwZXMiOiBbXSwgImxpbmVzIjogW119XX1QSwECFAMUAAAAAAAAACEA52uoU1sAAABbAAAADQAAAAAAAAAAAAAAgAEAAAAAZG9jdW1lbnQuanNvblBLBQYAAAAAAQABADsAAACGAAAAAAA=', filename: 'network.lucid', contentType: 'x-application/vnd.lucid.standardImport' },
-	type: 'x-application/vnd.lucid.standardImport',
-	product: 'lucidchart',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idempotencyKey` | `string` | No | Distinguishing key for duplicate job requests. Use a different value if intending to run the same job twice. |
-| `file` | `string \| object \| custom` | Yes | The file to import. Maximum size is 50 MB. |
-| `type` | `x-application/vnd.lucid.board \| x-application/vnd.lucid.bpmn \| x-application/vnd.lucid.confluence-onprem \| x-application/vnd.lucid.drawio \| x-application/vnd.lucid.gliffy \| x-application/vnd.lucid.graffle \| x-application/vnd.lucid.lucidArchive \| x-application/vnd.lucid.miro \| x-application/vnd.lucid.mural \| x-application/vnd.lucid.standardImport \| x-application/vnd.lucid.visio` | Yes | MIME type describing the supplied import file. |
-| `product` | `lucidchart \| lucidspark` | No | The Lucid Suite product types that can be created. |
-| `title` | `string` | No | Title for the imported document. Defaults to the file name without its extension. |
-| `parent` | `number` | No | Folder ID in which to create the imported document. Cannot be provided with `team`. |
-| `team` | `string` | No | Team ID whose folder should contain the imported document. Cannot be provided with `parent`. |
-
-<AccordionGroup>
-<Accordion title="file full type">
-
-```ts
-string | {
-  url: string,
-  filename?: string,
-  contentType?: string
-} | {
-  base64: string,
-  filename?: string,
-  contentType?: string
-} | custom
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
-| `response` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="response full type">
-
-```ts
-{
-  documentId?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4133,85 +3825,6 @@ Get Document Creation Job Status.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.documents.importJobs.get({ jobId: 'jobr_328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `jobId` | `string` | Yes | Unique identifier for an asynchronous job |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
-| `status` | `string \| null` | No | Current status of the import job. |
-| `response` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="response full type">
-
-```ts
-{
-  document?: {
-    breakoutBoards?: {
-      documentId?: string | null,
-      title?: string | null
-    }[] | null,
-    parentBoard?: {
-      documentId?: string | null,
-      title?: string | null
-    } | null | null,
-    documentId?: string | null,
-    title?: string | null,
-    editUrl?: string | null,
-    viewUrl?: string | null,
-    version?: number | null,
-    pageCount?: number | null,
-    canEdit?: boolean | null,
-    created?: string | null,
-    creatorId?: number | null,
-    lastModified?: string | null,
-    lastModifiedUserId?: number | null,
-    customAttributes?: {
-      type?: string | null,
-      name?: string | null | null,
-      value?: string | number | (
-        {
-          name?: string | null,
-          value?: string | null | null
-        } | string
-      )[] | null | null
-    }[] | null,
-    customTags?: string[] | null,
-    product?: string | null,
-    status?: string | null | null,
-    classification?: string | null | null,
-    classificationId?: string | null | null,
-    trashed?: string | null | null,
-    parent?: number | null | null,
-    repository?: {
-      repositoryId?: string | null
-    } | null | null,
-    accountId?: number | null | null,
-    owner?: {
-      id?: number | null,
-      type?: string | null,
-      name?: string | null
-    } | null
-  } | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### importStandard
@@ -4221,132 +3834,6 @@ await corsair.lucid.api.documents.importJobs.get({ jobId: 'jobr_328caaff-08d6-44
 Create from Standard Import File.
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.documents.importStandard({
-	file: { base64: 'UEsDBBQAAAAAAAAAIQDna6hTWwAAAFsAAAANAAAAZG9jdW1lbnQuanNvbnsidmVyc2lvbiI6IDEsICJwYWdlcyI6IFt7ImlkIjogIm5ldHdvcmsiLCAidGl0bGUiOiAiTmV0d29yayIsICJzaGFwZXMiOiBbXSwgImxpbmVzIjogW119XX1QSwECFAMUAAAAAAAAACEA52uoU1sAAABbAAAADQAAAAAAAAAAAAAAgAEAAAAAZG9jdW1lbnQuanNvblBLBQYAAAAAAQABADsAAACGAAAAAAA=', filename: 'network.lucid', contentType: 'x-application/vnd.lucid.standardImport' },
-	type: 'x-application/vnd.lucid.standardImport',
-	product: 'lucidchart',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `file` | `string \| object \| custom` | Yes | The Lucid Standard Import specification (`.zip` archive) from which to create the document. |
-| `type` | `x-application/vnd.lucid.standardImport` | Yes | — |
-| `product` | `lucidchart \| lucidspark` | Yes | The Lucid Suite product types that can be created. |
-| `title` | `string` | No | Title that should be given to the newly created document. If no title is specified, the document will be automatically assigned the file name. |
-| `parent` | `number` | No | Folder ID for the new document. |
-
-<AccordionGroup>
-<Accordion title="file full type">
-
-```ts
-string | {
-  url: string,
-  filename?: string,
-  contentType?: string
-} | {
-  base64: string,
-  filename?: string,
-  contentType?: string
-} | custom
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `breakoutBoards` | `object[] \| null` | No | Active, visible breakout boards accessible to the caller, in board order. Included in document metadata responses. |
-| `parentBoard` | `object \| null` | No | Accessible parent board of a visible breakout board. Separate from the parent folder. |
-| `documentId` | `string \| null` | No | Unique ID of the document |
-| `title` | `string \| null` | No | Title of the document |
-| `editUrl` | `string \| null` | No | Link to edit the document |
-| `viewUrl` | `string \| null` | No | Link to view the document |
-| `version` | `number \| null` | No | Most recent version |
-| `pageCount` | `number \| null` | No | Number of pages within the document |
-| `canEdit` | `boolean \| null` | No | If requesting user can edit the document |
-| `created` | `string \| null` | No | Date and time of when the document was created |
-| `creatorId` | `number \| null` | No | ID of user who created and owns the document |
-| `lastModified` | `string \| null` | No | Date and time of when the document was last modified |
-| `lastModifiedUserId` | `number \| null` | No | ID of user who most recently modified the document |
-| `customAttributes` | `object[] \| null` | No | List of any custom attributes belonging to the document. Populated for Enterprise Accounts only. |
-| `customTags` | `string[] \| null` | No | List of any custom tags assigned to the document |
-| `product` | `string \| null` | No | The Lucid Suite product that a document was created in. |
-| `status` | `string \| null \| null` | No | Current assigned status of the document |
-| `classification` | `string \| null \| null` | No | Current assigned classification of the document |
-| `classificationId` | `string \| null \| null` | No | Current assigned classification ID of the document. |
-| `trashed` | `string \| null \| null` | No | If defined, the timestamp when the document was moved to the trash |
-| `parent` | `number \| null \| null` | No | ID of the parent folder |
-| `repository` | `object \| null` | No | — |
-| `accountId` | `number \| null \| null` | No | ID of Lucid account that owns the document |
-| `owner` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="breakoutBoards full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="parentBoard full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="customAttributes full type">
-
-```ts
-{
-  type?: string | null,
-  name?: string | null | null,
-  value?: string | number | (
-    {
-      name?: string | null,
-      value?: string | null | null
-    } | string
-  )[] | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="repository full type">
-
-```ts
-{
-  repositoryId?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="owner full type">
-
-```ts
-{
-  id?: number | null,
-  type?: string | null,
-  name?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4358,100 +3845,6 @@ Create Mermaid Diagram in New Document.
 
 **Risk:** `write`
 
-```ts
-await corsair.lucid.api.documents.mermaidDiagrams.createDocument({ title: 'Planning', markup: 'flowchart LR\n  A --> B' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `title` | `string` | Yes | Title of the new document. |
-| `pageTitle` | `string` | No | Title of the first page. Defaults to Page 1. |
-| `markup` | `string` | Yes | Mermaid markup to place in the new document. |
-| `svg` | `boolean` | No | When true, renders the diagram as SVG. When omitted, rendering follows the native Mermaid feature flag. |
-| `product` | `lucidchart \| lucidspark` | No | The Lucid Suite product types that can be created. |
-| `parent` | `number` | No | Folder ID for the new document. |
-| `position` | `object` | No | Position on the first page. Defaults to the page origin. |
-
-<AccordionGroup>
-<Accordion title="position full type">
-
-```ts
-{
-  x: number,
-  y: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `document` | `object \| null` | No | — |
-| `mermaidId` | `string \| null` | No | ID of the created Mermaid diagram. |
-
-<AccordionGroup>
-<Accordion title="document full type">
-
-```ts
-{
-  breakoutBoards?: {
-    documentId?: string | null,
-    title?: string | null
-  }[] | null,
-  parentBoard?: {
-    documentId?: string | null,
-    title?: string | null
-  } | null | null,
-  documentId?: string | null,
-  title?: string | null,
-  editUrl?: string | null,
-  viewUrl?: string | null,
-  version?: number | null,
-  pageCount?: number | null,
-  canEdit?: boolean | null,
-  created?: string | null,
-  creatorId?: number | null,
-  lastModified?: string | null,
-  lastModifiedUserId?: number | null,
-  customAttributes?: {
-    type?: string | null,
-    name?: string | null | null,
-    value?: string | number | (
-      {
-        name?: string | null,
-        value?: string | null | null
-      } | string
-    )[] | null | null
-  }[] | null,
-  customTags?: string[] | null,
-  product?: string | null,
-  status?: string | null | null,
-  classification?: string | null | null,
-  classificationId?: string | null | null,
-  trashed?: string | null | null,
-  parent?: number | null | null,
-  repository?: {
-    repositoryId?: string | null
-  } | null | null,
-  accountId?: number | null | null,
-  owner?: {
-    id?: number | null,
-    type?: string | null,
-    name?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### mermaidDiagrams.createInDocument
@@ -4461,42 +3854,6 @@ await corsair.lucid.api.documents.mermaidDiagrams.createDocument({ title: 'Plann
 Create Mermaid Diagram.
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.documents.mermaidDiagrams.createInDocument({ documentId: '110808fd-4553-4316-bccf-4f25ff59a532', markup: 'flowchart LR\n  A --> B' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document in which to create the Mermaid diagram. |
-| `markup` | `string` | Yes | Mermaid markup used to create the diagram. |
-| `svg` | `boolean` | No | When true, renders the diagram as SVG. When false or omitted, renders the diagram using native Lucid shapes. |
-| `pageId` | `string` | No | ID of the page on which to place the diagram. When omitted, the diagram is placed on the first page. |
-| `position` | `object` | No | Position at which to place the diagram. When omitted, the diagram is placed at the page origin (`x: 0`, `y: 0`). |
-
-<AccordionGroup>
-<Accordion title="position full type">
-
-```ts
-{
-  x: number,
-  y: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `mermaidId` | `string \| null` | No | ID of the created or updated Mermaid diagram. |
-
-
 
 ---
 
@@ -4508,29 +3865,6 @@ Get Mermaid Diagram.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.documents.mermaidDiagrams.get({ documentId: '110808fd-4553-4316-bccf-4f25ff59a532', mermaidId: 'mermaid_123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document containing the Mermaid diagram. |
-| `mermaidId` | `string` | Yes | ID of the Mermaid diagram to retrieve. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `mermaidId` | `string \| null` | No | ID of the Mermaid diagram. |
-| `name` | `string \| null` | No | Name of the Mermaid diagram. |
-| `markup` | `string \| null` | No | Mermaid markup used to render the diagram. |
-
-
-
 ---
 
 ### mermaidDiagrams.list
@@ -4540,42 +3874,6 @@ await corsair.lucid.api.documents.mermaidDiagrams.get({ documentId: '110808fd-45
 List Mermaid Diagrams.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.documents.mermaidDiagrams.list({ documentId: '110808fd-4553-4316-bccf-4f25ff59a532' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document containing the Mermaid diagrams. |
-| `pageSize` | `number` | No | Number of Mermaid diagrams to return. Values of 0 or greater than 200 return up to 200 diagrams. |
-| `pageToken` | `string` | No | Token from the previous response's Link header used to retrieve the next page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `diagrams` | `object[] \| null` | No | — |
-| `nextPageToken` | `string \| null \| null` | No | Opaque token for the next page, when present. |
-
-<AccordionGroup>
-<Accordion title="diagrams full type">
-
-```ts
-{
-  mermaidId?: string | null,
-  name?: string | null,
-  markup?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4587,29 +3885,6 @@ Update Mermaid Diagram.
 
 **Risk:** `write`
 
-```ts
-await corsair.lucid.api.documents.mermaidDiagrams.update({ documentId: '110808fd-4553-4316-bccf-4f25ff59a532', mermaidId: 'mermaid_123456789', markup: 'flowchart LR\n  A --> B' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document containing the Mermaid diagram. |
-| `mermaidId` | `string` | Yes | ID of the Mermaid diagram to update. |
-| `markup` | `string` | Yes | Mermaid markup that replaces the diagram's existing markup. |
-| `expectedMarkup` | `string` | No | Exact previously read markup, including whitespace and line endings. When supplied, the update is rejected with 409 if the current markup differs. Omit for an unconditional replacement. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `mermaidId` | `string \| null` | No | ID of the created or updated Mermaid diagram. |
-
-
-
 ---
 
 ### replaceContent
@@ -4619,325 +3894,6 @@ await corsair.lucid.api.documents.mermaidDiagrams.update({ documentId: '110808fd
 Replace Document Content.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.lucid.api.documents.replaceContent({
-	documentId: '110808fd-4553-4316-bccf-4f25ff59a532',
-	content: {
-		version: 1,
-		pages: [{ id: '328caaff-08d6-4461-bd52-bb2fbd556420', title: 'Planning' }],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document whose contents will be replaced. |
-| `content` | `object` | Yes | Defines the content of a document using the Lucid Standard Import format, including pages, shapes, and lines. Mutually exclusive with `extensionBootstrapData`. |
-
-<AccordionGroup>
-<Accordion title="content full type">
-
-```ts
-{
-  version: 1,
-  pages: {
-    id: string,
-    title: string,
-    shapes?: {
-      id: string,
-      type: bpmnActivity | bpmnBlackBoxPool | bpmnChoreography | bpmnConversation | bpmnDataObject | bpmnDataStore | bpmnEvent | bpmnGateway | bpmnGroup | bpmnPool | bpmnTextAnnotation | braceContainer | braceNote | bracketContainer | circle | circleContainer | cloud | connector | cross | namedContainer | namedShape | data | database | decision | delay | diamond | diamondContainer | directAccessStorage | display | document | doubleArrow | flexiblePolygon | freehandBlock | freehandDrawing | hexagon | hotspot | image | internalStorage | isoscelesTriangle | lucidCard | manualInput | manualOperation | merge | multipleDocuments | note | octagon | offPageLink | or | paperTape | pentagon | pillContainer | polyStar | predefinedProcess | preparation | process | rectangle | rectangleContainer | rightTriangle | roundedRectangleContainer | singleArrow | sparkCalloutSquare | sparkContainer | sparkFrame | stickyNote | storedData | summingJunction | swimLanes | table | terminator | text | umlClass,
-      boundingBox: {
-        x: number,
-        y: number,
-        w: number,
-        h: number
-      },
-      text?: string,
-      opacity?: number,
-      note?: string,
-      zIndex?: number,
-      customData?: {
-        key: string,
-        value: string
-      }[],
-      style?: {
-        fill?: {
-          type: color,
-          color: string
-        } | {
-          type: image,
-          url?: string,
-          ref?: string,
-          imageScale?: fill | page | shape
-        },
-        stroke?: {
-          color?: string,
-          width?: number,
-          style?: solid | dotted | dashed
-        },
-        rounding?: number,
-        textColor?: string
-      },
-      actions?: (
-        {
-          type: url,
-          url: string,
-          newWindow?: boolean
-        } | {
-          type: gotoPage,
-          pageId: string
-        } | {
-          type: gotoDocument,
-          documentId: string,
-          pageId: string,
-          newWindow?: boolean
-        } | {
-          type: toggleLayer,
-          layers: string[]
-        } | {
-          type: showLayer,
-          layers: string[]
-        } | {
-          type: hideLayer,
-          layers: string[]
-        }
-      )[],
-      linkedData?: {
-        collectionId: string,
-        key: string
-      }[]
-    }[],
-    lines?: {
-      id: string,
-      lineType: straight | elbow | curved,
-      stroke?: {
-        color?: string,
-        width?: number,
-        style?: solid | dotted | dashed
-      },
-      endpoint1: {
-        type: shapeEndpoint,
-        style: none | aggregation | arrow | hollowArrow | openArrow | async1 | async2 | closedSquare | openSquare | bpmnConditional | bpmnDefault | closedCircle | openCircle | composition | exactlyOne | generalization | many | nesting | one | oneOrMore | zeroOrMore | zeroOrOne,
-        shapeId: string,
-        position?: {
-          x: number,
-          y: number
-        }
-      } | {
-        type: positionEndpoint,
-        style: none | aggregation | arrow | hollowArrow | openArrow | async1 | async2 | closedSquare | openSquare | bpmnConditional | bpmnDefault | closedCircle | openCircle | composition | exactlyOne | generalization | many | nesting | one | oneOrMore | zeroOrMore | zeroOrOne,
-        position: {
-          x: number,
-          y: number
-        }
-      } | {
-        type: lineEndpoint,
-        style: none | aggregation | arrow | hollowArrow | openArrow | async1 | async2 | closedSquare | openSquare | bpmnConditional | bpmnDefault | closedCircle | openCircle | composition | exactlyOne | generalization | many | nesting | one | oneOrMore | zeroOrMore | zeroOrOne,
-        lineId: string,
-        position: number
-      },
-      endpoint2: {
-        type: shapeEndpoint,
-        style: none | aggregation | arrow | hollowArrow | openArrow | async1 | async2 | closedSquare | openSquare | bpmnConditional | bpmnDefault | closedCircle | openCircle | composition | exactlyOne | generalization | many | nesting | one | oneOrMore | zeroOrMore | zeroOrOne,
-        shapeId: string,
-        position?: {
-          x: number,
-          y: number
-        }
-      } | {
-        type: positionEndpoint,
-        style: none | aggregation | arrow | hollowArrow | openArrow | async1 | async2 | closedSquare | openSquare | bpmnConditional | bpmnDefault | closedCircle | openCircle | composition | exactlyOne | generalization | many | nesting | one | oneOrMore | zeroOrMore | zeroOrOne,
-        position: {
-          x: number,
-          y: number
-        }
-      } | {
-        type: lineEndpoint,
-        style: none | aggregation | arrow | hollowArrow | openArrow | async1 | async2 | closedSquare | openSquare | bpmnConditional | bpmnDefault | closedCircle | openCircle | composition | exactlyOne | generalization | many | nesting | one | oneOrMore | zeroOrMore | zeroOrOne,
-        lineId: string,
-        position: number
-      },
-      text?: {
-        text: string,
-        position?: number,
-        side?: top | middle | bottom
-      }[],
-      customData?: {
-        key: string,
-        value: string
-      }[],
-      linkedData?: {
-        collectionId: string,
-        key: string
-      }[],
-      joints?: {
-        x: number,
-        y: number
-      }[],
-      elbowControlPoints?: {
-        x: number,
-        y: number
-      }[],
-      cornerRadius?: number,
-      zIndex?: number,
-      lineJumps?: boolean
-    }[],
-    groups?: {
-      id: string,
-      items?: string[],
-      customData?: {
-        key: string,
-        value: string
-      }[],
-      linkedData?: {
-        collectionId: string,
-        key: string
-      }[],
-      note?: string,
-      zIndex?: number
-    }[],
-    layers?: {
-      id: string,
-      title: string,
-      items?: string[],
-      customData?: {
-        key: string,
-        value: string
-      }[],
-      linkedData?: {
-        collectionId: string,
-        key: string
-      }[],
-      note?: string,
-      layerIndex?: number
-    }[],
-    customData?: {
-      key: string,
-      value: string,
-      global?: boolean
-    }[],
-    dataBackedShapes?: any[],
-    settings?: {
-      fillColor?: string,
-      infiniteCanvas?: boolean,
-      size?: {
-        type: letter | legal | executive | a3 | a4 | a5 | tabloid | folio | statement,
-        format?: landscape | portrait
-      } | {
-        w: number,
-        h: number
-      },
-      autoTiling?: boolean,
-      lineJumps?: boolean
-    }
-  }[],
-  collections?: {
-    id: string,
-    dataSource?: string,
-    values?: {
-    }[]
-  }[],
-  documentSettings?: {
-    units?: in | cm | px | pt
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `breakoutBoards` | `object[] \| null` | No | Active, visible breakout boards accessible to the caller, in board order. Included in document metadata responses. |
-| `parentBoard` | `object \| null` | No | Accessible parent board of a visible breakout board. Separate from the parent folder. |
-| `documentId` | `string \| null` | No | Unique ID of the document |
-| `title` | `string \| null` | No | Title of the document |
-| `editUrl` | `string \| null` | No | Link to edit the document |
-| `viewUrl` | `string \| null` | No | Link to view the document |
-| `version` | `number \| null` | No | Most recent version |
-| `pageCount` | `number \| null` | No | Number of pages within the document |
-| `canEdit` | `boolean \| null` | No | If requesting user can edit the document |
-| `created` | `string \| null` | No | Date and time of when the document was created |
-| `creatorId` | `number \| null` | No | ID of user who created and owns the document |
-| `lastModified` | `string \| null` | No | Date and time of when the document was last modified |
-| `lastModifiedUserId` | `number \| null` | No | ID of user who most recently modified the document |
-| `customAttributes` | `object[] \| null` | No | List of any custom attributes belonging to the document. Populated for Enterprise Accounts only. |
-| `customTags` | `string[] \| null` | No | List of any custom tags assigned to the document |
-| `product` | `string \| null` | No | The Lucid Suite product that a document was created in. |
-| `status` | `string \| null \| null` | No | Current assigned status of the document |
-| `classification` | `string \| null \| null` | No | Current assigned classification of the document |
-| `classificationId` | `string \| null \| null` | No | Current assigned classification ID of the document. |
-| `trashed` | `string \| null \| null` | No | If defined, the timestamp when the document was moved to the trash |
-| `parent` | `number \| null \| null` | No | ID of the parent folder |
-| `repository` | `object \| null` | No | — |
-| `accountId` | `number \| null \| null` | No | ID of Lucid account that owns the document |
-| `owner` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="breakoutBoards full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="parentBoard full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="customAttributes full type">
-
-```ts
-{
-  type?: string | null,
-  name?: string | null | null,
-  value?: string | number | (
-    {
-      name?: string | null,
-      value?: string | null | null
-    } | string
-  )[] | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="repository full type">
-
-```ts
-{
-  repositoryId?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="owner full type">
-
-```ts
-{
-  id?: number | null,
-  type?: string | null,
-  name?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4949,28 +3905,6 @@ Request Document Access.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.documents.requestAccess({ id: '328caaff-08d6-4461-bd52-bb2fbd556420', role: 'editandshare', message: 'Failed to authenticate with cloud provider' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document. |
-| `role` | `editandshare \| edit \| comment \| view` | Yes | Roles determine what actions an invitation will grant on a document. Invitations to a document only grant the specified level of access to just that one document. If a link's role is changed, the new role applies immediately to all users who accessed via that link. - `editandshare`: View, comment on, edit, and control which users can access the document. - `edit`: View, comment on, and edit the document. - `comment`: View the document. Leave comments on the document. - `view`: View the document. |
-| `message` | `string` | Yes | Message to include with the access request sent to the document's owner. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### search
@@ -4980,95 +3914,6 @@ await corsair.lucid.api.documents.requestAccess({ id: '328caaff-08d6-4461-bd52-b
 Search Documents (POST /documents/search).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.documents.search({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-| `product` | `(lucidchart \| lucidscale \| lucidspark)[]` | No | Array of Lucid Suite products to filter by. Default value assumes all valid products for the given scopes. |
-| `createdStartTime` | `string` | No | Date and time to filter documents that have been created after. Default value assumes the beginning of time. |
-| `createdEndTime` | `string` | No | Date and time to filter documents that have been created before. Default value assumes the current instant of time. |
-| `lastModifiedAfter` | `string` | No | Date and time to filter documents that have been modified after. Default value assumes the beginning of time. |
-| `lastModifiedBefore` | `string` | No | Date and time to filter documents that have been modified before. When omitted, results are not bounded by an upper modified-time limit. |
-| `keywords` | `string` | No | Keywords to search against document content and titles. This field is truncated to 400 characters. When provided, results will be sorted by relevance to keyword search. |
-| `excludeTrashed` | `boolean` | No | When set to true, excludes trashed/deleted documents from search results. When set to false or omitted, trashed documents are included in results with their trashedTimestamp populated. |
-| `documentLocation` | `repositories` | No | When provided, restricts search results to documents contained within repositories the authenticated user can access. Only the value "repositories" is supported on this endpoint. |
-| `owners` | `number[]` | No | When provided, limit the search to documents owned by at least one of the specified users. Results are still restricted to documents the authenticated user can access. A maximum of 10000 users may be specified. |
-| `externalAccess` | `any \| external-collaborators \| external-links` | No | Specify to search for documents with either “any” type of external access, “external-collaborators”, or "external-links" |
-| `statusIds` | `number[]` | No | List of statusIds to filter by. |
-| `documentIds` | `string[]` | No | List of documentIds to filter by. A maximum of 10000 documents may be specified. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  breakoutBoards?: {
-    documentId?: string | null,
-    title?: string | null
-  }[] | null,
-  parentBoard?: {
-    documentId?: string | null,
-    title?: string | null
-  } | null | null,
-  documentId?: string | null,
-  title?: string | null,
-  editUrl?: string | null,
-  viewUrl?: string | null,
-  version?: number | null,
-  pageCount?: number | null,
-  canEdit?: boolean | null,
-  created?: string | null,
-  creatorId?: number | null,
-  lastModified?: string | null,
-  lastModifiedUserId?: number | null,
-  customAttributes?: {
-    type?: string | null,
-    name?: string | null | null,
-    value?: string | number | (
-      {
-        name?: string | null,
-        value?: string | null | null
-      } | string
-    )[] | null | null
-  }[] | null,
-  customTags?: string[] | null,
-  product?: string | null,
-  status?: string | null | null,
-  classification?: string | null | null,
-  classificationId?: string | null | null,
-  trashed?: string | null | null,
-  parent?: number | null | null,
-  repository?: {
-    repositoryId?: string | null
-  } | null | null,
-  accountId?: number | null | null,
-  owner?: {
-    id?: number | null,
-    type?: string | null,
-    name?: string | null
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5080,27 +3925,6 @@ Delete Document Team Collaborator.
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.lucid.api.documents.sharesTeams.delete({ id: '328caaff-08d6-4461-bd52-bb2fbd556420', teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document. |
-| `teamId` | `string` | Yes | ID of the team to retrieve collaborator settings for, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### sharesTeams.get
@@ -5110,30 +3934,6 @@ await corsair.lucid.api.documents.sharesTeams.delete({ id: '328caaff-08d6-4461-b
 Get Document Team Collaborator.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.documents.sharesTeams.get({ id: '328caaff-08d6-4461-bd52-bb2fbd556420', teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document. |
-| `teamId` | `string` | Yes | ID of the team to retrieve collaborator settings for, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string \| null` | No | Document ID |
-| `teamId` | `string \| null` | No | Team ID prefixed with `team_`. |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
 
 ---
 
@@ -5145,31 +3945,6 @@ Create/Update Document Team Collaborator.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.documents.sharesTeams.replace({ id: '328caaff-08d6-4461-bd52-bb2fbd556420', teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document. |
-| `teamId` | `string` | Yes | ID of the team to retrieve collaborator settings for, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-| `role` | `editandshare \| edit \| comment \| view` | No | The Collaborator Role to assign to the user for this document. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string \| null` | No | Document ID |
-| `teamId` | `string \| null` | No | Team ID prefixed with `team_`. |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
-
 ---
 
 ### sharesUsers.delete
@@ -5179,27 +3954,6 @@ await corsair.lucid.api.documents.sharesTeams.replace({ id: '328caaff-08d6-4461-
 Delete Document User Collaborator.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.lucid.api.documents.sharesUsers.delete({ id: '328caaff-08d6-4461-bd52-bb2fbd556420', userId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document. |
-| `userId` | `number` | Yes | ID of the user to retrieve collaborator settings for. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -5211,30 +3965,6 @@ Get Document User Collaborator.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.documents.sharesUsers.get({ id: '328caaff-08d6-4461-bd52-bb2fbd556420', userId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document. |
-| `userId` | `number` | Yes | ID of the user to retrieve collaborator settings for. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string \| null` | No | Document ID |
-| `userId` | `number \| null` | No | User ID |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
-
 ---
 
 ### sharesUsers.list
@@ -5244,43 +3974,6 @@ await corsair.lucid.api.documents.sharesUsers.get({ id: '328caaff-08d6-4461-bd52
 List Document User Collaborators.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.documents.sharesUsers.list({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  documentId?: string | null,
-  userId?: number | null,
-  role?: string | null,
-  created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5292,31 +3985,6 @@ Create/Update Document User Collaborator.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.documents.sharesUsers.replace({ id: '328caaff-08d6-4461-bd52-bb2fbd556420', userId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document. |
-| `userId` | `number` | Yes | ID of the user to retrieve collaborator settings for. |
-| `role` | `editandshare \| edit \| comment \| view` | No | The Collaborator Role to assign to the user for this document. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string \| null` | No | Document ID |
-| `userId` | `number \| null` | No | User ID |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
-
 ---
 
 ### threads.create
@@ -5326,30 +3994,6 @@ await corsair.lucid.api.documents.sharesUsers.replace({ id: '328caaff-08d6-4461-
 Post Document Thread.
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.documents.threads.create({ documentId: '110808fd-4553-4316-bccf-4f25ff59a532', comment: 'This is a comment' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document on which to create the thread. |
-| `comment` | `string` | Yes | The text content of the comment. Must be non-empty and at most 10,000 characters. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string \| null` | No | The ID of the document containing the comment thread. |
-| `threadId` | `string \| null` | No | The unique ID of the comment thread. |
-| `created` | `string \| null` | No | The date and time when the thread was created. |
-| `status` | `string \| null` | No | The status of a comment thread. OPEN indicates an unresolved thread, CLOSED indicates a resolved thread. |
-
-
 
 ---
 
@@ -5361,43 +4005,6 @@ List Document Threads.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.documents.threads.list({ documentId: '110808fd-4553-4316-bccf-4f25ff59a532' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document to retrieve comment threads for. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  documentId?: string | null,
-  threadId?: string | null,
-  created?: string | null,
-  status?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### threadsComments.create
@@ -5407,28 +4014,6 @@ await corsair.lucid.api.documents.threads.list({ documentId: '110808fd-4553-4316
 Post Thread Comment.
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.documents.threadsComments.create({ documentId: '110808fd-4553-4316-bccf-4f25ff59a532', threadId: 'abc123', comment: 'This is a comment' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document containing the thread. |
-| `threadId` | `string` | Yes | ID of the comment thread to post a comment to. |
-| `comment` | `string` | Yes | The text content of the comment. Must be non-empty and at most 10,000 characters. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -5440,45 +4025,6 @@ List Thread Comments.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.documents.threadsComments.list({ documentId: '110808fd-4553-4316-bccf-4f25ff59a532', threadId: 'abc123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `documentId` | `string` | Yes | ID of the document containing the thread. |
-| `threadId` | `string` | Yes | ID of the comment thread to retrieve comments for. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  threadId?: string | null,
-  userId?: number | null,
-  comment?: string | null,
-  created?: string | null,
-  assignees?: number[] | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### trash
@@ -5489,26 +4035,6 @@ Trash Document (POST /documents/&#123;id&#125;/trash).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.documents.trash({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document to be moved to the trash. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### update
@@ -5518,111 +4044,6 @@ await corsair.lucid.api.documents.trash({ id: '328caaff-08d6-4461-bd52-bb2fbd556
 Update Document (PATCH /documents/&#123;id&#125;).
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.documents.update({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the document to update. |
-| `title` | `string` | No | New title for the document. Must be non-empty, at most 300 characters, and must not start or end with whitespace. |
-| `parent` | `number \| string \| null` | No | ID of the folder or repository to move the document into. Set to null to move the document to the root folder. For repositories, use the repository ID prefixed with `repo_` (e.g., `repo_12345`). For folders, use the numeric folder ID. |
-| `customTags` | `string[]` | No | List of custom tags to assign to the document. Including this field overwrites all existing tags on the document with the provided values. Each tag must be non-empty and must not start or end with whitespace. Omitting this field leaves existing tags unchanged; set to an empty array to clear all tags. |
-| `classificationId` | `string \| null` | No | ID of the classification to assign to the document. Omitting this field leaves the existing classification unchanged; set to null to remove the classification. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `breakoutBoards` | `object[] \| null` | No | Active, visible breakout boards accessible to the caller, in board order. Included in document metadata responses. |
-| `parentBoard` | `object \| null` | No | Accessible parent board of a visible breakout board. Separate from the parent folder. |
-| `documentId` | `string \| null` | No | Unique ID of the document |
-| `title` | `string \| null` | No | Title of the document |
-| `editUrl` | `string \| null` | No | Link to edit the document |
-| `viewUrl` | `string \| null` | No | Link to view the document |
-| `version` | `number \| null` | No | Most recent version |
-| `pageCount` | `number \| null` | No | Number of pages within the document |
-| `canEdit` | `boolean \| null` | No | If requesting user can edit the document |
-| `created` | `string \| null` | No | Date and time of when the document was created |
-| `creatorId` | `number \| null` | No | ID of user who created and owns the document |
-| `lastModified` | `string \| null` | No | Date and time of when the document was last modified |
-| `lastModifiedUserId` | `number \| null` | No | ID of user who most recently modified the document |
-| `customAttributes` | `object[] \| null` | No | List of any custom attributes belonging to the document. Populated for Enterprise Accounts only. |
-| `customTags` | `string[] \| null` | No | List of any custom tags assigned to the document |
-| `product` | `string \| null` | No | The Lucid Suite product that a document was created in. |
-| `status` | `string \| null \| null` | No | Current assigned status of the document |
-| `classification` | `string \| null \| null` | No | Current assigned classification of the document |
-| `classificationId` | `string \| null \| null` | No | Current assigned classification ID of the document. |
-| `trashed` | `string \| null \| null` | No | If defined, the timestamp when the document was moved to the trash |
-| `parent` | `number \| null \| null` | No | ID of the parent folder |
-| `repository` | `object \| null` | No | — |
-| `accountId` | `number \| null \| null` | No | ID of Lucid account that owns the document |
-| `owner` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="breakoutBoards full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="parentBoard full type">
-
-```ts
-{
-  documentId?: string | null,
-  title?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="customAttributes full type">
-
-```ts
-{
-  type?: string | null,
-  name?: string | null | null,
-  value?: string | number | (
-    {
-      name?: string | null,
-      value?: string | null | null
-    } | string
-  )[] | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="repository full type">
-
-```ts
-{
-  repositoryId?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="owner full type">
-
-```ts
-{
-  id?: number | null,
-  type?: string | null,
-  name?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5636,27 +4057,6 @@ Submit Feedback (POST /feedback).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.feedback.create({ title: 'Planning', feedback: 'aws_123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `title` | `string` | Yes | A short title with at least one non-whitespace character. The limit is 200 UTF-16 code units. |
-| `feedback` | `string` | Yes | Feedback with at least one non-whitespace character. The limit is 10,000 UTF-16 code units. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ## Folders
@@ -5669,46 +4069,6 @@ List Folder Contents.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.folders.contents.list({ id: 'root' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| root` | Yes | ID of the folder or `root` to retrieve contents of the authenticated user's root directory ("My Documents"). |
-| `filter` | `type=folder` | No | Restricts the listing to one kind of entry. The only supported filter is "type=folder", which returns only folders. If no filter is provided, both folders and documents are returned. The filter is kept in the next page link. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id?: string | number | null,
-  type?: string | null,
-  name?: string | null,
-  isShortcut?: boolean | null,
-  accountId?: number | null | null,
-  product?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### create
@@ -5718,58 +4078,6 @@ await corsair.lucid.api.folders.contents.list({ id: 'root' });
 Create Folder (POST /folders).
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.folders.create({ name: 'Quarterly planning', type: 'folder' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Name of the folder being created. |
-| `type` | `folder \| team` | Yes | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
-| `parent` | `number \| null \| string` | No | Destination folder, repository, or Team to create the new folder in. For repositories, use the repository ID prefixed with `repo_` (e.g., `repo_12345`). For Teams, use the Team ID prefixed with `team_` (e.g., `team_99`), which creates the folder in the root of that Team. For folders, use the numeric folder ID. If it is not provided, the folder will be created in the root of the user's folder manager ("My Documents"). Ignored when `appFolder` is set to `true`. With only app-folder scope, an explicit parent must be inside the authenticated user's app project. |
-| `team` | `string` | No | Deprecated. Team whose root should contain the new folder, as an ID prefixed with `team_`; the legacy numeric team ID is also accepted. Use `parent` with a `team_`-prefixed Team ID instead. Cannot be provided together with a Team `parent`. |
-| `appFolder` | `boolean` | No | When set to `true`, the folder is created inside the OAuth2 client's app project folder, overriding the `parent` field. With only a `document.app.folder` scope, omit this field or set it to `false` and supply a parent inside the app project to create a nested folder. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | Unique ID of the folder |
-| `type` | `string \| null` | No | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
-| `name` | `string \| null` | No | Name of the folder |
-| `parent` | `number \| null \| string \| null` | No | Where the folder lives: the numeric ID of the parent folder, or the `team_`-prefixed ID of the Team whose root contains it. Null for a folder at the root of the user's folder manager ("My Documents"). |
-| `created` | `string \| null` | No | Date and time of when the folder was created |
-| `trashed` | `string \| null \| null` | No | Date and time of when the folder was trashed. Null when the folder is not trashed. |
-| `attributes` | `object[] \| null` | No | An array of attributes assigned to the folder. Can be null or empty. |
-| `repository` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="attributes full type">
-
-```ts
-{
-  name?: string | null,
-  value?: any | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="repository full type">
-
-```ts
-{
-  repositoryId?: string | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5781,54 +4089,6 @@ Get Folder (GET /folders/&#123;id&#125;).
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.folders.get({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder to be retrieved. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | Unique ID of the folder |
-| `type` | `string \| null` | No | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
-| `name` | `string \| null` | No | Name of the folder |
-| `parent` | `number \| null \| string \| null` | No | Where the folder lives: the numeric ID of the parent folder, or the `team_`-prefixed ID of the Team whose root contains it. Null for a folder at the root of the user's folder manager ("My Documents"). |
-| `created` | `string \| null` | No | Date and time of when the folder was created |
-| `trashed` | `string \| null \| null` | No | Date and time of when the folder was trashed. Null when the folder is not trashed. |
-| `attributes` | `object[] \| null` | No | An array of attributes assigned to the folder. Can be null or empty. |
-| `repository` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="attributes full type">
-
-```ts
-{
-  name?: string | null,
-  value?: any | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="repository full type">
-
-```ts
-{
-  repositoryId?: string | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### restore
@@ -5838,26 +4098,6 @@ await corsair.lucid.api.folders.get({ id: 1 });
 Restore Folder (POST /folders/&#123;id&#125;/restore).
 
 **Risk:** `destructive`
-
-```ts
-await corsair.lucid.api.folders.restore({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder to be restored from the trash. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -5869,45 +4109,6 @@ List Root Folder Contents.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.folders.rootContents.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `filter` | `type=folder` | No | Restricts the listing to one kind of entry. The only supported filter is "type=folder", which returns only folders. If no filter is provided, both folders and documents are returned. The filter is kept in the next page link. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id?: string | number | null,
-  type?: string | null,
-  name?: string | null,
-  isShortcut?: boolean | null,
-  accountId?: number | null | null,
-  product?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### search
@@ -5917,54 +4118,6 @@ await corsair.lucid.api.folders.rootContents.list({});
 Search Folders (POST /folders/search).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.folders.search({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner or folder admin with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. Account owners and document admins can access the admin version of folder search. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-| `type` | `folder \| team` | No | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
-| `userIds` | `number[]` | No | If provided, limit the search to folders that at least one specified user can access. Without a list, the system searches the entire account (admin-level) or only folders the authenticated user can access (user-level). |
-| `ownedByUsers` | `boolean` | No | When true, search results will only include folders owned by users specified by userIds. Ignored if no userIds are provided. |
-| `keywords` | `string` | No | Keywords to search against folder content and titles. This field is truncated to 400 characters. When provided, results will be sorted by relevance to keyword search. |
-| `appFolder` | `boolean` | No | When set to `true`, restricts search results to folders within the OAuth2 client's app project folder. Required when using a `document.app.folder` scope without a `folder:readonly` scope. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id?: number | null,
-  type?: string | null,
-  name?: string | null,
-  parent?: number | null | null,
-  created?: string | null,
-  trashed?: string | null | null,
-  attributes?: {
-    name?: string | null,
-    value?: any | null
-  }[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5976,27 +4129,6 @@ Delete Folder Group Collaborator.
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.lucid.api.folders.sharesGroups.delete({ id: 1, groupId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Folder ID. |
-| `groupId` | `number` | Yes | Group ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### sharesGroups.get
@@ -6006,30 +4138,6 @@ await corsair.lucid.api.folders.sharesGroups.delete({ id: 1, groupId: 1 });
 Get Folder Group Collaborator.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.folders.sharesGroups.get({ id: 1, groupId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Folder ID. |
-| `groupId` | `number` | Yes | Group ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `folderId` | `number \| null` | No | Folder ID |
-| `groupId` | `number \| null` | No | Group ID |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
 
 ---
 
@@ -6041,43 +4149,6 @@ List Folder Group Collaborators.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.folders.sharesGroups.list({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Folder ID. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  folderId?: number | null,
-  groupId?: number | null,
-  role?: string | null,
-  created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### sharesGroups.replace
@@ -6087,31 +4158,6 @@ await corsair.lucid.api.folders.sharesGroups.list({ id: 1 });
 Create/Update Folder Group Collaborator.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.lucid.api.folders.sharesGroups.replace({ id: 1, groupId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Folder ID. |
-| `groupId` | `number` | Yes | Group ID. |
-| `role` | `editandshare \| edit \| comment \| view` | No | The Collaborator Role to assign to the group for this folder. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `folderId` | `number \| null` | No | Folder ID |
-| `groupId` | `number \| null` | No | Group ID |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
 
 ---
 
@@ -6123,27 +4169,6 @@ Delete Folder Team Collaborator.
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.lucid.api.folders.sharesTeams.delete({ id: 1, teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder. |
-| `teamId` | `string` | Yes | ID of the team to delete collaborator settings for, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### sharesTeams.get
@@ -6153,30 +4178,6 @@ await corsair.lucid.api.folders.sharesTeams.delete({ id: 1, teamId: 'team_99' })
 Get Folder Team Collaborator.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.folders.sharesTeams.get({ id: 1, teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder. |
-| `teamId` | `string` | Yes | ID of the team to retrieve collaborator settings for, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `folderId` | `number \| null` | No | Folder ID |
-| `teamId` | `string \| null` | No | Team ID prefixed with `team_`. |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
 
 ---
 
@@ -6188,31 +4189,6 @@ Create/Update Folder Team Collaborator.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.folders.sharesTeams.replace({ id: 1, teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder. |
-| `teamId` | `string` | Yes | ID of the team whose role is to be created or modified, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-| `role` | `editandshare \| edit \| comment \| view` | No | The Collaborator Role to assign to the team for this folder. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `folderId` | `number \| null` | No | Folder ID |
-| `teamId` | `string \| null` | No | Team ID prefixed with `team_`. |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
-
 ---
 
 ### sharesUsers.delete
@@ -6222,27 +4198,6 @@ await corsair.lucid.api.folders.sharesTeams.replace({ id: 1, teamId: 'team_99' }
 Delete Folder User Collaborator.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.lucid.api.folders.sharesUsers.delete({ id: 1, userId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder. |
-| `userId` | `number` | Yes | ID of the user to delete collaborator settings for. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -6254,30 +4209,6 @@ Get Folder User Collaborator.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.folders.sharesUsers.get({ id: 1, userId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder. |
-| `userId` | `number` | Yes | ID of the user to retrieve collaborator settings for. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `folderId` | `number \| null` | No | Folder ID |
-| `userId` | `number \| null` | No | User ID |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
-
 ---
 
 ### sharesUsers.list
@@ -6287,43 +4218,6 @@ await corsair.lucid.api.folders.sharesUsers.get({ id: 1, userId: 1 });
 List Folder User Collaborators.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.folders.sharesUsers.list({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  folderId?: number | null,
-  userId?: number | null,
-  role?: string | null,
-  created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6335,31 +4229,6 @@ Create/Update Folder User Collaborator.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.folders.sharesUsers.replace({ id: 1, userId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder. |
-| `userId` | `number` | Yes | ID of the user whose role to create or modify. |
-| `role` | `editandshare \| edit \| comment \| view` | No | The Collaborator Role to assign to the user for this folder. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `folderId` | `number \| null` | No | Folder ID |
-| `userId` | `number \| null` | No | User ID |
-| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
-| `created` | `string \| null` | No | Date and time when the collaboration was created |
-
-
-
 ---
 
 ### trash
@@ -6370,26 +4239,6 @@ Trash Folder (POST /folders/&#123;id&#125;/trash).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.folders.trash({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder to be moved to the trash. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### update
@@ -6399,56 +4248,6 @@ await corsair.lucid.api.folders.trash({ id: 1 });
 Update Folder (PATCH /folders/&#123;id&#125;).
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.folders.update({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the folder to be updated. |
-| `name` | `string` | No | New name for the folder being updated. |
-| `parent` | `number \| null \| string` | No | New parent for the folder being updated. Causes the folder to be moved into another folder if a numeric folder ID is provided, into the root of a Team if a `team_`-prefixed Team ID is provided, or into the user's root folder ("My Documents") if `null` is provided. If the parent field is not included in the request, the folder will not be moved. Cannot be provided for Team Folders. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | Unique ID of the folder |
-| `type` | `string \| null` | No | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
-| `name` | `string \| null` | No | Name of the folder |
-| `parent` | `number \| null \| string \| null` | No | Where the folder lives: the numeric ID of the parent folder, or the `team_`-prefixed ID of the Team whose root contains it. Null for a folder at the root of the user's folder manager ("My Documents"). |
-| `created` | `string \| null` | No | Date and time of when the folder was created |
-| `trashed` | `string \| null \| null` | No | Date and time of when the folder was trashed. Null when the folder is not trashed. |
-| `attributes` | `object[] \| null` | No | An array of attributes assigned to the folder. Can be null or empty. |
-| `repository` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="attributes full type">
-
-```ts
-{
-  name?: string | null,
-  value?: any | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="repository full type">
-
-```ts
-{
-  repositoryId?: string | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6462,47 +4261,6 @@ Create Repository (POST /repositories).
 
 **Risk:** `write`
 
-```ts
-await corsair.lucid.api.repositories.create({
-	name: 'Quarterly planning',
-	users: [{ userId: 1, role: 'REPOSITORY_OWNER' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Display name for the repository |
-| `accessType` | `UNRESTRICTED \| RESTRICTED` | No | Determines repository visibility. UNRESTRICTED repositories are visible to all users on the account, RESTRICTED are visible to specific authorized groups and individuals. |
-| `users` | `object[]` | Yes | List of users to add to the repository. Must contain at least one owner. |
-| `groups` | `number[]` | No | Optional. Group Ids of groups whose members should have access to this repository. Only applicable to RESTRICTED repositories. |
-
-<AccordionGroup>
-<Accordion title="users full type">
-
-```ts
-{
-  userId: number,
-  role: REPOSITORY_OWNER | REPOSITORY_MEMBER
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repositoryId` | `string \| null` | No | Unique identifier for a repository folder, prefixed with `repo_` |
-| `name` | `string \| null` | No | Display name of the repository |
-| `accessType` | `string \| null` | No | Determines repository visibility. UNRESTRICTED repositories are visible to all users on the account, RESTRICTED are visible to specific authorized groups and individuals. |
-| `created` | `string \| null` | No | The date and time the repository was created |
-
-
-
 ---
 
 ### get
@@ -6512,29 +4270,6 @@ await corsair.lucid.api.repositories.create({
 Get Repository (GET /repositories/&#123;repositoryId&#125;).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.repositories.get({ repositoryId: 'repo_2000008' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repositoryId` | `string \| null` | No | Unique identifier for a repository folder, prefixed with `repo_` |
-| `name` | `string \| null` | No | Display name of the repository |
-| `accessType` | `string \| null` | No | Determines repository visibility. UNRESTRICTED repositories are visible to all users on the account, RESTRICTED are visible to specific authorized groups and individuals. |
-| `created` | `string \| null` | No | The date and time the repository was created |
-
-
 
 ---
 
@@ -6546,30 +4281,6 @@ Add Groups as Members on Repository.
 
 **Risk:** `write`
 
-```ts
-await corsair.lucid.api.repositories.groups.add({
-	repositoryId: 'repo_2000008',
-	groups: [1],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
-| `groups` | `number[]` | Yes | Array of group IDs. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### groups.list
@@ -6579,41 +4290,6 @@ await corsair.lucid.api.repositories.groups.add({
 List Repository Groups.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.repositories.groups.list({ repositoryId: 'repo_2000008' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  repositoryId?: string | null,
-  groupId?: number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6625,30 +4301,6 @@ Remove Groups from Repository.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.repositories.groups.remove({
-	repositoryId: 'repo_2000008',
-	groups: [1],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
-| `groups` | `number[]` | Yes | Array of group IDs. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### list
@@ -6658,42 +4310,6 @@ await corsair.lucid.api.repositories.groups.remove({
 List Repositories (GET /repositories).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.repositories.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  repositoryId?: string | null,
-  name?: string | null,
-  accessType?: string | null,
-  created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6705,42 +4321,6 @@ Create or Update Repository User Roles.
 
 **Risk:** `write`
 
-```ts
-await corsair.lucid.api.repositories.users.add({
-	repositoryId: 'repo_2000008',
-	users: [{ userId: 1, role: 'REPOSITORY_OWNER' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
-| `users` | `object[]` | Yes | Array of users and their roles to add or update on the repository |
-
-<AccordionGroup>
-<Accordion title="users full type">
-
-```ts
-{
-  userId: number,
-  role: REPOSITORY_OWNER | REPOSITORY_MEMBER
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### users.list
@@ -6751,43 +4331,6 @@ List Repository User Collaborators.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.repositories.users.list({ repositoryId: 'repo_2000008' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  repositoryId?: string | null,
-  userId?: number | null,
-  role?: string | null,
-  created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### users.remove
@@ -6797,30 +4340,6 @@ await corsair.lucid.api.repositories.users.list({ repositoryId: 'repo_2000008' }
 Remove Users from Repository.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.lucid.api.repositories.users.remove({
-	repositoryId: 'repo_2000008',
-	users: [1],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
-| `users` | `number[]` | Yes | Array of user IDs to remove from the repository |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -6834,39 +4353,6 @@ List Custom Shape Libraries.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.shapeLibraries.custom.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  libraryId?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### customShapes.get
@@ -6876,32 +4362,6 @@ await corsair.lucid.api.shapeLibraries.custom.list({});
 Get Custom Shape (GET /shapeLibraries/custom/&#123;libraryId&#125;/shapes/&#123;shapeId&#125;).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.shapeLibraries.customShapes.get({ libraryId: 'flowchart', shapeId: 'shape1' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `libraryId` | `string` | Yes | Unique identifier for a shape library. |
-| `shapeId` | `string` | Yes | Unique identifier of a shape within its library. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `shapeId` | `string \| null` | No | Unique identifier of a shape within its library. |
-| `libraryId` | `string \| null` | No | Unique identifier for a shape library. |
-| `defaultWidth` | `number \| null` | No | Default width, in pixels, of the shape when placed on a document. |
-| `defaultHeight` | `number \| null` | No | Default height, in pixels, of the shape when placed on a document. |
-| `fillColor` | `string \| null \| null` | No | Default fill color of the shape, as a hex color code. Null if the shape has no default fill color. |
-| `lineColor` | `string \| null \| null` | No | Default line color of the shape, as a hex color code. Null if the shape has no default line color. |
-
-
 
 ---
 
@@ -6913,40 +4373,6 @@ List Shapes in a Custom Shape Library.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.shapeLibraries.customShapes.list({ libraryId: 'flowchart' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `libraryId` | `string` | Yes | Unique identifier for a shape library. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  shapeId?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### installed.list
@@ -6956,39 +4382,6 @@ await corsair.lucid.api.shapeLibraries.customShapes.list({ libraryId: 'flowchart
 List Installed Shape Libraries.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.shapeLibraries.installed.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  libraryId?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7000,32 +4393,6 @@ Get Installed Shape.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.shapeLibraries.installedShapes.get({ libraryId: 'flowchart', shapeId: 'shape1' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `libraryId` | `string` | Yes | Unique identifier for a shape library. |
-| `shapeId` | `string` | Yes | Unique identifier of a shape within its library. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `shapeId` | `string \| null` | No | Unique identifier of a shape within its library. |
-| `libraryId` | `string \| null` | No | Unique identifier for a shape library. |
-| `defaultWidth` | `number \| null` | No | Default width, in pixels, of the shape when placed on a document. |
-| `defaultHeight` | `number \| null` | No | Default height, in pixels, of the shape when placed on a document. |
-| `fillColor` | `string \| null \| null` | No | Default fill color of the shape, as a hex color code. Null if the shape has no default fill color. |
-| `lineColor` | `string \| null \| null` | No | Default line color of the shape, as a hex color code. Null if the shape has no default line color. |
-
-
-
 ---
 
 ### installedShapes.list
@@ -7035,40 +4402,6 @@ await corsair.lucid.api.shapeLibraries.installedShapes.get({ libraryId: 'flowcha
 List Shapes in an Installed Shape Library.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.shapeLibraries.installedShapes.list({ libraryId: 'flowchart' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `libraryId` | `string` | Yes | Unique identifier for a shape library. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  shapeId?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7080,39 +4413,6 @@ List Standard Shape Libraries.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.shapeLibraries.standard.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  libraryId?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### standardShapes.get
@@ -7123,32 +4423,6 @@ Get Standard Shape (GET /shapeLibraries/standard/&#123;libraryId&#125;/shapes/&#
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.shapeLibraries.standardShapes.get({ libraryId: 'flowchart', shapeClassId: 'ProcessBlock' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `libraryId` | `string` | Yes | Unique identifier for a shape library. |
-| `shapeClassId` | `string` | Yes | Class identifier of a standard shape within its library, not the ID of a shape instance on a document. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `shapeClassId` | `string \| null` | No | Class identifier of a standard shape within its library, not the ID of a shape instance on a document. |
-| `libraryId` | `string \| null` | No | Unique identifier for a shape library. |
-| `defaultWidth` | `number \| null` | No | Default width, in pixels, of the shape when placed on a document. |
-| `defaultHeight` | `number \| null` | No | Default height, in pixels, of the shape when placed on a document. |
-| `fillColor` | `string \| null \| null` | No | Default fill color of the shape, as a hex color code. Null if the shape has no default fill color. |
-| `lineColor` | `string \| null \| null` | No | Default line color of the shape, as a hex color code. Null if the shape has no default line color. |
-
-
-
 ---
 
 ### standardShapes.list
@@ -7158,40 +4432,6 @@ await corsair.lucid.api.shapeLibraries.standardShapes.get({ libraryId: 'flowchar
 List Shapes in a Standard Shape Library.
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.shapeLibraries.standardShapes.list({ libraryId: 'flowchart' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `libraryId` | `string` | Yes | Unique identifier for a shape library. |
-| `pageSize` | `number` | No | Number of shapes to return. Values of 0 or greater than 200 return up to 200 shapes. |
-| `pageToken` | `string` | No | Token from the previous response's Link header used to retrieve the next page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  shapeClassId?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7205,28 +4445,6 @@ Accept Share Links (POST /shareLink/&#123;shareLinkId&#125;/accept).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.shareLink.accept.create({ shareLinkId: 'inv_8a38797a-e5fc-4479-8492-e000dc93cb60' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `shareLinkId` | `string` | Yes | Id of the share link to retrieve information for. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `InvitationType` | `string \| null` | No | The kind of share link that was accepted. |
-| `DocumentIdOpt` | `string \| null \| null` | No | The ID of the document whose share link was accepted. Null when the accepted share link is for a folder. |
-| `FolderIdOpt` | `string \| null \| null` | No | The ID of the folder whose share link was accepted. Null when the accepted share link is for a document. |
-
-
-
 ---
 
 ## Subscriptions
@@ -7239,32 +4457,6 @@ Get Subscription (GET /subscriptions/&#123;id&#125;).
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.subscriptions.get({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Subscription ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Subscription ID |
-| `licenseTotal` | `number \| null` | No | Total number of available licenses on the subscription and its addons. If there are unlimited licenses, this field will not be returned. |
-| `licensesUsed` | `number \| null` | No | Number of licenses currently assigned to users on the subscription |
-| `trial` | `boolean \| null` | No | Whether this is a trial subscription |
-| `start` | `string \| null` | No | Date and time when subscription started |
-| `end` | `string \| null` | No | Date and time when subscription ends |
-| `renewal` | `string \| null` | No | Date and time when subscription renewal happens |
-
-
-
 ---
 
 ### licenses.list
@@ -7275,42 +4467,6 @@ List Licenses for Subscription.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.subscriptions.licenses.list({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Subscription ID |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  userId?: number | null,
-  subscriptionId?: string | null,
-  created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -7320,45 +4476,6 @@ await corsair.lucid.api.subscriptions.licenses.list({ id: '328caaff-08d6-4461-bd
 List Subscriptions (GET /subscriptions).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.subscriptions.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id?: string | null,
-  licenseTotal?: number | null,
-  licensesUsed?: number | null,
-  trial?: boolean | null,
-  start?: string | null,
-  end?: string | null,
-  renewal?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7372,27 +4489,6 @@ Archive Team (POST /teams/&#123;teamId&#125;/archive).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.teams.archive({ teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
-| `teamId` | `string` | Yes | ID of the team to be archived, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### create
@@ -7402,37 +4498,6 @@ await corsair.lucid.api.teams.archive({ teamId: 'team_99' });
 Create Team (POST /teams).
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.teams.create({
-	name: 'Quarterly planning',
-	type: 'hidden',
-	users: [1],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
-| `name` | `string` | Yes | The team's name. Max length of name is 80 characters. |
-| `type` | `hidden \| closed \| open` | Yes | The type of the team |
-| `users` | `number[]` | Yes | Array of IDs of users to be on the team. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `teamId` | `string \| null` | No | The unique ID for the team, prefixed with `team_`. |
-| `name` | `string \| null` | No | The team's name. |
-| `type` | `string \| null` | No | The type of the team |
-| `created` | `string \| null` | No | Date and time when the team was created. |
-| `archived` | `string \| null \| null` | No | Date and time when the team was archived (if it has been archived). |
-
-
 
 ---
 
@@ -7444,31 +4509,6 @@ Get Team (GET /teams/&#123;teamId&#125;).
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.teams.get({ teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
-| `teamId` | `string` | Yes | ID of the team to get, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `teamId` | `string \| null` | No | The unique ID for the team, prefixed with `team_`. |
-| `name` | `string \| null` | No | The team's name. |
-| `type` | `string \| null` | No | The type of the team |
-| `created` | `string \| null` | No | Date and time when the team was created. |
-| `archived` | `string \| null \| null` | No | Date and time when the team was archived (if it has been archived). |
-
-
-
 ---
 
 ### list
@@ -7478,45 +4518,6 @@ await corsair.lucid.api.teams.get({ teamId: 'team_99' });
 List Teams (GET /teams).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.teams.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
-| `filter` | `include=memberonly` | No | The filter to apply to the returned teams. The only supported filter is "include=memberonly", which returns only teams that the requesting user is a member of. If no filter is provided, all `open` and `closed` teams on the account are returned, along with `hidden` teams that the requesting user is a member of. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  teamId?: string | null,
-  name?: string | null,
-  type?: string | null,
-  created?: string | null,
-  archived?: string | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7528,27 +4529,6 @@ Restore Team (POST /teams/&#123;teamId&#125;/restore).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.teams.restore({ teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
-| `teamId` | `string` | Yes | ID of the team to be restored, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### update
@@ -7558,32 +4538,6 @@ await corsair.lucid.api.teams.restore({ teamId: 'team_99' });
 Update Team (PATCH /teams/&#123;teamId&#125;).
 
 **Risk:** `write`
-
-```ts
-await corsair.lucid.api.teams.update({ teamId: 'team_99', name: 'Quarterly planning' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
-| `teamId` | `string` | Yes | ID of the team to update, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-| `name` | `string` | Yes | The team's name. Max length of name is 80 characters. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `teamId` | `string \| null` | No | The unique ID for the team, prefixed with `team_`. |
-| `name` | `string \| null` | No | The team's name. |
-| `type` | `string \| null` | No | The type of the team |
-| `created` | `string \| null` | No | Date and time when the team was created. |
-| `archived` | `string \| null \| null` | No | Date and time when the team was archived (if it has been archived). |
-
-
 
 ---
 
@@ -7595,43 +4549,6 @@ Add Users to Team (POST /teams/&#123;teamId&#125;/users/add).
 
 **Risk:** `write`
 
-```ts
-await corsair.lucid.api.teams.users.add({
-	teamId: 'team_99',
-	users: [1],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
-| `teamId` | `string` | Yes | ID of the team to which to add users, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-| `users` | `number[] \| object[]` | Yes | Users to add to the team, given either as plain user IDs or as users each carrying an explicit role. A single request must use one form or the other; the two cannot be mixed. |
-
-<AccordionGroup>
-<Accordion title="users full type">
-
-```ts
-number[] | {
-  userId: number,
-  role: TEAM_MANAGER | EDIT_SHARE_MEMBER | EDIT_MEMBER | COMMENT_MEMBER | VIEW_MEMBER
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### users.list
@@ -7642,49 +4559,6 @@ List Users on Team (GET /teams/&#123;teamId&#125;/users).
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.teams.users.list({ teamId: 'team_99' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
-| `teamId` | `string` | Yes | ID of the team to be queried, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  accountId?: number | null,
-  username?: string | null,
-  email?: string | null,
-  fullName?: string | null,
-  id?: number | null,
-  avatar?: {
-    type?: string | null,
-    link?: string | null
-  } | any | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### users.remove
@@ -7694,31 +4568,6 @@ await corsair.lucid.api.teams.users.list({ teamId: 'team_99' });
 Remove Users from Team.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.lucid.api.teams.users.remove({
-	teamId: 'team_99',
-	users: [1],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
-| `teamId` | `string` | Yes | ID of the team from which to remove users, prefixed with `team_`. The legacy numeric team ID is also accepted. |
-| `users` | `number[]` | Yes | Array of IDs of users to remove from the team. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -7732,27 +4581,6 @@ Transfer User Content.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.transferUserContent.create({ fromUser: 'jane@northwind.test', toUser: 'sam@northwind.test' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `fromUser` | `string` | Yes | Email of the user whose content will be transferred. |
-| `toUser` | `string` | Yes | Email of the user the content will be transferred to. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
-
-
-
 ---
 
 ## Users
@@ -7765,45 +4593,6 @@ Get User (GET /users/&#123;id&#125;).
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.users.get({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | ID of the user to be retrieved. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accountId` | `number \| null` | No | The unique ID for the user's account. |
-| `enabled` | `boolean \| null` | No | Whether the user can authenticate to Lucid. Corresponds to the SCIM active attribute. |
-| `email` | `string \| null` | No | The user's email. |
-| `name` | `string \| null` | No | The user's full name. |
-| `userId` | `number \| null` | No | The unique ID for the user. |
-| `username` | `string \| null` | No | The user's username. |
-| `roles` | `string[] \| null` | No | A list of administrative roles assigned to the user. |
-| `avatar` | `object \| any \| null` | No | A reference to the user's avatar image, falling back to their Gravatar image. Null when the user has no avatar. |
-
-<AccordionGroup>
-<Accordion title="avatar full type">
-
-```ts
-{
-  type?: string | null,
-  link?: string | null
-} | any | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getProfile
@@ -7813,38 +4602,6 @@ await corsair.lucid.api.users.get({ id: 1 });
 Get Profile (GET /users/me/profile).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.users.getProfile({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accountId` | `number \| null` | No | The unique ID for the user's account. |
-| `username` | `string \| null` | No | Username of the user. |
-| `email` | `string \| null` | No | Email of the user. |
-| `fullName` | `string \| null` | No | Full name of the user. |
-| `id` | `number \| null` | No | ID of the user. |
-| `avatar` | `object \| any \| null` | No | A reference to the user's avatar image, falling back to their Gravatar image. Null when the user has no avatar. |
-
-<AccordionGroup>
-<Accordion title="avatar full type">
-
-```ts
-{
-  type?: string | null,
-  link?: string | null
-} | any | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7856,29 +4613,6 @@ Grant User License (POST /users/&#123;id&#125;/licenses).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.lucid.api.users.licenses.create({ id: 1, subscriptionId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | User ID |
-| `subscriptionId` | `string` | Yes | The subscription ID to grant the license from |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userId` | `number \| null` | No | User ID |
-| `subscriptionId` | `string \| null` | No | Subscription ID |
-| `created` | `string \| null` | No | Date and time when the license was granted |
-
-
-
 ---
 
 ### licenses.list
@@ -7888,34 +4622,6 @@ await corsair.lucid.api.users.licenses.create({ id: 1, subscriptionId: 'a1b2c3d4
 List User Licenses (GET /users/&#123;id&#125;/licenses).
 
 **Risk:** `read`
-
-```ts
-await corsair.lucid.api.users.licenses.list({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | User ID |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  userId?: number | null,
-  subscriptionId?: string | null,
-  created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -7927,49 +4633,6 @@ List Users (GET /users).
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.users.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | This page of results. |
-| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  accountId?: number | null,
-  enabled?: boolean | null,
-  email?: string | null,
-  name?: string | null,
-  userId?: number | null,
-  username?: string | null,
-  roles?: string[] | null,
-  avatar?: {
-    type?: string | null,
-    link?: string | null
-  } | any | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### searchByEmail
@@ -7980,38 +4643,5 @@ Search Users By Email.
 
 **Risk:** `read`
 
-```ts
-await corsair.lucid.api.users.searchByEmail({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `emails` | `string[]` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  accountId?: number | null,
-  username?: string | null,
-  email?: string | null,
-  fullName?: string | null,
-  id?: number | null,
-  avatar?: {
-    type?: string | null,
-    link?: string | null
-  } | any | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
+

@@ -8,6 +8,10 @@ description: "API reference for the Hex plugin in Corsair: every `hex.api.*` ope
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 47 of Hex's 60 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Admin
 
 ### listAgentUsage
@@ -5221,99 +5225,6 @@ Read a context suggestion and one page of evidence and proposed changes from its
 
 **Risk:** `read`
 
-```ts
-await corsair.hex.api.suggestions.getV2({ suggestionId: '00000000-0000-4000-8000-000000000010' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `suggestionId` | `string` | Yes | — |
-| `previewProposalId` | `string \| null` | No | — |
-| `previewCursor` | `string \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `title` | `string` | Yes | — |
-| `summary` | `string` | Yes | — |
-| `status` | `OPEN \| COMPLETED \| DISMISSED \| IN_PROGRESS \| RESOLVED \| string` | Yes | — |
-| `createdDate` | `string` | Yes | — |
-| `lastSourceAddedDate` | `string \| null` | Yes | — |
-| `reviewAgentStatus` | `RUNNING \| COMPLETED \| NO_OP \| FAILED \| string \| null` | Yes | — |
-| `latestReview` | `object \| null` | Yes | — |
-| `sources` | `object[]` | Yes | — |
-| `unavailableSourceCount` | `number` | Yes | — |
-| `nextCursor` | `string \| null` | Yes | — |
-| `proposedChanges` | `object[]` | Yes | — |
-| `reviewCoverage` | `string` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="latestReview full type">
-
-```ts
-{
-  id: string,
-  status: RUNNING | COMPLETED | NO_OP | FAILED | string,
-  startedAt: string
-} | null
-```
-</Accordion>
-
-<Accordion title="sources full type">
-
-```ts
-{
-  id: string,
-  sourceType: THREAD_WARNING | USER_REPORT | USER_CONTEXT_EXHAUST | string,
-  threadId: string,
-  agentChatThread: {
-    id: string,
-    title: string | null,
-    user: {
-      id: string,
-      name: string | null
-    } | null,
-    intent: string | null
-  },
-  threadTitle: string,
-  threadUrl: string,
-  createdAt: string,
-  agentChatMessageId: string | null,
-  warning: {
-    id: string,
-    type: agent_caveat | user_doubt | missing_context | other | string,
-    summary: string,
-    reasoning: string,
-    suggestedContext: string
-  } | null,
-  userReport: {
-    selectedReason: string | null,
-    userComment: string | null
-  } | null,
-  verifiedUserContext: string[] | null
-}[]
-```
-</Accordion>
-
-<Accordion title="proposedChanges full type">
-
-```ts
-{
-  updateType: FILE_UPDATE | DATA_WAREHOUSE_UPDATE | string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -5323,60 +5234,6 @@ await corsair.hex.api.suggestions.getV2({ suggestionId: '00000000-0000-4000-8000
 List context suggestions for the workspace.
 
 **Risk:** `read`
-
-```ts
-await corsair.hex.api.suggestions.list({ limit: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `after` | `string \| null` | No | — |
-| `before` | `string \| null` | No | — |
-| `limit` | `number` | No | — |
-| `sortBy` | `CREATED_DATE \| EVIDENCE_COUNT \| LAST_SOURCE_ADDED_DATE` | No | — |
-| `sortDirection` | `ASC \| DESC` | No | — |
-| `status` | `OPEN \| COMPLETED \| DISMISSED \| IN_PROGRESS \| RESOLVED` | No | — |
-| `resourceType` | `WAREHOUSE \| GUIDE \| SEMANTIC_MODEL` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `values` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="values full type">
-
-```ts
-{
-  id: string,
-  title: string,
-  summary: string,
-  status: OPEN | COMPLETED | DISMISSED | IN_PROGRESS | RESOLVED | string,
-  createdDate: string,
-  lastSourceAddedDate: string | null,
-  reviewAgentStatus: RUNNING | COMPLETED | NO_OP | FAILED | string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  before: string | null,
-  after: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5388,43 +5245,6 @@ Trigger a background review agent run for the given context suggestion, which ma
 
 **Risk:** `destructive`
 
-```ts
-await corsair.hex.api.suggestions.triggerReview({ suggestionId: '00000000-0000-4000-8000-000000000010' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `suggestionId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `suggestion` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="suggestion full type">
-
-```ts
-{
-  id: string,
-  title: string,
-  summary: string,
-  status: OPEN | COMPLETED | DISMISSED | IN_PROGRESS | RESOLVED | string,
-  createdDate: string,
-  lastSourceAddedDate: string | null,
-  reviewAgentStatus: RUNNING | COMPLETED | NO_OP | FAILED | string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -5435,45 +5255,6 @@ Update the status of a context suggestion.
 
 **Risk:** `write`
 
-```ts
-await corsair.hex.api.suggestions.update({ suggestionId: '00000000-0000-4000-8000-000000000010', status: 'DISMISSED', rejectionReason: 'Already covered by the revenue guide' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `suggestionId` | `string` | Yes | — |
-| `status` | `OPEN \| COMPLETED \| DISMISSED \| IN_PROGRESS \| RESOLVED` | Yes | — |
-| `rejectionReason` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `suggestion` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="suggestion full type">
-
-```ts
-{
-  id: string,
-  title: string,
-  summary: string,
-  status: OPEN | COMPLETED | DISMISSED | IN_PROGRESS | RESOLVED | string,
-  createdDate: string,
-  lastSourceAddedDate: string | null,
-  reviewAgentStatus: RUNNING | COMPLETED | NO_OP | FAILED | string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### updateChange
@@ -5483,43 +5264,6 @@ await corsair.hex.api.suggestions.update({ suggestionId: '00000000-0000-4000-800
 Update the status of an individual proposed change within a context suggestion. The change is either a file update or a data-warehouse update, selected by `updateTarget`.
 
 **Risk:** `write`
-
-```ts
-await corsair.hex.api.suggestions.updateChange({ suggestionId: '00000000-0000-4000-8000-000000000010', changeId: '00000000-0000-4000-8000-000000000011', updateTarget: 'FILE_UPDATE', status: 'COMPLETED' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `suggestionId` | `string` | Yes | — |
-| `changeId` | `string` | Yes | — |
-| `updateTarget` | `FILE_UPDATE \| DATA_WAREHOUSE_UPDATE` | Yes | — |
-| `status` | `NEEDS_REVIEW \| COMPLETED \| DISMISSED \| STALE` | Yes | — |
-| `rejectionReason` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `suggestionUpdate` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="suggestionUpdate full type">
-
-```ts
-{
-  id: string,
-  status: NEEDS_REVIEW | COMPLETED | DISMISSED | STALE | string,
-  rejectionReason: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5533,44 +5277,6 @@ Send a follow-up prompt to an existing agent thread; this may consume agent cred
 
 **Risk:** `destructive`
 
-```ts
-await corsair.hex.api.threads.continue({ id: '00000000-0000-4000-8000-000000000012', prompt: 'Can you break down customer churn by region?' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `prompt` | `string` | Yes | — |
-| `attachments` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="attachments full type">
-
-```ts
-{
-  dataConnectionId?: string | null,
-  tableIds?: string[],
-  semanticDatasetIds?: string[],
-  semanticViewIds?: string[],
-  projectIds?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `threadId` | `string` | Yes | — |
-| `url` | `string` | Yes | — |
-
-
-
 ---
 
 ### create
@@ -5580,49 +5286,6 @@ await corsair.hex.api.threads.continue({ id: '00000000-0000-4000-8000-0000000000
 Send a prompt to start asynchronous Hex agent work, which may consume agent credits. Poll the returned thread for progress.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.hex.api.threads.create({ prompt: 'Analyze Q3 customer retention by cohort' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `prompt` | `string` | Yes | — |
-| `attachments` | `object` | No | — |
-| `previewId` | `string \| null` | No | — |
-| `projectId` | `string \| null` | No | — |
-| `newProject` | `boolean \| null` | No | — |
-| `muted` | `boolean \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="attachments full type">
-
-```ts
-{
-  dataConnectionId?: string | null,
-  tableIds?: string[],
-  semanticDatasetIds?: string[],
-  semanticViewIds?: string[],
-  projectIds?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `threadId` | `string` | Yes | — |
-| `url` | `string` | Yes | — |
-| `createdAt` | `string` | Yes | — |
-| `projectId` | `string \| null` | Yes | — |
-
-
 
 ---
 
@@ -5634,134 +5297,6 @@ Get the response of an agent thread. Returns the current status (RUNNING, IDLE, 
 
 **Risk:** `read`
 
-```ts
-await corsair.hex.api.threads.get({ id: '00000000-0000-4000-8000-000000000012' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `title` | `string \| null` | Yes | — |
-| `creditsUsed` | `number \| null` | Yes | — |
-| `topics` | `object[]` | Yes | — |
-| `warnings` | `object[]` | Yes | — |
-| `feedback` | `object[]` | Yes | — |
-| `warningsGeneratedAt` | `string \| null` | No | — |
-| `threadSummary` | `string \| null` | No | — |
-| `threadIntent` | `string \| null` | No | — |
-| `model` | `string` | Yes | — |
-| `auto` | `boolean` | Yes | — |
-| `effectiveModel` | `string \| null` | Yes | — |
-| `effortLevel` | `string \| null` | Yes | — |
-| `governedMode` | `boolean \| null` | Yes | — |
-| `userId` | `string \| null` | Yes | — |
-| `type` | `string` | Yes | — |
-| `classification` | `string \| null` | Yes | — |
-| `source` | `string` | Yes | — |
-| `createdAt` | `string` | Yes | — |
-| `updatedAt` | `string` | Yes | — |
-| `sensitive` | `boolean` | Yes | — |
-| `threadId` | `string` | Yes | — |
-| `status` | `IDLE \| RUNNING \| ERROR \| string` | Yes | — |
-| `url` | `string` | Yes | — |
-| `error` | `object \| null` | No | — |
-| `resources` | `object[]` | Yes | — |
-| `response` | `object[] \| null` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="topics full type">
-
-```ts
-{
-  id: string,
-  name: string
-}[]
-```
-</Accordion>
-
-<Accordion title="warnings full type">
-
-```ts
-{
-  id: string,
-  type: string,
-  summary: string
-}[]
-```
-</Accordion>
-
-<Accordion title="feedback full type">
-
-```ts
-{
-  id: string,
-  userFeedback: string,
-  type: THUMBS | FLAG | string,
-  selectedReason?: string | null,
-  userLiked: boolean
-}[]
-```
-</Accordion>
-
-<Accordion title="error full type">
-
-```ts
-{
-  type: NO_CONTEXT | BAD_DATA | AGENT_ERROR | AGENT_OVERLOADED | AGENT_RATE_LIMITED | GENERIC_ERROR | POSSIBLE_PROMPT_INJECTION | OVER_LIMIT | NO_DATA | INVALID_RESPONSE | HALLUCINATED_SCHEMA_ELEMENT | NON_EXPRESSIBLE | INVALID_JOIN | EXPLORE_TIMED_OUT | EXPLORE_ERRORED | EXPLORE_TABLE_SWAPPED | UNSUPPORTED_QUERY_ELEMENTS | EXPLORE_NO_DATA | CHART_ROW_LIMIT_EXCEEDED | BYOK_AUTHENTICATION | BYOK_KEY_MISSING | AGENT_COMPRESSION_ERROR | TOKEN_COUNTING_FAILURE | REQUEST_CANCELLED | INVALID_MESSAGE_HISTORY | INVALID_REQUEST | DATA_CONNECTION_NOT_AUTHORIZED | MODEL_NOT_AVAILABLE | PROVIDER_CONNECTION_INTERRUPTED | AGENT_AUTH | PROVIDER_QUOTA_EXCEEDED | DEADLINE_EXCEEDED | JOIN_VALIDATION_TIMEOUT | string,
-  message: string
-} | null
-```
-</Accordion>
-
-<Accordion title="resources full type">
-
-```ts
-{
-  id: string,
-  resourceType: string,
-  name: string
-}[]
-```
-</Accordion>
-
-<Accordion title="response full type">
-
-```ts
-(
-  {
-    type: text,
-    text: string
-  } | {
-    type: cell,
-    id: string,
-    staticId: string,
-    label: string | null
-  } | {
-    type: project,
-    id: string,
-    title: string | null
-  } | {
-    type: task,
-    title: string
-  } | {
-    type: string
-  }
-)[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getMessages
@@ -5772,54 +5307,6 @@ List the messages in an agent thread, rendered as a single flat list of text blo
 
 **Risk:** `read`
 
-```ts
-await corsair.hex.api.threads.getMessages({ threadId: '00000000-0000-4000-8000-000000000012', limit: 20 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `threadId` | `string` | Yes | — |
-| `after` | `string \| null` | No | — |
-| `before` | `string \| null` | No | — |
-| `limit` | `number` | No | — |
-| `full` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `content` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="content full type">
-
-```ts
-{
-  type: text | string,
-  text: string,
-  createdAt: string
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  before: string | null,
-  after: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -5829,95 +5316,6 @@ await corsair.hex.api.threads.getMessages({ threadId: '00000000-0000-4000-8000-0
 List agent threads in the workspace, sorted by most recently created first. Requires Manager org role or higher. Workspace admins receive every non-private thread; managers receive threads they created plus Threads-type threads on projects they have access to. Threads marked private are returned with their title redacted.
 
 **Risk:** `read`
-
-```ts
-await corsair.hex.api.threads.list({ limit: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `after` | `string \| null` | No | — |
-| `before` | `string \| null` | No | — |
-| `limit` | `number` | No | — |
-| `source` | `HEX \| SLACK \| MCP \| PUBLIC_API \| null` | No | — |
-| `userId` | `string \| null` | No | — |
-| `type` | `THREADS \| NOTEBOOK \| MODELING \| null` | No | — |
-| `classification` | `ANALYSIS \| APP_BUILDING \| null` | No | — |
-| `numDays` | `number \| null` | No | — |
-| `hasFeedback` | `boolean \| null` | No | — |
-| `roles` | `string \| null` | No | — |
-| `warnings` | `string \| null` | No | — |
-| `topicIds` | `string \| null` | No | — |
-| `resourceIds` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `threads` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="threads full type">
-
-```ts
-{
-  title?: string | null,
-  creditsUsed?: number | null,
-  topics?: {
-    id: string,
-    name: string
-  }[],
-  warnings?: {
-    id: string,
-    type: string,
-    summary: string
-  }[],
-  feedback?: {
-    id: string,
-    userFeedback: string,
-    type: THUMBS | FLAG | string,
-    selectedReason?: string | null,
-    userLiked: boolean
-  }[],
-  warningsGeneratedAt?: string | null,
-  threadSummary?: string | null,
-  threadIntent?: string | null,
-  model?: string,
-  auto?: boolean,
-  effectiveModel?: string | null,
-  effortLevel?: string | null,
-  governedMode?: boolean | null,
-  userId: string | null,
-  type: string,
-  classification: string | null,
-  source: string,
-  createdAt: string,
-  updatedAt: string,
-  sensitive: boolean,
-  id: string,
-  orgId: string,
-  url: string
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  before: string | null,
-  after: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5931,41 +5329,6 @@ Deactivate a user
 
 **Risk:** `destructive`
 
-```ts
-await corsair.hex.api.users.deactivate({ userId: '00000000-0000-4000-8000-000000000008' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="user full type">
-
-```ts
-{
-  id: string,
-  name: string | null,
-  email: string,
-  role: ADMIN | MANAGER | EDITOR | EXPLORER | MEMBER | GUEST | EMBEDDED_USER | ANONYMOUS | string,
-  lastLoginDate: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -5976,58 +5339,6 @@ List all users in the workspace
 
 **Risk:** `read`
 
-```ts
-await corsair.hex.api.users.list({ limit: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `after` | `string \| null` | No | — |
-| `before` | `string \| null` | No | — |
-| `limit` | `number` | No | — |
-| `sortBy` | `NAME \| EMAIL` | No | — |
-| `sortDirection` | `ASC \| DESC` | No | — |
-| `groupId` | `string \| null` | No | — |
-| `userIds` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `values` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="values full type">
-
-```ts
-{
-  id: string,
-  name: string | null,
-  email: string,
-  role: ADMIN | MANAGER | EDITOR | EXPLORER | MEMBER | GUEST | EMBEDDED_USER | ANONYMOUS | string,
-  lastLoginDate: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  before: string | null,
-  after: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### me
@@ -6037,44 +5348,6 @@ await corsair.hex.api.users.list({ limit: 10 });
 Returns information about the current logged in user.
 
 **Risk:** `read`
-
-```ts
-await corsair.hex.api.users.me({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id: string,
-  name: string | null,
-  email: string,
-  role: ADMIN | MANAGER | EDITOR | EXPLORER | MEMBER | GUEST | EMBEDDED_USER | ANONYMOUS | string,
-  lastLoginDate: string | null,
-  org: {
-    id: string
-  },
-  token?: {
-    exp: number | null
-  } | null
-} | {
-  org: {
-    id: string
-  },
-  token?: {
-    exp: number | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 

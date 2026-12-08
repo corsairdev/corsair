@@ -8,6 +8,10 @@ description: "API reference for the Slack plugin in Corsair: every `slack.api.*`
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 83 of Slack's 142 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Admin
 
 ### conversationsGetTeams
@@ -4405,55 +4409,6 @@ Get records from a List.
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.lists.itemsList({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `list_id` | `string` | Yes | ID of the List. Example: F12345678. |
-| `limit` | `number` | No | The maximum number of records to return, up to the list row limit of 5000. Example: 100. |
-| `cursor` | `string` | No | Next cursor for pagination. |
-| `archived` | `boolean` | No | Boolean indicating whether archived items or normal items should be returned. Example: true. |
-| `include_list` | `boolean` | No | Set to `true` to also return the parent `list` object, including its title, column schema, and total row count. Defaults to `false` to keep the response small. Example: true. |
-| `view_id` | `string` | No | ID of a view on the list, from `list_metadata.views`. Returns only the items that view shows, in its order: its filters, sorts and completed-items setting apply, and subtasks are left out, as they are from a view's count. Page with `cursor` as usual; a cursor from one view does not work for another or without `view_id`. Can't be combined with `archived`. Example: View0123ABCD. |
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `items` | `object[] \| null` | No | — |
-| `response_metadata` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-(
-  {
-  } | null
-)[] | null
-```
-</Accordion>
-
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### itemsUpdate
@@ -4464,28 +4419,6 @@ Updates cells in a List.
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.lists.itemsUpdate({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `list_id` | `string` | Yes | ID of the List to add or update cells. Example: F0123ABC456. |
-| `cells` | `any[] \| string` | Yes | Cells to update. _Minimum:_ `1` _Maximum:_ `100` |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
-
 ---
 
 ### update
@@ -4495,30 +4428,6 @@ await corsair.slack.api.lists.itemsUpdate({});
 Update a List.
 
 **Risk:** `write`
-
-```ts
-await corsair.slack.api.lists.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The ID of the List to update. |
-| `name` | `string` | No | The updated name of the List. Example: My List. |
-| `description_blocks` | `any[] \| string` | No | A rich text description of the List. |
-| `todo_mode` | `boolean` | No | Boolean indicating whether the List should be in todo mode. Example: true. |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
 
 ---
 
@@ -4532,46 +4441,6 @@ Delete a message. The bot can delete only its own messages; pass as_user: true t
 
 **Risk:** `destructive`
 
-```ts
-await corsair.slack.api.messages.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | — |
-| `ts` | `string` | Yes | — |
-| `as_user` | `boolean` | No | Delete with the person's own Slack sign-in instead of the Corsair bot (needed for messages the person wrote). Default false. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `channel` | `string` | No | — |
-| `ts` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### deleteScheduled
@@ -4581,28 +4450,6 @@ await corsair.slack.api.messages.delete({});
 Deletes a pending scheduled message from the queue. Use the same as_user the message was scheduled with. Fails within 60 seconds of the post time.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.slack.api.messages.deleteScheduled({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | The channel the scheduled\\_message is posting to Example: C123456789. |
-| `scheduled_message_id` | `string` | Yes | `scheduled_message_id` returned from call to chat.scheduleMessage Example: Q1234ABCD. |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
 
 ---
 
@@ -4614,45 +4461,6 @@ Get a permalink for a message
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.messages.getPermalink({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | — |
-| `message_ts` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `channel` | `string` | No | — |
-| `permalink` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### listScheduled
@@ -4662,55 +4470,6 @@ await corsair.slack.api.messages.getPermalink({});
 Returns a list of scheduled messages. Only messages scheduled through the API with the same token: as_user true for ones scheduled as the person, false (default) for the bot's. Messages scheduled in the Slack app don't appear.
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.messages.listScheduled({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | No | The channel of the scheduled messages Example: C123456789. |
-| `cursor` | `string` | No | For pagination purposes, this is the `cursor` value returned from a previous call to `chat.scheduledmessages.list` indicating where you want to start this call from. Example: dXNlcjpVMDYxTkZUVDI=. |
-| `latest` | `string` | No | A Unix timestamp of the latest value in the time range Example: 1562137200. |
-| `limit` | `number` | No | Maximum number of original entries to return. Example: 100. |
-| `oldest` | `string` | No | A Unix timestamp of the oldest value in the time range Example: 1562137200. |
-| `team_id` | `string` | No | encoded team id to list channels in, required if org token is used |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `scheduled_messages` | `object[] \| null` | No | — |
-| `response_metadata` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="scheduled_messages full type">
-
-```ts
-(
-  {
-  } | null
-)[] | null
-```
-</Accordion>
-
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4722,125 +4481,6 @@ Post a message to a channel or DM. Sends as the Corsair bot; with as_user: true 
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.messages.post({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | — |
-| `text` | `string` | No | — |
-| `blocks` | `object[]` | No | — |
-| `attachments` | `Record<string, any>[]` | No | — |
-| `thread_ts` | `string` | No | — |
-| `reply_broadcast` | `boolean` | No | — |
-| `parse` | `full \| none` | No | — |
-| `link_names` | `boolean` | No | — |
-| `unfurl_links` | `boolean` | No | — |
-| `unfurl_media` | `boolean` | No | — |
-| `mrkdwn` | `boolean` | No | — |
-| `as_user` | `boolean` | No | Send as the person with their own Slack sign-in, under their name, instead of as the Corsair bot. Default false. |
-| `icon_emoji` | `string` | No | — |
-| `icon_url` | `string` | No | — |
-| `username` | `string` | No | — |
-| `metadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="blocks full type">
-
-```ts
-{
-  type: string
-}[]
-```
-</Accordion>
-
-<Accordion title="metadata full type">
-
-```ts
-{
-  event_type: string,
-  event_payload: Record<string, any>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `channel` | `string` | No | — |
-| `ts` | `string` | No | — |
-| `message` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="message full type">
-
-```ts
-{
-  type?: string,
-  subtype?: string,
-  text?: string,
-  ts?: string,
-  user?: string,
-  bot_id?: string,
-  app_id?: string,
-  team?: string,
-  username?: string,
-  icons?: {
-    emoji?: string,
-    image_36?: string,
-    image_48?: string,
-    image_72?: string
-  },
-  blocks?: {
-    type: string
-  }[],
-  attachments?: Record<string, any>[],
-  thread_ts?: string,
-  parent_user_id?: string,
-  reply_count?: number,
-  reply_users_count?: number,
-  latest_reply?: string,
-  reply_users?: string[],
-  is_locked?: boolean,
-  subscribed?: boolean,
-  reactions?: {
-    name: string,
-    count: number,
-    users: string[]
-  }[],
-  edited?: {
-    user: string,
-    ts: string
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### postEphemeral
@@ -4850,50 +4490,6 @@ await corsair.slack.api.messages.post({});
 Sends an ephemeral message to a user in a channel. Visible only to the given user, and not kept: it can't be read back or edited.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.slack.api.messages.postEphemeral({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | Channel, private group, or IM channel to send message to. Can be an encoded ID, or a name. |
-| `user` | `string` | Yes | `id` of the user who will receive the ephemeral message. The user should be in the channel specified by the `channel` argument. Example: U0BPQUNTA. |
-| `attachments` | `any[] \| string` | No | A JSON-based array of structured attachments, presented as a URL-encoded string. |
-| `blocks` | `any[] \| string` | No | A JSON-based array of structured blocks, presented as a URL-encoded string. |
-| `icon_emoji` | `string` | No | Emoji to use as the icon for this message. Overrides `icon_url`. Example: :chart_with_upwards_trend:. |
-| `icon_url` | `string` | No | URL to an image to use as the icon for this message. Example: http://lorempixel.com/48/48. |
-| `link_names` | `boolean` | No | Find and link channel names and usernames. Example: true. |
-| `markdown_text` | `string` | No | Accepts message text formatted in markdown. This argument should not be used in conjunction with `blocks` or `text`. Limit this field to 12,000 characters. Example: **This is bold text**. |
-| `metadata` | `object \| string` | No | JSON object with an `entities` array of work object entity metadata, presented as a URL-encoded string. Only entity metadata is supported: ephemeral messages are not persisted and never dispatch `message_metadata_*` events, so `event_type`/`event_payload` message metadata is ignored here. Each entity requires `entity_type`, `entity_payload`, `external_ref`, and `url`. |
-| `parse` | `none \| full \| mrkdwn \| false` | No | Change how messages are treated. Defaults to `none`. See below. Example: full. |
-| `text` | `string` | No | How this field works and whether it is required depends on other fields you use in your API call. See below for more detail. Example: Hello world. |
-| `thread_ts` | `string` | No | Provide another message's `ts` value to post this message in a thread. Avoid using a reply's `ts` value; use its parent's value instead. Ephemeral messages in threads are only shown if there is already an active thread. |
-| `username` | `string` | No | Set your bot's user name. Example: My Bot. |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```ts
-{
-} | string
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `message_ts` | `string \| number \| null` | No | — |
-
-
 
 ---
 
@@ -4905,30 +4501,6 @@ Share a me message into a channel.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.slack.api.messages.postMeMessage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | Channel to send message to. Can be a public channel, private group or IM channel. Can be an encoded ID, or a name. |
-| `text` | `string` | Yes | Text of the message to send. Example: Hello world. |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `channel` | `string \| number \| null` | No | — |
-| `ts` | `string \| number \| null` | No | — |
-
-
-
 ---
 
 ### schedule
@@ -4938,59 +4510,6 @@ await corsair.slack.api.messages.postMeMessage({});
 Schedules a message to be sent to a channel. post_at is a Unix time in seconds, at most 120 days ahead; Slack takes at most 30 per channel per 5 minutes. messages.listScheduled and messages.deleteScheduled only see messages scheduled with the same token, so pass the same as_user to them.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.slack.api.messages.schedule({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | Channel, private group, or DM channel to send message to. Can be an encoded ID, or a name. See below for more details. |
-| `post_at` | `number` | Yes | Unix timestamp representing the future time the message should post to Slack. Example: 299876400. |
-| `attachments` | `string` | No | A JSON-based array of structured attachments, presented as a URL-encoded string. Example: [&#123;"pretext": "pre-hello", "text": "text-world"&#125;]. |
-| `blocks` | `string` | No | A JSON-based array of structured blocks, presented as a URL-encoded string. |
-| `link_names` | `boolean` | No | Find and link user groups. No longer supports linking individual users; use syntax shown in Mentioning Users instead. Example: true. |
-| `markdown_text` | `string` | No | Accepts message text formatted in markdown. This argument should not be used in conjunction with `blocks` or `text`. Limit this field to 12,000 characters. Example: **This is bold text**. |
-| `parse` | `none \| full` | No | Change how messages are treated. See chat.postMessage. Example: full. |
-| `reply_broadcast` | `boolean` | No | Used in conjunction with `thread_ts` and indicates whether reply should be made visible to everyone in the channel or conversation. Defaults to `false`. Example: true. |
-| `text` | `string` | No | How this field works and whether it is required depends on other fields you use in your API call. See below for more detail. Example: Hello world. |
-| `thread_ts` | `string` | No | Provide another message's `ts` value to make this message a reply. Avoid using a reply's `ts` value; use its parent instead. |
-| `unfurl_links` | `boolean` | No | Pass true to enable unfurling of primarily text-based content. Example: true. |
-| `unfurl_media` | `boolean` | No | Pass false to disable unfurling of media content. Example: false. |
-| `metadata` | `string` | No | JSON object with event\\_type and event\\_payload fields, presented as a URL-encoded string. Metadata you post to Slack is accessible to any app or user who is a member of that workspace. |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `channel` | `string \| number \| null` | No | — |
-| `scheduled_message_id` | `string \| number \| null` | No | — |
-| `post_at` | `string \| number \| null` | No | — |
-| `message` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="message full type">
-
-```ts
-{
-  text?: string | number | null,
-  username?: string | number | null,
-  bot_id?: string | number | null,
-  attachments?: (any | null)[] | null,
-  type?: string | number | null,
-  subtype?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5002,134 +4521,6 @@ Search messages with structured fields (keywords, in, from, with, after, before,
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.messages.search({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query` | `string` | No | Slack search string; modifiers such as in:#channel, from:@user and has: narrow it. Optional: prefer the structured fields below; when both are given, a message must match both. |
-| `keywords` | `string[]` | No | Words that must all appear in the message |
-| `exactPhrase` | `string` | No | Exact phrase that must appear in the message |
-| `exclude` | `string[]` | No | Words that must not appear in the message |
-| `in` | `string` | No | Channel name, e.g. "team-marketing" (the # is added for you) |
-| `notIn` | `string[]` | No | Channel names to leave out of the results |
-| `from` | `string` | No | Sender display name, e.g. "Sara" (the @ is added for you) |
-| `notFrom` | `string[]` | No | Sender display names to leave out of the results |
-| `with` | `string` | No | Display name of a person: threads and DMs with them |
-| `after` | `string` | No | Only messages after this date (YYYY-MM-DD) |
-| `before` | `string` | No | Only messages before this date (YYYY-MM-DD) |
-| `on` | `string` | No | Only messages on this date (YYYY-MM-DD) |
-| `during` | `string` | No | A month or year, e.g. "august" or "2025" |
-| `hasPin` | `boolean` | No | true: only pinned messages |
-| `hasReaction` | `string` | No | Emoji name of a reaction on the message, e.g. "eyes" |
-| `isSaved` | `boolean` | No | true: only messages you saved for later |
-| `isThread` | `boolean` | No | true: only messages that are part of a thread |
-| `sort` | `score \| timestamp` | No | Default score (relevance). Use timestamp to sort by time. |
-| `sort_dir` | `asc \| desc` | No | Default desc. |
-| `highlight` | `boolean` | No | — |
-| `team_id` | `string` | No | — |
-| `cursor` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `page` | `number` | No | Default 1. |
-| `count` | `number` | No | Results per page, default 20, at most 100. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `query` | `string` | No | — |
-| `messages` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="messages full type">
-
-```ts
-{
-  total?: number,
-  pagination?: {
-    total_count?: number,
-    page?: number,
-    per_page?: number,
-    page_count?: number,
-    first?: number,
-    last?: number
-  },
-  paging?: {
-    count: number,
-    total: number,
-    page: number,
-    pages: number
-  },
-  matches?: {
-    type?: string,
-    subtype?: string,
-    text?: string,
-    ts?: string,
-    user?: string,
-    bot_id?: string,
-    app_id?: string,
-    team?: string,
-    username?: string,
-    icons?: {
-      emoji?: string,
-      image_36?: string,
-      image_48?: string,
-      image_72?: string
-    },
-    blocks?: {
-      type: string
-    }[],
-    attachments?: Record<string, any>[],
-    thread_ts?: string,
-    parent_user_id?: string,
-    reply_count?: number,
-    reply_users_count?: number,
-    latest_reply?: string,
-    reply_users?: string[],
-    is_locked?: boolean,
-    subscribed?: boolean,
-    reactions?: {
-      name: string,
-      count: number,
-      users: string[]
-    }[],
-    edited?: {
-      user: string,
-      ts: string
-    },
-    channel?: {
-      id: string,
-      name?: string
-    },
-    permalink?: string
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### searchAll
@@ -5139,76 +4530,6 @@ await corsair.slack.api.messages.search({});
 Searches for messages and files matching a query. Legacy search (search:read). Needs the person's own Slack sign-in (a user token).
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.messages.searchAll({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query` | `string` | Yes | Search query. May contains booleans, etc. Example: pickleface. |
-| `count` | `number` | No | — |
-| `highlight` | `boolean` | No | Pass a value of `true` to enable query highlight markers (see below). Example: true. |
-| `page` | `number` | No | — |
-| `sort` | `string` | No | Return matches sorted by either `score` or `timestamp`. Example: timestamp. |
-| `sort_dir` | `asc \| desc` | No | Change sort direction to ascending (`asc`) or descending (`desc`). Example: asc. |
-| `team_id` | `string` | No | encoded team id to search in, required if org token is used |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `files` | `object \| null` | No | — |
-| `messages` | `object \| null` | No | — |
-| `ok` | `boolean` | Yes | — |
-| `posts` | `object \| null` | No | — |
-| `query` | `string \| number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="files full type">
-
-```ts
-{
-  matches?: (any | null)[] | null,
-  pagination?: {
-  } | null,
-  paging?: {
-  } | null,
-  total?: string | number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="messages full type">
-
-```ts
-{
-  matches?: (any | null)[] | null,
-  pagination?: {
-  } | null,
-  paging?: {
-  } | null,
-  total?: string | number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="posts full type">
-
-```ts
-{
-  matches?: (any | null)[] | null,
-  total?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5220,68 +4541,6 @@ Searches messages, files, channels and users across your Slack organization. Sla
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.messages.searchRealTime({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query` | `string` | Yes | User prompt or search query Example: What is project gizmo?. |
-| `action_token` | `string` | No | Send `action_token` as received in a message event. Example: 12345.98765.abcd2358fdea. |
-| `channel_types` | `public_channel \| private_channel \| mpim \| im` | No | Mix and match channel types by providing a comma-separated list of any combination of `public_channel`, `private_channel`, `mpim`, `im`. |
-| `content_types` | `messages \| files \| enterprise \| channels \| users` | No | Content types to include, a comma-separated list of any combination of `messages`, `files`, `channels`, `users`. |
-| `include_bots` | `boolean` | No | Whether the results should include bots. Example: true. |
-| `include_deleted_users` | `boolean` | No | Whether to include deleted users in the user search results. Defaults to false. Example: false. |
-| `before` | `number` | No | UNIX timestamp filter. If present, filters for results before this date. Example: 1754670081. |
-| `after` | `number` | No | UNIX timestamp filter. If present, filters for results after this date. Example: 1754670081. |
-| `include_context_messages` | `boolean` | No | Whether to include context messages surrounding the main message result. Defaults to false if unspecified. Example: true. |
-| `context_channel_id` | `string` | No | Context channel ID to support scoping the search when applicable. |
-| `cursor` | `string` | No | The cursor returned by the API. Leave this blank for the first request and use this to get the next page of results. Example: asf91j9jfd. |
-| `limit` | `number` | No | Number of results to return, up to a max of 20. Defaults to 20. Example: 20. |
-| `sort` | `score \| timestamp` | No | The field to sort the results by. Defaults to score. Can be one of: score, timestamp. |
-| `sort_dir` | `asc \| desc` | No | The direction to sort the results by. Defaults to desc. |
-| `include_message_blocks` | `boolean` | No | Whether to return the message blocks in the response. |
-| `highlight` | `boolean` | No | Whether to highlight the search query in the results. Defaults to false if unspecified. |
-| `term_clauses` | `any[] \| string` | No | A list of term clauses. A term clause is a string with search terms. Search results returned will match every term clause specified (i.e., conjunctive normal form). _Minimum:_ `1` _Maximum:_ `5` |
-| `modifiers` | `string` | No | A string containing only modifiers in the format of `modifier:value`. Search results returned will match the modifier value. For now modifiers only affect term clauses. Example: has:pin before:yesterday. |
-| `include_archived_channels` | `boolean` | No | Whether to include archived channels in the search results. |
-| `disable_semantic_search` | `boolean` | No | Whether to disable semantic search. When true, only keyword-based search is used. Defaults to false. |
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `results` | `object \| null` | No | — |
-| `response_metadata` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  messages?: (any | null)[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -5291,121 +4550,6 @@ await corsair.slack.api.messages.searchRealTime({});
 Edit a message. The bot can edit only its own messages; pass as_user: true to edit one the person sent.
 
 **Risk:** `write`
-
-```ts
-await corsair.slack.api.messages.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | — |
-| `ts` | `string` | Yes | — |
-| `text` | `string` | No | — |
-| `blocks` | `object[]` | No | — |
-| `attachments` | `Record<string, any>[]` | No | — |
-| `parse` | `full \| none` | No | — |
-| `link_names` | `boolean` | No | — |
-| `as_user` | `boolean` | No | Edit with the person's own Slack sign-in instead of the Corsair bot (needed for messages the person wrote). Default false. |
-| `file_ids` | `string[]` | No | — |
-| `reply_broadcast` | `boolean` | No | — |
-| `metadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="blocks full type">
-
-```ts
-{
-  type: string
-}[]
-```
-</Accordion>
-
-<Accordion title="metadata full type">
-
-```ts
-{
-  event_type: string,
-  event_payload: Record<string, any>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `channel` | `string` | No | — |
-| `ts` | `string` | No | — |
-| `text` | `string` | No | — |
-| `message` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="message full type">
-
-```ts
-{
-  type?: string,
-  subtype?: string,
-  text?: string,
-  ts?: string,
-  user?: string,
-  bot_id?: string,
-  app_id?: string,
-  team?: string,
-  username?: string,
-  icons?: {
-    emoji?: string,
-    image_36?: string,
-    image_48?: string,
-    image_72?: string
-  },
-  blocks?: {
-    type: string
-  }[],
-  attachments?: Record<string, any>[],
-  thread_ts?: string,
-  parent_user_id?: string,
-  reply_count?: number,
-  reply_users_count?: number,
-  latest_reply?: string,
-  reply_users?: string[],
-  is_locked?: boolean,
-  subscribed?: boolean,
-  reactions?: {
-    name: string,
-    count: number,
-    users: string[]
-  }[],
-  edited?: {
-    user: string,
-    ts: string
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5419,28 +4563,6 @@ Pins an item to a channel.
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.pins.add({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | Channel to pin the message to. You must also include a `timestamp` when pinning messages. |
-| `timestamp` | `string` | No | Timestamp of the message to pin. You must also include the `channel`. |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
-
 ---
 
 ### list
@@ -5451,40 +4573,6 @@ Lists items pinned to a channel.
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.pins.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | Channel to get pinned items for. |
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-| `ok` | `boolean` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-(
-  {
-  } | null
-)[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### remove
@@ -5494,28 +4582,6 @@ await corsair.slack.api.pins.list({});
 Un-pins an item from a channel.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.slack.api.pins.remove({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | Channel where the item is pinned to. |
-| `timestamp` | `string` | No | Timestamp of the message to un-pin. |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
 
 ---
 
@@ -5529,44 +4595,6 @@ Add a reaction emoji to a message
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.reactions.add({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | Yes | — |
-| `timestamp` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### get
@@ -5576,144 +4604,6 @@ await corsair.slack.api.reactions.add({});
 Get reactions for a message
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.reactions.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | No | — |
-| `timestamp` | `string` | No | — |
-| `file` | `string` | No | — |
-| `file_comment` | `string` | No | — |
-| `full` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `type` | `string` | No | — |
-| `channel` | `string` | No | — |
-| `message` | `object` | No | — |
-| `file` | `object` | No | — |
-| `comment` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="message full type">
-
-```ts
-{
-  type?: string,
-  subtype?: string,
-  text?: string,
-  ts?: string,
-  user?: string,
-  bot_id?: string,
-  app_id?: string,
-  team?: string,
-  username?: string,
-  icons?: {
-    emoji?: string,
-    image_36?: string,
-    image_48?: string,
-    image_72?: string
-  },
-  blocks?: {
-    type: string
-  }[],
-  attachments?: Record<string, any>[],
-  thread_ts?: string,
-  parent_user_id?: string,
-  reply_count?: number,
-  reply_users_count?: number,
-  latest_reply?: string,
-  reply_users?: string[],
-  is_locked?: boolean,
-  subscribed?: boolean,
-  reactions?: {
-    name: string,
-    count: number,
-    users: string[]
-  }[],
-  edited?: {
-    user: string,
-    ts: string
-  }
-}
-```
-</Accordion>
-
-<Accordion title="file full type">
-
-```ts
-{
-  id: string,
-  created?: number,
-  timestamp?: number,
-  name?: string,
-  title?: string,
-  mimetype?: string,
-  filetype?: string,
-  pretty_type?: string,
-  user?: string,
-  user_team?: string,
-  editable?: boolean,
-  size?: number,
-  mode?: string,
-  is_external?: boolean,
-  external_type?: string,
-  is_public?: boolean,
-  public_url_shared?: boolean,
-  display_as_bot?: boolean,
-  username?: string,
-  url_private?: string,
-  url_private_download?: string,
-  permalink?: string,
-  permalink_public?: string,
-  channels?: string[],
-  groups?: string[],
-  ims?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="comment full type">
-
-```ts
-{
-  id: string,
-  comment: string,
-  reactions?: {
-    name: string,
-    count: number,
-    users: string[]
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5725,56 +4615,6 @@ Lists reactions made by a user.
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.reactions.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user` | `string` | No | Show reactions made by this user. Defaults to the authed user. |
-| `full` | `boolean` | No | If true always return the complete reaction list. |
-| `count` | `number` | No | — |
-| `page` | `number` | No | — |
-| `cursor` | `string` | No | Parameter for pagination. Set `cursor` equal to the `next_cursor` attribute returned by the previous request's `response_metadata`. This parameter is optional, but pagination is mandatory: the default value simply fetches the first "page" of the collection. See pagination for more details. Example: dXNlcjpVMDYxTkZUVDI=. |
-| `limit` | `number` | No | The maximum number of items to return. Fewer than the requested number of items may be returned, even if the end of the list hasn't been reached. 0 Example: 20. |
-| `team_id` | `string` | No | encoded team id to list reactions in, required if org token is used |
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-| `ok` | `boolean` | Yes | — |
-| `response_metadata` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-(
-  {
-  } | null
-)[] | null
-```
-</Accordion>
-
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### remove
@@ -5784,46 +4624,6 @@ await corsair.slack.api.reactions.list({});
 Remove a reaction emoji from a message
 
 **Risk:** `write`
-
-```ts
-await corsair.slack.api.reactions.remove({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `channel` | `string` | No | — |
-| `timestamp` | `string` | No | — |
-| `file` | `string` | No | — |
-| `file_comment` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5837,58 +4637,6 @@ Creates a reminder. Creates the reminder for the person (it shows in their Later
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.reminders.add({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `text` | `string` | Yes | The content of the reminder Example: eat a banana. |
-| `time` | `string \| number` | Yes | Can also take a type of integer. When this reminder should happen: the Unix timestamp (up to five years from now), the number of seconds until the reminder (if within 24 hours), or a natural language description (Ex. "in 15 minutes," or "every Thursday") Example: 1602288000. |
-| `user` | `string` | No | No longer supported - reminders cannot be set for other users. Previously, was the user who would receive the reminder. Example: U18888888. |
-| `team_id` | `string` | No | Encoded team id, required if org token is used |
-| `recurrence` | `object \| string` | No | Specify the repeating behavior of a reminder. Available options: `daily`, `weekly`, `monthly`, or `yearly`. If `weekly`, may further specify the days of the week. |
-
-<AccordionGroup>
-<Accordion title="recurrence full type">
-
-```ts
-{
-} | string
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `reminder` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="reminder full type">
-
-```ts
-{
-  id?: string | number | null,
-  creator?: string | number | null,
-  user?: string | number | null,
-  text?: string | number | null,
-  recurring?: boolean | null,
-  time?: string | number | null,
-  complete_ts?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ## Stars
@@ -5901,45 +4649,6 @@ Star an item. Slack replaced stars with Later in 2023: this has no effect the pe
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.stars.add({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | No | — |
-| `timestamp` | `string` | No | — |
-| `file` | `string` | No | — |
-| `file_comment` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -5950,141 +4659,6 @@ Starred items from before Slack's Later tab (2023). It doesn't show what the per
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.stars.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `team_id` | `string` | No | — |
-| `cursor` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `page` | `number` | No | — |
-| `count` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `items` | `object[]` | No | — |
-| `paging` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="items full type">
-
-```ts
-{
-  type: string,
-  channel?: string,
-  message?: {
-    type?: string,
-    subtype?: string,
-    text?: string,
-    ts?: string,
-    user?: string,
-    bot_id?: string,
-    app_id?: string,
-    team?: string,
-    username?: string,
-    icons?: {
-      emoji?: string,
-      image_36?: string,
-      image_48?: string,
-      image_72?: string
-    },
-    blocks?: {
-      type: string
-    }[],
-    attachments?: Record<string, any>[],
-    thread_ts?: string,
-    parent_user_id?: string,
-    reply_count?: number,
-    reply_users_count?: number,
-    latest_reply?: string,
-    reply_users?: string[],
-    is_locked?: boolean,
-    subscribed?: boolean,
-    reactions?: {
-      name: string,
-      count: number,
-      users: string[]
-    }[],
-    edited?: {
-      user: string,
-      ts: string
-    }
-  },
-  file?: {
-    id: string,
-    created?: number,
-    timestamp?: number,
-    name?: string,
-    title?: string,
-    mimetype?: string,
-    filetype?: string,
-    pretty_type?: string,
-    user?: string,
-    user_team?: string,
-    editable?: boolean,
-    size?: number,
-    mode?: string,
-    is_external?: boolean,
-    external_type?: string,
-    is_public?: boolean,
-    public_url_shared?: boolean,
-    display_as_bot?: boolean,
-    username?: string,
-    url_private?: string,
-    url_private_download?: string,
-    permalink?: string,
-    permalink_public?: string,
-    channels?: string[],
-    groups?: string[],
-    ims?: string[]
-  },
-  comment?: {
-    id: string,
-    comment: string
-  },
-  date_create?: number
-}[]
-```
-</Accordion>
-
-<Accordion title="paging full type">
-
-```ts
-{
-  count: number,
-  total: number,
-  page: number,
-  pages: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### remove
@@ -6094,45 +4668,6 @@ await corsair.slack.api.stars.list({});
 Unstar an item. Slack replaced stars with Later in 2023: this has no effect the person can see, and Slack will retire it.
 
 **Risk:** `write`
-
-```ts
-await corsair.slack.api.stars.remove({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel` | `string` | No | — |
-| `timestamp` | `string` | No | — |
-| `file` | `string` | No | — |
-| `file_comment` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6146,57 +4681,6 @@ Gets the access logs for the current team. Needs the person's own Slack sign-in 
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.team.accessLogs({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `before` | `now` | No | End of time range of logs to include in results (inclusive). Example: 1457989166. |
-| `count` | `string` | No | — |
-| `page` | `string` | No | — |
-| `cursor` | `string` | No | Parameter for pagination. Set `cursor` equal to the `next_cursor` attribute returned by the previous request's `response_metadata`. This parameter is optional, but pagination is mandatory: the default value simply fetches the first "page" of the collection. See pagination for more details. Example: dXNlcjpVMDYxTkZUVDI=. |
-| `limit` | `number` | No | The maximum number of items to return. Fewer than the requested number of items may be returned, even if the end of the list hasn't been reached. If specified, result is returned using a cursor-based approach instead of a classic one. 0 Example: 20. |
-| `team_id` | `string` | No | encoded team id to get logs from, required if org token is used |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `logins` | `object[] \| null` | No | — |
-| `paging` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="logins full type">
-
-```ts
-(
-  {
-  } | null
-)[] | null
-```
-</Accordion>
-
-<Accordion title="paging full type">
-
-```ts
-{
-  count?: string | number | null,
-  total?: string | number | null,
-  page?: string | number | null,
-  pages?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### billableInfo
@@ -6206,46 +4690,6 @@ await corsair.slack.api.team.accessLogs({});
 Gets billable users information for the current team. Needs the person's own Slack sign-in (a user token).
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.team.billableInfo({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cursor` | `string` | No | Set `cursor` to `next_cursor` returned by previous call, to indicate from where you want to list next page of users list. Default value fetches the first page. Example: dXNlcjpVMDYxTkZUVDI=. |
-| `limit` | `number` | No | The maximum number of items to return. Example: 20. |
-| `user` | `string` | No | A user to retrieve the billable information for. Defaults to all users. |
-| `team_id` | `string` | No | encoded team id to get the billable information from, required if org token is used |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `billable_info` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="billable_info full type">
-
-```ts
-{
-  U0632EWRW?: {
-  } | null,
-  U02UCPE1R?: {
-  } | null,
-  U02UEBSD2?: {
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6257,27 +4701,6 @@ Reads a workspace's billing plan information.
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.team.billingInfo({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `plan` | `string \| number \| null` | No | — |
-
-
-
 ---
 
 ### externalTeamsDisconnect
@@ -6287,26 +4710,6 @@ await corsair.slack.api.team.billingInfo({});
 Disconnect an external organization.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.slack.api.team.externalTeamsDisconnect({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `target_team` | `string` | Yes | The team ID of the target team. Example: T726G27TT. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
 
 ---
 
@@ -6318,56 +4721,6 @@ Returns a list of all the external teams connected and details about the connect
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.team.externalTeamsList({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | The maximum number of items to return per page |
-| `cursor` | `string` | No | Paginate through collections of data by setting parameter to the `team_id` attribute returned by a previous request's `response_metadata`. If not provided, the first page of the collection is returned. See pagination for more detail. Example: T123ABC456. |
-| `sort_field` | `team_name \| last_active_timestamp \| connection_status` | No | Name of the parameter that we are sorting by |
-| `sort_direction` | `asc \| desc` | No | Direction to sort in asc or desc |
-| `slack_connect_pref_filter` | `approved_orgs_only \| allow_sc_file_uploads \| profile_visibility \| away_team_sc_invite_permissions \| accept_sc_invites \| sc_mpdm_to_private \| external_awareness_context_bar \| interact_with_externally_owned_workflows \| external_teams_interact_with_locally_owned_workflows` | No | Filters connected orgs by Slack Connect pref override(s). Value can be: `approved_orgs_only` `allow_sc_file_uploads` `profile_visibility` `away_team_sc_invite_permissions` `accept_sc_invites` `sc_mpdm_to_private` `external_awareness_context_bar` |
-| `workspace_filter` | `any[] \| string` | No | Shows connected orgs which are connected on a specified encoded workspace ID |
-| `connection_status_filter` | `CONNECTED \| DISCONNECTED \| BLOCKED \| IN_REVIEW` | No | Status of the connected team. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `organizations` | `object[] \| null` | No | — |
-| `total_count` | `string \| number \| null` | No | — |
-| `response_metadata` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="organizations full type">
-
-```ts
-(
-  {
-  } | null
-)[] | null
-```
-</Accordion>
-
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### get
@@ -6377,48 +4730,6 @@ await corsair.slack.api.team.externalTeamsList({});
 Gets information about the current team.
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.team.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | No | Query by domain instead of team (only when team is null). This only works for domains in the same enterprise as the querying team token. This also expects the domain to belong to a team and not the enterprise itself. This is the value set up for the 'Joining This Workspace' workspace setting. If it contains more than one domain, the field will contain multiple comma-separated domain values. |
-| `team` | `string` | No | Team to get info about; if omitted, will return information about the current team. |
-| `include_slackbot_availability` | `boolean` | No | Include advisory Slackbot availability for the returned workspace or organization. Only applies to a single team in the caller's own workspace or organization; omitted for external teams. Does not guarantee individual eligibility, remaining usage, or access to a particular app. |
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `team` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="team full type">
-
-```ts
-{
-  id?: string | number | null,
-  name?: string | number | null,
-  domain?: string | number | null,
-  email_domain?: string | number | null,
-  icon?: {
-  } | null,
-  enterprise_id?: string | number | null,
-  enterprise_name?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6430,40 +4741,6 @@ Retrieve a team's profile.
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.team.getProfile({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `visibility` | `all \| visible \| hidden` | No | Filter by visibility. Example: all. |
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `profile` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="profile full type">
-
-```ts
-{
-  fields?: (any | null)[] | null,
-  sections?: (any | null)[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### integrationLogs
@@ -6474,32 +4751,6 @@ Gets the integration logs for the current team. Needs the person's own Slack sig
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.team.integrationLogs({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `app_id` | `string` | No | Filter logs to this Slack app. Defaults to all logs. |
-| `change_type` | `added \| removed \| enabled \| disabled \| updated` | No | Filter logs with this change type. Possible values are `added`, `removed`, `enabled`, `disabled`, and `updated`. Defaults to all logs. Example: added. |
-| `count` | `string` | No | — |
-| `page` | `string` | No | — |
-| `service_id` | `string` | No | Filter logs to this service. Defaults to all logs. |
-| `team_id` | `string` | No | encoded team id to get logs from, required if org token is used |
-| `user` | `string` | No | Filter logs generated by this user’s actions. Defaults to all logs. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
-
 ---
 
 ### preferencesList
@@ -6509,30 +4760,6 @@ await corsair.slack.api.team.integrationLogs({});
 Retrieve a list of a workspace's team preferences.
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.team.preferencesList({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `display_real_names` | `boolean \| null` | No | — |
-| `disable_file_uploads` | `string \| number \| null` | No | — |
-| `msg_edit_window_mins` | `string \| number \| null` | No | — |
-| `who_can_post_general` | `string \| number \| null` | No | — |
-
-
 
 ---
 
@@ -6546,80 +4773,6 @@ Create a user group
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.userGroups.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `channels` | `string` | No | — |
-| `description` | `string` | No | — |
-| `handle` | `string` | No | — |
-| `include_count` | `boolean` | No | — |
-| `team_id` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `usergroup` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="usergroup full type">
-
-```ts
-{
-  id: string,
-  team_id?: string,
-  is_usergroup?: boolean,
-  is_subteam?: boolean,
-  name?: string,
-  description?: string,
-  handle?: string,
-  is_external?: boolean,
-  date_create?: number,
-  date_update?: number,
-  date_delete?: number,
-  auto_type?: string | null,
-  auto_provision?: boolean,
-  enterprise_subteam_id?: string,
-  created_by?: string,
-  updated_by?: string,
-  deleted_by?: string | null,
-  prefs?: {
-    channels?: string[],
-    groups?: string[]
-  },
-  users?: string[],
-  user_count?: number,
-  channel_count?: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### disable
@@ -6629,77 +4782,6 @@ await corsair.slack.api.userGroups.create({});
 Disable a user group
 
 **Risk:** `write`
-
-```ts
-await corsair.slack.api.userGroups.disable({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userGroup` | `string` | Yes | — |
-| `include_count` | `boolean` | No | — |
-| `team_id` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `usergroup` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="usergroup full type">
-
-```ts
-{
-  id: string,
-  team_id?: string,
-  is_usergroup?: boolean,
-  is_subteam?: boolean,
-  name?: string,
-  description?: string,
-  handle?: string,
-  is_external?: boolean,
-  date_create?: number,
-  date_update?: number,
-  date_delete?: number,
-  auto_type?: string | null,
-  auto_provision?: boolean,
-  enterprise_subteam_id?: string,
-  created_by?: string,
-  updated_by?: string,
-  deleted_by?: string | null,
-  prefs?: {
-    channels?: string[],
-    groups?: string[]
-  },
-  users?: string[],
-  user_count?: number,
-  channel_count?: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6711,77 +4793,6 @@ Enable a user group
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.userGroups.enable({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userGroup` | `string` | Yes | — |
-| `include_count` | `boolean` | No | — |
-| `team_id` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `usergroup` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="usergroup full type">
-
-```ts
-{
-  id: string,
-  team_id?: string,
-  is_usergroup?: boolean,
-  is_subteam?: boolean,
-  name?: string,
-  description?: string,
-  handle?: string,
-  is_external?: boolean,
-  date_create?: number,
-  date_update?: number,
-  date_delete?: number,
-  auto_type?: string | null,
-  auto_provision?: boolean,
-  enterprise_subteam_id?: string,
-  created_by?: string,
-  updated_by?: string,
-  deleted_by?: string | null,
-  prefs?: {
-    channels?: string[],
-    groups?: string[]
-  },
-  users?: string[],
-  user_count?: number,
-  channel_count?: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -6791,78 +4802,6 @@ await corsair.slack.api.userGroups.enable({});
 List user groups in the workspace
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.userGroups.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `include_count` | `boolean` | No | — |
-| `include_disabled` | `boolean` | No | — |
-| `include_users` | `boolean` | No | — |
-| `team_id` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `userGroups` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="userGroups full type">
-
-```ts
-{
-  id: string,
-  team_id?: string,
-  is_usergroup?: boolean,
-  is_subteam?: boolean,
-  name?: string,
-  description?: string,
-  handle?: string,
-  is_external?: boolean,
-  date_create?: number,
-  date_update?: number,
-  date_delete?: number,
-  auto_type?: string | null,
-  auto_provision?: boolean,
-  enterprise_subteam_id?: string,
-  created_by?: string,
-  updated_by?: string,
-  deleted_by?: string | null,
-  prefs?: {
-    channels?: string[],
-    groups?: string[]
-  },
-  users?: string[],
-  user_count?: number,
-  channel_count?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -6874,30 +4813,6 @@ List all users in a User Group.
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.userGroups.listUsers({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `usergroup` | `string` | Yes | The encoded ID of the User Group. Example: S0604QSJC. |
-| `include_disabled` | `boolean` | No | Include results for disabled User Groups. Example: true. |
-| `team_id` | `string` | No | The user group's encoded team ID. Required if org token is used. |
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `users` | `(string \| number \| null)[] \| null` | No | — |
-
-
-
 ---
 
 ### setUsers
@@ -6908,61 +4823,6 @@ Update the list of users for a user group.
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.userGroups.setUsers({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `usergroup` | `string` | Yes | The encoded ID of the user group to update. Example: S0604QSJC. |
-| `users` | `any[] \| string` | Yes | A comma separated string of encoded user IDs that represent the entire list of users for the user group. |
-| `include_count` | `boolean` | No | Include the number of users in the user group. Example: true. |
-| `team_id` | `string` | No | encoded team id where the user group exists, required if org token is used |
-| `additional_channels` | `any[] \| string` | No | A comma separated string of encoded channel IDs for which the User Group can custom add usergroup members too. |
-| `is_shared` | `boolean` | No | Boolean to identify if the API is getting called when a shared section is getting shared |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `usergroup` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="usergroup full type">
-
-```ts
-{
-  id?: string | number | null,
-  team_id?: string | number | null,
-  is_usergroup?: boolean | null,
-  name?: string | number | null,
-  description?: string | number | null,
-  handle?: string | number | null,
-  is_external?: boolean | null,
-  date_create?: string | number | null,
-  date_update?: string | number | null,
-  date_delete?: string | number | null,
-  auto_type?: any | null,
-  created_by?: string | number | null,
-  updated_by?: string | number | null,
-  deleted_by?: any | null,
-  prefs?: {
-  } | null,
-  users?: (any | null)[] | null,
-  user_count?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -6972,81 +4832,6 @@ await corsair.slack.api.userGroups.setUsers({});
 Update a user group
 
 **Risk:** `write`
-
-```ts
-await corsair.slack.api.userGroups.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userGroup` | `string` | Yes | — |
-| `name` | `string` | No | — |
-| `channels` | `string` | No | — |
-| `description` | `string` | No | — |
-| `handle` | `string` | No | — |
-| `include_count` | `boolean` | No | — |
-| `team_id` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `usergroup` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="usergroup full type">
-
-```ts
-{
-  id: string,
-  team_id?: string,
-  is_usergroup?: boolean,
-  is_subteam?: boolean,
-  name?: string,
-  description?: string,
-  handle?: string,
-  is_external?: boolean,
-  date_create?: number,
-  date_update?: number,
-  date_delete?: number,
-  auto_type?: string | null,
-  auto_provision?: boolean,
-  enterprise_subteam_id?: string,
-  created_by?: string,
-  updated_by?: string,
-  deleted_by?: string | null,
-  prefs?: {
-    channels?: string[],
-    groups?: string[]
-  },
-  users?: string[],
-  user_count?: number,
-  channel_count?: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7060,21 +4845,6 @@ Delete the user profile photo Needs the person's own Slack sign-in (a user token
 
 **Risk:** `destructive`
 
-```ts
-await corsair.slack.api.users.deletePhoto({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
-
 ---
 
 ### discoverableContactsLookup
@@ -7084,27 +4854,6 @@ await corsair.slack.api.users.deletePhoto({});
 Look up an email address to see if someone is discoverable on Slack
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.users.discoverableContactsLookup({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `email` | `string` | Yes | Example: scott.slacksalot@example.com. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `is_discoverable` | `boolean \| null` | No | — |
-
-
 
 ---
 
@@ -7116,95 +4865,6 @@ Get info about a user
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.users.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user` | `string` | Yes | — |
-| `include_locale` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `user` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="user full type">
-
-```ts
-{
-  id: string,
-  team_id?: string,
-  name?: string,
-  deleted?: boolean,
-  color?: string,
-  real_name?: string,
-  tz?: string,
-  tz_label?: string,
-  tz_offset?: number,
-  profile?: {
-    avatar_hash?: string,
-    status_text?: string,
-    status_emoji?: string,
-    status_expiration?: number,
-    real_name?: string,
-    display_name?: string,
-    real_name_normalized?: string,
-    display_name_normalized?: string,
-    email?: string,
-    image_24?: string,
-    image_32?: string,
-    image_48?: string,
-    image_72?: string,
-    image_192?: string,
-    image_512?: string,
-    team?: string,
-    title?: string,
-    phone?: string,
-    skype?: string,
-    first_name?: string,
-    last_name?: string
-  },
-  is_admin?: boolean,
-  is_owner?: boolean,
-  is_primary_owner?: boolean,
-  is_restricted?: boolean,
-  is_ultra_restricted?: boolean,
-  is_bot?: boolean,
-  is_app_user?: boolean,
-  updated?: number,
-  is_email_confirmed?: boolean,
-  who_can_share_contact_card?: string,
-  locale?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getByEmail
@@ -7214,58 +4874,6 @@ await corsair.slack.api.users.get({});
 Find a user with an email address.
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.users.getByEmail({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `email` | `string` | Yes | An email address belonging to a user in the workspace Example: spengler@ghostbusters.example.com. |
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `user` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="user full type">
-
-```ts
-{
-  id?: string | number | null,
-  team_id?: string | number | null,
-  name?: string | number | null,
-  deleted?: boolean | null,
-  color?: string | number | null,
-  real_name?: string | number | null,
-  tz?: string | number | null,
-  tz_label?: string | number | null,
-  tz_offset?: string | number | null,
-  profile?: {
-  } | null,
-  is_admin?: boolean | null,
-  is_owner?: boolean | null,
-  is_primary_owner?: boolean | null,
-  is_restricted?: boolean | null,
-  is_ultra_restricted?: boolean | null,
-  is_bot?: boolean | null,
-  updated?: string | number | null,
-  is_app_user?: boolean | null,
-  has_2fa?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7277,48 +4885,6 @@ Get the presence status of a user
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.users.getPresence({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `presence` | `string` | No | — |
-| `online` | `boolean` | No | — |
-| `auto_away` | `boolean` | No | — |
-| `manual_away` | `boolean` | No | — |
-| `connection_count` | `number` | No | — |
-| `last_activity` | `number` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getProfile
@@ -7328,73 +4894,6 @@ await corsair.slack.api.users.getPresence({});
 Get a user profile
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.users.getProfile({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user` | `string` | No | — |
-| `include_labels` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `profile` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="profile full type">
-
-```ts
-{
-  avatar_hash?: string,
-  status_text?: string,
-  status_emoji?: string,
-  status_expiration?: number,
-  real_name?: string,
-  display_name?: string,
-  real_name_normalized?: string,
-  display_name_normalized?: string,
-  email?: string,
-  image_24?: string,
-  image_32?: string,
-  image_48?: string,
-  image_72?: string,
-  image_192?: string,
-  image_512?: string,
-  team?: string,
-  title?: string,
-  phone?: string,
-  skype?: string,
-  first_name?: string,
-  last_name?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7406,98 +4905,6 @@ List workspace members, including invited, deactivated and deleted users. profil
 
 **Risk:** `read`
 
-```ts
-await corsair.slack.api.users.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `include_locale` | `boolean` | No | — |
-| `team_id` | `string` | No | — |
-| `cursor` | `string` | No | — |
-| `limit` | `number` | No | Set it. With no limit Slack tries to return every user, which can fail with limit_required or HTTP 500 on a large workspace. Follow the cursor. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `members` | `object[]` | No | — |
-| `cache_ts` | `number` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="members full type">
-
-```ts
-{
-  id: string,
-  team_id?: string,
-  name?: string,
-  deleted?: boolean,
-  color?: string,
-  real_name?: string,
-  tz?: string,
-  tz_label?: string,
-  tz_offset?: number,
-  profile?: {
-    avatar_hash?: string,
-    status_text?: string,
-    status_emoji?: string,
-    status_expiration?: number,
-    real_name?: string,
-    display_name?: string,
-    real_name_normalized?: string,
-    display_name_normalized?: string,
-    email?: string,
-    image_24?: string,
-    image_32?: string,
-    image_48?: string,
-    image_72?: string,
-    image_192?: string,
-    image_512?: string,
-    team?: string,
-    title?: string,
-    phone?: string,
-    skype?: string,
-    first_name?: string,
-    last_name?: string
-  },
-  is_admin?: boolean,
-  is_owner?: boolean,
-  is_primary_owner?: boolean,
-  is_restricted?: boolean,
-  is_ultra_restricted?: boolean,
-  is_bot?: boolean,
-  is_app_user?: boolean,
-  updated?: number,
-  is_email_confirmed?: boolean,
-  who_can_share_contact_card?: string,
-  locale?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### setPresence
@@ -7508,27 +4915,6 @@ Manually sets user presence.
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.users.setPresence({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `presence` | `auto \| away` | Yes | Either `auto` or `away` Example: away. |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
-
 ---
 
 ### updateProfile
@@ -7538,75 +4924,6 @@ await corsair.slack.api.users.setPresence({});
 Update the authenticated user's profile
 
 **Risk:** `write`
-
-```ts
-await corsair.slack.api.users.updateProfile({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `profile` | `Record<string, any>` | No | — |
-| `user` | `string` | No | — |
-| `name` | `string` | No | — |
-| `value` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `error` | `string` | No | — |
-| `needed` | `string` | No | — |
-| `provided` | `string` | No | — |
-| `response_metadata` | `object` | No | — |
-| `profile` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="response_metadata full type">
-
-```ts
-{
-  next_cursor?: string,
-  messages?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="profile full type">
-
-```ts
-{
-  avatar_hash?: string,
-  status_text?: string,
-  status_emoji?: string,
-  status_expiration?: number,
-  real_name?: string,
-  display_name?: string,
-  real_name_normalized?: string,
-  display_name_normalized?: string,
-  email?: string,
-  image_24?: string,
-  image_32?: string,
-  image_48?: string,
-  image_72?: string,
-  image_192?: string,
-  image_512?: string,
-  team?: string,
-  title?: string,
-  phone?: string,
-  skype?: string,
-  first_name?: string,
-  last_name?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7620,28 +4937,6 @@ Add featured workflows to a channel.
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.workflows.featuredAdd({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel_id` | `string` | Yes | Channel to add featured workflow in. |
-| `trigger_ids` | `any[] \| string` | Yes | Comma-separated array of trigger IDs to add; max 15 _Minimum:_ `1` _Maximum:_ `15` |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
-
 ---
 
 ### featuredList
@@ -7651,40 +4946,6 @@ await corsair.slack.api.workflows.featuredAdd({});
 List the featured workflows for specified channels.
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.workflows.featuredList({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel_ids` | `any[] \| string` | Yes | Comma-separated array of channel IDs to list featured workflows for. _Minimum:_ `1` _Maximum:_ `100` |
-| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `featured_workflows` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="featured_workflows full type">
-
-```ts
-(
-  {
-  } | null
-)[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -7696,28 +4957,6 @@ Remove featured workflows from a channel.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.slack.api.workflows.featuredRemove({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel_id` | `string` | Yes | Channel to remove featured workflow from. |
-| `trigger_ids` | `any[] \| string` | Yes | Comma-separated array of trigger IDs to remove; max 15 _Minimum:_ `1` _Maximum:_ `15` |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
-
 ---
 
 ### featuredSet
@@ -7727,28 +4966,6 @@ await corsair.slack.api.workflows.featuredRemove({});
 Set featured workflows for a channel.
 
 **Risk:** `write`
-
-```ts
-await corsair.slack.api.workflows.featuredSet({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `channel_id` | `string` | Yes | Channel to set featured workflows in. |
-| `trigger_ids` | `any[] \| string` | Yes | Comma-separated array of trigger IDs that will replace any existing featured workflows in the channel; max 15 _Minimum:_ `1` _Maximum:_ `15` |
-| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-
-
 
 ---
 
@@ -7760,33 +4977,6 @@ Allows users to run a trigger that has its permission type set to named_entities
 
 **Risk:** `write`
 
-```ts
-await corsair.slack.api.workflows.triggersPermissionsAdd({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `trigger_id` | `string` | Yes | Encoded ID of the trigger Example: Ft0000000001. |
-| `user_ids` | `any[] \| string` | No | List of encoded user IDs |
-| `channel_ids` | `any[] \| string` | No | List of encoded channel IDs |
-| `team_ids` | `any[] \| string` | No | List of encoded workspace IDs |
-| `org_ids` | `any[] \| string` | No | List of encoded organization IDs |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `permission_type` | `string \| number \| null` | No | — |
-| `user_ids` | `(string \| number \| null)[] \| null` | No | — |
-| `channel_ids` | `(string \| number \| null)[] \| null` | No | — |
-
-
-
 ---
 
 ### triggersPermissionsList
@@ -7796,28 +4986,6 @@ await corsair.slack.api.workflows.triggersPermissionsAdd({});
 Returns the permission type of a trigger and if applicable, includes the entities that have been granted access
 
 **Risk:** `read`
-
-```ts
-await corsair.slack.api.workflows.triggersPermissionsList({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `trigger_id` | `string` | Yes | Encoded ID of the trigger Example: Ft0000000001. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `permission_type` | `string \| number \| null` | No | — |
-| `user_ids` | `(string \| number \| null)[] \| null` | No | — |
-
-
 
 ---
 
@@ -7829,33 +4997,6 @@ Revoke an entity's access to a trigger that has its permission type set to named
 
 **Risk:** `destructive`
 
-```ts
-await corsair.slack.api.workflows.triggersPermissionsRemove({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `trigger_id` | `string` | Yes | Encoded ID of the trigger Example: Ft0000000001. |
-| `user_ids` | `any[] \| string` | No | List of encoded user IDs |
-| `channel_ids` | `any[] \| string` | No | List of encoded channel IDs |
-| `team_ids` | `any[] \| string` | No | List of encoded workspace IDs |
-| `org_ids` | `any[] \| string` | No | List of encoded organization IDs |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `permission_type` | `string \| number \| null` | No | — |
-| `user_ids` | `(string \| number \| null)[] \| null` | No | — |
-| `channel_ids` | `(string \| number \| null)[] \| null` | No | — |
-
-
-
 ---
 
 ### triggersPermissionsSet
@@ -7865,33 +5006,6 @@ await corsair.slack.api.workflows.triggersPermissionsRemove({});
 Set the permission type for who can run a trigger
 
 **Risk:** `write`
-
-```ts
-await corsair.slack.api.workflows.triggersPermissionsSet({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `trigger_id` | `string` | Yes | Encoded ID of the trigger Example: Ft0000000001. |
-| `permission_type` | `everyone \| app_collaborators \| named_entities` | Yes | The type of permission that defines who can run a trigger |
-| `user_ids` | `any[] \| string` | No | List of encoded user IDs |
-| `channel_ids` | `any[] \| string` | No | List of encoded channel IDs |
-| `team_ids` | `any[] \| string` | No | List of encoded workspace IDs |
-| `org_ids` | `any[] \| string` | No | List of encoded organization IDs |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean` | Yes | — |
-| `permission_type` | `string \| number \| null` | No | — |
-| `user_ids` | `(string \| number \| null)[] \| null` | No | — |
-
-
 
 ---
 

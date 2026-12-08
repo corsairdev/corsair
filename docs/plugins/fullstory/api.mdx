@@ -8,6 +8,10 @@ description: "API reference for the Fullstory plugin in Corsair: every `fullstor
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 43 of Fullstory's 70 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Account
 
 ### get
@@ -3790,103 +3794,6 @@ Get Privacy Settings.
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.settings.getPrivacy({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `elementBlocks` | `object[] \| null` | No | This field contains the raw element blocks set by the customer as part of their recording configuration. Don't use it directly for recording; instead, call EvalElementBlocks() to get the final set of element blocks that the recording script/plugins should see. |
-| `ajaxWatches` | `object[] \| null` | No | — |
-| `discardIpAddresses` | `boolean \| null` | No | — |
-| `metadata` | `object \| null` | No | — |
-| `defaultPrivacyMode` | `string \| null` | No | — |
-| `elementRuleGroups` | `object \| null` | No | Element Privacy rule groups for this org. |
-
-<AccordionGroup>
-<Accordion title="elementBlocks full type">
-
-```ts
-{
-  selector?: string | null,
-  consent?: boolean | null,
-  notes?: string | null,
-  type?: string | null,
-  scope?: string | null,
-  lastUpdated?: string | null,
-  label?: string | null,
-  targetingConditions?: {
-    privacyTargetingConditions?: {
-      attr?: string | null,
-      op?: string | null,
-      values?: {
-        strVal?: string | null,
-        intVal?: string | null,
-        versionVal?: {
-          major?: string | null,
-          minor?: string | null,
-          build?: string | null,
-          revision?: string | null
-        } | null
-      }[] | null,
-      joinPrevious?: string | null
-    }[] | null
-  } | null,
-  editable?: string | null,
-  exceptionSelectors?: string[] | null,
-  groupId?: number | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="ajaxWatches full type">
-
-```ts
-{
-  urlRegex?: string | null,
-  recordReq?: string | null,
-  recordRsp?: string | null,
-  whitelistReq?: string | null,
-  whitelistRsp?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="metadata full type">
-
-```ts
-{
-  lastUpdated?: string | null,
-  lastUpdatedBy?: string | null,
-  created?: string | null,
-  createdBy?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="elementRuleGroups full type">
-
-```ts
-Record<string, {
-  groupId?: number | null,
-  templateId?: string | null,
-  note?: string | null,
-  overrides?: {
-    scope?: string | null,
-    editable?: string | null
-  } | null
-}> | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getRecordingBlockRules
@@ -3896,38 +3803,6 @@ Record<string, {
 Get Block Rules (GET /settings/recording/v1/blocking).
 
 **Risk:** `read`
-
-```ts
-await corsair.fullstory.api.settings.getRecordingBlockRules({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `blockedIps` | `string[] \| null` | No | — |
-| `blockedUas` | `string[] \| null` | No | — |
-| `blockedAppIds` | `string[] \| null` | No | — |
-| `metadata` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```ts
-{
-  lastUpdated?: string | null,
-  lastUpdatedBy?: string | null,
-  created?: string | null,
-  createdBy?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3939,47 +3814,6 @@ Get Block Rules History.
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.settings.getRecordingBlockRulesHistory({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `paginationToken` | `string` | No | The token to start the page at. The default is the most recent version of settings. |
-| `limit` | `number` | No | The max number of returned versions. The default is 20 and the max is 100. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `versions` | `object[] \| null` | No | — |
-| `nextPaginationToken` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="versions full type">
-
-```ts
-{
-  blockedIps?: string[] | null,
-  blockedUas?: string[] | null,
-  blockedAppIds?: string[] | null,
-  metadata?: {
-    lastUpdated?: string | null,
-    lastUpdatedBy?: string | null,
-    created?: string | null,
-    createdBy?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getRecordingFeatures
@@ -3989,46 +3823,6 @@ await corsair.fullstory.api.settings.getRecordingBlockRulesHistory({});
 Get Recording Features.
 
 **Risk:** `read`
-
-```ts
-await corsair.fullstory.api.settings.getRecordingFeatures({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `platform` | `string` | No | Determines which platform to show settings from - `web` or `mobile`. Defaults to `web`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `enabled` | `boolean \| null` | No | whether recording is enabled at all |
-| `consoleWatcher` | `boolean \| null` | No | — |
-| `ajaxWatcher` | `boolean \| null` | No | — |
-| `resourceUploading` | `boolean \| null` | No | — |
-| `recordingShutoff` | `boolean \| null` | No | Indicates if all recording has been shut off by FS personnel, usually via admin pages |
-| `metadata` | `object \| null` | No | — |
-| `clientSideRageClick` | `boolean \| null` | No | Indicates that client side events should or should not be emitted |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```ts
-{
-  lastUpdated?: string | null,
-  lastUpdatedBy?: string | null,
-  created?: string | null,
-  createdBy?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4040,51 +3834,6 @@ Get Recording Features History.
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.settings.getRecordingFeaturesHistory({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `paginationToken` | `string` | No | The token to start the page at. The default is the most recent version of settings. |
-| `limit` | `number` | No | The max number of returned versions. The default is 20 and the max is 100. |
-| `platform` | `string` | No | Determines which platform to show settings from - `web` or `mobile`. Defaults to `web`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `versions` | `object[] \| null` | No | — |
-| `nextPaginationToken` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="versions full type">
-
-```ts
-{
-  enabled?: boolean | null,
-  consoleWatcher?: boolean | null,
-  ajaxWatcher?: boolean | null,
-  resourceUploading?: boolean | null,
-  recordingShutoff?: boolean | null,
-  metadata?: {
-    lastUpdated?: string | null,
-    lastUpdatedBy?: string | null,
-    created?: string | null,
-    createdBy?: string | null
-  } | null,
-  clientSideRageClick?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getTargeting
@@ -4094,66 +3843,6 @@ await corsair.fullstory.api.settings.getRecordingFeaturesHistory({});
 Get Target Rules (GET /settings/recording/v1/targeting).
 
 **Risk:** `read`
-
-```ts
-await corsair.fullstory.api.settings.getTargeting({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sessionTargetingRules` | `object[] \| null` | No | — |
-| `metadata` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="sessionTargetingRules full type">
-
-```ts
-{
-  id?: string | null,
-  notes?: string | null,
-  scope?: string | null,
-  conditions?: {
-    attr?: string | null,
-    op?: string | null,
-    values?: {
-      strVal?: string | null,
-      intVal?: string | null,
-      versionVal?: {
-        major?: string | null,
-        minor?: string | null,
-        build?: string | null,
-        revision?: string | null
-      } | null
-    }[] | null,
-    joinPrevious?: string | null
-  }[] | null,
-  children?: {
-    id?: string | null,
-    joinPrevious?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="metadata full type">
-
-```ts
-{
-  lastUpdated?: string | null,
-  lastUpdatedBy?: string | null,
-  created?: string | null,
-  createdBy?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4165,68 +3854,6 @@ Get Target Rules History.
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.settings.getTargetingSettingsHistory({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `paginationToken` | `string` | No | The token to start the page at. The default is the most recent version of settings. |
-| `limit` | `number` | No | The max number of returned versions. The default is 20 and the max is 100. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `versions` | `object[] \| null` | No | — |
-| `nextPaginationToken` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="versions full type">
-
-```ts
-{
-  sessionTargetingRules?: {
-    id?: string | null,
-    notes?: string | null,
-    scope?: string | null,
-    conditions?: {
-      attr?: string | null,
-      op?: string | null,
-      values?: {
-        strVal?: string | null,
-        intVal?: string | null,
-        versionVal?: {
-          major?: string | null,
-          minor?: string | null,
-          build?: string | null,
-          revision?: string | null
-        } | null
-      }[] | null,
-      joinPrevious?: string | null
-    }[] | null,
-    children?: {
-      id?: string | null,
-      joinPrevious?: string | null
-    }[] | null
-  }[] | null,
-  metadata?: {
-    lastUpdated?: string | null,
-    lastUpdatedBy?: string | null,
-    created?: string | null,
-    createdBy?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### updateElementBlockRules
@@ -4236,116 +3863,6 @@ await corsair.fullstory.api.settings.getTargetingSettingsHistory({});
 Update Element Block Rules (Deprecated).
 
 **Risk:** `write`
-
-```ts
-await corsair.fullstory.api.settings.updateElementBlockRules({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `addElementBlocks` | `object[]` | No | — |
-| `updateElementBlocks` | `object[]` | No | — |
-| `removeElementBlocks` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="addElementBlocks full type">
-
-```ts
-{
-  selector?: string,
-  groupId?: number,
-  consentControlled?: boolean,
-  notes?: string,
-  type?: BLOCK_EXCLUDE | BLOCK_MASK | BLOCK_UNMASK,
-  scope?: ALL_SESSIONS | NO_SESSIONS | PREVIEW_SESSIONS_ONLY | LIVE_SESSIONS_ONLY,
-  ruleExceptions?: {
-    selector?: string
-  }[]
-}[]
-```
-</Accordion>
-
-<Accordion title="updateElementBlocks full type">
-
-```ts
-{
-  key?: {
-    selector?: string,
-    groupId?: number
-  },
-  update?: {
-    selector?: string,
-    consentControlled?: boolean,
-    notes?: string,
-    type?: BLOCK_EXCLUDE | BLOCK_MASK | BLOCK_UNMASK,
-    scope?: ALL_SESSIONS | NO_SESSIONS | PREVIEW_SESSIONS_ONLY | LIVE_SESSIONS_ONLY,
-    ruleExceptions?: {
-    }[],
-    groupId?: number
-  }
-}[]
-```
-</Accordion>
-
-<Accordion title="removeElementBlocks full type">
-
-```ts
-{
-  selector?: string,
-  groupId?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `elementBlocks` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="elementBlocks full type">
-
-```ts
-{
-  selector?: string | null,
-  consent?: boolean | null,
-  notes?: string | null,
-  type?: string | null,
-  scope?: string | null,
-  lastUpdated?: string | null,
-  label?: string | null,
-  targetingConditions?: {
-    privacyTargetingConditions?: {
-      attr?: string | null,
-      op?: string | null,
-      values?: {
-        strVal?: string | null,
-        intVal?: string | null,
-        versionVal?: {
-          major?: string | null,
-          minor?: string | null,
-          build?: string | null,
-          revision?: string | null
-        } | null
-      }[] | null,
-      joinPrevious?: string | null
-    }[] | null
-  } | null,
-  editable?: string | null,
-  exceptionSelectors?: string[] | null,
-  groupId?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4359,63 +3876,6 @@ Create Batch Import (POST /v2/users/batch).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.fullstory.api.users.createBatchUserImportJob({
-	requests: [{}],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idempotencyKey` | `string` | No | Optional header for making the request idempotent |
-| `requests` | `object[]` | Yes | The list of users and their information that should be imported in this batch request |
-
-<AccordionGroup>
-<Accordion title="requests full type">
-
-```ts
-{
-  id?: string,
-  uid?: string,
-  display_name?: string,
-  email?: string,
-  properties?: {
-  },
-  schema?: {
-    properties?: {
-    }
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `job` | `object \| null` | No | Information about the job that was initiated to import the list of users submitted |
-
-<AccordionGroup>
-<Accordion title="job full type">
-
-```ts
-{
-  id?: string | null,
-  status?: string | null,
-  created?: string | null,
-  finished?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### createUserStream
@@ -4425,51 +3885,6 @@ await corsair.fullstory.api.users.createBatchUserImportJob({
 Create Stream Import.
 
 **Risk:** `write`
-
-```ts
-await corsair.fullstory.api.users.createUserStream({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idempotencyKey` | `string` | No | Optional header for making the request idempotent |
-| `uid` | `string` | No | The application-specific ID you've given to the user |
-| `display_name` | `string` | No | The nice-looking name for this user |
-| `email` | `string` | No | The email address associated with this user |
-| `properties` | `object` | No | Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores ("_"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected. |
-| `schema` | `object` | No | Optional schema declaration, to define the structure of the data and override Fullstory's default type inference. |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="schema full type">
-
-```ts
-{
-  properties?: {
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_id` | `string \| null` | No | The request ID for this asynchronous operation that can be used to query for status of this operation. |
-
-
 
 ---
 
@@ -4481,22 +3896,6 @@ Delete User (DELETE /v2/users/&#123;id&#125;).
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.fullstory.api.users.delete({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The Fullstory-generated id for the user - not required if `uid` is passed as a query parameter (the Fullstory-generated id differs from the customer-provided uid). |
-| `uid` | `string` | No | The customer-provided id for a user - required if the `id` parameter isn't included in the URL path |
-
-
-
-**Output:** _empty object_
-
-
 ---
 
 ### get
@@ -4506,65 +3905,6 @@ await corsair.fullstory.api.users.delete({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxs
 Get User (GET /v2/users/&#123;id&#125;).
 
 **Risk:** `read`
-
-```ts
-await corsair.fullstory.api.users.get({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The Fullstory assigned user ID |
-| `include_schema` | `boolean` | No | Whether to include the schema in the response. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The Fullstory assigned user ID |
-| `uid` | `string \| null` | No | The application-specific ID you've given to the user |
-| `display_name` | `string \| null` | No | The nice-looking name for this user |
-| `email` | `string \| null` | No | The email address associated with this user |
-| `is_being_deleted` | `boolean \| null` | No | Indicates whether or not this user is in the process of being removed |
-| `properties` | `object \| null` | No | Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores ("_"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected. |
-| `schema` | `object \| null` | No | A mapping from fields to their types, whether inferred automatically or declared in the request. |
-| `type_conflicts` | `object \| null` | No | Any fields that are associated with multiple types. |
-| `app_url` | `string \| null` | No | A link to the Fullstory app segments page, focused on this user. |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="schema full type">
-
-```ts
-{
-  properties?: {
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="type_conflicts full type">
-
-```ts
-{
-  properties?: {
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4576,50 +3916,6 @@ Get Batch Import Errors.
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.users.getBatchUserImportErrors({ job_id: '82d52367-770d-4101-bbb7-e168d216704e' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `job_id` | `string` | Yes | ID that can be used to check the status and retrieve results for the batch import |
-| `page_token` | `string` | No | The token that can be used in a request to fetch the next page of results |
-
-
-
-**Output:** `object \| any`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  results?: {
-    message?: string | null,
-    code?: string | null,
-    user?: {
-      id?: string | null,
-      uid?: string | null,
-      display_name?: string | null,
-      email?: string | null,
-      properties?: {
-      } | null,
-      schema?: {
-        properties?: {
-        } | null
-      } | null
-    } | null
-  }[] | null,
-  total_records?: string | null,
-  next_page_token?: string | null
-} | any
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### getBatchUserImports
@@ -4629,51 +3925,6 @@ await corsair.fullstory.api.users.getBatchUserImportErrors({ job_id: '82d52367-7
 Get Batch Imported Users.
 
 **Risk:** `read`
-
-```ts
-await corsair.fullstory.api.users.getBatchUserImports({ job_id: '82d52367-770d-4101-bbb7-e168d216704e' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `job_id` | `string` | Yes | ID that can be used to check the status and retrieve results for the batch import |
-| `page_token` | `string` | No | The token that can be used in a request to fetch the next page of results |
-| `include_schema` | `boolean` | No | Whether to include schemas in the response. |
-
-
-
-**Output:** `object \| any`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  results?: {
-    id?: string | null,
-    uid?: string | null,
-    display_name?: string | null,
-    email?: string | null,
-    properties?: {
-    } | null,
-    schema?: {
-      properties?: {
-      } | null
-    } | null,
-    type_conflicts?: {
-      properties?: {
-      } | null
-    } | null
-  }[] | null,
-  total_records?: string | null,
-  next_page_token?: string | null
-} | any
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -4685,42 +3936,6 @@ Get Batch Import Job Details.
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.users.getBatchUserImportStatus({ job_id: '82d52367-770d-4101-bbb7-e168d216704e' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `job_id` | `string` | Yes | ID that can be used to check the status and retrieve results for the batch import |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `imports` | `number \| null` | No | The stats on the number of items imported successfully |
-| `errors` | `number \| null` | No | Only included for failed imports. The stats on the number of items that failed to be imported |
-| `job` | `object \| null` | No | Information about the current state of the job |
-
-<AccordionGroup>
-<Accordion title="job full type">
-
-```ts
-{
-  id?: string | null,
-  status?: string | null,
-  created?: string | null,
-  finished?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getCreateUserStreamStatus
@@ -4730,26 +3945,6 @@ await corsair.fullstory.api.users.getBatchUserImportStatus({ job_id: '82d52367-7
 Get Stream Import Request Details.
 
 **Risk:** `read`
-
-```ts
-await corsair.fullstory.api.users.getCreateUserStreamStatus({ request_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `request_id` | `string` | Yes | The request ID for this asynchronous operation that can be used to query for status of this operation. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The Fullstory assigned user ID |
-
-
 
 ---
 
@@ -4761,60 +3956,6 @@ List Users (GET /v2/users).
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.users.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | No | The application-specific ID you've given to a user |
-| `email` | `string` | No | The email address associated with a user |
-| `display_name` | `string` | No | The nice-looking name for a user |
-| `is_identified` | `boolean` | No | Whether or not a user is anonymous or identified |
-| `page_token` | `string` | No | The token indicating the page of users to fetch. The same filter criteria should be supplied. This value should not be specified when requesting the first page of users. |
-| `include_schema` | `boolean` | No | Whether to include schemas in the response. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `results` | `object[] \| null` | No | The list of users that match the input filter criteria |
-| `total_records` | `string \| null` | No | The total number of users that matched the filter criteria |
-| `next_page_token` | `string \| null` | No | The token that can be used in a subsequent request with the same filter criteria to fetch the next page of users |
-| `app_url` | `string \| null` | No | A link to an anonymous segment in the Fullstory app containing these users. |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  id?: string | null,
-  uid?: string | null,
-  display_name?: string | null,
-  email?: string | null,
-  is_being_deleted?: boolean | null,
-  properties?: {
-  } | null,
-  schema?: {
-    properties?: {
-    } | null
-  } | null,
-  type_conflicts?: {
-    properties?: {
-    } | null
-  } | null,
-  app_url?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -4825,51 +3966,6 @@ Update User (POST /v2/users/&#123;id&#125;).
 
 **Risk:** `write`
 
-```ts
-await corsair.fullstory.api.users.update({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The Fullstory assigned user ID |
-| `uid` | `string` | No | The application-specific ID you've given to the user |
-| `display_name` | `string` | No | The nice-looking name for this user |
-| `email` | `string` | No | The email address associated with this user |
-| `properties` | `object` | No | Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores ("_"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected. |
-| `schema` | `object` | No | Optional schema declaration, to define the structure of the data and override Fullstory's default type inference. |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="schema full type">
-
-```ts
-{
-  properties?: {
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The Fullstory assigned user ID |
-
-
-
 ---
 
 ### upsert
@@ -4879,51 +3975,6 @@ await corsair.fullstory.api.users.update({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxs
 Create User (POST /v2/users).
 
 **Risk:** `write`
-
-```ts
-await corsair.fullstory.api.users.upsert({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idempotencyKey` | `string` | No | Optional header for making the request idempotent |
-| `uid` | `string` | No | The application-specific ID you've given to the user |
-| `display_name` | `string` | No | The nice-looking name for this user |
-| `email` | `string` | No | The email address associated with this user |
-| `properties` | `object` | No | Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores ("_"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected. |
-| `schema` | `object` | No | Optional schema declaration, to define the structure of the data and override Fullstory's default type inference. |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="schema full type">
-
-```ts
-{
-  properties?: {
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The Fullstory assigned user ID |
-
-
 
 ---
 
@@ -4937,57 +3988,6 @@ Create Endpoint (POST /webhooks/v1/endpoints).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.fullstory.api.webhooks.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string` | No | The URL that will receive the webhook events. |
-| `event_types` | `object[]` | No | The types of events that this endpoint should receive. This is an array of objects; each object has an `eventName` property indicating the kind of event. The object may also have a `subcategory` property: some kinds of events require a subcategory. |
-| `secret` | `string` | No | The shared secret that will be used to sign the events, so that the endpoint can [authenticate Fullstory](/overview#authentication-with-the-shared-secret). |
-
-<AccordionGroup>
-<Accordion title="event_types full type">
-
-```ts
-{
-  event_name?: string,
-  subcategory?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | A unique ID for the endpoint |
-| `created` | `string \| null` | No | The time when the endpoint was created |
-| `modified` | `string \| null` | No | The time when the endpoint was last modified |
-| `enabled` | `boolean \| null` | No | Whether or not this endpoint is active |
-| `url` | `string \| null` | No | The destination URL of this endpoint |
-| `event_types` | `object[] \| null` | No | A list of the event types that are currently configured to be sent to this endpoint |
-
-<AccordionGroup>
-<Accordion title="event_types full type">
-
-```ts
-{
-  event_name?: string | null,
-  subcategory?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### delete
@@ -4997,21 +3997,6 @@ await corsair.fullstory.api.webhooks.create({});
 Delete Endpoint (DELETE /webhooks/v1/endpoints/&#123;id&#125;).
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.fullstory.api.webhooks.delete({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the endpoint, as returned by the [Create Endpoint](../create-endpoint) or [List Endpoints](../list-endpoints) APIs. |
-
-
-
-**Output:** _empty object_
-
 
 ---
 
@@ -5023,43 +4008,6 @@ Get Endpoint (GET /webhooks/v1/endpoints/&#123;id&#125;).
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.webhooks.get({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the endpoint, as returned by the [Create Endpoint](../create-endpoint) or [List Endpoints](../list-endpoints) APIs. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | A unique ID for the endpoint |
-| `created` | `string \| null` | No | The time when the endpoint was created |
-| `modified` | `string \| null` | No | The time when the endpoint was last modified |
-| `enabled` | `boolean \| null` | No | Whether or not this endpoint is active |
-| `url` | `string \| null` | No | The destination URL of this endpoint |
-| `event_types` | `object[] \| null` | No | A list of the event types that are currently configured to be sent to this endpoint |
-
-<AccordionGroup>
-<Accordion title="event_types full type">
-
-```ts
-{
-  event_name?: string | null,
-  subcategory?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getSampleData
@@ -5069,40 +4017,6 @@ await corsair.fullstory.api.webhooks.get({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxs
 Get Sample Data (GET /webhooks/v1/event-types/&#123;event_name&#125;/sample).
 
 **Risk:** `read`
-
-```ts
-await corsair.fullstory.api.webhooks.getSampleData({ event_name: 'note.created' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `event_name` | `string` | Yes | — |
-| `subcategory` | `string` | No | — |
-| `version` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `event_name` | `string \| null` | No | — |
-| `version` | `number \| null` | No | — |
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5114,47 +4028,6 @@ List Endpoints (GET /webhooks/v1/endpoints).
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.webhooks.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pagination_token` | `string` | No | Optional pagination token, for retrieving further results after a previous page request. |
-| `limit` | `number` | No | Optional limit to the number of endpoints returned. If not specified, the max (100) endpoints are returned. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpoints` | `object[] \| null` | No | The list of endpoints, up to the limit. |
-| `next_pagination_token` | `string \| null` | No | If present, this pagination token can be supplied in a subsequent request to get the next batch of results. If not present, there are no further results. |
-
-<AccordionGroup>
-<Accordion title="endpoints full type">
-
-```ts
-{
-  id?: string | null,
-  created?: string | null,
-  modified?: string | null,
-  enabled?: boolean | null,
-  url?: string | null,
-  event_types?: {
-    event_name?: string | null,
-    subcategory?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### listEventSubcategories
@@ -5164,41 +4037,6 @@ await corsair.fullstory.api.webhooks.list({});
 List Event Subcategories.
 
 **Risk:** `read`
-
-```ts
-await corsair.fullstory.api.webhooks.listEventSubcategories({ event_name: 'note.created' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `event_name` | `string` | Yes | The name of an event type that has subcategories, as returned by the [List Event Types](../list-event-types) API. |
-| `pagination_token` | `string` | No | Optional pagination token, for retrieving further results after a previous page request. |
-| `limit` | `number` | No | Optional limit to the number of values returned. If not specified, the max (1000) values are returned. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subcategory_defs` | `object[] \| null` | No | The list of subcategory definitions, up to the requested limit. |
-| `next_pagination_token` | `string \| null` | No | If present, this pagination token can be supplied in a subsequent request to get the next batch of results. If not present, there are no further results. |
-
-<AccordionGroup>
-<Accordion title="subcategory_defs full type">
-
-```ts
-{
-  subcategory?: string | null,
-  display_name?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5210,34 +4048,6 @@ List Event Types (GET /webhooks/v1/event-types).
 
 **Risk:** `read`
 
-```ts
-await corsair.fullstory.api.webhooks.listEventTypes({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `event_defs` | `object[] \| null` | No | The list of event type definitions, up to the requested limit. |
-
-<AccordionGroup>
-<Accordion title="event_defs full type">
-
-```ts
-{
-  event_name?: string | null,
-  display_name?: string | null,
-  has_subcategories?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -5248,57 +4058,5 @@ Update Endpoint (POST /webhooks/v1/endpoints/&#123;id&#125;).
 
 **Risk:** `destructive`
 
-```ts
-await corsair.fullstory.api.webhooks.update({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the endpoint that is returned by the [Create Endpoint](../create-endpoint) or the [List Endpoints](../list-endpoints) API. |
-| `disabled` | `boolean` | No | If present and true, the given endpoint will be disabled and stop receiving events. Otherwise, the given endpoint will be enabled. |
-| `event_types` | `object[]` | No | The new set of event types that the endpoint should receive. If absent or an empty list, the set of events will not be changed. |
-| `url` | `string` | No | The new URL for the endpoint. Note that changing the URL also changes the ID of the endpoint. See the `id` property in the response for the endpoint's new ID. If absent or an empty string, the URL will not be changed. |
-| `secret` | `string` | No | The new secret for the endpoint used for signing payloads. If absent or an empty string, the secret will not be changed. |
-
-<AccordionGroup>
-<Accordion title="event_types full type">
-
-```ts
-{
-  event_name?: string,
-  subcategory?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | A unique ID for the endpoint |
-| `created` | `string \| null` | No | The time when the endpoint was created |
-| `modified` | `string \| null` | No | The time when the endpoint was last modified |
-| `enabled` | `boolean \| null` | No | Whether or not this endpoint is active |
-| `url` | `string \| null` | No | The destination URL of this endpoint |
-| `event_types` | `object[] \| null` | No | A list of the event types that are currently configured to be sent to this endpoint |
-
-<AccordionGroup>
-<Accordion title="event_types full type">
-
-```ts
-{
-  event_name?: string | null,
-  subcategory?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
+

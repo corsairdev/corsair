@@ -8,6 +8,10 @@ description: "API reference for the Amika plugin in Corsair: every `amika.api.*`
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 54 of Amika's 98 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Agent Credentials
 
 ### claude.check
@@ -3528,41 +3532,6 @@ Creates or updates a repository by repo_url: its setup script, image and environ
 
 **Risk:** `write`
 
-```ts
-await corsair.amika.api.repositories.upsert({ repo_url: 'https://github.com/acme/web-app', setup_script: 'pnpm install' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repo_url` | `string` | Yes | — |
-| `setup_script` | `string` | No | — |
-| `start_script` | `string` | No | — |
-| `sandbox_preset` | `string \| null` | No | — |
-| `sandbox_size` | `string \| null` | No | — |
-| `default_snapshot` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `org_id` | `string \| null` | No | — |
-| `user_id` | `string \| null \| null` | No | — |
-| `repo_url` | `string \| null` | No | — |
-| `setup_script` | `string \| null \| null` | No | — |
-| `start_script` | `string \| null \| null` | No | — |
-| `sandbox_preset` | `string \| null \| null` | No | — |
-| `sandbox_size` | `string \| null \| null` | No | — |
-| `default_snapshot` | `string \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-
-
-
 ---
 
 ## Rigs
@@ -3575,233 +3544,6 @@ Creates a rig: a devbox VM with a repo cloned, dependencies set up and agent cre
 
 **Risk:** `destructive`
 
-```ts
-await corsair.amika.api.rigs.create({
-	name: 'dev-rig',
-	repo_url: 'https://github.com/acme/web-app',
-	preset: 'coder',
-	size: 'a0.m',
-	agent_credentials: [{ kind: 'claude', name: 'team-claude' }],
-	env_vars: { NODE_ENV: 'development' },
-	auto_stop_interval: 30,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `repo_url` | `string` | No | — |
-| `git_url` | `string` | No | — |
-| `github_url` | `string` | No | — |
-| `branch` | `string` | No | — |
-| `new_branch_name` | `string` | No | — |
-| `provider` | `daytona \| e2b \| freestyle \| vercel \| instabox \| smol \| lume \| amika-hostd \| simulate` | No | — |
-| `host_id` | `string` | No | — |
-| `cloud_account_id` | `string` | No | Run the rig in this connected cloud account (by id). At most one of cloud_account_id, cloud_account_name, cloud_account_ref. Cannot be combined with host_id. |
-| `cloud_account_name` | `string` | No | Run the rig in the connected cloud account with this name; `amika` means Amika Cloud. `provider` narrows the name. |
-| `cloud_account_ref` | `string` | No | Run the rig in the connected cloud account with this id or name. |
-| `runtime` | `string` | No | With `host_id`, the host runtime to run the rig on (`smol`, `lume`). Omitted, the rig runs on its preset's default runtime on that host. Requires `host_id`. |
-| `resources` | `object` | No | With `host_id`, the rig's resources, in place of a named `size`: 1 to 16 vCPUs, at least 64 MiB of memory in whole MiB, and a disk of at least 1 GiB. Requires `host_id`, and cannot be combined with `size`. |
-| `auto_stop_interval` | `number` | No | — |
-| `auto_delete_interval` | `number` | No | — |
-| `amika_opencode_web` | `string \| number \| any \| null` | No | — |
-| `env_vars` | `Record<string, string>` | No | — |
-| `secret_env_vars` | `Record<string, string>` | No | — |
-| `disabled_repo_env_var_names` | `string[]` | No | — |
-| `setup_script_text` | `string` | No | — |
-| `skip_setup_script` | `boolean` | No | — |
-| `agent_credentials` | `object[]` | No | — |
-| `preset` | `coder \| coder-plus-docker \| macos-coder` | No | — |
-| `size` | `string` | No | Providerless sandbox size (for example `a0.m`). Legacy names such as `m` and `medium` are also accepted. The provider is inferred from `provider` or the server default; when omitted, the size defaults to that provider's medium tier. With `host_id`, names one of the host's own sizes instead; a host rig with neither `size` nor `resources` gets 4 vCPUs, 8 GiB of memory and a 20 GiB disk. |
-| `snapshot` | `string \| null` | No | — |
-| `integration_ids` | `string[]` | No | — |
-| `agent` | `claude \| codex` | No | — |
-| `github_auth_mode` | `pat \| app_token` | No | — |
-| `amika_api_key` | `object` | No | The Amika API key the rig gets as `AMIKA_API_KEY`. `{"mode": "new", "scope": "org"}` (default): a new organization key. `{"mode": "new", "scope": "user"}`: a new key for the calling user; a caller with no user cannot use it. `{"mode": "none"}`: no key, and `AMIKA_API_KEY` is not set. A new key is revoked when the rig is deleted. |
-
-<AccordionGroup>
-<Accordion title="resources full type">
-
-```ts
-{
-  vcpus: number,
-  memoryGib: number,
-  diskGib: number
-}
-```
-</Accordion>
-
-<Accordion title="agent_credentials full type">
-
-```ts
-{
-  kind: claude | codex,
-  name?: string,
-  type?: oauth | api_key,
-  none?: true
-}[]
-```
-</Accordion>
-
-<Accordion title="amika_api_key full type">
-
-```ts
-{
-  mode: new,
-  scope: org | user
-} | {
-  mode: none
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `user_id` | `string \| null \| null` | No | — |
-| `org_id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `provider` | `string \| null \| null` | No | — |
-| `provider_sandbox_id` | `string \| null \| null` | No | — |
-| `amika_opencode_web` | `string \| null \| null` | No | — |
-| `repo_name` | `string \| null \| null` | No | — |
-| `repo_provider` | `string \| null \| null` | No | — |
-| `repo_id` | `string \| null \| null` | No | — |
-| `repo_url` | `string \| null \| null` | No | — |
-| `branch` | `string \| null \| null` | No | — |
-| `commit_hash` | `string \| null \| null` | No | — |
-| `snapshot` | `string \| null \| null` | No | — |
-| `snapshot_name` | `string \| null \| null` | No | — |
-| `sandbox_preset` | `string \| null \| null` | No | — |
-| `sandbox_size` | `string \| null \| null` | No | — |
-| `sandbox_size_config` | `object \| null` | No | — |
-| `github_auth_mode` | `string \| null \| null` | No | — |
-| `github_credential_provisioned` | `boolean \| null \| null` | No | — |
-| `error_message` | `string \| null \| null` | No | — |
-| `current_session_id` | `string \| null \| null` | No | — |
-| `services` | `object[] \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `setup_status` | `string \| null \| null` | No | — |
-| `live_state_pending` | `boolean \| null` | No | — |
-| `urls_expire_at` | `string \| string \| any \| null \| null` | No | — |
-| `secret_names` | `string[] \| null` | No | — |
-| `mounted_secrets` | `object[] \| null` | No | — |
-| `resolved_agent_credentials` | `object[] \| null` | No | — |
-| `agent_credentials` | `object[] \| null` | No | — |
-| `created_by` | `object \| null` | No | — |
-| `agent_cwd` | `string \| null \| null` | No | — |
-| `ssh_key_status` | `string \| null` | No | — |
-| `origin` | `string \| null \| null` | No | — |
-| `host_id` | `string \| null \| null` | No | — |
-| `cloud_account` | `object \| null` | No | The org's connected cloud account the rig runs in, or null for Amika Cloud. |
-| `runtime` | `string \| null \| null` | No | — |
-| `os` | `string \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="sandbox_size_config full type">
-
-```ts
-{
-  name?: string | null | null,
-  vcpus?: number | null,
-  memoryGib?: number | null,
-  diskGib?: number | null,
-  diskGrowOnly?: boolean | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="services full type">
-
-```ts
-{
-  name?: string | null,
-  url?: string | null,
-  hostPort?: number | null,
-  containerPort?: number | null,
-  protocol?: string | null,
-  kind?: string | null
-}[] | null | null
-```
-</Accordion>
-
-<Accordion title="mounted_secrets full type">
-
-```ts
-{
-  name?: string | null,
-  scope?: string | null,
-  managed?: boolean | null,
-  credential_type?: string | null | null,
-  provider?: string | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="resolved_agent_credentials full type">
-
-```ts
-(
-  {
-    kind?: string | null,
-    outcome?: string | null,
-    name?: string | null,
-    type?: string | null,
-    source?: string | null
-  } | {
-    kind?: string | null,
-    outcome?: string | null,
-    reason?: string | null
-  }
-)[] | null
-```
-</Accordion>
-
-<Accordion title="agent_credentials full type">
-
-```ts
-{
-  kind?: string | null,
-  name?: string | null | null,
-  scope?: string | null | null,
-  credential_type?: string | null | null,
-  inject_target?: string | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="created_by full type">
-
-```ts
-{
-  name?: string | null | null,
-  email?: string | null | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="cloud_account full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### createSshSession
@@ -3811,33 +3553,6 @@ await corsair.amika.api.rigs.create({
 Opens a direct WebSocket SSH session to a rig and returns its connection details. Name the rig by id or name; `sandbox_by` says which (default: either).
 
 **Risk:** `write`
-
-```ts
-await corsair.amika.api.rigs.createSshSession({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `session_id` | `string \| null` | No | — |
-| `transport` | `string \| null` | No | — |
-| `connect_url` | `string \| null` | No | — |
-| `connect_credential` | `string \| null` | No | — |
-| `sandbox_id` | `string \| null` | No | — |
-| `ssh_user` | `string \| null` | No | — |
-| `host_public_key` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -3849,28 +3564,6 @@ Mints a single-use ticket for the web terminal of a rig. Name the rig by id or n
 
 **Risk:** `write`
 
-```ts
-await corsair.amika.api.rigs.createTerminalTicket({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticket` | `string \| null` | No | — |
-| `org_id` | `string \| null` | No | — |
-
-
-
 ---
 
 ### delete
@@ -3880,28 +3573,6 @@ await corsair.amika.api.rigs.createTerminalTicket({ id: 'dev-rig' });
 Deletes a rig and its disk. Anything not pushed or snapshotted is lost. A bare-metal rig is your own machine: only the rig and its SSH bridge state go, and the files and settings on the machine stay. With forget "true", Amika only drops its record when the host or provider can't be reached: the machine is left running, so confirm with the host or provider that it is gone. Name the rig by id or name; `by` says which (default: either).
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.amika.api.rigs.delete({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-| `forget` | `true \| false` | No | Delete Amika's record of the rig even if its host or provider cannot be reached to destroy the machine. The machine is left running. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean \| null` | No | — |
-
-
 
 ---
 
@@ -3913,162 +3584,6 @@ Reads one rig: status, setup status, provider, size, branch, services and timest
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.rigs.get({ id: 'dev-rig', by: 'name' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `user_id` | `string \| null \| null` | No | — |
-| `org_id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `provider` | `string \| null \| null` | No | — |
-| `provider_sandbox_id` | `string \| null \| null` | No | — |
-| `amika_opencode_web` | `string \| null \| null` | No | — |
-| `repo_name` | `string \| null \| null` | No | — |
-| `repo_provider` | `string \| null \| null` | No | — |
-| `repo_id` | `string \| null \| null` | No | — |
-| `repo_url` | `string \| null \| null` | No | — |
-| `branch` | `string \| null \| null` | No | — |
-| `commit_hash` | `string \| null \| null` | No | — |
-| `snapshot` | `string \| null \| null` | No | — |
-| `snapshot_name` | `string \| null \| null` | No | — |
-| `sandbox_preset` | `string \| null \| null` | No | — |
-| `sandbox_size` | `string \| null \| null` | No | — |
-| `sandbox_size_config` | `object \| null` | No | — |
-| `github_auth_mode` | `string \| null \| null` | No | — |
-| `github_credential_provisioned` | `boolean \| null \| null` | No | — |
-| `error_message` | `string \| null \| null` | No | — |
-| `current_session_id` | `string \| null \| null` | No | — |
-| `services` | `object[] \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `setup_status` | `string \| null \| null` | No | — |
-| `live_state_pending` | `boolean \| null` | No | — |
-| `urls_expire_at` | `string \| string \| any \| null \| null` | No | — |
-| `secret_names` | `string[] \| null` | No | — |
-| `mounted_secrets` | `object[] \| null` | No | — |
-| `resolved_agent_credentials` | `object[] \| null` | No | — |
-| `agent_credentials` | `object[] \| null` | No | — |
-| `created_by` | `object \| null` | No | — |
-| `agent_cwd` | `string \| null \| null` | No | — |
-| `ssh_key_status` | `string \| null` | No | — |
-| `origin` | `string \| null \| null` | No | — |
-| `host_id` | `string \| null \| null` | No | — |
-| `cloud_account` | `object \| null` | No | The org's connected cloud account the rig runs in, or null for Amika Cloud. |
-| `runtime` | `string \| null \| null` | No | — |
-| `os` | `string \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-| `hostname` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="sandbox_size_config full type">
-
-```ts
-{
-  name?: string | null | null,
-  vcpus?: number | null,
-  memoryGib?: number | null,
-  diskGib?: number | null,
-  diskGrowOnly?: boolean | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="services full type">
-
-```ts
-{
-  name?: string | null,
-  url?: string | null,
-  hostPort?: number | null,
-  containerPort?: number | null,
-  protocol?: string | null,
-  kind?: string | null
-}[] | null | null
-```
-</Accordion>
-
-<Accordion title="mounted_secrets full type">
-
-```ts
-{
-  name?: string | null,
-  scope?: string | null,
-  managed?: boolean | null,
-  credential_type?: string | null | null,
-  provider?: string | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="resolved_agent_credentials full type">
-
-```ts
-(
-  {
-    kind?: string | null,
-    outcome?: string | null,
-    name?: string | null,
-    type?: string | null,
-    source?: string | null
-  } | {
-    kind?: string | null,
-    outcome?: string | null,
-    reason?: string | null
-  }
-)[] | null
-```
-</Accordion>
-
-<Accordion title="agent_credentials full type">
-
-```ts
-{
-  kind?: string | null,
-  name?: string | null | null,
-  scope?: string | null | null,
-  credential_type?: string | null | null,
-  inject_target?: string | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="created_by full type">
-
-```ts
-{
-  name?: string | null | null,
-  email?: string | null | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="cloud_account full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getSlackConversation
@@ -4078,53 +3593,6 @@ await corsair.amika.api.rigs.get({ id: 'dev-rig', by: 'name' });
 Reads the Slack thread a Slack-made rig belongs to.
 
 **Risk:** `read`
-
-```ts
-await corsair.amika.api.rigs.getSlackConversation({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `conversation` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="conversation full type">
-
-```ts
-{
-  conversation_id?: string | null,
-  team_id?: string | null,
-  team_name?: string | null | null,
-  channel_id?: string | null,
-  channel_name?: string | null | null,
-  thread_id?: string | null,
-  status?: string | null | null,
-  agent_name?: string | null | null,
-  messages?: {
-    id?: string | null,
-    author?: string | null,
-    direction?: string | null,
-    contents?: string | null,
-    occurred_at?: string | string | null,
-    is_error?: boolean | null
-  }[] | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4136,41 +3604,6 @@ Lists Slack metadata (team, channel, thread) for the organization's Slack-made r
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.rigs.getSlackMetadata({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `metadata` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```ts
-Record<string, {
-  conversation_id?: string | null | null,
-  team_id?: string | null,
-  team_name?: string | null | null,
-  team_icon_url?: string | null | null,
-  channel_id?: string | null,
-  channel_name?: string | null | null,
-  thread_id?: string | null,
-  preview?: string | null | null,
-  status?: string | null | null,
-  agent_name?: string | null | null
-}> | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -4180,116 +3613,6 @@ Record<string, {
 Lists the organization's rigs (isolated devbox VMs for coding agents) with their status, provider and size.
 
 **Risk:** `read`
-
-```ts
-await corsair.amika.api.rigs.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `host_id` | `string` | No | If set, only return rigs on this one of the organization's own hosts. |
-| `live_state` | `true \| false` | No | Set to `false` to skip reading each active rig's live state from its provider. Statuses are then derived from stored state, and rows whose status is unconfirmed carry `live_state_pending: true`. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  user_id?: string | null | null,
-  org_id?: string | null,
-  name?: string | null,
-  provider?: string | null | null,
-  provider_sandbox_id?: string | null | null,
-  amika_opencode_web?: string | null | null,
-  repo_name?: string | null | null,
-  repo_provider?: string | null | null,
-  repo_id?: string | null | null,
-  repo_url?: string | null | null,
-  branch?: string | null | null,
-  commit_hash?: string | null | null,
-  snapshot?: string | null | null,
-  snapshot_name?: string | null | null,
-  sandbox_preset?: string | null | null,
-  sandbox_size?: string | null | null,
-  sandbox_size_config?: {
-    name?: string | null | null,
-    vcpus?: number | null,
-    memoryGib?: number | null,
-    diskGib?: number | null,
-    diskGrowOnly?: boolean | null
-  } | null | null,
-  github_auth_mode?: string | null | null,
-  github_credential_provisioned?: boolean | null | null,
-  error_message?: string | null | null,
-  current_session_id?: string | null | null,
-  services?: {
-    name?: string | null,
-    url?: string | null,
-    hostPort?: number | null,
-    containerPort?: number | null,
-    protocol?: string | null,
-    kind?: string | null
-  }[] | null | null,
-  status?: string | null,
-  setup_status?: string | null | null,
-  live_state_pending?: boolean | null,
-  urls_expire_at?: string | string | any | null | null,
-  secret_names?: string[] | null,
-  mounted_secrets?: {
-    name?: string | null,
-    scope?: string | null,
-    managed?: boolean | null,
-    credential_type?: string | null | null,
-    provider?: string | null | null
-  }[] | null,
-  resolved_agent_credentials?: (
-    {
-      kind?: string | null,
-      outcome?: string | null,
-      name?: string | null,
-      type?: string | null,
-      source?: string | null
-    } | {
-      kind?: string | null,
-      outcome?: string | null,
-      reason?: string | null
-    }
-  )[] | null,
-  agent_credentials?: {
-    kind?: string | null,
-    name?: string | null | null,
-    scope?: string | null | null,
-    credential_type?: string | null | null,
-    inject_target?: string | null | null
-  }[] | null,
-  created_by?: {
-    name?: string | null | null,
-    email?: string | null | null
-  } | null | null,
-  agent_cwd?: string | null | null,
-  ssh_key_status?: string | null,
-  origin?: string | null | null,
-  host_id?: string | null | null,
-  cloud_account?: {
-    id?: string | null,
-    name?: string | null
-  } | null | null,
-  runtime?: string | null | null,
-  os?: string | null | null,
-  created_at?: string | string | null,
-  updated_at?: string | string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -4301,36 +3624,6 @@ Lists the MCP integrations (Sentry, Linear, Pylon) attached to a rig at creation
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.rigs.listIntegrations({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  sandbox_id?: string | null,
-  name?: string | null,
-  mcp_server_type?: string | null,
-  mcp_server_url?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### listLifecycleEvents
@@ -4340,44 +3633,6 @@ await corsair.amika.api.rigs.listIntegrations({ id: 'dev-rig' });
 Reads the control-plane event feed of a rig: created, setup steps, started, stopped, errors. Name the rig by id or name; `sandbox_by` says which (default: either).
 
 **Risk:** `read`
-
-```ts
-await corsair.amika.api.rigs.listLifecycleEvents({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `events` | `object[] \| null` | No | — |
-| `count` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="events full type">
-
-```ts
-{
-  id?: string | null,
-  run_kind?: string | null,
-  step?: string | null,
-  status?: string | null,
-  detail?: string | null | null,
-  created_at?: string | string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4389,46 +3644,6 @@ Exposes a port of a rig as a named service with its own http or https URL (a dev
 
 **Risk:** `write`
 
-```ts
-await corsair.amika.api.rigs.services.create({
-	id: 'dev-rig',
-	name: 'web',
-	port: 3000,
-	url_scheme: 'https',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-| `name` | `string` | Yes | Service name: a single DNS label, unique per sandbox. |
-| `port` | `number` | Yes | Container port the service listens on. |
-| `url_scheme` | `http \| https` | Yes | URL scheme the gateway serves the service over. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null \| null` | No | — |
-| `sandbox_id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `port` | `number \| null` | No | — |
-| `url_scheme` | `string \| null \| null` | No | — |
-| `protocol` | `string \| null` | No | — |
-| `url` | `string \| null \| null` | No | — |
-| `host_port` | `number \| null \| null` | No | — |
-| `source` | `string \| null` | No | — |
-| `kind` | `string \| null` | No | — |
-| `created_at` | `string \| string \| any \| null \| null` | No | — |
-| `updated_at` | `string \| string \| any \| null \| null` | No | — |
-
-
-
 ---
 
 ### services.createToken
@@ -4438,33 +3653,6 @@ await corsair.amika.api.rigs.services.create({
 Mints an access token for a service of a rig that runs on your own host, for calling it from a script.
 
 **Risk:** `write`
-
-```ts
-await corsair.amika.api.rigs.services.createToken({ id: 'dev-rig', ref: 'web' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `ref` | `string` | Yes | Service reference: its name (default) or row id. Use `by` to choose. |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the service `{ref}`: name (default), id, or ref/name_or_id (matches either; rejects ambiguity). |
-| `ttl_seconds` | `number` | No | How long the token lives, in seconds: 1 to 86400. Defaults to an hour. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string \| null` | No | The service's address on the rig's host, ending in `/`. It carries no credential. |
-| `header` | `string \| null` | No | The request header the token goes in, as `Bearer <token>`. |
-| `token` | `string \| null` | No | — |
-| `expires_at` | `string \| string \| null` | No | — |
-
-
 
 ---
 
@@ -4476,29 +3664,6 @@ Removes a live service from a rig; its URL stops answering.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.amika.api.rigs.services.delete({ id: 'dev-rig', ref: 'web' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `ref` | `string` | Yes | Service reference: its name (default) or row id. Use `by` to choose. |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the service `{ref}`: name (default), id, or ref/name_or_id (matches either; rejects ambiguity). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
-
-
-
 ---
 
 ### services.list
@@ -4508,49 +3673,6 @@ await corsair.amika.api.rigs.services.delete({ id: 'dev-rig', ref: 'web' });
 Lists the live services of a rig: name, port and the URL that reaches it. Name the rig by id or name; `sandbox_by` says which (default: either).
 
 **Risk:** `read`
-
-```ts
-await corsair.amika.api.rigs.services.list({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id?: string | null | null,
-  sandbox_id?: string | null,
-  name?: string | null,
-  port?: number | null,
-  url_scheme?: string | null | null,
-  protocol?: string | null,
-  url?: string | null | null,
-  host_port?: number | null | null,
-  source?: string | null,
-  kind?: string | null,
-  created_at?: string | string | any | null | null,
-  updated_at?: string | string | any | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4562,49 +3684,6 @@ Replaces a live service on a rig: its name, port and URL scheme.
 
 **Risk:** `write`
 
-```ts
-await corsair.amika.api.rigs.services.replace({
-	id: 'dev-rig',
-	ref: 'web',
-	name: 'web',
-	port: 5173,
-	url_scheme: 'https',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `ref` | `string` | Yes | Service reference: its name (default) or row id. Use `by` to choose. |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the service `{ref}`: name (default), id, or ref/name_or_id (matches either; rejects ambiguity). |
-| `name` | `string` | Yes | Service name: a single DNS label, unique per sandbox. |
-| `port` | `number` | Yes | Container port the service listens on. |
-| `url_scheme` | `http \| https` | Yes | URL scheme the gateway serves the service over. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null \| null` | No | — |
-| `sandbox_id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `port` | `number \| null` | No | — |
-| `url_scheme` | `string \| null \| null` | No | — |
-| `protocol` | `string \| null` | No | — |
-| `url` | `string \| null \| null` | No | — |
-| `host_port` | `number \| null \| null` | No | — |
-| `source` | `string \| null` | No | — |
-| `kind` | `string \| null` | No | — |
-| `created_at` | `string \| string \| any \| null \| null` | No | — |
-| `updated_at` | `string \| string \| any \| null \| null` | No | — |
-
-
-
 ---
 
 ### sessions.create
@@ -4614,55 +3693,6 @@ await corsair.amika.api.rigs.services.replace({
 Creates a new, empty agent session on a rig for the named agent (no message is sent). Name the rig by id or name; `sandbox_by` says which (default: either).
 
 **Risk:** `write`
-
-```ts
-await corsair.amika.api.rigs.sessions.create({ id: 'dev-rig', agent_name: 'claude' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-| `agent_name` | `string` | Yes | — |
-| `metadata` | `Record<string, any \| null>` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `session_id` | `string \| null` | No | — |
-| `sandbox_id` | `string \| null` | No | — |
-| `sandbox_name` | `string \| null \| null` | No | — |
-| `agent` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `preview` | `string \| null \| null` | No | — |
-| `model` | `string \| null \| null` | No | — |
-| `effort` | `string \| null \| null` | No | — |
-| `started_at` | `string \| string \| null` | No | — |
-| `ended_at` | `string \| string \| any \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-| `messages` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="messages full type">
-
-```ts
-{
-  role?: string | null,
-  content?: string | null,
-  timestamp?: string | null,
-  is_error?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4674,54 +3704,6 @@ Reads one agent session on a rig by its session id.
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.rigs.sessions.get({ id: 'dev-rig', sessionId: 'ses_01M82A4T5Y7XG1F0Q9W3E8R2KD' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sessionId` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `session_id` | `string \| null` | No | — |
-| `sandbox_id` | `string \| null` | No | — |
-| `sandbox_name` | `string \| null \| null` | No | — |
-| `agent` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `preview` | `string \| null \| null` | No | — |
-| `model` | `string \| null \| null` | No | — |
-| `effort` | `string \| null \| null` | No | — |
-| `started_at` | `string \| string \| null` | No | — |
-| `ended_at` | `string \| string \| any \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-| `messages` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="messages full type">
-
-```ts
-{
-  role?: string | null,
-  content?: string | null,
-  timestamp?: string | null,
-  is_error?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### sessions.getLatest
@@ -4731,53 +3713,6 @@ await corsair.amika.api.rigs.sessions.get({ id: 'dev-rig', sessionId: 'ses_01M82
 Reads the most recent agent session on a rig. Name the rig by id or name; `sandbox_by` says which (default: either).
 
 **Risk:** `read`
-
-```ts
-await corsair.amika.api.rigs.sessions.getLatest({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `session_id` | `string \| null` | No | — |
-| `sandbox_id` | `string \| null` | No | — |
-| `sandbox_name` | `string \| null \| null` | No | — |
-| `agent` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `preview` | `string \| null \| null` | No | — |
-| `model` | `string \| null \| null` | No | — |
-| `effort` | `string \| null \| null` | No | — |
-| `started_at` | `string \| string \| null` | No | — |
-| `ended_at` | `string \| string \| any \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-| `messages` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="messages full type">
-
-```ts
-{
-  role?: string | null,
-  content?: string | null,
-  timestamp?: string | null,
-  is_error?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4789,55 +3724,6 @@ Lists the agent sessions on one rig. Name the rig by id or name; `sandbox_by` sa
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.rigs.sessions.list({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-| `status` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `offset` | `number \| null` | No | — |
-| `agent_name` | `string` | No | — |
-| `exclude_source` | `string` | No | — |
-| `source` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sessions` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="sessions full type">
-
-```ts
-{
-  id?: string | null,
-  sandbox_id?: string | null,
-  org_id?: string | null,
-  agent_name?: string | null,
-  status?: string | null,
-  started_at?: string | string | null,
-  ended_at?: string | string | any | null | null,
-  metadata?: Record<string, any | null> | null,
-  preview?: string | null | null,
-  created_at?: string | string | null,
-  updated_at?: string | string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### sessions.update
@@ -4847,60 +3733,6 @@ await corsair.amika.api.rigs.sessions.list({ id: 'dev-rig' });
 Updates an agent session on a rig: its status or metadata.
 
 **Risk:** `write`
-
-```ts
-await corsair.amika.api.rigs.sessions.update({
-	id: 'dev-rig',
-	sessionId: 'ses_01M82A4T5Y7XG1F0Q9W3E8R2KD',
-	metadata: { ticket: 'ENG-142' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `sessionId` | `string` | Yes | — |
-| `sandbox_by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-| `status` | `active \| completed \| failed` | No | — |
-| `metadata` | `Record<string, any \| null>` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `session_id` | `string \| null` | No | — |
-| `sandbox_id` | `string \| null` | No | — |
-| `sandbox_name` | `string \| null \| null` | No | — |
-| `agent` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `preview` | `string \| null \| null` | No | — |
-| `model` | `string \| null \| null` | No | — |
-| `effort` | `string \| null \| null` | No | — |
-| `started_at` | `string \| string \| null` | No | — |
-| `ended_at` | `string \| string \| any \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-| `messages` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="messages full type">
-
-```ts
-{
-  role?: string | null,
-  content?: string | null,
-  timestamp?: string | null,
-  is_error?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4912,28 +3744,6 @@ Starts a stopped rig. On a VM rig, files in the home folder are kept and /tmp is
 
 **Risk:** `destructive`
 
-```ts
-await corsair.amika.api.rigs.start({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-| `skip_start_script` | `true \| false` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean \| null` | No | — |
-
-
-
 ---
 
 ### stop
@@ -4943,27 +3753,6 @@ await corsair.amika.api.rigs.start({ id: 'dev-rig' });
 Stops a running rig so it stops billing for compute. On a VM rig, files in the home folder are kept and /tmp is cleared when it starts again, so keep work in the home folder. On a bare-metal rig only the SSH bridge stops: the machine keeps running and its files, /tmp included, stay as they are. Name the rig by id or name; `by` says which (default: either).
 
 **Risk:** `write`
-
-```ts
-await corsair.amika.api.rigs.stop({ id: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the sandbox `{id}` path param: ref/name_or_id (default; matches an id or a name and rejects an ambiguous match with 409 `resource_ref_ambiguous`), name, or id. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean \| null` | No | — |
-
-
 
 ---
 
@@ -4977,36 +3766,6 @@ Stores a generic secret in the Amika vault (user or organization scope) for inje
 
 **Risk:** `write`
 
-```ts
-await corsair.amika.api.secrets.create({ name: 'STRIPE_TEST_KEY', value: 'sk_test_123', scope: 'org' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `value` | `string` | Yes | — |
-| `scope` | `user \| org` | No | — |
-| `description` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `org_id` | `string \| null` | No | — |
-| `user_id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null \| null` | No | — |
-| `scope` | `string \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-
-
-
 ---
 
 ### delete
@@ -5016,26 +3775,6 @@ await corsair.amika.api.secrets.create({ name: 'STRIPE_TEST_KEY', value: 'sk_tes
 Deletes a generic secret from the vault.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.amika.api.secrets.delete({ id: 'sec_01M82F4G6J8L0N2Q4S6U8W0Y2A' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
-
-
 
 ---
 
@@ -5047,34 +3786,6 @@ Lists the generic secrets the caller can see (names and scopes, never values).
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.secrets.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  org_id?: string | null,
-  user_id?: string | null,
-  name?: string | null,
-  description?: string | null | null,
-  scope?: string | null,
-  created_at?: string | string | null,
-  updated_at?: string | string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### sshPublicKeys.delete
@@ -5084,26 +3795,6 @@ await corsair.amika.api.secrets.list({});
 Deletes one of the caller's SSH public keys.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.amika.api.secrets.sshPublicKeys.delete({ id: 'sshkey_01M82G5H7K9M1P3R5T7V9X1Z3B' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
-
-
 
 ---
 
@@ -5115,30 +3806,6 @@ Lists the caller's SSH public keys.
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.secrets.sshPublicKeys.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  public_key?: string | null,
-  scope?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### sshPublicKeys.upsert
@@ -5149,30 +3816,6 @@ Adds or replaces one of the caller's SSH public keys, used for rig SSH and edito
 
 **Risk:** `write`
 
-```ts
-await corsair.amika.api.secrets.sshPublicKeys.upsert({ name: 'laptop', public_key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyOnly laptop' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `public_key` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `public_key` | `string \| null` | No | — |
-| `scope` | `string \| null` | No | — |
-
-
-
 ---
 
 ### update
@@ -5182,37 +3825,6 @@ await corsair.amika.api.secrets.sshPublicKeys.upsert({ name: 'laptop', public_ke
 Updates a generic secret: its value, name or scope.
 
 **Risk:** `write`
-
-```ts
-await corsair.amika.api.secrets.update({ id: 'sec_01M82F4G6J8L0N2Q4S6U8W0Y2A', value: 'sk_test_456' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | No | — |
-| `value` | `string` | No | — |
-| `scope` | `user \| org` | No | — |
-| `description` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `org_id` | `string \| null` | No | — |
-| `user_id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null \| null` | No | — |
-| `scope` | `string \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-
-
 
 ---
 
@@ -5226,62 +3838,6 @@ Adds a service definition to a repository: a named set of ports every rig of tha
 
 **Risk:** `write`
 
-```ts
-await corsair.amika.api.serviceDefinitions.create({
-	repo_url: 'https://github.com/acme/web-app',
-	name: 'web',
-	ports: [{ port: 3000, url_scheme: 'https' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repo_url` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `ports` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="ports full type">
-
-```ts
-{
-  port: number,
-  protocol?: tcp | udp,
-  url_scheme?: http | https | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `ports` | `object[] \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="ports full type">
-
-```ts
-{
-  port?: number | null,
-  protocol?: string | null,
-  url_scheme?: string | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### delete
@@ -5292,26 +3848,6 @@ Deletes a service definition from a repository.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.amika.api.serviceDefinitions.delete({ id: 'svcdef_01M82H6J8L0N2Q4S6U8W0Y2A4C' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
-
-
-
 ---
 
 ### update
@@ -5321,62 +3857,6 @@ await corsair.amika.api.serviceDefinitions.delete({ id: 'svcdef_01M82H6J8L0N2Q4S
 Updates a repository's service definition: its name and ports.
 
 **Risk:** `write`
-
-```ts
-await corsair.amika.api.serviceDefinitions.update({
-	id: 'svcdef_01M82H6J8L0N2Q4S6U8W0Y2A4C',
-	name: 'web',
-	ports: [{ port: 5173, url_scheme: 'https' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `ports` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="ports full type">
-
-```ts
-{
-  port: number,
-  protocol?: tcp | udp,
-  url_scheme?: http | https | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `ports` | `object[] \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="ports full type">
-
-```ts
-{
-  port?: number | null,
-  protocol?: string | null,
-  url_scheme?: string | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5390,50 +3870,6 @@ Lists the live services across the organization's rigs.
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.services.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sandbox_id` | `string` | No | Only this sandbox's services, by sandbox id. |
-| `sandbox_name` | `string` | No | Only this sandbox's services, by sandbox name. |
-| `sandbox_ref` | `string` | No | Only this sandbox's services, by id or name (rejected if both match). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id?: string | null | null,
-  sandbox_id?: string | null,
-  name?: string | null,
-  port?: number | null,
-  url_scheme?: string | null | null,
-  protocol?: string | null,
-  url?: string | null | null,
-  host_port?: number | null | null,
-  source?: string | null,
-  kind?: string | null,
-  created_at?: string | string | any | null | null,
-  updated_at?: string | string | any | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ## Slack
@@ -5446,27 +3882,6 @@ Deletes one Slack channel's defaults; it falls back to the workspace defaults.
 
 **Risk:** `destructive`
 
-```ts
-await corsair.amika.api.slack.channelSettings.delete({ slack_team_id: 'T0123456', slack_channel_id: 'C0123456' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slack_team_id` | `string` | Yes | — |
-| `slack_channel_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
-
-
-
 ---
 
 ### channelSettings.list
@@ -5476,53 +3891,6 @@ await corsair.amika.api.slack.channelSettings.delete({ slack_team_id: 'T0123456'
 Lists per-channel Slack defaults and the channels the Amika bot has seen recently.
 
 **Risk:** `read`
-
-```ts
-await corsair.amika.api.slack.channelSettings.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `settings` | `object[] \| null` | No | — |
-| `seen_channels` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="settings full type">
-
-```ts
-{
-  org_id?: string | null,
-  slack_team_id?: string | null,
-  slack_channel_id?: string | null,
-  repository_id?: string | null | null,
-  agent_name?: string | null | null,
-  system_prompt?: string | null | null,
-  created_at?: string | string | null,
-  updated_at?: string | string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="seen_channels full type">
-
-```ts
-{
-  slack_team_id?: string | null,
-  slack_team_name?: string | null | null,
-  slack_channel_id?: string | null,
-  slack_channel_name?: string | null | null,
-  last_seen_at?: string | string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5534,42 +3902,6 @@ Sets the repository, agent and system prompt one Slack channel uses.
 
 **Risk:** `write`
 
-```ts
-await corsair.amika.api.slack.channelSettings.set({
-	slack_team_id: 'T0123456',
-	slack_channel_id: 'C0123456',
-	repository_id: 'repo_01M82E3F5H7K9M1P3R5T7V9X1Z',
-	agent_name: 'claude',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `slack_team_id` | `string` | Yes | — |
-| `slack_channel_id` | `string` | Yes | — |
-| `repository_id` | `string \| null` | No | — |
-| `agent_name` | `claude \| codex \| null` | No | — |
-| `system_prompt` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `org_id` | `string \| null` | No | — |
-| `slack_team_id` | `string \| null` | No | — |
-| `slack_channel_id` | `string \| null` | No | — |
-| `repository_id` | `string \| null \| null` | No | — |
-| `agent_name` | `string \| null \| null` | No | — |
-| `system_prompt` | `string \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-
-
-
 ---
 
 ### settings.get
@@ -5580,26 +3912,6 @@ Reads the organization's Slack defaults: repository, agent and system prompt. 40
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.slack.settings.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `org_id` | `string \| null` | No | — |
-| `repository_id` | `string \| null \| null` | No | — |
-| `agent_name` | `string \| null \| null` | No | — |
-| `system_prompt` | `string \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-
-
-
 ---
 
 ### settings.set
@@ -5609,33 +3921,6 @@ await corsair.amika.api.slack.settings.get({});
 Sets the organization's Slack defaults: the repository and agent a new Slack thread uses, and an optional system prompt.
 
 **Risk:** `write`
-
-```ts
-await corsair.amika.api.slack.settings.set({ repository_id: 'repo_01M82E3F5H7K9M1P3R5T7V9X1Z', agent_name: 'claude', system_prompt: 'Open a pull request for every change.' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repository_id` | `string \| null` | Yes | — |
-| `agent_name` | `claude \| codex \| null` | Yes | — |
-| `system_prompt` | `string \| null` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `org_id` | `string \| null` | No | — |
-| `repository_id` | `string \| null \| null` | No | — |
-| `agent_name` | `string \| null \| null` | No | — |
-| `system_prompt` | `string \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-
-
 
 ---
 
@@ -5649,72 +3934,6 @@ Starts capturing a snapshot of a running rig (sandbox_ref names it). mode scrub_
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.amika.api.snapshots.create({
-	name: 'app-base',
-	sandbox_ref: 'dev-rig',
-	mode: 'scrub_and_delete',
-	description: 'web-app with deps installed',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sandbox_id` | `string` | No | Source sandbox, by id. |
-| `sandbox_name` | `string` | No | Source sandbox, by name. |
-| `sandbox_ref` | `string` | No | Source sandbox, by id or name; rejected if both match. |
-| `name` | `string` | Yes | — |
-| `description` | `string` | No | — |
-| `mode` | `scrub_and_delete \| full` | No | scrub_and_delete (default): remove Amika-injected secrets (credential files + injected env vars) from the sandbox, capture the snapshot from the clean filesystem, then delete the source sandbox. full: capture everything as-is — including secrets — and keep the sandbox running. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `snapshot` | `string \| null` | No | — |
-| `provider` | `string \| null` | No | — |
-| `host_id` | `string \| null \| null` | No | — |
-| `cloud_account_id` | `string \| null \| null` | No | — |
-| `description` | `string \| null \| null` | No | — |
-| `source_sandbox_id` | `string \| null \| null` | No | — |
-| `source_sandbox_name` | `string \| null \| null` | No | — |
-| `repository_id` | `string \| null \| null` | No | — |
-| `repository_url` | `string \| null \| null` | No | — |
-| `base_snapshot` | `string \| null \| null` | No | — |
-| `sandbox_preset` | `string \| null \| null` | No | — |
-| `sandbox_size` | `string \| null \| null` | No | — |
-| `capture_mode` | `string \| null \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `error_message` | `string \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-| `daytona` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="daytona full type">
-
-```ts
-{
-  name?: string | null,
-  state?: string | null,
-  imageName?: string | null,
-  cpu?: number | null,
-  memory?: number | null,
-  disk?: number | null,
-  createdAt?: string | string | null,
-  updatedAt?: string | string | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### delete
@@ -5724,27 +3943,6 @@ await corsair.amika.api.snapshots.create({
 Deletes a snapshot by name (default) or id. Rigs can no longer boot from it.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.amika.api.snapshots.delete({ ref: 'app-base' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ref` | `string` | Yes | Snapshot reference: its fully-qualified name (default) or row id. Use the `by` query param to choose. |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the reference: name (default), id, or ref/name_or_id (matches either; rejects ambiguity). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
-
-
 
 ---
 
@@ -5756,63 +3954,6 @@ Reads one snapshot by name (default) or id: status, source rig and size.
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.snapshots.get({ ref: 'app-base' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ref` | `string` | Yes | Snapshot reference: its fully-qualified name (default) or row id. Use the `by` query param to choose. |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret the reference: name (default), id, or ref/name_or_id (matches either; rejects ambiguity). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `snapshot` | `string \| null` | No | — |
-| `provider` | `string \| null` | No | — |
-| `host_id` | `string \| null \| null` | No | — |
-| `cloud_account_id` | `string \| null \| null` | No | — |
-| `description` | `string \| null \| null` | No | — |
-| `source_sandbox_id` | `string \| null \| null` | No | — |
-| `source_sandbox_name` | `string \| null \| null` | No | — |
-| `repository_id` | `string \| null \| null` | No | — |
-| `repository_url` | `string \| null \| null` | No | — |
-| `base_snapshot` | `string \| null \| null` | No | — |
-| `sandbox_preset` | `string \| null \| null` | No | — |
-| `sandbox_size` | `string \| null \| null` | No | — |
-| `capture_mode` | `string \| null \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `error_message` | `string \| null \| null` | No | — |
-| `created_at` | `string \| string \| null` | No | — |
-| `updated_at` | `string \| string \| null` | No | — |
-| `daytona` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="daytona full type">
-
-```ts
-{
-  name?: string | null,
-  state?: string | null,
-  imageName?: string | null,
-  cpu?: number | null,
-  memory?: number | null,
-  disk?: number | null,
-  createdAt?: string | string | null,
-  updatedAt?: string | string | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -5823,67 +3964,6 @@ Lists snapshots captured from rigs (reusable base images new rigs can boot from)
 
 **Risk:** `read`
 
-```ts
-await corsair.amika.api.snapshots.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `repository_id` | `string` | No | If set, only return snapshots taken from sandboxes attached to this repository. |
-| `source_sandbox_id` | `string` | No | If set, only return snapshots captured from this sandbox, by sandbox id. An id that names no sandbox returns an empty list. |
-| `source_sandbox_name` | `string` | No | If set, only return snapshots captured from this sandbox, by sandbox name. 404 when no sandbox has the name. |
-| `source_sandbox_ref` | `string` | No | If set, only return snapshots captured from this sandbox, by id or name. 404 when neither matches; 409 `resource_ref_ambiguous` when the value is one sandbox's id and another's name. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id?: string | null,
-  snapshot?: string | null,
-  provider?: string | null,
-  host_id?: string | null | null,
-  cloud_account_id?: string | null | null,
-  description?: string | null | null,
-  source_sandbox_id?: string | null | null,
-  source_sandbox_name?: string | null | null,
-  repository_id?: string | null | null,
-  repository_url?: string | null | null,
-  base_snapshot?: string | null | null,
-  sandbox_preset?: string | null | null,
-  sandbox_size?: string | null | null,
-  capture_mode?: string | null | null,
-  state?: string | null,
-  error_message?: string | null | null,
-  created_at?: string | string | null,
-  updated_at?: string | string | null,
-  daytona?: {
-    name?: string | null,
-    state?: string | null,
-    imageName?: string | null,
-    cpu?: number | null,
-    memory?: number | null,
-    disk?: number | null,
-    createdAt?: string | string | null,
-    updatedAt?: string | string | null
-  } | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### previewScrub
@@ -5893,29 +3973,6 @@ await corsair.amika.api.snapshots.list({});
 Previews which injected secrets a scrub_and_delete snapshot of a rig would remove.
 
 **Risk:** `read`
-
-```ts
-await corsair.amika.api.snapshots.previewScrub({ sandbox: 'dev-rig' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sandbox` | `string` | No | The sandbox whose injected secrets would be scrubbed. |
-| `by` | `name \| id \| ref \| name_or_id` | No | How to interpret `sandbox`: name (default), id, or ref/name_or_id (matches either; rejects ambiguity). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `files` | `string[] \| null` | No | — |
-| `restored_files` | `string[] \| null` | No | — |
-| `env_vars` | `string[] \| null` | No | — |
-
-
 
 ---
 

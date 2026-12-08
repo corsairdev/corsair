@@ -8,6 +8,10 @@ description: "API reference for the HeyReach plugin in Corsair: every `heyreach.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 78 of HeyReach's 99 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Account
 
 ### checkKey
@@ -4346,43 +4350,6 @@ Assign voices to many senders in one call. All or nothing: one invalid entry rej
 
 **Risk:** `destructive`
 
-```ts
-await corsair.heyreach.api.voice.bulkCommit({
-	assignments: [{ accountId: 123 }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `assignments` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="assignments full type">
-
-```ts
-{
-  accountId: number,
-  predefinedVoiceId?: number | null,
-  customVoiceId?: number | null,
-  elevenLabsVoiceId?: string | null,
-  genderOverride?: UNKNOWN | MALE | FEMALE | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### getElevenLabsConnection
@@ -4392,36 +4359,6 @@ await corsair.heyreach.api.voice.bulkCommit({
 The workspace's ElevenLabs connection: its status, the last four characters of the key, when the library was last synced and how many imported voices it offers. Read-only: a key is connected in the app, and the key itself is never returned. Answers `200` with `isConnected` false when no key is connected, and also works while ElevenLabs voices are not enabled for the workspace.
 
 **Risk:** `read`
-
-```ts
-await corsair.heyreach.api.voice.getElevenLabsConnection({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `isConnected` | `boolean \| null` | No | — |
-| `status` | `string \| null \| null` | No | Null while not connected. |
-| `keyLast4` | `string \| null \| null` | No | — |
-| `statusReasonCode` | `string \| null \| null` | No | — |
-| `statusChangedAt` | `string \| null \| null` | No | — |
-| `lastValidatedAt` | `string \| null \| null` | No | — |
-| `ttsVerifiedAt` | `string \| null \| null` | No | — |
-| `lastSyncedAt` | `string \| null \| null` | No | — |
-| `voiceCount` | `number \| null` | No | Imported voices offered for assignment; 0 while not connected. |
-| `libraryTruncated` | `boolean \| null` | No | — |
-| `sendersUsingElevenLabsVoices` | `number \| null` | No | Senders of the workspace assigned an ElevenLabs voice; reported also while disconnected. |
-| `accountTier` | `string \| null \| null` | No | — |
-| `isFreeTier` | `boolean \| null` | No | — |
-| `characterLimit` | `number \| null \| null` | No | — |
-| `characterCount` | `number \| null \| null` | No | — |
-| `concurrencyLimit` | `number \| null \| null` | No | Null while not connected. |
-
-
 
 ---
 
@@ -4435,32 +4372,6 @@ Read back a static voice clip by the `clipId` **UploadStaticClip** returned: its
 
 **Risk:** `read`
 
-```ts
-await corsair.heyreach.api.voiceClips.get({ clipId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `clipId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `clipId` | `number \| null` | No | — |
-| `durationMs` | `number \| null` | No | — |
-| `transcript` | `string \| null \| null` | No | Best-effort transcript. Null is normal and never means the clip is unusable. |
-| `transcriptStatus` | `string \| null` | No | — |
-| `transcriptFailureReason` | `string \| null \| null` | No | Set only when `transcriptStatus` is FAILED. |
-| `contentType` | `string \| null` | No | — |
-| `creationTime` | `string \| null` | No | — |
-
-
-
 ---
 
 ### list
@@ -4471,45 +4382,6 @@ List the workspace's uploaded static voice clips, newest first, so you can pick 
 
 **Risk:** `read`
 
-```ts
-await corsair.heyreach.api.voiceClips.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `offset` | `number` | No | How many clips to skip, newest first. 0 or more; defaults to 0. |
-| `limit` | `number` | No | How many clips to return, 1 to 100; defaults to 50. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `totalCount` | `number \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  clipId?: number | null,
-  durationMs?: number | null,
-  transcript?: string | null | null,
-  transcriptStatus?: string | null,
-  transcriptFailureReason?: string | null | null,
-  contentType?: string | null,
-  creationTime?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### upload
@@ -4519,65 +4391,6 @@ await corsair.heyreach.api.voiceClips.list({});
 Upload a static voice clip (your own recording, sent as is) for a `STATIC` voice step, as a multipart `file` part whose own `Content-Type` is the audio's MIME type. The clip may be at most **50 seconds** long and 25 MiB large. Returns the `clipId` to use in the sequence step, the measured duration and a best-effort transcript. Never clones a voice. The optional `name` part is not stored yet; identify a clip by its `clipId`.
 
 **Risk:** `write`
-
-```ts
-await corsair.heyreach.api.voiceClips.upload({
-	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ignoreSoftWarnings` | `boolean` | No | Set to true to store the clip despite the warnings a previous call returned for the same audio. Defaults to false. |
-| `file` | `string \| object \| custom` | Yes | The clip, at most 50 seconds and 25 MiB. The part's own `Content-Type` must be the audio's MIME type. |
-| `name` | `string` | No | Not stored yet. |
-
-<AccordionGroup>
-<Accordion title="file full type">
-
-```ts
-string | {
-  url: string,
-  filename?: string,
-  contentType?: string
-} | {
-  base64: string,
-  filename?: string,
-  contentType?: string
-} | custom
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `clipId` | `number \| null \| null` | No | The stored clip's id, for `staticClipId` in a sequence step. Null on a warning response. |
-| `s3Key` | `string \| null \| null` | No | Storage key. Null on a warning response; never needed by API callers. |
-| `durationMs` | `number \| null` | No | — |
-| `transcript` | `string \| null \| null` | No | — |
-| `transcriptStatus` | `string \| null` | No | DONE, NO_SPEECH or FAILED for a stored clip; NONE on a warning response. |
-| `transcriptFailureReason` | `string \| null \| null` | No | Set only when `transcriptStatus` is FAILED: `PROVIDER_ERROR`, `NOT_CONFIGURED`, `OUT_OF_CREDITS`, `TEMPORARILY_UNAVAILABLE` or `AUDIO_REJECTED`. |
-| `warnings` | `object[] \| null` | No | Soft findings: `NO_SPEECH` or `LOW_QUALITY`. |
-
-<AccordionGroup>
-<Accordion title="warnings full type">
-
-```ts
-{
-  code?: string | null,
-  message?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -4591,34 +4404,6 @@ Download the audio of a voice message. Take the ids from **GetChatroom**: the co
 
 **Risk:** `read`
 
-```ts
-await corsair.heyreach.api.voiceMessages.download({ accountId: 123, conversationId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', messageId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accountId` | `number` | Yes | The LinkedIn account (sender) the conversation belongs to. |
-| `conversationId` | `string \| number` | Yes | The conversation id. |
-| `messageId` | `string \| number` | Yes | The `messageId` of the voice message. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
-
-
-
 ---
 
 ## Voices
@@ -4631,64 +4416,6 @@ Clone a custom voice from a recorded or uploaded audio sample of **15–30 secon
 
 **Risk:** `destructive`
 
-```ts
-await corsair.heyreach.api.voices.create({
-	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `file` | `string \| object \| custom` | Yes | The audio sample, 15–30 seconds, at most 25 MiB. The part's own `Content-Type` must be the audio's MIME type. |
-| `name` | `string` | No | — |
-| `gender` | `MALE \| FEMALE` | No | Defaults to MALE. |
-| `source` | `RECORDED \| UPLOADED` | No | Defaults to RECORDED. |
-| `ignoreSoftWarnings` | `boolean` | No | Set to true to clone despite the soft warnings a previous call returned for the same audio. |
-| `clientRequestId` | `string` | No | One GUID per recording, reused for the re-submit and for any retry. |
-| `consentConfirmed` | `boolean` | No | Optional; not required through the API. |
-
-<AccordionGroup>
-<Accordion title="file full type">
-
-```ts
-string | {
-  url: string,
-  filename?: string,
-  contentType?: string
-} | {
-  base64: string,
-  filename?: string,
-  contentType?: string
-} | custom
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `voice` | `Record<string, any> \| null \| null` | No | The cloned voice, in the shape of a **GetVoices** item. Null when the sample raised soft warnings and `ignoreSoftWarnings` was not set. |
-| `warnings` | `object[] \| null` | No | Soft findings on the sample: `SCRIPT_MISMATCH` or `LOW_QUALITY`. |
-
-<AccordionGroup>
-<Accordion title="warnings full type">
-
-```ts
-{
-  code?: string | null,
-  message?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### delete
@@ -4698,26 +4425,6 @@ string | {
 Delete one of the workspace's cloned voices and unassign it from every sender using it.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.heyreach.api.voices.delete({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -4729,28 +4436,6 @@ Where a voice is in use: the LinkedIn accounts it is assigned to and whether any
 
 **Risk:** `read`
 
-```ts
-await corsair.heyreach.api.voices.getUsage({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-| `kind` | `PREDEFINED \| CUSTOM` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `assignedAccountIds` | `number[] \| null` | No | — |
-| `usedInActiveCampaigns` | `boolean \| null` | No | — |
-
-
-
 ---
 
 ### list
@@ -4760,53 +4445,6 @@ await corsair.heyreach.api.voices.getUsage({ id: 1 });
 Get the workspace's voice library: every active predefined voice plus the workspace's own cloned voices, each with the LinkedIn accounts it is assigned to. An ElevenLabs voice is listed here only while a sender uses it; the whole imported ElevenLabs library is **GetElevenLabsVoices**.
 
 **Risk:** `read`
-
-```ts
-await corsair.heyreach.api.voices.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `gender` | `MALE \| FEMALE` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: number | null,
-  kind?: string | null,
-  name?: string | null,
-  gender?: string | null,
-  accent?: string | null | null,
-  language?: string | null | null,
-  description?: string | null | null,
-  source?: string | null | null,
-  status?: string | null,
-  sampleDurationMs?: number | null | null,
-  cloneFailureReason?: string | null | null,
-  createdByUserId?: number | null | null,
-  createdByFirstName?: string | null | null,
-  createdByLastName?: string | null | null,
-  hasPreviewAudio?: boolean | null,
-  assignedAccountIds?: number[] | null,
-  provider?: string | null,
-  providerVoiceId?: string | null | null,
-  providerVoiceLabel?: string | null | null,
-  genderKnown?: boolean | null,
-  unavailableReason?: string | null | null,
-  availableUntil?: string | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -4820,34 +4458,6 @@ Update webhooks data using HeyReach.
 
 **Risk:** `write`
 
-```ts
-await corsair.heyreach.api.webhooks.create({
-	webhookName: 'Customer kickoff',
-	webhookUrl: 'https://northwind.test/callback',
-	eventType: 'CONNECTION_REQUEST_SENT',
-	campaignIds: [123],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookName` | `string` | Yes | — |
-| `webhookUrl` | `string` | Yes | — |
-| `eventType` | `CONNECTION_REQUEST_SENT \| CONNECTION_REQUEST_ACCEPTED \| MESSAGE_SENT \| MESSAGE_REPLY_RECEIVED \| INMAIL_SENT \| INMAIL_REPLY_RECEIVED \| FOLLOW_SENT \| LIKED_POST \| VIEWED_PROFILE \| CAMPAIGN_COMPLETED \| LEAD_TAG_UPDATED \| EVERY_MESSAGE_REPLY_RECEIVED \| VOICE_NOTE_RECEIVED` | Yes | — |
-| `campaignIds` | `number[]` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
-
-
-
 ---
 
 ### delete
@@ -4857,26 +4467,6 @@ await corsair.heyreach.api.webhooks.create({
 Update webhooks data using HeyReach.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.heyreach.api.webhooks.delete({ webhookId: 1234 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -4888,45 +4478,6 @@ Get webhooks data using HeyReach.
 
 **Risk:** `read`
 
-```ts
-await corsair.heyreach.api.webhooks.get({ webhookId: 1234 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `number` | Yes | — |
-| `includeCustomHeaders` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `webhookName` | `string \| null` | No | — |
-| `webhookUrl` | `string \| null` | No | — |
-| `eventType` | `string \| null` | No | — |
-| `campaignIds` | `number[] \| null` | No | — |
-| `isActive` | `boolean \| null` | No | — |
-| `customHeaders` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="customHeaders full type">
-
-```ts
-{
-  name?: string | null,
-  value?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### list
@@ -4937,49 +4488,6 @@ Get webhooks data using HeyReach.
 
 **Risk:** `read`
 
-```ts
-await corsair.heyreach.api.webhooks.list({ offset: 0, limit: 25, includeCustomHeaders: true });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `offset` | `number` | Yes | — |
-| `limit` | `number` | Yes | — |
-| `includeCustomHeaders` | `boolean` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `totalCount` | `number \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  id?: number | null,
-  webhookName?: string | null,
-  webhookUrl?: string | null,
-  eventType?: string | null,
-  campaignIds?: number[] | null,
-  isActive?: boolean | null,
-  customHeaders?: {
-    name?: string | null,
-    value?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -4989,31 +4497,6 @@ await corsair.heyreach.api.webhooks.list({ offset: 0, limit: 25, includeCustomHe
 Update webhooks data using HeyReach.
 
 **Risk:** `write`
-
-```ts
-await corsair.heyreach.api.webhooks.update({ webhookId: 1234 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `webhookId` | `number` | Yes | — |
-| `webhookName` | `string \| null` | No | — |
-| `webhookUrl` | `string \| null` | No | — |
-| `eventType` | `CONNECTION_REQUEST_SENT \| CONNECTION_REQUEST_ACCEPTED \| MESSAGE_SENT \| MESSAGE_REPLY_RECEIVED \| INMAIL_SENT \| INMAIL_REPLY_RECEIVED \| FOLLOW_SENT \| LIKED_POST \| VIEWED_PROFILE \| CAMPAIGN_COMPLETED \| LEAD_TAG_UPDATED \| EVERY_MESSAGE_REPLY_RECEIVED \| VOICE_NOTE_RECEIVED \| null` | No | — |
-| `campaignIds` | `number[] \| null` | No | — |
-| `isActive` | `boolean \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -5027,28 +4510,6 @@ Generate new API/Integration (Make, Zapier, N8N etc...) keys in a given workspac
 
 **Risk:** `destructive`
 
-```ts
-await corsair.heyreach.api.workspaceKeys.createMany({ workspaceId: 42, apiKeyType: 'PUBLIC' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string \| number` | Yes | — |
-| `apiKeyType` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| null` | No | — |
-| `previousKeyStatus` | `string \| null` | No | — |
-
-
-
 ---
 
 ### list
@@ -5058,41 +4519,6 @@ await corsair.heyreach.api.workspaceKeys.createMany({ workspaceId: 42, apiKeyTyp
 Get Public API, Make, Zapier, N8N and other relevant integration keys for a given workspace.
 
 **Risk:** `destructive`
-
-```ts
-await corsair.heyreach.api.workspaceKeys.list({ workspaceId: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string \| number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `apiKeys` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="apiKeys full type">
-
-```ts
-{
-  publicApi?: string | null,
-  n8N?: string | null,
-  make?: string | null,
-  zapier?: string | null,
-  mcp?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -5106,29 +4532,6 @@ Create new workspace in your organization.
 
 **Risk:** `write`
 
-```ts
-await corsair.heyreach.api.workspaces.create({ workspaceName: 'Customer kickoff' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceName` | `string` | Yes | — |
-| `seatsLimit` | `any \| null` | No | Any type |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `number \| null` | No | — |
-| `workspaceName` | `string \| null` | No | — |
-| `seatsLimit` | `number \| null` | No | — |
-
-
-
 ---
 
 ### list
@@ -5139,42 +4542,6 @@ List all workspaces in your organization.
 
 **Risk:** `read`
 
-```ts
-await corsair.heyreach.api.workspaces.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Offset` | `number` | No | — |
-| `Limit` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `totalCount` | `number \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  workspaceId?: number | null,
-  workspaceName?: string | null,
-  seatsLimit?: number | null,
-  usedSeats?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -5184,46 +4551,6 @@ await corsair.heyreach.api.workspaces.list({});
 Update a given workspace in your organization.
 
 **Risk:** `write`
-
-```ts
-await corsair.heyreach.api.workspaces.update({
-	workspaceId: 42,
-	workspaceName: 'Customer kickoff',
-	seatsLimit: { value: 1 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string \| number` | Yes | — |
-| `workspaceName` | `string` | Yes | — |
-| `seatsLimit` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="seatsLimit full type">
-
-```ts
-{
-  value: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `number \| null` | No | — |
-| `workspaceName` | `string \| null` | No | — |
-| `seatsLimit` | `number \| null` | No | — |
-| `usedSeats` | `number \| null` | No | — |
-
-
 
 ---
 
@@ -5237,84 +4564,5 @@ Get all users in a given workspace along with their role and permissions.
 
 **Risk:** `read`
 
-```ts
-await corsair.heyreach.api.workspaceUsers.list({
-	workspaceId: 42,
-	offset: 0,
-	role: 'Member',
-	invitationStatus: ['Customer kickoff'],
-	limit: 25,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string \| number` | Yes | — |
-| `offset` | `number` | Yes | — |
-| `role` | `string` | Yes | — |
-| `invitationStatus` | `string[]` | Yes | — |
-| `limit` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `totalCount` | `number \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  workspaceId?: number | null,
-  organizationPermissions?: {
-    userDeactivate?: boolean | null,
-    manageWorkspace?: boolean | null,
-    manageWorkspaceMembers?: boolean | null,
-    viewBilling?: boolean | null,
-    manageBlling?: boolean | null,
-    manageBillingDetails?: boolean | null,
-    accessBillingInvoiceHistoy?: boolean | null
-  } | null,
-  workspacePermissions?: {
-    viewLinkedInSenders?: boolean | null,
-    manageLinkedInSendersSettings?: boolean | null,
-    viewLeadLists?: boolean | null,
-    importEditManageLeadLists?: boolean | null,
-    viewMyNetwork?: boolean | null,
-    viewCampaigns?: boolean | null,
-    editManageCampaigns?: boolean | null,
-    viewLinkedInSenderInboxes?: boolean | null,
-    replyFromLinkedInSenderInboxes?: boolean | null,
-    viewIntegrations?: boolean | null,
-    manageIntegrations?: boolean | null,
-    exportDataToCRMs?: boolean | null,
-    viewNotifications?: boolean | null,
-    manageNotifications?: boolean | null
-  } | null,
-  userDetails?: {
-    userId?: number | null,
-    name?: string | null,
-    surname?: string | null,
-    email?: string | null,
-    roles?: string[] | null
-  } | null,
-  userInvitation?: {
-    invitationId?: number | null,
-    invitationStatus?: string | null,
-    invitationUrl?: string | null,
-    expirationTime?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
+

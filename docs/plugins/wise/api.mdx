@@ -8,6 +8,10 @@ description: "API reference for the Wise plugin in Corsair: every `wise.api.*` o
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 37 of Wise's 48 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Activities
 
 ### list
@@ -3094,54 +3098,6 @@ Fund a Transfer. Wise POST /profiles/&#123;profileId&#125;/transfers/&#123;trans
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.wise.api.transfers.fund({ profileId: 1, transferId: 1, type: 'CONVERSION' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `profileId` | `number` | Yes | Profile Id |
-| `transferId` | `number` | Yes | Transfer Id |
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-| `balanceId` | `number` | No | ID of the balance to debit. |
-| `type` | `string` | Yes | — |
-| `partnerReference` | `string` | No | The transaction/payment identifier in your system. Required for the Cross Currency Bulk Settlement model. |
-| `status` | `string` | No | Internal status field. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  status?: string | null,
-  errorCode?: string | null,
-  errorMessage?: string | null,
-  balanceTransactionId?: number | null,
-  type?: string | null
-} | {
-  status?: string | null,
-  errorCode?: string | null,
-  errorMessage?: string | null,
-  partnerReference?: string | null,
-  type?: string | null
-} | {
-  status?: string | null,
-  errorCode?: string | null,
-  errorMessage?: string | null,
-  partnerReference?: string | null,
-  type?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### get
@@ -3151,99 +3107,6 @@ await corsair.wise.api.transfers.fund({ profileId: 1, transferId: 1, type: 'CONV
 Get a transfer by ID. Wise GET /transfers/&#123;transferId&#125;.
 
 **Risk:** `read`
-
-```ts
-await corsair.wise.api.transfers.get({ transferId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transferId` | `number` | Yes | The transfer ID |
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: number | null,
-  user?: number | null,
-  targetAccount?: number | null,
-  sourceAccount?: number | null | null,
-  quote?: number | null | null,
-  quoteUuid?: string | null,
-  status?: string | null,
-  reference?: string | null,
-  rate?: number | null,
-  created?: string | null,
-  business?: number | null | null,
-  transferRequest?: number | null | null,
-  details?: {
-    reference?: string | null
-  } | null,
-  hasActiveIssues?: boolean | null,
-  sourceCurrency?: string | null,
-  sourceValue?: number | null,
-  targetCurrency?: string | null,
-  targetValue?: number | null,
-  customerTransactionId?: string | null,
-  payinSessionId?: string | null,
-  type?: string | null
-} | {
-  id?: number | null,
-  user?: number | null,
-  targetAccount?: number | null,
-  sourceAccount?: number | null | null,
-  quote?: string | null,
-  status?: string | null,
-  reference?: string | null,
-  rate?: number | null,
-  created?: string | null,
-  business?: number | null | null,
-  transferRequest?: number | null | null,
-  details?: {
-    reference?: string | null
-  } | null,
-  originator?: {
-    legalEntityType?: string | null,
-    reference?: string | null,
-    name?: {
-      givenName?: string | null,
-      middleNames?: string[] | null,
-      familyName?: string | null,
-      patronymicName?: string | null | null,
-      fullName?: string | null
-    } | null,
-    dateOfBirth?: string | null,
-    businessRegistrationCode?: string | null | null,
-    address?: {
-      firstLine?: string | null,
-      city?: string | null,
-      stateCode?: string | null | null,
-      countryCode?: string | null,
-      postCode?: string | null
-    } | null,
-    accountDetails?: string | null
-  } | null,
-  hasActiveIssues?: boolean | null,
-  sourceCurrency?: string | null,
-  sourceValue?: number | null,
-  targetCurrency?: string | null,
-  targetValue?: number | null,
-  originalTransferId?: string | null,
-  payinSessionId?: string | null,
-  type?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -3255,33 +3118,6 @@ Get a non objection certificate (INR). Wise GET /transfers/&#123;transferId&#125
 
 **Risk:** `read`
 
-```ts
-await corsair.wise.api.transfers.getNoObjectionCertificate({ transferId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transferId` | `number` | Yes | The transfer ID |
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
-
-
-
 ---
 
 ### getPayoutInfo
@@ -3291,31 +3127,6 @@ await corsair.wise.api.transfers.getNoObjectionCertificate({ transferId: 1 });
 Get payout information. Wise GET /transfers/&#123;transferId&#125;/invoices/bankingpartner.
 
 **Risk:** `read`
-
-```ts
-await corsair.wise.api.transfers.getPayoutInfo({ transferId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transferId` | `number` | Yes | The transfer ID |
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `processorName` | `string \| null` | No | The legal entity that processed the transfer on behalf of the customer |
-| `deliveryMode` | `string \| null` | No | The delivery mode for the payment (e.g. SWIFT) |
-| `bankingPartnerReference` | `string \| null` | No | The reference used by the partner bank to identify and track the transfer |
-| `bankingPartnerName` | `string \| null` | No | The name of the sending bank to the recipient's bank |
-| `mt103` | `string \| null \| null` | No | The MT103 of the transfer, if available |
-
-
 
 ---
 
@@ -3327,33 +3138,6 @@ Get a transfer receipt. Wise GET /transfers/&#123;transferId&#125;/receipt.pdf.
 
 **Risk:** `read`
 
-```ts
-await corsair.wise.api.transfers.getReceipt({ transferId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transferId` | `number` | Yes | The transfer ID |
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
-
-
-
 ---
 
 ### getUsReceipt
@@ -3363,33 +3147,6 @@ await corsair.wise.api.transfers.getReceipt({ transferId: 1 });
 Get a US combined disclosure receipt. Wise GET /transfers/&#123;transferId&#125;/us-combined-receipt.pdf.
 
 **Risk:** `read`
-
-```ts
-await corsair.wise.api.transfers.getUsReceipt({ transferId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transferId` | `number` | Yes | The transfer ID |
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
-
-
 
 ---
 
@@ -3401,108 +3158,6 @@ List transfers. Wise GET /transfers.
 
 **Risk:** `read`
 
-```ts
-await corsair.wise.api.transfers.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `profile` | `number` | No | User profile ID. If parameter is omitted, defaults to user's personal profile |
-| `status` | `string` | No | Comma separated list of one or more status codes to filter transfers. See [Transfer statuses](https://docs.wise.com/guides/product/send-money/tracking/transfer-statuses) for complete list of statuses. |
-| `sourceCurrency` | `string` | No | Source currency code |
-| `targetCurrency` | `string` | No | Target currency code |
-| `createdDateStart` | `string` | No | Starting date to filter transfers, inclusive of the provided date |
-| `createdDateEnd` | `string` | No | Ending date to filter transfers, inclusive of the provided date |
-| `limit` | `number` | No | Maximum number of records to be returned in response |
-| `offset` | `number` | No | Starting record number |
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-(
-  {
-    id?: number | null,
-    user?: number | null,
-    targetAccount?: number | null,
-    sourceAccount?: number | null | null,
-    quote?: number | null | null,
-    quoteUuid?: string | null,
-    status?: string | null,
-    reference?: string | null,
-    rate?: number | null,
-    created?: string | null,
-    business?: number | null | null,
-    transferRequest?: number | null | null,
-    details?: {
-      reference?: string | null
-    } | null,
-    hasActiveIssues?: boolean | null,
-    sourceCurrency?: string | null,
-    sourceValue?: number | null,
-    targetCurrency?: string | null,
-    targetValue?: number | null,
-    customerTransactionId?: string | null,
-    payinSessionId?: string | null,
-    type?: string | null
-  } | {
-    id?: number | null,
-    user?: number | null,
-    targetAccount?: number | null,
-    sourceAccount?: number | null | null,
-    quote?: string | null,
-    status?: string | null,
-    reference?: string | null,
-    rate?: number | null,
-    created?: string | null,
-    business?: number | null | null,
-    transferRequest?: number | null | null,
-    details?: {
-      reference?: string | null
-    } | null,
-    originator?: {
-      legalEntityType?: string | null,
-      reference?: string | null,
-      name?: {
-        givenName?: string | null,
-        middleNames?: string[] | null,
-        familyName?: string | null,
-        patronymicName?: string | null | null,
-        fullName?: string | null
-      } | null,
-      dateOfBirth?: string | null,
-      businessRegistrationCode?: string | null | null,
-      address?: {
-        firstLine?: string | null,
-        city?: string | null,
-        stateCode?: string | null | null,
-        countryCode?: string | null,
-        postCode?: string | null
-      } | null,
-      accountDetails?: string | null
-    } | null,
-    hasActiveIssues?: boolean | null,
-    sourceCurrency?: string | null,
-    sourceValue?: number | null,
-    targetCurrency?: string | null,
-    targetValue?: number | null,
-    originalTransferId?: string | null,
-    payinSessionId?: string | null,
-    type?: string | null
-  }
-)[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### listPayments
@@ -3513,39 +3168,6 @@ List completed payments. Wise GET /transfers/&#123;transferId&#125;/payments.
 
 **Risk:** `read`
 
-```ts
-await corsair.wise.api.transfers.listPayments({ transferId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `transferId` | `number` | Yes | The transfer ID |
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: number | null,
-  method?: string | null,
-  pricingVariant?: string | null | null,
-  amount?: number | null,
-  currency?: string | null,
-  timeCreated?: string | null,
-  timeUpdated?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
 ---
 
 ### validateRequirements
@@ -3555,74 +3177,6 @@ await corsair.wise.api.transfers.listPayments({ transferId: 1 });
 Validate transfer requirements. Wise POST /transfer-requirements.
 
 **Risk:** `read`
-
-```ts
-await corsair.wise.api.transfers.validateRequirements({ targetAccount: 1, quoteUuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-| `targetAccount` | `number` | Yes | Recipient account ID |
-| `quoteUuid` | `string` | Yes | V2 quote ID |
-| `customerTransactionId` | `string` | No | Unique identifier for the transfer request |
-| `originatorLegalEntityType` | `PRIVATE \| BUSINESS` | No | Type of sender. Required from March 2026 for Correspondent Send integrations |
-| `details` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="details full type">
-
-```ts
-{
-  reference?: string,
-  sourceOfFunds?: string,
-  sourceOfFundsOther?: string,
-  transferPurpose?: string,
-  transferPurposeSubTransferPurpose?: string,
-  transferPurposeInvoiceNumber?: string,
-  transferNature?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  type?: string | null,
-  fields?: {
-    name?: string | null,
-    group?: {
-      key?: string | null,
-      name?: string | null,
-      type?: string | null,
-      refreshRequirementsOnChange?: boolean | null,
-      required?: boolean | null,
-      displayFormat?: string | null | null,
-      example?: string | null | null,
-      minLength?: number | null | null,
-      maxLength?: number | null | null,
-      validationRegexp?: string | null | null,
-      validationAsync?: string | null | null,
-      valuesAllowed?: {
-        key?: string | null,
-        name?: string | null
-      }[] | null | null
-    }[] | null
-  }[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
 
 ---
 
@@ -3636,56 +3190,6 @@ Retrieve a user by ID. Wise GET /users/&#123;userId&#125;.
 
 **Risk:** `read`
 
-```ts
-await corsair.wise.api.users.get({ userId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `userId` | `number` | Yes | The user ID. |
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | User ID. |
-| `name` | `string \| null \| null` | No | User's full name. |
-| `email` | `string \| null` | No | User's email. |
-| `active` | `boolean \| null` | No | If user is active or not. |
-| `details` | `object \| null` | No | User details. |
-
-<AccordionGroup>
-<Accordion title="details full type">
-
-```ts
-{
-  firstName?: string | null,
-  lastName?: string | null,
-  phoneNumber?: string | null,
-  dateOfBirth?: string | null,
-  occupation?: string | null,
-  avatar?: string | null,
-  primaryAddress?: number | null,
-  address?: {
-    countryCode?: string | null,
-    firstLine?: string | null,
-    postCode?: string | null,
-    city?: string | null,
-    state?: string | null,
-    occupation?: string | null
-  } | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### getCurrent
@@ -3695,55 +3199,6 @@ await corsair.wise.api.users.get({ userId: 1 });
 Retrieve current user by token. Wise GET /me.
 
 **Risk:** `read`
-
-```ts
-await corsair.wise.api.users.getCurrent({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | User ID. |
-| `name` | `string \| null \| null` | No | User's full name. |
-| `email` | `string \| null` | No | User's email. |
-| `active` | `boolean \| null` | No | If user is active or not. |
-| `details` | `object \| null` | No | User details. |
-
-<AccordionGroup>
-<Accordion title="details full type">
-
-```ts
-{
-  firstName?: string | null,
-  lastName?: string | null,
-  phoneNumber?: string | null,
-  dateOfBirth?: string | null,
-  occupation?: string | null,
-  avatar?: string | null,
-  primaryAddress?: number | null,
-  address?: {
-    countryCode?: string | null,
-    firstLine?: string | null,
-    postCode?: string | null,
-    city?: string | null,
-    state?: string | null,
-    occupation?: string | null
-  } | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 

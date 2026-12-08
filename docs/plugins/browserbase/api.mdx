@@ -8,6 +8,10 @@ description: "API reference for the Browserbase plugin in Corsair: every `browse
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+<Note>
+This page shows input and output types for the first 67 of Browserbase's 76 operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.
+</Note>
+
 ## Agents
 
 ### create
@@ -3454,45 +3458,6 @@ Set Session Labels. Atomically replace a session's labels. Returns the response 
 
 **Risk:** `write`
 
-```ts
-await corsair.browserbase.api.sessions.setLabels({
-	id: 'doc_8f2k1x9q',
-	labels: ['example'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `labels` | `string[]` | Yes | Complete replacement set of label names. Empty clears assignments; missing names create labels. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `labels` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="labels full type">
-
-```ts
-{
-  id?: string | null,
-  projectId?: string | null,
-  name?: string | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### update
@@ -3503,50 +3468,6 @@ Update a Session. Setting status to REQUEST_RELEASE ends the session.
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.browserbase.api.sessions.update({ id: 'doc_8f2k1x9q', status: 'REQUEST_RELEASE' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `status` | `REQUEST_RELEASE` | Yes | Set to `REQUEST_RELEASE` to request that the session complete. Use before session's timeout to avoid additional charges. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `createdAt` | `string \| null` | No | — |
-| `updatedAt` | `string \| null` | No | — |
-| `projectId` | `string \| null` | No | The Project ID linked to the Session. |
-| `startedAt` | `string \| null` | No | — |
-| `endedAt` | `string \| null` | No | — |
-| `expiresAt` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `size` | `string \| null` | No | Size of the browser used for the session. |
-| `proxyBytes` | `number \| null` | No | Bytes used via the [Proxy](/features/stealth-mode#proxies-and-residential-ips) |
-| `keepAlive` | `boolean \| null` | No | Indicates if the Session was created to be kept alive upon disconnections |
-| `contextId` | `string \| null` | No | Optional. The Context linked to the Session. |
-| `region` | `string \| null` | No | The region where the Session is running. |
-| `userMetadata` | `object \| null` | No | Arbitrary user metadata to attach to the session. To learn more about user metadata, see [User Metadata](/features/sessions#user-metadata). |
-
-<AccordionGroup>
-<Accordion title="userMetadata full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
 ### uploadFile
@@ -3556,47 +3477,6 @@ await corsair.browserbase.api.sessions.update({ id: 'doc_8f2k1x9q', status: 'REQ
 Create Session Uploads. (POST /v1/sessions/&#123;id&#125;/uploads)
 
 **Risk:** `write`
-
-```ts
-await corsair.browserbase.api.sessions.uploadFile({
-	id: 'doc_8f2k1x9q',
-	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
-
-<AccordionGroup>
-<Accordion title="file full type">
-
-```ts
-string | {
-  url: string,
-  filename?: string,
-  contentType?: string
-} | {
-  base64: string,
-  filename?: string,
-  contentType?: string
-} | custom
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string \| null` | No | — |
-
-
 
 ---
 
@@ -3610,36 +3490,6 @@ Create a Webhook. Register an HTTPS endpoint to receive events for this project.
 
 **Risk:** `write`
 
-```ts
-await corsair.browserbase.api.webhooks.create({
-	endpoint: 'https://example.com/webhooks/browserbase',
-	eventTypes: ['functions.builds.running'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpoint` | `string` | Yes | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
-| `eventTypes` | `(functions.builds.running \| functions.builds.completed \| functions.builds.failed \| functions.invocations.pending \| functions.invocations.running \| functions.invocations.completed \| functions.invocations.failed)[]` | Yes | Event types this webhook subscribes to. Unknown types are rejected. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique identifier for the webhook. |
-| `projectId` | `string \| null` | No | The project the webhook belongs to. |
-| `endpoint` | `string \| null` | No | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
-| `eventTypes` | `string[] \| null` | No | Event types this webhook subscribes to. Unknown types are rejected. |
-| `createdAt` | `string \| null` | No | — |
-| `updatedAt` | `string \| null` | No | — |
-| `secret` | `string \| null` | No | HMAC-SHA256 signing secret, prefixed `whsec_`. Shown once here; store it now. Use it to verify the signature on every delivery. |
-
-
-
 ---
 
 ### delete
@@ -3649,26 +3499,6 @@ await corsair.browserbase.api.webhooks.create({
 Delete a Webhook. Delete a webhook. Deliveries stop immediately and the signing secret is retired. Events that occurred before the delete are not replayed if the endpoint is registered again. Cannot be undone.
 
 **Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.browserbase.api.webhooks.delete({ id: 'doc_8f2k1x9q' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Browserbase accepted the call; it answered with no body. |
-
-
 
 ---
 
@@ -3680,31 +3510,6 @@ Get a Webhook. Retrieve a single webhook by ID. The signing secret is not includ
 
 **Risk:** `read`
 
-```ts
-await corsair.browserbase.api.webhooks.get({ id: 'doc_8f2k1x9q' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique identifier for the webhook. |
-| `projectId` | `string \| null` | No | The project the webhook belongs to. |
-| `endpoint` | `string \| null` | No | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
-| `eventTypes` | `string[] \| null` | No | Event types this webhook subscribes to. Unknown types are rejected. |
-| `createdAt` | `string \| null` | No | — |
-| `updatedAt` | `string \| null` | No | — |
-
-
-
 ---
 
 ### list
@@ -3714,45 +3519,6 @@ await corsair.browserbase.api.webhooks.get({ id: 'doc_8f2k1x9q' });
 List Webhooks. List the project's webhooks, newest first. Signing secrets are not included. Page by passing the previous response's nextCursor as cursor; a null nextCursor means there are no further pages.
 
 **Risk:** `read`
-
-```ts
-await corsair.browserbase.api.webhooks.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Maximum number of results to return. |
-| `cursor` | `string` | No | Cursor from a previous response's `nextCursor`. Omit for the first page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[] \| null` | No | The page of webhooks, newest first. |
-| `limit` | `number \| null` | No | The maximum number of results returned in this page. |
-| `nextCursor` | `string \| null \| null` | No | Cursor for the next page. Pass it back as `cursor` to continue paging. null when there are no more results. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  projectId?: string | null,
-  endpoint?: string | null,
-  eventTypes?: string[] | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
 
 ---
 
@@ -3764,27 +3530,6 @@ Rotate a Webhook signing secret. Issue a new signing secret for a webhook. By de
 
 **Risk:** `destructive` · **Irreversible**
 
-```ts
-await corsair.browserbase.api.webhooks.rotateSecret({ id: 'doc_8f2k1x9q' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook ID. |
-| `revokeImmediately` | `boolean` | No | Expire the old secret at once instead of honouring it for 24 hours. Use when responding to a leak; deliveries signed with the old secret stop verifying immediately. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `secret` | `string \| null` | No | The new signing secret, prefixed `whsec_`. |
-
-
-
 ---
 
 ### update
@@ -3794,33 +3539,6 @@ await corsair.browserbase.api.webhooks.rotateSecret({ id: 'doc_8f2k1x9q' });
 Update a Webhook. Update a webhook's endpoint URL, its subscribed event types, or both. Omitted fields are left unchanged. eventTypes replaces the existing subscription rather than adding to it. The signing secret is unaffected.
 
 **Risk:** `write`
-
-```ts
-await corsair.browserbase.api.webhooks.update({ id: 'doc_8f2k1x9q' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook ID. |
-| `endpoint` | `string` | No | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
-| `eventTypes` | `(functions.builds.running \| functions.builds.completed \| functions.builds.failed \| functions.invocations.pending \| functions.invocations.running \| functions.invocations.completed \| functions.invocations.failed)[]` | No | Event types this webhook subscribes to. Unknown types are rejected. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique identifier for the webhook. |
-| `projectId` | `string \| null` | No | The project the webhook belongs to. |
-| `endpoint` | `string \| null` | No | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
-| `eventTypes` | `string[] \| null` | No | Event types this webhook subscribes to. Unknown types are rejected. |
-| `createdAt` | `string \| null` | No | — |
-| `updatedAt` | `string \| null` | No | — |
-
-
 
 ---
 
