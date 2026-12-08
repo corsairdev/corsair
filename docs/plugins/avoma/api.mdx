@@ -1,0 +1,3417 @@
+---
+title: "Avoma API reference"
+sidebarTitle: "API"
+description: "API reference for the Avoma plugin in Corsair: every `avoma.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Calls
+
+### create
+
+`calls.create`
+
+Register an external call with Avoma for recording and analysis.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avoma.api.calls.create({
+	direction: 'example',
+	external_id: 'example',
+	frm: 'example',
+	participants: [{ email: 'ada@example.com' }],
+	recording_url: 'https://example.com/callback',
+	source: 'example',
+	start_at: '2026-04-09T10:00:00Z',
+	to: 'example',
+	user_email: 'ada@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_details` | `string \| null` | No | Additional details of the call. This should be a JSON object. |
+| `answered` | `boolean \| null` | No | Whether the call was answered, e.g true, false |
+| `crm_association` | `any[]` | No | CRM association object |
+| `direction` | `string \| null` | Yes | Direction of the call, e.g. Inbound, Outbound |
+| `end_at` | `string \| null` | No | End time of the call. |
+| `external_id` | `string` | Yes | Unique id of the call from the dialer system like hubspot, twilio, zoom, etc. |
+| `frm` | `string \| null` | Yes | Phone number from which call was made. |
+| `frm_name` | `string \| null` | No | Name of the caller who made the call. |
+| `is_voicemail` | `boolean` | No | Indicates if the call is a voicemail. |
+| `participants` | `object[]` | Yes | List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. |
+| `recording_url` | `string \| null` | Yes | URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL. |
+| `source` | `string \| null` | Yes | Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc. |
+| `start_at` | `string \| null` | Yes | Start time of the call. |
+| `to` | `string \| null` | Yes | Phone number to which call was made. |
+| `to_name` | `string \| null` | No | Name of the person to whom call was made. |
+| `transcript` | `object` | No | Optional transcript of the call with speakers. When given, Avoma stores it instead of transcribing the recording, then generates notes from it. The user in user_email must have the recording feature and recording minutes left; otherwise the request fails with 403. Not supported when source is platform. Send the request as JSON to include a transcript. |
+| `user_email` | `string` | Yes | Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call. |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```ts
+{
+  crm_association?: any[],
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="transcript full type">
+
+```ts
+{
+  language?: string,
+  speakers: {
+    id: string,
+    email?: string | null,
+    name?: string | null
+  }[],
+  phrases: {
+    speaker_id: string,
+    start: number,
+    end: number,
+    text: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_details` | `string \| null \| null` | No | Additional details of the call. This should be a JSON object. |
+| `answered` | `boolean \| null \| null` | No | Whether the call was answered, e.g true, false |
+| `crm_association` | `any[] \| null` | No | CRM association object |
+| `direction` | `string \| null \| null` | No | Direction of the call, e.g. Inbound, Outbound |
+| `end_at` | `string \| null \| null` | No | End time of the call. |
+| `external_id` | `string \| null` | No | Unique id of the call from the dialer system like hubspot, twilio, zoom, etc. |
+| `frm` | `string \| null \| null` | No | Phone number from which call was made. |
+| `frm_name` | `string \| null \| null` | No | Name of the caller who made the call. |
+| `is_voicemail` | `boolean \| null` | No | Indicates if the call is a voicemail. |
+| `meeting` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `participants` | `object[] \| null` | No | List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. |
+| `recording_url` | `string \| null \| null` | No | URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL. |
+| `source` | `string \| null \| null` | No | Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc. |
+| `start_at` | `string \| null \| null` | No | Start time of the call. |
+| `state` | `string \| null` | No | — |
+| `to` | `string \| null \| null` | No | Phone number to which call was made. |
+| `to_name` | `string \| null \| null` | No | Name of the person to whom call was made. |
+| `user_email` | `string \| null` | No | Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call. |
+
+<AccordionGroup>
+<Accordion title="meeting full type">
+
+```ts
+{
+  created?: string | null,
+  end_at?: string | null | null,
+  external_id?: string | null,
+  id?: number | null,
+  is_call?: boolean | null,
+  is_disclaimer_added?: boolean | null,
+  is_dummy?: boolean | null,
+  is_impromptu?: boolean | null,
+  is_internal?: boolean | null,
+  is_original?: boolean | null,
+  is_private?: boolean | null,
+  is_split_processed?: boolean | null,
+  location?: string | null | null,
+  meeting_url?: string | null | null,
+  modified?: string | null,
+  org_not_found?: boolean | null,
+  organization?: number | null | null,
+  organizer_email?: string | null,
+  original_meeting?: number | null | null,
+  original_model_counts?: {
+  } | null | null,
+  original_org_count?: number | null,
+  recurring_master?: number | null | null,
+  start_at?: string | null | null,
+  state?: string | null,
+  subject?: string | null | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```ts
+{
+  created?: string | null,
+  domain?: string | null,
+  id?: number | null,
+  is_marked_for_deletion?: boolean | null,
+  modified?: string | null,
+  name?: string | null,
+  timezone?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```ts
+{
+  crm_association?: any[] | null,
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`calls.get`
+
+Retrieve the Avoma call registered with this external identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.calls.get({ external_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_details` | `string \| null \| null` | No | Additional details of the call. This should be a JSON object. |
+| `answered` | `boolean \| null \| null` | No | Whether the call was answered, e.g true, false |
+| `crm_association` | `any[] \| null` | No | CRM association object |
+| `direction` | `string \| null \| null` | No | Direction of the call, e.g. Inbound, Outbound |
+| `end_at` | `string \| null \| null` | No | End time of the call. |
+| `external_id` | `string \| null` | No | Unique id of the call from the dialer system like hubspot, twilio, zoom, etc. |
+| `frm` | `string \| null \| null` | No | Phone number from which call was made. |
+| `frm_name` | `string \| null \| null` | No | Name of the caller who made the call. |
+| `is_voicemail` | `boolean \| null` | No | Indicates if the call is a voicemail. |
+| `meeting` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `participants` | `object[] \| null` | No | List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. |
+| `recording_url` | `string \| null \| null` | No | URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL. |
+| `source` | `string \| null \| null` | No | Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc. |
+| `start_at` | `string \| null \| null` | No | Start time of the call. |
+| `state` | `string \| null` | No | — |
+| `to` | `string \| null \| null` | No | Phone number to which call was made. |
+| `to_name` | `string \| null \| null` | No | Name of the person to whom call was made. |
+| `user_email` | `string \| null` | No | Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call. |
+
+<AccordionGroup>
+<Accordion title="meeting full type">
+
+```ts
+{
+  created?: string | null,
+  end_at?: string | null | null,
+  external_id?: string | null,
+  id?: number | null,
+  is_call?: boolean | null,
+  is_disclaimer_added?: boolean | null,
+  is_dummy?: boolean | null,
+  is_impromptu?: boolean | null,
+  is_internal?: boolean | null,
+  is_original?: boolean | null,
+  is_private?: boolean | null,
+  is_split_processed?: boolean | null,
+  location?: string | null | null,
+  meeting_url?: string | null | null,
+  modified?: string | null,
+  org_not_found?: boolean | null,
+  organization?: number | null | null,
+  organizer_email?: string | null,
+  original_meeting?: number | null | null,
+  original_model_counts?: {
+  } | null | null,
+  original_org_count?: number | null,
+  recurring_master?: number | null | null,
+  start_at?: string | null | null,
+  state?: string | null,
+  subject?: string | null | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```ts
+{
+  created?: string | null,
+  domain?: string | null,
+  id?: number | null,
+  is_marked_for_deletion?: boolean | null,
+  modified?: string | null,
+  name?: string | null,
+  timezone?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```ts
+{
+  crm_association?: any[] | null,
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`calls.list`
+
+List calls using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.calls.list({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | To retrieve calls started at or started after given date-time(UTC). |
+| `to_date` | `string` | Yes | To retrieve calls started at or started before given date-time(UTC). |
+| `direction` | `string` | No | - `inbound`: Get only inbound calls. - `outbound`: Get only outbound calls. |
+| `page` | `number` | No | Page number from the next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Actual response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  additional_details?: string | null | null,
+  answered?: boolean | null | null,
+  crm_association?: any[] | null,
+  direction?: string | null | null,
+  end_at?: string | null | null,
+  external_id?: string | null,
+  frm?: string | null | null,
+  frm_name?: string | null | null,
+  is_voicemail?: boolean | null,
+  meeting?: {
+    created?: string | null,
+    end_at?: string | null | null,
+    external_id?: string | null,
+    id?: number | null,
+    is_call?: boolean | null,
+    is_disclaimer_added?: boolean | null,
+    is_dummy?: boolean | null,
+    is_impromptu?: boolean | null,
+    is_internal?: boolean | null,
+    is_original?: boolean | null,
+    is_private?: boolean | null,
+    is_split_processed?: boolean | null,
+    location?: string | null | null,
+    meeting_url?: string | null | null,
+    modified?: string | null,
+    org_not_found?: boolean | null,
+    organization?: number | null | null,
+    organizer_email?: string | null,
+    original_meeting?: number | null | null,
+    original_model_counts?: {
+    } | null | null,
+    original_org_count?: number | null,
+    recurring_master?: number | null | null,
+    start_at?: string | null | null,
+    state?: string | null,
+    subject?: string | null | null,
+    uuid?: string | null
+  } | null,
+  organization?: {
+    created?: string | null,
+    domain?: string | null,
+    id?: number | null,
+    is_marked_for_deletion?: boolean | null,
+    modified?: string | null,
+    name?: string | null,
+    timezone?: string | null,
+    uuid?: string | null
+  } | null,
+  participants?: {
+    crm_association?: any[] | null,
+    email?: string | null,
+    name?: string | null
+  }[] | null,
+  recording_url?: string | null | null,
+  source?: string | null | null,
+  start_at?: string | null | null,
+  state?: string | null,
+  to?: string | null | null,
+  to_name?: string | null | null,
+  user_email?: string | null,
+  subject?: string | null | null,
+  meeting_purpose_uuid?: string | null | null,
+  meeting_outcome_uuid?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`calls.update`
+
+Update an external call already registered in Avoma.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avoma.api.calls.update({ external_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | External ID of the call to update |
+| `additional_details` | `string` | No | Additional call metadata in JSON format |
+| `is_voicemail` | `boolean` | No | Whether the call is a voicemail |
+| `answered` | `boolean` | No | Whether the call was answered |
+| `frm_name` | `string` | No | Name of the caller (from participant) |
+| `to_name` | `string` | No | Name of the callee (to participant) |
+| `subject` | `string` | No | Meeting subject/topic |
+| `meeting_purpose_uuid` | `string` | No | Unique ID of the meeting purpose/type |
+| `meeting_outcome_uuid` | `string` | No | Unique ID of the meeting outcome |
+| `crm_association` | `any[]` | No | CRM association object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string \| null` | No | Unique id of the call from the dialer system like hubspot, twilio, zoom, etc. |
+| `user_email` | `string \| null` | No | Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call. |
+| `organization` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `frm` | `string \| null \| null` | No | Phone number from which call was made. |
+| `frm_name` | `string \| null \| null` | No | Name of the caller who made the call. |
+| `to` | `string \| null \| null` | No | Phone number to which call was made. |
+| `to_name` | `string \| null \| null` | No | Name of the person to whom call was made. |
+| `start_at` | `string \| null \| null` | No | Start time of the call. |
+| `end_at` | `string \| null \| null` | No | End time of the call. |
+| `recording_url` | `string \| null \| null` | No | URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL. |
+| `direction` | `string \| null \| null` | No | Direction of the call, e.g. Inbound, Outbound |
+| `answered` | `boolean \| null \| null` | No | Whether the call was answered, e.g true, false |
+| `additional_details` | `string \| null \| null` | No | Additional details of the call. This should be a JSON object. |
+| `meeting` | `object \| null` | No | — |
+| `is_voicemail` | `boolean \| null` | No | Indicates if the call is a voicemail. |
+| `source` | `string \| null \| null` | No | Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc. |
+| `subject` | `string \| null \| null` | No | Subject of the meeting associated with the call. |
+| `meeting_purpose_uuid` | `string \| null \| null` | No | UUID of the meeting purpose/type associated with the call. |
+| `meeting_outcome_uuid` | `string \| null \| null` | No | UUID of the meeting outcome associated with the call. |
+| `participants` | `object[] \| null` | No | List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. |
+| `crm_association` | `any[] \| null` | No | CRM association object |
+| `transcript` | `object \| null` | No | Optional transcript of the call with speakers. When given, Avoma stores it instead of transcribing the recording, then generates notes from it. The user in user_email must have the recording feature and recording minutes left; otherwise the request fails with 403. Not supported when source is platform. |
+| `required` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```ts
+{
+  id?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  domain?: string | null,
+  timezone?: string | null,
+  is_marked_for_deletion?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meeting full type">
+
+```ts
+{
+  id?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  uuid?: string | null,
+  subject?: string | null | null,
+  organizer_email?: string | null,
+  external_id?: string | null,
+  state?: string | null,
+  start_at?: string | null | null,
+  end_at?: string | null | null,
+  location?: string | null | null,
+  meeting_url?: string | null | null,
+  is_call?: boolean | null,
+  is_internal?: boolean | null,
+  is_dummy?: boolean | null,
+  is_impromptu?: boolean | null,
+  is_private?: boolean | null,
+  is_disclaimer_added?: boolean | null,
+  is_original?: boolean | null,
+  is_split_processed?: boolean | null,
+  original_model_counts?: {
+  } | null | null,
+  original_org_count?: number | null,
+  org_not_found?: boolean | null,
+  organization?: number | null | null,
+  recurring_master?: number | null | null,
+  original_meeting?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```ts
+{
+  email?: string | null,
+  name?: string | null,
+  crm_association?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transcript full type">
+
+```ts
+{
+  language?: string | null,
+  speakers?: {
+    id?: string | null,
+    email?: string | null | null,
+    name?: string | null | null
+  }[] | null,
+  phrases?: {
+    speaker_id?: string | null,
+    start?: number | null,
+    end?: number | null,
+    text?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Custom Categories
+
+### get
+
+`customCategories.get`
+
+Get Custom Category using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.customCategories.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the custom category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `av_field_mapping` | `object \| null` | No | AV field mapping of the custom category. |
+| `background_color` | `string \| null` | No | Background color of the custom category. |
+| `is_default` | `boolean \| null` | No | Is default custom category. |
+| `key` | `string \| null` | No | Key of the custom category. |
+| `keywords` | `string[] \| null` | No | Keywords of the custom category. |
+| `name` | `string \| null` | No | Name of the custom category. |
+| `order` | `number \| null` | No | Order of the custom category. |
+| `prompts` | `string[] \| null` | No | Prompts of the custom category. |
+| `settings` | `object \| null` | No | Settings of the custom category. |
+| `uuid` | `string \| null` | No | UUID of the custom category. |
+
+<AccordionGroup>
+<Accordion title="av_field_mapping full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```ts
+{
+  aug_notes_enabled?: boolean | null,
+  keyword_notes_enabled?: boolean | null,
+  keyword_tracking_enabled?: boolean | null,
+  meeting_type_rule?: number | null,
+  meeting_types_blacklisted?: string[] | null,
+  meeting_types_whitelisted?: string[] | null,
+  prompt_extract_length?: string | null,
+  prompt_extract_strategy?: string | null,
+  prompt_notes_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`customCategories.list`
+
+List Custom Categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.customCategories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `o` | `start_at \| -start_at \| modified \| -modified \| name \| -name \| background_color \| -background_color` | No | To specify the ordering of the custom category list. Default is descending order. |
+| `page` | `number` | No | Page number from the next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Actual response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  av_field_mapping?: {
+  } | null,
+  background_color?: string | null,
+  is_default?: boolean | null,
+  key?: string | null,
+  keywords?: string[] | null,
+  name?: string | null,
+  order?: number | null,
+  prompts?: string[] | null,
+  settings?: {
+    aug_notes_enabled?: boolean | null,
+    keyword_notes_enabled?: boolean | null,
+    keyword_tracking_enabled?: boolean | null,
+    meeting_type_rule?: number | null,
+    meeting_types_blacklisted?: string[] | null,
+    meeting_types_whitelisted?: string[] | null,
+    prompt_extract_length?: string | null,
+    prompt_extract_strategy?: string | null,
+    prompt_notes_enabled?: boolean | null
+  } | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Engagement
+
+### get
+
+`engagement.get`
+
+Get Engagement Metrics for Specific User.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.engagement.get({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | UUID of the user to get engagement metrics for |
+| `from_date` | `string` | Yes | To retrieve engagement data for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-01T00:00:00Z". |
+| `to_date` | `string` | Yes | To retrieve engagement data for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-31T23:59:59Z". |
+| `page` | `number` | No | Page number for pagination |
+| `page_size` | `number` | No | Number of items per page (max 100) |
+| `o` | `participant_email \| -participant_email \| conversations_listened \| -conversations_listened \| snippets_listened \| -snippets_listened \| conversations_shared \| -conversations_shared \| conversations_commented \| -conversations_commented \| total_comments \| -total_comments \| avg_playback_speed \| -avg_playback_speed \| conversations_listened_duration \| -conversations_listened_duration \| conversations_listened_percent \| -conversations_listened_percent` | No | Field to order results by. Prefix with `-` for descending order. Example: `o=-conversations_listened` for descending order by conversations listened. |
+| `participant_email` | `string[]` | No | Filter by participant email(s). Can be passed multiple times. |
+| `is_call` | `boolean` | No | Filter by call type: - `true`: Only voice calls - `false`: Only video meetings |
+| `is_internal` | `boolean` | No | Filter by meeting type: - `true`: Only internal meetings (no external attendees) - `false`: Only external meetings (has external attendees) |
+| `meeting_outcome_uuid` | `string[]` | No | Filter by meeting outcome UUID(s). Can be passed multiple times. |
+| `meeting_type_uuid` | `string[]` | No | Filter by meeting type UUID(s). Can be passed multiple times. |
+| `recording_duration__gte` | `number` | No | Filter meetings with recording duration greater than or equal to specified seconds |
+| `recording_duration__lte` | `number` | No | Filter meetings with recording duration less than or equal to specified seconds |
+| `shared_meetings_only` | `boolean` | No | If true, only include shared meetings |
+| `is_impromptu` | `boolean` | No | Filter by impromptu meetings (unscheduled/ad-hoc) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Array of engagement metrics |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+(
+  {
+    user_email?: string | null,
+    conversations_listened?: {
+      value?: number | null | null
+    }& any | null,
+    snippets_listened?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_shared?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_commented?: {
+      value?: number | null | null
+    }& any | null,
+    total_comments?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_duration?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_percent?: {
+      value?: number | null | null
+    }& any | null
+  } | {
+    participant_email?: string | null,
+    conversations_listened?: {
+      value?: number | null | null
+    }& any | null,
+    snippets_listened?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_shared?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_commented?: {
+      value?: number | null | null
+    }& any | null,
+    total_comments?: {
+      value?: number | null | null
+    }& any | null,
+    avg_playback_speed?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_duration?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_percent?: {
+      value?: number | null | null
+    }& any | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSummary
+
+`engagement.getSummary`
+
+Get Overall Engagement Summary for All Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.engagement.getSummary({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | To retrieve engagement summary for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-01T00:00:00Z". |
+| `to_date` | `string` | Yes | To retrieve engagement summary for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-31T23:59:59Z". |
+| `user_email` | `string[]` | No | Filter by specific user email(s). Can be passed multiple times. |
+| `is_call` | `boolean` | No | Filter by call type (true=voice calls, false=video meetings) |
+| `is_internal` | `boolean` | No | Filter by meeting type (true=internal only, false=external only) |
+| `meeting_outcome_uuid` | `string[]` | No | Filter by meeting outcome UUID(s) |
+| `meeting_type_uuid` | `string[]` | No | Filter by meeting type UUID(s) |
+| `recording_duration__gte` | `number` | No | Filter meetings with recording duration &gt;= specified seconds |
+| `recording_duration__lte` | `number` | No | Filter meetings with recording duration &lt;= specified seconds |
+| `shared_meetings_only` | `boolean` | No | If true, only include shared meetings |
+| `is_impromptu` | `boolean` | No | Filter by impromptu meetings (unscheduled/ad-hoc) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations_listened` | `object \| null` | No | — |
+| `snippets_listened` | `object \| null` | No | — |
+| `conversations_shared` | `object \| null` | No | — |
+| `conversations_commented` | `object \| null` | No | — |
+| `total_comments` | `object \| null` | No | — |
+| `avg_playback_speed` | `object \| null` | No | — |
+| `conversations_listened_duration` | `object \| null` | No | — |
+| `conversations_listened_percent` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations_listened full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="snippets_listened full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_shared full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_commented full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="total_comments full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="avg_playback_speed full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_listened_duration full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_listened_percent full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUserSummary
+
+`engagement.getUserSummary`
+
+Get Engagement Summary for Specific User's Participants.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.engagement.getUserSummary({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | UUID of the user to get participant summary for |
+| `from_date` | `string` | Yes | To retrieve engagement summary for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-01T00:00:00Z". |
+| `to_date` | `string` | Yes | To retrieve engagement summary for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-31T23:59:59Z". |
+| `participant_email` | `string[]` | No | Filter by participant email(s). Can be passed multiple times. |
+| `is_call` | `boolean` | No | Filter by call type (true=voice calls, false=video meetings) |
+| `is_internal` | `boolean` | No | Filter by meeting type (true=internal only, false=external only) |
+| `meeting_outcome_uuid` | `string[]` | No | Filter by meeting outcome UUID(s) |
+| `meeting_type_uuid` | `string[]` | No | Filter by meeting type UUID(s) |
+| `recording_duration__gte` | `number` | No | Filter meetings with recording duration &gt;= specified seconds |
+| `recording_duration__lte` | `number` | No | Filter meetings with recording duration &lt;= specified seconds |
+| `shared_meetings_only` | `boolean` | No | If true, only include shared meetings |
+| `is_impromptu` | `boolean` | No | Filter by impromptu meetings (unscheduled/ad-hoc) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations_listened` | `object \| null` | No | — |
+| `snippets_listened` | `object \| null` | No | — |
+| `conversations_shared` | `object \| null` | No | — |
+| `conversations_commented` | `object \| null` | No | — |
+| `total_comments` | `object \| null` | No | — |
+| `avg_playback_speed` | `object \| null` | No | — |
+| `conversations_listened_duration` | `object \| null` | No | — |
+| `conversations_listened_percent` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations_listened full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="snippets_listened full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_shared full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_commented full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="total_comments full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="avg_playback_speed full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_listened_duration full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_listened_percent full type">
+
+```ts
+{
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`engagement.list`
+
+List Engagement Metrics for All Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.engagement.list({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | To retrieve engagement data for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-01T00:00:00Z". |
+| `to_date` | `string` | Yes | To retrieve engagement data for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-31T23:59:59Z". |
+| `page` | `number` | No | Page number for pagination |
+| `page_size` | `number` | No | Number of items per page (max 100) |
+| `o` | `user_email \| -user_email \| conversations_listened \| -conversations_listened \| snippets_listened \| -snippets_listened \| conversations_shared \| -conversations_shared \| conversations_commented \| -conversations_commented \| total_comments \| -total_comments \| conversations_listened_duration \| -conversations_listened_duration \| conversations_listened_percent \| -conversations_listened_percent` | No | Field to order results by. Prefix with `-` for descending order. Example: `o=-conversations_listened` for descending order by conversations listened. |
+| `user_email` | `string[]` | No | Filter by specific user email(s). Can be passed multiple times. |
+| `is_call` | `boolean` | No | Filter by call type: - `true`: Only voice calls - `false`: Only video meetings |
+| `is_internal` | `boolean` | No | Filter by meeting type: - `true`: Only internal meetings (no external attendees) - `false`: Only external meetings (has external attendees) |
+| `meeting_outcome_uuid` | `string[]` | No | Filter by meeting outcome UUID(s). Can be passed multiple times. |
+| `meeting_type_uuid` | `string[]` | No | Filter by meeting type UUID(s). Can be passed multiple times. |
+| `recording_duration__gte` | `number` | No | Filter meetings with recording duration greater than or equal to specified seconds |
+| `recording_duration__lte` | `number` | No | Filter meetings with recording duration less than or equal to specified seconds |
+| `shared_meetings_only` | `boolean` | No | If true, only include shared meetings |
+| `is_impromptu` | `boolean` | No | Filter by impromptu meetings (unscheduled/ad-hoc) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Array of engagement metrics |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+(
+  {
+    user_email?: string | null,
+    conversations_listened?: {
+      value?: number | null | null
+    }& any | null,
+    snippets_listened?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_shared?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_commented?: {
+      value?: number | null | null
+    }& any | null,
+    total_comments?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_duration?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_percent?: {
+      value?: number | null | null
+    }& any | null
+  } | {
+    participant_email?: string | null,
+    conversations_listened?: {
+      value?: number | null | null
+    }& any | null,
+    snippets_listened?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_shared?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_commented?: {
+      value?: number | null | null
+    }& any | null,
+    total_comments?: {
+      value?: number | null | null
+    }& any | null,
+    avg_playback_speed?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_duration?: {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_percent?: {
+      value?: number | null | null
+    }& any | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Meeting Outcomes
+
+### create
+
+`meetingOutcomes.create`
+
+Create Meeting Outcome.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.meetingOutcomes.create({ label: 'Customer kickoff', description: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | Label/name of the meeting outcome. |
+| `description` | `string` | Yes | Description of the meeting outcome. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique ID of the meeting outcome. |
+| `label` | `string \| null` | No | Label/name of the meeting outcome. |
+| `description` | `string \| null` | No | Description of the meeting outcome. |
+
+
+
+---
+
+### delete
+
+`meetingOutcomes.delete`
+
+Delete Meeting Outcome.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avoma.api.meetingOutcomes.delete({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting outcome. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Avoma accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`meetingOutcomes.get`
+
+Get Meeting Outcome using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetingOutcomes.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting outcome. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique ID of the meeting outcome. |
+| `label` | `string \| null` | No | Label/name of the meeting outcome. |
+| `description` | `string \| null` | No | Description of the meeting outcome. |
+
+
+
+---
+
+### list
+
+`meetingOutcomes.list`
+
+List Meeting Outcomes.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetingOutcomes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  uuid?: string | null,
+  label?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`meetingOutcomes.update`
+
+Update Meeting Outcome.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.meetingOutcomes.update({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting outcome. |
+| `label` | `string` | No | Label/name of the meeting outcome. |
+| `description` | `string` | No | Description of the meeting outcome. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique ID of the meeting outcome. |
+| `label` | `string \| null` | No | Label/name of the meeting outcome. |
+| `description` | `string \| null` | No | Description of the meeting outcome. |
+
+
+
+---
+
+## Meetings
+
+### drop
+
+`meetings.drop`
+
+Stop the Avoma meeting assistant for the selected meeting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avoma.api.meetings.drop({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message for the user. |
+
+
+
+---
+
+### get
+
+`meetings.get`
+
+Retrieve the Avoma meeting by its UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetings.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting. |
+| `include_crm_associations` | `boolean` | No | Whether to include CRM associations in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendees` | `object[] \| null` | No | — |
+| `audio_ready` | `boolean \| null` | No | Indicates if the audio is ready. |
+| `call_details` | `object \| null` | No | Details of call linked with the meeting. |
+| `created` | `string \| null` | No | Creation date-time(UTC). |
+| `crm_associations` | `object[] \| null` | No | CRM association objects |
+| `duration` | `number \| null \| null` | No | Actual meeting duration in Seconds. **Note**: This may not match with scheduled `start_at` to `end_at` window, because actual meeting may start/end sooner/later of the scheduled time. |
+| `end_at` | `string \| null` | No | Scheduled end date-time(UTC) of the meeting. |
+| `is_call` | `boolean \| null` | No | Whether meeting is a voice call. |
+| `is_internal` | `boolean \| null` | No | - `true`: Meeting does not have any attendee from outside organization. - `false`: Meeting has attendees from outside organization. |
+| `is_private` | `boolean \| null` | No | - `true`: Meeting visible to only attendees. - `false`: Meeting visible to whole organization. |
+| `modified` | `string \| null` | No | Last modification date-time(UTC). |
+| `notes_ready` | `boolean \| null` | No | Indicates if the AI notes are ready. |
+| `organizer_email` | `string \| null` | No | Email of the meeting organizer. There will always be a entry for organizer in the `attendees` field. |
+| `outcome` | `object \| null` | No | Outcome of the meeting assigned by user. |
+| `processing_status` | `string \| null \| null` | No | Indicates the processing status of the meeting. |
+| `purpose` | `object \| null` | No | Purpose/type of the meeting assigned by system (based on meeting subject) or user. |
+| `recording_uuid` | `string \| null \| null` | No | Unique ID of the Recording. |
+| `recording_state` | `string \| null \| null` | No | Recording state of the meeting: - `enabled`: Recording is enabled for the meeting. - `disabled`: Recording is disabled for the meeting. - `null`: No recording state information available. |
+| `disable_reason` | `string \| null \| null` | No | Reason why recording was disabled (if applicable). Possible values: ### **General states:** - `"None"`: No disable reason (recording enabled) - `"User Enabled"`: User enabled recording - `"User Disabled"`: User disabled recording - `"Automation Enabled"`: Automation enabled recording - `"Automation disabled"`: Automation disabled recording - `"Meeting Created"`: Meeting created - `"Email Invite Meeting Created"`: Meeting created via email invite ###**Conference/Connection issues:** - `"Missing conferencing details"`: Conferencing details not found or incorrect - `"Unsupported conferencing provider"`: Conferencing provider not supported - `"Conference Not Found"`: Conference not found - `"Cannot Dial Conference"`: Cannot dial conference - `"Non Dialable Service"`: Non-dialable service ### **Filter-based reasons:** - `"Recording limits exceeded"`: Recording limits exceeded - `"Blacklisted domain"`: Participants from restricted or blacklisted domain - `"Recording license missing"`: No participants have recording feature or license - `"Recording disabled"`: Recording was disabled - `"Recording setting disabled"`: Recording setting disabled for meeting type - `"Meeting invite not accepted"`: No one has accepted the meeting invite - `"Parallel meetings"`: Multiple parallel meetings for the same organizer - `"Limits Meeting Filter"`: Limits meeting filter applied - `"Restricted Domains And Emails Meeting Filter"`: Restricted domains and emails meeting filter - `"Recording Feature Filter"`: Recording feature filter - `"Phonebot Feature Filter"`: Phonebot feature filter - `"Internal Meeting Filter"`: Internal meeting filter - `"External Meeting Filter"`: External meeting filter - `"Accepted Meeting Filter"`: Accepted meeting filter - `"Duplicate Meeting Filter"`: Duplicate meeting filter - `"Recurring Meeting Recording Action Filter"`: Recurring meeting recording action filter - `"Do not dial filter"`: Do not dial meeting filter - `"Organizer only filter"`: Organizer only filter - `"Meeting link filter"`: Meeting link filter - `"Automation disabled"`: Meeting was not recorded because recording was disabled by automation - `"Do not dial filter"`: Meeting was not recorded because it was filtered by the do not dial setting - `"Organizer only filter"`: Meeting was not recorded because it was filtered by the organizer only setting - `"Meeting link filter"`: Meeting was not recorded because it was filtered by the meeting link setting ### **Bot/Recording issues:** - `"Bot denied entry"`: Avoma assistant (bot) was denied entry - `"Bot timed out waiting for approval"`: Bot timed out waiting for approval - `"Bot timed out waiting for meeting host"`: Bot timed out waiting for meeting host - `"No participants"`: No one joined the meeting - `"Host in another meeting"`: Host had a parallel meeting running ### **Recording processing issues:** - `"Silent recording"`: Recording has no audio or no one spoke - `"Recording too short"`: Recording is too short to be processed - `"Recording not received."`: Recording not received from provider - `"Recording Not Saved"`: Recording not saved in cloud - `"No recording found"`: No recording found - `"Recording error"`: Recording error occurred - `"Invalid recording details"`: Invalid recording details - `"Invalid video"`: Invalid video - `"Download Error"`: Download error - `"Download Failed"`: Download failed - `"Download URL unavailable"`: Download URL unavailable - `"System error"`: System error ### **Provider-specific issues:** - `"Zoom Meeting did not start"`: Zoom meeting did not start - `"Meeting not recorded"`: Meeting was not recorded - `"Meeting Not Recorded"`: Meeting was not recorded (provider-specific) - `"Meeting Did Not Start"`: Meeting did not start (provider-specific) - `"MS Teams meeting did not start"`: MS Teams meeting did not start - `"MS Teams meeting not recorded"`: MS Teams meeting not recorded - `"MS Teams recording not received"`: MS Teams recording not received - `"Sign in required for meeting"`: Sign in required for meeting - `"Webinar meeting not supported"`: Webinar meeting not supported - `"No eligible participant with recording limits"`: No eligible participant with recording limits - `"Captcha required"`: Captcha required to join meeting - `"Restricted domain"`: One or more participants are from a restricted domain - `"Overlapping meeting"`: There was an overlapping meeting at the same time - `"SDK key blocked"`: SDK key was blocked - `"No Avoma user in meeting"`: No Avoma user was present in the meeting - `"Captcha required"`: Captcha required to join meeting - `"Restricted domain"`: One or more participants are from a restricted domain - `"Overlapping meeting"`: There was an overlapping meeting at the same time - `"SDK key blocked"`: SDK key was blocked - `"No Avoma user in meeting"`: No Avoma user was present in the meeting ### **Other issues:** - `"Restricted domain"`: Restricted or blacklisted domain - `"Overlapping meeting"`: Overlapping meeting at the same time - `"Captcha required"`: Captcha required to join the meeting - `"No Avoma user in meeting"`: No Avoma user was present in the meeting - `null`: No disable reason information available. |
+| `disabled_reason_detail` | `object \| null` | No | Detailed disable reason payload. - `reason`: Human-readable disable reason. - `detail`: Additional explanation to reduce confusion and help users take action where possible. - `null`: No disable reason details available. |
+| `start_at` | `string \| null` | No | Scheduled start date-time(UTC) of the meeting. |
+| `state` | `string \| null` | No | State of the meeting: - `scheduled`: Meeting is scheduled. - `in_progress`: Meeting is happening or recording is getting processed. - `completed`: Meeting is recorded in Avoma and transcription is available. - `not_recorded`: Meeting was not recorded due to disablement or recording issues. - 'cancelled': Meeting is cancelled or deleted from Calendar. |
+| `subject` | `string \| null` | No | Subject of the Meeting. |
+| `transcript_ready` | `boolean \| null` | No | Indicates if transcription of the meeting is ready. |
+| `transcription_uuid` | `string \| null \| null` | No | Transcription UUID of the meeting. It will be available once `state` of the meeting is `completed`. |
+| `type` | `object \| null` | No | Purpose/type of the meeting assigned by system (based on meeting subject) or user. |
+| `url` | `string \| null` | No | URL of the meeting room. ex: 1. Google meet: https://meet.google.com/abc-def 2. Zoom: https://avoma.zoom.us/j/123456?pwd=abcdefg, 3. MSTeam: https://teams.live.com/meet/123456 |
+| `uuid` | `string \| null` | No | Unique ID of the Meeting. |
+| `video_ready` | `boolean \| null` | No | Indicates if the video is ready. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```ts
+{
+  email?: string | null,
+  name?: string | null | null,
+  response_status?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="call_details full type">
+
+```ts
+{
+  external_id?: string | null,
+  frm?: string | null,
+  to?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="crm_associations full type">
+
+```ts
+{
+  crm_obj_id?: string | null,
+  crm_obj_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="outcome full type">
+
+```ts
+{
+  label?: string | null,
+  uuid?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="purpose full type">
+
+```ts
+{
+  label?: string | null,
+  uuid?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="disabled_reason_detail full type">
+
+```ts
+{
+  reason?: string | null,
+  detail?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```ts
+{
+  label?: string | null,
+  uuid?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getInsights
+
+`meetings.getInsights`
+
+Get Meeting Insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetings.getInsights({ meeting_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_uuid` | `string` | Yes | Unique ID of the meeting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_notes` | `object[] \| null` | No | — |
+| `keywords` | `object \| null` | No | — |
+| `speakers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_notes full type">
+
+```ts
+{
+  end?: number | null,
+  note_type?: string | null,
+  speaker_id?: number | null,
+  start?: number | null,
+  text?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keywords full type">
+
+```ts
+{
+  occurrences?: {
+    category?: string | null,
+    count?: number | null,
+    is_rep?: boolean | null,
+    keywords?: {
+      count?: number | null,
+      word?: string | null
+    }[] | null,
+    speaker_id?: number | null | null
+  }[] | null,
+  popular?: {
+    count?: number | null,
+    score?: number | null,
+    word?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="speakers full type">
+
+```ts
+{
+  email?: string | null,
+  id?: number | null,
+  is_rep?: boolean | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`meetings.list`
+
+List meetings using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetings.list({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of records returned per response. |
+| `recording_duration__gte` | `number` | No | To retrieve meetings with recording duration(in seconds) greater than or equal to given value. Sending this filter will by default exclude meetings without recordings. |
+| `from_date` | `string` | Yes | To retrieve meetings started at or started after given date-time(UTC). |
+| `to_date` | `string` | Yes | To retrieve meetings started at or started before given date-time(UTC). |
+| `is_call` | `boolean` | No | - `true`: Get only voice call meetings. - `false`: Get only video call meetings. |
+| `is_internal` | `boolean` | No | - `true`: Get meetings where no attendee is from outside the organization. - `false`: Get meetings where there are attendees from outside the organization. |
+| `attendee_emails` | `string` | No | Comma-separated list of attendee emails to filter meetings by. &lt;br&gt;Meetings with ***any*** of the attendees will be returned. |
+| `crm_account_ids` | `string` | No | Comma-separated list of CRM account external IDs to filter by. |
+| `crm_opportunity_ids` | `string` | No | Comma-separated list of CRM opportunity external IDs to filter by. |
+| `crm_contact_ids` | `string` | No | Comma-separated list of CRM contact external IDs to filter by. |
+| `crm_lead_ids` | `string` | No | Comma-separated list of CRM lead external IDs to filter by. |
+| `include_crm_associations` | `boolean` | No | Whether to include CRM associations in the response. |
+| `o` | `start_at \| -start_at` | No | To specify the ordering of the meetings list. Default is descending order. Ordering by modified is deprecated |
+| `page` | `number` | No | Page number from the next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Actual response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  attendees?: {
+    email?: string | null,
+    name?: string | null | null,
+    response_status?: string | null,
+    uuid?: string | null
+  }[] | null,
+  audio_ready?: boolean | null,
+  call_details?: {
+    external_id?: string | null,
+    frm?: string | null,
+    to?: string | null
+  } | null | null,
+  created?: string | null,
+  crm_associations?: {
+    crm_obj_id?: string | null,
+    crm_obj_type?: string | null
+  }[] | null,
+  duration?: number | null | null,
+  end_at?: string | null,
+  is_call?: boolean | null,
+  is_internal?: boolean | null,
+  is_private?: boolean | null,
+  modified?: string | null,
+  notes_ready?: boolean | null,
+  organizer_email?: string | null,
+  outcome?: {
+    label?: string | null,
+    uuid?: string | null
+  } | null | null,
+  processing_status?: string | null | null,
+  purpose?: {
+    label?: string | null,
+    uuid?: string | null
+  } | null | null,
+  recording_uuid?: string | null | null,
+  recording_state?: string | null | null,
+  disable_reason?: string | null | null,
+  disabled_reason_detail?: {
+    reason?: string | null,
+    detail?: string | null | null
+  } | null | null,
+  start_at?: string | null,
+  state?: string | null,
+  subject?: string | null,
+  transcript_ready?: boolean | null,
+  transcription_uuid?: string | null | null,
+  type?: {
+    label?: string | null,
+    uuid?: string | null
+  } | null | null,
+  url?: string | null,
+  uuid?: string | null,
+  video_ready?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Meeting Segments
+
+### list
+
+`meetingSegments.list`
+
+Get Meeting segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetingSegments.list({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agenda` | `number[][] \| null` | No | — |
+| `demo` | `number[][] \| null` | No | — |
+| `intro` | `number[][] \| null` | No | — |
+| `meeting` | `number[][] \| null` | No | — |
+| `next_steps` | `number[][] \| null` | No | — |
+| `objection` | `number[][] \| null` | No | — |
+| `overview` | `number[][] \| null` | No | — |
+| `pain_point` | `number[][] \| null` | No | — |
+| `pricing` | `number[][] \| null` | No | — |
+
+
+
+---
+
+## Meeting Sentiments
+
+### list
+
+`meetingSentiments.list`
+
+Get Meeting Sentiments.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetingSentiments.list({ meeting_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_uuid` | `string` | Yes | Unique ID of the meeting for which sentiments will be fetched. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  sentiment?: number | null,
+  sentiment_ranges?: {
+    score?: number | null,
+    time_range?: number[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Meeting Types
+
+### create
+
+`meetingTypes.create`
+
+Create Meeting Type using the Avoma API.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.meetingTypes.create({ label: 'Customer kickoff', description: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | Label/name of the meeting type. |
+| `description` | `string` | Yes | Description of the meeting type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique ID of the meeting type. |
+| `label` | `string \| null` | No | Label/name of the meeting type. |
+| `description` | `string \| null` | No | Description of the meeting type. |
+
+
+
+---
+
+### delete
+
+`meetingTypes.delete`
+
+Delete Meeting Type using the Avoma API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avoma.api.meetingTypes.delete({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Avoma accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`meetingTypes.get`
+
+Get Meeting Type using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetingTypes.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique ID of the meeting type. |
+| `label` | `string \| null` | No | Label/name of the meeting type. |
+| `description` | `string \| null` | No | Description of the meeting type. |
+
+
+
+---
+
+### list
+
+`meetingTypes.list`
+
+List Meeting Types using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetingTypes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  uuid?: string | null,
+  label?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`meetingTypes.update`
+
+Update Meeting Type using the Avoma API.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.meetingTypes.update({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting type. |
+| `label` | `string` | No | Label/name of the meeting type. |
+| `description` | `string` | No | Description of the meeting type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique ID of the meeting type. |
+| `label` | `string \| null` | No | Label/name of the meeting type. |
+| `description` | `string \| null` | No | Description of the meeting type. |
+
+
+
+---
+
+## Notes
+
+### list
+
+`notes.list`
+
+List Notes using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.notes.list({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of records returned per response. |
+| `from_date` | `string` | Yes | To retrieve notes for meetings started at or started after given date-time(UTC). |
+| `to_date` | `string` | Yes | To retrieve notes for meetings started at or started before given date-time(UTC). |
+| `o` | `start_at \| -start_at \| modified \| -modified` | No | To specify the ordering of the notes list. Default is descending order. |
+| `output_format` | `json \| html \| markdown` | No | To specify format of notes. Default is json. |
+| `meeting_uuid` | `string` | No | Unique ID of the meeting for which notes will be fetched. |
+| `custom_category` | `string` | No | Unique ID of the custom category. Only part of notes belonging to this custom category will be fetched. |
+| `page` | `number` | No | Page number from the next link. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    created?: string | null,
+    data?: {
+    } | string | null,
+    modified?: string | null
+  }[] | null
+} | {
+  detail?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Recordings
+
+### get
+
+`recordings.get`
+
+Get Recording using recording uuid.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.recordings.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the recording. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audio_url` | `string \| null` | No | Signed url of audio recording file. |
+| `meeting_uuid` | `string \| null` | No | Unique ID of the meeting. |
+| `message` | `string \| null` | No | Response message |
+| `valid_till` | `string \| null` | No | expiry date of the video and audio recording download url |
+| `video_url` | `string \| null` | No | Signed url of video recording file. |
+
+
+
+---
+
+### list
+
+`recordings.list`
+
+Get Recording using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.recordings.list({ meeting_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_uuid` | `string` | Yes | Unique ID of the meeting. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  audio_url?: string | null,
+  meeting_uuid?: string | null,
+  uuid?: string | null,
+  valid_till?: string | null,
+  video_url?: string | null
+} | {
+  meeting_uuid?: string | null,
+  message?: string | null,
+  uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Revenue Intel
+
+### getTimeline
+
+`revenueIntel.getTimeline`
+
+Get aggregated timeline engagement metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.revenueIntel.getTimeline({ object_type: 'opportunity', start_at: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_type` | `opportunity \| account \| contact \| lead` | Yes | Type of CRM entity to query |
+| `crm_entity_id` | `string` | No | External ID of the specific CRM entity to filter by (e.g., Salesforce Opportunity ID) |
+| `start_at` | `string` | Yes | Start date for timeline data (ISO 8601 format, e.g., 2024-01-01T00:00:00Z) |
+| `end_at` | `string` | No | End date for timeline data (defaults to current time if not provided) |
+| `date_interval` | `day \| week \| month` | No | Time interval for data aggregation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_rep_time_meeting` | `(string \| number)[][] \| null` | No | Time series of rep meeting time (non-calls) |
+| `time_series_rep_meetings_not_recorded` | `(string \| number)[][] \| null` | No | Count of unrecorded rep meetings |
+| `time_series_rep_all_meetings_count` | `(string \| number)[][] \| null` | No | Total count of rep meetings |
+| `total_rep_time_call` | `(string \| number)[][] \| null` | No | Time series of rep call time |
+| `time_series_rep_calls_not_recorded` | `(string \| number)[][] \| null` | No | Count of unrecorded rep calls |
+| `time_series_rep_all_calls_count` | `(string \| number)[][] \| null` | No | Total count of rep calls |
+| `total_customer_time_meeting` | `(string \| number)[][] \| null` | No | Time series of customer meeting time |
+| `total_customer_time_call` | `(string \| number)[][] \| null` | No | Time series of customer call time |
+| `total_customer_email_sent` | `(string \| number)[][] \| null` | No | Count of emails sent by customers |
+| `total_rep_email_sent` | `(string \| number)[][] \| null` | No | Count of emails sent by reps |
+
+
+
+---
+
+### listTimelineDetails
+
+`revenueIntel.listTimelineDetails`
+
+Get detailed engagement records with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.revenueIntel.listTimelineDetails({ object_type: 'opportunity', start_at: '2026-04-09T10:00:00Z', type: 'meeting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_type` | `opportunity \| account \| contact \| lead` | Yes | Type of CRM entity to query |
+| `crm_entity_id` | `string` | No | External ID of the specific CRM entity to filter by |
+| `start_at` | `string` | Yes | Start date for timeline data |
+| `end_at` | `string` | No | End date for timeline data (defaults to current time) |
+| `type` | `meeting \| call \| email` | Yes | Type of engagement to retrieve |
+| `email` | `string` | No | Filter by specific participant email address |
+| `host` | `rep \| customer` | No | Filter by engagement host (rep or customer initiated) |
+| `page` | `number` | No | Page number for pagination |
+| `page_size` | `number` | No | Number of records per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records |
+| `next` | `string \| null \| null` | No | URL for next page |
+| `previous` | `string \| null \| null` | No | URL for previous page |
+| `total_duration` | `number \| null` | No | Total duration of all recordings in seconds |
+| `results` | `object[] \| null` | No | Array of engagement records (format varies by object_type) |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scorecard Evaluations
+
+### list
+
+`scorecardEvaluations.list`
+
+List Scorecard Evaluations.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.scorecardEvaluations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of results to return per page. |
+| `from_date` | `string` | No | Start date for filtering scorecard evaluations (UTC) |
+| `to_date` | `string` | No | End date for filtering scorecard evaluations (UTC) |
+| `scorecard_uuids` | `string[]` | No | Array of scorecard template UUIDs to filter evaluations |
+| `meeting_uuid` | `string` | No | UUID of the meeting for which to fetch scorecard evaluations. |
+| `user_emails` | `string[]` | No | Array of user emails for who the scorecard evaluations are for. |
+| `page` | `number` | No | Page number from the next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Actual response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  company_name?: string | null | null,
+  created?: string | null,
+  deal_names?: string[] | null | null,
+  evaluations?: {
+    answer_text?: string | null,
+    answer_uuid?: string | null,
+    justification?: string | null,
+    order?: number | null,
+    question_text?: string | null,
+    question_uuid?: string | null
+  }[] | null,
+  meeting?: {
+    end_at?: string | null,
+    organizer_email?: string | null,
+    start_at?: string | null,
+    subject?: string | null,
+    uuid?: string | null
+  } | null,
+  modified?: string | null,
+  overall_score?: number | null | null,
+  scorecard_template_name?: string | null,
+  scorecard_uuid?: string | null,
+  scored_by?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    uuid?: string | null
+  } | null,
+  scored_for?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    uuid?: string | null
+  } | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scorecards
+
+### get
+
+`scorecards.get`
+
+Retrieve a Specific Scorecard Template.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.scorecards.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | UUID of the scorecard template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | The date and time when the template was created |
+| `created_by` | `object \| null` | No | The user who created the scorecard template |
+| `description` | `string \| null` | No | A description of the scorecard template |
+| `is_ai` | `boolean \| null` | No | Indicates if this is an AI scorecard template |
+| `modified` | `string \| null` | No | The date and time when the template was last modified |
+| `modified_by` | `object \| null` | No | The user who last modified the scorecard template |
+| `name` | `string \| null` | No | The name of the scorecard template |
+| `questions` | `object[] \| null` | No | The list of questions in this scorecard template |
+| `state` | `string \| null` | No | The state of a scorecard template: * `draft` - Draft (not yet finalized) * `live` - Live (available for use) * `inactive` - Inactive (disable for auto-scoring) |
+| `uuid` | `string \| null` | No | The unique identifier of the scorecard template |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```ts
+{
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="modified_by full type">
+
+```ts
+{
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```ts
+{
+  created?: string | null,
+  modified?: string | null,
+  order?: number | null,
+  question?: string | null,
+  question_choices?: {
+    choice_text?: string | null,
+    order?: number | null,
+    uuid?: string | null
+  }[] | null,
+  question_type?: string | null,
+  tags?: {
+    tag?: string | null
+  }[] | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`scorecards.list`
+
+List Scorecard Templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.scorecards.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  created?: string | null,
+  created_by?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    uuid?: string | null
+  } | null,
+  description?: string | null,
+  is_ai?: boolean | null,
+  modified?: string | null,
+  modified_by?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    uuid?: string | null
+  } | null,
+  name?: string | null,
+  questions?: {
+    created?: string | null,
+    modified?: string | null,
+    order?: number | null,
+    question?: string | null,
+    question_choices?: {
+      choice_text?: string | null,
+      order?: number | null,
+      uuid?: string | null
+    }[] | null,
+    question_type?: string | null,
+    tags?: {
+      tag?: string | null
+    }[] | null,
+    uuid?: string | null
+  }[] | null,
+  state?: string | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Smart Categories
+
+### create
+
+`smartCategories.create`
+
+Create the smart category settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.smartCategories.create({
+	keywords: ['example'],
+	name: 'example',
+	prompts: ['example'],
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[]` | Yes | Keywords of the smart category |
+| `name` | `string` | Yes | Name of the smart category |
+| `prompts` | `string[]` | Yes | Prompts of the smart category |
+| `settings` | `object` | Yes | Settings of the smart category |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  aug_notes_enabled?: boolean,
+  keyword_notes_enabled?: boolean,
+  prompt_extract_length?: short | medium | long,
+  prompt_extract_strategy?: after | before | contains
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[] \| null` | No | Keywords of the smart category |
+| `name` | `string \| null` | No | Name of the smart category |
+| `prompts` | `string[] \| null` | No | Prompts of the smart category |
+| `settings` | `object \| null` | No | Settings of the smart category |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  aug_notes_enabled?: boolean | null,
+  keyword_notes_enabled?: boolean | null,
+  prompt_extract_length?: string | null,
+  prompt_extract_strategy?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`smartCategories.get`
+
+Get Smart Categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.smartCategories.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the smart category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_default` | `boolean \| null` | No | Is default custom category. |
+| `key` | `string \| null` | No | Key of the custom category. |
+| `keywords` | `object[] \| null` | No | Keywords of the custom category. |
+| `name` | `string \| null` | No | Name of the custom category. |
+| `prompts` | `object[] \| null` | No | Prompts of the custom category. |
+| `settings` | `object \| null` | No | Settings of the custom category. |
+| `uuid` | `string \| null` | No | UUID of the custom category. |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```ts
+{
+  created?: string | null,
+  custom_category?: string | null,
+  is_primary?: boolean | null,
+  label?: string | null,
+  uuid?: string | null,
+  variations?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prompts full type">
+
+```ts
+{
+  created?: string | null,
+  custom_category?: string | null,
+  label?: string | null,
+  uuid?: string | null,
+  variations?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```ts
+{
+  aug_notes_enabled?: boolean | null,
+  keyword_notes_enabled?: boolean | null,
+  keyword_tracking_enabled?: boolean | null,
+  prompt_extract_length?: string | null,
+  prompt_extract_strategy?: string | null,
+  prompt_notes_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`smartCategories.list`
+
+List Smart Categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.smartCategories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `o` | `start_at \| -start_at \| modified \| -modified \| name \| -name \| background_color \| -background_color` | No | To specify the ordering of the custom category list. Default is descending order. |
+| `page` | `number` | No | Page number from the next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Actual response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  is_default?: boolean | null,
+  key?: string | null,
+  keywords?: {
+    created?: string | null,
+    custom_category?: string | null,
+    is_primary?: boolean | null,
+    label?: string | null,
+    uuid?: string | null,
+    variations?: string[] | null
+  }[] | null,
+  name?: string | null,
+  prompts?: {
+    created?: string | null,
+    custom_category?: string | null,
+    label?: string | null,
+    uuid?: string | null,
+    variations?: string[] | null
+  }[] | null,
+  settings?: {
+    aug_notes_enabled?: boolean | null,
+    keyword_notes_enabled?: boolean | null,
+    keyword_tracking_enabled?: boolean | null,
+    prompt_extract_length?: string | null,
+    prompt_extract_strategy?: string | null,
+    prompt_notes_enabled?: boolean | null
+  } | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`smartCategories.update`
+
+Update the smart category settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.smartCategories.update({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the Smart Category |
+| `keywords` | `string[]` | No | Keywords of the smart category |
+| `prompts` | `string[]` | No | Prompts of the smart category |
+| `settings` | `object` | No | Settings of the smart category |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  aug_notes_enabled?: boolean,
+  keyword_notes_enabled?: boolean,
+  prompt_extract_length?: short | medium | long,
+  prompt_extract_strategy?: after | before | contains
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[] \| null` | No | Keywords of the smart category |
+| `prompts` | `string[] \| null` | No | Prompts of the smart category |
+| `settings` | `object \| null` | No | Settings of the smart category |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  aug_notes_enabled?: boolean | null,
+  keyword_notes_enabled?: boolean | null,
+  prompt_extract_length?: string | null,
+  prompt_extract_strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Snippets
+
+### list
+
+`snippets.list`
+
+List Meeting Snippets.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.snippets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_uuid` | `string` | No | Unique ID of the meeting for which snippets will be fetched. Either `meeting_uuid` or both `from_date` and `to_date` must be provided. |
+| `from_date` | `string` | No | To retrieve snippets for meetings started at or after given date-time(UTC). **Required when `meeting_uuid` is not provided**. When querying without `meeting_uuid`, the date range cannot exceed 180 days. Must be provided together with `to_date`. |
+| `to_date` | `string` | No | To retrieve snippets for meetings started at or before given date-time(UTC). **Required when `meeting_uuid` is not provided**. When querying without `meeting_uuid`, the date range cannot exceed 180 days. Must be provided together with `from_date`. |
+| `is_ai_generated` | `boolean` | No | Filter snippets by source: - `true`: Get only AI-generated snippets. - `false`: Get only user-created snippets. - Omit to get all snippets regardless of source. |
+| `page` | `number` | No | Page number for pagination. |
+| `page_size` | `number` | No | Number of records returned per response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Actual response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  meeting_uuid?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  start_time?: number | null,
+  end_time?: number | null,
+  duration?: number | null,
+  source?: string | null,
+  speakers?: Record<string, {
+    email?: string | null,
+    name?: string | null | null,
+    speaker_number?: number | null,
+    is_rep?: boolean | null
+  }> | null,
+  all_participants?: {
+    name?: string | null | null,
+    email?: string | null
+  }[] | null,
+  created?: string | null,
+  modified?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+Create Template using the Avoma API.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.templates.create({
+	categories: ['example'],
+	meeting_type_uuids: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+	name: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string[]` | Yes | List of custom category uuids. |
+| `email` | `string` | No | Email of the user. If email user is part of organization, template will be associated with the user or it will be associated with the oldest admin user. |
+| `is_default` | `boolean` | No | Is default template. |
+| `meeting_type_uuids` | `string[]` | Yes | List of meeting type uuids. |
+| `name` | `string` | Yes | Name of the template. |
+| `privacy` | `private \| organization` | No | Privacy of the template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | Email of the user. |
+| `is_default` | `boolean \| null` | No | Is default template. |
+| `meeting_types` | `object[] \| null` | No | List of meeting type uuids and label. |
+| `name` | `string \| null` | No | Name of the template. |
+| `privacy` | `string \| null` | No | Privacy of the template. |
+| `text_slate` | `string \| null` | No | Text slate of the template. |
+| `uuid` | `string \| null` | No | UUID of the template. |
+
+<AccordionGroup>
+<Accordion title="meeting_types full type">
+
+```ts
+{
+  label?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`templates.get`
+
+Get Templates using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.templates.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | Email of the user. |
+| `is_default` | `boolean \| null` | No | Is default template. |
+| `meeting_types` | `object[] \| null` | No | List of meeting type uuids and label. |
+| `name` | `string \| null` | No | Name of the template. |
+| `privacy` | `string \| null` | No | Privacy of the template. |
+| `text_slate` | `string \| null` | No | Text slate of the template. |
+| `uuid` | `string \| null` | No | UUID of the template. |
+
+<AccordionGroup>
+<Accordion title="meeting_types full type">
+
+```ts
+{
+  label?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+List Templates using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  email?: string | null,
+  is_default?: boolean | null,
+  meeting_types?: {
+    label?: string | null,
+    uuid?: string | null
+  }[] | null,
+  name?: string | null,
+  privacy?: string | null,
+  text_slate?: string | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`templates.update`
+
+Update Template using the Avoma API.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.templates.update({
+	uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	categories: ['example'],
+	meeting_type_uuids: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+	name: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the Template |
+| `categories` | `string[]` | Yes | List of custom category uuids. |
+| `email` | `string` | No | Email of the user. If email user is part of organization, template will be associated with the user or it will be associated with the oldest admin user. |
+| `is_default` | `boolean` | No | Is default template. |
+| `meeting_type_uuids` | `string[]` | Yes | List of meeting type uuids. |
+| `name` | `string` | Yes | Name of the template. |
+| `privacy` | `private \| organization` | No | Privacy of the template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | Email of the user. |
+| `is_default` | `boolean \| null` | No | Is default template. |
+| `meeting_types` | `object[] \| null` | No | List of meeting type uuids and label. |
+| `name` | `string \| null` | No | Name of the template. |
+| `privacy` | `string \| null` | No | Privacy of the template. |
+| `text_slate` | `string \| null` | No | Text slate of the template. |
+| `uuid` | `string \| null` | No | UUID of the template. |
+
+<AccordionGroup>
+<Accordion title="meeting_types full type">
+
+```ts
+{
+  label?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Transcriptions
+
+### get
+
+`transcriptions.get`
+
+Get Transcription using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.transcriptions.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the transcription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_uuid` | `string \| null` | No | Unique ID of the meeting that this transcription belongs to. |
+| `speakers` | `object[] \| null` | No | — |
+| `transcript` | `object[] \| null` | No | — |
+| `transcription_vtt_url` | `string \| null` | No | Signed url of the transcription vtt file. |
+| `uuid` | `string \| null` | No | Unique ID of the transcription. |
+
+<AccordionGroup>
+<Accordion title="speakers full type">
+
+```ts
+{
+  email?: string | null,
+  id?: number | null,
+  is_rep?: boolean | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transcript full type">
+
+```ts
+{
+  speaker_id?: number | null,
+  timestamps?: number[] | null,
+  transcript?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`transcriptions.list`
+
+List Transcriptions using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.transcriptions.list({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | To retrieve transcriptions for meetings started at or started after given date-time(UTC). Not required when `meeting_uuid' is provided |
+| `to_date` | `string` | Yes | To retrieve transcriptions for meetings started at or started before given date-time(UTC). Not required when `meeting_uuid' is provided |
+| `meeting_uuid` | `string` | No | Unique ID of the meeting for which transcriptions will be fetched. |
+| `page` | `number` | No | Page number for pagination (only used when meeting_uuid is not provided) |
+| `page_size` | `number` | No | Number of items per page (max 100, only used when meeting_uuid is not provided) |
+| `attendee_emails` | `string` | No | Comma-separated list of attendee emails to filter meetings by. &lt;br&gt;Meetings with ***any*** of the attendees will be returned. |
+| `crm_account_ids` | `string` | No | Comma-separated list of CRM account external IDs to filter by. |
+| `crm_opportunity_ids` | `string` | No | Comma-separated list of CRM opportunity external IDs to filter by. |
+| `crm_contact_ids` | `string` | No | Comma-separated list of CRM contact external IDs to filter by. |
+| `crm_lead_ids` | `string` | No | Comma-separated list of CRM lead external IDs to filter by. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  meeting_uuid?: string | null,
+  speakers?: {
+    email?: string | null,
+    id?: number | null,
+    is_rep?: boolean | null,
+    name?: string | null | null
+  }[] | null,
+  transcript?: {
+    speaker_id?: number | null,
+    timestamps?: number[] | null,
+    transcript?: string | null
+  }[] | null,
+  transcription_vtt_url?: string | null,
+  uuid?: string | null
+}[] | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    meeting_uuid?: string | null,
+    speakers?: {
+      email?: string | null,
+      id?: number | null,
+      is_rep?: boolean | null,
+      name?: string | null | null
+    }[] | null,
+    transcript?: {
+      speaker_id?: number | null,
+      timestamps?: number[] | null,
+      transcript?: string | null
+    }[] | null,
+    transcription_vtt_url?: string | null,
+    uuid?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Retrieve the Avoma user by their UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.users.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `string \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `teams` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```ts
+{
+  description?: string | null | null,
+  display_name?: string | null,
+  name?: string | null,
+  role_type?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```ts
+{
+  email?: string | null,
+  first_name?: string | null,
+  is_active?: boolean | null,
+  job_function?: string | null,
+  last_name?: string | null,
+  position?: string | null,
+  profile_pic?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`users.list`
+
+List users using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  active?: string | null,
+  is_admin?: boolean | null,
+  position?: string | null,
+  role?: {
+    description?: string | null | null,
+    display_name?: string | null,
+    name?: string | null,
+    role_type?: string | null,
+    uuid?: string | null
+  } | null,
+  status?: string | null,
+  teams?: string | null,
+  user?: {
+    email?: string | null,
+    first_name?: string | null,
+    is_active?: boolean | null,
+    job_function?: string | null,
+    last_name?: string | null,
+    position?: string | null,
+    profile_pic?: string | null
+  } | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhooks
+
+### clearSigningSecret
+
+`webhooks.clearSigningSecret`
+
+Clear Webhook Signing Secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avoma.api.webhooks.clearSigningSecret({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Avoma accepted the call; it answered with no body. |
+
+
+
+---
+
+### create
+
+`webhooks.create`
+
+Create Webhook Subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.webhooks.create({ event_type: 'AINOTE', target_url: 'https://example.com/avoma' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `AINOTE \| MEETING_BOOKED_VIA_SCHEDULER \| MEETING_BOOKED_VIA_SCHEDULER_CANCELED \| MEETING_BOOKED_VIA_SCHEDULER_RESCHEDULED` | Yes | The event to subscribe to. See `POST /v1/webhooks/` for the full list and descriptions of each event type per `target_type`. |
+| `target_type` | `2` | No | `2` for direct organization webhooks. `1` for Zapier-managed webhooks (requires Zapier integration feature). |
+| `target_url` | `string` | Yes | HTTPS URL that Avoma will POST the event payload to. Must use the `https://` scheme. |
+| `teams` | `string[]` | No | Optional list of team UUIDs. When provided, the webhook only fires for meetings whose attributed user belongs to one of these teams. Only applicable when `target_type` is `2`. Omit or pass an empty list to receive events for all meetings in the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string \| null` | No | The event type this subscription fires on. |
+| `is_active` | `boolean \| null` | No | Whether the subscription is currently active. |
+| `target_type` | `number \| null` | No | Subscription target. `2` = Organization webhook (use this for direct API-key integrations). `1` = Zapier. |
+| `target_url` | `string \| null` | No | HTTPS URL that Avoma will POST the event payload to. |
+| `uuid` | `string \| null` | No | Unique identifier of the subscription. |
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete (Deactivate) Webhook Subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avoma.api.webhooks.delete({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | UUID of the webhook subscription to deactivate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Avoma accepted the call; it answered with no body. |
+
+
+
+---
+
+### getSigningSecret
+
+`webhooks.getSigningSecret`
+
+Get Webhook Signing Secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.webhooks.getSigningSecret({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string \| null` | No | HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header. |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List Webhook Subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of subscriptions. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  event_type?: string | null,
+  is_active?: boolean | null,
+  target_type?: number | null,
+  target_url?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rotateSigningSecret
+
+`webhooks.rotateSigningSecret`
+
+Rotate Webhook Signing Secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avoma.api.webhooks.rotateSigningSecret({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string \| null` | No | HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header. |
+
+
+
+---
+
+### setSigningSecret
+
+`webhooks.setSigningSecret`
+
+Set Webhook Signing Secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avoma.api.webhooks.setSigningSecret({ signing_secret: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string` | Yes | HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string \| null` | No | HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header. |
+
+
+
+---
