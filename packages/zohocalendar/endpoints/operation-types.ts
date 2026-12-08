@@ -130,7 +130,8 @@ export type ZohoCalendarOperationInputs = {
 			etag?: string | number;
 			uid?: string;
 			recurrenceid?: string;
-			recurrence?: string;
+			rrule?: string;
+			notify_attendee?: 0 | 1 | 2;
 			isallday?: boolean | 'true' | 'false';
 			isprivate?: boolean | 'true' | 'false';
 			issendnotification?: boolean | 'true' | 'false';
@@ -147,7 +148,7 @@ export type ZohoCalendarOperationInputs = {
 				minutes: number | string;
 			}>;
 			attach?: {
-				attachId?: string;
+				fileId?: string;
 				rmAttachId?: string;
 			};
 			conference?: string;
@@ -207,7 +208,8 @@ export type ZohoCalendarOperationInputs = {
 			etag?: string | number;
 			uid?: string;
 			recurrenceid?: string;
-			recurrence?: string;
+			rrule?: string;
+			notify_attendee?: 0 | 1 | 2;
 			isallday?: boolean | 'true' | 'false';
 			isprivate?: boolean | 'true' | 'false';
 			issendnotification?: boolean | 'true' | 'false';
@@ -224,7 +226,7 @@ export type ZohoCalendarOperationInputs = {
 				minutes: number | string;
 			}>;
 			attach?: {
-				attachId?: string;
+				fileId?: string;
 				rmAttachId?: string;
 			};
 			conference?: string;
@@ -247,7 +249,8 @@ export type ZohoCalendarOperationInputs = {
 			etag?: string | number;
 			uid?: string;
 			recurrenceid?: string;
-			recurrence?: string;
+			rrule?: string;
+			notify_attendee?: 0 | 1 | 2;
 			isallday?: boolean | 'true' | 'false';
 			isprivate?: boolean | 'true' | 'false';
 			issendnotification?: boolean | 'true' | 'false';
@@ -264,7 +267,7 @@ export type ZohoCalendarOperationInputs = {
 				minutes: number | string;
 			}>;
 			attach?: {
-				attachId?: string;
+				fileId?: string;
 				rmAttachId?: string;
 			};
 			conference?: string;
@@ -297,7 +300,8 @@ export type ZohoCalendarOperationInputs = {
 			etag?: string | number;
 			uid?: string;
 			recurrenceid?: string;
-			recurrence?: string;
+			rrule?: string;
+			notify_attendee?: 0 | 1 | 2;
 			isallday?: boolean | 'true' | 'false';
 			isprivate?: boolean | 'true' | 'false';
 			issendnotification?: boolean | 'true' | 'false';
@@ -314,7 +318,7 @@ export type ZohoCalendarOperationInputs = {
 				minutes: number | string;
 			}>;
 			attach?: {
-				attachId?: string;
+				fileId?: string;
 				rmAttachId?: string;
 			};
 			conference?: string;
