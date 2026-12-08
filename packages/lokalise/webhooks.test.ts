@@ -58,3 +58,20 @@ it('checks the Lokalise secret, routes by Webhook-Id, and preserves the event pa
 	expect(verified).toMatchObject({ success: true, data: payload });
 	expect(verified.statusCode ?? 200).toBe(200);
 });
+
+it.each([
+	['the same length', 'Lokalise-test-secret'],
+	['a different length', 'wrong-secret'],
+])('rejects an incorrect webhook secret of %s', async (_, secret) => {
+	const ctx = { key: 'lokalise-test-secret' } as LokaliseContext;
+	await expect(
+		lokaliseWebhooks.events.received.handler(ctx, {
+			headers: { 'x-secret': secret },
+			payload: { event: 'project.translation.updated' },
+		}),
+	).resolves.toEqual({
+		success: false,
+		statusCode: 401,
+		error: 'Invalid Lokalise webhook secret',
+	});
+});

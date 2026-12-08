@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { getHeader } from 'corsair/core';
 import { z } from 'zod';
@@ -17,8 +17,10 @@ function json(body: unknown): unknown {
 	}
 }
 
-function hash(value: string) {
-	return createHash('sha256').update(value).digest();
+function matchesSecret(received: string, expected: string) {
+	const a = Buffer.from(received);
+	const b = Buffer.from(expected);
+	return a.length === b.length && timingSafeEqual(a, b);
 }
 
 function vendorSecret(headers: RawWebhookRequest['headers']) {
@@ -54,7 +56,7 @@ const received: CorsairWebhook<
 		const secret = vendorSecret(request.headers);
 		if (
 			!request.hubVerified &&
-			(!secret || !ctx.key || !timingSafeEqual(hash(secret), hash(ctx.key)))
+			(!secret || !ctx.key || !matchesSecret(secret, ctx.key))
 		) {
 			return {
 				success: false,
