@@ -544,6 +544,30 @@ it('refuses extract_rules that are not JSON before any request', async () => {
 	expect(fetchSpy).not.toHaveBeenCalled();
 });
 
+it('looks at a shared or cyclic JSON map once, then refuses the cycle', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	type Rules = NonNullable<
+		Parameters<typeof api.web.scrape>[0]['extract_rules']
+	>;
+	const rules: Rules = { title: 'h1' };
+	// 40 keys each pointing back at the map: without a visited set the walk
+	// would branch 40 ways at each of 64 levels.
+	for (let i = 0; i < 40; i++) Reflect.set(rules, `k${i}`, rules);
+	const started = Date.now();
+	await expect(
+		api.web.scrape({
+			url: 'https://www.scrapingbee.com/',
+			extract_rules: rules,
+		}),
+	).rejects.toThrow(
+		'Invalid input for scrapingbee web.scrape: extract_rules is not JSON',
+	);
+	expect(Date.now() - started).toBeLessThan(1000);
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
 it('refuses JSON rules holding NaN or Infinity before any request', async () => {
 	const fetchSpy = jest
 		.spyOn(globalThis, 'fetch')
@@ -557,6 +581,26 @@ it('refuses JSON rules holding NaN or Infinity before any request', async () => 
 		'Invalid input for scrapingbee web.scrape: ai_extract_rules holds NaN or Infinity',
 	);
 	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+// A body of 200,000 distinct words: spreading its redaction parts into push()
+// overflowed the call stack before any request (CodeRabbit round 3).
+it('sends a forwarded body of 200,000 words', async () => {
+	const seen = respond(
+		Response.json(
+			{ ok: true },
+			{ headers: spb(1, 200, 'https://httpbin.org/anything') },
+		),
+	);
+	const data = Array.from({ length: 200_000 }, (_, i) => `w${i}`).join(' ');
+	await expect(
+		api.web.post({
+			url: 'https://httpbin.org/anything',
+			render_js: false,
+			data,
+		}),
+	).resolves.toMatchObject({ json: { ok: true } });
+	expect(seen).toHaveLength(1);
 });
 
 it('scrubs one forwarded field value quoted alone in an error', async () => {

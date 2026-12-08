@@ -138,15 +138,21 @@ function autoModeConflict(input: Record<string, unknown>): string | undefined {
 
 /**
  * True when a JSON query value holds NaN or Infinity, which JSON.stringify
- * would send as null.
+ * would send as null. Each object is looked at once, so a shared or cyclic
+ * reference costs nothing more; JSON.stringify then refuses a cycle.
  */
 // `unknown` because the value is a validated JSON map or list.
-function hasNonFiniteNumber(value: unknown, depth = 0): boolean {
+function hasNonFiniteNumber(
+	value: unknown,
+	seen = new Set<object>(),
+	depth = 0,
+): boolean {
 	if (typeof value === 'number') return !Number.isFinite(value);
-	// A cyclic value stops here; JSON.stringify then refuses it.
 	if (depth > 64 || typeof value !== 'object' || value === null) return false;
+	if (seen.has(value)) return false;
+	seen.add(value);
 	return Object.values(value).some((inner) =>
-		hasNonFiniteNumber(inner, depth + 1),
+		hasNonFiniteNumber(inner, seen, depth + 1),
 	);
 }
 
@@ -274,12 +280,14 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 						value as Record<string, string>,
 					)) {
 						headers[`Spb-${name}`] = header;
-						forwardedValues.push(...forwardedParts(header));
+						for (const part of forwardedParts(header))
+							forwardedValues.push(part);
 					}
 					break;
 				case 'bodyText':
 					forwardedBody = String(value);
-					forwardedValues.push(...forwardedParts(forwardedBody));
+					for (const part of forwardedParts(forwardedBody))
+						forwardedValues.push(part);
 					break;
 				case 'bodyType':
 					forwardedType = String(value);
