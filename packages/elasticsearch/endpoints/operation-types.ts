@@ -20,31 +20,31 @@ export const ELASTICSEARCH_OPERATION_IDS = [
 	'aliases.get',
 	'aliases.list',
 	'aliases.replace',
-	'cat.aliases',
-	'cat.allocation',
-	'cat.circuitBreaker',
-	'cat.componentTemplates',
-	'cat.count',
-	'cat.fielddata',
-	'cat.health',
-	'cat.help',
-	'cat.master',
-	'cat.mlDataFrameAnalytics',
-	'cat.mlDatafeeds',
-	'cat.mlJobs',
-	'cat.mlTrainedModels',
-	'cat.nodeattrs',
-	'cat.nodes',
-	'cat.pendingTasks',
-	'cat.plugins',
-	'cat.recovery',
-	'cat.repositories',
-	'cat.segments',
-	'cat.shards',
-	'cat.snapshots',
-	'cat.templates',
-	'cat.threadPool',
-	'cat.transforms',
+	'cat.listAliases',
+	'cat.listAllocation',
+	'cat.listCircuitBreaker',
+	'cat.listComponentTemplates',
+	'cat.getCount',
+	'cat.listFielddata',
+	'cat.getHealth',
+	'cat.listHelp',
+	'cat.getMaster',
+	'cat.listMlDataFrameAnalytics',
+	'cat.listMlDatafeeds',
+	'cat.listMlJobs',
+	'cat.listMlTrainedModels',
+	'cat.listNodeattrs',
+	'cat.listNodes',
+	'cat.listPendingTasks',
+	'cat.listPlugins',
+	'cat.listRecovery',
+	'cat.listRepositories',
+	'cat.listSegments',
+	'cat.listShards',
+	'cat.listSnapshots',
+	'cat.listTemplates',
+	'cat.listThreadPool',
+	'cat.listTransforms',
 	'ccr.autoFollowPattern.delete',
 	'ccr.autoFollowPattern.get',
 	'ccr.autoFollowPattern.replace',
@@ -75,25 +75,25 @@ export const ELASTICSEARCH_OPERATION_IDS = [
 	'cluster.updateSettings',
 	'cluster.votingConfigExclusions.delete',
 	'cluster.votingConfigExclusions.submit',
-	'dataStream.indicesCreateDataStream',
-	'dataStream.indicesDataStreamsStats',
-	'dataStream.indicesDeleteDataStream',
-	'dataStream.indicesDeleteDataStreamOptions',
-	'dataStream.indicesDownsample',
-	'dataStream.indicesExplainDataLifecycle',
-	'dataStream.indicesGetDataLifecycle',
-	'dataStream.indicesGetDataLifecycleStats',
-	'dataStream.indicesGetDataStream',
-	'dataStream.indicesGetDataStreamMappings',
-	'dataStream.indicesGetDataStreamOptions',
-	'dataStream.indicesGetDataStreamSettings',
-	'dataStream.indicesMigrateToDataStream',
-	'dataStream.indicesModifyDataStream',
-	'dataStream.indicesPromoteDataStream',
-	'dataStream.indicesPutDataLifecycle',
-	'dataStream.indicesPutDataStreamMappings',
-	'dataStream.indicesPutDataStreamOptions',
-	'dataStream.indicesPutDataStreamSettings',
+	'dataStream.create',
+	'dataStream.getStats',
+	'dataStream.delete',
+	'dataStream.deleteOptions',
+	'dataStream.downsample',
+	'dataStream.explainLifecycle',
+	'dataStream.getLifecycle',
+	'dataStream.getLifecycleStats',
+	'dataStream.list',
+	'dataStream.getMappings',
+	'dataStream.getOptions',
+	'dataStream.getSettings',
+	'dataStream.migrate',
+	'dataStream.modify',
+	'dataStream.promote',
+	'dataStream.replaceLifecycle',
+	'dataStream.replaceMappings',
+	'dataStream.replaceOptions',
+	'dataStream.replaceSettings',
 	'documents.bulk',
 	'documents.byQueryRethrottle.delete',
 	'documents.byQueryRethrottle.update',
@@ -150,9 +150,9 @@ export const ELASTICSEARCH_OPERATION_IDS = [
 	'indices.cache.clear',
 	'indices.clone',
 	'indices.close',
-	'indices.clusterDeleteComponentTemplate',
-	'indices.clusterGetComponentTemplate',
-	'indices.clusterPutComponentTemplate',
+	'componentTemplates.delete',
+	'componentTemplates.list',
+	'componentTemplates.replace',
 	'indices.create',
 	'indices.danglingIndicesDeleteDanglingIndex',
 	'indices.danglingIndicesImportDanglingIndex',
@@ -243,79 +243,79 @@ export const ELASTICSEARCH_OPERATION_IDS = [
 	'migration.deprecations',
 	'migration.featureUpgrade.submit',
 	'migration.featureUpgradeStatus.get',
-	'migration.indicesCancelMigrateReindex',
-	'migration.indicesCreateFrom',
-	'migration.indicesGetMigrateReindexStatus',
-	'migration.indicesMigrateReindex',
+	'migration.cancelReindex',
+	'migration.createFromIndex',
+	'migration.getReindexStatus',
+	'migration.reindex',
 	'ml.info',
 	'ml.memoryStats.get',
 	'ml.upgradeMode.set',
-	'mlAnomaly.mlCloseJob',
-	'mlAnomaly.mlDeleteCalendar',
-	'mlAnomaly.mlDeleteCalendarEvent',
-	'mlAnomaly.mlDeleteCalendarJob',
-	'mlAnomaly.mlDeleteDatafeed',
-	'mlAnomaly.mlDeleteExpiredData',
-	'mlAnomaly.mlDeleteFilter',
-	'mlAnomaly.mlDeleteForecast',
-	'mlAnomaly.mlDeleteJob',
-	'mlAnomaly.mlDeleteModelSnapshot',
-	'mlAnomaly.mlEstimateModelMemory',
-	'mlAnomaly.mlForecast',
-	'mlAnomaly.mlGetBuckets',
-	'mlAnomaly.mlGetCalendarEvents',
-	'mlAnomaly.mlGetCalendars',
-	'mlAnomaly.mlGetCategories',
-	'mlAnomaly.mlGetDatafeedStats',
-	'mlAnomaly.mlGetDatafeeds',
-	'mlAnomaly.mlGetFilters',
-	'mlAnomaly.mlGetInfluencers',
-	'mlAnomaly.mlGetJobStats',
-	'mlAnomaly.mlGetJobs',
-	'mlAnomaly.mlGetModelSnapshotUpgradeStats',
-	'mlAnomaly.mlGetModelSnapshots',
-	'mlAnomaly.mlGetOverallBuckets',
-	'mlAnomaly.mlGetRecords',
-	'mlAnomaly.mlOpenJob',
-	'mlAnomaly.mlPostCalendarEvents',
-	'mlAnomaly.mlPreviewDatafeed',
-	'mlAnomaly.mlPutCalendar',
-	'mlAnomaly.mlPutCalendarJob',
-	'mlAnomaly.mlPutDatafeed',
-	'mlAnomaly.mlPutFilter',
-	'mlAnomaly.mlPutJob',
-	'mlAnomaly.mlResetJob',
-	'mlAnomaly.mlRevertModelSnapshot',
-	'mlAnomaly.mlStartDatafeed',
-	'mlAnomaly.mlStopDatafeed',
-	'mlAnomaly.mlUpdateDatafeed',
-	'mlAnomaly.mlUpdateFilter',
-	'mlAnomaly.mlUpdateJob',
-	'mlAnomaly.mlUpdateModelSnapshot',
-	'mlAnomaly.mlUpgradeJobSnapshot',
-	'mlDataFrame.mlDeleteDataFrameAnalytics',
-	'mlDataFrame.mlEvaluateDataFrame',
-	'mlDataFrame.mlExplainDataFrameAnalytics',
-	'mlDataFrame.mlGetDataFrameAnalytics',
-	'mlDataFrame.mlGetDataFrameAnalyticsStats',
-	'mlDataFrame.mlPreviewDataFrameAnalytics',
-	'mlDataFrame.mlPutDataFrameAnalytics',
-	'mlDataFrame.mlStartDataFrameAnalytics',
-	'mlDataFrame.mlStopDataFrameAnalytics',
-	'mlDataFrame.mlUpdateDataFrameAnalytics',
-	'mlTrainedModel.mlClearTrainedModelDeploymentCache',
-	'mlTrainedModel.mlDeleteTrainedModel',
-	'mlTrainedModel.mlDeleteTrainedModelAlias',
-	'mlTrainedModel.mlGetTrainedModels',
-	'mlTrainedModel.mlGetTrainedModelsStats',
-	'mlTrainedModel.mlInferTrainedModel',
-	'mlTrainedModel.mlPutTrainedModel',
-	'mlTrainedModel.mlPutTrainedModelAlias',
-	'mlTrainedModel.mlPutTrainedModelDefinitionPart',
-	'mlTrainedModel.mlPutTrainedModelVocabulary',
-	'mlTrainedModel.mlStartTrainedModelDeployment',
-	'mlTrainedModel.mlStopTrainedModelDeployment',
-	'mlTrainedModel.mlUpdateTrainedModelDeployment',
+	'mlAnomaly.closeJob',
+	'mlAnomaly.deleteCalendar',
+	'mlAnomaly.deleteCalendarEvent',
+	'mlAnomaly.deleteCalendarJob',
+	'mlAnomaly.deleteDatafeed',
+	'mlAnomaly.deleteExpiredData',
+	'mlAnomaly.deleteFilter',
+	'mlAnomaly.deleteForecast',
+	'mlAnomaly.deleteJob',
+	'mlAnomaly.deleteModelSnapshot',
+	'mlAnomaly.estimateModelMemory',
+	'mlAnomaly.forecast',
+	'mlAnomaly.getBuckets',
+	'mlAnomaly.getCalendarEvents',
+	'mlAnomaly.getCalendars',
+	'mlAnomaly.getCategories',
+	'mlAnomaly.getDatafeedStats',
+	'mlAnomaly.getDatafeeds',
+	'mlAnomaly.getFilters',
+	'mlAnomaly.getInfluencers',
+	'mlAnomaly.getJobStats',
+	'mlAnomaly.getJobs',
+	'mlAnomaly.getModelSnapshotUpgradeStats',
+	'mlAnomaly.getModelSnapshots',
+	'mlAnomaly.getOverallBuckets',
+	'mlAnomaly.getRecords',
+	'mlAnomaly.openJob',
+	'mlAnomaly.postCalendarEvents',
+	'mlAnomaly.previewDatafeed',
+	'mlAnomaly.putCalendar',
+	'mlAnomaly.putCalendarJob',
+	'mlAnomaly.putDatafeed',
+	'mlAnomaly.putFilter',
+	'mlAnomaly.putJob',
+	'mlAnomaly.resetJob',
+	'mlAnomaly.revertModelSnapshot',
+	'mlAnomaly.startDatafeed',
+	'mlAnomaly.stopDatafeed',
+	'mlAnomaly.updateDatafeed',
+	'mlAnomaly.updateFilter',
+	'mlAnomaly.updateJob',
+	'mlAnomaly.updateModelSnapshot',
+	'mlAnomaly.upgradeJobSnapshot',
+	'mlDataFrame.delete',
+	'mlDataFrame.evaluate',
+	'mlDataFrame.explain',
+	'mlDataFrame.get',
+	'mlDataFrame.listStats',
+	'mlDataFrame.preview',
+	'mlDataFrame.create',
+	'mlDataFrame.start',
+	'mlDataFrame.stop',
+	'mlDataFrame.update',
+	'mlTrainedModel.clearDeploymentCache',
+	'mlTrainedModel.delete',
+	'mlTrainedModel.deleteAlias',
+	'mlTrainedModel.get',
+	'mlTrainedModel.getStats',
+	'mlTrainedModel.infer',
+	'mlTrainedModel.create',
+	'mlTrainedModel.replaceAlias',
+	'mlTrainedModel.putDefinitionPart',
+	'mlTrainedModel.replaceVocabulary',
+	'mlTrainedModel.startDeployment',
+	'mlTrainedModel.stopDeployment',
+	'mlTrainedModel.updateDeployment',
 	'nodes.get',
 	'nodes.list',
 	'nodes.stats',
@@ -471,7 +471,7 @@ export const ELASTICSEARCH_OPERATION_IDS = [
 	'transform.previewTransform',
 	'transform.scheduleNowTransform',
 	'transform.transform.delete',
-	'transform.transform.get',
+	'transform.get',
 	'transform.transform.replace',
 	'transform.transform.reset',
 	'transform.transform.start',
@@ -34698,7 +34698,7 @@ export type ElasticsearchOperationInputs = {
 		/** Value used to route search operations to a specific shard. If specified, this overwrites the `routing` value for search operations. Data stream aliases don’t support this parameter. */
 		search_routing?: string;
 	};
-	'cat.aliases': {
+	'cat.listAliases': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatAliasesColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -34716,7 +34716,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.allocation': {
+	'cat.listAllocation': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatAllocationColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -34734,7 +34734,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.circuitBreaker': {
+	'cat.listCircuitBreaker': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatCircuitBreakerColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -34752,7 +34752,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.componentTemplates': {
+	'cat.listComponentTemplates': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatComponentColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -34770,7 +34770,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.count': {
+	'cat.getCount': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatCountColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -34786,7 +34786,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.fielddata': {
+	'cat.listFielddata': {
 		/** Comma-separated list of fields used to limit returned information. */
 		fields?: ElasticsearchTypesFieldsInput;
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
@@ -34802,7 +34802,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.health': {
+	'cat.getHealth': {
 		/** If true, returns `HH:MM:SS` and Unix epoch timestamps. */
 		ts?: boolean;
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
@@ -34818,8 +34818,8 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.help': Record<string, never>;
-	'cat.master': {
+	'cat.listHelp': Record<string, never>;
+	'cat.getMaster': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatMasterColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -34837,7 +34837,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.mlDataFrameAnalytics': {
+	'cat.listMlDataFrameAnalytics': {
 		/** Whether to ignore if a wildcard expression matches no configs. (This includes `_all` string or when no configs have been specified.) */
 		allow_no_match?: boolean;
 		/** Comma-separated list of column names to display. */
@@ -34853,7 +34853,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.mlDatafeeds': {
+	'cat.listMlDatafeeds': {
 		/** Specifies what to do when the request: * Contains wildcard expressions and there are no datafeeds that match. * Contains the `_all` string or no identifiers and there are no matches. * Contains wildcard expressions and there are only partial matches. If `true`, the API returns an empty datafeeds… */
 		allow_no_match?: boolean;
 		/** Comma-separated list of column names to display. */
@@ -34869,7 +34869,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.mlJobs': {
+	'cat.listMlJobs': {
 		/** Specifies what to do when the request: * Contains wildcard expressions and there are no jobs that match. * Contains the `_all` string or no identifiers and there are no matches. * Contains wildcard expressions and there are only partial matches. If `true`, the API returns an empty jobs array… */
 		allow_no_match?: boolean;
 		/** Comma-separated list of column names to display. */
@@ -34885,7 +34885,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.mlTrainedModels': {
+	'cat.listMlTrainedModels': {
 		/** Specifies what to do when the request: contains wildcard expressions and there are no models that match; contains the `_all` string or no identifiers and there are no matches; contains wildcard expressions and there are only partial matches. If `true`, the API returns an empty array when there… */
 		allow_no_match?: boolean;
 		/** A comma-separated list of column names to display. */
@@ -34905,7 +34905,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.nodeattrs': {
+	'cat.listNodeattrs': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatNodeattrsColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -34923,7 +34923,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.nodes': {
+	'cat.listNodes': {
 		/** If `true`, return the full node ID. If `false`, return the shortened node ID. */
 		full_id?: boolean;
 		/** If true, the response includes information from segments that are not loaded into memory. */
@@ -34943,7 +34943,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.pendingTasks': {
+	'cat.listPendingTasks': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatPendingTasksColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -34961,7 +34961,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.plugins': {
+	'cat.listPlugins': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatPluginsColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -34981,7 +34981,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.recovery': {
+	'cat.listRecovery': {
 		/** If `true`, the response only includes ongoing shard recoveries. */
 		active_only?: boolean;
 		/** If `true`, the response includes detailed information about shard recoveries. */
@@ -35001,7 +35001,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.repositories': {
+	'cat.listRepositories': {
 		/** List of columns to appear in the response. Supports simple wildcards. */
 		h?: ElasticsearchTypesNamesInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -35019,7 +35019,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.segments': {
+	'cat.listSegments': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatSegmentsColumnsInput;
 		/** A comma-separated list of column names or aliases that determines the sort order. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -35047,7 +35047,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.shards': {
+	'cat.listShards': {
 		/** List of columns to appear in the response. Supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatShardColumnsInput;
 		/** A comma-separated list of column names or aliases that determines the sort order. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -35063,7 +35063,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.snapshots': {
+	'cat.listSnapshots': {
 		/** If `true`, the response does not include information from unavailable snapshots. */
 		ignore_unavailable?: boolean;
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
@@ -35081,7 +35081,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.templates': {
+	'cat.listTemplates': {
 		/** A comma-separated list of columns names to display. It supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatTemplatesColumnsInput;
 		/** List of columns that determine how the table should be sorted. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -35099,7 +35099,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.threadPool': {
+	'cat.listThreadPool': {
 		/** List of columns to appear in the response. Supports simple wildcards. */
 		h?: ElasticsearchCatTypesCatThreadPoolColumnsInput;
 		/** A comma-separated list of column names or aliases that determines the sort order. Sorting defaults to ascending and can be changed by setting `:asc` or `:desc` as a suffix to the column name. */
@@ -35117,7 +35117,7 @@ export type ElasticsearchOperationInputs = {
 		/** Sets the units for columns that contain a time duration. If omitted, time duration values are rendered with a suffix such as `ms`, `s`, `m` or `h`, chosen such that the numeric value of the column is as small as possible whilst still being at least `1.0`. If given, time duration values are… */
 		time?: ElasticsearchTypesTimeUnitInput;
 	};
-	'cat.transforms': {
+	'cat.listTransforms': {
 		/** Specifies what to do when the request: contains wildcard expressions and there are no transforms that match; contains the `_all` string or no identifiers and there are no matches; contains wildcard expressions and there are only partial matches. If `true`, it returns an empty transforms array… */
 		allow_no_match?: boolean;
 		/** Skips the specified number of transforms. */
@@ -35477,7 +35477,7 @@ export type ElasticsearchOperationInputs = {
 		/** When adding a voting configuration exclusion, the API waits for the specified nodes to be excluded from the voting configuration before returning. If the timeout expires before the appropriate condition is satisfied, the request fails and returns an error. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesCreateDataStream': {
+	'dataStream.create': {
 		/** Name of the data stream, which must meet the following criteria: Lowercase only; Cannot include `\`, `/`, `*`, `?`, `"`, `<`, `>`, `|`, `,`, `#`, `:`, or a space character; Cannot start with `-`, `_`, `+`, or `.ds-`; Cannot be `.` or `..`; Cannot be longer than 255 bytes. Multi-byte characters… */
 		name: ElasticsearchTypesDataStreamNameInput;
 		/** Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
@@ -35485,11 +35485,11 @@ export type ElasticsearchOperationInputs = {
 		/** Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesDataStreamsStats': {
+	'dataStream.getStats': {
 		/** Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. */
 		expand_wildcards?: ElasticsearchTypesExpandWildcardsInput;
 	};
-	'dataStream.indicesDeleteDataStream': {
+	'dataStream.delete': {
 		/** Comma-separated list of data streams to delete. Wildcard (`*`) expressions are supported. */
 		name: ElasticsearchTypesDataStreamNamesInput;
 		/** Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
@@ -35497,7 +35497,7 @@ export type ElasticsearchOperationInputs = {
 		/** Type of data stream that wildcard patterns can match. Supports comma-separated values,such as `open,hidden`. */
 		expand_wildcards?: ElasticsearchTypesExpandWildcardsInput;
 	};
-	'dataStream.indicesDeleteDataStreamOptions': {
+	'dataStream.deleteOptions': {
 		/** A comma-separated list of data streams of which the data stream options will be deleted. Use `*` to get all data streams */
 		name: ElasticsearchTypesDataStreamNamesInput;
 		/** Whether wildcard expressions should get expanded to open or closed indices */
@@ -35507,7 +35507,7 @@ export type ElasticsearchOperationInputs = {
 		/** The period to wait for a response. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesDownsample': {
+	'dataStream.downsample': {
 		/** Name of the time series index to downsample. */
 		index: ElasticsearchTypesIndexNameInput;
 		/** Name of the index to create. */
@@ -35517,7 +35517,7 @@ export type ElasticsearchOperationInputs = {
 		/** The sampling method used to reduce the documents; it can be either `aggregate` or `last_value`. Defaults to `aggregate`. */
 		sampling_method?: ElasticsearchIndicesTypesSamplingMethodInput;
 	};
-	'dataStream.indicesExplainDataLifecycle': {
+	'dataStream.explainLifecycle': {
 		/** Comma-separated list of index names to explain */
 		index: ElasticsearchTypesIndicesInput;
 		/** Indicates if the API should return the default values the system uses for the index's lifecycle */
@@ -35525,7 +35525,7 @@ export type ElasticsearchOperationInputs = {
 		/** The period to wait for a connection to the master node. */
 		master_timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesGetDataLifecycle': {
+	'dataStream.getLifecycle': {
 		/** Comma-separated list of data streams to limit the request. Supports wildcards (`*`). To target all data streams, omit this parameter or use `*` or `_all`. */
 		name: ElasticsearchTypesDataStreamNamesInput;
 		/** Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. */
@@ -35535,8 +35535,8 @@ export type ElasticsearchOperationInputs = {
 		/** Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
 		master_timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesGetDataLifecycleStats': Record<string, never>;
-	'dataStream.indicesGetDataStream': {
+	'dataStream.getLifecycleStats': Record<string, never>;
+	'dataStream.list': {
 		/** Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. */
 		expand_wildcards?: ElasticsearchTypesExpandWildcardsInput;
 		/** If true, returns all relevant default configurations for the index template. */
@@ -35546,13 +35546,13 @@ export type ElasticsearchOperationInputs = {
 		/** Whether the maximum timestamp for each data stream should be calculated and returned. */
 		verbose?: boolean;
 	};
-	'dataStream.indicesGetDataStreamMappings': {
+	'dataStream.getMappings': {
 		/** A comma-separated list of data streams or data stream patterns. Supports wildcards (`*`). */
 		name: ElasticsearchTypesIndicesInput;
 		/** The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
 		master_timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesGetDataStreamOptions': {
+	'dataStream.getOptions': {
 		/** Comma-separated list of data streams to limit the request. Supports wildcards (`*`). To target all data streams, omit this parameter or use `*` or `_all`. */
 		name: ElasticsearchTypesDataStreamNamesInput;
 		/** Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. */
@@ -35560,13 +35560,13 @@ export type ElasticsearchOperationInputs = {
 		/** Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
 		master_timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesGetDataStreamSettings': {
+	'dataStream.getSettings': {
 		/** A comma-separated list of data streams or data stream patterns. Supports wildcards (`*`). */
 		name: ElasticsearchTypesIndicesInput;
 		/** The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
 		master_timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesMigrateToDataStream': {
+	'dataStream.migrate': {
 		/** Name of the index alias to convert to a data stream. */
 		name: ElasticsearchTypesIndexNameInput;
 		/** Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
@@ -35574,17 +35574,17 @@ export type ElasticsearchOperationInputs = {
 		/** Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesModifyDataStream': {
+	'dataStream.modify': {
 		/** Actions to perform. */
 		actions: Array<ElasticsearchIndicesModifyDataStreamActionInput>;
 	};
-	'dataStream.indicesPromoteDataStream': {
+	'dataStream.promote': {
 		/** The name of the data stream to promote */
 		name: ElasticsearchTypesIndexNameInput;
 		/** Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
 		master_timeout?: ElasticsearchTypesDurationInput;
 	};
-	'dataStream.indicesPutDataLifecycle': {
+	'dataStream.replaceLifecycle': {
 		/** Comma-separated list of data streams used to limit the request. Supports wildcards (`*`). To target all data streams use `*` or `_all`. */
 		name: ElasticsearchTypesDataStreamNamesInput;
 		/** Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. */
@@ -35602,7 +35602,7 @@ export type ElasticsearchOperationInputs = {
 		/** If defined, it turns data stream lifecycle on/off (`true`/`false`) for this data stream. A data stream lifecycle that's disabled (enabled: `false`) will have no effect on the data stream. */
 		enabled?: boolean;
 	};
-	'dataStream.indicesPutDataStreamMappings': {
+	'dataStream.replaceMappings': {
 		/** A comma-separated list of data streams or data stream patterns. */
 		name: ElasticsearchTypesIndicesInput;
 		/** If `true`, the request does not actually change the mappings on any data streams. Instead, it simulates changing the settings and reports back to the user what would have happened had these settings actually been applied. */
@@ -35631,7 +35631,7 @@ export type ElasticsearchOperationInputs = {
 		subobjects?: ElasticsearchTypesMappingSubobjectsInput;
 		_data_stream_timestamp?: ElasticsearchTypesMappingDataStreamTimestampInput;
 	};
-	'dataStream.indicesPutDataStreamOptions': {
+	'dataStream.replaceOptions': {
 		/** Comma-separated list of data streams used to limit the request. Supports wildcards (`*`). To target all data streams use `*` or `_all`. */
 		name: ElasticsearchTypesDataStreamNamesInput;
 		/** Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. */
@@ -35643,7 +35643,7 @@ export type ElasticsearchOperationInputs = {
 		/** If defined, it will update the failure store configuration of every data stream resolved by the name expression. */
 		failure_store?: ElasticsearchIndicesTypesDataStreamFailureStoreInput;
 	};
-	'dataStream.indicesPutDataStreamSettings': {
+	'dataStream.replaceSettings': {
 		/** A comma-separated list of data streams or data stream patterns. */
 		name: ElasticsearchTypesIndicesInput;
 		/** If `true`, the request does not actually change the settings on any data streams or indices. Instead, it simulates changing the settings and reports back to the user what would have happened had these settings actually been applied. */
@@ -36744,7 +36744,7 @@ export type ElasticsearchOperationInputs = {
 		/** The number of shard copies that must be active before proceeding with the operation. Set to `all` or any positive integer up to the total number of shards in the index (`number_of_replicas+1`). */
 		wait_for_active_shards?: ElasticsearchTypesWaitForActiveShardsInput;
 	};
-	'indices.clusterDeleteComponentTemplate': {
+	'componentTemplates.delete': {
 		/** Comma-separated list or wildcard expression of component template names used to limit the request. */
 		name: ElasticsearchTypesNamesInput;
 		/** Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
@@ -36752,7 +36752,7 @@ export type ElasticsearchOperationInputs = {
 		/** Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'indices.clusterGetComponentTemplate': {
+	'componentTemplates.list': {
 		/** If `true`, returns settings in flat format. */
 		flat_settings?: boolean;
 		/** Filter out results, for example to filter out sensitive information. Supports wildcards or full settings keys */
@@ -36764,7 +36764,7 @@ export type ElasticsearchOperationInputs = {
 		/** Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. */
 		master_timeout?: ElasticsearchTypesDurationInput;
 	};
-	'indices.clusterPutComponentTemplate': {
+	'componentTemplates.replace': {
 		/** Name of the component template to create. Elasticsearch includes the following built-in component templates: `logs-mappings`; `logs-settings`; `metrics-mappings`; `metrics-settings`;`synthetics-mapping`; `synthetics-settings`. Elastic Agent uses these templates to configure backing indices for… */
 		name: ElasticsearchTypesNameInput;
 		/** If `true`, this request cannot replace or update existing component templates. */
@@ -37980,11 +37980,11 @@ export type ElasticsearchOperationInputs = {
 	'migration.deprecations': Record<string, never>;
 	'migration.featureUpgrade.submit': Record<string, never>;
 	'migration.featureUpgradeStatus.get': Record<string, never>;
-	'migration.indicesCancelMigrateReindex': {
+	'migration.cancelReindex': {
 		/** The index or data stream name */
 		index: ElasticsearchTypesIndicesInput;
 	};
-	'migration.indicesCreateFrom': {
+	'migration.createFromIndex': {
 		/** The source index or data stream name */
 		source: ElasticsearchTypesIndexNameInput;
 		/** The destination index or data stream name */
@@ -37996,11 +37996,11 @@ export type ElasticsearchOperationInputs = {
 		/** If index blocks should be removed when creating destination index (optional) */
 		remove_index_blocks?: boolean;
 	};
-	'migration.indicesGetMigrateReindexStatus': {
+	'migration.getReindexStatus': {
 		/** The index or data stream name. */
 		index: ElasticsearchTypesIndicesInput;
 	};
-	'migration.indicesMigrateReindex': {
+	'migration.reindex': {
 		/** Reindex mode. Currently only 'upgrade' is supported. */
 		mode: ElasticsearchIndicesMigrateReindexModeEnumInput;
 		/** The source index or data stream (only data streams are currently supported). */
@@ -38019,7 +38019,7 @@ export type ElasticsearchOperationInputs = {
 		/** The time to wait for the request to be completed. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlAnomaly.mlCloseJob': {
+	'mlAnomaly.closeJob': {
 		/** Identifier for the anomaly detection job. It can be a job identifier, a group name, or a wildcard expression. You can close multiple anomaly detection jobs in a single API request by using a group name, a comma-separated list of jobs, or a wildcard expression. You can close all jobs by using… */
 		job_id: ElasticsearchTypesIdInput;
 		/** Specifies what to do when the request: contains wildcard expressions and there are no jobs that match; contains the `_all` string or no identifiers and there are no matches; or contains wildcard expressions and there are only partial matches. By default, it returns an empty jobs array when there… */
@@ -38035,29 +38035,29 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `timeout` query parameter. */
 		bodyTimeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlAnomaly.mlDeleteCalendar': {
+	'mlAnomaly.deleteCalendar': {
 		/** A string that uniquely identifies a calendar. */
 		calendar_id: ElasticsearchTypesIdInput;
 	};
-	'mlAnomaly.mlDeleteCalendarEvent': {
+	'mlAnomaly.deleteCalendarEvent': {
 		/** A string that uniquely identifies a calendar. */
 		calendar_id: ElasticsearchTypesIdInput;
 		/** Identifier for the scheduled event. You can obtain this identifier by using the get calendar events API. */
 		event_id: ElasticsearchTypesIdInput;
 	};
-	'mlAnomaly.mlDeleteCalendarJob': {
+	'mlAnomaly.deleteCalendarJob': {
 		/** A string that uniquely identifies a calendar. */
 		calendar_id: ElasticsearchTypesIdInput;
 		/** An identifier for the anomaly detection jobs. It can be a job identifier, a group name, or a comma-separated list of jobs or groups. */
 		job_id: ElasticsearchTypesIdsInput;
 	};
-	'mlAnomaly.mlDeleteDatafeed': {
+	'mlAnomaly.deleteDatafeed': {
 		/** A numerical character string that uniquely identifies the datafeed. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. */
 		datafeed_id: ElasticsearchTypesIdInput;
 		/** Use to forcefully delete a started datafeed; this method is quicker than stopping and deleting the datafeed. */
 		force?: boolean;
 	};
-	'mlAnomaly.mlDeleteExpiredData': {
+	'mlAnomaly.deleteExpiredData': {
 		/** Identifier for an anomaly detection job. It can be a job identifier, a group name, or a wildcard expression. */
 		job_id: ElasticsearchTypesIdInput;
 		/** The desired requests per second for the deletion processes. The default behavior is no throttling. */
@@ -38069,11 +38069,11 @@ export type ElasticsearchOperationInputs = {
 		/** How long can the underlying delete processes run until they are canceled. */
 		bodyTimeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlAnomaly.mlDeleteFilter': {
+	'mlAnomaly.deleteFilter': {
 		/** A string that uniquely identifies a filter. */
 		filter_id: ElasticsearchTypesIdInput;
 	};
-	'mlAnomaly.mlDeleteForecast': {
+	'mlAnomaly.deleteForecast': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** Specifies whether an error occurs when there are no forecasts. In particular, if this parameter is set to `false` and there are no forecasts associated with the job, attempts to delete all forecasts return an error. */
@@ -38081,7 +38081,7 @@ export type ElasticsearchOperationInputs = {
 		/** Specifies the period of time to wait for the completion of the delete operation. When this period of time elapses, the API fails and returns an error. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlAnomaly.mlDeleteJob': {
+	'mlAnomaly.deleteJob': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** Use to forcefully delete an opened job; this method is quicker than closing and deleting the job. */
@@ -38091,13 +38091,13 @@ export type ElasticsearchOperationInputs = {
 		/** Specifies whether the request should return immediately or wait until the job deletion completes. */
 		wait_for_completion?: boolean;
 	};
-	'mlAnomaly.mlDeleteModelSnapshot': {
+	'mlAnomaly.deleteModelSnapshot': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** Identifier for the model snapshot. */
 		snapshot_id: ElasticsearchTypesIdInput;
 	};
-	'mlAnomaly.mlEstimateModelMemory': {
+	'mlAnomaly.estimateModelMemory': {
 		/** For a list of the properties that you can specify in the `analysis_config` component of the body of this API. */
 		analysis_config?: ElasticsearchMlTypesAnalysisConfigInput;
 		/** Estimates of the highest cardinality in a single bucket that is observed for influencer fields over the time period that the job analyzes data. To produce a good answer, values must be provided for all influencer fields. Providing values for fields that are not listed as `influencers` has no… */
@@ -38105,7 +38105,7 @@ export type ElasticsearchOperationInputs = {
 		/** Estimates of the cardinality that is observed for fields over the whole time period that the job analyzes data. To produce a good answer, values must be provided for fields referenced in the `by_field_name`, `over_field_name` and `partition_field_name` of any detectors. Providing values for… */
 		overall_cardinality?: { [key: string]: number };
 	};
-	'mlAnomaly.mlForecast': {
+	'mlAnomaly.forecast': {
 		/** Identifier for the anomaly detection job. The job must be open when you create a forecast; otherwise, an error occurs. */
 		job_id: ElasticsearchTypesIdInput;
 		/** A period of time that indicates how far into the future to forecast. For example, `30d` corresponds to 30 days. The forecast starts at the last record that was processed. */
@@ -38121,7 +38121,7 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `max_model_memory` query parameter. */
 		bodyMax_model_memory?: string;
 	};
-	'mlAnomaly.mlGetBuckets': {
+	'mlAnomaly.getBuckets': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** The timestamp of a single bucket result. If you do not specify this parameter, the API returns information about all buckets. */
@@ -38160,7 +38160,7 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `start` query parameter. */
 		bodyStart?: ElasticsearchTypesDateTimeInput;
 	};
-	'mlAnomaly.mlGetCalendarEvents': {
+	'mlAnomaly.getCalendarEvents': {
 		/** A string that uniquely identifies a calendar. You can get information for multiple calendars by using a comma-separated list of ids or a wildcard expression. You can get information for all calendars by using `_all` or `*` or by omitting the calendar identifier. */
 		calendar_id: ElasticsearchTypesIdInput;
 		/** Specifies to get events with timestamps earlier than this time. */
@@ -38174,7 +38174,7 @@ export type ElasticsearchOperationInputs = {
 		/** Specifies to get events with timestamps after this time. */
 		start?: ElasticsearchTypesDateTimeInput;
 	};
-	'mlAnomaly.mlGetCalendars': {
+	'mlAnomaly.getCalendars': {
 		/** A string that uniquely identifies a calendar. You can get information for multiple calendars by using a comma-separated list of ids or a wildcard expression. You can get information for all calendars by using `_all` or `*` or by omitting the calendar identifier. */
 		calendar_id: ElasticsearchTypesIdInput;
 		/** Skips the specified number of calendars. This parameter is supported only when you omit the calendar identifier. */
@@ -38184,7 +38184,7 @@ export type ElasticsearchOperationInputs = {
 		/** This object is supported only when you omit the calendar identifier. */
 		page?: ElasticsearchMlTypesPageInput;
 	};
-	'mlAnomaly.mlGetCategories': {
+	'mlAnomaly.getCategories': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** Identifier for the category, which is unique in the job. If you specify neither the category ID nor the partition_field_value, the API returns information about all categories. If you specify only the partition_field_value, it returns information about all categories for the specified partition. */
@@ -38198,13 +38198,13 @@ export type ElasticsearchOperationInputs = {
 		/** Configures pagination. This parameter has the `from` and `size` properties. */
 		page?: ElasticsearchMlTypesPageInput;
 	};
-	'mlAnomaly.mlGetDatafeedStats': {
+	'mlAnomaly.getDatafeedStats': {
 		/** Identifier for the datafeed. It can be a datafeed identifier or a wildcard expression. If you do not specify one of these options, the API returns information about all datafeeds. */
 		datafeed_id: ElasticsearchTypesIdsInput;
 		/** Specifies what to do when the request: 1. Contains wildcard expressions and there are no datafeeds that match. 2. Contains the `_all` string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value is `true`, which returns… */
 		allow_no_match?: boolean;
 	};
-	'mlAnomaly.mlGetDatafeeds': {
+	'mlAnomaly.getDatafeeds': {
 		/** Identifier for the datafeed. It can be a datafeed identifier or a wildcard expression. If you do not specify one of these options, the API returns information about all datafeeds. */
 		datafeed_id: ElasticsearchTypesIdsInput;
 		/** Specifies what to do when the request: 1. Contains wildcard expressions and there are no datafeeds that match. 2. Contains the `_all` string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value is `true`, which returns… */
@@ -38212,13 +38212,13 @@ export type ElasticsearchOperationInputs = {
 		/** Indicates if certain fields should be removed from the configuration on retrieval. This allows the configuration to be in an acceptable format to be retrieved and then added to another cluster. */
 		exclude_generated?: boolean;
 	};
-	'mlAnomaly.mlGetFilters': {
+	'mlAnomaly.getFilters': {
 		/** Skips the specified number of filters. */
 		from?: number;
 		/** Specifies the maximum number of filters to obtain. */
 		size?: number;
 	};
-	'mlAnomaly.mlGetInfluencers': {
+	'mlAnomaly.getInfluencers': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** If true, the results are sorted in descending order. */
@@ -38240,11 +38240,11 @@ export type ElasticsearchOperationInputs = {
 		/** Configures pagination. This parameter has the `from` and `size` properties. */
 		page?: ElasticsearchMlTypesPageInput;
 	};
-	'mlAnomaly.mlGetJobStats': {
+	'mlAnomaly.getJobStats': {
 		/** Specifies what to do when the request: 1. Contains wildcard expressions and there are no jobs that match. 2. Contains the _all string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. If `true`, the API returns an empty `jobs` array… */
 		allow_no_match?: boolean;
 	};
-	'mlAnomaly.mlGetJobs': {
+	'mlAnomaly.getJobs': {
 		/** Identifier for the anomaly detection job. It can be a job identifier, a group name, or a wildcard expression. If you do not specify one of these options, the API returns information for all anomaly detection jobs. */
 		job_id: ElasticsearchTypesIdsInput;
 		/** Specifies what to do when the request: 1. Contains wildcard expressions and there are no jobs that match. 2. Contains the _all string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value is `true`, which returns an… */
@@ -38252,7 +38252,7 @@ export type ElasticsearchOperationInputs = {
 		/** Indicates if certain fields should be removed from the configuration on retrieval. This allows the configuration to be in an acceptable format to be retrieved and then added to another cluster. */
 		exclude_generated?: boolean;
 	};
-	'mlAnomaly.mlGetModelSnapshotUpgradeStats': {
+	'mlAnomaly.getModelSnapshotUpgradeStats': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** A numerical character string that uniquely identifies the model snapshot. You can get information for multiple snapshots by using a comma-separated list or a wildcard expression. You can get all snapshots by using `_all`, by specifying `*` as the snapshot ID, or by omitting the snapshot ID. */
@@ -38260,7 +38260,7 @@ export type ElasticsearchOperationInputs = {
 		/** Specifies what to do when the request: - Contains wildcard expressions and there are no jobs that match. - Contains the _all string or no identifiers and there are no matches. - Contains wildcard expressions and there are only partial matches. The default value is true, which returns an empty… */
 		allow_no_match?: boolean;
 	};
-	'mlAnomaly.mlGetModelSnapshots': {
+	'mlAnomaly.getModelSnapshots': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** A numerical character string that uniquely identifies the model snapshot. You can get information for multiple snapshots by using a comma-separated list or a wildcard expression. You can get all snapshots by using `_all`, by specifying `*` as the snapshot ID, or by omitting the snapshot ID. */
@@ -38287,7 +38287,7 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `start` query parameter. */
 		bodyStart?: ElasticsearchTypesDateTimeInput;
 	};
-	'mlAnomaly.mlGetOverallBuckets': {
+	'mlAnomaly.getOverallBuckets': {
 		/** Identifier for the anomaly detection job. It can be a job identifier, a group name, a comma-separated list of jobs or groups, or a wildcard expression. You can summarize the bucket results for all anomaly detection jobs by using `_all` or by specifying `*` as the `<job_id>`. */
 		job_id: ElasticsearchTypesIdInput;
 		/** Specifies what to do when the request: 1. Contains wildcard expressions and there are no jobs that match. 2. Contains the `_all` string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. If `true`, the request returns an empty `jobs`… */
@@ -38319,7 +38319,7 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `top_n` query parameter. */
 		bodyTop_n?: number;
 	};
-	'mlAnomaly.mlGetRecords': {
+	'mlAnomaly.getRecords': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** If true, the results are sorted in descending order. */
@@ -38352,7 +38352,7 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `start` query parameter. */
 		bodyStart?: ElasticsearchTypesDateTimeInput;
 	};
-	'mlAnomaly.mlOpenJob': {
+	'mlAnomaly.openJob': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** Controls the time to wait until a job has opened. */
@@ -38360,13 +38360,13 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `timeout` query parameter. */
 		bodyTimeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlAnomaly.mlPostCalendarEvents': {
+	'mlAnomaly.postCalendarEvents': {
 		/** A string that uniquely identifies a calendar. */
 		calendar_id: ElasticsearchTypesIdInput;
 		/** A list of one of more scheduled events. The event’s start and end times can be specified as integer milliseconds since the epoch or as a string in ISO 8601 format. */
 		events: Array<ElasticsearchMlTypesCalendarEventInput>;
 	};
-	'mlAnomaly.mlPreviewDatafeed': {
+	'mlAnomaly.previewDatafeed': {
 		/** A numerical character string that uniquely identifies the datafeed. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. NOTE: If you use this path parameter, you cannot provide datafeed or… */
 		datafeed_id: ElasticsearchTypesIdInput;
 		/** The start time from where the datafeed preview should begin */
@@ -38378,7 +38378,7 @@ export type ElasticsearchOperationInputs = {
 		/** The configuration details for the anomaly detection job that is associated with the datafeed. If the `datafeed_config` object does not include a `job_id` that references an existing anomaly detection job, you must supply this `job_config` object. If you include both a `job_id` and a… */
 		job_config?: ElasticsearchMlTypesJobConfigInput;
 	};
-	'mlAnomaly.mlPutCalendar': {
+	'mlAnomaly.putCalendar': {
 		/** A string that uniquely identifies a calendar. */
 		calendar_id: ElasticsearchTypesIdInput;
 		/** An array of anomaly detection job identifiers. */
@@ -38386,13 +38386,13 @@ export type ElasticsearchOperationInputs = {
 		/** A description of the calendar. */
 		description?: string;
 	};
-	'mlAnomaly.mlPutCalendarJob': {
+	'mlAnomaly.putCalendarJob': {
 		/** A string that uniquely identifies a calendar. */
 		calendar_id: ElasticsearchTypesIdInput;
 		/** An identifier for the anomaly detection jobs. It can be a job identifier, a group name, or a comma-separated list of jobs or groups. */
 		job_id: ElasticsearchTypesIdsInput;
 	};
-	'mlAnomaly.mlPutDatafeed': {
+	'mlAnomaly.putDatafeed': {
 		/** A numerical character string that uniquely identifies the datafeed. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. */
 		datafeed_id: ElasticsearchTypesIdInput;
 		/** A setting that does two separate checks on the index expression. If `false`, the request returns an error (1) if any wildcard expression (including `_all` and `*`) resolves to zero matching indices or (2) if the complete set of resolved indices, aliases or data streams is empty after all… */
@@ -38435,7 +38435,7 @@ export type ElasticsearchOperationInputs = {
 		scroll_size?: number;
 		headers?: ElasticsearchTypesHttpHeadersInput;
 	};
-	'mlAnomaly.mlPutFilter': {
+	'mlAnomaly.putFilter': {
 		/** A string that uniquely identifies a filter. */
 		filter_id: ElasticsearchTypesIdInput;
 		/** A description of the filter. */
@@ -38443,7 +38443,7 @@ export type ElasticsearchOperationInputs = {
 		/** The items of the filter. A wildcard `*` can be used at the beginning or the end of an item. Up to 10000 items are allowed in each filter. */
 		items?: Array<string>;
 	};
-	'mlAnomaly.mlPutJob': {
+	'mlAnomaly.putJob': {
 		/** The identifier for the anomaly detection job. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. */
 		job_id: ElasticsearchTypesIdInput;
 		/** A setting that does two separate checks on the index expression. If `false`, the request returns an error (1) if any wildcard expression (including `_all` and `*`) resolves to zero matching indices or (2) if the complete set of resolved indices, aliases or data streams is empty after all… */
@@ -38485,7 +38485,7 @@ export type ElasticsearchOperationInputs = {
 		/** Advanced configuration option. The period of time (in days) that results are retained. Age is calculated relative to the timestamp of the latest bucket result. If this property has a non-null value, once per day at 00:30 (server time), results that are the specified number of days older than the… */
 		results_retention_days?: number;
 	};
-	'mlAnomaly.mlResetJob': {
+	'mlAnomaly.resetJob': {
 		/** The ID of the job to reset. */
 		job_id: ElasticsearchTypesIdInput;
 		/** Should this request wait until the operation has completed before returning. */
@@ -38493,7 +38493,7 @@ export type ElasticsearchOperationInputs = {
 		/** Specifies whether annotations that have been added by the user should be deleted along with any auto-generated annotations when the job is reset. */
 		delete_user_annotations?: boolean;
 	};
-	'mlAnomaly.mlRevertModelSnapshot': {
+	'mlAnomaly.revertModelSnapshot': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** You can specify `empty` as the <snapshot_id>. Reverting to the empty snapshot means the anomaly detection job starts learning a new model from scratch when it is started. */
@@ -38503,7 +38503,7 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `delete_intervening_results` query parameter. */
 		bodyDelete_intervening_results?: boolean;
 	};
-	'mlAnomaly.mlStartDatafeed': {
+	'mlAnomaly.startDatafeed': {
 		/** A numerical character string that uniquely identifies the datafeed. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. */
 		datafeed_id: ElasticsearchTypesIdInput;
 		/** The time that the datafeed should end, which can be specified by using one of the following formats: * ISO 8601 format with milliseconds, for example `2017-01-22T06:00:00.000Z` * ISO 8601 format without milliseconds, for example `2017-01-22T06:00:00+00:00` * Milliseconds since the epoch, for… */
@@ -38519,7 +38519,7 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `timeout` query parameter. */
 		bodyTimeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlAnomaly.mlStopDatafeed': {
+	'mlAnomaly.stopDatafeed': {
 		/** Identifier for the datafeed. You can stop multiple datafeeds in a single API request by using a comma-separated list of datafeeds or a wildcard expression. You can close all datafeeds by using `_all` or by specifying `*` as the identifier. */
 		datafeed_id: ElasticsearchTypesIdInput;
 		/** Specifies what to do when the request: * Contains wildcard expressions and there are no datafeeds that match. * Contains the `_all` string or no identifiers and there are no matches. * Contains wildcard expressions and there are only partial matches. If `true`, the API returns an empty datafeeds… */
@@ -38539,7 +38539,7 @@ export type ElasticsearchOperationInputs = {
 		/** Refer to the description for the `close_job` query parameter. */
 		bodyClose_job?: boolean;
 	};
-	'mlAnomaly.mlUpdateDatafeed': {
+	'mlAnomaly.updateDatafeed': {
 		/** A numerical character string that uniquely identifies the datafeed. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. */
 		datafeed_id: ElasticsearchTypesIdInput;
 		/** A setting that does two separate checks on the index expression. If `false`, the request returns an error (1) if any wildcard expression (including `_all` and `*`) resolves to zero matching indices or (2) if the complete set of resolved indices, aliases or data streams is empty after all… */
@@ -38580,7 +38580,7 @@ export type ElasticsearchOperationInputs = {
 		/** The size parameter that is used in Elasticsearch searches when the datafeed does not use aggregations. The maximum value is the value of `index.max_result_window`. */
 		scroll_size?: number;
 	};
-	'mlAnomaly.mlUpdateFilter': {
+	'mlAnomaly.updateFilter': {
 		/** A string that uniquely identifies a filter. */
 		filter_id: ElasticsearchTypesIdInput;
 		/** The items to add to the filter. */
@@ -38590,7 +38590,7 @@ export type ElasticsearchOperationInputs = {
 		/** The items to remove from the filter. */
 		remove_items?: Array<string>;
 	};
-	'mlAnomaly.mlUpdateJob': {
+	'mlAnomaly.updateJob': {
 		/** Identifier for the job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** Advanced configuration option. Specifies whether this job can open when there is insufficient machine learning node capacity for it to be immediately assigned to a node. If `false` and a machine learning node with capacity to run the job cannot immediately be found, the open anomaly detection… */
@@ -38622,7 +38622,7 @@ export type ElasticsearchOperationInputs = {
 		/** Settings related to how categorization interacts with partition fields. */
 		per_partition_categorization?: ElasticsearchMlTypesPerPartitionCategorizationInput;
 	};
-	'mlAnomaly.mlUpdateModelSnapshot': {
+	'mlAnomaly.updateModelSnapshot': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** Identifier for the model snapshot. */
@@ -38632,7 +38632,7 @@ export type ElasticsearchOperationInputs = {
 		/** If `true`, this snapshot will not be deleted during automatic cleanup of snapshots older than `model_snapshot_retention_days`. However, this snapshot will be deleted when the job is deleted. */
 		retain?: boolean;
 	};
-	'mlAnomaly.mlUpgradeJobSnapshot': {
+	'mlAnomaly.upgradeJobSnapshot': {
 		/** Identifier for the anomaly detection job. */
 		job_id: ElasticsearchTypesIdInput;
 		/** A numerical character string that uniquely identifies the model snapshot. */
@@ -38642,7 +38642,7 @@ export type ElasticsearchOperationInputs = {
 		/** Controls the time to wait for the request to complete. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlDataFrame.mlDeleteDataFrameAnalytics': {
+	'mlDataFrame.delete': {
 		/** Identifier for the data frame analytics job. */
 		id: ElasticsearchTypesIdInput;
 		/** If `true`, it deletes a job that is not stopped; this method is quicker than stopping and deleting the job. */
@@ -38650,7 +38650,7 @@ export type ElasticsearchOperationInputs = {
 		/** The time to wait for the job to be deleted. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlDataFrame.mlEvaluateDataFrame': {
+	'mlDataFrame.evaluate': {
 		/** Defines the type of evaluation you want to perform. */
 		evaluation: ElasticsearchMlTypesDataframeEvaluationContainerInput;
 		/** Defines the `index` in which the evaluation will be performed. */
@@ -38658,7 +38658,7 @@ export type ElasticsearchOperationInputs = {
 		/** A query clause that retrieves a subset of data from the source index. */
 		query?: ElasticsearchTypesQueryDslQueryContainerInput;
 	};
-	'mlDataFrame.mlExplainDataFrameAnalytics': {
+	'mlDataFrame.explain': {
 		/** The configuration of how to source the analysis data. It requires an index. Optionally, query and _source may be specified. */
 		source?: ElasticsearchMlTypesDataframeAnalyticsSourceInput;
 		/** The destination configuration, consisting of index and optionally results_field (ml by default). */
@@ -38676,7 +38676,7 @@ export type ElasticsearchOperationInputs = {
 		/** Specifies whether this job can start when there is insufficient machine learning node capacity for it to be immediately assigned to a node. */
 		allow_lazy_start?: boolean;
 	};
-	'mlDataFrame.mlGetDataFrameAnalytics': {
+	'mlDataFrame.get': {
 		/** Identifier for the data frame analytics job. If you do not specify this option, the API returns information for the first hundred data frame analytics jobs. */
 		id: ElasticsearchTypesIdInput;
 		/** Specifies what to do when the request: 1. Contains wildcard expressions and there are no data frame analytics jobs that match. 2. Contains the `_all` string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value returns… */
@@ -38688,7 +38688,7 @@ export type ElasticsearchOperationInputs = {
 		/** Indicates if certain fields should be removed from the configuration on retrieval. This allows the configuration to be in an acceptable format to be retrieved and then added to another cluster. */
 		exclude_generated?: boolean;
 	};
-	'mlDataFrame.mlGetDataFrameAnalyticsStats': {
+	'mlDataFrame.listStats': {
 		/** Specifies what to do when the request: 1. Contains wildcard expressions and there are no data frame analytics jobs that match. 2. Contains the `_all` string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value returns… */
 		allow_no_match?: boolean;
 		/** Skips the specified number of data frame analytics jobs. */
@@ -38698,11 +38698,11 @@ export type ElasticsearchOperationInputs = {
 		/** Defines whether the stats response should be verbose. */
 		verbose?: boolean;
 	};
-	'mlDataFrame.mlPreviewDataFrameAnalytics': {
+	'mlDataFrame.preview': {
 		/** A data frame analytics config as described in create data frame analytics jobs. Note that `id` and `dest` don’t need to be provided in the context of this API. */
 		config?: ElasticsearchMlPreviewDataFrameAnalyticsDataframePreviewConfigInput;
 	};
-	'mlDataFrame.mlPutDataFrameAnalytics': {
+	'mlDataFrame.create': {
 		/** Identifier for the data frame analytics job. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. */
 		id: ElasticsearchTypesIdInput;
 		/** Specifies whether this job can start when there is insufficient machine learning node capacity for it to be immediately assigned to a node. If set to `false` and a machine learning node with capacity to run the job cannot be immediately found, the API returns an error. If set to `true`, the API… */
@@ -38725,7 +38725,7 @@ export type ElasticsearchOperationInputs = {
 		headers?: ElasticsearchTypesHttpHeadersInput;
 		version?: ElasticsearchTypesVersionStringInput;
 	};
-	'mlDataFrame.mlStartDataFrameAnalytics': {
+	'mlDataFrame.start': {
 		/** Identifier for the data frame analytics job. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. */
 		id: ElasticsearchTypesIdInput;
 		/** Controls the amount of time to wait until the data frame analytics job starts. */
@@ -38733,7 +38733,7 @@ export type ElasticsearchOperationInputs = {
 		/** Controls the amount of time to wait until the data frame analytics job starts. */
 		bodyTimeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlDataFrame.mlStopDataFrameAnalytics': {
+	'mlDataFrame.stop': {
 		/** Identifier for the data frame analytics job. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. */
 		id: ElasticsearchTypesIdInput;
 		/** Specifies what to do when the request: 1. Contains wildcard expressions and there are no data frame analytics jobs that match. 2. Contains the _all string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value is true,… */
@@ -38749,7 +38749,7 @@ export type ElasticsearchOperationInputs = {
 		/** Controls the amount of time to wait until the data frame analytics job stops. Defaults to 20 seconds. */
 		bodyTimeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlDataFrame.mlUpdateDataFrameAnalytics': {
+	'mlDataFrame.update': {
 		/** Identifier for the data frame analytics job. This identifier can contain lowercase alphanumeric characters (a-z and 0-9), hyphens, and underscores. It must start and end with alphanumeric characters. */
 		id: ElasticsearchTypesIdInput;
 		/** A description of the job. */
@@ -38761,11 +38761,11 @@ export type ElasticsearchOperationInputs = {
 		/** Specifies whether this job can start when there is insufficient machine learning node capacity for it to be immediately assigned to a node. */
 		allow_lazy_start?: boolean;
 	};
-	'mlTrainedModel.mlClearTrainedModelDeploymentCache': {
+	'mlTrainedModel.clearDeploymentCache': {
 		/** The unique identifier of the trained model. */
 		model_id: ElasticsearchTypesIdInput;
 	};
-	'mlTrainedModel.mlDeleteTrainedModel': {
+	'mlTrainedModel.delete': {
 		/** The unique identifier of the trained model. */
 		model_id: ElasticsearchTypesIdInput;
 		/** Forcefully deletes a trained model that is referenced by ingest pipelines or has a started deployment. */
@@ -38773,13 +38773,13 @@ export type ElasticsearchOperationInputs = {
 		/** Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'mlTrainedModel.mlDeleteTrainedModelAlias': {
+	'mlTrainedModel.deleteAlias': {
 		/** The trained model ID to which the model alias refers. */
 		model_id: ElasticsearchTypesIdInput;
 		/** The model alias to delete. */
 		model_alias: ElasticsearchTypesNameInput;
 	};
-	'mlTrainedModel.mlGetTrainedModels': {
+	'mlTrainedModel.get': {
 		/** The unique identifier of the trained model or a model alias. You can get information for multiple trained models in a single API request by using a comma-separated list of model IDs or a wildcard expression. */
 		model_id: ElasticsearchTypesIdsInput;
 		/** Specifies what to do when the request: - Contains wildcard expressions and there are no models that match. - Contains the _all string or no identifiers and there are no matches. - Contains wildcard expressions and there are only partial matches. If true, it returns an empty array when there are… */
@@ -38797,7 +38797,7 @@ export type ElasticsearchOperationInputs = {
 		/** A comma delimited string of tags. A trained model can have many tags, or none. When supplied, only trained models that contain all the supplied tags are returned. */
 		tags?: string | Array<string>;
 	};
-	'mlTrainedModel.mlGetTrainedModelsStats': {
+	'mlTrainedModel.getStats': {
 		/** The unique identifier of the trained model or a model alias. It can be a comma-separated list or a wildcard expression. */
 		model_id: ElasticsearchTypesIdsInput;
 		/** Specifies what to do when the request: - Contains wildcard expressions and there are no models that match. - Contains the _all string or no identifiers and there are no matches. - Contains wildcard expressions and there are only partial matches. If true, it returns an empty array when there are… */
@@ -38807,7 +38807,7 @@ export type ElasticsearchOperationInputs = {
 		/** Specifies the maximum number of models to obtain. */
 		size?: number;
 	};
-	'mlTrainedModel.mlInferTrainedModel': {
+	'mlTrainedModel.infer': {
 		/** The unique identifier of the trained model. */
 		model_id: ElasticsearchTypesIdInput;
 		/** Controls the amount of time to wait for inference results. */
@@ -38817,7 +38817,7 @@ export type ElasticsearchOperationInputs = {
 		/** The inference configuration updates to apply on the API call */
 		inference_config?: ElasticsearchMlTypesInferenceConfigUpdateContainerInput;
 	};
-	'mlTrainedModel.mlPutTrainedModel': {
+	'mlTrainedModel.create': {
 		/** The unique identifier of the trained model. */
 		model_id: ElasticsearchTypesIdInput;
 		/** If set to `true` and a `compressed_definition` is provided, the request defers definition decompression and skips relevant validations. */
@@ -38847,7 +38847,7 @@ export type ElasticsearchOperationInputs = {
 		/** Optional prefix strings applied at inference */
 		prefix_strings?: ElasticsearchMlTypesTrainedModelPrefixStringsInput;
 	};
-	'mlTrainedModel.mlPutTrainedModelAlias': {
+	'mlTrainedModel.replaceAlias': {
 		/** The identifier for the trained model that the alias refers to. */
 		model_id: ElasticsearchTypesIdInput;
 		/** The alias to create or update. This value cannot end in numbers. */
@@ -38855,7 +38855,7 @@ export type ElasticsearchOperationInputs = {
 		/** Specifies whether the alias gets reassigned to the specified trained model if it is already assigned to a different model. If the alias is already assigned and this parameter is false, the API returns an error. */
 		reassign?: boolean;
 	};
-	'mlTrainedModel.mlPutTrainedModelDefinitionPart': {
+	'mlTrainedModel.putDefinitionPart': {
 		/** The unique identifier of the trained model. */
 		model_id: ElasticsearchTypesIdInput;
 		/** The definition part number. When the definition is loaded for inference the definition parts are streamed in the order of their part number. The first part must be `0` and the final part must be `total_parts - 1`. */
@@ -38867,7 +38867,7 @@ export type ElasticsearchOperationInputs = {
 		/** The total number of parts that will be uploaded. Must be greater than 0. */
 		total_parts: number;
 	};
-	'mlTrainedModel.mlPutTrainedModelVocabulary': {
+	'mlTrainedModel.replaceVocabulary': {
 		/** The unique identifier of the trained model. */
 		model_id: ElasticsearchTypesIdInput;
 		/** The model vocabulary, which must not be empty. */
@@ -38877,7 +38877,7 @@ export type ElasticsearchOperationInputs = {
 		/** The optional vocabulary value scores if required by the tokenizer. */
 		scores?: Array<number>;
 	};
-	'mlTrainedModel.mlStartTrainedModelDeployment': {
+	'mlTrainedModel.startDeployment': {
 		/** The unique identifier of the trained model. Currently, only PyTorch models are supported. */
 		model_id: ElasticsearchTypesIdInput;
 		/** The inference cache size (in memory outside the JVM heap) per node for the model. The default value is the same size as the `model_size_bytes`. To disable the cache, `0b` can be provided. */
@@ -38899,7 +38899,7 @@ export type ElasticsearchOperationInputs = {
 		/** Adaptive allocations configuration. When enabled, the number of allocations is set based on the current load. If adaptive_allocations is enabled, do not set the number of allocations manually. */
 		adaptive_allocations?: ElasticsearchMlTypesAdaptiveAllocationsSettingsInput;
 	};
-	'mlTrainedModel.mlStopTrainedModelDeployment': {
+	'mlTrainedModel.stopDeployment': {
 		/** The unique identifier of the trained model. */
 		model_id: ElasticsearchTypesIdInput;
 		/** Specifies what to do when the request: contains wildcard expressions and there are no deployments that match; contains the `_all` string or no identifiers and there are no matches; or contains wildcard expressions and there are only partial matches. By default, it returns an empty array when… */
@@ -38913,7 +38913,7 @@ export type ElasticsearchOperationInputs = {
 		/** Forcefully stops the deployment, even if it is used by ingest pipelines. You can't use these pipelines until you restart the model deployment. */
 		bodyForce?: boolean;
 	};
-	'mlTrainedModel.mlUpdateTrainedModelDeployment': {
+	'mlTrainedModel.updateDeployment': {
 		/** The unique identifier of the trained model. Currently, only PyTorch models are supported. */
 		model_id: ElasticsearchTypesIdInput;
 		/** The number of model allocations on each node where the model is deployed. All allocations on a node share the same copy of the model in memory but use a separate set of threads to evaluate the model. Increasing this value generally increases the throughput. If this setting is greater than the… */
@@ -41054,7 +41054,7 @@ export type ElasticsearchOperationInputs = {
 		/** Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. */
 		timeout?: ElasticsearchTypesDurationInput;
 	};
-	'transform.transform.get': {
+	'transform.get': {
 		/** Identifier for the transform. It can be a transform identifier or a wildcard expression. You can get information for all transforms by using `_all`, by specifying `*` as the `<transform_id>`, or by omitting the `<transform_id>`. */
 		transform_id: ElasticsearchTypesNamesInput;
 		/** Specifies what to do when the request: 1. Contains wildcard expressions and there are no transforms that match. 2. Contains the _all string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. If this parameter is false, the request… */
@@ -41312,31 +41312,31 @@ export type ElasticsearchOperationOutputs = {
 		[key: string]: ElasticsearchIndicesGetAliasTypesIndexAliases;
 	};
 	'aliases.replace': ElasticsearchTypesAcknowledgedResponseBase;
-	'cat.aliases': Array<ElasticsearchCatAliasesAliasesRecord>;
-	'cat.allocation': Array<ElasticsearchCatAllocationAllocationRecord>;
-	'cat.circuitBreaker': Array<ElasticsearchCatCircuitBreakerCircuitBreakerRecord>;
-	'cat.componentTemplates': Array<ElasticsearchCatComponentTemplatesComponentTemplate>;
-	'cat.count': Array<ElasticsearchCatCountCountRecord>;
-	'cat.fielddata': Array<ElasticsearchCatFielddataFielddataRecord>;
-	'cat.health': Array<ElasticsearchCatHealthHealthRecord>;
-	'cat.help': Record<string, ElasticsearchJsonValue>;
-	'cat.master': Array<ElasticsearchCatMasterMasterRecord>;
-	'cat.mlDataFrameAnalytics': Array<ElasticsearchCatMlDataFrameAnalyticsDataFrameAnalyticsRecord>;
-	'cat.mlDatafeeds': Array<ElasticsearchCatMlDatafeedsDatafeedsRecord>;
-	'cat.mlJobs': Array<ElasticsearchCatMlJobsJobsRecord>;
-	'cat.mlTrainedModels': Array<ElasticsearchCatMlTrainedModelsTrainedModelsRecord>;
-	'cat.nodeattrs': Array<ElasticsearchCatNodeattrsNodeAttributesRecord>;
-	'cat.nodes': Array<ElasticsearchCatNodesNodesRecord>;
-	'cat.pendingTasks': Array<ElasticsearchCatPendingTasksPendingTasksRecord>;
-	'cat.plugins': Array<ElasticsearchCatPluginsPluginsRecord>;
-	'cat.recovery': Array<ElasticsearchCatRecoveryRecoveryRecord>;
-	'cat.repositories': Array<ElasticsearchCatRepositoriesRepositoriesRecord>;
-	'cat.segments': Array<ElasticsearchCatSegmentsSegmentsRecord>;
-	'cat.shards': Array<ElasticsearchCatShardsShardsRecord>;
-	'cat.snapshots': Array<ElasticsearchCatSnapshotsSnapshotsRecord>;
-	'cat.templates': Array<ElasticsearchCatTemplatesTemplatesRecord>;
-	'cat.threadPool': Array<ElasticsearchCatThreadPoolThreadPoolRecord>;
-	'cat.transforms': Array<ElasticsearchCatTransformsTransformsRecord>;
+	'cat.listAliases': Array<ElasticsearchCatAliasesAliasesRecord>;
+	'cat.listAllocation': Array<ElasticsearchCatAllocationAllocationRecord>;
+	'cat.listCircuitBreaker': Array<ElasticsearchCatCircuitBreakerCircuitBreakerRecord>;
+	'cat.listComponentTemplates': Array<ElasticsearchCatComponentTemplatesComponentTemplate>;
+	'cat.getCount': Array<ElasticsearchCatCountCountRecord>;
+	'cat.listFielddata': Array<ElasticsearchCatFielddataFielddataRecord>;
+	'cat.getHealth': Array<ElasticsearchCatHealthHealthRecord>;
+	'cat.listHelp': Record<string, ElasticsearchJsonValue>;
+	'cat.getMaster': Array<ElasticsearchCatMasterMasterRecord>;
+	'cat.listMlDataFrameAnalytics': Array<ElasticsearchCatMlDataFrameAnalyticsDataFrameAnalyticsRecord>;
+	'cat.listMlDatafeeds': Array<ElasticsearchCatMlDatafeedsDatafeedsRecord>;
+	'cat.listMlJobs': Array<ElasticsearchCatMlJobsJobsRecord>;
+	'cat.listMlTrainedModels': Array<ElasticsearchCatMlTrainedModelsTrainedModelsRecord>;
+	'cat.listNodeattrs': Array<ElasticsearchCatNodeattrsNodeAttributesRecord>;
+	'cat.listNodes': Array<ElasticsearchCatNodesNodesRecord>;
+	'cat.listPendingTasks': Array<ElasticsearchCatPendingTasksPendingTasksRecord>;
+	'cat.listPlugins': Array<ElasticsearchCatPluginsPluginsRecord>;
+	'cat.listRecovery': Array<ElasticsearchCatRecoveryRecoveryRecord>;
+	'cat.listRepositories': Array<ElasticsearchCatRepositoriesRepositoriesRecord>;
+	'cat.listSegments': Array<ElasticsearchCatSegmentsSegmentsRecord>;
+	'cat.listShards': Array<ElasticsearchCatShardsShardsRecord>;
+	'cat.listSnapshots': Array<ElasticsearchCatSnapshotsSnapshotsRecord>;
+	'cat.listTemplates': Array<ElasticsearchCatTemplatesTemplatesRecord>;
+	'cat.listThreadPool': Array<ElasticsearchCatThreadPoolThreadPoolRecord>;
+	'cat.listTransforms': Array<ElasticsearchCatTransformsTransformsRecord>;
 	'ccr.autoFollowPattern.delete': ElasticsearchTypesAcknowledgedResponseBase;
 	'ccr.autoFollowPattern.get': {
 		patterns?: Array<ElasticsearchCcrGetAutoFollowPatternAutoFollowPattern> | null;
@@ -41454,8 +41454,8 @@ export type ElasticsearchOperationOutputs = {
 	};
 	'cluster.votingConfigExclusions.delete': ElasticsearchJsonValue;
 	'cluster.votingConfigExclusions.submit': ElasticsearchJsonValue;
-	'dataStream.indicesCreateDataStream': ElasticsearchTypesAcknowledgedResponseBase;
-	'dataStream.indicesDataStreamsStats': {
+	'dataStream.create': ElasticsearchTypesAcknowledgedResponseBase;
+	'dataStream.getStats': {
 		/** Contains information about shards that attempted to execute the request. */
 		_shards?: ElasticsearchTypesShardStatistics | null;
 		/** Total number of backing indices for the selected data streams. */
@@ -41469,21 +41469,21 @@ export type ElasticsearchOperationOutputs = {
 		/** Total size, in bytes, of all shards for the selected data streams. */
 		total_store_size_bytes?: number | null;
 	};
-	'dataStream.indicesDeleteDataStream': ElasticsearchTypesAcknowledgedResponseBase;
-	'dataStream.indicesDeleteDataStreamOptions': ElasticsearchTypesAcknowledgedResponseBase;
-	'dataStream.indicesDownsample': Record<string, ElasticsearchJsonValue>;
-	'dataStream.indicesExplainDataLifecycle': {
+	'dataStream.delete': ElasticsearchTypesAcknowledgedResponseBase;
+	'dataStream.deleteOptions': ElasticsearchTypesAcknowledgedResponseBase;
+	'dataStream.downsample': Record<string, ElasticsearchJsonValue>;
+	'dataStream.explainLifecycle': {
 		indices?: {
 			[
 				key: string
 			]: ElasticsearchIndicesExplainDataLifecycleDataStreamLifecycleExplain;
 		} | null;
 	};
-	'dataStream.indicesGetDataLifecycle': {
+	'dataStream.getLifecycle': {
 		data_streams?: Array<ElasticsearchIndicesGetDataLifecycleDataStreamWithLifecycle> | null;
 		global_retention?: ElasticsearchIndicesGetDataLifecycleTypesGlobalRetention | null;
 	};
-	'dataStream.indicesGetDataLifecycleStats': {
+	'dataStream.getLifecycleStats': {
 		/** The count of data streams currently being managed by the data stream lifecycle. */
 		data_stream_count?: number | null;
 		/** Information about the data streams that are managed by the data stream lifecycle. */
@@ -41493,27 +41493,27 @@ export type ElasticsearchOperationOutputs = {
 		/** The time that passed between the start of the last two data stream lifecycle executions. This value should amount approximately to `data_streams.lifecycle.poll_interval`. */
 		time_between_starts_in_millis?: ElasticsearchTypesDurationValueUnitMillis | null;
 	};
-	'dataStream.indicesGetDataStream': {
+	'dataStream.list': {
 		data_streams?: Array<ElasticsearchIndicesTypesDataStream> | null;
 	};
-	'dataStream.indicesGetDataStreamMappings': {
+	'dataStream.getMappings': {
 		data_streams?: Array<ElasticsearchIndicesGetDataStreamMappingsDataStreamMappings> | null;
 	};
-	'dataStream.indicesGetDataStreamOptions': {
+	'dataStream.getOptions': {
 		data_streams?: Array<ElasticsearchIndicesGetDataStreamOptionsDataStreamWithOptions> | null;
 	};
-	'dataStream.indicesGetDataStreamSettings': {
+	'dataStream.getSettings': {
 		data_streams?: Array<ElasticsearchIndicesGetDataStreamSettingsDataStreamSettings> | null;
 	};
-	'dataStream.indicesMigrateToDataStream': ElasticsearchTypesAcknowledgedResponseBase;
-	'dataStream.indicesModifyDataStream': ElasticsearchTypesAcknowledgedResponseBase;
-	'dataStream.indicesPromoteDataStream': Record<string, ElasticsearchJsonValue>;
-	'dataStream.indicesPutDataLifecycle': ElasticsearchTypesAcknowledgedResponseBase;
-	'dataStream.indicesPutDataStreamMappings': {
+	'dataStream.migrate': ElasticsearchTypesAcknowledgedResponseBase;
+	'dataStream.modify': ElasticsearchTypesAcknowledgedResponseBase;
+	'dataStream.promote': Record<string, ElasticsearchJsonValue>;
+	'dataStream.replaceLifecycle': ElasticsearchTypesAcknowledgedResponseBase;
+	'dataStream.replaceMappings': {
 		data_streams?: Array<ElasticsearchIndicesPutDataStreamMappingsUpdatedDataStreamMappings> | null;
 	};
-	'dataStream.indicesPutDataStreamOptions': ElasticsearchTypesAcknowledgedResponseBase;
-	'dataStream.indicesPutDataStreamSettings': {
+	'dataStream.replaceOptions': ElasticsearchTypesAcknowledgedResponseBase;
+	'dataStream.replaceSettings': {
 		data_streams?: Array<ElasticsearchIndicesPutDataStreamSettingsUpdatedDataStreamSettings> | null;
 	};
 	'documents.bulk': {
@@ -41796,11 +41796,11 @@ export type ElasticsearchOperationOutputs = {
 		} | null;
 		shards_acknowledged?: boolean | null;
 	};
-	'indices.clusterDeleteComponentTemplate': ElasticsearchTypesAcknowledgedResponseBase;
-	'indices.clusterGetComponentTemplate': {
+	'componentTemplates.delete': ElasticsearchTypesAcknowledgedResponseBase;
+	'componentTemplates.list': {
 		component_templates?: Array<ElasticsearchClusterTypesComponentTemplate> | null;
 	};
-	'indices.clusterPutComponentTemplate': ElasticsearchTypesAcknowledgedResponseBase;
+	'componentTemplates.replace': ElasticsearchTypesAcknowledgedResponseBase;
 	'indices.create': {
 		index?: ElasticsearchTypesIndexName | null;
 		shards_acknowledged?: boolean | null;
@@ -42019,13 +42019,13 @@ export type ElasticsearchOperationOutputs = {
 		features?: Array<ElasticsearchMigrationGetFeatureUpgradeStatusMigrationFeature> | null;
 		migration_status?: ElasticsearchMigrationGetFeatureUpgradeStatusMigrationStatus | null;
 	};
-	'migration.indicesCancelMigrateReindex': ElasticsearchTypesAcknowledgedResponseBase;
-	'migration.indicesCreateFrom': {
+	'migration.cancelReindex': ElasticsearchTypesAcknowledgedResponseBase;
+	'migration.createFromIndex': {
 		acknowledged?: boolean | null;
 		index?: ElasticsearchTypesIndexName | null;
 		shards_acknowledged?: boolean | null;
 	};
-	'migration.indicesGetMigrateReindexStatus': {
+	'migration.getReindexStatus': {
 		start_time?: ElasticsearchTypesDateTime | null;
 		start_time_millis?: ElasticsearchTypesEpochTimeUnitMillis | null;
 		complete?: boolean | null;
@@ -42037,7 +42037,7 @@ export type ElasticsearchOperationOutputs = {
 		errors?: Array<ElasticsearchIndicesGetMigrateReindexStatusStatusError> | null;
 		exception?: string | null;
 	};
-	'migration.indicesMigrateReindex': ElasticsearchTypesAcknowledgedResponseBase;
+	'migration.reindex': ElasticsearchTypesAcknowledgedResponseBase;
 	'ml.info': {
 		defaults?: ElasticsearchMlInfoDefaults | null;
 		limits?: ElasticsearchMlInfoLimits | null;
@@ -42050,12 +42050,12 @@ export type ElasticsearchOperationOutputs = {
 		nodes?: { [key: string]: ElasticsearchMlGetMemoryStatsMemory } | null;
 	};
 	'ml.upgradeMode.set': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlAnomaly.mlCloseJob': {
+	'mlAnomaly.closeJob': {
 		closed?: boolean | null;
 	};
-	'mlAnomaly.mlDeleteCalendar': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlAnomaly.mlDeleteCalendarEvent': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlAnomaly.mlDeleteCalendarJob': {
+	'mlAnomaly.deleteCalendar': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlAnomaly.deleteCalendarEvent': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlAnomaly.deleteCalendarJob': {
 		/** A string that uniquely identifies a calendar. */
 		calendar_id?: ElasticsearchTypesId | null;
 		/** A description of the calendar. */
@@ -42063,89 +42063,89 @@ export type ElasticsearchOperationOutputs = {
 		/** A list of anomaly detection job identifiers or group names. */
 		job_ids?: ElasticsearchTypesIds | null;
 	};
-	'mlAnomaly.mlDeleteDatafeed': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlAnomaly.mlDeleteExpiredData': {
+	'mlAnomaly.deleteDatafeed': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlAnomaly.deleteExpiredData': {
 		deleted?: boolean | null;
 	};
-	'mlAnomaly.mlDeleteFilter': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlAnomaly.mlDeleteForecast': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlAnomaly.mlDeleteJob': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlAnomaly.mlDeleteModelSnapshot': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlAnomaly.mlEstimateModelMemory': {
+	'mlAnomaly.deleteFilter': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlAnomaly.deleteForecast': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlAnomaly.deleteJob': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlAnomaly.deleteModelSnapshot': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlAnomaly.estimateModelMemory': {
 		model_memory_estimate?: string | null;
 	};
-	'mlAnomaly.mlForecast': {
+	'mlAnomaly.forecast': {
 		acknowledged?: boolean | null;
 		forecast_id?: ElasticsearchTypesId | null;
 	};
-	'mlAnomaly.mlGetBuckets': {
+	'mlAnomaly.getBuckets': {
 		buckets?: Array<ElasticsearchMlTypesBucketSummary> | null;
 		count?: number | null;
 	};
-	'mlAnomaly.mlGetCalendarEvents': {
+	'mlAnomaly.getCalendarEvents': {
 		count?: number | null;
 		events?: Array<ElasticsearchMlTypesCalendarEvent> | null;
 	};
-	'mlAnomaly.mlGetCalendars': {
+	'mlAnomaly.getCalendars': {
 		calendars?: Array<ElasticsearchMlGetCalendarsCalendar> | null;
 		count?: number | null;
 	};
-	'mlAnomaly.mlGetCategories': {
+	'mlAnomaly.getCategories': {
 		categories?: Array<ElasticsearchMlTypesCategory> | null;
 		count?: number | null;
 	};
-	'mlAnomaly.mlGetDatafeedStats': {
+	'mlAnomaly.getDatafeedStats': {
 		count?: number | null;
 		datafeeds?: Array<ElasticsearchMlTypesDatafeedStats> | null;
 	};
-	'mlAnomaly.mlGetDatafeeds': {
+	'mlAnomaly.getDatafeeds': {
 		count?: number | null;
 		datafeeds?: Array<ElasticsearchMlTypesDatafeed> | null;
 	};
-	'mlAnomaly.mlGetFilters': {
+	'mlAnomaly.getFilters': {
 		count?: number | null;
 		filters?: Array<ElasticsearchMlTypesFilter> | null;
 	};
-	'mlAnomaly.mlGetInfluencers': {
+	'mlAnomaly.getInfluencers': {
 		count?: number | null;
 		/** Array of influencer objects */
 		influencers?: Array<ElasticsearchMlTypesInfluencer> | null;
 	};
-	'mlAnomaly.mlGetJobStats': {
+	'mlAnomaly.getJobStats': {
 		count?: number | null;
 		jobs?: Array<ElasticsearchMlTypesJobStats> | null;
 	};
-	'mlAnomaly.mlGetJobs': {
+	'mlAnomaly.getJobs': {
 		count?: number | null;
 		jobs?: Array<ElasticsearchMlTypesJob> | null;
 	};
-	'mlAnomaly.mlGetModelSnapshotUpgradeStats': {
+	'mlAnomaly.getModelSnapshotUpgradeStats': {
 		count?: number | null;
 		model_snapshot_upgrades?: Array<ElasticsearchMlTypesModelSnapshotUpgrade> | null;
 	};
-	'mlAnomaly.mlGetModelSnapshots': {
+	'mlAnomaly.getModelSnapshots': {
 		count?: number | null;
 		model_snapshots?: Array<ElasticsearchMlTypesModelSnapshot> | null;
 	};
-	'mlAnomaly.mlGetOverallBuckets': {
+	'mlAnomaly.getOverallBuckets': {
 		count?: number | null;
 		/** Array of overall bucket objects */
 		overall_buckets?: Array<ElasticsearchMlTypesOverallBucket> | null;
 	};
-	'mlAnomaly.mlGetRecords': {
+	'mlAnomaly.getRecords': {
 		count?: number | null;
 		records?: Array<ElasticsearchMlTypesAnomaly> | null;
 	};
-	'mlAnomaly.mlOpenJob': {
+	'mlAnomaly.openJob': {
 		opened?: boolean | null;
 		/** The ID of the node that the job was started on. In serverless this will be the "serverless". If the job is allowed to open lazily and has not yet been assigned to a node, this value is an empty string. */
 		node?: ElasticsearchTypesNodeId | null;
 	};
-	'mlAnomaly.mlPostCalendarEvents': {
+	'mlAnomaly.postCalendarEvents': {
 		events?: Array<ElasticsearchMlTypesCalendarEvent> | null;
 	};
-	'mlAnomaly.mlPreviewDatafeed': Array<Record<string, ElasticsearchJsonValue>>;
-	'mlAnomaly.mlPutCalendar': {
+	'mlAnomaly.previewDatafeed': Array<Record<string, ElasticsearchJsonValue>>;
+	'mlAnomaly.putCalendar': {
 		/** A string that uniquely identifies a calendar. */
 		calendar_id?: ElasticsearchTypesId | null;
 		/** A description of the calendar. */
@@ -42153,7 +42153,7 @@ export type ElasticsearchOperationOutputs = {
 		/** A list of anomaly detection job identifiers or group names. */
 		job_ids?: ElasticsearchTypesIds | null;
 	};
-	'mlAnomaly.mlPutCalendarJob': {
+	'mlAnomaly.putCalendarJob': {
 		/** A string that uniquely identifies a calendar. */
 		calendar_id?: ElasticsearchTypesId | null;
 		/** A description of the calendar. */
@@ -42161,7 +42161,7 @@ export type ElasticsearchOperationOutputs = {
 		/** A list of anomaly detection job identifiers or group names. */
 		job_ids?: ElasticsearchTypesIds | null;
 	};
-	'mlAnomaly.mlPutDatafeed': {
+	'mlAnomaly.putDatafeed': {
 		aggregations?: {
 			[key: string]: ElasticsearchTypesAggregationsAggregationContainer;
 		} | null;
@@ -42181,12 +42181,12 @@ export type ElasticsearchOperationOutputs = {
 		script_fields?: { [key: string]: ElasticsearchTypesScriptField } | null;
 		scroll_size?: number | null;
 	};
-	'mlAnomaly.mlPutFilter': {
+	'mlAnomaly.putFilter': {
 		description?: string | null;
 		filter_id?: ElasticsearchTypesId | null;
 		items?: Array<string> | null;
 	};
-	'mlAnomaly.mlPutJob': {
+	'mlAnomaly.putJob': {
 		allow_lazy_open?: boolean | null;
 		analysis_config?: ElasticsearchMlTypesAnalysisConfigRead | null;
 		analysis_limits?: ElasticsearchMlTypesAnalysisLimits | null;
@@ -42208,20 +42208,20 @@ export type ElasticsearchOperationOutputs = {
 		results_index_name?: string | null;
 		results_retention_days?: number | null;
 	};
-	'mlAnomaly.mlResetJob': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlAnomaly.mlRevertModelSnapshot': {
+	'mlAnomaly.resetJob': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlAnomaly.revertModelSnapshot': {
 		model?: ElasticsearchMlTypesModelSnapshot | null;
 	};
-	'mlAnomaly.mlStartDatafeed': {
+	'mlAnomaly.startDatafeed': {
 		/** The ID of the node that the job was started on. In serverless this will be the "serverless". If the job is allowed to open lazily and has not yet been assigned to a node, this value is an empty string. */
 		node?: ElasticsearchTypesNodeIds | null;
 		/** For a successful response, this value is always `true`. On failure, an exception is returned instead. */
 		started?: boolean | null;
 	};
-	'mlAnomaly.mlStopDatafeed': {
+	'mlAnomaly.stopDatafeed': {
 		stopped?: boolean | null;
 	};
-	'mlAnomaly.mlUpdateDatafeed': {
+	'mlAnomaly.updateDatafeed': {
 		authorization?: ElasticsearchMlTypesDatafeedAuthorization | null;
 		aggregations?: {
 			[key: string]: ElasticsearchTypesAggregationsAggregationContainer;
@@ -42242,12 +42242,12 @@ export type ElasticsearchOperationOutputs = {
 		script_fields?: { [key: string]: ElasticsearchTypesScriptField } | null;
 		scroll_size?: number | null;
 	};
-	'mlAnomaly.mlUpdateFilter': {
+	'mlAnomaly.updateFilter': {
 		description?: string | null;
 		filter_id?: ElasticsearchTypesId | null;
 		items?: Array<string> | null;
 	};
-	'mlAnomaly.mlUpdateJob': {
+	'mlAnomaly.updateJob': {
 		allow_lazy_open?: boolean | null;
 		analysis_config?: ElasticsearchMlTypesAnalysisConfigRead | null;
 		analysis_limits?: ElasticsearchMlTypesAnalysisLimits | null;
@@ -42270,18 +42270,18 @@ export type ElasticsearchOperationOutputs = {
 		results_index_name?: ElasticsearchTypesIndexName | null;
 		results_retention_days?: number | null;
 	};
-	'mlAnomaly.mlUpdateModelSnapshot': {
+	'mlAnomaly.updateModelSnapshot': {
 		acknowledged?: boolean | null;
 		model?: ElasticsearchMlTypesModelSnapshot | null;
 	};
-	'mlAnomaly.mlUpgradeJobSnapshot': {
+	'mlAnomaly.upgradeJobSnapshot': {
 		/** The ID of the node that the upgrade task was started on if it is still running. In serverless this will be the "serverless". */
 		node?: ElasticsearchTypesNodeId | null;
 		/** When true, this means the task is complete. When false, it is still running. */
 		completed?: boolean | null;
 	};
-	'mlDataFrame.mlDeleteDataFrameAnalytics': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlDataFrame.mlEvaluateDataFrame': {
+	'mlDataFrame.delete': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlDataFrame.evaluate': {
 		/** Evaluation results for a classification analysis. It outputs a prediction that identifies to which of the classes each document belongs. */
 		classification?: ElasticsearchMlEvaluateDataFrameDataframeClassificationSummary | null;
 		/** Evaluation results for an outlier detection analysis. It outputs the probability that each document is an outlier. */
@@ -42289,27 +42289,27 @@ export type ElasticsearchOperationOutputs = {
 		/** Evaluation results for a regression analysis which outputs a prediction of values. */
 		regression?: ElasticsearchMlEvaluateDataFrameDataframeRegressionSummary | null;
 	};
-	'mlDataFrame.mlExplainDataFrameAnalytics': {
+	'mlDataFrame.explain': {
 		/** An array of objects that explain selection for each field, sorted by the field names. */
 		field_selection?: Array<ElasticsearchMlTypesDataframeAnalyticsFieldSelection> | null;
 		/** An array of objects that explain selection for each field, sorted by the field names. */
 		memory_estimation?: ElasticsearchMlTypesDataframeAnalyticsMemoryEstimation | null;
 	};
-	'mlDataFrame.mlGetDataFrameAnalytics': {
+	'mlDataFrame.get': {
 		count?: number | null;
 		/** An array of data frame analytics job resources, which are sorted by the id value in ascending order. */
 		data_frame_analytics?: Array<ElasticsearchMlTypesDataframeAnalyticsSummary> | null;
 	};
-	'mlDataFrame.mlGetDataFrameAnalyticsStats': {
+	'mlDataFrame.listStats': {
 		count?: number | null;
 		/** An array of objects that contain usage information for data frame analytics jobs, which are sorted by the id value in ascending order. */
 		data_frame_analytics?: Array<ElasticsearchMlTypesDataframeAnalytics> | null;
 	};
-	'mlDataFrame.mlPreviewDataFrameAnalytics': {
+	'mlDataFrame.preview': {
 		/** An array of objects that contain feature name and value pairs. The features have been processed and indicate what will be sent to the model for training. */
 		feature_values?: Array<{ [key: string]: string }> | null;
 	};
-	'mlDataFrame.mlPutDataFrameAnalytics': {
+	'mlDataFrame.create': {
 		authorization?: ElasticsearchMlTypesDataframeAnalyticsAuthorization | null;
 		allow_lazy_start?: boolean | null;
 		analysis?: ElasticsearchMlTypesDataframeAnalysisContainer | null;
@@ -42324,15 +42324,15 @@ export type ElasticsearchOperationOutputs = {
 		source?: ElasticsearchMlTypesDataframeAnalyticsSource | null;
 		version?: ElasticsearchTypesVersionString | null;
 	};
-	'mlDataFrame.mlStartDataFrameAnalytics': {
+	'mlDataFrame.start': {
 		acknowledged?: boolean | null;
 		/** The ID of the node that the job was started on. If the job is allowed to open lazily and has not yet been assigned to a node, this value is an empty string. The node ID of the node the job has been assigned to, or an empty string if it hasn't been assigned to a node. In serverless if the job has… */
 		node?: ElasticsearchTypesNodeId | null;
 	};
-	'mlDataFrame.mlStopDataFrameAnalytics': {
+	'mlDataFrame.stop': {
 		stopped?: boolean | null;
 	};
-	'mlDataFrame.mlUpdateDataFrameAnalytics': {
+	'mlDataFrame.update': {
 		authorization?: ElasticsearchMlTypesDataframeAnalyticsAuthorization | null;
 		allow_lazy_start?: boolean | null;
 		analysis?: ElasticsearchMlTypesDataframeAnalysisContainer | null;
@@ -42346,36 +42346,36 @@ export type ElasticsearchOperationOutputs = {
 		source?: ElasticsearchMlTypesDataframeAnalyticsSource | null;
 		version?: ElasticsearchTypesVersionString | null;
 	};
-	'mlTrainedModel.mlClearTrainedModelDeploymentCache': {
+	'mlTrainedModel.clearDeploymentCache': {
 		cleared?: boolean | null;
 	};
-	'mlTrainedModel.mlDeleteTrainedModel': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlTrainedModel.mlDeleteTrainedModelAlias': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlTrainedModel.mlGetTrainedModels': {
+	'mlTrainedModel.delete': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlTrainedModel.deleteAlias': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlTrainedModel.get': {
 		count?: number | null;
 		/** An array of trained model resources, which are sorted by the model_id value in ascending order. */
 		trained_model_configs?: Array<ElasticsearchMlTypesTrainedModelConfig> | null;
 	};
-	'mlTrainedModel.mlGetTrainedModelsStats': {
+	'mlTrainedModel.getStats': {
 		/** The total number of trained model statistics that matched the requested ID patterns. Could be higher than the number of items in the trained_model_stats array as the size of the array is restricted by the supplied size parameter. */
 		count?: number | null;
 		/** An array of trained model statistics, which are sorted by the model_id value in ascending order. */
 		trained_model_stats?: Array<ElasticsearchMlTypesTrainedModelStats> | null;
 	};
-	'mlTrainedModel.mlInferTrainedModel': {
+	'mlTrainedModel.infer': {
 		inference_results?: Array<ElasticsearchMlTypesInferenceResponseResult> | null;
 	};
-	'mlTrainedModel.mlPutTrainedModel': ElasticsearchMlTypesTrainedModelConfig;
-	'mlTrainedModel.mlPutTrainedModelAlias': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlTrainedModel.mlPutTrainedModelDefinitionPart': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlTrainedModel.mlPutTrainedModelVocabulary': ElasticsearchTypesAcknowledgedResponseBase;
-	'mlTrainedModel.mlStartTrainedModelDeployment': {
+	'mlTrainedModel.create': ElasticsearchMlTypesTrainedModelConfig;
+	'mlTrainedModel.replaceAlias': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlTrainedModel.putDefinitionPart': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlTrainedModel.replaceVocabulary': ElasticsearchTypesAcknowledgedResponseBase;
+	'mlTrainedModel.startDeployment': {
 		assignment?: ElasticsearchMlTypesTrainedModelAssignment | null;
 	};
-	'mlTrainedModel.mlStopTrainedModelDeployment': {
+	'mlTrainedModel.stopDeployment': {
 		stopped?: boolean | null;
 	};
-	'mlTrainedModel.mlUpdateTrainedModelDeployment': {
+	'mlTrainedModel.updateDeployment': {
 		assignment?: ElasticsearchMlTypesTrainedModelAssignment | null;
 	};
 	'nodes.get': ElasticsearchNodesInfoResponseBase;
@@ -43233,7 +43233,7 @@ export type ElasticsearchOperationOutputs = {
 	};
 	'transform.scheduleNowTransform': ElasticsearchTypesAcknowledgedResponseBase;
 	'transform.transform.delete': ElasticsearchTypesAcknowledgedResponseBase;
-	'transform.transform.get': {
+	'transform.get': {
 		count?: number | null;
 		transforms?: Array<ElasticsearchTransformGetTransformTransformSummary> | null;
 	};

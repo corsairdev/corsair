@@ -37,12 +37,15 @@ async function storedUrl(keys?: ElasticsearchStoredKeys) {
 export async function resolveElasticsearchTarget(
 	ctx: {
 		key: string;
+		tenantId?: string;
 		options: ElasticsearchAuthOptions;
 		keys?: ElasticsearchStoredKeys;
 	},
 	_host?: string,
 ) {
-	const configured = ctx.options.instanceUrl ?? (await storedUrl(ctx.keys));
+	const options: typeof ctx.options =
+		ctx.tenantId === undefined || ctx.tenantId === 'default' ? ctx.options : {};
+	const configured = options.instanceUrl ?? (await storedUrl(ctx.keys));
 	if (!configured)
 		throw new AuthMissingError(
 			'elasticsearch',

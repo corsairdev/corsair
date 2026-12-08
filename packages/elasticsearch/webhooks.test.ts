@@ -18,4 +18,14 @@ it('authenticates an HTTPS Watcher webhook action using its configured Basic cre
 			payload,
 		}),
 	).resolves.toMatchObject({ statusCode: 401 });
+	const verified = await elasticsearchWebhooks.watches.triggered.handler(
+		{} as ElasticsearchContext,
+		{
+			headers: {},
+			payload: payload,
+			hubVerified: true,
+		},
+	);
+	expect(verified).toMatchObject({ success: true, data: payload });
+	expect(verified.statusCode ?? 200).toBe(200);
 });

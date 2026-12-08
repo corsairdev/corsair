@@ -17,31 +17,31 @@ export const elasticsearchEndpointsNested = {
 		replace: op('aliases.replace'),
 	},
 	cat: {
-		aliases: op('cat.aliases'),
-		allocation: op('cat.allocation'),
-		circuitBreaker: op('cat.circuitBreaker'),
-		componentTemplates: op('cat.componentTemplates'),
-		count: op('cat.count'),
-		fielddata: op('cat.fielddata'),
-		health: op('cat.health'),
-		help: op('cat.help'),
-		master: op('cat.master'),
-		mlDataFrameAnalytics: op('cat.mlDataFrameAnalytics'),
-		mlDatafeeds: op('cat.mlDatafeeds'),
-		mlJobs: op('cat.mlJobs'),
-		mlTrainedModels: op('cat.mlTrainedModels'),
-		nodeattrs: op('cat.nodeattrs'),
-		nodes: op('cat.nodes'),
-		pendingTasks: op('cat.pendingTasks'),
-		plugins: op('cat.plugins'),
-		recovery: op('cat.recovery'),
-		repositories: op('cat.repositories'),
-		segments: op('cat.segments'),
-		shards: op('cat.shards'),
-		snapshots: op('cat.snapshots'),
-		templates: op('cat.templates'),
-		threadPool: op('cat.threadPool'),
-		transforms: op('cat.transforms'),
+		getCount: op('cat.getCount'),
+		getHealth: op('cat.getHealth'),
+		getMaster: op('cat.getMaster'),
+		listAliases: op('cat.listAliases'),
+		listAllocation: op('cat.listAllocation'),
+		listCircuitBreaker: op('cat.listCircuitBreaker'),
+		listComponentTemplates: op('cat.listComponentTemplates'),
+		listFielddata: op('cat.listFielddata'),
+		listHelp: op('cat.listHelp'),
+		listMlDataFrameAnalytics: op('cat.listMlDataFrameAnalytics'),
+		listMlDatafeeds: op('cat.listMlDatafeeds'),
+		listMlJobs: op('cat.listMlJobs'),
+		listMlTrainedModels: op('cat.listMlTrainedModels'),
+		listNodeattrs: op('cat.listNodeattrs'),
+		listNodes: op('cat.listNodes'),
+		listPendingTasks: op('cat.listPendingTasks'),
+		listPlugins: op('cat.listPlugins'),
+		listRecovery: op('cat.listRecovery'),
+		listRepositories: op('cat.listRepositories'),
+		listSegments: op('cat.listSegments'),
+		listShards: op('cat.listShards'),
+		listSnapshots: op('cat.listSnapshots'),
+		listTemplates: op('cat.listTemplates'),
+		listThreadPool: op('cat.listThreadPool'),
+		listTransforms: op('cat.listTransforms'),
 	},
 	ccr: {
 		autoFollowPattern: {
@@ -81,28 +81,31 @@ export const elasticsearchEndpointsNested = {
 			submit: op('cluster.votingConfigExclusions.submit'),
 		},
 	},
+	componentTemplates: {
+		delete: op('componentTemplates.delete'),
+		list: op('componentTemplates.list'),
+		replace: op('componentTemplates.replace'),
+	},
 	dataStream: {
-		indicesCreateDataStream: op('dataStream.indicesCreateDataStream'),
-		indicesDataStreamsStats: op('dataStream.indicesDataStreamsStats'),
-		indicesDeleteDataStream: op('dataStream.indicesDeleteDataStream'),
-		indicesDeleteDataStreamOptions: op(
-			'dataStream.indicesDeleteDataStreamOptions',
-		),
-		indicesDownsample: op('dataStream.indicesDownsample'),
-		indicesExplainDataLifecycle: op('dataStream.indicesExplainDataLifecycle'),
-		indicesGetDataLifecycle: op('dataStream.indicesGetDataLifecycle'),
-		indicesGetDataLifecycleStats: op('dataStream.indicesGetDataLifecycleStats'),
-		indicesGetDataStream: op('dataStream.indicesGetDataStream'),
-		indicesGetDataStreamMappings: op('dataStream.indicesGetDataStreamMappings'),
-		indicesGetDataStreamOptions: op('dataStream.indicesGetDataStreamOptions'),
-		indicesGetDataStreamSettings: op('dataStream.indicesGetDataStreamSettings'),
-		indicesMigrateToDataStream: op('dataStream.indicesMigrateToDataStream'),
-		indicesModifyDataStream: op('dataStream.indicesModifyDataStream'),
-		indicesPromoteDataStream: op('dataStream.indicesPromoteDataStream'),
-		indicesPutDataLifecycle: op('dataStream.indicesPutDataLifecycle'),
-		indicesPutDataStreamMappings: op('dataStream.indicesPutDataStreamMappings'),
-		indicesPutDataStreamOptions: op('dataStream.indicesPutDataStreamOptions'),
-		indicesPutDataStreamSettings: op('dataStream.indicesPutDataStreamSettings'),
+		create: op('dataStream.create'),
+		delete: op('dataStream.delete'),
+		deleteOptions: op('dataStream.deleteOptions'),
+		downsample: op('dataStream.downsample'),
+		explainLifecycle: op('dataStream.explainLifecycle'),
+		getLifecycle: op('dataStream.getLifecycle'),
+		getLifecycleStats: op('dataStream.getLifecycleStats'),
+		getMappings: op('dataStream.getMappings'),
+		getOptions: op('dataStream.getOptions'),
+		getSettings: op('dataStream.getSettings'),
+		getStats: op('dataStream.getStats'),
+		list: op('dataStream.list'),
+		migrate: op('dataStream.migrate'),
+		modify: op('dataStream.modify'),
+		promote: op('dataStream.promote'),
+		replaceLifecycle: op('dataStream.replaceLifecycle'),
+		replaceMappings: op('dataStream.replaceMappings'),
+		replaceOptions: op('dataStream.replaceOptions'),
+		replaceSettings: op('dataStream.replaceSettings'),
 	},
 	documents: {
 		bulk: op('documents.bulk'),
@@ -201,11 +204,6 @@ export const elasticsearchEndpointsNested = {
 		},
 		clone: op('indices.clone'),
 		close: op('indices.close'),
-		clusterDeleteComponentTemplate: op(
-			'indices.clusterDeleteComponentTemplate',
-		),
-		clusterGetComponentTemplate: op('indices.clusterGetComponentTemplate'),
-		clusterPutComponentTemplate: op('indices.clusterPutComponentTemplate'),
 		create: op('indices.create'),
 		danglingIndicesDeleteDanglingIndex: op(
 			'indices.danglingIndicesDeleteDanglingIndex',
@@ -385,6 +383,8 @@ export const elasticsearchEndpointsNested = {
 		},
 	},
 	migration: {
+		cancelReindex: op('migration.cancelReindex'),
+		createFromIndex: op('migration.createFromIndex'),
 		deprecations: op('migration.deprecations'),
 		featureUpgrade: {
 			submit: op('migration.featureUpgrade.submit'),
@@ -392,12 +392,8 @@ export const elasticsearchEndpointsNested = {
 		featureUpgradeStatus: {
 			get: op('migration.featureUpgradeStatus.get'),
 		},
-		indicesCancelMigrateReindex: op('migration.indicesCancelMigrateReindex'),
-		indicesCreateFrom: op('migration.indicesCreateFrom'),
-		indicesGetMigrateReindexStatus: op(
-			'migration.indicesGetMigrateReindexStatus',
-		),
-		indicesMigrateReindex: op('migration.indicesMigrateReindex'),
+		getReindexStatus: op('migration.getReindexStatus'),
+		reindex: op('migration.reindex'),
 	},
 	ml: {
 		info: op('ml.info'),
@@ -409,92 +405,76 @@ export const elasticsearchEndpointsNested = {
 		},
 	},
 	mlAnomaly: {
-		mlCloseJob: op('mlAnomaly.mlCloseJob'),
-		mlDeleteCalendar: op('mlAnomaly.mlDeleteCalendar'),
-		mlDeleteCalendarEvent: op('mlAnomaly.mlDeleteCalendarEvent'),
-		mlDeleteCalendarJob: op('mlAnomaly.mlDeleteCalendarJob'),
-		mlDeleteDatafeed: op('mlAnomaly.mlDeleteDatafeed'),
-		mlDeleteExpiredData: op('mlAnomaly.mlDeleteExpiredData'),
-		mlDeleteFilter: op('mlAnomaly.mlDeleteFilter'),
-		mlDeleteForecast: op('mlAnomaly.mlDeleteForecast'),
-		mlDeleteJob: op('mlAnomaly.mlDeleteJob'),
-		mlDeleteModelSnapshot: op('mlAnomaly.mlDeleteModelSnapshot'),
-		mlEstimateModelMemory: op('mlAnomaly.mlEstimateModelMemory'),
-		mlForecast: op('mlAnomaly.mlForecast'),
-		mlGetBuckets: op('mlAnomaly.mlGetBuckets'),
-		mlGetCalendarEvents: op('mlAnomaly.mlGetCalendarEvents'),
-		mlGetCalendars: op('mlAnomaly.mlGetCalendars'),
-		mlGetCategories: op('mlAnomaly.mlGetCategories'),
-		mlGetDatafeedStats: op('mlAnomaly.mlGetDatafeedStats'),
-		mlGetDatafeeds: op('mlAnomaly.mlGetDatafeeds'),
-		mlGetFilters: op('mlAnomaly.mlGetFilters'),
-		mlGetInfluencers: op('mlAnomaly.mlGetInfluencers'),
-		mlGetJobStats: op('mlAnomaly.mlGetJobStats'),
-		mlGetJobs: op('mlAnomaly.mlGetJobs'),
-		mlGetModelSnapshotUpgradeStats: op(
-			'mlAnomaly.mlGetModelSnapshotUpgradeStats',
-		),
-		mlGetModelSnapshots: op('mlAnomaly.mlGetModelSnapshots'),
-		mlGetOverallBuckets: op('mlAnomaly.mlGetOverallBuckets'),
-		mlGetRecords: op('mlAnomaly.mlGetRecords'),
-		mlOpenJob: op('mlAnomaly.mlOpenJob'),
-		mlPostCalendarEvents: op('mlAnomaly.mlPostCalendarEvents'),
-		mlPreviewDatafeed: op('mlAnomaly.mlPreviewDatafeed'),
-		mlPutCalendar: op('mlAnomaly.mlPutCalendar'),
-		mlPutCalendarJob: op('mlAnomaly.mlPutCalendarJob'),
-		mlPutDatafeed: op('mlAnomaly.mlPutDatafeed'),
-		mlPutFilter: op('mlAnomaly.mlPutFilter'),
-		mlPutJob: op('mlAnomaly.mlPutJob'),
-		mlResetJob: op('mlAnomaly.mlResetJob'),
-		mlRevertModelSnapshot: op('mlAnomaly.mlRevertModelSnapshot'),
-		mlStartDatafeed: op('mlAnomaly.mlStartDatafeed'),
-		mlStopDatafeed: op('mlAnomaly.mlStopDatafeed'),
-		mlUpdateDatafeed: op('mlAnomaly.mlUpdateDatafeed'),
-		mlUpdateFilter: op('mlAnomaly.mlUpdateFilter'),
-		mlUpdateJob: op('mlAnomaly.mlUpdateJob'),
-		mlUpdateModelSnapshot: op('mlAnomaly.mlUpdateModelSnapshot'),
-		mlUpgradeJobSnapshot: op('mlAnomaly.mlUpgradeJobSnapshot'),
+		closeJob: op('mlAnomaly.closeJob'),
+		deleteCalendar: op('mlAnomaly.deleteCalendar'),
+		deleteCalendarEvent: op('mlAnomaly.deleteCalendarEvent'),
+		deleteCalendarJob: op('mlAnomaly.deleteCalendarJob'),
+		deleteDatafeed: op('mlAnomaly.deleteDatafeed'),
+		deleteExpiredData: op('mlAnomaly.deleteExpiredData'),
+		deleteFilter: op('mlAnomaly.deleteFilter'),
+		deleteForecast: op('mlAnomaly.deleteForecast'),
+		deleteJob: op('mlAnomaly.deleteJob'),
+		deleteModelSnapshot: op('mlAnomaly.deleteModelSnapshot'),
+		estimateModelMemory: op('mlAnomaly.estimateModelMemory'),
+		forecast: op('mlAnomaly.forecast'),
+		getBuckets: op('mlAnomaly.getBuckets'),
+		getCalendarEvents: op('mlAnomaly.getCalendarEvents'),
+		getCalendars: op('mlAnomaly.getCalendars'),
+		getCategories: op('mlAnomaly.getCategories'),
+		getDatafeedStats: op('mlAnomaly.getDatafeedStats'),
+		getDatafeeds: op('mlAnomaly.getDatafeeds'),
+		getFilters: op('mlAnomaly.getFilters'),
+		getInfluencers: op('mlAnomaly.getInfluencers'),
+		getJobStats: op('mlAnomaly.getJobStats'),
+		getJobs: op('mlAnomaly.getJobs'),
+		getModelSnapshotUpgradeStats: op('mlAnomaly.getModelSnapshotUpgradeStats'),
+		getModelSnapshots: op('mlAnomaly.getModelSnapshots'),
+		getOverallBuckets: op('mlAnomaly.getOverallBuckets'),
+		getRecords: op('mlAnomaly.getRecords'),
+		openJob: op('mlAnomaly.openJob'),
+		postCalendarEvents: op('mlAnomaly.postCalendarEvents'),
+		previewDatafeed: op('mlAnomaly.previewDatafeed'),
+		putCalendar: op('mlAnomaly.putCalendar'),
+		putCalendarJob: op('mlAnomaly.putCalendarJob'),
+		putDatafeed: op('mlAnomaly.putDatafeed'),
+		putFilter: op('mlAnomaly.putFilter'),
+		putJob: op('mlAnomaly.putJob'),
+		resetJob: op('mlAnomaly.resetJob'),
+		revertModelSnapshot: op('mlAnomaly.revertModelSnapshot'),
+		startDatafeed: op('mlAnomaly.startDatafeed'),
+		stopDatafeed: op('mlAnomaly.stopDatafeed'),
+		updateDatafeed: op('mlAnomaly.updateDatafeed'),
+		updateFilter: op('mlAnomaly.updateFilter'),
+		updateJob: op('mlAnomaly.updateJob'),
+		updateModelSnapshot: op('mlAnomaly.updateModelSnapshot'),
+		upgradeJobSnapshot: op('mlAnomaly.upgradeJobSnapshot'),
 	},
 	mlDataFrame: {
-		mlDeleteDataFrameAnalytics: op('mlDataFrame.mlDeleteDataFrameAnalytics'),
-		mlEvaluateDataFrame: op('mlDataFrame.mlEvaluateDataFrame'),
-		mlExplainDataFrameAnalytics: op('mlDataFrame.mlExplainDataFrameAnalytics'),
-		mlGetDataFrameAnalytics: op('mlDataFrame.mlGetDataFrameAnalytics'),
-		mlGetDataFrameAnalyticsStats: op(
-			'mlDataFrame.mlGetDataFrameAnalyticsStats',
-		),
-		mlPreviewDataFrameAnalytics: op('mlDataFrame.mlPreviewDataFrameAnalytics'),
-		mlPutDataFrameAnalytics: op('mlDataFrame.mlPutDataFrameAnalytics'),
-		mlStartDataFrameAnalytics: op('mlDataFrame.mlStartDataFrameAnalytics'),
-		mlStopDataFrameAnalytics: op('mlDataFrame.mlStopDataFrameAnalytics'),
-		mlUpdateDataFrameAnalytics: op('mlDataFrame.mlUpdateDataFrameAnalytics'),
+		create: op('mlDataFrame.create'),
+		delete: op('mlDataFrame.delete'),
+		evaluate: op('mlDataFrame.evaluate'),
+		explain: op('mlDataFrame.explain'),
+		get: op('mlDataFrame.get'),
+		listStats: op('mlDataFrame.listStats'),
+		preview: op('mlDataFrame.preview'),
+		start: op('mlDataFrame.start'),
+		stop: op('mlDataFrame.stop'),
+		update: op('mlDataFrame.update'),
 	},
 	mlTrainedModel: {
-		mlClearTrainedModelDeploymentCache: op(
-			'mlTrainedModel.mlClearTrainedModelDeploymentCache',
-		),
-		mlDeleteTrainedModel: op('mlTrainedModel.mlDeleteTrainedModel'),
-		mlDeleteTrainedModelAlias: op('mlTrainedModel.mlDeleteTrainedModelAlias'),
-		mlGetTrainedModels: op('mlTrainedModel.mlGetTrainedModels'),
-		mlGetTrainedModelsStats: op('mlTrainedModel.mlGetTrainedModelsStats'),
-		mlInferTrainedModel: op('mlTrainedModel.mlInferTrainedModel'),
-		mlPutTrainedModel: op('mlTrainedModel.mlPutTrainedModel'),
-		mlPutTrainedModelAlias: op('mlTrainedModel.mlPutTrainedModelAlias'),
-		mlPutTrainedModelDefinitionPart: op(
-			'mlTrainedModel.mlPutTrainedModelDefinitionPart',
-		),
-		mlPutTrainedModelVocabulary: op(
-			'mlTrainedModel.mlPutTrainedModelVocabulary',
-		),
-		mlStartTrainedModelDeployment: op(
-			'mlTrainedModel.mlStartTrainedModelDeployment',
-		),
-		mlStopTrainedModelDeployment: op(
-			'mlTrainedModel.mlStopTrainedModelDeployment',
-		),
-		mlUpdateTrainedModelDeployment: op(
-			'mlTrainedModel.mlUpdateTrainedModelDeployment',
-		),
+		clearDeploymentCache: op('mlTrainedModel.clearDeploymentCache'),
+		create: op('mlTrainedModel.create'),
+		delete: op('mlTrainedModel.delete'),
+		deleteAlias: op('mlTrainedModel.deleteAlias'),
+		get: op('mlTrainedModel.get'),
+		getStats: op('mlTrainedModel.getStats'),
+		infer: op('mlTrainedModel.infer'),
+		putDefinitionPart: op('mlTrainedModel.putDefinitionPart'),
+		replaceAlias: op('mlTrainedModel.replaceAlias'),
+		replaceVocabulary: op('mlTrainedModel.replaceVocabulary'),
+		startDeployment: op('mlTrainedModel.startDeployment'),
+		stopDeployment: op('mlTrainedModel.stopDeployment'),
+		updateDeployment: op('mlTrainedModel.updateDeployment'),
 	},
 	nodes: {
 		get: op('nodes.get'),
@@ -754,6 +734,7 @@ export const elasticsearchEndpointsNested = {
 		testGrokPattern: op('textStructure.testGrokPattern'),
 	},
 	transform: {
+		get: op('transform.get'),
 		nodeStats: {
 			get: op('transform.nodeStats.get'),
 		},
@@ -761,7 +742,6 @@ export const elasticsearchEndpointsNested = {
 		scheduleNowTransform: op('transform.scheduleNowTransform'),
 		transform: {
 			delete: op('transform.transform.delete'),
-			get: op('transform.transform.get'),
 			replace: op('transform.transform.replace'),
 			reset: op('transform.transform.reset'),
 			start: op('transform.transform.start'),
@@ -811,33 +791,37 @@ export const elasticsearchEndpointSchemas = {
 	'aliases.get': elasticsearchSchemaEntry('aliases.get'),
 	'aliases.list': elasticsearchSchemaEntry('aliases.list'),
 	'aliases.replace': elasticsearchSchemaEntry('aliases.replace'),
-	'cat.aliases': elasticsearchSchemaEntry('cat.aliases'),
-	'cat.allocation': elasticsearchSchemaEntry('cat.allocation'),
-	'cat.circuitBreaker': elasticsearchSchemaEntry('cat.circuitBreaker'),
-	'cat.componentTemplates': elasticsearchSchemaEntry('cat.componentTemplates'),
-	'cat.count': elasticsearchSchemaEntry('cat.count'),
-	'cat.fielddata': elasticsearchSchemaEntry('cat.fielddata'),
-	'cat.health': elasticsearchSchemaEntry('cat.health'),
-	'cat.help': elasticsearchSchemaEntry('cat.help'),
-	'cat.master': elasticsearchSchemaEntry('cat.master'),
-	'cat.mlDataFrameAnalytics': elasticsearchSchemaEntry(
-		'cat.mlDataFrameAnalytics',
+	'cat.listAliases': elasticsearchSchemaEntry('cat.listAliases'),
+	'cat.listAllocation': elasticsearchSchemaEntry('cat.listAllocation'),
+	'cat.listCircuitBreaker': elasticsearchSchemaEntry('cat.listCircuitBreaker'),
+	'cat.listComponentTemplates': elasticsearchSchemaEntry(
+		'cat.listComponentTemplates',
 	),
-	'cat.mlDatafeeds': elasticsearchSchemaEntry('cat.mlDatafeeds'),
-	'cat.mlJobs': elasticsearchSchemaEntry('cat.mlJobs'),
-	'cat.mlTrainedModels': elasticsearchSchemaEntry('cat.mlTrainedModels'),
-	'cat.nodeattrs': elasticsearchSchemaEntry('cat.nodeattrs'),
-	'cat.nodes': elasticsearchSchemaEntry('cat.nodes'),
-	'cat.pendingTasks': elasticsearchSchemaEntry('cat.pendingTasks'),
-	'cat.plugins': elasticsearchSchemaEntry('cat.plugins'),
-	'cat.recovery': elasticsearchSchemaEntry('cat.recovery'),
-	'cat.repositories': elasticsearchSchemaEntry('cat.repositories'),
-	'cat.segments': elasticsearchSchemaEntry('cat.segments'),
-	'cat.shards': elasticsearchSchemaEntry('cat.shards'),
-	'cat.snapshots': elasticsearchSchemaEntry('cat.snapshots'),
-	'cat.templates': elasticsearchSchemaEntry('cat.templates'),
-	'cat.threadPool': elasticsearchSchemaEntry('cat.threadPool'),
-	'cat.transforms': elasticsearchSchemaEntry('cat.transforms'),
+	'cat.getCount': elasticsearchSchemaEntry('cat.getCount'),
+	'cat.listFielddata': elasticsearchSchemaEntry('cat.listFielddata'),
+	'cat.getHealth': elasticsearchSchemaEntry('cat.getHealth'),
+	'cat.listHelp': elasticsearchSchemaEntry('cat.listHelp'),
+	'cat.getMaster': elasticsearchSchemaEntry('cat.getMaster'),
+	'cat.listMlDataFrameAnalytics': elasticsearchSchemaEntry(
+		'cat.listMlDataFrameAnalytics',
+	),
+	'cat.listMlDatafeeds': elasticsearchSchemaEntry('cat.listMlDatafeeds'),
+	'cat.listMlJobs': elasticsearchSchemaEntry('cat.listMlJobs'),
+	'cat.listMlTrainedModels': elasticsearchSchemaEntry(
+		'cat.listMlTrainedModels',
+	),
+	'cat.listNodeattrs': elasticsearchSchemaEntry('cat.listNodeattrs'),
+	'cat.listNodes': elasticsearchSchemaEntry('cat.listNodes'),
+	'cat.listPendingTasks': elasticsearchSchemaEntry('cat.listPendingTasks'),
+	'cat.listPlugins': elasticsearchSchemaEntry('cat.listPlugins'),
+	'cat.listRecovery': elasticsearchSchemaEntry('cat.listRecovery'),
+	'cat.listRepositories': elasticsearchSchemaEntry('cat.listRepositories'),
+	'cat.listSegments': elasticsearchSchemaEntry('cat.listSegments'),
+	'cat.listShards': elasticsearchSchemaEntry('cat.listShards'),
+	'cat.listSnapshots': elasticsearchSchemaEntry('cat.listSnapshots'),
+	'cat.listTemplates': elasticsearchSchemaEntry('cat.listTemplates'),
+	'cat.listThreadPool': elasticsearchSchemaEntry('cat.listThreadPool'),
+	'cat.listTransforms': elasticsearchSchemaEntry('cat.listTransforms'),
 	'ccr.autoFollowPattern.delete': elasticsearchSchemaEntry(
 		'ccr.autoFollowPattern.delete',
 	),
@@ -888,62 +872,40 @@ export const elasticsearchEndpointSchemas = {
 	'cluster.votingConfigExclusions.submit': elasticsearchSchemaEntry(
 		'cluster.votingConfigExclusions.submit',
 	),
-	'dataStream.indicesCreateDataStream': elasticsearchSchemaEntry(
-		'dataStream.indicesCreateDataStream',
+	'dataStream.create': elasticsearchSchemaEntry('dataStream.create'),
+	'dataStream.getStats': elasticsearchSchemaEntry('dataStream.getStats'),
+	'dataStream.delete': elasticsearchSchemaEntry('dataStream.delete'),
+	'dataStream.deleteOptions': elasticsearchSchemaEntry(
+		'dataStream.deleteOptions',
 	),
-	'dataStream.indicesDataStreamsStats': elasticsearchSchemaEntry(
-		'dataStream.indicesDataStreamsStats',
+	'dataStream.downsample': elasticsearchSchemaEntry('dataStream.downsample'),
+	'dataStream.explainLifecycle': elasticsearchSchemaEntry(
+		'dataStream.explainLifecycle',
 	),
-	'dataStream.indicesDeleteDataStream': elasticsearchSchemaEntry(
-		'dataStream.indicesDeleteDataStream',
+	'dataStream.getLifecycle': elasticsearchSchemaEntry(
+		'dataStream.getLifecycle',
 	),
-	'dataStream.indicesDeleteDataStreamOptions': elasticsearchSchemaEntry(
-		'dataStream.indicesDeleteDataStreamOptions',
+	'dataStream.getLifecycleStats': elasticsearchSchemaEntry(
+		'dataStream.getLifecycleStats',
 	),
-	'dataStream.indicesDownsample': elasticsearchSchemaEntry(
-		'dataStream.indicesDownsample',
+	'dataStream.list': elasticsearchSchemaEntry('dataStream.list'),
+	'dataStream.getMappings': elasticsearchSchemaEntry('dataStream.getMappings'),
+	'dataStream.getOptions': elasticsearchSchemaEntry('dataStream.getOptions'),
+	'dataStream.getSettings': elasticsearchSchemaEntry('dataStream.getSettings'),
+	'dataStream.migrate': elasticsearchSchemaEntry('dataStream.migrate'),
+	'dataStream.modify': elasticsearchSchemaEntry('dataStream.modify'),
+	'dataStream.promote': elasticsearchSchemaEntry('dataStream.promote'),
+	'dataStream.replaceLifecycle': elasticsearchSchemaEntry(
+		'dataStream.replaceLifecycle',
 	),
-	'dataStream.indicesExplainDataLifecycle': elasticsearchSchemaEntry(
-		'dataStream.indicesExplainDataLifecycle',
+	'dataStream.replaceMappings': elasticsearchSchemaEntry(
+		'dataStream.replaceMappings',
 	),
-	'dataStream.indicesGetDataLifecycle': elasticsearchSchemaEntry(
-		'dataStream.indicesGetDataLifecycle',
+	'dataStream.replaceOptions': elasticsearchSchemaEntry(
+		'dataStream.replaceOptions',
 	),
-	'dataStream.indicesGetDataLifecycleStats': elasticsearchSchemaEntry(
-		'dataStream.indicesGetDataLifecycleStats',
-	),
-	'dataStream.indicesGetDataStream': elasticsearchSchemaEntry(
-		'dataStream.indicesGetDataStream',
-	),
-	'dataStream.indicesGetDataStreamMappings': elasticsearchSchemaEntry(
-		'dataStream.indicesGetDataStreamMappings',
-	),
-	'dataStream.indicesGetDataStreamOptions': elasticsearchSchemaEntry(
-		'dataStream.indicesGetDataStreamOptions',
-	),
-	'dataStream.indicesGetDataStreamSettings': elasticsearchSchemaEntry(
-		'dataStream.indicesGetDataStreamSettings',
-	),
-	'dataStream.indicesMigrateToDataStream': elasticsearchSchemaEntry(
-		'dataStream.indicesMigrateToDataStream',
-	),
-	'dataStream.indicesModifyDataStream': elasticsearchSchemaEntry(
-		'dataStream.indicesModifyDataStream',
-	),
-	'dataStream.indicesPromoteDataStream': elasticsearchSchemaEntry(
-		'dataStream.indicesPromoteDataStream',
-	),
-	'dataStream.indicesPutDataLifecycle': elasticsearchSchemaEntry(
-		'dataStream.indicesPutDataLifecycle',
-	),
-	'dataStream.indicesPutDataStreamMappings': elasticsearchSchemaEntry(
-		'dataStream.indicesPutDataStreamMappings',
-	),
-	'dataStream.indicesPutDataStreamOptions': elasticsearchSchemaEntry(
-		'dataStream.indicesPutDataStreamOptions',
-	),
-	'dataStream.indicesPutDataStreamSettings': elasticsearchSchemaEntry(
-		'dataStream.indicesPutDataStreamSettings',
+	'dataStream.replaceSettings': elasticsearchSchemaEntry(
+		'dataStream.replaceSettings',
 	),
 	'documents.bulk': elasticsearchSchemaEntry('documents.bulk'),
 	'documents.byQueryRethrottle.delete': elasticsearchSchemaEntry(
@@ -1013,14 +975,14 @@ export const elasticsearchEndpointSchemas = {
 	'indices.cache.clear': elasticsearchSchemaEntry('indices.cache.clear'),
 	'indices.clone': elasticsearchSchemaEntry('indices.clone'),
 	'indices.close': elasticsearchSchemaEntry('indices.close'),
-	'indices.clusterDeleteComponentTemplate': elasticsearchSchemaEntry(
-		'indices.clusterDeleteComponentTemplate',
+	'componentTemplates.delete': elasticsearchSchemaEntry(
+		'componentTemplates.delete',
 	),
-	'indices.clusterGetComponentTemplate': elasticsearchSchemaEntry(
-		'indices.clusterGetComponentTemplate',
+	'componentTemplates.list': elasticsearchSchemaEntry(
+		'componentTemplates.list',
 	),
-	'indices.clusterPutComponentTemplate': elasticsearchSchemaEntry(
-		'indices.clusterPutComponentTemplate',
+	'componentTemplates.replace': elasticsearchSchemaEntry(
+		'componentTemplates.replace',
 	),
 	'indices.create': elasticsearchSchemaEntry('indices.create'),
 	'indices.danglingIndicesDeleteDanglingIndex': elasticsearchSchemaEntry(
@@ -1216,194 +1178,148 @@ export const elasticsearchEndpointSchemas = {
 	'migration.featureUpgradeStatus.get': elasticsearchSchemaEntry(
 		'migration.featureUpgradeStatus.get',
 	),
-	'migration.indicesCancelMigrateReindex': elasticsearchSchemaEntry(
-		'migration.indicesCancelMigrateReindex',
+	'migration.cancelReindex': elasticsearchSchemaEntry(
+		'migration.cancelReindex',
 	),
-	'migration.indicesCreateFrom': elasticsearchSchemaEntry(
-		'migration.indicesCreateFrom',
+	'migration.createFromIndex': elasticsearchSchemaEntry(
+		'migration.createFromIndex',
 	),
-	'migration.indicesGetMigrateReindexStatus': elasticsearchSchemaEntry(
-		'migration.indicesGetMigrateReindexStatus',
+	'migration.getReindexStatus': elasticsearchSchemaEntry(
+		'migration.getReindexStatus',
 	),
-	'migration.indicesMigrateReindex': elasticsearchSchemaEntry(
-		'migration.indicesMigrateReindex',
-	),
+	'migration.reindex': elasticsearchSchemaEntry('migration.reindex'),
 	'ml.info': elasticsearchSchemaEntry('ml.info'),
 	'ml.memoryStats.get': elasticsearchSchemaEntry('ml.memoryStats.get'),
 	'ml.upgradeMode.set': elasticsearchSchemaEntry('ml.upgradeMode.set'),
-	'mlAnomaly.mlCloseJob': elasticsearchSchemaEntry('mlAnomaly.mlCloseJob'),
-	'mlAnomaly.mlDeleteCalendar': elasticsearchSchemaEntry(
-		'mlAnomaly.mlDeleteCalendar',
+	'mlAnomaly.closeJob': elasticsearchSchemaEntry('mlAnomaly.closeJob'),
+	'mlAnomaly.deleteCalendar': elasticsearchSchemaEntry(
+		'mlAnomaly.deleteCalendar',
 	),
-	'mlAnomaly.mlDeleteCalendarEvent': elasticsearchSchemaEntry(
-		'mlAnomaly.mlDeleteCalendarEvent',
+	'mlAnomaly.deleteCalendarEvent': elasticsearchSchemaEntry(
+		'mlAnomaly.deleteCalendarEvent',
 	),
-	'mlAnomaly.mlDeleteCalendarJob': elasticsearchSchemaEntry(
-		'mlAnomaly.mlDeleteCalendarJob',
+	'mlAnomaly.deleteCalendarJob': elasticsearchSchemaEntry(
+		'mlAnomaly.deleteCalendarJob',
 	),
-	'mlAnomaly.mlDeleteDatafeed': elasticsearchSchemaEntry(
-		'mlAnomaly.mlDeleteDatafeed',
+	'mlAnomaly.deleteDatafeed': elasticsearchSchemaEntry(
+		'mlAnomaly.deleteDatafeed',
 	),
-	'mlAnomaly.mlDeleteExpiredData': elasticsearchSchemaEntry(
-		'mlAnomaly.mlDeleteExpiredData',
+	'mlAnomaly.deleteExpiredData': elasticsearchSchemaEntry(
+		'mlAnomaly.deleteExpiredData',
 	),
-	'mlAnomaly.mlDeleteFilter': elasticsearchSchemaEntry(
-		'mlAnomaly.mlDeleteFilter',
+	'mlAnomaly.deleteFilter': elasticsearchSchemaEntry('mlAnomaly.deleteFilter'),
+	'mlAnomaly.deleteForecast': elasticsearchSchemaEntry(
+		'mlAnomaly.deleteForecast',
 	),
-	'mlAnomaly.mlDeleteForecast': elasticsearchSchemaEntry(
-		'mlAnomaly.mlDeleteForecast',
+	'mlAnomaly.deleteJob': elasticsearchSchemaEntry('mlAnomaly.deleteJob'),
+	'mlAnomaly.deleteModelSnapshot': elasticsearchSchemaEntry(
+		'mlAnomaly.deleteModelSnapshot',
 	),
-	'mlAnomaly.mlDeleteJob': elasticsearchSchemaEntry('mlAnomaly.mlDeleteJob'),
-	'mlAnomaly.mlDeleteModelSnapshot': elasticsearchSchemaEntry(
-		'mlAnomaly.mlDeleteModelSnapshot',
+	'mlAnomaly.estimateModelMemory': elasticsearchSchemaEntry(
+		'mlAnomaly.estimateModelMemory',
 	),
-	'mlAnomaly.mlEstimateModelMemory': elasticsearchSchemaEntry(
-		'mlAnomaly.mlEstimateModelMemory',
+	'mlAnomaly.forecast': elasticsearchSchemaEntry('mlAnomaly.forecast'),
+	'mlAnomaly.getBuckets': elasticsearchSchemaEntry('mlAnomaly.getBuckets'),
+	'mlAnomaly.getCalendarEvents': elasticsearchSchemaEntry(
+		'mlAnomaly.getCalendarEvents',
 	),
-	'mlAnomaly.mlForecast': elasticsearchSchemaEntry('mlAnomaly.mlForecast'),
-	'mlAnomaly.mlGetBuckets': elasticsearchSchemaEntry('mlAnomaly.mlGetBuckets'),
-	'mlAnomaly.mlGetCalendarEvents': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetCalendarEvents',
+	'mlAnomaly.getCalendars': elasticsearchSchemaEntry('mlAnomaly.getCalendars'),
+	'mlAnomaly.getCategories': elasticsearchSchemaEntry(
+		'mlAnomaly.getCategories',
 	),
-	'mlAnomaly.mlGetCalendars': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetCalendars',
+	'mlAnomaly.getDatafeedStats': elasticsearchSchemaEntry(
+		'mlAnomaly.getDatafeedStats',
 	),
-	'mlAnomaly.mlGetCategories': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetCategories',
+	'mlAnomaly.getDatafeeds': elasticsearchSchemaEntry('mlAnomaly.getDatafeeds'),
+	'mlAnomaly.getFilters': elasticsearchSchemaEntry('mlAnomaly.getFilters'),
+	'mlAnomaly.getInfluencers': elasticsearchSchemaEntry(
+		'mlAnomaly.getInfluencers',
 	),
-	'mlAnomaly.mlGetDatafeedStats': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetDatafeedStats',
+	'mlAnomaly.getJobStats': elasticsearchSchemaEntry('mlAnomaly.getJobStats'),
+	'mlAnomaly.getJobs': elasticsearchSchemaEntry('mlAnomaly.getJobs'),
+	'mlAnomaly.getModelSnapshotUpgradeStats': elasticsearchSchemaEntry(
+		'mlAnomaly.getModelSnapshotUpgradeStats',
 	),
-	'mlAnomaly.mlGetDatafeeds': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetDatafeeds',
+	'mlAnomaly.getModelSnapshots': elasticsearchSchemaEntry(
+		'mlAnomaly.getModelSnapshots',
 	),
-	'mlAnomaly.mlGetFilters': elasticsearchSchemaEntry('mlAnomaly.mlGetFilters'),
-	'mlAnomaly.mlGetInfluencers': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetInfluencers',
+	'mlAnomaly.getOverallBuckets': elasticsearchSchemaEntry(
+		'mlAnomaly.getOverallBuckets',
 	),
-	'mlAnomaly.mlGetJobStats': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetJobStats',
+	'mlAnomaly.getRecords': elasticsearchSchemaEntry('mlAnomaly.getRecords'),
+	'mlAnomaly.openJob': elasticsearchSchemaEntry('mlAnomaly.openJob'),
+	'mlAnomaly.postCalendarEvents': elasticsearchSchemaEntry(
+		'mlAnomaly.postCalendarEvents',
 	),
-	'mlAnomaly.mlGetJobs': elasticsearchSchemaEntry('mlAnomaly.mlGetJobs'),
-	'mlAnomaly.mlGetModelSnapshotUpgradeStats': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetModelSnapshotUpgradeStats',
+	'mlAnomaly.previewDatafeed': elasticsearchSchemaEntry(
+		'mlAnomaly.previewDatafeed',
 	),
-	'mlAnomaly.mlGetModelSnapshots': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetModelSnapshots',
+	'mlAnomaly.putCalendar': elasticsearchSchemaEntry('mlAnomaly.putCalendar'),
+	'mlAnomaly.putCalendarJob': elasticsearchSchemaEntry(
+		'mlAnomaly.putCalendarJob',
 	),
-	'mlAnomaly.mlGetOverallBuckets': elasticsearchSchemaEntry(
-		'mlAnomaly.mlGetOverallBuckets',
+	'mlAnomaly.putDatafeed': elasticsearchSchemaEntry('mlAnomaly.putDatafeed'),
+	'mlAnomaly.putFilter': elasticsearchSchemaEntry('mlAnomaly.putFilter'),
+	'mlAnomaly.putJob': elasticsearchSchemaEntry('mlAnomaly.putJob'),
+	'mlAnomaly.resetJob': elasticsearchSchemaEntry('mlAnomaly.resetJob'),
+	'mlAnomaly.revertModelSnapshot': elasticsearchSchemaEntry(
+		'mlAnomaly.revertModelSnapshot',
 	),
-	'mlAnomaly.mlGetRecords': elasticsearchSchemaEntry('mlAnomaly.mlGetRecords'),
-	'mlAnomaly.mlOpenJob': elasticsearchSchemaEntry('mlAnomaly.mlOpenJob'),
-	'mlAnomaly.mlPostCalendarEvents': elasticsearchSchemaEntry(
-		'mlAnomaly.mlPostCalendarEvents',
+	'mlAnomaly.startDatafeed': elasticsearchSchemaEntry(
+		'mlAnomaly.startDatafeed',
 	),
-	'mlAnomaly.mlPreviewDatafeed': elasticsearchSchemaEntry(
-		'mlAnomaly.mlPreviewDatafeed',
+	'mlAnomaly.stopDatafeed': elasticsearchSchemaEntry('mlAnomaly.stopDatafeed'),
+	'mlAnomaly.updateDatafeed': elasticsearchSchemaEntry(
+		'mlAnomaly.updateDatafeed',
 	),
-	'mlAnomaly.mlPutCalendar': elasticsearchSchemaEntry(
-		'mlAnomaly.mlPutCalendar',
+	'mlAnomaly.updateFilter': elasticsearchSchemaEntry('mlAnomaly.updateFilter'),
+	'mlAnomaly.updateJob': elasticsearchSchemaEntry('mlAnomaly.updateJob'),
+	'mlAnomaly.updateModelSnapshot': elasticsearchSchemaEntry(
+		'mlAnomaly.updateModelSnapshot',
 	),
-	'mlAnomaly.mlPutCalendarJob': elasticsearchSchemaEntry(
-		'mlAnomaly.mlPutCalendarJob',
+	'mlAnomaly.upgradeJobSnapshot': elasticsearchSchemaEntry(
+		'mlAnomaly.upgradeJobSnapshot',
 	),
-	'mlAnomaly.mlPutDatafeed': elasticsearchSchemaEntry(
-		'mlAnomaly.mlPutDatafeed',
+	'mlDataFrame.delete': elasticsearchSchemaEntry('mlDataFrame.delete'),
+	'mlDataFrame.evaluate': elasticsearchSchemaEntry('mlDataFrame.evaluate'),
+	'mlDataFrame.explain': elasticsearchSchemaEntry('mlDataFrame.explain'),
+	'mlDataFrame.get': elasticsearchSchemaEntry('mlDataFrame.get'),
+	'mlDataFrame.listStats': elasticsearchSchemaEntry('mlDataFrame.listStats'),
+	'mlDataFrame.preview': elasticsearchSchemaEntry('mlDataFrame.preview'),
+	'mlDataFrame.create': elasticsearchSchemaEntry('mlDataFrame.create'),
+	'mlDataFrame.start': elasticsearchSchemaEntry('mlDataFrame.start'),
+	'mlDataFrame.stop': elasticsearchSchemaEntry('mlDataFrame.stop'),
+	'mlDataFrame.update': elasticsearchSchemaEntry('mlDataFrame.update'),
+	'mlTrainedModel.clearDeploymentCache': elasticsearchSchemaEntry(
+		'mlTrainedModel.clearDeploymentCache',
 	),
-	'mlAnomaly.mlPutFilter': elasticsearchSchemaEntry('mlAnomaly.mlPutFilter'),
-	'mlAnomaly.mlPutJob': elasticsearchSchemaEntry('mlAnomaly.mlPutJob'),
-	'mlAnomaly.mlResetJob': elasticsearchSchemaEntry('mlAnomaly.mlResetJob'),
-	'mlAnomaly.mlRevertModelSnapshot': elasticsearchSchemaEntry(
-		'mlAnomaly.mlRevertModelSnapshot',
+	'mlTrainedModel.delete': elasticsearchSchemaEntry('mlTrainedModel.delete'),
+	'mlTrainedModel.deleteAlias': elasticsearchSchemaEntry(
+		'mlTrainedModel.deleteAlias',
 	),
-	'mlAnomaly.mlStartDatafeed': elasticsearchSchemaEntry(
-		'mlAnomaly.mlStartDatafeed',
+	'mlTrainedModel.get': elasticsearchSchemaEntry('mlTrainedModel.get'),
+	'mlTrainedModel.getStats': elasticsearchSchemaEntry(
+		'mlTrainedModel.getStats',
 	),
-	'mlAnomaly.mlStopDatafeed': elasticsearchSchemaEntry(
-		'mlAnomaly.mlStopDatafeed',
+	'mlTrainedModel.infer': elasticsearchSchemaEntry('mlTrainedModel.infer'),
+	'mlTrainedModel.create': elasticsearchSchemaEntry('mlTrainedModel.create'),
+	'mlTrainedModel.replaceAlias': elasticsearchSchemaEntry(
+		'mlTrainedModel.replaceAlias',
 	),
-	'mlAnomaly.mlUpdateDatafeed': elasticsearchSchemaEntry(
-		'mlAnomaly.mlUpdateDatafeed',
+	'mlTrainedModel.putDefinitionPart': elasticsearchSchemaEntry(
+		'mlTrainedModel.putDefinitionPart',
 	),
-	'mlAnomaly.mlUpdateFilter': elasticsearchSchemaEntry(
-		'mlAnomaly.mlUpdateFilter',
+	'mlTrainedModel.replaceVocabulary': elasticsearchSchemaEntry(
+		'mlTrainedModel.replaceVocabulary',
 	),
-	'mlAnomaly.mlUpdateJob': elasticsearchSchemaEntry('mlAnomaly.mlUpdateJob'),
-	'mlAnomaly.mlUpdateModelSnapshot': elasticsearchSchemaEntry(
-		'mlAnomaly.mlUpdateModelSnapshot',
+	'mlTrainedModel.startDeployment': elasticsearchSchemaEntry(
+		'mlTrainedModel.startDeployment',
 	),
-	'mlAnomaly.mlUpgradeJobSnapshot': elasticsearchSchemaEntry(
-		'mlAnomaly.mlUpgradeJobSnapshot',
+	'mlTrainedModel.stopDeployment': elasticsearchSchemaEntry(
+		'mlTrainedModel.stopDeployment',
 	),
-	'mlDataFrame.mlDeleteDataFrameAnalytics': elasticsearchSchemaEntry(
-		'mlDataFrame.mlDeleteDataFrameAnalytics',
-	),
-	'mlDataFrame.mlEvaluateDataFrame': elasticsearchSchemaEntry(
-		'mlDataFrame.mlEvaluateDataFrame',
-	),
-	'mlDataFrame.mlExplainDataFrameAnalytics': elasticsearchSchemaEntry(
-		'mlDataFrame.mlExplainDataFrameAnalytics',
-	),
-	'mlDataFrame.mlGetDataFrameAnalytics': elasticsearchSchemaEntry(
-		'mlDataFrame.mlGetDataFrameAnalytics',
-	),
-	'mlDataFrame.mlGetDataFrameAnalyticsStats': elasticsearchSchemaEntry(
-		'mlDataFrame.mlGetDataFrameAnalyticsStats',
-	),
-	'mlDataFrame.mlPreviewDataFrameAnalytics': elasticsearchSchemaEntry(
-		'mlDataFrame.mlPreviewDataFrameAnalytics',
-	),
-	'mlDataFrame.mlPutDataFrameAnalytics': elasticsearchSchemaEntry(
-		'mlDataFrame.mlPutDataFrameAnalytics',
-	),
-	'mlDataFrame.mlStartDataFrameAnalytics': elasticsearchSchemaEntry(
-		'mlDataFrame.mlStartDataFrameAnalytics',
-	),
-	'mlDataFrame.mlStopDataFrameAnalytics': elasticsearchSchemaEntry(
-		'mlDataFrame.mlStopDataFrameAnalytics',
-	),
-	'mlDataFrame.mlUpdateDataFrameAnalytics': elasticsearchSchemaEntry(
-		'mlDataFrame.mlUpdateDataFrameAnalytics',
-	),
-	'mlTrainedModel.mlClearTrainedModelDeploymentCache': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlClearTrainedModelDeploymentCache',
-	),
-	'mlTrainedModel.mlDeleteTrainedModel': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlDeleteTrainedModel',
-	),
-	'mlTrainedModel.mlDeleteTrainedModelAlias': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlDeleteTrainedModelAlias',
-	),
-	'mlTrainedModel.mlGetTrainedModels': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlGetTrainedModels',
-	),
-	'mlTrainedModel.mlGetTrainedModelsStats': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlGetTrainedModelsStats',
-	),
-	'mlTrainedModel.mlInferTrainedModel': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlInferTrainedModel',
-	),
-	'mlTrainedModel.mlPutTrainedModel': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlPutTrainedModel',
-	),
-	'mlTrainedModel.mlPutTrainedModelAlias': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlPutTrainedModelAlias',
-	),
-	'mlTrainedModel.mlPutTrainedModelDefinitionPart': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlPutTrainedModelDefinitionPart',
-	),
-	'mlTrainedModel.mlPutTrainedModelVocabulary': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlPutTrainedModelVocabulary',
-	),
-	'mlTrainedModel.mlStartTrainedModelDeployment': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlStartTrainedModelDeployment',
-	),
-	'mlTrainedModel.mlStopTrainedModelDeployment': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlStopTrainedModelDeployment',
-	),
-	'mlTrainedModel.mlUpdateTrainedModelDeployment': elasticsearchSchemaEntry(
-		'mlTrainedModel.mlUpdateTrainedModelDeployment',
+	'mlTrainedModel.updateDeployment': elasticsearchSchemaEntry(
+		'mlTrainedModel.updateDeployment',
 	),
 	'nodes.get': elasticsearchSchemaEntry('nodes.get'),
 	'nodes.list': elasticsearchSchemaEntry('nodes.list'),
@@ -1706,9 +1622,7 @@ export const elasticsearchEndpointSchemas = {
 	'transform.transform.delete': elasticsearchSchemaEntry(
 		'transform.transform.delete',
 	),
-	'transform.transform.get': elasticsearchSchemaEntry(
-		'transform.transform.get',
-	),
+	'transform.get': elasticsearchSchemaEntry('transform.get'),
 	'transform.transform.replace': elasticsearchSchemaEntry(
 		'transform.transform.replace',
 	),
@@ -1776,103 +1690,103 @@ export const elasticsearchEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create or update an alias.',
 	},
-	'cat.aliases': {
+	'cat.listAliases': {
 		riskLevel: 'read',
 		description: 'Get a compact list of aliases.',
 	},
-	'cat.allocation': {
+	'cat.listAllocation': {
 		riskLevel: 'read',
 		description: 'Get shard allocation information.',
 	},
-	'cat.circuitBreaker': {
+	'cat.listCircuitBreaker': {
 		riskLevel: 'read',
 		description: 'Get circuit breakers statistics.',
 	},
-	'cat.componentTemplates': {
+	'cat.listComponentTemplates': {
 		riskLevel: 'read',
 		description: 'Get a compact list of component templates.',
 	},
-	'cat.count': {
+	'cat.getCount': {
 		riskLevel: 'read',
 		description: 'Get a document count.',
 	},
-	'cat.fielddata': {
+	'cat.listFielddata': {
 		riskLevel: 'read',
 		description: 'Get field data cache information.',
 	},
-	'cat.health': {
+	'cat.getHealth': {
 		riskLevel: 'read',
 		description: 'Get a compact cluster health summary.',
 	},
-	'cat.help': {
+	'cat.listHelp': {
 		riskLevel: 'read',
 		description: 'Get CAT help (GET /_cat).',
 	},
-	'cat.master': {
+	'cat.getMaster': {
 		riskLevel: 'read',
 		description: 'Get master node information.',
 	},
-	'cat.mlDataFrameAnalytics': {
+	'cat.listMlDataFrameAnalytics': {
 		riskLevel: 'read',
 		description: 'Get data frame analytics jobs.',
 	},
-	'cat.mlDatafeeds': {
+	'cat.listMlDatafeeds': {
 		riskLevel: 'read',
 		description: 'Get datafeeds (GET /_cat/ml/datafeeds).',
 	},
-	'cat.mlJobs': {
+	'cat.listMlJobs': {
 		riskLevel: 'read',
 		description: 'Get anomaly detection jobs.',
 	},
-	'cat.mlTrainedModels': {
+	'cat.listMlTrainedModels': {
 		riskLevel: 'read',
 		description: 'Get trained models (GET /_cat/ml/trained_models).',
 	},
-	'cat.nodeattrs': {
+	'cat.listNodeattrs': {
 		riskLevel: 'read',
 		description: 'Get node attribute information.',
 	},
-	'cat.nodes': {
+	'cat.listNodes': {
 		riskLevel: 'read',
 		description: 'Get a compact list of nodes.',
 	},
-	'cat.pendingTasks': {
+	'cat.listPendingTasks': {
 		riskLevel: 'read',
 		description: 'Get pending task information.',
 	},
-	'cat.plugins': {
+	'cat.listPlugins': {
 		riskLevel: 'read',
 		description: 'Get plugin information.',
 	},
-	'cat.recovery': {
+	'cat.listRecovery': {
 		riskLevel: 'read',
 		description: 'Get shard recovery information.',
 	},
-	'cat.repositories': {
+	'cat.listRepositories': {
 		riskLevel: 'read',
 		description: 'Get a compact list of snapshot repositories.',
 	},
-	'cat.segments': {
+	'cat.listSegments': {
 		riskLevel: 'read',
 		description: 'Get segment information.',
 	},
-	'cat.shards': {
+	'cat.listShards': {
 		riskLevel: 'read',
 		description: 'Get shard information.',
 	},
-	'cat.snapshots': {
+	'cat.listSnapshots': {
 		riskLevel: 'read',
 		description: 'Get a compact list of snapshots.',
 	},
-	'cat.templates': {
+	'cat.listTemplates': {
 		riskLevel: 'read',
 		description: 'Get index template information.',
 	},
-	'cat.threadPool': {
+	'cat.listThreadPool': {
 		riskLevel: 'read',
 		description: 'Get thread pool statistics.',
 	},
-	'cat.transforms': {
+	'cat.listTransforms': {
 		riskLevel: 'read',
 		description: 'Get transform information.',
 	},
@@ -1998,82 +1912,82 @@ export const elasticsearchEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update voting configuration exclusions.',
 	},
-	'dataStream.indicesCreateDataStream': {
+	'dataStream.create': {
 		riskLevel: 'write',
 		description: 'Create a data stream.',
 	},
-	'dataStream.indicesDataStreamsStats': {
+	'dataStream.getStats': {
 		riskLevel: 'read',
 		description: 'Get data stream stats.',
 	},
-	'dataStream.indicesDeleteDataStream': {
+	'dataStream.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete data streams (DELETE /_data_stream/{name}).',
 	},
-	'dataStream.indicesDeleteDataStreamOptions': {
+	'dataStream.deleteOptions': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete data stream options.',
 	},
-	'dataStream.indicesDownsample': {
+	'dataStream.downsample': {
 		riskLevel: 'write',
 		description:
 			'Downsample an index (POST /{index}/_downsample/{target_index}).',
 	},
-	'dataStream.indicesExplainDataLifecycle': {
+	'dataStream.explainLifecycle': {
 		riskLevel: 'read',
 		description: 'Get the status for a data stream lifecycle.',
 	},
-	'dataStream.indicesGetDataLifecycle': {
+	'dataStream.getLifecycle': {
 		riskLevel: 'read',
 		description: 'Get data stream lifecycles.',
 	},
-	'dataStream.indicesGetDataLifecycleStats': {
+	'dataStream.getLifecycleStats': {
 		riskLevel: 'read',
 		description: 'Get data stream lifecycle stats.',
 	},
-	'dataStream.indicesGetDataStream': {
+	'dataStream.list': {
 		riskLevel: 'read',
 		description: 'Get data streams (GET /_data_stream).',
 	},
-	'dataStream.indicesGetDataStreamMappings': {
+	'dataStream.getMappings': {
 		riskLevel: 'read',
 		description: 'Get data stream mappings.',
 	},
-	'dataStream.indicesGetDataStreamOptions': {
+	'dataStream.getOptions': {
 		riskLevel: 'read',
 		description: 'Get data stream options.',
 	},
-	'dataStream.indicesGetDataStreamSettings': {
+	'dataStream.getSettings': {
 		riskLevel: 'read',
 		description: 'Get data stream settings.',
 	},
-	'dataStream.indicesMigrateToDataStream': {
+	'dataStream.migrate': {
 		riskLevel: 'write',
 		description: 'Convert an index alias to a data stream.',
 	},
-	'dataStream.indicesModifyDataStream': {
+	'dataStream.modify': {
 		riskLevel: 'write',
 		description: 'Update data streams (POST /_data_stream/_modify).',
 	},
-	'dataStream.indicesPromoteDataStream': {
+	'dataStream.promote': {
 		riskLevel: 'write',
 		description: 'Promote a data stream.',
 	},
-	'dataStream.indicesPutDataLifecycle': {
+	'dataStream.replaceLifecycle': {
 		riskLevel: 'write',
 		description: 'Update data stream lifecycles.',
 	},
-	'dataStream.indicesPutDataStreamMappings': {
+	'dataStream.replaceMappings': {
 		riskLevel: 'write',
 		description: 'Update data stream mappings.',
 	},
-	'dataStream.indicesPutDataStreamOptions': {
+	'dataStream.replaceOptions': {
 		riskLevel: 'write',
 		description: 'Update data stream options.',
 	},
-	'dataStream.indicesPutDataStreamSettings': {
+	'dataStream.replaceSettings': {
 		riskLevel: 'write',
 		description: 'Update data stream settings.',
 	},
@@ -2308,16 +2222,16 @@ export const elasticsearchEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Close an index (POST /{index}/_close).',
 	},
-	'indices.clusterDeleteComponentTemplate': {
+	'componentTemplates.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete component templates.',
 	},
-	'indices.clusterGetComponentTemplate': {
+	'componentTemplates.list': {
 		riskLevel: 'read',
 		description: 'Get component templates.',
 	},
-	'indices.clusterPutComponentTemplate': {
+	'componentTemplates.replace': {
 		riskLevel: 'write',
 		description: 'Create or update a component template.',
 	},
@@ -2691,19 +2605,19 @@ export const elasticsearchEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get feature migration information.',
 	},
-	'migration.indicesCancelMigrateReindex': {
+	'migration.cancelReindex': {
 		riskLevel: 'destructive',
 		description: 'Cancel a migration reindex operation.',
 	},
-	'migration.indicesCreateFrom': {
+	'migration.createFromIndex': {
 		riskLevel: 'write',
 		description: 'Create an index from a source index.',
 	},
-	'migration.indicesGetMigrateReindexStatus': {
+	'migration.getReindexStatus': {
 		riskLevel: 'read',
 		description: 'Get the migration reindexing status.',
 	},
-	'migration.indicesMigrateReindex': {
+	'migration.reindex': {
 		riskLevel: 'destructive',
 		description: 'Reindex legacy backing indices.',
 	},
@@ -2719,284 +2633,284 @@ export const elasticsearchEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Set upgrade_mode for ML indices.',
 	},
-	'mlAnomaly.mlCloseJob': {
+	'mlAnomaly.closeJob': {
 		riskLevel: 'write',
 		description: 'Close anomaly detection jobs.',
 	},
-	'mlAnomaly.mlDeleteCalendar': {
+	'mlAnomaly.deleteCalendar': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a calendar (DELETE /_ml/calendars/{calendar_id}).',
 	},
-	'mlAnomaly.mlDeleteCalendarEvent': {
+	'mlAnomaly.deleteCalendarEvent': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete events from a calendar.',
 	},
-	'mlAnomaly.mlDeleteCalendarJob': {
+	'mlAnomaly.deleteCalendarJob': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete anomaly jobs from a calendar.',
 	},
-	'mlAnomaly.mlDeleteDatafeed': {
+	'mlAnomaly.deleteDatafeed': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a datafeed (DELETE /_ml/datafeeds/{datafeed_id}).',
 	},
-	'mlAnomaly.mlDeleteExpiredData': {
+	'mlAnomaly.deleteExpiredData': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete expired ML data.',
 	},
-	'mlAnomaly.mlDeleteFilter': {
+	'mlAnomaly.deleteFilter': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a filter (DELETE /_ml/filters/{filter_id}).',
 	},
-	'mlAnomaly.mlDeleteForecast': {
+	'mlAnomaly.deleteForecast': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete forecasts from a job.',
 	},
-	'mlAnomaly.mlDeleteJob': {
+	'mlAnomaly.deleteJob': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an anomaly detection job.',
 	},
-	'mlAnomaly.mlDeleteModelSnapshot': {
+	'mlAnomaly.deleteModelSnapshot': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a model snapshot.',
 	},
-	'mlAnomaly.mlEstimateModelMemory': {
+	'mlAnomaly.estimateModelMemory': {
 		riskLevel: 'read',
 		description: 'Estimate job model memory usage.',
 	},
-	'mlAnomaly.mlForecast': {
+	'mlAnomaly.forecast': {
 		riskLevel: 'write',
 		description: 'Predict future behavior of a time series.',
 	},
-	'mlAnomaly.mlGetBuckets': {
+	'mlAnomaly.getBuckets': {
 		riskLevel: 'write',
 		description: 'Get anomaly detection job results for buckets.',
 	},
-	'mlAnomaly.mlGetCalendarEvents': {
+	'mlAnomaly.getCalendarEvents': {
 		riskLevel: 'read',
 		description: 'Get info about events in calendars.',
 	},
-	'mlAnomaly.mlGetCalendars': {
+	'mlAnomaly.getCalendars': {
 		riskLevel: 'write',
 		description: 'Get calendar configuration info.',
 	},
-	'mlAnomaly.mlGetCategories': {
+	'mlAnomaly.getCategories': {
 		riskLevel: 'write',
 		description: 'Get anomaly detection job results for categories.',
 	},
-	'mlAnomaly.mlGetDatafeedStats': {
+	'mlAnomaly.getDatafeedStats': {
 		riskLevel: 'read',
 		description:
 			'Get datafeed stats (GET /_ml/datafeeds/{datafeed_id}/_stats).',
 	},
-	'mlAnomaly.mlGetDatafeeds': {
+	'mlAnomaly.getDatafeeds': {
 		riskLevel: 'read',
 		description: 'Get datafeeds configuration info.',
 	},
-	'mlAnomaly.mlGetFilters': {
+	'mlAnomaly.getFilters': {
 		riskLevel: 'read',
 		description: 'Get filters (GET /_ml/filters).',
 	},
-	'mlAnomaly.mlGetInfluencers': {
+	'mlAnomaly.getInfluencers': {
 		riskLevel: 'write',
 		description: 'Get anomaly detection job results for influencers.',
 	},
-	'mlAnomaly.mlGetJobStats': {
+	'mlAnomaly.getJobStats': {
 		riskLevel: 'read',
 		description: 'Get anomaly detection job stats.',
 	},
-	'mlAnomaly.mlGetJobs': {
+	'mlAnomaly.getJobs': {
 		riskLevel: 'read',
 		description: 'Get anomaly detection jobs configuration info.',
 	},
-	'mlAnomaly.mlGetModelSnapshotUpgradeStats': {
+	'mlAnomaly.getModelSnapshotUpgradeStats': {
 		riskLevel: 'read',
 		description: 'Get anomaly detection job model snapshot upgrade usage info.',
 	},
-	'mlAnomaly.mlGetModelSnapshots': {
+	'mlAnomaly.getModelSnapshots': {
 		riskLevel: 'write',
 		description: 'Get model snapshots info.',
 	},
-	'mlAnomaly.mlGetOverallBuckets': {
+	'mlAnomaly.getOverallBuckets': {
 		riskLevel: 'write',
 		description: 'Get overall bucket results.',
 	},
-	'mlAnomaly.mlGetRecords': {
+	'mlAnomaly.getRecords': {
 		riskLevel: 'write',
 		description: 'Get anomaly records for an anomaly detection job.',
 	},
-	'mlAnomaly.mlOpenJob': {
+	'mlAnomaly.openJob': {
 		riskLevel: 'write',
 		description: 'Open anomaly detection jobs.',
 	},
-	'mlAnomaly.mlPostCalendarEvents': {
+	'mlAnomaly.postCalendarEvents': {
 		riskLevel: 'write',
 		description: 'Add scheduled events to the calendar.',
 	},
-	'mlAnomaly.mlPreviewDatafeed': {
+	'mlAnomaly.previewDatafeed': {
 		riskLevel: 'read',
 		description:
 			'Preview a datafeed (POST /_ml/datafeeds/{datafeed_id}/_preview).',
 	},
-	'mlAnomaly.mlPutCalendar': {
+	'mlAnomaly.putCalendar': {
 		riskLevel: 'write',
 		description: 'Create a calendar (PUT /_ml/calendars/{calendar_id}).',
 	},
-	'mlAnomaly.mlPutCalendarJob': {
+	'mlAnomaly.putCalendarJob': {
 		riskLevel: 'write',
 		description: 'Add anomaly detection job to calendar.',
 	},
-	'mlAnomaly.mlPutDatafeed': {
+	'mlAnomaly.putDatafeed': {
 		riskLevel: 'write',
 		description: 'Create a datafeed (PUT /_ml/datafeeds/{datafeed_id}).',
 	},
-	'mlAnomaly.mlPutFilter': {
+	'mlAnomaly.putFilter': {
 		riskLevel: 'write',
 		description: 'Create a filter (PUT /_ml/filters/{filter_id}).',
 	},
-	'mlAnomaly.mlPutJob': {
+	'mlAnomaly.putJob': {
 		riskLevel: 'write',
 		description: 'Create an anomaly detection job.',
 	},
-	'mlAnomaly.mlResetJob': {
+	'mlAnomaly.resetJob': {
 		riskLevel: 'destructive',
 		description: 'Reset an anomaly detection job.',
 	},
-	'mlAnomaly.mlRevertModelSnapshot': {
+	'mlAnomaly.revertModelSnapshot': {
 		riskLevel: 'write',
 		description: 'Revert to a snapshot.',
 	},
-	'mlAnomaly.mlStartDatafeed': {
+	'mlAnomaly.startDatafeed': {
 		riskLevel: 'destructive',
 		description: 'Start datafeeds (POST /_ml/datafeeds/{datafeed_id}/_start).',
 	},
-	'mlAnomaly.mlStopDatafeed': {
+	'mlAnomaly.stopDatafeed': {
 		riskLevel: 'destructive',
 		description: 'Stop datafeeds (POST /_ml/datafeeds/{datafeed_id}/_stop).',
 	},
-	'mlAnomaly.mlUpdateDatafeed': {
+	'mlAnomaly.updateDatafeed': {
 		riskLevel: 'write',
 		description:
 			'Update a datafeed (POST /_ml/datafeeds/{datafeed_id}/_update).',
 	},
-	'mlAnomaly.mlUpdateFilter': {
+	'mlAnomaly.updateFilter': {
 		riskLevel: 'write',
 		description: 'Update a filter (POST /_ml/filters/{filter_id}/_update).',
 	},
-	'mlAnomaly.mlUpdateJob': {
+	'mlAnomaly.updateJob': {
 		riskLevel: 'write',
 		description: 'Update an anomaly detection job.',
 	},
-	'mlAnomaly.mlUpdateModelSnapshot': {
+	'mlAnomaly.updateModelSnapshot': {
 		riskLevel: 'write',
 		description:
 			'Update a snapshot (POST /_ml/anomaly_detectors/{job_id}/model_snapshots/{snapshot_id}/_update).',
 	},
-	'mlAnomaly.mlUpgradeJobSnapshot': {
+	'mlAnomaly.upgradeJobSnapshot': {
 		riskLevel: 'write',
 		description:
 			'Upgrade a snapshot (POST /_ml/anomaly_detectors/{job_id}/model_snapshots/{snapshot_id}/_upgrade).',
 	},
-	'mlDataFrame.mlDeleteDataFrameAnalytics': {
+	'mlDataFrame.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a data frame analytics job.',
 	},
-	'mlDataFrame.mlEvaluateDataFrame': {
+	'mlDataFrame.evaluate': {
 		riskLevel: 'write',
 		description: 'Evaluate data frame analytics.',
 	},
-	'mlDataFrame.mlExplainDataFrameAnalytics': {
+	'mlDataFrame.explain': {
 		riskLevel: 'read',
 		description: 'Explain data frame analytics config.',
 	},
-	'mlDataFrame.mlGetDataFrameAnalytics': {
+	'mlDataFrame.get': {
 		riskLevel: 'read',
 		description: 'Get data frame analytics job configuration info.',
 	},
-	'mlDataFrame.mlGetDataFrameAnalyticsStats': {
+	'mlDataFrame.listStats': {
 		riskLevel: 'read',
 		description: 'Get data frame analytics job stats.',
 	},
-	'mlDataFrame.mlPreviewDataFrameAnalytics': {
+	'mlDataFrame.preview': {
 		riskLevel: 'read',
 		description: 'Preview features used by data frame analytics.',
 	},
-	'mlDataFrame.mlPutDataFrameAnalytics': {
+	'mlDataFrame.create': {
 		riskLevel: 'write',
 		description: 'Create a data frame analytics job.',
 	},
-	'mlDataFrame.mlStartDataFrameAnalytics': {
+	'mlDataFrame.start': {
 		riskLevel: 'destructive',
 		description: 'Start a data frame analytics job.',
 	},
-	'mlDataFrame.mlStopDataFrameAnalytics': {
+	'mlDataFrame.stop': {
 		riskLevel: 'destructive',
 		description: 'Stop data frame analytics jobs.',
 	},
-	'mlDataFrame.mlUpdateDataFrameAnalytics': {
+	'mlDataFrame.update': {
 		riskLevel: 'write',
 		description: 'Update a data frame analytics job.',
 	},
-	'mlTrainedModel.mlClearTrainedModelDeploymentCache': {
+	'mlTrainedModel.clearDeploymentCache': {
 		riskLevel: 'destructive',
 		description: 'Clear trained model deployment cache.',
 	},
-	'mlTrainedModel.mlDeleteTrainedModel': {
+	'mlTrainedModel.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an unreferenced trained model.',
 	},
-	'mlTrainedModel.mlDeleteTrainedModelAlias': {
+	'mlTrainedModel.deleteAlias': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a trained model alias.',
 	},
-	'mlTrainedModel.mlGetTrainedModels': {
+	'mlTrainedModel.get': {
 		riskLevel: 'read',
 		description: 'Get trained model configuration info.',
 	},
-	'mlTrainedModel.mlGetTrainedModelsStats': {
+	'mlTrainedModel.getStats': {
 		riskLevel: 'read',
 		description: 'Get trained models usage info.',
 	},
-	'mlTrainedModel.mlInferTrainedModel': {
+	'mlTrainedModel.infer': {
 		riskLevel: 'destructive',
 		description: 'Evaluate a trained model.',
 	},
-	'mlTrainedModel.mlPutTrainedModel': {
+	'mlTrainedModel.create': {
 		riskLevel: 'write',
 		description: 'Create a trained model.',
 	},
-	'mlTrainedModel.mlPutTrainedModelAlias': {
+	'mlTrainedModel.replaceAlias': {
 		riskLevel: 'write',
 		description: 'Create or update a trained model alias.',
 	},
-	'mlTrainedModel.mlPutTrainedModelDefinitionPart': {
+	'mlTrainedModel.putDefinitionPart': {
 		riskLevel: 'write',
 		description: 'Create part of a trained model definition.',
 	},
-	'mlTrainedModel.mlPutTrainedModelVocabulary': {
+	'mlTrainedModel.replaceVocabulary': {
 		riskLevel: 'write',
 		description: 'Create a trained model vocabulary.',
 	},
-	'mlTrainedModel.mlStartTrainedModelDeployment': {
+	'mlTrainedModel.startDeployment': {
 		riskLevel: 'destructive',
 		description: 'Start a trained model deployment.',
 	},
-	'mlTrainedModel.mlStopTrainedModelDeployment': {
+	'mlTrainedModel.stopDeployment': {
 		riskLevel: 'destructive',
 		description: 'Stop a trained model deployment.',
 	},
-	'mlTrainedModel.mlUpdateTrainedModelDeployment': {
+	'mlTrainedModel.updateDeployment': {
 		riskLevel: 'write',
 		description: 'Update a trained model deployment.',
 	},
@@ -3650,7 +3564,7 @@ export const elasticsearchEndpointMeta = {
 		irreversible: true,
 		description: 'Delete a transform (DELETE /_transform/{transform_id}).',
 	},
-	'transform.transform.get': {
+	'transform.get': {
 		riskLevel: 'read',
 		description: 'Get transforms (GET /_transform/{transform_id}).',
 	},

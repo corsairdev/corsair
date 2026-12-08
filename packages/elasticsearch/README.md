@@ -17,31 +17,31 @@ pnpm add @corsair-dev/elasticsearch
 | `aliases.get` | `elasticsearch.api.aliases.get` | `read` | Get aliases (GET /_alias/{name}). |
 | `aliases.list` | `elasticsearch.api.aliases.list` | `read` | Get aliases (GET /_alias). |
 | `aliases.replace` | `elasticsearch.api.aliases.replace` | `write` | Create or update an alias. |
-| `cat.aliases` | `elasticsearch.api.cat.aliases` | `read` | Get a compact list of aliases. |
-| `cat.allocation` | `elasticsearch.api.cat.allocation` | `read` | Get shard allocation information. |
-| `cat.circuitBreaker` | `elasticsearch.api.cat.circuitBreaker` | `read` | Get circuit breakers statistics. |
-| `cat.componentTemplates` | `elasticsearch.api.cat.componentTemplates` | `read` | Get a compact list of component templates. |
-| `cat.count` | `elasticsearch.api.cat.count` | `read` | Get a document count. |
-| `cat.fielddata` | `elasticsearch.api.cat.fielddata` | `read` | Get field data cache information. |
-| `cat.health` | `elasticsearch.api.cat.health` | `read` | Get a compact cluster health summary. |
-| `cat.help` | `elasticsearch.api.cat.help` | `read` | Get CAT help (GET /_cat). |
-| `cat.master` | `elasticsearch.api.cat.master` | `read` | Get master node information. |
-| `cat.mlDatafeeds` | `elasticsearch.api.cat.mlDatafeeds` | `read` | Get datafeeds (GET /_cat/ml/datafeeds). |
-| `cat.mlDataFrameAnalytics` | `elasticsearch.api.cat.mlDataFrameAnalytics` | `read` | Get data frame analytics jobs. |
-| `cat.mlJobs` | `elasticsearch.api.cat.mlJobs` | `read` | Get anomaly detection jobs. |
-| `cat.mlTrainedModels` | `elasticsearch.api.cat.mlTrainedModels` | `read` | Get trained models (GET /_cat/ml/trained_models). |
-| `cat.nodeattrs` | `elasticsearch.api.cat.nodeattrs` | `read` | Get node attribute information. |
-| `cat.nodes` | `elasticsearch.api.cat.nodes` | `read` | Get a compact list of nodes. |
-| `cat.pendingTasks` | `elasticsearch.api.cat.pendingTasks` | `read` | Get pending task information. |
-| `cat.plugins` | `elasticsearch.api.cat.plugins` | `read` | Get plugin information. |
-| `cat.recovery` | `elasticsearch.api.cat.recovery` | `read` | Get shard recovery information. |
-| `cat.repositories` | `elasticsearch.api.cat.repositories` | `read` | Get a compact list of snapshot repositories. |
-| `cat.segments` | `elasticsearch.api.cat.segments` | `read` | Get segment information. |
-| `cat.shards` | `elasticsearch.api.cat.shards` | `read` | Get shard information. |
-| `cat.snapshots` | `elasticsearch.api.cat.snapshots` | `read` | Get a compact list of snapshots. |
-| `cat.templates` | `elasticsearch.api.cat.templates` | `read` | Get index template information. |
-| `cat.threadPool` | `elasticsearch.api.cat.threadPool` | `read` | Get thread pool statistics. |
-| `cat.transforms` | `elasticsearch.api.cat.transforms` | `read` | Get transform information. |
+| `cat.getCount` | `elasticsearch.api.cat.getCount` | `read` | Get a document count. |
+| `cat.getHealth` | `elasticsearch.api.cat.getHealth` | `read` | Get a compact cluster health summary. |
+| `cat.getMaster` | `elasticsearch.api.cat.getMaster` | `read` | Get master node information. |
+| `cat.listAliases` | `elasticsearch.api.cat.listAliases` | `read` | Get a compact list of aliases. |
+| `cat.listAllocation` | `elasticsearch.api.cat.listAllocation` | `read` | Get shard allocation information. |
+| `cat.listCircuitBreaker` | `elasticsearch.api.cat.listCircuitBreaker` | `read` | Get circuit breakers statistics. |
+| `cat.listComponentTemplates` | `elasticsearch.api.cat.listComponentTemplates` | `read` | Get a compact list of component templates. |
+| `cat.listFielddata` | `elasticsearch.api.cat.listFielddata` | `read` | Get field data cache information. |
+| `cat.listHelp` | `elasticsearch.api.cat.listHelp` | `read` | Get CAT help (GET /_cat). |
+| `cat.listMlDatafeeds` | `elasticsearch.api.cat.listMlDatafeeds` | `read` | Get datafeeds (GET /_cat/ml/datafeeds). |
+| `cat.listMlDataFrameAnalytics` | `elasticsearch.api.cat.listMlDataFrameAnalytics` | `read` | Get data frame analytics jobs. |
+| `cat.listMlJobs` | `elasticsearch.api.cat.listMlJobs` | `read` | Get anomaly detection jobs. |
+| `cat.listMlTrainedModels` | `elasticsearch.api.cat.listMlTrainedModels` | `read` | Get trained models (GET /_cat/ml/trained_models). |
+| `cat.listNodeattrs` | `elasticsearch.api.cat.listNodeattrs` | `read` | Get node attribute information. |
+| `cat.listNodes` | `elasticsearch.api.cat.listNodes` | `read` | Get a compact list of nodes. |
+| `cat.listPendingTasks` | `elasticsearch.api.cat.listPendingTasks` | `read` | Get pending task information. |
+| `cat.listPlugins` | `elasticsearch.api.cat.listPlugins` | `read` | Get plugin information. |
+| `cat.listRecovery` | `elasticsearch.api.cat.listRecovery` | `read` | Get shard recovery information. |
+| `cat.listRepositories` | `elasticsearch.api.cat.listRepositories` | `read` | Get a compact list of snapshot repositories. |
+| `cat.listSegments` | `elasticsearch.api.cat.listSegments` | `read` | Get segment information. |
+| `cat.listShards` | `elasticsearch.api.cat.listShards` | `read` | Get shard information. |
+| `cat.listSnapshots` | `elasticsearch.api.cat.listSnapshots` | `read` | Get a compact list of snapshots. |
+| `cat.listTemplates` | `elasticsearch.api.cat.listTemplates` | `read` | Get index template information. |
+| `cat.listThreadPool` | `elasticsearch.api.cat.listThreadPool` | `read` | Get thread pool statistics. |
+| `cat.listTransforms` | `elasticsearch.api.cat.listTransforms` | `read` | Get transform information. |
 | `ccr.autoFollowPattern.delete` | `elasticsearch.api.ccr.autoFollowPattern.delete` | `destructive` | Delete auto-follow patterns. |
 | `ccr.autoFollowPattern.get` | `elasticsearch.api.ccr.autoFollowPattern.get` | `read` | Get auto-follow patterns. |
 | `ccr.autoFollowPattern.replace` | `elasticsearch.api.ccr.autoFollowPattern.replace` | `write` | Create or update auto-follow patterns. |
@@ -72,25 +72,28 @@ pnpm add @corsair-dev/elasticsearch
 | `cluster.updateSettings` | `elasticsearch.api.cluster.updateSettings` | `write` | Update the cluster settings. |
 | `cluster.votingConfigExclusions.delete` | `elasticsearch.api.cluster.votingConfigExclusions.delete` | `destructive` | Clear cluster voting config exclusions. |
 | `cluster.votingConfigExclusions.submit` | `elasticsearch.api.cluster.votingConfigExclusions.submit` | `write` | Update voting configuration exclusions. |
-| `dataStream.indicesCreateDataStream` | `elasticsearch.api.dataStream.indicesCreateDataStream` | `write` | Create a data stream. |
-| `dataStream.indicesDataStreamsStats` | `elasticsearch.api.dataStream.indicesDataStreamsStats` | `read` | Get data stream stats. |
-| `dataStream.indicesDeleteDataStream` | `elasticsearch.api.dataStream.indicesDeleteDataStream` | `destructive` | Delete data streams (DELETE /_data_stream/{name}). |
-| `dataStream.indicesDeleteDataStreamOptions` | `elasticsearch.api.dataStream.indicesDeleteDataStreamOptions` | `destructive` | Delete data stream options. |
-| `dataStream.indicesDownsample` | `elasticsearch.api.dataStream.indicesDownsample` | `write` | Downsample an index (POST /{index}/_downsample/{target_index}). |
-| `dataStream.indicesExplainDataLifecycle` | `elasticsearch.api.dataStream.indicesExplainDataLifecycle` | `read` | Get the status for a data stream lifecycle. |
-| `dataStream.indicesGetDataLifecycle` | `elasticsearch.api.dataStream.indicesGetDataLifecycle` | `read` | Get data stream lifecycles. |
-| `dataStream.indicesGetDataLifecycleStats` | `elasticsearch.api.dataStream.indicesGetDataLifecycleStats` | `read` | Get data stream lifecycle stats. |
-| `dataStream.indicesGetDataStream` | `elasticsearch.api.dataStream.indicesGetDataStream` | `read` | Get data streams (GET /_data_stream). |
-| `dataStream.indicesGetDataStreamMappings` | `elasticsearch.api.dataStream.indicesGetDataStreamMappings` | `read` | Get data stream mappings. |
-| `dataStream.indicesGetDataStreamOptions` | `elasticsearch.api.dataStream.indicesGetDataStreamOptions` | `read` | Get data stream options. |
-| `dataStream.indicesGetDataStreamSettings` | `elasticsearch.api.dataStream.indicesGetDataStreamSettings` | `read` | Get data stream settings. |
-| `dataStream.indicesMigrateToDataStream` | `elasticsearch.api.dataStream.indicesMigrateToDataStream` | `write` | Convert an index alias to a data stream. |
-| `dataStream.indicesModifyDataStream` | `elasticsearch.api.dataStream.indicesModifyDataStream` | `write` | Update data streams (POST /_data_stream/_modify). |
-| `dataStream.indicesPromoteDataStream` | `elasticsearch.api.dataStream.indicesPromoteDataStream` | `write` | Promote a data stream. |
-| `dataStream.indicesPutDataLifecycle` | `elasticsearch.api.dataStream.indicesPutDataLifecycle` | `write` | Update data stream lifecycles. |
-| `dataStream.indicesPutDataStreamMappings` | `elasticsearch.api.dataStream.indicesPutDataStreamMappings` | `write` | Update data stream mappings. |
-| `dataStream.indicesPutDataStreamOptions` | `elasticsearch.api.dataStream.indicesPutDataStreamOptions` | `write` | Update data stream options. |
-| `dataStream.indicesPutDataStreamSettings` | `elasticsearch.api.dataStream.indicesPutDataStreamSettings` | `write` | Update data stream settings. |
+| `componentTemplates.delete` | `elasticsearch.api.componentTemplates.delete` | `destructive` | Delete component templates. |
+| `componentTemplates.list` | `elasticsearch.api.componentTemplates.list` | `read` | Get component templates. |
+| `componentTemplates.replace` | `elasticsearch.api.componentTemplates.replace` | `write` | Create or update a component template. |
+| `dataStream.create` | `elasticsearch.api.dataStream.create` | `write` | Create a data stream. |
+| `dataStream.delete` | `elasticsearch.api.dataStream.delete` | `destructive` | Delete data streams (DELETE /_data_stream/{name}). |
+| `dataStream.deleteOptions` | `elasticsearch.api.dataStream.deleteOptions` | `destructive` | Delete data stream options. |
+| `dataStream.downsample` | `elasticsearch.api.dataStream.downsample` | `write` | Downsample an index (POST /{index}/_downsample/{target_index}). |
+| `dataStream.explainLifecycle` | `elasticsearch.api.dataStream.explainLifecycle` | `read` | Get the status for a data stream lifecycle. |
+| `dataStream.getLifecycle` | `elasticsearch.api.dataStream.getLifecycle` | `read` | Get data stream lifecycles. |
+| `dataStream.getLifecycleStats` | `elasticsearch.api.dataStream.getLifecycleStats` | `read` | Get data stream lifecycle stats. |
+| `dataStream.getMappings` | `elasticsearch.api.dataStream.getMappings` | `read` | Get data stream mappings. |
+| `dataStream.getOptions` | `elasticsearch.api.dataStream.getOptions` | `read` | Get data stream options. |
+| `dataStream.getSettings` | `elasticsearch.api.dataStream.getSettings` | `read` | Get data stream settings. |
+| `dataStream.getStats` | `elasticsearch.api.dataStream.getStats` | `read` | Get data stream stats. |
+| `dataStream.list` | `elasticsearch.api.dataStream.list` | `read` | Get data streams (GET /_data_stream). |
+| `dataStream.migrate` | `elasticsearch.api.dataStream.migrate` | `write` | Convert an index alias to a data stream. |
+| `dataStream.modify` | `elasticsearch.api.dataStream.modify` | `write` | Update data streams (POST /_data_stream/_modify). |
+| `dataStream.promote` | `elasticsearch.api.dataStream.promote` | `write` | Promote a data stream. |
+| `dataStream.replaceLifecycle` | `elasticsearch.api.dataStream.replaceLifecycle` | `write` | Update data stream lifecycles. |
+| `dataStream.replaceMappings` | `elasticsearch.api.dataStream.replaceMappings` | `write` | Update data stream mappings. |
+| `dataStream.replaceOptions` | `elasticsearch.api.dataStream.replaceOptions` | `write` | Update data stream options. |
+| `dataStream.replaceSettings` | `elasticsearch.api.dataStream.replaceSettings` | `write` | Update data stream settings. |
 | `documents.bulk` | `elasticsearch.api.documents.bulk` | `destructive` | Bulk index or delete documents. |
 | `documents.byQueryRethrottle.delete` | `elasticsearch.api.documents.byQueryRethrottle.delete` | `write` | Throttle a delete by query operation. |
 | `documents.byQueryRethrottle.update` | `elasticsearch.api.documents.byQueryRethrottle.update` | `write` | Throttle an update by query operation. |
@@ -147,9 +150,6 @@ pnpm add @corsair-dev/elasticsearch
 | `indices.cache.clear` | `elasticsearch.api.indices.cache.clear` | `destructive` | Clear the cache (POST /_cache/clear). |
 | `indices.clone` | `elasticsearch.api.indices.clone` | `write` | Clone an index (PUT /{index}/_clone/{target}). |
 | `indices.close` | `elasticsearch.api.indices.close` | `destructive` | Close an index (POST /{index}/_close). |
-| `indices.clusterDeleteComponentTemplate` | `elasticsearch.api.indices.clusterDeleteComponentTemplate` | `destructive` | Delete component templates. |
-| `indices.clusterGetComponentTemplate` | `elasticsearch.api.indices.clusterGetComponentTemplate` | `read` | Get component templates. |
-| `indices.clusterPutComponentTemplate` | `elasticsearch.api.indices.clusterPutComponentTemplate` | `write` | Create or update a component template. |
 | `indices.create` | `elasticsearch.api.indices.create` | `write` | Create an index (PUT /{index}). |
 | `indices.danglingIndicesDeleteDanglingIndex` | `elasticsearch.api.indices.danglingIndicesDeleteDanglingIndex` | `destructive` | Delete a dangling index. |
 | `indices.danglingIndicesImportDanglingIndex` | `elasticsearch.api.indices.danglingIndicesImportDanglingIndex` | `write` | Import a dangling index. |
@@ -237,82 +237,82 @@ pnpm add @corsair-dev/elasticsearch
 | `logstash.pipeline.delete` | `elasticsearch.api.logstash.pipeline.delete` | `destructive` | Delete a Logstash pipeline. |
 | `logstash.pipeline.get` | `elasticsearch.api.logstash.pipeline.get` | `read` | Get Logstash pipelines. |
 | `logstash.pipeline.replace` | `elasticsearch.api.logstash.pipeline.replace` | `write` | Create or update a Logstash pipeline. |
+| `migration.cancelReindex` | `elasticsearch.api.migration.cancelReindex` | `destructive` | Cancel a migration reindex operation. |
+| `migration.createFromIndex` | `elasticsearch.api.migration.createFromIndex` | `write` | Create an index from a source index. |
 | `migration.deprecations` | `elasticsearch.api.migration.deprecations` | `read` | Get deprecation information. |
 | `migration.featureUpgrade.submit` | `elasticsearch.api.migration.featureUpgrade.submit` | `destructive` | Start the feature migration. |
 | `migration.featureUpgradeStatus.get` | `elasticsearch.api.migration.featureUpgradeStatus.get` | `read` | Get feature migration information. |
-| `migration.indicesCancelMigrateReindex` | `elasticsearch.api.migration.indicesCancelMigrateReindex` | `destructive` | Cancel a migration reindex operation. |
-| `migration.indicesCreateFrom` | `elasticsearch.api.migration.indicesCreateFrom` | `write` | Create an index from a source index. |
-| `migration.indicesGetMigrateReindexStatus` | `elasticsearch.api.migration.indicesGetMigrateReindexStatus` | `read` | Get the migration reindexing status. |
-| `migration.indicesMigrateReindex` | `elasticsearch.api.migration.indicesMigrateReindex` | `destructive` | Reindex legacy backing indices. |
+| `migration.getReindexStatus` | `elasticsearch.api.migration.getReindexStatus` | `read` | Get the migration reindexing status. |
+| `migration.reindex` | `elasticsearch.api.migration.reindex` | `destructive` | Reindex legacy backing indices. |
 | `ml.info` | `elasticsearch.api.ml.info` | `read` | Get machine learning information. |
 | `ml.memoryStats.get` | `elasticsearch.api.ml.memoryStats.get` | `read` | Get machine learning memory usage info. |
 | `ml.upgradeMode.set` | `elasticsearch.api.ml.upgradeMode.set` | `write` | Set upgrade_mode for ML indices. |
-| `mlAnomaly.mlCloseJob` | `elasticsearch.api.mlAnomaly.mlCloseJob` | `write` | Close anomaly detection jobs. |
-| `mlAnomaly.mlDeleteCalendar` | `elasticsearch.api.mlAnomaly.mlDeleteCalendar` | `destructive` | Delete a calendar (DELETE /_ml/calendars/{calendar_id}). |
-| `mlAnomaly.mlDeleteCalendarEvent` | `elasticsearch.api.mlAnomaly.mlDeleteCalendarEvent` | `destructive` | Delete events from a calendar. |
-| `mlAnomaly.mlDeleteCalendarJob` | `elasticsearch.api.mlAnomaly.mlDeleteCalendarJob` | `destructive` | Delete anomaly jobs from a calendar. |
-| `mlAnomaly.mlDeleteDatafeed` | `elasticsearch.api.mlAnomaly.mlDeleteDatafeed` | `destructive` | Delete a datafeed (DELETE /_ml/datafeeds/{datafeed_id}). |
-| `mlAnomaly.mlDeleteExpiredData` | `elasticsearch.api.mlAnomaly.mlDeleteExpiredData` | `destructive` | Delete expired ML data. |
-| `mlAnomaly.mlDeleteFilter` | `elasticsearch.api.mlAnomaly.mlDeleteFilter` | `destructive` | Delete a filter (DELETE /_ml/filters/{filter_id}). |
-| `mlAnomaly.mlDeleteForecast` | `elasticsearch.api.mlAnomaly.mlDeleteForecast` | `destructive` | Delete forecasts from a job. |
-| `mlAnomaly.mlDeleteJob` | `elasticsearch.api.mlAnomaly.mlDeleteJob` | `destructive` | Delete an anomaly detection job. |
-| `mlAnomaly.mlDeleteModelSnapshot` | `elasticsearch.api.mlAnomaly.mlDeleteModelSnapshot` | `destructive` | Delete a model snapshot. |
-| `mlAnomaly.mlEstimateModelMemory` | `elasticsearch.api.mlAnomaly.mlEstimateModelMemory` | `read` | Estimate job model memory usage. |
-| `mlAnomaly.mlForecast` | `elasticsearch.api.mlAnomaly.mlForecast` | `write` | Predict future behavior of a time series. |
-| `mlAnomaly.mlGetBuckets` | `elasticsearch.api.mlAnomaly.mlGetBuckets` | `write` | Get anomaly detection job results for buckets. |
-| `mlAnomaly.mlGetCalendarEvents` | `elasticsearch.api.mlAnomaly.mlGetCalendarEvents` | `read` | Get info about events in calendars. |
-| `mlAnomaly.mlGetCalendars` | `elasticsearch.api.mlAnomaly.mlGetCalendars` | `write` | Get calendar configuration info. |
-| `mlAnomaly.mlGetCategories` | `elasticsearch.api.mlAnomaly.mlGetCategories` | `write` | Get anomaly detection job results for categories. |
-| `mlAnomaly.mlGetDatafeeds` | `elasticsearch.api.mlAnomaly.mlGetDatafeeds` | `read` | Get datafeeds configuration info. |
-| `mlAnomaly.mlGetDatafeedStats` | `elasticsearch.api.mlAnomaly.mlGetDatafeedStats` | `read` | Get datafeed stats (GET /_ml/datafeeds/{datafeed_id}/_stats). |
-| `mlAnomaly.mlGetFilters` | `elasticsearch.api.mlAnomaly.mlGetFilters` | `read` | Get filters (GET /_ml/filters). |
-| `mlAnomaly.mlGetInfluencers` | `elasticsearch.api.mlAnomaly.mlGetInfluencers` | `write` | Get anomaly detection job results for influencers. |
-| `mlAnomaly.mlGetJobs` | `elasticsearch.api.mlAnomaly.mlGetJobs` | `read` | Get anomaly detection jobs configuration info. |
-| `mlAnomaly.mlGetJobStats` | `elasticsearch.api.mlAnomaly.mlGetJobStats` | `read` | Get anomaly detection job stats. |
-| `mlAnomaly.mlGetModelSnapshots` | `elasticsearch.api.mlAnomaly.mlGetModelSnapshots` | `write` | Get model snapshots info. |
-| `mlAnomaly.mlGetModelSnapshotUpgradeStats` | `elasticsearch.api.mlAnomaly.mlGetModelSnapshotUpgradeStats` | `read` | Get anomaly detection job model snapshot upgrade usage info. |
-| `mlAnomaly.mlGetOverallBuckets` | `elasticsearch.api.mlAnomaly.mlGetOverallBuckets` | `write` | Get overall bucket results. |
-| `mlAnomaly.mlGetRecords` | `elasticsearch.api.mlAnomaly.mlGetRecords` | `write` | Get anomaly records for an anomaly detection job. |
-| `mlAnomaly.mlOpenJob` | `elasticsearch.api.mlAnomaly.mlOpenJob` | `write` | Open anomaly detection jobs. |
-| `mlAnomaly.mlPostCalendarEvents` | `elasticsearch.api.mlAnomaly.mlPostCalendarEvents` | `write` | Add scheduled events to the calendar. |
-| `mlAnomaly.mlPreviewDatafeed` | `elasticsearch.api.mlAnomaly.mlPreviewDatafeed` | `read` | Preview a datafeed (POST /_ml/datafeeds/{datafeed_id}/_preview). |
-| `mlAnomaly.mlPutCalendar` | `elasticsearch.api.mlAnomaly.mlPutCalendar` | `write` | Create a calendar (PUT /_ml/calendars/{calendar_id}). |
-| `mlAnomaly.mlPutCalendarJob` | `elasticsearch.api.mlAnomaly.mlPutCalendarJob` | `write` | Add anomaly detection job to calendar. |
-| `mlAnomaly.mlPutDatafeed` | `elasticsearch.api.mlAnomaly.mlPutDatafeed` | `write` | Create a datafeed (PUT /_ml/datafeeds/{datafeed_id}). |
-| `mlAnomaly.mlPutFilter` | `elasticsearch.api.mlAnomaly.mlPutFilter` | `write` | Create a filter (PUT /_ml/filters/{filter_id}). |
-| `mlAnomaly.mlPutJob` | `elasticsearch.api.mlAnomaly.mlPutJob` | `write` | Create an anomaly detection job. |
-| `mlAnomaly.mlResetJob` | `elasticsearch.api.mlAnomaly.mlResetJob` | `destructive` | Reset an anomaly detection job. |
-| `mlAnomaly.mlRevertModelSnapshot` | `elasticsearch.api.mlAnomaly.mlRevertModelSnapshot` | `write` | Revert to a snapshot. |
-| `mlAnomaly.mlStartDatafeed` | `elasticsearch.api.mlAnomaly.mlStartDatafeed` | `destructive` | Start datafeeds (POST /_ml/datafeeds/{datafeed_id}/_start). |
-| `mlAnomaly.mlStopDatafeed` | `elasticsearch.api.mlAnomaly.mlStopDatafeed` | `destructive` | Stop datafeeds (POST /_ml/datafeeds/{datafeed_id}/_stop). |
-| `mlAnomaly.mlUpdateDatafeed` | `elasticsearch.api.mlAnomaly.mlUpdateDatafeed` | `write` | Update a datafeed (POST /_ml/datafeeds/{datafeed_id}/_update). |
-| `mlAnomaly.mlUpdateFilter` | `elasticsearch.api.mlAnomaly.mlUpdateFilter` | `write` | Update a filter (POST /_ml/filters/{filter_id}/_update). |
-| `mlAnomaly.mlUpdateJob` | `elasticsearch.api.mlAnomaly.mlUpdateJob` | `write` | Update an anomaly detection job. |
-| `mlAnomaly.mlUpdateModelSnapshot` | `elasticsearch.api.mlAnomaly.mlUpdateModelSnapshot` | `write` | Update a snapshot (POST /_ml/anomaly_detectors/{job_id}/model_snapshots/{snapshot_id}/_update). |
-| `mlAnomaly.mlUpgradeJobSnapshot` | `elasticsearch.api.mlAnomaly.mlUpgradeJobSnapshot` | `write` | Upgrade a snapshot (POST /_ml/anomaly_detectors/{job_id}/model_snapshots/{snapshot_id}/_upgrade). |
-| `mlDataFrame.mlDeleteDataFrameAnalytics` | `elasticsearch.api.mlDataFrame.mlDeleteDataFrameAnalytics` | `destructive` | Delete a data frame analytics job. |
-| `mlDataFrame.mlEvaluateDataFrame` | `elasticsearch.api.mlDataFrame.mlEvaluateDataFrame` | `write` | Evaluate data frame analytics. |
-| `mlDataFrame.mlExplainDataFrameAnalytics` | `elasticsearch.api.mlDataFrame.mlExplainDataFrameAnalytics` | `read` | Explain data frame analytics config. |
-| `mlDataFrame.mlGetDataFrameAnalytics` | `elasticsearch.api.mlDataFrame.mlGetDataFrameAnalytics` | `read` | Get data frame analytics job configuration info. |
-| `mlDataFrame.mlGetDataFrameAnalyticsStats` | `elasticsearch.api.mlDataFrame.mlGetDataFrameAnalyticsStats` | `read` | Get data frame analytics job stats. |
-| `mlDataFrame.mlPreviewDataFrameAnalytics` | `elasticsearch.api.mlDataFrame.mlPreviewDataFrameAnalytics` | `read` | Preview features used by data frame analytics. |
-| `mlDataFrame.mlPutDataFrameAnalytics` | `elasticsearch.api.mlDataFrame.mlPutDataFrameAnalytics` | `write` | Create a data frame analytics job. |
-| `mlDataFrame.mlStartDataFrameAnalytics` | `elasticsearch.api.mlDataFrame.mlStartDataFrameAnalytics` | `destructive` | Start a data frame analytics job. |
-| `mlDataFrame.mlStopDataFrameAnalytics` | `elasticsearch.api.mlDataFrame.mlStopDataFrameAnalytics` | `destructive` | Stop data frame analytics jobs. |
-| `mlDataFrame.mlUpdateDataFrameAnalytics` | `elasticsearch.api.mlDataFrame.mlUpdateDataFrameAnalytics` | `write` | Update a data frame analytics job. |
-| `mlTrainedModel.mlClearTrainedModelDeploymentCache` | `elasticsearch.api.mlTrainedModel.mlClearTrainedModelDeploymentCache` | `destructive` | Clear trained model deployment cache. |
-| `mlTrainedModel.mlDeleteTrainedModel` | `elasticsearch.api.mlTrainedModel.mlDeleteTrainedModel` | `destructive` | Delete an unreferenced trained model. |
-| `mlTrainedModel.mlDeleteTrainedModelAlias` | `elasticsearch.api.mlTrainedModel.mlDeleteTrainedModelAlias` | `destructive` | Delete a trained model alias. |
-| `mlTrainedModel.mlGetTrainedModels` | `elasticsearch.api.mlTrainedModel.mlGetTrainedModels` | `read` | Get trained model configuration info. |
-| `mlTrainedModel.mlGetTrainedModelsStats` | `elasticsearch.api.mlTrainedModel.mlGetTrainedModelsStats` | `read` | Get trained models usage info. |
-| `mlTrainedModel.mlInferTrainedModel` | `elasticsearch.api.mlTrainedModel.mlInferTrainedModel` | `destructive` | Evaluate a trained model. |
-| `mlTrainedModel.mlPutTrainedModel` | `elasticsearch.api.mlTrainedModel.mlPutTrainedModel` | `write` | Create a trained model. |
-| `mlTrainedModel.mlPutTrainedModelAlias` | `elasticsearch.api.mlTrainedModel.mlPutTrainedModelAlias` | `write` | Create or update a trained model alias. |
-| `mlTrainedModel.mlPutTrainedModelDefinitionPart` | `elasticsearch.api.mlTrainedModel.mlPutTrainedModelDefinitionPart` | `write` | Create part of a trained model definition. |
-| `mlTrainedModel.mlPutTrainedModelVocabulary` | `elasticsearch.api.mlTrainedModel.mlPutTrainedModelVocabulary` | `write` | Create a trained model vocabulary. |
-| `mlTrainedModel.mlStartTrainedModelDeployment` | `elasticsearch.api.mlTrainedModel.mlStartTrainedModelDeployment` | `destructive` | Start a trained model deployment. |
-| `mlTrainedModel.mlStopTrainedModelDeployment` | `elasticsearch.api.mlTrainedModel.mlStopTrainedModelDeployment` | `destructive` | Stop a trained model deployment. |
-| `mlTrainedModel.mlUpdateTrainedModelDeployment` | `elasticsearch.api.mlTrainedModel.mlUpdateTrainedModelDeployment` | `write` | Update a trained model deployment. |
+| `mlAnomaly.closeJob` | `elasticsearch.api.mlAnomaly.closeJob` | `write` | Close anomaly detection jobs. |
+| `mlAnomaly.deleteCalendar` | `elasticsearch.api.mlAnomaly.deleteCalendar` | `destructive` | Delete a calendar (DELETE /_ml/calendars/{calendar_id}). |
+| `mlAnomaly.deleteCalendarEvent` | `elasticsearch.api.mlAnomaly.deleteCalendarEvent` | `destructive` | Delete events from a calendar. |
+| `mlAnomaly.deleteCalendarJob` | `elasticsearch.api.mlAnomaly.deleteCalendarJob` | `destructive` | Delete anomaly jobs from a calendar. |
+| `mlAnomaly.deleteDatafeed` | `elasticsearch.api.mlAnomaly.deleteDatafeed` | `destructive` | Delete a datafeed (DELETE /_ml/datafeeds/{datafeed_id}). |
+| `mlAnomaly.deleteExpiredData` | `elasticsearch.api.mlAnomaly.deleteExpiredData` | `destructive` | Delete expired ML data. |
+| `mlAnomaly.deleteFilter` | `elasticsearch.api.mlAnomaly.deleteFilter` | `destructive` | Delete a filter (DELETE /_ml/filters/{filter_id}). |
+| `mlAnomaly.deleteForecast` | `elasticsearch.api.mlAnomaly.deleteForecast` | `destructive` | Delete forecasts from a job. |
+| `mlAnomaly.deleteJob` | `elasticsearch.api.mlAnomaly.deleteJob` | `destructive` | Delete an anomaly detection job. |
+| `mlAnomaly.deleteModelSnapshot` | `elasticsearch.api.mlAnomaly.deleteModelSnapshot` | `destructive` | Delete a model snapshot. |
+| `mlAnomaly.estimateModelMemory` | `elasticsearch.api.mlAnomaly.estimateModelMemory` | `read` | Estimate job model memory usage. |
+| `mlAnomaly.forecast` | `elasticsearch.api.mlAnomaly.forecast` | `write` | Predict future behavior of a time series. |
+| `mlAnomaly.getBuckets` | `elasticsearch.api.mlAnomaly.getBuckets` | `write` | Get anomaly detection job results for buckets. |
+| `mlAnomaly.getCalendarEvents` | `elasticsearch.api.mlAnomaly.getCalendarEvents` | `read` | Get info about events in calendars. |
+| `mlAnomaly.getCalendars` | `elasticsearch.api.mlAnomaly.getCalendars` | `write` | Get calendar configuration info. |
+| `mlAnomaly.getCategories` | `elasticsearch.api.mlAnomaly.getCategories` | `write` | Get anomaly detection job results for categories. |
+| `mlAnomaly.getDatafeeds` | `elasticsearch.api.mlAnomaly.getDatafeeds` | `read` | Get datafeeds configuration info. |
+| `mlAnomaly.getDatafeedStats` | `elasticsearch.api.mlAnomaly.getDatafeedStats` | `read` | Get datafeed stats (GET /_ml/datafeeds/{datafeed_id}/_stats). |
+| `mlAnomaly.getFilters` | `elasticsearch.api.mlAnomaly.getFilters` | `read` | Get filters (GET /_ml/filters). |
+| `mlAnomaly.getInfluencers` | `elasticsearch.api.mlAnomaly.getInfluencers` | `write` | Get anomaly detection job results for influencers. |
+| `mlAnomaly.getJobs` | `elasticsearch.api.mlAnomaly.getJobs` | `read` | Get anomaly detection jobs configuration info. |
+| `mlAnomaly.getJobStats` | `elasticsearch.api.mlAnomaly.getJobStats` | `read` | Get anomaly detection job stats. |
+| `mlAnomaly.getModelSnapshots` | `elasticsearch.api.mlAnomaly.getModelSnapshots` | `write` | Get model snapshots info. |
+| `mlAnomaly.getModelSnapshotUpgradeStats` | `elasticsearch.api.mlAnomaly.getModelSnapshotUpgradeStats` | `read` | Get anomaly detection job model snapshot upgrade usage info. |
+| `mlAnomaly.getOverallBuckets` | `elasticsearch.api.mlAnomaly.getOverallBuckets` | `write` | Get overall bucket results. |
+| `mlAnomaly.getRecords` | `elasticsearch.api.mlAnomaly.getRecords` | `write` | Get anomaly records for an anomaly detection job. |
+| `mlAnomaly.openJob` | `elasticsearch.api.mlAnomaly.openJob` | `write` | Open anomaly detection jobs. |
+| `mlAnomaly.postCalendarEvents` | `elasticsearch.api.mlAnomaly.postCalendarEvents` | `write` | Add scheduled events to the calendar. |
+| `mlAnomaly.previewDatafeed` | `elasticsearch.api.mlAnomaly.previewDatafeed` | `read` | Preview a datafeed (POST /_ml/datafeeds/{datafeed_id}/_preview). |
+| `mlAnomaly.putCalendar` | `elasticsearch.api.mlAnomaly.putCalendar` | `write` | Create a calendar (PUT /_ml/calendars/{calendar_id}). |
+| `mlAnomaly.putCalendarJob` | `elasticsearch.api.mlAnomaly.putCalendarJob` | `write` | Add anomaly detection job to calendar. |
+| `mlAnomaly.putDatafeed` | `elasticsearch.api.mlAnomaly.putDatafeed` | `write` | Create a datafeed (PUT /_ml/datafeeds/{datafeed_id}). |
+| `mlAnomaly.putFilter` | `elasticsearch.api.mlAnomaly.putFilter` | `write` | Create a filter (PUT /_ml/filters/{filter_id}). |
+| `mlAnomaly.putJob` | `elasticsearch.api.mlAnomaly.putJob` | `write` | Create an anomaly detection job. |
+| `mlAnomaly.resetJob` | `elasticsearch.api.mlAnomaly.resetJob` | `destructive` | Reset an anomaly detection job. |
+| `mlAnomaly.revertModelSnapshot` | `elasticsearch.api.mlAnomaly.revertModelSnapshot` | `write` | Revert to a snapshot. |
+| `mlAnomaly.startDatafeed` | `elasticsearch.api.mlAnomaly.startDatafeed` | `destructive` | Start datafeeds (POST /_ml/datafeeds/{datafeed_id}/_start). |
+| `mlAnomaly.stopDatafeed` | `elasticsearch.api.mlAnomaly.stopDatafeed` | `destructive` | Stop datafeeds (POST /_ml/datafeeds/{datafeed_id}/_stop). |
+| `mlAnomaly.updateDatafeed` | `elasticsearch.api.mlAnomaly.updateDatafeed` | `write` | Update a datafeed (POST /_ml/datafeeds/{datafeed_id}/_update). |
+| `mlAnomaly.updateFilter` | `elasticsearch.api.mlAnomaly.updateFilter` | `write` | Update a filter (POST /_ml/filters/{filter_id}/_update). |
+| `mlAnomaly.updateJob` | `elasticsearch.api.mlAnomaly.updateJob` | `write` | Update an anomaly detection job. |
+| `mlAnomaly.updateModelSnapshot` | `elasticsearch.api.mlAnomaly.updateModelSnapshot` | `write` | Update a snapshot (POST /_ml/anomaly_detectors/{job_id}/model_snapshots/{snapshot_id}/_update). |
+| `mlAnomaly.upgradeJobSnapshot` | `elasticsearch.api.mlAnomaly.upgradeJobSnapshot` | `write` | Upgrade a snapshot (POST /_ml/anomaly_detectors/{job_id}/model_snapshots/{snapshot_id}/_upgrade). |
+| `mlDataFrame.create` | `elasticsearch.api.mlDataFrame.create` | `write` | Create a data frame analytics job. |
+| `mlDataFrame.delete` | `elasticsearch.api.mlDataFrame.delete` | `destructive` | Delete a data frame analytics job. |
+| `mlDataFrame.evaluate` | `elasticsearch.api.mlDataFrame.evaluate` | `write` | Evaluate data frame analytics. |
+| `mlDataFrame.explain` | `elasticsearch.api.mlDataFrame.explain` | `read` | Explain data frame analytics config. |
+| `mlDataFrame.get` | `elasticsearch.api.mlDataFrame.get` | `read` | Get data frame analytics job configuration info. |
+| `mlDataFrame.listStats` | `elasticsearch.api.mlDataFrame.listStats` | `read` | Get data frame analytics job stats. |
+| `mlDataFrame.preview` | `elasticsearch.api.mlDataFrame.preview` | `read` | Preview features used by data frame analytics. |
+| `mlDataFrame.start` | `elasticsearch.api.mlDataFrame.start` | `destructive` | Start a data frame analytics job. |
+| `mlDataFrame.stop` | `elasticsearch.api.mlDataFrame.stop` | `destructive` | Stop data frame analytics jobs. |
+| `mlDataFrame.update` | `elasticsearch.api.mlDataFrame.update` | `write` | Update a data frame analytics job. |
+| `mlTrainedModel.clearDeploymentCache` | `elasticsearch.api.mlTrainedModel.clearDeploymentCache` | `destructive` | Clear trained model deployment cache. |
+| `mlTrainedModel.create` | `elasticsearch.api.mlTrainedModel.create` | `write` | Create a trained model. |
+| `mlTrainedModel.delete` | `elasticsearch.api.mlTrainedModel.delete` | `destructive` | Delete an unreferenced trained model. |
+| `mlTrainedModel.deleteAlias` | `elasticsearch.api.mlTrainedModel.deleteAlias` | `destructive` | Delete a trained model alias. |
+| `mlTrainedModel.get` | `elasticsearch.api.mlTrainedModel.get` | `read` | Get trained model configuration info. |
+| `mlTrainedModel.getStats` | `elasticsearch.api.mlTrainedModel.getStats` | `read` | Get trained models usage info. |
+| `mlTrainedModel.infer` | `elasticsearch.api.mlTrainedModel.infer` | `destructive` | Evaluate a trained model. |
+| `mlTrainedModel.putDefinitionPart` | `elasticsearch.api.mlTrainedModel.putDefinitionPart` | `write` | Create part of a trained model definition. |
+| `mlTrainedModel.replaceAlias` | `elasticsearch.api.mlTrainedModel.replaceAlias` | `write` | Create or update a trained model alias. |
+| `mlTrainedModel.replaceVocabulary` | `elasticsearch.api.mlTrainedModel.replaceVocabulary` | `write` | Create a trained model vocabulary. |
+| `mlTrainedModel.startDeployment` | `elasticsearch.api.mlTrainedModel.startDeployment` | `destructive` | Start a trained model deployment. |
+| `mlTrainedModel.stopDeployment` | `elasticsearch.api.mlTrainedModel.stopDeployment` | `destructive` | Stop a trained model deployment. |
+| `mlTrainedModel.updateDeployment` | `elasticsearch.api.mlTrainedModel.updateDeployment` | `write` | Update a trained model deployment. |
 | `nodes.get` | `elasticsearch.api.nodes.get` | `read` | Get node information. |
 | `nodes.list` | `elasticsearch.api.nodes.list` | `read` | Get node information. |
 | `nodes.stats` | `elasticsearch.api.nodes.stats` | `read` | Get node statistics (GET /_nodes/stats). |
@@ -464,11 +464,11 @@ pnpm add @corsair-dev/elasticsearch
 | `textStructure.findMessageStructure` | `elasticsearch.api.textStructure.findMessageStructure` | `write` | Find the structure of text messages. |
 | `textStructure.findStructure` | `elasticsearch.api.textStructure.findStructure` | `write` | Find the structure of a text file. |
 | `textStructure.testGrokPattern` | `elasticsearch.api.textStructure.testGrokPattern` | `write` | Test a Grok pattern (POST /_text_structure/test_grok_pattern). |
+| `transform.get` | `elasticsearch.api.transform.get` | `read` | Get transforms (GET /_transform/{transform_id}). |
 | `transform.nodeStats.get` | `elasticsearch.api.transform.nodeStats.get` | `read` | Get node stats (GET /_transform/_node_stats). |
 | `transform.previewTransform` | `elasticsearch.api.transform.previewTransform` | `read` | Preview a transform (POST /_transform/{transform_id}/_preview). |
 | `transform.scheduleNowTransform` | `elasticsearch.api.transform.scheduleNowTransform` | `write` | Schedule a transform to start now. |
 | `transform.transform.delete` | `elasticsearch.api.transform.transform.delete` | `destructive` | Delete a transform (DELETE /_transform/{transform_id}). |
-| `transform.transform.get` | `elasticsearch.api.transform.transform.get` | `read` | Get transforms (GET /_transform/{transform_id}). |
 | `transform.transform.replace` | `elasticsearch.api.transform.transform.replace` | `write` | Create a transform (PUT /_transform/{transform_id}). |
 | `transform.transform.reset` | `elasticsearch.api.transform.transform.reset` | `destructive` | Reset a transform (POST /_transform/{transform_id}/_reset). |
 | `transform.transform.start` | `elasticsearch.api.transform.transform.start` | `destructive` | Start a transform (POST /_transform/{transform_id}/_start). |
