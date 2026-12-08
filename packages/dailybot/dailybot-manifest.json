@@ -1,0 +1,5900 @@
+{
+  "source": "https://www.dailybot.com/developers/api/ (reference pages, fetched as Markdown)",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "agentClaim.getLink",
+      "method": "GET",
+      "path": "/v1/agent/claim-token/",
+      "tag": "agents",
+      "summary": "Get the current claim link",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "claim_url": {
+            "type": "string",
+            "description": "Link the human opens to claim the organization.",
+            "nullable": true
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the link expires (ISO 8601, UTC).",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "agentEmails.send",
+      "method": "POST",
+      "path": "/v1/agent-email/send/",
+      "tag": "agents",
+      "summary": "Send an email as the agent",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "description": "The agent name."
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "Recipient emails; at most 50."
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Subject (up to 512 characters)."
+          },
+          "body_html": {
+            "type": "string",
+            "description": "HTML body."
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "description": "Key-value pairs for tracking.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_name", "to", "subject", "body_html"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "agentHealth.get",
+      "method": "GET",
+      "path": "/v1/agent-health/",
+      "tag": "agents",
+      "summary": "Read agent health status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "description": "Name of the agent whose health status will be returned.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["agent_name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Healthy|unhealthy|stale",
+            "nullable": true
+          },
+          "last_check_at": {
+            "type": "string",
+            "description": "ISO 8601",
+            "nullable": true
+          },
+          "history": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "pending_messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "agentHealth.report",
+      "method": "POST",
+      "path": "/v1/agent-health/",
+      "tag": "agents",
+      "summary": "Announce agent health status",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "description": "The agent name used in every report."
+          },
+          "ok": {
+            "type": "boolean",
+            "description": "False when the agent is degraded."
+          },
+          "message": {
+            "type": "string",
+            "description": "Short description of the current state."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "agentMessages.list",
+      "method": "GET",
+      "path": "/v1/agent-messages/",
+      "tag": "agents",
+      "summary": "List agent messages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "description": "Name of the agent to list messages for.",
+            "x-corsair-in": "query"
+          },
+          "delivered": {
+            "type": "boolean",
+            "description": "If true, only delivered messages; if false, only undelivered. Omit for all.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number (1-indexed). Default: 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page. Default: 25, max: 100. Alias: limit.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["agent_name"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "agentMessages.markRead",
+      "method": "PATCH",
+      "path": "/v1/agent-messages/read/",
+      "tag": "agents",
+      "summary": "Mark agent messages as read",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "message_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "UUIDs of the messages the agent has processed (at least one)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["message_ids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "integer",
+            "description": "How many messages were marked read.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "agentMessages.send",
+      "method": "POST",
+      "path": "/v1/agent-messages/",
+      "tag": "agents",
+      "summary": "Send an agent message",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "The agent the message is for (up to 128 characters)."
+          },
+          "content": {
+            "type": "string",
+            "description": "The message."
+          },
+          "message_type": {
+            "type": "string",
+            "enum": ["text", "command", "system"],
+            "description": "Kind of message."
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "description": "Key-value pairs.",
+            "additionalProperties": true
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the message expires, ISO 8601."
+          },
+          "sender_type": {
+            "type": "string",
+            "enum": ["human", "agent"],
+            "description": "Who sends it. The skill docs also list system, but the public API refuses it (live: 400 \"System messages cannot be sent through the public API.\")."
+          },
+          "sender_name": {
+            "type": "string",
+            "description": "Sender name shown to the agent."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_name", "content"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Uuid; same value as uuid, kept for backward compatibility",
+            "nullable": true
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "agent_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "nullable": true
+          },
+          "message_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "sender_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "sender_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "delivered": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "delivered_via": {
+            "type": "string",
+            "nullable": true
+          },
+          "delivered_at": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 8601"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO 8601",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "agentReports.create",
+      "method": "POST",
+      "path": "/v1/agent-reports/",
+      "tag": "agents",
+      "summary": "Post an agent report",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "The agent name (up to 128 characters)."
+          },
+          "content": {
+            "type": "string",
+            "description": "What the agent did, in plain words."
+          },
+          "structured": {
+            "type": "object",
+            "properties": {},
+            "description": "Structured details of the report.",
+            "additionalProperties": true
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "description": "Key-value pairs for tracking.",
+            "additionalProperties": true
+          },
+          "is_milestone": {
+            "type": "boolean",
+            "description": "Marks the report as a milestone."
+          },
+          "co_authors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "People who worked on it with the agent."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_name", "content"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "agent_avatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
+          },
+          "pending_messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "nullable": true
+          },
+          "id": {
+            "type": "string",
+            "description": "Uuid; same value as uuid, kept for backward compatibility",
+            "nullable": true
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "agent_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "nullable": true
+          },
+          "structured": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "is_milestone": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "co_authors": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO 8601",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "agentWebhooks.deregister",
+      "method": "DELETE",
+      "path": "/v1/agent-webhook/",
+      "tag": "agents",
+      "summary": "Deregister an agent webhook",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "description": "The agent name."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_name"]
+      }
+    },
+    {
+      "id": "agentWebhooks.register",
+      "method": "POST",
+      "path": "/v1/agent-webhook/",
+      "tag": "agents",
+      "summary": "Register an agent webhook",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "description": "The agent name."
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "HTTPS URL Dailybot POSTs the agent's messages to."
+          },
+          "webhook_secret": {
+            "type": "string",
+            "description": "Sent back as the X-Webhook-Secret header on each delivery."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_name", "webhook_url"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkinQuestions.create",
+      "method": "POST",
+      "path": "/v1/checkins/{uuid}/questions/",
+      "tag": "check-ins",
+      "summary": "add check-in question",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "type": {
+            "type": "string",
+            "description": "Question type: text, boolean, multiple_choice or numeric."
+          },
+          "label": {
+            "type": "string",
+            "description": "The question as people see it."
+          },
+          "short_question": {
+            "type": "string",
+            "description": "Short title used in reports. Required unless the create call sets generate_short_question."
+          },
+          "is_blocker": {
+            "type": "boolean",
+            "description": "Marks the question as the blocker question."
+          },
+          "options": {
+            "type": "array",
+            "items": {},
+            "description": "Choices for a multiple_choice question."
+          }
+        },
+        "required": ["uuid", "type", "label"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkinQuestions.delete",
+      "method": "DELETE",
+      "path": "/v1/checkins/{uuid}/questions/{q_uuid}/delete/",
+      "tag": "check-ins",
+      "summary": "delete check-in question",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "q_uuid": {
+            "type": "string",
+            "description": "Question UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid", "q_uuid"]
+      }
+    },
+    {
+      "id": "checkinQuestions.reorder",
+      "method": "PUT",
+      "path": "/v1/checkins/{uuid}/questions/reorder/",
+      "tag": "check-ins",
+      "summary": "reorder check-in question",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "question_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every question UUID of the item, each once, in the new order."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "question_uuids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkinQuestions.update",
+      "method": "PATCH",
+      "path": "/v1/checkins/{uuid}/questions/{q_uuid}/",
+      "tag": "check-ins",
+      "summary": "patch check-in question",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "q_uuid": {
+            "type": "string",
+            "description": "Question UUID.",
+            "x-corsair-in": "path"
+          },
+          "type": {
+            "type": "string",
+            "description": "Question type: text, boolean, multiple_choice or numeric."
+          },
+          "label": {
+            "type": "string",
+            "description": "The question as people see it."
+          },
+          "short_question": {
+            "type": "string",
+            "description": "Short title used in reports. Required unless the create call sets generate_short_question."
+          },
+          "is_blocker": {
+            "type": "boolean",
+            "description": "Marks the question as the blocker question."
+          },
+          "options": {
+            "type": "array",
+            "items": {},
+            "description": "Choices for a multiple_choice question."
+          }
+        },
+        "required": ["uuid", "q_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkinResponses.create",
+      "method": "POST",
+      "path": "/v1/checkins/{uuid}/responses/",
+      "tag": "check-ins",
+      "summary": "Create a check-in response",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uuid": {
+                  "type": "string",
+                  "description": "Question UUID."
+                },
+                "index": {
+                  "type": "integer",
+                  "description": "Question position, from 0."
+                },
+                "response": {
+                  "type": "string",
+                  "description": "The answer."
+                }
+              },
+              "required": ["index", "response"],
+              "additionalProperties": true
+            },
+            "description": "One answer per question."
+          },
+          "last_question_index": {
+            "type": "integer",
+            "description": "Index of the last question answered."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "responses"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkinResponses.list",
+      "method": "GET",
+      "path": "/v1/checkins/{uuid}/responses/",
+      "tag": "check-ins",
+      "summary": "List check-in responses (all participants by default)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Inclusive start date (caller's timezone). Also accepted: date_start, date_from. Default: today.",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to. Default: today.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Case-insensitive substring search on response content. Max 256 chars.",
+            "x-corsair-in": "query"
+          },
+          "user": {
+            "type": "string",
+            "description": "Admin/manager: filter responses to a specific user. Must be a valid UUID (returns 400 invalid_user_identifier otherwise). Member callers are restricted to their own responses regardless of this parameter.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number (1-indexed). Default: 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page. Default: 50, max: 200. Alias: limit.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "$ref": "Page"
+      }
+    },
+    {
+      "id": "checkinResponses.replace",
+      "method": "PUT",
+      "path": "/v1/checkins/{uuid}/responses/",
+      "tag": "check-ins",
+      "summary": "Replace a check-in response",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uuid": {
+                  "type": "string",
+                  "description": "Question UUID."
+                },
+                "index": {
+                  "type": "integer",
+                  "description": "Question position, from 0."
+                },
+                "response": {
+                  "type": "string",
+                  "description": "The answer."
+                }
+              },
+              "required": ["index", "response"],
+              "additionalProperties": true
+            },
+            "description": "One answer per question."
+          },
+          "last_question_index": {
+            "type": "integer",
+            "description": "Index of the last question answered."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "responses"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkinResponses.update",
+      "method": "PATCH",
+      "path": "/v1/checkins/{uuid}/responses/",
+      "tag": "check-ins",
+      "summary": "Partially update a check-in response",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uuid": {
+                  "type": "string",
+                  "description": "Question UUID."
+                },
+                "index": {
+                  "type": "integer",
+                  "description": "Question position, from 0."
+                },
+                "response": {
+                  "type": "string",
+                  "description": "The answer."
+                }
+              },
+              "required": ["index", "response"],
+              "additionalProperties": true
+            },
+            "description": "One answer per question."
+          },
+          "last_question_index": {
+            "type": "integer",
+            "description": "Index of the last question answered."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "responses"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkins.archive",
+      "method": "DELETE",
+      "path": "/v1/checkins/{uuid}/archive/",
+      "tag": "check-ins",
+      "summary": "Archive (deactivate) a check-in",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid"]
+      }
+    },
+    {
+      "id": "checkins.create",
+      "method": "POST",
+      "path": "/v1/checkins/create/",
+      "tag": "check-ins",
+      "summary": "Create a check-in with schedule and questions",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Check-in name."
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "Question"
+            },
+            "description": "The questions, in order."
+          },
+          "participants": {
+            "type": "object",
+            "properties": {
+              "user_uuids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Users who answer."
+              },
+              "team_uuids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Teams whose members answer."
+              }
+            },
+            "description": "Who answers: at least one user or team.",
+            "additionalProperties": true
+          },
+          "schedule": {
+            "type": "object",
+            "properties": {},
+            "description": "When the check-in runs (days, time, time zone).",
+            "additionalProperties": true
+          },
+          "report_channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "description": "Report channel ids (reportChannels.list); at most 3."
+          }
+        },
+        "required": ["name", "questions", "participants"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "schedule": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "questions": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "participants": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkins.get",
+      "method": "GET",
+      "path": "/v1/checkins/{uuid}/",
+      "tag": "check-ins",
+      "summary": "Retrieve a check-in",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkins.getDetail",
+      "method": "GET",
+      "path": "/v1/checkins/{uuid}/detail/",
+      "tag": "check-ins",
+      "summary": "Check-in detail (canonical, full config)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "schedule": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "questions": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "participants": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "report_channels": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkins.list",
+      "method": "GET",
+      "path": "/v1/checkins/",
+      "tag": "check-ins",
+      "summary": "List check-ins",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "Page number (1-indexed). Default: 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page. Default: 50, max: 200. Alias: limit.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Case-insensitive substring search on check-in name. Max 256 chars.",
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date for context. When provided, used for summary and pending users context.",
+            "x-corsair-in": "query"
+          },
+          "team_uuid": {
+            "type": "string",
+            "description": "Filter to check-ins belonging to a specific team.",
+            "x-corsair-in": "query"
+          },
+          "user_uuid": {
+            "type": "string",
+            "description": "Filter to check-ins associated with a specific user.",
+            "x-corsair-in": "query"
+          },
+          "include_summary": {
+            "type": "boolean",
+            "description": "Include AI-generated summary in the response.",
+            "x-corsair-in": "query"
+          },
+          "include_pending_users": {
+            "type": "boolean",
+            "description": "Include list of users who have not yet responded.",
+            "x-corsair-in": "query"
+          },
+          "labels": {
+            "type": "string",
+            "description": "Comma-separated Label UUIDs (max 50). Returns items that have at least one of the selected Labels (match-any OR within the comma-separated set). Requires Labels entitlement (feature enabled). When list enrichment is temporarily unavailable → 503 dashboard_enrichment_temporarily_unavailable.",
+            "x-corsair-in": "query"
+          },
+          "featured": {
+            "type": "boolean",
+            "description": "Filter by caller's private Featured state: true or false.",
+            "x-corsair-in": "query"
+          },
+          "prioritize_featured": {
+            "type": "boolean",
+            "description": "When true, Featured rows first before pagination.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "checkins.listPending",
+      "method": "GET",
+      "path": "/v1/cli/status/",
+      "tag": "cli",
+      "summary": "List pending check-ins",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "How many check-ins wait for your answer.",
+            "nullable": true
+          },
+          "pending_checkins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "description": "The check-ins that wait for your answer today.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkins.setLabels",
+      "method": "POST",
+      "path": "/v1/checkins/{uuid}/labels/",
+      "tag": "check-ins",
+      "summary": "Assign labels to a check-in",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "label_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The labels the item ends up with (replaces its current labels)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "label_uuids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "nullable": true
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkins.setLabelsMany",
+      "method": "POST",
+      "path": "/v1/checkins/labels/batch/",
+      "tag": "check-ins",
+      "summary": "Batch assign labels to check-ins",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Items to change."
+          },
+          "label_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Labels to add, remove or set."
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["add", "remove", "replace"],
+            "description": "add, remove, or replace (sets exactly these labels)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["entity_uuids", "label_uuids", "mode"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "integer",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "checkins.updateConfig",
+      "method": "PATCH",
+      "path": "/v1/checkins/{uuid}/config/",
+      "tag": "check-ins",
+      "summary": "Update check-in configuration",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Check-in UUID.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Check-in name."
+          },
+          "schedule": {
+            "type": "object",
+            "properties": {},
+            "description": "When the check-in runs.",
+            "additionalProperties": true
+          },
+          "participants": {
+            "type": "object",
+            "properties": {
+              "user_uuids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "team_uuids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Replaces the whole participant set.",
+            "additionalProperties": true
+          },
+          "privacy": {
+            "type": "string",
+            "description": "Who sees the answers, such as everyone."
+          },
+          "reminders_max_count": {
+            "type": "integer",
+            "description": "Most reminders sent per run."
+          },
+          "report_channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "description": "Report channel ids; replaces the current set (at most 3)."
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "conversations.open",
+      "method": "POST",
+      "path": "/v1/open-conversation/",
+      "tag": "messaging",
+      "summary": "Open a conversation (API-Key only)",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "users_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Users to put in the group DM with the Dailybot bot."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["users_uuids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "dashboardPreferences.clear",
+      "method": "DELETE",
+      "path": "/v1/me/dashboard-preferences/{surface}/",
+      "tag": "users",
+      "summary": "Clear dashboard preferences",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "surface": {
+            "type": "string",
+            "enum": ["forms_home", "workflows_home", "followups_home"],
+            "description": "Dashboard surface.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["surface"]
+      }
+    },
+    {
+      "id": "dashboardPreferences.get",
+      "method": "GET",
+      "path": "/v1/me/dashboard-preferences/{surface}/",
+      "tag": "users",
+      "summary": "Get dashboard preferences",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "surface": {
+            "type": "string",
+            "enum": ["forms_home", "workflows_home", "followups_home"],
+            "description": "Dashboard surface.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["surface"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "surface": {
+            "type": "string",
+            "description": "Forms_home | workflows_home | followups_home",
+            "nullable": true
+          },
+          "schema_version": {
+            "type": "integer",
+            "nullable": true
+          },
+          "filters": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO-8601"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "dashboardPreferences.save",
+      "method": "PUT",
+      "path": "/v1/me/dashboard-preferences/{surface}/",
+      "tag": "users",
+      "summary": "Save dashboard preferences",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "surface": {
+            "type": "string",
+            "enum": ["forms_home", "workflows_home", "followups_home"],
+            "description": "Dashboard surface.",
+            "x-corsair-in": "path"
+          },
+          "schema_version": {
+            "type": "integer",
+            "description": "Filter schema version; 1."
+          },
+          "filters": {
+            "type": "object",
+            "properties": {},
+            "description": "The filters to save.",
+            "additionalProperties": true
+          },
+          "payload": {
+            "type": "object",
+            "properties": {},
+            "description": "Legacy name for filters; filters wins when both are sent.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["surface"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "emails.send",
+      "method": "POST",
+      "path": "/v1/send-email/",
+      "tag": "messaging",
+      "summary": "Send an email (API-Key only)",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Recipient email addresses."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Subject line."
+          },
+          "body_html": {
+            "type": "string",
+            "description": "HTML body."
+          },
+          "body_text": {
+            "type": "string",
+            "description": "Plain-text body."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["to", "subject"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "featured.list",
+      "method": "GET",
+      "path": "/v1/me/featured/",
+      "tag": "users",
+      "summary": "List featured entities",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": ["forms", "automations", "checkins"],
+            "description": "Required. One of forms, automations, or checkins.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["entity_type"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "description": "Forms | automations | checkins",
+            "nullable": true
+          },
+          "entity_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array<string (uuid)>",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "featured.set",
+      "method": "PUT",
+      "path": "/v1/me/featured/{entity_type}/{entity_uuid}/",
+      "tag": "users",
+      "summary": "Toggle featured",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": ["forms", "automations", "checkins"],
+            "description": "Kind of item.",
+            "x-corsair-in": "path"
+          },
+          "entity_uuid": {
+            "type": "string",
+            "description": "UUID of the form, automation or check-in.",
+            "x-corsair-in": "path"
+          },
+          "featured": {
+            "type": "boolean",
+            "description": "True to feature the item, false to unfeature it."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["entity_type", "entity_uuid", "featured"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "featured.setMany",
+      "method": "POST",
+      "path": "/v1/me/featured/batch/",
+      "tag": "users",
+      "summary": "Batch toggle featured",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": ["forms", "automations", "checkins"],
+            "description": "Kind of item."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entity_uuid": {
+                  "type": "string",
+                  "description": "Item UUID."
+                },
+                "featured": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["entity_uuid", "featured"],
+              "additionalProperties": false
+            },
+            "description": "Items to feature or unfeature."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["entity_type", "items"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "formQuestions.create",
+      "method": "POST",
+      "path": "/v1/forms/{uuid}/questions/",
+      "tag": "forms",
+      "summary": "Add a question to a form",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "type": {
+            "type": "string",
+            "description": "Question type: text, boolean, multiple_choice or numeric."
+          },
+          "label": {
+            "type": "string",
+            "description": "The question as people see it."
+          },
+          "short_question": {
+            "type": "string",
+            "description": "Short title used in reports. Required unless the create call sets generate_short_question."
+          },
+          "is_blocker": {
+            "type": "boolean",
+            "description": "Marks the question as the blocker question."
+          },
+          "options": {
+            "type": "array",
+            "items": {},
+            "description": "Choices for a multiple_choice question."
+          }
+        },
+        "required": ["uuid", "type", "label"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "formQuestions.delete",
+      "method": "DELETE",
+      "path": "/v1/forms/{uuid}/questions/{q_uuid}/delete/",
+      "tag": "forms",
+      "summary": "Delete a form question",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "q_uuid": {
+            "type": "string",
+            "description": "Question UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid", "q_uuid"]
+      }
+    },
+    {
+      "id": "formQuestions.reorder",
+      "method": "PUT",
+      "path": "/v1/forms/{uuid}/questions/reorder/",
+      "tag": "forms",
+      "summary": "Reorder all form questions",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "question_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every question UUID of the item, each once, in the new order."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "question_uuids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "formQuestions.update",
+      "method": "PATCH",
+      "path": "/v1/forms/{uuid}/questions/{q_uuid}/",
+      "tag": "forms",
+      "summary": "Update a form question",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "q_uuid": {
+            "type": "string",
+            "description": "Question UUID.",
+            "x-corsair-in": "path"
+          },
+          "type": {
+            "type": "string",
+            "description": "Question type: text, boolean, multiple_choice or numeric."
+          },
+          "label": {
+            "type": "string",
+            "description": "The question as people see it."
+          },
+          "short_question": {
+            "type": "string",
+            "description": "Short title used in reports. Required unless the create call sets generate_short_question."
+          },
+          "is_blocker": {
+            "type": "boolean",
+            "description": "Marks the question as the blocker question."
+          },
+          "options": {
+            "type": "array",
+            "items": {},
+            "description": "Choices for a multiple_choice question."
+          }
+        },
+        "required": ["uuid", "q_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "formResponses.create",
+      "method": "POST",
+      "path": "/v1/forms/{uuid}/responses/",
+      "tag": "forms",
+      "summary": "Create a form response",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "content": {
+            "type": "object",
+            "properties": {},
+            "description": "Answers keyed by question UUID: strings, booleans, numbers, or arrays for multiple choice.",
+            "additionalProperties": true
+          },
+          "automation": {
+            "type": "boolean",
+            "description": "Submit as an automation: channel notifications show no submitter."
+          },
+          "anonymous": {
+            "type": "boolean",
+            "description": "Submit anonymously: notifications show a random name."
+          },
+          "guest_user": {
+            "type": "object",
+            "properties": {
+              "full_name": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 254
+              }
+            },
+            "description": "External person behind an automation submission (used only with automation true).",
+            "additionalProperties": false
+          },
+          "submission_source": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Provenance label, such as zapier:feedback-sync (up to 512 characters)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "content"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "form": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "content": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "description": "Question UUID → answer value",
+            "nullable": true
+          },
+          "response_completed": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "has_issue": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "blockers_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_anonymous": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "is_dailybot_bot": {
+            "type": "boolean",
+            "description": "True when submitted as automation",
+            "nullable": true
+          },
+          "is_guest_user": {
+            "type": "boolean",
+            "description": "True when guest identity was recorded",
+            "nullable": true
+          },
+          "guest_user": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "{ full_name, email } when guest identity exists"
+          },
+          "submission_source": {
+            "type": "string",
+            "nullable": true,
+            "description": "Provenance label from metadata"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO 8601",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "formResponses.delete",
+      "method": "DELETE",
+      "path": "/v1/forms/{uuid}/responses/{response_uuid}/",
+      "tag": "forms",
+      "summary": "Delete a form response",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "response_uuid": {
+            "type": "string",
+            "description": "Form response UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid", "response_uuid"]
+      }
+    },
+    {
+      "id": "formResponses.get",
+      "method": "GET",
+      "path": "/v1/forms/{uuid}/responses/{response_uuid}/",
+      "tag": "forms",
+      "summary": "Retrieve a form response",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "response_uuid": {
+            "type": "string",
+            "description": "Form response UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid", "response_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "form": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "content": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "current_state": {
+            "type": "string",
+            "nullable": true
+          },
+          "allowed_transitions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "response_completed": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "has_issue": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "blockers_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_anonymous": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "is_dailybot_bot": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "is_guest_user": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "guest_user": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "{ full_name, email }"
+          },
+          "submission_source": {
+            "type": "string",
+            "nullable": true
+          },
+          "flow_status": {
+            "type": "string",
+            "nullable": true,
+            "description": "Approval status: approved, denied, or null (pending/no flow)"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO 8601",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "ISO 8601",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "formResponses.list",
+      "method": "GET",
+      "path": "/v1/forms/{uuid}/responses/",
+      "tag": "forms",
+      "summary": "List form responses",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Return all responses. Requires VIEW_REPORTS permission on the form. Default: false (own responses only).",
+            "x-corsair-in": "query"
+          },
+          "user": {
+            "type": "string",
+            "description": "Filter by specific submitter UUID. Requires VIEW_REPORTS permission. Invalid UUIDs return 400 invalid_user_identifier.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Full-text search across response content, submitter name, and submitter email. Anonymous member identities are not searchable (privacy). Max 256 chars.",
+            "x-corsair-in": "query"
+          },
+          "submission_sources": {
+            "type": "string",
+            "description": "Filter by submission origin. Comma-separated, OR semantics. Values: member, anonymous, automation, public. Requires VIEW_REPORTS permission.",
+            "x-corsair-in": "query"
+          },
+          "submitter_user_ids": {
+            "type": "string",
+            "description": "Filter by submitter UUIDs. Comma-separated (max 50), OR semantics. Requires VIEW_REPORTS permission.",
+            "x-corsair-in": "query"
+          },
+          "flow_status": {
+            "type": "string",
+            "enum": ["pending", "approved", "denied"],
+            "description": "Approval flow status. One of: pending, approved, denied. Silently ignored if the form has no approval flow. Requires VIEW_REPORTS permission.",
+            "x-corsair-in": "query"
+          },
+          "state": {
+            "type": "string",
+            "description": "Workflow state key (e.g. draft, in_review, done). Returns 400 invalid_workflow_state if the form has no workflow.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "type": "string",
+            "enum": ["recent", "oldest"],
+            "description": "Sort direction. One of: recent (newest first), oldest. Default: recent.",
+            "x-corsair-in": "query"
+          },
+          "is_ascend": {
+            "type": "boolean",
+            "description": "When true, equivalent to order=oldest. Default: false.",
+            "x-corsair-in": "query"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Filter by creation date range start. Inclusive, caller's timezone.",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Filter by creation date range end. Inclusive, caller's timezone.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Pagination offset. Default: 0.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size. Default: 25, max: 50.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "formResponses.transition",
+      "method": "POST",
+      "path": "/v1/forms/{uuid}/responses/{response_uuid}/transition/",
+      "tag": "forms",
+      "summary": "Transition a form response state",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "response_uuid": {
+            "type": "string",
+            "description": "Form response UUID.",
+            "x-corsair-in": "path"
+          },
+          "to_state": {
+            "type": "string",
+            "description": "Workflow state to move to (one of the response's allowed_transitions)."
+          },
+          "note": {
+            "type": "string",
+            "description": "Note stored with the transition."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "response_uuid", "to_state"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "form": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "current_state": {
+            "type": "string",
+            "nullable": true
+          },
+          "allowed_transitions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "content": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "ISO 8601",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "formResponses.update",
+      "method": "PATCH",
+      "path": "/v1/forms/{uuid}/responses/{response_uuid}/",
+      "tag": "forms",
+      "summary": "Update a form response",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "response_uuid": {
+            "type": "string",
+            "description": "Form response UUID.",
+            "x-corsair-in": "path"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              },
+              {
+                "type": "array",
+                "items": {}
+              }
+            ],
+            "description": "Answers (keyed by question UUID, as on create)."
+          },
+          "response_completed": {
+            "type": "boolean",
+            "description": "Marks the response complete."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "response_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "form": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "content": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "current_state": {
+            "type": "string",
+            "nullable": true
+          },
+          "allowed_transitions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "response_completed": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "ISO 8601",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "forms.archive",
+      "method": "DELETE",
+      "path": "/v1/forms/{uuid}/archive/",
+      "tag": "forms",
+      "summary": "Archive (deactivate) a form",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid"]
+      }
+    },
+    {
+      "id": "forms.create",
+      "method": "POST",
+      "path": "/v1/forms/create/",
+      "tag": "forms",
+      "summary": "Create a form with inline questions",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "description": "Form name (at least 3 characters)."
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "Question"
+            },
+            "minItems": 1,
+            "description": "At least one question."
+          },
+          "report_channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "description": "Report channel ids; at most 3."
+          },
+          "generate_short_question": {
+            "type": "boolean",
+            "description": "Let Dailybot write each short_question."
+          }
+        },
+        "required": ["name", "questions"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "questions": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "report_channels": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "public_url": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "forms.get",
+      "method": "GET",
+      "path": "/v1/forms/{uuid}/",
+      "tag": "forms",
+      "summary": "Retrieve a form",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "collect_responses_anonymously": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "privacy": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_flow_comments_enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "nullable": true
+          },
+          "is_featured": {
+            "type": "boolean",
+            "description": "Caller-private Featured state",
+            "nullable": true
+          },
+          "questions": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "workflow": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO 8601",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "forms.list",
+      "method": "GET",
+      "path": "/v1/forms/",
+      "tag": "forms",
+      "summary": "List forms",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Case-insensitive search on form name. Matches system forms and user-created forms. Max 200 chars.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "string",
+            "enum": ["all", "public", "approval", "workflow", "archived", "me"],
+            "description": "Scope filter. One of: all, public, approval, workflow, archived. Default: all org forms. Deprecated value: me — use owner_user_ids with your own UUID instead.",
+            "x-corsair-in": "query"
+          },
+          "owner_user_ids": {
+            "type": "string",
+            "description": "Filter by form owner UUIDs. Comma-separated (max 50), OR semantics. ANDs with every other param (search, filter, pagination, ordering). Cross-org UUIDs never match. Replaces the deprecated filter=me.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "type": "string",
+            "enum": ["alphabetical", "recent", "total"],
+            "description": "Sort field. One of: alphabetical, recent, total. Default: recent.",
+            "x-corsair-in": "query"
+          },
+          "is_ascend": {
+            "type": "boolean",
+            "description": "Sort direction. true for ascending, false for descending. Default: false.",
+            "x-corsair-in": "query"
+          },
+          "include": {
+            "type": "string",
+            "description": "Comma-separated list of extra fields to include. Currently supports: questions (returns each form's questions with UUID, label, type, options).",
+            "x-corsair-in": "query"
+          },
+          "include_archived": {
+            "type": "boolean",
+            "description": "When true, includes archived forms in results. Not needed when using filter=archived. Default: false.",
+            "x-corsair-in": "query"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Filter forms created on or after this date. Inclusive, caller's timezone.",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Filter forms created on or before this date. Inclusive, caller's timezone.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Pagination offset. Default: 0.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size. Default: 25, max: 50.",
+            "x-corsair-in": "query"
+          },
+          "labels": {
+            "type": "string",
+            "description": "Comma-separated Label UUIDs (max 50). Returns items that have at least one of the selected Labels (match-any OR within the comma-separated set). Requires Labels entitlement (feature enabled). When list enrichment is temporarily unavailable → 503 dashboard_enrichment_temporarily_unavailable.",
+            "x-corsair-in": "query"
+          },
+          "featured": {
+            "type": "boolean",
+            "description": "Filter by the caller's private Featured state: true or false.",
+            "x-corsair-in": "query"
+          },
+          "prioritize_featured": {
+            "type": "boolean",
+            "description": "When true, Featured rows first; order/is_ascend apply as secondary sort before pagination.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "forms.listOwners",
+      "method": "GET",
+      "path": "/v1/forms/form-owners/",
+      "tag": "forms",
+      "summary": "List form owners",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Case-insensitive search on member name and email. Email is matched server-side for all callers but the email value is only returned to callers with email visibility (admins, managers, team admins).",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Pagination offset. Default: 0.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size. Default: 20, max: 50.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "description": "Array<{ uuid, full_name, image, role, email (conditional; present only for admin/manager/team-admin-scoped callers) }>",
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "forms.setLabels",
+      "method": "POST",
+      "path": "/v1/forms/{uuid}/labels/",
+      "tag": "forms",
+      "summary": "Assign labels to a form",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "label_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The labels the item ends up with (replaces its current labels)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "label_uuids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "nullable": true
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "forms.setLabelsMany",
+      "method": "POST",
+      "path": "/v1/forms/labels/batch/",
+      "tag": "forms",
+      "summary": "Batch assign labels to forms",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Items to change."
+          },
+          "label_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Labels to add, remove or set."
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["add", "remove", "replace"],
+            "description": "add, remove, or replace (sets exactly these labels)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["entity_uuids", "label_uuids", "mode"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "integer",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "forms.updateConfig",
+      "method": "PATCH",
+      "path": "/v1/forms/{uuid}/config/",
+      "tag": "forms",
+      "summary": "Update form configuration",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Form name."
+          },
+          "workflow": {
+            "type": "object",
+            "properties": {},
+            "description": "Response state machine (states and transitions).",
+            "additionalProperties": true
+          },
+          "who_can_edit": {
+            "type": "object",
+            "properties": {},
+            "description": "Who may edit the form; replaces the current audience.",
+            "additionalProperties": true
+          },
+          "report_channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "description": "Report channel ids; replaces the current set (at most 3)."
+          },
+          "allow_public_responses": {
+            "type": "boolean",
+            "description": "Opens the form to anyone with its public link."
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "questions": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "workflow": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "importantDates.create",
+      "method": "POST",
+      "path": "/v1/important-date/",
+      "tag": "important-dates",
+      "summary": "Create an important date (including time off)",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "important_date_type": {
+            "type": "string",
+            "enum": [
+              "time_off",
+              "birthday",
+              "anniversary",
+              "holiday",
+              "reminder",
+              "custom"
+            ],
+            "description": "time_off for PTO or leave; also birthday, anniversary, holiday, reminder or custom."
+          },
+          "name": {
+            "type": "string",
+            "description": "Title shown in Dailybot, such as Vacation."
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Inclusive start date, YYYY-MM-DD."
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Inclusive end date, YYYY-MM-DD (the start date for one day)."
+          },
+          "scope_user": {
+            "type": "boolean",
+            "description": "True attaches the date to user_uuid; false or left out makes it organization-wide."
+          },
+          "user_uuid": {
+            "type": "string",
+            "description": "The member the date belongs to. Required when scope_user is true."
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "description": "Free-form JSON, such as your own calendar event id.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["important_date_type", "name", "start_date", "end_date"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Created entry ID.",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Echo of the title.",
+            "nullable": true
+          },
+          "important_date_type": {
+            "type": "string",
+            "description": "Echo of the type (for time off: `time_off`).",
+            "nullable": true
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Inclusive start date.",
+            "nullable": true
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Inclusive end date.",
+            "nullable": true
+          },
+          "user": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "description": "Small user object when `scope_user` was true; otherwise null.",
+            "nullable": true
+          },
+          "is_specific_date": {
+            "type": "boolean",
+            "description": "Server-set flag for the entry.",
+            "nullable": true
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "description": "Stored metadata, if any.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "importantDates.get",
+      "method": "GET",
+      "path": "/v1/important-date/{uuid}/",
+      "tag": "important-dates",
+      "summary": "Retrieve one important date",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Important-date entry UUID (not a user UUID).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Important-date entry ID.",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Title / label.",
+            "nullable": true
+          },
+          "important_date_type": {
+            "type": "string",
+            "description": "`time_off`|`birthday`|`anniversary`|`holiday`|`reminder`|`custom`.",
+            "nullable": true
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Inclusive start date.",
+            "nullable": true
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Inclusive end date.",
+            "nullable": true
+          },
+          "user": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "description": "User object when scoped to a member; `null` for org-wide dates.",
+            "nullable": true
+          },
+          "is_specific_date": {
+            "type": "boolean",
+            "description": "Whether the entry is a one-off specific date.",
+            "nullable": true
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "description": "Optional free-form metadata.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "importantDates.list",
+      "method": "GET",
+      "path": "/v1/important-date/",
+      "tag": "important-dates",
+      "summary": "List important dates for a user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "User UUID whose dates to list. Required. Resolve members via `GET /v1/users/`.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number (page-number pagination).",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Page size (defaults follow the platform page-number pagination).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "uuid": {
+                      "type": "string",
+                      "description": "Important-date entry ID.",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Title / label of the date entry.",
+                      "nullable": true
+                    },
+                    "important_date_type": {
+                      "type": "string",
+                      "description": "One of: `time_off`, `birthday`, `anniversary`, `holiday`, `reminder`, `custom`.",
+                      "nullable": true
+                    },
+                    "start_date": {
+                      "type": "string",
+                      "description": "Inclusive start date.",
+                      "nullable": true
+                    },
+                    "end_date": {
+                      "type": "string",
+                      "description": "Inclusive end date.",
+                      "nullable": true
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": true,
+                      "description": "Small user object when the date is user-scoped; `null` for organization-wide dates.",
+                      "nullable": true
+                    },
+                    "is_specific_date": {
+                      "type": "boolean",
+                      "description": "Whether the entry is treated as a one-off specific date.",
+                      "nullable": true
+                    },
+                    "metadata": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": true,
+                      "description": "Optional free-form metadata (for example calendar sync IDs).",
+                      "nullable": true
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "description": "Important-date objects for this page (see fields on each row)."
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "invitations.cancel",
+      "method": "DELETE",
+      "path": "/v1/pending-invitations/{id}/",
+      "tag": "invitations",
+      "summary": "Revoke a pending invitation (API-Key only)",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Pending invitation id (an integer).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "invitations.cancelGuest",
+      "method": "DELETE",
+      "path": "/v1/pending-invitations/guests/{id}/",
+      "tag": "invitations",
+      "summary": "Cancel a pending guest invitation",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Pending guest invitation id (an integer).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "invitations.create",
+      "method": "POST",
+      "path": "/v1/invite-user/",
+      "tag": "invitations",
+      "summary": "Invite users (API-Key only)",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "users_identifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "description": "Emails (or chat-platform ids) of the people to invite; at most 100."
+          },
+          "is_guest_account_invite": {
+            "type": "boolean",
+            "description": "Invite them as guests."
+          },
+          "joinable_team_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Teams they join on accepting."
+          },
+          "joinable_followup_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Check-ins they join on accepting."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["users_identifiers"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "invitations.get",
+      "method": "GET",
+      "path": "/v1/pending-invitations/{id}/",
+      "tag": "invitations",
+      "summary": "Retrieve a pending invitation (API-Key only)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Pending invitation id (an integer).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "invitations.getGuest",
+      "method": "GET",
+      "path": "/v1/pending-invitations/guests/{id}/",
+      "tag": "invitations",
+      "summary": "Get a pending guest invitation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Pending guest invitation id (an integer).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "invitations.list",
+      "method": "GET",
+      "path": "/v1/pending-invitations/",
+      "tag": "invitations",
+      "summary": "List pending invitations (API-Key only)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Page"
+      }
+    },
+    {
+      "id": "invitations.listAll",
+      "method": "GET",
+      "path": "/v1/pending-invitations/all/",
+      "tag": "invitations",
+      "summary": "List all pending invitations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Page"
+      }
+    },
+    {
+      "id": "invitations.listGuests",
+      "method": "GET",
+      "path": "/v1/pending-invitations/guests/",
+      "tag": "invitations",
+      "summary": "List pending guest invitations (API-Key only)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "kudos.boost",
+      "method": "POST",
+      "path": "/v1/kudos/{id}/boost/",
+      "tag": "kudos",
+      "summary": "Boost a kudo",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Kudo id (UUID).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "boosts": {
+            "type": "integer",
+            "nullable": true
+          },
+          "boosted_by": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "kudos.give",
+      "method": "POST",
+      "path": "/v1/kudos/",
+      "tag": "kudos",
+      "summary": "Give kudos",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "receivers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "User UUIDs, emails or external ids. Required unless users_receivers or teams_receivers is set."
+          },
+          "users_receivers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "User UUIDs."
+          },
+          "teams_receivers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Team UUIDs; every active member receives it."
+          },
+          "content": {
+            "type": "string",
+            "description": "Kudo message (HTML-safe)."
+          },
+          "is_anonymous": {
+            "type": "boolean",
+            "description": "Hide the sender."
+          },
+          "by_dailybot": {
+            "type": "boolean",
+            "description": "Send as Dailybot. Ignored for CLI tokens."
+          },
+          "company_value": {
+            "type": "string",
+            "description": "Company value UUID to attach."
+          },
+          "send_as_user": {
+            "type": "string",
+            "description": "Admin only: UUID of the member who gives the kudo."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "kudos.list",
+      "method": "GET",
+      "path": "/v1/kudos/",
+      "tag": "kudos",
+      "summary": "List kudos",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "enum": ["kudos_received", "kudos_given"],
+            "description": "Filter type: kudos_received or kudos_given (case-insensitive). Invalid values return 400 invalid_kudos_filter.",
+            "x-corsair-in": "query"
+          },
+          "sender_uuid": {
+            "type": "string",
+            "description": "Filter to kudos sent by a specific user.",
+            "x-corsair-in": "query"
+          },
+          "receiver_uuid": {
+            "type": "string",
+            "description": "Filter to kudos received by a specific user.",
+            "x-corsair-in": "query"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Inclusive start date (caller's timezone). Also accepted: date_start, date_from.",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Case-insensitive substring search on the kudos message. Max 256 chars.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number (1-indexed). Default: 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page. Default: 50, max: 200. Alias: limit.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "kudos.listOrganization",
+      "method": "GET",
+      "path": "/v1/kudos/organization/",
+      "tag": "kudos",
+      "summary": "List all kudos in the organization (admin only)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "enum": ["kudos_received", "kudos_given"],
+            "description": "Filter type: 'kudos_received' or 'kudos_given' (case-insensitive). Invalid values return 400 invalid_kudos_filter.",
+            "x-corsair-in": "query"
+          },
+          "sender_uuid": {
+            "type": "string",
+            "description": "Filter by sender (user who gave the kudo). Must be a valid UUID v4 or the request returns 400 invalid_sender_uuid.",
+            "x-corsair-in": "query"
+          },
+          "receiver_uuid": {
+            "type": "string",
+            "description": "Filter by receiver (user who received the kudo). Must be a valid UUID v4 or the request returns 400 invalid_receiver_uuid.",
+            "x-corsair-in": "query"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Timezone-aware inclusive start date (caller's timezone). Preferred over the legacy date_start.",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Timezone-aware inclusive end date, 23:59:59 in caller's timezone. Preferred over the legacy date_end.",
+            "x-corsair-in": "query"
+          },
+          "date_start": {
+            "type": "string",
+            "description": "Legacy naive-day start filter (always available). Stacks with start_date if both are provided.",
+            "x-corsair-in": "query"
+          },
+          "date_end": {
+            "type": "string",
+            "description": "Legacy naive-day end filter (always available). Stacks with end_date if both are provided.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Case-insensitive substring match on kudos content. Max 256 chars.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number (1-indexed). Default: 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page. Default: 25, max: 100. Alias: limit.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Offset-based pagination (accepted for backward compatibility).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "kudos.wallOfFame",
+      "method": "GET",
+      "path": "/v1/kudos/wall-of-fame/",
+      "tag": "kudos",
+      "summary": "Wall of fame leaderboard",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": ["week", "month", "quarter", "year", "all_time"],
+            "description": "Default: month.",
+            "x-corsair-in": "query"
+          },
+          "team_uuid": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number (1-indexed). Default: 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page. Default: 50, max: 200. Alias: limit.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Page"
+      }
+    },
+    {
+      "id": "labels.archive",
+      "method": "POST",
+      "path": "/v1/labels/{label_uuid}/archive/",
+      "tag": "labels",
+      "summary": "Archive a label",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "label_uuid": {
+            "type": "string",
+            "description": "Label UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["label_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "labels.create",
+      "method": "POST",
+      "path": "/v1/labels/",
+      "tag": "labels",
+      "summary": "Create a label",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Label name, unique per organization (case-insensitive)."
+          },
+          "color": {
+            "type": "string",
+            "description": "Hex color such as #4F46E5; a system color when left out."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Label description."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "usage": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "permissions": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "labels.delete",
+      "method": "DELETE",
+      "path": "/v1/labels/{label_uuid}/",
+      "tag": "labels",
+      "summary": "Hard-delete a label",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "label_uuid": {
+            "type": "string",
+            "description": "Label UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["label_uuid"]
+      }
+    },
+    {
+      "id": "labels.get",
+      "method": "GET",
+      "path": "/v1/labels/{label_uuid}/",
+      "tag": "labels",
+      "summary": "Retrieve a label",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "label_uuid": {
+            "type": "string",
+            "description": "Label UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["label_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "usage": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "created_by": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "last_applied_at": {
+            "type": "string",
+            "nullable": true,
+            "description": "String (ISO 8601) | null"
+          },
+          "permissions": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "labels.getEntitlement",
+      "method": "GET",
+      "path": "/v1/labels/entitlement/",
+      "tag": "labels",
+      "summary": "Labels entitlement",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "entitled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "feature": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Feature_not_enabled | guest_not_allowed | organization_"
+          },
+          "is_guest": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "can_create": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "can_manage_all": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "can_hard_delete": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "can_manage": {
+            "type": "boolean",
+            "description": "Same as can_create when entitled",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "labels.list",
+      "method": "GET",
+      "path": "/v1/labels/",
+      "tag": "labels",
+      "summary": "List organization labels",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Case-insensitive substring on label name.",
+            "x-corsair-in": "query"
+          },
+          "owner_user_ids": {
+            "type": "string",
+            "description": "Filter by creator UUIDs (max 50).",
+            "x-corsair-in": "query"
+          },
+          "is_archived": {
+            "type": "boolean",
+            "description": "When true, list archived labels. Default false.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "type": "string",
+            "enum": ["name", "usage", "last_applied_at", "created_at"],
+            "description": "Sort field: name, usage, last_applied_at, created_at. Default name.",
+            "x-corsair-in": "query"
+          },
+          "is_ascend": {
+            "type": "boolean",
+            "description": "Sort direction. Default ascending for name.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size. Default 20, min 1, max 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Pagination offset. Default 0.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "labels.listItems",
+      "method": "GET",
+      "path": "/v1/labels/{label_uuid}/items/",
+      "tag": "labels",
+      "summary": "List items with a label",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "label_uuid": {
+            "type": "string",
+            "description": "Label UUID.",
+            "x-corsair-in": "path"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["forms", "automations", "checkins"],
+            "description": "Filter by item type: forms, automations, checkins.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Case-insensitive search on item name.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size. Default 20, max 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Pagination offset.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["label_uuid"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "labels.update",
+      "method": "PATCH",
+      "path": "/v1/labels/{label_uuid}/",
+      "tag": "labels",
+      "summary": "Update a label",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "label_uuid": {
+            "type": "string",
+            "description": "Label UUID.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Label name, unique per organization (case-insensitive)."
+          },
+          "color": {
+            "type": "string",
+            "description": "Hex color such as #4F46E5; a system color when left out."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Label description."
+          },
+          "is_archived": {
+            "type": "boolean",
+            "description": "Archive or restore the label."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["label_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "usage": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "me.get",
+      "method": "GET",
+      "path": "/v1/me/",
+      "tag": "users",
+      "summary": "Current authenticated identity",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "include_email": {
+            "type": "boolean",
+            "description": "Include email in response. Default false.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Your user UUID.",
+            "nullable": true
+          },
+          "full_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "description": "Your role, such as admin, manager or member.",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "bot_enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true
+          },
+          "occupation": {
+            "type": "string",
+            "nullable": true
+          },
+          "birth_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "chat_platform_data": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "work_days": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Working days, 1 (Monday) to 7.",
+            "nullable": true
+          },
+          "timeoff_start": {
+            "type": "string",
+            "nullable": true
+          },
+          "timeoff_end": {
+            "type": "string",
+            "nullable": true
+          },
+          "hour_init_work": {
+            "type": "string",
+            "nullable": true
+          },
+          "hour_end_work": {
+            "type": "string",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "platform": {
+            "type": "string",
+            "description": "Chat platform.",
+            "nullable": true
+          },
+          "organization": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "user": {
+            "type": "string",
+            "nullable": true
+          },
+          "organization_uuid": {
+            "type": "string",
+            "description": "Your organization UUID (organization.get uuid).",
+            "nullable": true
+          },
+          "organization_name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "messages.send",
+      "method": "POST",
+      "path": "/v1/send-message/",
+      "tag": "messaging",
+      "summary": "Send a bot message",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "target_users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "User UUIDs, emails or external ids. At least one of target_users, target_channels or target_teams."
+          },
+          "target_channels": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Channel id."
+                    },
+                    "channel_type": {
+                      "type": "string"
+                    },
+                    "thread": {
+                      "type": "string",
+                      "description": "Parent message timestamp or id to reply in its thread."
+                    }
+                  },
+                  "required": ["id"],
+                  "additionalProperties": true
+                }
+              ]
+            },
+            "description": "Channel ids, or {id, channel_type?, thread?} objects."
+          },
+          "target_teams": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Team UUIDs; every member receives it."
+          },
+          "skip_users_on_time_off": {
+            "type": "boolean",
+            "description": "Skip people on time off."
+          },
+          "message": {
+            "type": "string",
+            "description": "Text (or a small HTML-safe subset). Required unless messages is set."
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "description": "Platform-specific payloads. Required unless message is set."
+          },
+          "image_url": {
+            "type": "string",
+            "description": "HTTPS image URL to attach."
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "description": "Echoed in callback bodies.",
+            "additionalProperties": true
+          },
+          "bot_message_id": {
+            "type": "string",
+            "description": "Id from an earlier send: re-sending it within 72 hours edits that message."
+          },
+          "thread_responses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": ["message"],
+              "additionalProperties": false
+            },
+            "maxItems": 10,
+            "description": "Up to 10 replies posted under the message."
+          },
+          "send_as_user": {
+            "type": "string",
+            "description": "Slack, admin only: UUID of the member whose name and avatar the message uses."
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Text on the button (up to 40 characters)."
+                },
+                "label_after_click": {
+                  "type": "string",
+                  "description": "Replaces label after the click (up to 40 characters)."
+                },
+                "button_type": {
+                  "type": "string",
+                  "enum": ["link", "interactive"],
+                  "description": "`link` opens url; `interactive` runs one callback."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "HTTPS URL a link button opens. Required for link buttons."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "Echoed in the click callback (up to 2000 characters). Required for interactive buttons."
+                },
+                "callback_url": {
+                  "type": "string",
+                  "description": "HTTPS URL Dailybot POSTs a signed button_click (and modal_submit) event to."
+                },
+                "modal_body": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "description": "Modal title."
+                    },
+                    "submit_label": {
+                      "type": "string",
+                      "description": "Submit button label; \"Submit\" by default."
+                    },
+                    "blocks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": ["text", "input", "divider"],
+                            "description": "Block kind."
+                          },
+                          "text": {
+                            "type": "string",
+                            "description": "Display text (text blocks)."
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Field name (input blocks): lowercase letters, digits and underscores."
+                          },
+                          "label": {
+                            "type": "string",
+                            "description": "Field label (input blocks)."
+                          },
+                          "multiline": {
+                            "type": "boolean"
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "placeholder": {
+                            "type": "string"
+                          },
+                          "max_length": {
+                            "type": "integer"
+                          },
+                          "default": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["type"],
+                        "additionalProperties": true
+                      },
+                      "description": "1 to 10 blocks."
+                    }
+                  },
+                  "required": ["title", "blocks"],
+                  "description": "Opens a modal on click; pairs with callback_url or callback_workflow.",
+                  "additionalProperties": true
+                },
+                "callback_form": {
+                  "type": "string",
+                  "description": "Form UUID to open (internal callback)."
+                },
+                "callback_command": {
+                  "type": "string",
+                  "description": "A Dailybot command run as the clicker (internal callback)."
+                },
+                "callback_prompt": {
+                  "type": "string",
+                  "description": "An AI prompt run as the clicker, using their quota (internal callback)."
+                },
+                "callback_workflow": {
+                  "type": "string",
+                  "description": "UUID of an active api_trigger workflow to fire (internal callback)."
+                },
+                "response": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Auto-reply shown to the clicker."
+                    },
+                    "buttons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {},
+                        "additionalProperties": true
+                      },
+                      "description": "Nested buttons, same shape."
+                    },
+                    "replace_original": {
+                      "type": "boolean",
+                      "description": "Replace the source message."
+                    },
+                    "ephemeral": {
+                      "type": "boolean",
+                      "description": "Slack only."
+                    }
+                  },
+                  "required": ["message"],
+                  "description": "Auto-reply shown to the clicker.",
+                  "additionalProperties": true
+                },
+                "callback_auth": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["bearer", "basic", "custom_header"]
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "type": "string"
+                    },
+                    "password": {
+                      "type": "string"
+                    },
+                    "header_name": {
+                      "type": "string"
+                    },
+                    "header_value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["type"],
+                  "description": "Static credentials added to the callback POST (only with callback_url). Write-only.",
+                  "additionalProperties": false
+                },
+                "destroy_button": {
+                  "type": "boolean",
+                  "description": "Default true. False keeps the button clickable."
+                },
+                "platform_settings": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Legacy per-platform overrides.",
+                  "additionalProperties": true
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Free-form opaque payload.",
+                  "additionalProperties": true
+                }
+              },
+              "required": ["label", "button_type"],
+              "description": "A message button. The five callback_* fields are mutually exclusive.",
+              "additionalProperties": false
+            },
+            "maxItems": 25,
+            "description": "Up to 25 buttons."
+          },
+          "platform_settings": {
+            "type": "object",
+            "properties": {
+              "bot_username": {
+                "type": "string"
+              },
+              "bot_icon_url": {
+                "type": "string"
+              },
+              "bot_icon_emoji": {
+                "type": "string"
+              },
+              "is_ephemeral": {
+                "type": "boolean",
+                "description": "With target_users: visible only to them (Slack)."
+              }
+            },
+            "description": "Slack-only identity and ephemeral overrides.",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "bot_message_id": {
+            "type": "string",
+            "description": "The ID you sent, or a server-generated `$db/<uuid>`. Reuse within 72h to edit.",
+            "nullable": true
+          },
+          "thread_responses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of thread replies (only when `thread_responses` was sent). Each can be edited the same way as `bot_message_id`.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "mood.list",
+      "method": "GET",
+      "path": "/v1/mood/track/",
+      "tag": "mood",
+      "summary": "List mood scores",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user_uuid": {
+            "type": "string",
+            "description": "Only this user's entries.",
+            "x-corsair-in": "query"
+          },
+          "date_start": {
+            "type": "string",
+            "description": "Start date, YYYY-MM-DD.",
+            "x-corsair-in": "query"
+          },
+          "date_end": {
+            "type": "string",
+            "description": "End date, YYYY-MM-DD.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of results; 250 by default and at most.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Pagination offset.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Page"
+      }
+    },
+    {
+      "id": "mood.track",
+      "method": "POST",
+      "path": "/v1/mood/track/",
+      "tag": "mood",
+      "summary": "Track mood entry",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Mood from 1 (very low) to 5 (excellent)."
+          },
+          "note": {
+            "type": "string",
+            "description": "Note about the mood."
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD; today when left out."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["score"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "organization.get",
+      "method": "GET",
+      "path": "/v1/organization/",
+      "tag": "organization",
+      "summary": "Current organization",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "nullable": true
+          },
+          "platform": {
+            "type": "string",
+            "description": "Chat platform.",
+            "nullable": true
+          },
+          "chat_platform_data": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "supported_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "has_email_password_enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "uuid": {
+            "nullable": true
+          },
+          "name": {
+            "nullable": true
+          },
+          "slug": {
+            "nullable": true
+          },
+          "plan": {
+            "nullable": true
+          },
+          "chat_platform": {
+            "nullable": true
+          },
+          "timezone": {
+            "nullable": true
+          },
+          "language": {
+            "nullable": true
+          },
+          "daily_reports_enabled": {
+            "nullable": true
+          },
+          "kudos_enabled": {
+            "nullable": true
+          },
+          "mood_enabled": {
+            "nullable": true
+          },
+          "created_at": {
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "reportChannels.list",
+      "method": "GET",
+      "path": "/v1/report-channels/",
+      "tag": "report-channels",
+      "summary": "List available report channels",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Prefix filter by channel name",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max channels to return",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "channels": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          },
+          "total": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "savedViews.create",
+      "method": "POST",
+      "path": "/v1/me/saved-views/",
+      "tag": "users",
+      "summary": "Create saved view",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "surface": {
+            "type": "string",
+            "enum": ["forms_home", "workflows_home", "followups_home"],
+            "description": "Dashboard surface."
+          },
+          "name": {
+            "type": "string",
+            "description": "View name."
+          },
+          "schema_version": {
+            "type": "integer",
+            "description": "Filter schema version; 1."
+          },
+          "filters": {
+            "type": "object",
+            "properties": {},
+            "description": "The filters to save.",
+            "additionalProperties": true
+          },
+          "payload": {
+            "type": "object",
+            "properties": {},
+            "description": "Legacy name for filters; filters wins when both are sent.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["surface", "name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "savedViews.delete",
+      "method": "DELETE",
+      "path": "/v1/me/saved-views/{view_uuid}/",
+      "tag": "users",
+      "summary": "Delete saved view",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "view_uuid": {
+            "type": "string",
+            "description": "Saved view UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["view_uuid"]
+      }
+    },
+    {
+      "id": "savedViews.get",
+      "method": "GET",
+      "path": "/v1/me/saved-views/{view_uuid}/",
+      "tag": "users",
+      "summary": "Retrieve saved view",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "view_uuid": {
+            "type": "string",
+            "description": "Saved view UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["view_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Uuid",
+            "nullable": true
+          },
+          "surface": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "schema_version": {
+            "type": "integer",
+            "nullable": true
+          },
+          "filters": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO-8601",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "ISO-8601",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "savedViews.list",
+      "method": "GET",
+      "path": "/v1/me/saved-views/",
+      "tag": "users",
+      "summary": "List saved views",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "surface": {
+            "type": "string",
+            "enum": ["forms_home", "workflows_home", "followups_home"],
+            "description": "Filter by surface.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "savedViews.update",
+      "method": "PATCH",
+      "path": "/v1/me/saved-views/{view_uuid}/",
+      "tag": "users",
+      "summary": "Update saved view",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "view_uuid": {
+            "type": "string",
+            "description": "Saved view UUID.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "View name."
+          },
+          "filters": {
+            "type": "object",
+            "properties": {},
+            "description": "The filters to save.",
+            "additionalProperties": true
+          },
+          "payload": {
+            "type": "object",
+            "properties": {},
+            "description": "Legacy name for filters; filters wins when both are sent.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["view_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "teamMembers.add",
+      "method": "POST",
+      "path": "/v1/teams/{team_uuid}/member/",
+      "tag": "teams",
+      "summary": "Add a member to a team",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "team_uuid": {
+            "type": "string",
+            "description": "Team UUID.",
+            "x-corsair-in": "path"
+          },
+          "user_uuid": {
+            "type": "string",
+            "description": "UUID of the user to add."
+          },
+          "role": {
+            "type": "string",
+            "enum": ["member", "lead"],
+            "description": "Role in the team; member by default."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["team_uuid", "user_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "teamMembers.get",
+      "method": "GET",
+      "path": "/v1/teams/{team_uuid}/member/{user_uuid}/",
+      "tag": "teams",
+      "summary": "Retrieve a team member",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "team_uuid": {
+            "type": "string",
+            "description": "Team UUID.",
+            "x-corsair-in": "path"
+          },
+          "user_uuid": {
+            "type": "string",
+            "description": "User UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["team_uuid", "user_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "teamMembers.list",
+      "method": "GET",
+      "path": "/v1/teams/{team_uuid}/members/",
+      "tag": "teams",
+      "summary": "List members of a team",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "team_uuid": {
+            "type": "string",
+            "description": "Team UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["team_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "teamMembers.remove",
+      "method": "DELETE",
+      "path": "/v1/teams/{team_uuid}/member/{user_uuid}/",
+      "tag": "teams",
+      "summary": "Remove a team member",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "team_uuid": {
+            "type": "string",
+            "description": "Team UUID.",
+            "x-corsair-in": "path"
+          },
+          "user_uuid": {
+            "type": "string",
+            "description": "User UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["team_uuid", "user_uuid"]
+      }
+    },
+    {
+      "id": "teams.get",
+      "method": "GET",
+      "path": "/v1/teams/{uuid}/",
+      "tag": "teams",
+      "summary": "Retrieve a team",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Team UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "teams.list",
+      "method": "GET",
+      "path": "/v1/teams/",
+      "tag": "teams",
+      "summary": "List teams",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "Number of results; 250 by default.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Pagination offset.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Page"
+      }
+    },
+    {
+      "id": "templates.get",
+      "method": "GET",
+      "path": "/v1/templates/{id}/",
+      "tag": "templates",
+      "summary": "Retrieve a template",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Template UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "templates.list",
+      "method": "GET",
+      "path": "/v1/templates/",
+      "tag": "templates",
+      "summary": "List templates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "render_special_vars": {
+            "type": "boolean",
+            "description": "Render placeholders inline.",
+            "x-corsair-in": "query"
+          },
+          "followup_id": {
+            "type": "string",
+            "description": "Only templates for this check-in.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Page"
+      }
+    },
+    {
+      "id": "users.get",
+      "method": "GET",
+      "path": "/v1/users/{uuid}/",
+      "tag": "users",
+      "summary": "Retrieve a user by UUID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "User UUID.",
+            "x-corsair-in": "path"
+          },
+          "include_email": {
+            "type": "boolean",
+            "description": "Include the email field.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.list",
+      "method": "GET",
+      "path": "/v1/users/",
+      "tag": "users",
+      "summary": "List organization members",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Filter by name, email, or external ID (case-insensitive).",
+            "x-corsair-in": "query"
+          },
+          "only_active": {
+            "type": "boolean",
+            "description": "If set, return only active users.",
+            "x-corsair-in": "query"
+          },
+          "include_email": {
+            "type": "boolean",
+            "description": "Include email in each user object.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number (page-number pagination).",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Page size (default 20, max 100).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Page"
+      }
+    },
+    {
+      "id": "users.update",
+      "method": "PATCH",
+      "path": "/v1/users/{uuid}/",
+      "tag": "users",
+      "summary": "Update a user",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "User UUID.",
+            "x-corsair-in": "path"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "User's first name."
+          },
+          "last_name": {
+            "type": "string",
+            "description": "User's last name."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone such as America/New_York."
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {},
+            "description": "Custom key-value metadata for the user.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "webhookSubscriptions.create",
+      "method": "POST",
+      "path": "/v1/webhook-subscription/",
+      "tag": "webhooks",
+      "summary": "Create a webhook subscription (API-Key only)",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "HTTPS URL that receives the events."
+          },
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Event types, such as FOLLOWUPS_DAILY_FINISHED or FORMS_RESPONSE_CREATED."
+          }
+        },
+        "required": ["url", "subscriptions"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "webhookSubscriptions.sendSample",
+      "method": "POST",
+      "path": "/v1/webhook-subscription/sample/",
+      "tag": "webhooks",
+      "summary": "Deliver a sample event (API-Key only)",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "description": "Event type to send a sample of, such as FORMS_RESPONSE_CREATED."
+          },
+          "url": {
+            "type": "string",
+            "description": "HTTPS URL that receives the sample."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["event_type", "url"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.create",
+      "method": "POST",
+      "path": "/v1/workflows/",
+      "tag": "workflows",
+      "summary": "Create a workflow (API-Key only)",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Workflow name."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it runs; true by default."
+          },
+          "trigger_type": {
+            "type": "string",
+            "description": "api_trigger (fired by workflows.trigger or a button), event, schedule or manual."
+          },
+          "trigger_config": {
+            "type": "object",
+            "properties": {},
+            "description": "Trigger settings; depends on trigger_type ({} for api_trigger).",
+            "additionalProperties": true
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "description": "Steps to run, such as {type: \"send_message\", target_type, target_uuid, message}."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name", "trigger_type", "trigger_config", "actions"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.delete",
+      "method": "DELETE",
+      "path": "/v1/workflows/{uuid}/",
+      "tag": "workflows",
+      "summary": "Delete a workflow (API-Key only)",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Workflow UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid"]
+      }
+    },
+    {
+      "id": "workflows.duplicate",
+      "method": "POST",
+      "path": "/v1/workflows/{uuid}/duplicate/",
+      "tag": "workflows",
+      "summary": "Duplicate a workflow",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Workflow UUID.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the copy."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.get",
+      "method": "GET",
+      "path": "/v1/workflows/{uuid}/",
+      "tag": "workflows",
+      "summary": "Retrieve a workflow",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Workflow UUID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.list",
+      "method": "GET",
+      "path": "/v1/workflows/",
+      "tag": "workflows",
+      "summary": "List workflows (plan-gated)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Case-insensitive substring search on workflow name. Max 256 chars.",
+            "x-corsair-in": "query"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Inclusive start date (caller's timezone). Also accepted: date_start, date_from.",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number (1-indexed). Default: 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page. Default: 25, max: 100. Alias: limit.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Offset-based pagination (accepted for backward compatibility).",
+            "x-corsair-in": "query"
+          },
+          "labels": {
+            "type": "string",
+            "description": "Comma-separated Label UUIDs (max 50). Returns items that have at least one of the selected Labels (match-any OR within the comma-separated set). Requires Labels entitlement (feature enabled). When list enrichment is temporarily unavailable → 503 dashboard_enrichment_temporarily_unavailable.",
+            "x-corsair-in": "query"
+          },
+          "featured": {
+            "type": "boolean",
+            "description": "Filter by caller's private Featured state: true or false.",
+            "x-corsair-in": "query"
+          },
+          "prioritize_featured": {
+            "type": "boolean",
+            "description": "When true, Featured rows first before pagination.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "Page"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true
+                },
+                "nullable": true
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflows.listExecutionLogs",
+      "method": "GET",
+      "path": "/v1/workflows/{uuid}/execution_logs/",
+      "tag": "workflows",
+      "summary": "List workflow runs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Workflow UUID.",
+            "x-corsair-in": "path"
+          },
+          "date_start": {
+            "type": "string",
+            "description": "Start date, YYYY-MM-DD.",
+            "x-corsair-in": "query"
+          },
+          "date_end": {
+            "type": "string",
+            "description": "End date, YYYY-MM-DD.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["success", "failure", "pending"],
+            "description": "success, failure or pending.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of results; 50 by default.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["uuid"]
+      },
+      "output": {
+        "$ref": "Page"
+      }
+    },
+    {
+      "id": "workflows.setLabels",
+      "method": "POST",
+      "path": "/v1/workflows/{uuid}/labels/",
+      "tag": "workflows",
+      "summary": "Assign labels to a workflow",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Workflow UUID.",
+            "x-corsair-in": "path"
+          },
+          "label_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The labels the item ends up with (replaces its current labels)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "label_uuids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "nullable": true
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.setLabelsMany",
+      "method": "POST",
+      "path": "/v1/workflows/labels/batch/",
+      "tag": "workflows",
+      "summary": "Batch assign labels to workflows",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "entity_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Items to change."
+          },
+          "label_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Labels to add, remove or set."
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["add", "remove", "replace"],
+            "description": "add, remove, or replace (sets exactly these labels)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["entity_uuids", "label_uuids", "mode"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "integer",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.trigger",
+      "method": "POST",
+      "path": "/v1/workflows/{uuid}/trigger/",
+      "tag": "workflows",
+      "summary": "Trigger an active api_trigger workflow",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Workflow UUID.",
+            "x-corsair-in": "path"
+          },
+          "payload": {
+            "type": "object",
+            "properties": {},
+            "description": "Free-form JSON (up to 8 KiB) the steps read as {{trigger.body.*}}.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "description": "Human-readable acceptance message",
+            "nullable": true
+          },
+          "workflow_uuid": {
+            "type": "string",
+            "description": "Uuid; the triggered workflow",
+            "nullable": true
+          },
+          "queued": {
+            "type": "boolean",
+            "description": "Always true on 202; the run is queued, not executed inline",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.update",
+      "method": "PATCH",
+      "path": "/v1/workflows/{uuid}/",
+      "tag": "workflows",
+      "summary": "Update a workflow (API-Key only)",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Workflow UUID.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Workflow name."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Whether it runs."
+          },
+          "trigger_type": {
+            "type": "string",
+            "description": "Trigger type."
+          },
+          "trigger_config": {
+            "type": "object",
+            "properties": {},
+            "description": "Trigger settings.",
+            "additionalProperties": true
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": true
+            },
+            "description": "Steps to run; replaces the current list."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    }
+  ],
+  "definitions": {
+    "Page": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Total number of matching items across all pages."
+        },
+        "next": {
+          "type": "string",
+          "nullable": true,
+          "description": "URL of the next page, or null on the last page."
+        },
+        "previous": {
+          "type": "string",
+          "nullable": true,
+          "description": "URL of the previous page, or null on the first page."
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true
+          },
+          "description": "The items on this page."
+        }
+      },
+      "description": "A page of results.",
+      "additionalProperties": true
+    },
+    "Question": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Question type: text, boolean, multiple_choice or numeric."
+        },
+        "label": {
+          "type": "string",
+          "description": "The question as people see it."
+        },
+        "short_question": {
+          "type": "string",
+          "description": "Short title used in reports. Required unless the create call sets generate_short_question."
+        },
+        "is_blocker": {
+          "type": "boolean",
+          "description": "Marks the question as the blocker question."
+        },
+        "options": {
+          "type": "array",
+          "items": {},
+          "description": "Choices for a multiple_choice question."
+        }
+      },
+      "required": ["type", "label"],
+      "description": "A check-in or form question. Dailybot also takes logic and variations here.",
+      "additionalProperties": true
+    }
+  }
+}

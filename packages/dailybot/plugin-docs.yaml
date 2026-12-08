@@ -1,0 +1,249 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Dailybot's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Dailybot
+domain: dailybot.com
+description: "Run Dailybot check-ins and forms, read and give kudos, manage workflows and labels, send bot messages and post agent reports (111 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Create an API key on Dailybot's **Settings > Integrations > API keys** page and store it as `api_key` (or pass `key`); every request sends it in the `X-API-KEY` header. A key acts as its owner, with the owner's role. Dailybot: "API keys require a paid Dailybot plan." The exception is the agent key an agent gets from Dailybot's self-registration (`POST /v1/agent/register/`): it works on every plan, free included, but only on the agent operations (agent reports, health and messages, the claim link), `me.get`, `organization.get`, `checkins.listPending` and `emails.send`; everything else answers 403 `plan_upgrade_required`. Free plans also cap agent reports at 50 and emails at 20 per organization per day.
+
+  The `key` and `webhookSecret` options apply to the default tenant only; every other tenant uses its stored `api_key` and `webhook_signature`.
+
+  Lists page with `page` and `page_size` (or `limit` and `offset` where the operation says so) and return `{count, next, previous, results}`. Dailybot rate-limits per key, per hour and per family of routes; above the limit it answers 429 with `Retry-After`, which the client honors.
+
+  Left out: the Plan (Beta) routes under `/v1/plan/` (Dailybot: "Beta... may change before general availability"), the commands platform (`/v1/platform/*`, which needs an exchange token minted per command run), OAuth 2 and the CLI's own sign-in routes, agent self-registration and claiming (anonymous or web-session calls), the deprecated `GET /v1/followups/`, and three routes the pages give no body for (`PATCH /v1/users/{uuid}/update-metadata/`, `PATCH /v1/teams/{team_uuid}/member/{user_uuid}/`, `PUT /v1/pending-invitations/{id}/`).
+
+  Webhooks: a `callback_url` button on `messages.send` makes Dailybot POST a signed `button_click` event when someone clicks it, and a `modal_submit` event when a button's modal is submitted. Each POST carries `X-Dailybot-Signature: t=<unix>, v1=<hex>`, an HMAC-SHA256 of `<t>.<raw body>` keyed with the organization's callback signing secret (base64url; ask your Dailybot admin, the API never returns it). Store it as `webhook_signature` (or pass `webhookSecret`); `buttons.clicked` and `modals.submitted` refuse a bad signature or a timestamp more than five minutes off. A callback names its Dailybot organization (`organization.id`) but no Corsair tenant. Store the organization's `uuid` from `organization.get` as `organization_id` and each callback goes to the tenant that stored it; or point each tenant's buttons at a `callback_url` ending in `?tenantId=<tenant id>`. A callback that matches neither runs as the default tenant, whose secret refuses another organization's signature. This works with `processWebhook` (self-hosted); delivery through Hub needs Hub support. Dailybot's event subscriptions (`X-BEARER` token) and agent webhooks (`X-Webhook-Secret`) send a static secret instead of a signature and are not wired in.
+examples:
+  read:
+    path: checkins.list
+    title: List check-ins
+    args: {"search": "standup", "include_summary": false, "page_size": 50}
+  write:
+    path: agentReports.create
+    title: Post an agent report
+    args: {"agent_name": "release-bot", "content": "Released billing-api 2.4.0 to production.", "is_milestone": true}
+apiExamples:
+  agentClaim.getLink:
+    args: {}
+  agentEmails.send:
+    args: {"agent_name": "release-bot", "to": ["ops@acme.example"], "subject": "billing-api 2.4.0 released", "body_html": "<p>Deployed to production; all 142 tests passing.</p>"}
+  agentHealth.get:
+    args: {"agent_name": "release-bot"}
+  agentHealth.report:
+    args: {"agent_name": "release-bot", "ok": true, "message": "Processing the release queue, 3 items left."}
+  agentMessages.list:
+    args: {"agent_name": "release-bot", "delivered": false}
+  agentMessages.markRead:
+    args: {"message_ids": ["9c3e5a7c-1d4f-4b6d-8a0e-2c4e6a8c0e28"]}
+  agentMessages.send:
+    args: {"agent_name": "release-bot", "content": "Hold the release until the audit log review is done.", "sender_type": "human", "sender_name": "Jane Doe"}
+  agentReports.create:
+    args: {"agent_name": "release-bot", "content": "Released billing-api 2.4.0 to production.", "is_milestone": true, "metadata": {"repo": "acme/billing-api"}}
+  agentWebhooks.deregister:
+    args: {"agent_name": "release-bot"}
+  agentWebhooks.register:
+    args: {"agent_name": "release-bot", "webhook_url": "https://agents.acme.example/dailybot", "webhook_secret": "whsec-agent-release-bot"}
+  checkinQuestions.create:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "type": "text", "label": "What will you do today?", "short_question": "Today"}
+  checkinQuestions.delete:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "q_uuid": "a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27"}
+  checkinQuestions.reorder:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "question_uuids": ["a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27", "b3d5f7a9-1c2e-4a4c-9e6a-8b0c2d4e6f38"]}
+  checkinQuestions.update:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "q_uuid": "a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27", "label": "What will you work on today?"}
+  checkinResponses.create:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "responses": [{"uuid": "a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27", "index": 0, "response": "Shipped the billing export."}, {"index": 1, "response": "No blockers."}], "last_question_index": 1}
+  checkinResponses.list:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "start_date": "2026-12-01", "end_date": "2026-12-07"}
+  checkinResponses.replace:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "responses": [{"index": 0, "response": "Shipped the billing export and its docs."}]}
+  checkinResponses.update:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "responses": [{"index": 1, "response": "Waiting on the audit log review."}]}
+  checkins.archive:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13"}
+  checkins.create:
+    args: {"name": "Daily standup", "questions": [{"type": "text", "label": "What did you do yesterday?", "short_question": "Yesterday"}, {"type": "text", "label": "Anything blocking you?", "short_question": "Blockers", "is_blocker": true}], "participants": {"team_uuids": ["5a9e3c17-6b2d-4f84-8e0a-1c7d9b3f5a62"]}}
+  checkins.get:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13"}
+  checkins.getDetail:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13"}
+  checkins.list:
+    args: {"search": "standup", "include_summary": false, "page_size": 50}
+  checkins.listPending:
+    args: {}
+  checkins.setLabels:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "label_uuids": ["d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"]}
+  checkins.setLabelsMany:
+    args: {"entity_uuids": ["c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13"], "label_uuids": ["d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"], "mode": "add"}
+  checkins.updateConfig:
+    args: {"uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "reminders_max_count": 2}
+  conversations.open:
+    args: {"users_uuids": ["3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43", "8b1d4e7a-2c5f-4a39-b6e0-9d3c7f1a5e28"]}
+  dashboardPreferences.clear:
+    args: {"surface": "forms_home"}
+  dashboardPreferences.get:
+    args: {"surface": "forms_home"}
+  dashboardPreferences.save:
+    args: {"surface": "forms_home", "schema_version": 1, "filters": {"labels": ["d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"]}}
+  emails.send:
+    args: {"to": ["ops@acme.example"], "subject": "Weekly standup summary", "body_html": "<p>All 6 people answered this week.</p>", "body_text": "All 6 people answered this week."}
+  featured.list:
+    args: {"entity_type": "forms"}
+  featured.set:
+    args: {"entity_type": "forms", "entity_uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "featured": true}
+  featured.setMany:
+    args: {"entity_type": "checkins", "items": [{"entity_uuid": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13", "featured": true}]}
+  formQuestions.create:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "type": "multiple_choice", "label": "Severity?", "short_question": "Severity", "options": ["SEV1", "SEV2", "SEV3"]}
+  formQuestions.delete:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "q_uuid": "a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27"}
+  formQuestions.reorder:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "question_uuids": ["a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27", "b3d5f7a9-1c2e-4a4c-9e6a-8b0c2d4e6f38"]}
+  formQuestions.update:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "q_uuid": "a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27", "label": "What happened, in one sentence?"}
+  formResponses.create:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "content": {"a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27": "Checkout returned 500s for 12 minutes."}, "automation": true, "submission_source": "pagerduty:incident-sync"}
+  formResponses.delete:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "response_uuid": "f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84"}
+  formResponses.get:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "response_uuid": "f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84"}
+  formResponses.list:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "all": true, "flow_status": "pending", "limit": 25}
+  formResponses.transition:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "response_uuid": "f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84", "to_state": "in_review", "note": "Assigned to the on-call engineer."}
+  formResponses.update:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "response_uuid": "f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84", "response_completed": true}
+  forms.archive:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46"}
+  forms.create:
+    args: {"name": "Incident report", "questions": [{"type": "text", "label": "What happened?", "short_question": "Description"}, {"type": "boolean", "label": "Are customers affected?", "short_question": "Customer impact"}]}
+  forms.get:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46"}
+  forms.list:
+    args: {"search": "incident", "include": "questions", "limit": 25}
+  forms.listOwners:
+    args: {"search": "jane", "limit": 20}
+  forms.setLabels:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "label_uuids": ["d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"]}
+  forms.setLabelsMany:
+    args: {"entity_uuids": ["e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46"], "label_uuids": ["d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"], "mode": "replace"}
+  forms.updateConfig:
+    args: {"uuid": "e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46", "name": "Incident report (v2)"}
+  importantDates.create:
+    args: {"important_date_type": "time_off", "name": "Vacation", "start_date": "2026-12-22", "end_date": "2026-12-31", "scope_user": true, "user_uuid": "3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43"}
+  importantDates.get:
+    args: {"uuid": "2a4c6e8a-0c1e-4b3d-9f5b-7d9f1b3d5f17"}
+  importantDates.list:
+    args: {"uuid": "3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43"}
+  invitations.cancel:
+    args: {"id": 4812}
+  invitations.cancelGuest:
+    args: {"id": 977}
+  invitations.create:
+    args: {"users_identifiers": ["new.hire@acme.example"], "joinable_team_uuids": ["5a9e3c17-6b2d-4f84-8e0a-1c7d9b3f5a62"]}
+  invitations.get:
+    args: {"id": 4812}
+  invitations.getGuest:
+    args: {"id": 977}
+  invitations.list:
+    args: {}
+  invitations.listAll:
+    args: {}
+  invitations.listGuests:
+    args: {}
+  kudos.boost:
+    args: {"id": "7f1b3d5f-9a2c-4e4a-b6c8-0e2a4c6e8a06"}
+  kudos.give:
+    args: {"users_receivers": ["8b1d4e7a-2c5f-4a39-b6e0-9d3c7f1a5e28"], "content": "Thanks for staying late to fix the billing export!"}
+  kudos.list:
+    args: {"filter": "kudos_received", "start_date": "2026-12-01", "end_date": "2026-12-07"}
+  kudos.listOrganization:
+    args: {"receiver_uuid": "8b1d4e7a-2c5f-4a39-b6e0-9d3c7f1a5e28", "page_size": 25}
+  kudos.wallOfFame:
+    args: {"period": "month", "team_uuid": "5a9e3c17-6b2d-4f84-8e0a-1c7d9b3f5a62"}
+  labels.archive:
+    args: {"label_uuid": "d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"}
+  labels.create:
+    args: {"name": "Release", "color": "#4F46E5", "description": "Release-train check-ins and forms"}
+  labels.delete:
+    args: {"label_uuid": "d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"}
+  labels.get:
+    args: {"label_uuid": "d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"}
+  labels.getEntitlement:
+    args: {}
+  labels.list:
+    args: {"search": "release", "limit": 20}
+  labels.listItems:
+    args: {"label_uuid": "d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59", "type": "forms"}
+  labels.update:
+    args: {"label_uuid": "d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59", "color": "#059669"}
+  me.get:
+    args: {}
+  messages.send:
+    args: {"target_channels": ["C0123456789"], "message": "Deploy of billing-api 2.4.0 finished.", "buttons": [{"label": "Open dashboard", "button_type": "link", "url": "https://grafana.acme.example/d/billing"}]}
+  mood.list:
+    args: {"user_uuid": "3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43", "date_start": "2026-12-01", "date_end": "2026-12-07"}
+  mood.track:
+    args: {"score": 4, "note": "Productive day, finished the sprint goal.", "date": "2026-12-08"}
+  organization.get:
+    args: {}
+  reportChannels.list:
+    args: {"name": "eng", "limit": 20}
+  savedViews.create:
+    args: {"surface": "forms_home", "name": "My open approvals", "schema_version": 1, "filters": {"labels": ["d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"]}}
+  savedViews.delete:
+    args: {"view_uuid": "6e0a2c4e-8f1b-4d3f-a5b7-9c1e3a5c7e95"}
+  savedViews.get:
+    args: {"view_uuid": "6e0a2c4e-8f1b-4d3f-a5b7-9c1e3a5c7e95"}
+  savedViews.list:
+    args: {}
+  savedViews.update:
+    args: {"view_uuid": "6e0a2c4e-8f1b-4d3f-a5b7-9c1e3a5c7e95", "name": "Open approvals"}
+  teamMembers.add:
+    args: {"team_uuid": "5a9e3c17-6b2d-4f84-8e0a-1c7d9b3f5a62", "user_uuid": "3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43", "role": "member"}
+  teamMembers.get:
+    args: {"team_uuid": "5a9e3c17-6b2d-4f84-8e0a-1c7d9b3f5a62", "user_uuid": "3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43"}
+  teamMembers.list:
+    args: {"team_uuid": "5a9e3c17-6b2d-4f84-8e0a-1c7d9b3f5a62"}
+  teamMembers.remove:
+    args: {"team_uuid": "5a9e3c17-6b2d-4f84-8e0a-1c7d9b3f5a62", "user_uuid": "3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43"}
+  teams.get:
+    args: {"uuid": "5a9e3c17-6b2d-4f84-8e0a-1c7d9b3f5a62"}
+  teams.list:
+    args: {}
+  templates.get:
+    args: {"id": "1d3f5b7d-9f0b-4d2f-a4c6-8e0a2c4e6a73"}
+  templates.list:
+    args: {"followup_id": "c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13"}
+  users.get:
+    args: {"uuid": "3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43", "include_email": true}
+  users.list:
+    args: {}
+  users.update:
+    args: {"uuid": "3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43", "timezone": "Europe/London", "metadata": {"department": "Engineering"}}
+  webhookSubscriptions.create:
+    args: {"url": "https://hooks.acme.example/dailybot", "subscriptions": ["FORMS_RESPONSE_CREATED", "FOLLOWUPS_DAILY_FINISHED"]}
+  webhookSubscriptions.sendSample:
+    args: {"event_type": "FORMS_RESPONSE_CREATED", "url": "https://hooks.acme.example/dailybot"}
+  workflows.create:
+    args: {"name": "Deploy notification", "trigger_type": "api_trigger", "trigger_config": {}, "actions": [{"type": "send_message", "target_type": "channel", "target_uuid": "C0123456789", "message": "Deployed {{trigger.body.service}} {{trigger.body.version}}"}]}
+  workflows.delete:
+    args: {"uuid": "b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71"}
+  workflows.duplicate:
+    args: {"uuid": "b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71", "name": "Deploy notification (staging)"}
+  workflows.get:
+    args: {"uuid": "b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71"}
+  workflows.list:
+    args: {"search": "deploy", "page_size": 25}
+  workflows.listExecutionLogs:
+    args: {"uuid": "b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71", "status": "failure", "limit": 10}
+  workflows.setLabels:
+    args: {"uuid": "b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71", "label_uuids": ["d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"]}
+  workflows.setLabelsMany:
+    args: {"entity_uuids": ["b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71"], "label_uuids": ["d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59"], "mode": "remove"}
+  workflows.trigger:
+    args: {"uuid": "b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71", "payload": {"service": "billing-api", "version": "2.4.0"}}
+  workflows.update:
+    args: {"uuid": "b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71", "is_active": false}
