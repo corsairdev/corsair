@@ -233,6 +233,18 @@ describe('requests', () => {
 		).toBe('http://localhost:8283');
 	});
 
+	it('rejects credentials in a proxy URL before sending any request', () => {
+		expect(() =>
+			baseUrlOf({
+				key: KEY,
+				options: {
+					baseUrl: 'https://test-user:test-auth@mailboxvalidator.com',
+				},
+			}),
+		).toThrow('baseUrl cannot include credentials');
+		expect(calls).toHaveLength(0);
+	});
+
 	it('rejects bad input before sending anything', async () => {
 		const operation = mailboxvalidatorOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
