@@ -42,6 +42,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type FinnhubCallContext = {
 	key: string;
+	tenantId?: string;
 	options: { baseUrl?: string };
 };
 
@@ -96,7 +97,10 @@ export type FinnhubRequest = {
 
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Finnhub's own. */
 export function baseUrlOf(ctx: FinnhubCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined;
 	if (!configured) return FINNHUB_API_BASE;
 	const url = new URL(configured);
 	if (url.search || url.hash)
