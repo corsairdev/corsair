@@ -259,7 +259,12 @@ export const NocoDBOperationTestCases: readonly NocoDBOperationTestCase[] = [
 	{
 		key: 'fieldRead',
 		input: { path: { baseId: 'sample-baseId', fieldId: 'sample-fieldId' } },
-		output: {},
+		output: {
+			id: 'email',
+			title: 'Email',
+			type: 'Email',
+			options: { validation: true },
+		},
 	},
 	{
 		key: 'fieldUpdate',

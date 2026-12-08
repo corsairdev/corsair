@@ -120,6 +120,40 @@ describe('NocoDB operation registry', () => {
 		},
 	);
 
+	it('sends field option spellings from the v3 write examples', async () => {
+		const ctx = { key: 'fixture' };
+		const fields = [
+			{ title: 'Email', type: 'Email', options: { validation: true } },
+			{
+				title: 'Currency',
+				type: 'Currency',
+				options: { locale: 'en-US', code: 'USD' },
+			},
+		];
+		const table = NocoDBOperationTestCases.find(
+			(entry) => entry.key === 'tableCreate',
+		);
+		if (!table) throw new Error('Missing table-create fixture');
+		reply(table.output);
+		const body = { title: 'Table', fields };
+		await executeNocoDBOperation(ctx, 'tableCreate', {
+			path: { baseId: 'base' },
+			body,
+		});
+		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual(body);
+		reply({});
+		const number = {
+			title: 'Number',
+			type: 'Number',
+			options: { precision: '4' },
+		};
+		await executeNocoDBOperation(ctx, 'fieldCreate', {
+			path: { baseId: 'base', tableId: 'table' },
+			body: number,
+		});
+		expect(JSON.parse(calls[1]?.body ?? '{}')).toEqual(number);
+	});
+
 	it.each(['.', '..'])(
 		'rejects reserved segment %s before fetching',
 		async (baseId) => {
