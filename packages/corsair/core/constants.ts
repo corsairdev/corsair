@@ -632,6 +632,7 @@ export const BaseProviders = [
 	'pexels',
 	'piloterr',
 	'pilvio',
+	'planetscale',
 	'platerecognizer',
 	'ploid',
 	'pointagram',
@@ -1552,6 +1553,7 @@ export const ProviderDisplayNames = {
 	pexels: 'Pexels',
 	piloterr: 'Piloterr',
 	pilvio: 'Pilvio',
+	planetscale: 'PlanetScale',
 	platerecognizer: 'Plate Recognizer',
 	ploid: 'Ploid',
 	pointagram: 'Pointagram',
@@ -2479,6 +2481,7 @@ export type AllProviders =
 	| 'pexels'
 	| 'piloterr'
 	| 'pilvio'
+	| 'planetscale'
 	| 'platerecognizer'
 	| 'ploid'
 	| 'pointagram'
