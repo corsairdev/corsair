@@ -8245,10 +8245,6 @@ export type ZohoSheetOperationInputs = {
 	'tables.records.fetch': {
 		/** The resource id of the workbook */
 		resource_id: string;
-		/** Name of the table whose records needs to be fetched */
-		table_name?: string;
-		/** Alternatively table_id can be used instead of table_name */
-		table_id?: string;
 		/** Optional parameter. Can be used to filter records. */
 		criteria_json?: Array<{
 			/** Column name on which the criteria needs to be applied */
@@ -8280,7 +8276,10 @@ export type ZohoSheetOperationInputs = {
 		count?: number;
 		/** Optional parameter. By default it is true. Can be set as false for case insensitive search. */
 		is_case_sensitive?: boolean;
-	};
+	} & (
+		| { table_name: string; table_id?: string }
+		| { table_name?: string; table_id: string }
+	);
 	'tables.records.update': {
 		/** The resource id of the workbook */
 		resource_id: string;

@@ -14,6 +14,20 @@ import { ZOHOSHEET_OPERATION_IDS } from './endpoints/operation-types';
 const ids = zohosheetOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 127;
 
+it('requires a name or ID when fetching records from a table', () => {
+	const schema = getZohoSheetInputSchema('tables.records.fetch');
+	const workbook = { resource_id: 'test-workbook' };
+
+	expect(schema.safeParse(workbook).success).toBe(false);
+	expect(schema.safeParse({ ...workbook, table_name: '' }).success).toBe(false);
+	expect(schema.safeParse({ ...workbook, table_name: 'Orders' }).success).toBe(
+		true,
+	);
+	expect(
+		schema.safeParse({ ...workbook, table_id: 'test-table' }).success,
+	).toBe(true);
+});
+
 describe('zohosheet-manifest.json', () => {
 	it('matches the manifest schema', () => {
 		expect(
