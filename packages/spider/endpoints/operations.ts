@@ -222,7 +222,9 @@ function headerSecrets(headers: unknown): string[] {
 	for (const [name, value] of Object.entries(headers)) {
 		if (typeof value !== 'string') continue;
 		if (/^cookie$/i.test(name)) {
-			parts.push(...cookieValues(value));
+			// One at a time: spreading a long Cookie header's pairs into push()
+			// passes each as an argument and can overflow the engine's limit.
+			for (const part of cookieValues(value)) parts.push(part);
 			continue;
 		}
 		if (!SECRET_HEADER.test(name)) continue;
@@ -284,11 +286,18 @@ export function withScreenshotFiles(
 /** A screenshot's bytes from standard or URL-safe base64; anything else is refused. */
 // `unknown` because the content is untrusted provider data.
 function screenshotBytes(content: unknown): Uint8Array {
-	const text =
+	const raw =
 		typeof content === 'string'
-			? content.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '')
+			? content.replace(/-/g, '+').replace(/_/g, '/')
 			: '';
-	if (!/^[A-Za-z0-9+/]+$/.test(text) || text.length % 4 === 1) {
+	const text = raw.replace(/=+$/, '');
+	// Padding, when present, has to complete the last 4-character group
+	// ("=" or "=="); unpadded (URL-safe) base64 may stop short of one.
+	const padded = text.length !== raw.length;
+	if (
+		!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) ||
+		(padded ? raw.length % 4 !== 0 : text.length % 4 === 1)
+	) {
 		throw new Error(
 			'Spider screenshots.capture answered with content that is not base64 image data',
 		);

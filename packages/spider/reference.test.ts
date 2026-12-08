@@ -2,6 +2,8 @@
 // bodies recorded from Spider's live API on 2026-12-08 (trimmed).
 import { createCorsair } from 'corsair/core';
 import { ApiError, setFileSink } from 'corsair/http';
+import { withoutRequestData } from './client';
+import { customerMapKeys } from './endpoints/openapi-schema';
 import { spider } from './index';
 
 jest.mock('corsair/core', () => ({
@@ -450,6 +452,16 @@ describe('screenshots.capture', () => {
 		}
 	});
 
+	it('refuses padding that does not complete the last 4-character group', async () => {
+		for (const content of [`${PNG}=`, `${PNG.replace(/=+$/, '')}=`, 'QUJD=']) {
+			respond(json(200, [{ content, status: 200 }]));
+			await expect(
+				api.screenshots.capture({ url: 'https://books.toscrape.com/' }),
+			).rejects.toThrow('not base64 image data');
+			jest.restoreAllMocks();
+		}
+	});
+
 	it('takes URL-safe base64', async () => {
 		const urlSafe = PNG.replace(/\+/g, '-')
 			.replace(/\//g, '_')
@@ -641,5 +653,103 @@ describe('target-site credentials in errors', () => {
 			expect(shown).not.toContain(secret);
 		}
 		expect(error.message).toContain('rejected');
+	});
+});
+
+describe('error scrubbing edges', () => {
+	it('scrubs the exact coordinates sent to web.search from an error', async () => {
+		respond(
+			json(400, { error: 'no results near 40.712776,-74.005974 for coffee' }),
+		);
+		const error = await rejection(
+			api.web.search({
+				search: 'coffee',
+				latitude: 40.712776,
+				longitude: -74.005974,
+			}),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		const shown = `${error.message} ${JSON.stringify(error)}`;
+		expect(shown).not.toContain('40.712776');
+		expect(shown).not.toContain('74.005974');
+		expect(error.message).toContain('no results near');
+	});
+
+	it('gives a renamed key a name the error body does not already use', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{ method: 'POST', url: '/scrape' },
+				{
+					url: 'https://api.spider.cloud/scrape',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						'[REDACTED]#0': 'a field Spider named so',
+						'carol@example.test': 'unknown address',
+					},
+				},
+				'Bad Request',
+			),
+			KEY,
+			undefined,
+			['carol@example.test'],
+		);
+		expect(error.body).toEqual({
+			'[REDACTED]#0': 'a field Spider named so',
+			'[REDACTED]#1': 'unknown address',
+		});
+	});
+
+	it('takes a Cookie header with 300,000 pairs without overflowing push()', async () => {
+		respond(json(400, { error: 'too many cookies' }));
+		const cookie = Array.from(
+			{ length: 300_000 },
+			(_, index) => `c${index}=v${index}`,
+		).join('; ');
+		const error = await rejection(
+			api.web.scrape({
+				url: 'https://books.toscrape.com/',
+				headers: { Cookie: cookie },
+			}),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(400);
+	});
+});
+
+describe('customerMapKeys', () => {
+	const schema = {
+		type: 'object',
+		properties: {
+			metadata: { type: 'object', additionalProperties: { type: 'object' } },
+		},
+	};
+
+	it('collects a key nested deeper than ten levels', () => {
+		// `unknown` because each level is a plain object built here.
+		let nested: Record<string, unknown> = { 'carol@example.test': 'x' };
+		for (let level = 0; level < 15; level++)
+			nested = { [`level${level}`]: nested };
+		expect(customerMapKeys(schema, { metadata: nested })).toContain(
+			'carol@example.test',
+		);
+	});
+
+	it('ends on a value with a cycle', () => {
+		// `unknown` because the cycle is built by hand.
+		const loop: Record<string, unknown> = {};
+		loop.again = loop;
+		expect(customerMapKeys(schema, { metadata: { first: loop } })).toEqual([
+			'first',
+			'again',
+		]);
+	});
+
+	it("stops one key past the client's 2,000-string limit", () => {
+		const wide = Object.fromEntries(
+			Array.from({ length: 2_500 }, (_, index) => [`key${index}`, {}]),
+		);
+		expect(customerMapKeys(schema, { metadata: wide })).toHaveLength(2_001);
 	});
 });

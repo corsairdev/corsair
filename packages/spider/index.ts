@@ -123,7 +123,10 @@ export function spider<const T extends SpiderPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: SpiderKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			// The key option is the default tenant's; any other tenant uses the key it stored.
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key) {
+				return options.key;
+			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
