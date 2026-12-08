@@ -291,7 +291,7 @@ export const raindropEndpointMeta = {
 	'import.parseFile': {
 		riskLevel: 'read',
 		description:
-			'Converts an HTML bookmarks file (Netscape, Pocket or Instapaper format) to JSON folders and bookmarks. Saves nothing: create the raindrops with raindrops.createMany.',
+			'Converts an HTML bookmarks file (Netscape, Pocket or Instapaper format) to JSON folders and bookmarks. Saves nothing: create the raindrops with raindrops.createMany. The docs show `items`, nested folders with their bookmarks. Live (2026-12-08) it answered another shape: an import `_id`, `count` (bookmarks, duplicates, folders, tags, highlights) and `folders` as a flat list, each with its `_id`, `parent` (`null` at the top) and `count`, without the bookmarks. The output accepts both.',
 	},
 	'import.parseUrl': {
 		riskLevel: 'read',

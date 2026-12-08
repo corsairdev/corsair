@@ -933,7 +933,31 @@ export type RaindropOperationOutputs = {
 	};
 	'import.parseFile': {
 		result?: boolean | null;
+		/** The documented answer: the top folders. */
 		items?: Array<RaindropImportFolder> | null;
+		/** The import id (seen live). */
+		_id?: string | null;
+		/** What the file holds (seen live). */
+		count?: {
+			bookmarks?: number | null;
+			duplicates?: number | null;
+			folders?: number | null;
+			tags?: number | null;
+			highlights?: number | null;
+		} | null;
+		/** Every folder of the file, flat (seen live). */
+		folders?: Array<{
+			/** The folder's number in this import. */
+			_id?: number | null;
+			/** The folder it is in; `null` at the top. */
+			parent?: number | null;
+			title?: string | null;
+			/** Bookmarks in the folder. */
+			count?: number | null;
+			type?: string | null;
+			created?: string | null;
+			lastUpdate?: string | null;
+		}> | null;
 	};
 	'import.parseUrl': {
 		result?: boolean | null;

@@ -460,7 +460,7 @@ describe('Raindrops', () => {
 });
 
 describe('Highlights, filters, tags and import', () => {
-	it('import.parseFile: returns the documented nested folders', async () => {
+	it('import.parseFile: returns the documented nested folders and the flat list seen live', async () => {
 		const bookmark = (link: string, title: string) => ({
 			link,
 			title,
@@ -496,6 +496,42 @@ describe('Highlights, filters, tags and import', () => {
 			createRaindropOperation('import.parseFile')(ctx(), { import: file }),
 		).resolves.toEqual(page);
 		expect(sent[0]?.url).toBe('https://api.raindrop.io/rest/v1/import/file');
+		// The answer seen live for a file with a folder inside a folder (2026-12-08).
+		const live = {
+			result: true,
+			_id: '5af00498-a51a-468a-9dd8-0b0823f9dab6',
+			count: {
+				bookmarks: 2,
+				duplicates: 0,
+				folders: 2,
+				tags: 0,
+				highlights: 0,
+			},
+			folders: [
+				{
+					type: 'folder',
+					_id: 1,
+					parent: null,
+					title: 'Web',
+					count: 1,
+					created: '2026-12-08T20:44:07.769Z',
+					lastUpdate: '2026-12-08T20:44:07.769Z',
+				},
+				{
+					type: 'folder',
+					_id: 2,
+					parent: 1,
+					title: 'Default',
+					count: 1,
+					created: '2026-12-08T20:44:07.769Z',
+					lastUpdate: '2026-12-08T20:44:07.769Z',
+				},
+			],
+		};
+		answer({ status: 200, body: live });
+		await expect(
+			createRaindropOperation('import.parseFile')(ctx(), { import: file }),
+		).resolves.toEqual(live);
 		// A bookmark link that isn't text is not the documented shape.
 		answer({
 			status: 200,

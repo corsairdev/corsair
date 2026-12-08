@@ -1326,7 +1326,7 @@ await corsair.raindrop.api.import.checkUrls({
 
 `import.parseFile`
 
-Converts an HTML bookmarks file (Netscape, Pocket or Instapaper format) to JSON folders and bookmarks. Saves nothing: create the raindrops with raindrops.createMany.
+Converts an HTML bookmarks file (Netscape, Pocket or Instapaper format) to JSON folders and bookmarks. Saves nothing: create the raindrops with raindrops.createMany. The docs show `items`, nested folders with their bookmarks. Live (2026-12-08) it answered another shape: an import `_id`, `count` (bookmarks, duplicates, folders, tags, highlights) and `folders` as a flat list, each with its `_id`, `parent` (`null` at the top) and `count`, without the bookmarks. The output accepts both.
 
 **Risk:** `read`
 
@@ -1366,7 +1366,10 @@ string | {
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `result` | `boolean \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
+| `items` | `object[] \| null` | No | The documented answer: the top folders. |
+| `_id` | `string \| null` | No | The import id (seen live). |
+| `count` | `object \| null` | No | What the file holds (seen live). |
+| `folders` | `object[] \| null` | No | Every folder of the file, flat (seen live). |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -1394,6 +1397,34 @@ string | {
     tags?: string[] | null,
     lastUpdate?: string | null
   }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="count full type">
+
+```ts
+{
+  bookmarks?: number | null,
+  duplicates?: number | null,
+  folders?: number | null,
+  tags?: number | null,
+  highlights?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```ts
+{
+  _id?: number | null,
+  parent?: number | null | null,
+  title?: string | null,
+  count?: number | null,
+  type?: string | null,
+  created?: string | null,
+  lastUpdate?: string | null
 }[] | null
 ```
 </Accordion>
