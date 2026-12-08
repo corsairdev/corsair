@@ -21,6 +21,7 @@ const NOCODB_RATE_LIMIT_CONFIG: RateLimitConfig = {
 export type NocoDBAuthHeader = 'xc-token' | 'bearer';
 
 export type NocoDBRequestConfig = {
+	fieldOptionNames?: 'current' | 'legacy';
 	baseUrl?: string;
 	authHeader?: NocoDBAuthHeader;
 };

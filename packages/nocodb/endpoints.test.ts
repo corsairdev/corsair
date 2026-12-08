@@ -178,6 +178,49 @@ describe('NocoDB operation registry', () => {
 		},
 	);
 
+	it.each(['tableCreate', 'fieldCreate', 'fieldUpdate'] as const)(
+		'%s sends NocoDB 2026.05.3 option names in legacy mode',
+		async (key) => {
+			const fixture = NocoDBOperationTestCases.find(
+				(entry) => entry.key === key,
+			);
+			if (!fixture) throw new Error(`Missing fixture for ${key}`);
+			reply(fixture.output);
+			const cases: [string, object, object][] = [
+				[
+					'Currency',
+					{ currency_locale: 'de-DE', currency_code: 'EUR' },
+					{ locale: 'de-DE', code: 'EUR' },
+				],
+				['Email', { validate: false }, { validation: false }],
+				['URL', { validation: true }, { validation: true }],
+				[
+					'PhoneNumber',
+					{ validate: false, validation: true },
+					{ validation: false },
+				],
+			];
+			for (const [type, options, expected] of cases) {
+				const field = { title: type, type, options };
+				const body =
+					key === 'tableCreate' ? { title: 'Table', fields: [field] } : field;
+				await executeNocoDBOperation(
+					{ key: 'fixture', options: { fieldOptionNames: 'legacy' } },
+					key,
+					{
+						path: fixture.input.path,
+						body,
+					},
+				);
+				const wire = JSON.parse(calls[calls.length - 1]?.body ?? '{}');
+				expect(key === 'tableCreate' ? wire.fields[0] : wire).toEqual({
+					...field,
+					options: expected,
+				});
+			}
+		},
+	);
+
 	it.each(['.', '..'])(
 		'rejects reserved segment %s before fetching',
 		async (baseId) => {

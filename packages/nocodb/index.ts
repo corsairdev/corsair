@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import type { NocoDBRequestConfig } from './client';
 import { NocoDBEndpointsNested } from './endpoints';
 import { NocoDBOperationDefinitions } from './endpoints/operations';
 import type {
@@ -23,11 +24,9 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { NocoDBSchema } from './schema';
 
-export type NocoDBPluginOptions = {
+export type NocoDBPluginOptions = NocoDBRequestConfig & {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
-	baseUrl?: string;
-	authHeader?: 'xc-token' | 'bearer';
 	hooks?: InternalNocoDBPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof NocoDBEndpointsNested>;

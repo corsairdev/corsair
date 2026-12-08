@@ -17,39 +17,57 @@ export type NocoDBCallContext = {
 	options?: NocoDBRequestConfig;
 };
 
-function normalizeFieldWrite(field: object): object {
+const currencyOptionNames = [
+	['currency_code', 'code'],
+	['currency_locale', 'locale'],
+] as const;
+const validationOptionNames = [['validate', 'validation']] as const;
+
+function normalizeFieldWrite(
+	field: object,
+	format: NocoDBRequestConfig['fieldOptionNames'],
+): object {
 	const entry = asRecord(field);
 	const options = asRecord(entry?.options);
 	if (!entry || !options) return field;
-	if (entry.type === 'Currency') {
-		const { code, locale, ...canonical } = options;
-		if (code !== undefined) canonical.currency_code ??= code;
-		if (locale !== undefined) canonical.currency_locale ??= locale;
-		return { ...entry, options: canonical };
+	let names: ReadonlyArray<readonly [string, string]>;
+	switch (entry.type) {
+		case 'Currency':
+			names = currencyOptionNames;
+			break;
+		case 'Email':
+		case 'PhoneNumber':
+		case 'URL':
+			names = validationOptionNames;
+			break;
+		default:
+			return field;
 	}
-	if (
-		entry.type === 'Email' ||
-		entry.type === 'PhoneNumber' ||
-		entry.type === 'URL'
-	) {
-		const { validation, ...canonical } = options;
-		if (validation !== undefined) canonical.validate ??= validation;
-		return { ...entry, options: canonical };
+	const normalized = { ...options };
+	for (const [current, legacy] of names) {
+		const value = options[current] ?? options[legacy];
+		delete normalized[format === 'legacy' ? current : legacy];
+		if (value !== undefined)
+			normalized[format === 'legacy' ? legacy : current] = value;
 	}
-	return field;
+	return { ...entry, options: normalized };
 }
 
 function normalizeWriteBody(
 	key: NocoDBOperationKey,
 	body: NocoDBOperationInput['body'],
+	format: NocoDBRequestConfig['fieldOptionNames'],
 ) {
 	if (key !== 'tableCreate' && key !== 'fieldCreate' && key !== 'fieldUpdate')
 		return body;
 	const entry = asRecord(body);
 	if (!entry) return body;
-	if (key !== 'tableCreate') return normalizeFieldWrite(entry);
+	if (key !== 'tableCreate') return normalizeFieldWrite(entry, format);
 	return Array.isArray(entry.fields)
-		? { ...entry, fields: entry.fields.map(normalizeFieldWrite) }
+		? {
+				...entry,
+				fields: entry.fields.map((field) => normalizeFieldWrite(field, format)),
+			}
 		: body;
 }
 
@@ -83,7 +101,11 @@ async function requestNocoDBOperation(
 			method: definition.method,
 			baseUrl: context.options?.baseUrl,
 			authHeader: context.options?.authHeader,
-			body: normalizeWriteBody(key, input.body),
+			body: normalizeWriteBody(
+				key,
+				input.body,
+				context.options?.fieldOptionNames,
+			),
 			query: input.query,
 		},
 	);
