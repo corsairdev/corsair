@@ -106,6 +106,51 @@ it('retains the API error reason', async () => {
 	});
 });
 
+it('renews a rejected token on the next call without replaying a write', async () => {
+	const options = {
+		instanceUrl: origin,
+		key: 'client-id:client-secret-fixture',
+	};
+	const resolve = createLookerKeyBuilder();
+	request
+		.mockResolvedValueOnce(
+			json({ access_token: 'first-token', expires_in: 3600 }),
+		)
+		.mockResolvedValueOnce(json({ message: 'Unauthorized' }, 401))
+		.mockResolvedValueOnce(
+			json({ access_token: 'second-token', expires_in: 3600 }),
+		)
+		.mockResolvedValueOnce(json({ message: 'Unauthorized' }, 401));
+	const first = await resolve('default', options);
+	const create = createLookerOperation('dashboards.create');
+	await expect(
+		create({ ...context, options, key: first }, { title: 'Sales Overview' }),
+	).rejects.toMatchObject({ status: 401 });
+	expect(request).toHaveBeenCalledTimes(2);
+	const second = await resolve('default', options);
+	expect(second).not.toBe(first);
+	await expect(
+		create({ ...context, options, key: first }, { title: 'Sales Overview' }),
+	).rejects.toMatchObject({ status: 401 });
+	expect(await resolve('default', options)).toBe(second);
+	expect(request).toHaveBeenCalledTimes(4);
+});
+
+it('redacts a title that Looker echoes after trimming it', async () => {
+	request.mockResolvedValueOnce(
+		json({ message: 'Invalid title: Sales Overview' }, 400),
+	);
+	await expect(
+		createLookerOperation('dashboards.create')(context, {
+			title: '  Sales Overview  ',
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: 'Looker 400: Invalid title: [REDACTED]',
+		body: { message: 'Invalid title: [REDACTED]' },
+	});
+});
+
 it('posts a dashboard title and its target folder', async () => {
 	request.mockResolvedValueOnce(
 		json({ id: '24', title: 'Sales Overview', folder_id: '5' }),

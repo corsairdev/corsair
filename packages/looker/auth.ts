@@ -1,3 +1,4 @@
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
@@ -10,6 +11,11 @@ export type LookerStoredKeys = {
 	get_api_key?: () => Promise<string | null | undefined>;
 };
 const keyPrefix = 'looker:';
+const cacheSecret = randomBytes(32);
+const invalidateByOptions = new WeakMap<
+	LookerAuthOptions,
+	(key: string) => void
+>();
 const binding = z.object({
 	origin: z.string(),
 	accessToken: z.string().regex(/^\S+$/),
@@ -20,7 +26,12 @@ const token = z.object({
 });
 
 function originOf(value?: string) {
-	const url = value && URL.parse(value);
+	let url: URL | undefined;
+	try {
+		if (value) url = new URL(value);
+	} catch {
+		// Use the same credential error as other invalid origins.
+	}
 	if (
 		!url ||
 		url.protocol !== 'https:' ||
@@ -41,11 +52,24 @@ function originOf(value?: string) {
 
 export function createLookerKeyBuilder() {
 	const pending = new Map<string, Promise<{ key: string; until: number }>>();
+	const resolvedKeys = new WeakMap<
+		Promise<{ key: string; until: number }>,
+		string
+	>();
+	const invalidate = (key: string) => {
+		for (const [identity, request] of pending) {
+			if (resolvedKeys.get(request) === key) {
+				pending.delete(identity);
+				return;
+			}
+		}
+	};
 	return async (
 		tenantId: string | undefined,
 		incoming: LookerAuthOptions & { key?: string },
 		keys?: LookerStoredKeys,
 	) => {
+		invalidateByOptions.set(incoming, invalidate);
 		const options = (tenantId ?? 'default') === 'default' ? incoming : {};
 		const credentials =
 			options.key ??
@@ -66,14 +90,15 @@ export function createLookerKeyBuilder() {
 						() => keys?.get_instance_url?.() ?? Promise.resolve(undefined),
 					),
 				);
-		const identity = JSON.stringify([tenantId, origin, clientId, clientSecret]);
+		const identity = createHmac('sha256', cacheSecret)
+			.update(JSON.stringify([tenantId, origin, clientId, clientSecret]))
+			.digest('base64url');
 		const cached = pending.get(identity);
 		if (cached) {
 			const value = await cached;
-			if (value.until > Date.now()) return value.key;
-			if (pending.get(identity) !== cached) {
-				return (await pending.get(identity))?.key ?? value.key;
-			}
+			const current = pending.get(identity);
+			if (current && current !== cached) return (await current).key;
+			if (current === cached && value.until > Date.now()) return value.key;
 		}
 		const request = (async () => {
 			const response = await fetch(`${origin}/api/4.0/login`, {
@@ -114,7 +139,11 @@ export function createLookerKeyBuilder() {
 			return {
 				key:
 					keyPrefix +
-					JSON.stringify({ origin, accessToken: parsed.access_token }),
+					JSON.stringify({
+						origin,
+						accessToken: parsed.access_token,
+						generation: randomUUID(),
+					}),
 				until: Date.now() + Math.max(1, parsed.expires_in - 30) * 1000,
 			};
 		})();
@@ -124,12 +153,18 @@ export function createLookerKeyBuilder() {
 			if (oldest !== undefined) pending.delete(oldest);
 		}
 		try {
-			return (await request).key;
+			const { key } = await request;
+			resolvedKeys.set(request, key);
+			return key;
 		} catch (error) {
 			if (pending.get(identity) === request) pending.delete(identity);
 			throw error;
 		}
 	};
+}
+
+export function invalidateLookerToken(options: LookerAuthOptions, key: string) {
+	if (key.startsWith(keyPrefix)) invalidateByOptions.get(options)?.(key);
 }
 
 export async function resolveLookerTarget(

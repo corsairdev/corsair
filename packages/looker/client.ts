@@ -6,7 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import type { LookerAuthOptions, LookerStoredKeys } from './auth';
-import { resolveLookerTarget } from './auth';
+import { invalidateLookerToken, resolveLookerTarget } from './auth';
 
 /**
  * Looker's HTTP API (https://docs.cloud.google.com/looker/docs/reference/looker-api/latest). Exchange the Looker client ID and secret for an expiring API token. The API base and the
@@ -186,6 +186,7 @@ export async function makeLookerRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
+			if (error.status === 401) invalidateLookerToken(ctx.options, ctx.key);
 			throw withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
 				...target.secrets,
@@ -376,8 +377,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			for (const text of [value, value.trim()]) {
+				if (text.length >= (secret ? 1 : 2) && !found.has(text)) {
+					found.set(text, text.length < WHOLE_WORD_BELOW);
+				}
 			}
 			return;
 		}
@@ -398,6 +401,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					visit(entry.name, depth + 1, secret);
 				}
 			});
+			return;
+		}
+		if (value instanceof URLSearchParams) {
+			value.forEach((entry, key) =>
+				visit(entry, depth + 1, secret || SECRET_KEY.test(key)),
+			);
 			return;
 		}
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
@@ -680,6 +689,7 @@ export async function makeLookerHeaderRequest(
 		}
 		const text = await response.text();
 		if (!response.ok) {
+			if (response.status === 401) invalidateLookerToken(ctx.options, ctx.key);
 			// `unknown` because an error body is untrusted provider JSON or text.
 			let errorBody: unknown = text.length === 0 ? undefined : text;
 			try {
