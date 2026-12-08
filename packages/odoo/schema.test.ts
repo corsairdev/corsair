@@ -1,4 +1,5 @@
 import { odooEndpointMeta } from './endpoints/catalog';
+import { ODOO_DENIED_FIELDS } from './endpoints/denied-fields';
 import {
 	OdooManifestSchema,
 	odooDefinitions,
@@ -132,16 +133,25 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive', () => {
-		const wrong = odooOperations
-			.filter((o) => o.method === 'DELETE')
-			.filter(
-				(o) =>
-					odooEndpointMeta[o.id as keyof typeof odooEndpointMeta].riskLevel !==
-					'destructive',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('rates every records.* call destructive: any model, any field (X36)', () => {
+		const levels = Object.fromEntries(
+			odooOperations
+				.filter((o) => o.id.startsWith('records.'))
+				.map((o) => [
+					o.id,
+					odooEndpointMeta[o.id as keyof typeof odooEndpointMeta].riskLevel,
+				]),
+		);
+		expect(Object.keys(levels).sort()).toEqual([
+			'records.count',
+			'records.createMany',
+			'records.deleteMany',
+			'records.getMany',
+			'records.list',
+			'records.search',
+			'records.updateMany',
+		]);
+		expect(new Set(Object.values(levels))).toEqual(new Set(['destructive']));
 	});
 
 	it('marks every non-GET route other than the read POSTs as a change', () => {
@@ -176,8 +186,6 @@ describe('risk levels (R8)', () => {
 			'purchaseOrders.count',
 			'purchaseOrders.getMany',
 			'purchaseOrders.list',
-			'records.count',
-			'records.search',
 			'saleOrders.count',
 			'saleOrders.getMany',
 			'saleOrders.list',
@@ -220,5 +228,33 @@ describe('risk levels (R8)', () => {
 				).length < 20,
 		);
 		expect(missing).toEqual([]);
+	});
+});
+
+describe('denied fields (X6, X36, X41)', () => {
+	it('refuses the same names in each typed `fields` pattern as in domains and sort orders', () => {
+		const fromPatterns: Record<string, string[]> = {};
+		for (const operation of odooOperations) {
+			const [group, action] = operation.id.split('.');
+			if (!group || (action !== 'list' && action !== 'getMany')) continue;
+			if (group === 'records' || group === 'models') continue;
+			const properties = operation.input.properties as Record<
+				string,
+				{ items?: { pattern?: string } }
+			>;
+			const pattern = properties.fields?.items?.pattern ?? '';
+			const denied = /^\^\(\?!\(\?:(.*)\)\$\)/.exec(pattern)?.[1];
+			fromPatterns[group] = denied ? denied.split('|') : [];
+		}
+		const fromRuntime = Object.fromEntries(
+			Object.keys(fromPatterns).map((group) => [
+				group,
+				[...(ODOO_DENIED_FIELDS[group] ?? [])],
+			]),
+		);
+		expect(fromRuntime).toEqual(fromPatterns);
+		expect(
+			Object.keys(ODOO_DENIED_FIELDS).every((g) => g in fromPatterns),
+		).toBe(true);
 	});
 });

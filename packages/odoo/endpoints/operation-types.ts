@@ -1,4 +1,4 @@
-// Generated from Odoo's OpenAPI spec (https://www.odoo.com/documentation/19.0/developer/reference/external_api.html,
+// Generated from Odoo's API documentation (https://www.odoo.com/documentation/19.0/developer/reference/external_api.html,
 // fetched 2026-12-08); odoo-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
@@ -171,13 +171,13 @@ export type OdooOperationInputs = {
 	'calendarEvents.getMany': {
 		/** The ids of the calendar events. */
 		ids: Array<number>;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		context?: OdooContextInput;
 	};
 	'calendarEvents.list': {
 		domain?: OdooDomainInput;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		/** Maximum number of records to return (Odoo's default: all). */
 		limit?: number;
@@ -213,13 +213,13 @@ export type OdooOperationInputs = {
 	'contacts.getMany': {
 		/** The ids of the contacts (companies and individuals). */
 		ids: Array<number>;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`ocn_token` and the like) are refused here; records.getMany reads them with approval. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`ocn_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		context?: OdooContextInput;
 	};
 	'contacts.list': {
 		domain?: OdooDomainInput;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`ocn_token` and the like) are refused here; records.getMany reads them with approval. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`ocn_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		/** Maximum number of records to return (Odoo's default: all). */
 		limit?: number;
@@ -255,13 +255,13 @@ export type OdooOperationInputs = {
 	'employees.getMany': {
 		/** The ids of the employees. */
 		ids: Array<number>;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `identification_id`,… */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`,… */
 		fields: Array<string>;
 		context?: OdooContextInput;
 	};
 	'employees.list': {
 		domain?: OdooDomainInput;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `identification_id`,… */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`,… */
 		fields: Array<string>;
 		/** Maximum number of records to return (Odoo's default: all). */
 		limit?: number;
@@ -297,13 +297,13 @@ export type OdooOperationInputs = {
 	'invoices.getMany': {
 		/** The ids of the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries. */
 		ids: Array<number>;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		context?: OdooContextInput;
 	};
 	'invoices.list': {
 		domain?: OdooDomainInput;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		/** Maximum number of records to return (Odoo's default: all). */
 		limit?: number;
@@ -444,13 +444,13 @@ export type OdooOperationInputs = {
 	'projects.getMany': {
 		/** The ids of the projects. */
 		ids: Array<number>;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		context?: OdooContextInput;
 	};
 	'projects.list': {
 		domain?: OdooDomainInput;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		/** Maximum number of records to return (Odoo's default: all). */
 		limit?: number;
@@ -491,13 +491,13 @@ export type OdooOperationInputs = {
 	'purchaseOrders.getMany': {
 		/** The ids of the requests for quotation and purchase orders. */
 		ids: Array<number>;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		context?: OdooContextInput;
 	};
 	'purchaseOrders.list': {
 		domain?: OdooDomainInput;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		/** Maximum number of records to return (Odoo's default: all). */
 		limit?: number;
@@ -599,13 +599,13 @@ export type OdooOperationInputs = {
 	'saleOrders.getMany': {
 		/** The ids of the quotations and sales orders. */
 		ids: Array<number>;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		context?: OdooContextInput;
 	};
 	'saleOrders.list': {
 		domain?: OdooDomainInput;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		/** Maximum number of records to return (Odoo's default: all). */
 		limit?: number;
@@ -641,13 +641,13 @@ export type OdooOperationInputs = {
 	'tasks.getMany': {
 		/** The ids of the project tasks. */
 		ids: Array<number>;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		context?: OdooContextInput;
 	};
 	'tasks.list': {
 		domain?: OdooDomainInput;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. */
 		fields: Array<string>;
 		/** Maximum number of records to return (Odoo's default: all). */
 		limit?: number;
@@ -673,13 +673,13 @@ export type OdooOperationInputs = {
 	'users.getMany': {
 		/** The ids of the users. */
 		ids: Array<number>;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `password`,… */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`,… */
 		fields: Array<string>;
 		context?: OdooContextInput;
 	};
 	'users.list': {
 		domain?: OdooDomainInput;
-		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `password`,… */
+		/** The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`,… */
 		fields: Array<string>;
 		/** Maximum number of records to return (Odoo's default: all). */
 		limit?: number;

@@ -3,6 +3,7 @@ import { logEventFromContext } from 'corsair/core';
 import type { OdooRequest } from '../client';
 import { makeOdooRequest } from '../client';
 import type { OdooContext } from '../index';
+import { deniedFieldIn } from './denied-fields';
 import {
 	customerMapKeys,
 	getOdooInputSchema,
@@ -91,6 +92,16 @@ export function createOdooOperation<Id extends OdooOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		// The typed operations (fixed model) never search or sort on a credential,
+		// government-id or share-link field; `records.*` can, with approval.
+		if (!operation.path.includes('{model}')) {
+			const denied = deniedFieldIn(id.split('.')[0] ?? '', valid);
+			if (denied) {
+				throw new Error(
+					`Odoo ${id} refuses \`${denied}\` in domain or order: a credential, government id or share-link field (records.list and records.count read it with approval)`,
+				);
+			}
+		}
 		const fields = odooInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;

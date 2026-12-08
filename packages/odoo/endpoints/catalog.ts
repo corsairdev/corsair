@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Odoo's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from Odoo's API documentation:
 // one entry per operation in odoo-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -204,7 +204,7 @@ export const odooEndpointMeta = {
 	'activities.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'activities.createMany': {
 		riskLevel: 'destructive',
@@ -225,7 +225,7 @@ export const odooEndpointMeta = {
 	'activities.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'activities.updateMany': {
 		riskLevel: 'destructive',
@@ -235,7 +235,7 @@ export const odooEndpointMeta = {
 	'calendarEvents.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of calendar events (`calendar.event`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of calendar events (`calendar.event`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'calendarEvents.createMany': {
 		riskLevel: 'destructive',
@@ -256,7 +256,7 @@ export const odooEndpointMeta = {
 	'calendarEvents.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the calendar events (`calendar.event`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the calendar events (`calendar.event`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'calendarEvents.updateMany': {
 		riskLevel: 'destructive',
@@ -266,7 +266,7 @@ export const odooEndpointMeta = {
 	'contacts.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of contacts (companies and individuals) (`res.partner`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of contacts (companies and individuals) (`res.partner`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'contacts.createMany': {
 		riskLevel: 'destructive',
@@ -287,7 +287,7 @@ export const odooEndpointMeta = {
 	'contacts.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the contacts (companies and individuals) (`res.partner`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the contacts (companies and individuals) (`res.partner`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'contacts.updateMany': {
 		riskLevel: 'destructive',
@@ -297,7 +297,7 @@ export const odooEndpointMeta = {
 	'employees.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of employees (`hr.employee`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of employees (`hr.employee`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'employees.createMany': {
 		riskLevel: 'write',
@@ -318,7 +318,7 @@ export const odooEndpointMeta = {
 	'employees.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the employees (`hr.employee`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the employees (`hr.employee`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'employees.updateMany': {
 		riskLevel: 'write',
@@ -328,12 +328,12 @@ export const odooEndpointMeta = {
 	'invoices.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'invoices.createMany': {
 		riskLevel: 'write',
 		description:
-			"Creates new journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Set `move_type` (`out_invoice`, `in_invoice`, `out_refund`, `in_refund` or `entry`); a new invoice stays a draft until posted in Odoo.",
+			'Creates new journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) from `vals_list`, one object per record; fields left out take Odoo\'s defaults (`create`). Returns the new ids in order. Set `move_type` (`out_invoice`, `in_invoice`, `out_refund`, `in_refund` or `entry`); a new invoice stays a draft. Odoo refuses `state: "posted"` here (seen live: 422 "You cannot create a move already in the posted state. Please create a draft move and post it after."). Setting `invoice_user_id` (the salesperson) logged a tracking note and notified no one (seen live).',
 	},
 	'invoices.deleteMany': {
 		riskLevel: 'destructive',
@@ -349,17 +349,17 @@ export const odooEndpointMeta = {
 	'invoices.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'invoices.updateMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates all the given journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) with the same `vals` (`write`). Returns true.',
+			'Updates all the given journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) with the same `vals` (`write`). Returns true. Needs approval: writing `state: "posted"` posts a draft entry (seen live: it got its sequence number, as with the Post button), and Odoo refuses to delete a posted entry until it is reset to draft. Setting `invoice_user_id` notified no one (seen live).',
 	},
 	'leads.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of CRM leads and opportunities (`crm.lead`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of CRM leads and opportunities (`crm.lead`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'leads.createMany': {
 		riskLevel: 'destructive',
@@ -380,7 +380,7 @@ export const odooEndpointMeta = {
 	'leads.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the CRM leads and opportunities (`crm.lead`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the CRM leads and opportunities (`crm.lead`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'leads.updateMany': {
 		riskLevel: 'destructive',
@@ -400,7 +400,7 @@ export const odooEndpointMeta = {
 	'products.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of products (`product.template`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of products (`product.template`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'products.createMany': {
 		riskLevel: 'write',
@@ -421,7 +421,7 @@ export const odooEndpointMeta = {
 	'products.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the products (`product.template`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the products (`product.template`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'products.updateMany': {
 		riskLevel: 'write',
@@ -431,7 +431,7 @@ export const odooEndpointMeta = {
 	'projects.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of projects (`project.project`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of projects (`project.project`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'projects.createMany': {
 		riskLevel: 'destructive',
@@ -452,7 +452,7 @@ export const odooEndpointMeta = {
 	'projects.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the projects (`project.project`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the projects (`project.project`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'projects.updateMany': {
 		riskLevel: 'destructive',
@@ -467,7 +467,7 @@ export const odooEndpointMeta = {
 	'purchaseOrders.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of requests for quotation and purchase orders (`purchase.order`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of requests for quotation and purchase orders (`purchase.order`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'purchaseOrders.createMany': {
 		riskLevel: 'destructive',
@@ -488,7 +488,7 @@ export const odooEndpointMeta = {
 	'purchaseOrders.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the requests for quotation and purchase orders (`purchase.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the requests for quotation and purchase orders (`purchase.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'purchaseOrders.updateMany': {
 		riskLevel: 'destructive',
@@ -496,9 +496,9 @@ export const odooEndpointMeta = {
 			'Updates all the given requests for quotation and purchase orders (`purchase.order`) with the same `vals` (`write`). Returns true. Setting `user_id` (the buyer) to another user makes Odoo notify that user by email or in Odoo (seen live).',
 	},
 	'records.count': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Returns the number of records of `model` matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of records of `model` matching `domain` (`search_count`); an empty list counts every record. Needs approval: the domain can name any field of any model, so repeated counts can read a stored credential one character at a time.',
 	},
 	'records.createMany': {
 		riskLevel: 'destructive',
@@ -522,9 +522,9 @@ export const odooEndpointMeta = {
 			'Searches the records of `model` that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Works on any model the user can read, including settings and stored credentials, which is why it needs approval; the typed operations (contacts.list and the like) do not.',
 	},
 	'records.search': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Returns the ids of the records of `model` that satisfy `domain`, at most `limit` (`search`).',
+			'Returns the ids of the records of `model` that satisfy `domain`, at most `limit` (`search`). Needs approval: the domain can name any field of any model, so repeated searches can read a stored credential one character at a time.',
 	},
 	'records.updateMany': {
 		riskLevel: 'destructive',
@@ -534,7 +534,7 @@ export const odooEndpointMeta = {
 	'saleOrders.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of quotations and sales orders (`sale.order`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of quotations and sales orders (`sale.order`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'saleOrders.createMany': {
 		riskLevel: 'destructive',
@@ -555,7 +555,7 @@ export const odooEndpointMeta = {
 	'saleOrders.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the quotations and sales orders (`sale.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the quotations and sales orders (`sale.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'saleOrders.updateMany': {
 		riskLevel: 'destructive',
@@ -565,7 +565,7 @@ export const odooEndpointMeta = {
 	'tasks.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of project tasks (`project.task`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of project tasks (`project.task`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'tasks.createMany': {
 		riskLevel: 'destructive',
@@ -586,7 +586,7 @@ export const odooEndpointMeta = {
 	'tasks.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the project tasks (`project.task`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the project tasks (`project.task`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'tasks.updateMany': {
 		riskLevel: 'destructive',
@@ -596,7 +596,7 @@ export const odooEndpointMeta = {
 	'users.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of users (`res.users`) matching `domain` (`search_count`); an empty list counts every record.',
+			'Returns the number of users (`res.users`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 	'users.getMany': {
 		riskLevel: 'read',
@@ -606,6 +606,6 @@ export const odooEndpointMeta = {
 	'users.list': {
 		riskLevel: 'read',
 		description:
-			'Searches the users (`res.users`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.',
+			'Searches the users (`res.users`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof odooEndpointsNested>;

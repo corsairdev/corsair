@@ -2,7 +2,7 @@ import { z } from 'zod';
 import odooManifestJson from '../odoo-manifest.json';
 
 /**
- * odoo-manifest.json is Odoo's published OpenAPI spec (https://www.odoo.com/documentation/19.0/developer/reference/external_api.html)
+ * odoo-manifest.json is written from Odoo's API documentation (https://www.odoo.com/documentation/19.0/developer/reference/external_api.html; Odoo publishes no OpenAPI spec),
  * cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the

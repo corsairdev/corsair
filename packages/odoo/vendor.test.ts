@@ -1,5 +1,6 @@
 import { ApiError } from 'corsair/http';
 import { createOdooOperation } from './endpoints';
+import type { OdooOperationId } from './endpoints/operation-types';
 import type { OdooContext } from './index';
 
 // Hand-written contract tests: literal methods, URLs, headers, bodies and
@@ -225,4 +226,60 @@ it('refuses an address that is not https before sending the key', async () => {
 		),
 	).rejects.toThrow('https');
 	expect(sent).toHaveLength(0);
+});
+
+it('refuses a credential, government-id or share-link field in a typed domain or sort order, before sending (X36)', async () => {
+	answer({ status: 200, body: 0 });
+	const refused: Array<[OdooOperationId, Record<string, unknown>]> = [
+		// A count on an SSN prefix would read it one character at a time.
+		['employees.count', { domain: [['ssnid', '=like', '1%']] }],
+		// Every model links to its creator, and res.users holds the TOTP secret.
+		['contacts.count', { domain: [['create_uid.totp_secret', '!=', false]] }],
+		// `any` takes a domain on the linked model (a contact's employees).
+		[
+			'contacts.list',
+			{
+				fields: ['name'],
+				domain: [['employee_ids', 'any', [['ssnid', '=like', '1%']]]],
+			},
+		],
+		['employees.list', { fields: ['name'], order: 'name asc, ssnid desc' }],
+		[
+			'saleOrders.count',
+			{ domain: ['|', ['access_token', '=like', 'a%'], ['id', '=', 1]] },
+		],
+		[
+			'users.list',
+			{ fields: ['login'], domain: [['l10n_be_ssn', '!=', false]] },
+		],
+	];
+	for (const [id, input] of refused) {
+		await expect(
+			// `never` because each case builds the input of a different operation.
+			createOdooOperation(id)(ctx(), input as never),
+		).rejects.toThrow(/refuses `/);
+	}
+	await expect(
+		createOdooOperation('saleOrders.list')(ctx(), {
+			fields: ['name', 'access_token'],
+		}),
+	).rejects.toThrow(/Invalid input/);
+	expect(sent).toHaveLength(0);
+});
+
+it('still searches a name that is only secret on other models, and any field through records.*', async () => {
+	answer({ status: 200, body: 2 });
+	// `barcode` is an employee's badge id but a product's own barcode.
+	await createOdooOperation('products.count')(ctx(), {
+		domain: [['barcode', '=', '601647855631']],
+	});
+	// records.count needs approval (destructive), so it may.
+	await createOdooOperation('records.count')(ctx(), {
+		model: 'hr.employee',
+		domain: [['ssnid', '=like', '1%']],
+	});
+	expect(sent.map((call) => call.url)).toEqual([
+		'https://mycompany.example.com/json/2/product.template/search_count',
+		'https://mycompany.example.com/json/2/hr.employee/search_count',
+	]);
 });

@@ -14,7 +14,7 @@ description: "API reference for the Odoo plugin in Corsair: every `odoo.api.*` o
 
 `activities.count`
 
-Returns the number of scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -194,7 +194,7 @@ await corsair.odoo.api.activities.getMany({
 
 `activities.list`
 
-Searches the scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -299,7 +299,7 @@ await corsair.odoo.api.activities.updateMany({
 
 `calendarEvents.count`
 
-Returns the number of calendar events (`calendar.event`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of calendar events (`calendar.event`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -438,7 +438,7 @@ await corsair.odoo.api.calendarEvents.getMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | The ids of the calendar events. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
 
 <AccordionGroup>
@@ -473,7 +473,7 @@ await corsair.odoo.api.calendarEvents.getMany({
 
 `calendarEvents.list`
 
-Searches the calendar events (`calendar.event`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the calendar events (`calendar.event`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -490,7 +490,7 @@ await corsair.odoo.api.calendarEvents.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `(& \| \| \| ! \| any[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
 | `offset` | `number` | No | Number of records to skip. |
 | `order` | `string` | No | Sort string, such as `name asc, id desc`. |
@@ -578,7 +578,7 @@ await corsair.odoo.api.calendarEvents.updateMany({
 
 `contacts.count`
 
-Returns the number of contacts (companies and individuals) (`res.partner`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of contacts (companies and individuals) (`res.partner`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -718,7 +718,7 @@ await corsair.odoo.api.contacts.getMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | The ids of the contacts (companies and individuals). |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`ocn_token` and the like) are refused here; records.getMany reads them with approval. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`ocn_token`) are refused here; records.getMany reads them with approval. |
 | `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
 
 <AccordionGroup>
@@ -753,7 +753,7 @@ await corsair.odoo.api.contacts.getMany({
 
 `contacts.list`
 
-Searches the contacts (companies and individuals) (`res.partner`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the contacts (companies and individuals) (`res.partner`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -770,7 +770,7 @@ await corsair.odoo.api.contacts.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `(& \| \| \| ! \| any[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`ocn_token` and the like) are refused here; records.getMany reads them with approval. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`ocn_token`) are refused here; records.getMany reads them with approval. |
 | `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
 | `offset` | `number` | No | Number of records to skip. |
 | `order` | `string` | No | Sort string, such as `name asc, id desc`. |
@@ -858,7 +858,7 @@ await corsair.odoo.api.contacts.updateMany({
 
 `employees.count`
 
-Returns the number of employees (`hr.employee`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of employees (`hr.employee`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -997,7 +997,7 @@ await corsair.odoo.api.employees.getMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | The ids of the employees. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval. |
 | `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
 
 <AccordionGroup>
@@ -1032,7 +1032,7 @@ await corsair.odoo.api.employees.getMany({
 
 `employees.list`
 
-Searches the employees (`hr.employee`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the employees (`hr.employee`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -1049,7 +1049,7 @@ await corsair.odoo.api.employees.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `(& \| \| \| ! \| any[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval. |
 | `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
 | `offset` | `number` | No | Number of records to skip. |
 | `order` | `string` | No | Sort string, such as `name asc, id desc`. |
@@ -1137,7 +1137,7 @@ await corsair.odoo.api.employees.updateMany({
 
 `invoices.count`
 
-Returns the number of journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -1176,7 +1176,7 @@ await corsair.odoo.api.invoices.count({
 
 `invoices.createMany`
 
-Creates new journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Set `move_type` (`out_invoice`, `in_invoice`, `out_refund`, `in_refund` or `entry`); a new invoice stays a draft until posted in Odoo.
+Creates new journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Set `move_type` (`out_invoice`, `in_invoice`, `out_refund`, `in_refund` or `entry`); a new invoice stays a draft. Odoo refuses `state: "posted"` here (seen live: 422 "You cannot create a move already in the posted state. Please create a draft move and post it after."). Setting `invoice_user_id` (the salesperson) logged a tracking note and notified no one (seen live).
 
 **Risk:** `write`
 
@@ -1280,7 +1280,7 @@ await corsair.odoo.api.invoices.getMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | The ids of the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
 
 <AccordionGroup>
@@ -1315,7 +1315,7 @@ await corsair.odoo.api.invoices.getMany({
 
 `invoices.list`
 
-Searches the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -1332,7 +1332,7 @@ await corsair.odoo.api.invoices.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `(& \| \| \| ! \| any[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
 | `offset` | `number` | No | Number of records to skip. |
 | `order` | `string` | No | Sort string, such as `name asc, id desc`. |
@@ -1370,9 +1370,9 @@ await corsair.odoo.api.invoices.list({
 
 `invoices.updateMany`
 
-Updates all the given journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) with the same `vals` (`write`). Returns true.
+Updates all the given journal entries: customer invoices, vendor bills, credit notes and miscellaneous entries (`account.move`) with the same `vals` (`write`). Returns true. Needs approval: writing `state: "posted"` posts a draft entry (seen live: it got its sequence number, as with the Post button), and Odoo refuses to delete a posted entry until it is reset to draft. Setting `invoice_user_id` notified no one (seen live).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.odoo.api.invoices.updateMany({
@@ -1420,7 +1420,7 @@ await corsair.odoo.api.invoices.updateMany({
 
 `leads.count`
 
-Returns the number of CRM leads and opportunities (`crm.lead`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of CRM leads and opportunities (`crm.lead`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -1594,7 +1594,7 @@ await corsair.odoo.api.leads.getMany({
 
 `leads.list`
 
-Searches the CRM leads and opportunities (`crm.lead`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the CRM leads and opportunities (`crm.lead`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -1806,7 +1806,7 @@ await corsair.odoo.api.models.list({
 
 `products.count`
 
-Returns the number of products (`product.template`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of products (`product.template`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -1980,7 +1980,7 @@ await corsair.odoo.api.products.getMany({
 
 `products.list`
 
-Searches the products (`product.template`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the products (`product.template`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -2085,7 +2085,7 @@ await corsair.odoo.api.products.updateMany({
 
 `projects.count`
 
-Returns the number of projects (`project.project`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of projects (`project.project`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -2224,7 +2224,7 @@ await corsair.odoo.api.projects.getMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | The ids of the projects. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
 
 <AccordionGroup>
@@ -2259,7 +2259,7 @@ await corsair.odoo.api.projects.getMany({
 
 `projects.list`
 
-Searches the projects (`project.project`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the projects (`project.project`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -2276,7 +2276,7 @@ await corsair.odoo.api.projects.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `(& \| \| \| ! \| any[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
 | `offset` | `number` | No | Number of records to skip. |
 | `order` | `string` | No | Sort string, such as `name asc, id desc`. |
@@ -2402,7 +2402,7 @@ await corsair.odoo.api.purchaseOrders.cancelMany({
 
 `purchaseOrders.count`
 
-Returns the number of requests for quotation and purchase orders (`purchase.order`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of requests for quotation and purchase orders (`purchase.order`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -2544,7 +2544,7 @@ await corsair.odoo.api.purchaseOrders.getMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | The ids of the requests for quotation and purchase orders. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
 
 <AccordionGroup>
@@ -2579,7 +2579,7 @@ await corsair.odoo.api.purchaseOrders.getMany({
 
 `purchaseOrders.list`
 
-Searches the requests for quotation and purchase orders (`purchase.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the requests for quotation and purchase orders (`purchase.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -2596,7 +2596,7 @@ await corsair.odoo.api.purchaseOrders.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `(& \| \| \| ! \| any[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
 | `offset` | `number` | No | Number of records to skip. |
 | `order` | `string` | No | Sort string, such as `name asc, id desc`. |
@@ -2684,9 +2684,9 @@ await corsair.odoo.api.purchaseOrders.updateMany({
 
 `records.count`
 
-Returns the number of records of `model` matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of records of `model` matching `domain` (`search_count`); an empty list counts every record. Needs approval: the domain can name any field of any model, so repeated counts can read a stored credential one character at a time.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.odoo.api.records.count({
@@ -2923,9 +2923,9 @@ await corsair.odoo.api.records.list({
 
 `records.search`
 
-Returns the ids of the records of `model` that satisfy `domain`, at most `limit` (`search`).
+Returns the ids of the records of `model` that satisfy `domain`, at most `limit` (`search`). Needs approval: the domain can name any field of any model, so repeated searches can read a stored credential one character at a time.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.odoo.api.records.search({
@@ -3019,7 +3019,7 @@ await corsair.odoo.api.records.updateMany({
 
 `saleOrders.count`
 
-Returns the number of quotations and sales orders (`sale.order`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of quotations and sales orders (`sale.order`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -3161,7 +3161,7 @@ await corsair.odoo.api.saleOrders.getMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | The ids of the quotations and sales orders. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
 
 <AccordionGroup>
@@ -3196,7 +3196,7 @@ await corsair.odoo.api.saleOrders.getMany({
 
 `saleOrders.list`
 
-Searches the quotations and sales orders (`sale.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the quotations and sales orders (`sale.order`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -3213,7 +3213,7 @@ await corsair.odoo.api.saleOrders.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `(& \| \| \| ! \| any[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
 | `offset` | `number` | No | Number of records to skip. |
 | `order` | `string` | No | Sort string, such as `name asc, id desc`. |
@@ -3301,7 +3301,7 @@ await corsair.odoo.api.saleOrders.updateMany({
 
 `tasks.count`
 
-Returns the number of project tasks (`project.task`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of project tasks (`project.task`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -3440,7 +3440,7 @@ await corsair.odoo.api.tasks.getMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | The ids of the project tasks. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
 
 <AccordionGroup>
@@ -3475,7 +3475,7 @@ await corsair.odoo.api.tasks.getMany({
 
 `tasks.list`
 
-Searches the project tasks (`project.task`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the project tasks (`project.task`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -3492,7 +3492,7 @@ await corsair.odoo.api.tasks.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `(& \| \| \| ! \| any[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
 | `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
 | `offset` | `number` | No | Number of records to skip. |
 | `order` | `string` | No | Sort string, such as `name asc, id desc`. |
@@ -3580,7 +3580,7 @@ await corsair.odoo.api.tasks.updateMany({
 
 `users.count`
 
-Returns the number of users (`res.users`) matching `domain` (`search_count`); an empty list counts every record.
+Returns the number of users (`res.users`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -3635,7 +3635,7 @@ await corsair.odoo.api.users.getMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | The ids of the users. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `password`, `new_password`, `totp_secret`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `password`, `new_password`, `totp_secret`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval. |
 | `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
 
 <AccordionGroup>
@@ -3670,7 +3670,7 @@ await corsair.odoo.api.users.getMany({
 
 `users.list`
 
-Searches the users (`res.users`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record.
+Searches the users (`res.users`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
 
 **Risk:** `read`
 
@@ -3687,7 +3687,7 @@ await corsair.odoo.api.users.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `(& \| \| \| ! \| any[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
-| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credentials and government ids (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `password`, `new_password`, `totp_secret`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`pin`, `barcode`, `employee_token`, `hash_token`, `ocn_token`, `password`, `new_password`, `totp_secret`, `identification_id`, `passport_id`, `ssnid` and the like) are refused here; records.getMany reads them with approval. |
 | `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
 | `offset` | `number` | No | Number of records to skip. |
 | `order` | `string` | No | Sort string, such as `name asc, id desc`. |
