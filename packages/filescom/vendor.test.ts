@@ -1,7 +1,12 @@
 import { ApiError } from 'corsair/http';
+import {
+	filescomErrorMessage,
+	retryAfterMs,
+	withoutRequestData,
+} from './client';
 import { errorHandlers } from './error-handlers';
 import type { FilesComContext } from './index';
-import { createFilesComOperation } from './index';
+import { createFilesComOperation, filescom } from './index';
 
 const ctx = {
 	key: 'fixture-key',
@@ -120,4 +125,114 @@ it('scopes Basic authentication and the workspace selector to a Files.com site',
 	const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers);
 	expect(headers.get('authorization')).toBe('Basic Zml4dHVyZS1rZXk6');
 	expect(headers.get('x-files-workspace-id')).toBe('0');
+});
+
+it('redacts a decoded file path from a Files.com permission error', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{
+				error:
+					'You do not have read permission for this path, Finance/Example Export.csv',
+				type: 'not-authorized/read-permission-required',
+			},
+			{ status: 403 },
+		),
+	);
+	const error = await createFilesComOperation('fileActions.metadata.get')(ctx, {
+		path: 'Finance/Example Export.csv',
+	}).catch((value: unknown) => value);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://app.files.com/api/rest/v1/file_actions/metadata/Finance/Example%20Export.csv',
+		expect.objectContaining({ method: 'GET' }),
+	);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(JSON.stringify(error)).not.toContain('Example Export.csv');
+	expect(error).toMatchObject({
+		status: 403,
+		message: expect.stringContaining('You do not have read permission'),
+	});
+});
+
+it('handles malformed validation path values without hiding the API error', () => {
+	expect(
+		filescomErrorMessage(422, 'Unprocessable Entity', {
+			detail: [{ loc: [{ toString: 1 }, 'email'], msg: 'invalid' }],
+		}),
+	).toBe('Files.com 422: email: invalid');
+});
+
+it('redacts one-character values of secret multipart fields', () => {
+	const body = new FormData();
+	body.append('smtp_password', 'x');
+	const error = new ApiError(
+		{ method: 'PATCH', url: '/api/rest/v1/site', body },
+		{
+			url: 'https://app.files.com/api/rest/v1/site',
+			ok: false,
+			status: 400,
+			statusText: 'Bad Request',
+			body: { error: "Invalid password 'x'" },
+		},
+		'Bad Request',
+	);
+	const cleaned = withoutRequestData(
+		error,
+		'fixture-key',
+		'https://app.files.com',
+	);
+	expect(cleaned.message).toBe("Files.com 400: Invalid password '[REDACTED]'");
+});
+
+it('reads delay-seconds and HTTP-date values from Retry-After', () => {
+	jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-08T00:00:00Z'));
+	expect(retryAfterMs('30')).toBe(30_000);
+	expect(retryAfterMs('Tue, 08 Dec 2026 00:00:30 GMT')).toBe(30_000);
+	expect(retryAfterMs('invalid')).toBeUndefined();
+});
+
+it('requires at least one recipient form before sharing a bundle', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createFilesComOperation('bundles.share.create')(ctx, { id: 1 }),
+	).rejects.toThrow(/Invalid input/);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('pairs multipart-upload ETags and part numbers in the SDK completion body', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ path: 'test.txt' }));
+	await createFilesComOperation('files.upload')(ctx, {
+		path: 'test.txt',
+		action: 'end',
+		ref: 'put-fixture',
+		size: 10,
+		'etags[etag]': ['part-one', 'part-two'],
+		'etags[part]': [1, 2],
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://app.files.com/api/rest/v1/files/test.txt',
+		expect.objectContaining({ method: 'POST' }),
+	);
+	const request = fetch.mock.calls[0]?.[1];
+	expect(new Headers(request?.headers).get('content-type')).toBe(
+		'application/json',
+	);
+	expect(JSON.parse(String(request?.body))).toEqual({
+		action: 'end',
+		ref: 'put-fixture',
+		size: 10,
+		etags: [
+			{ etag: 'part-one', part: 1 },
+			{ etag: 'part-two', part: 2 },
+		],
+	});
+});
+
+it('forwards optional folder activity hooks to the plugin', () => {
+	const callback = { after: async () => undefined };
+	expect(
+		filescom({ webhookHooks: { folderActivity: callback } }).webhookHooks
+			?.folderActivity,
+	).toBe(callback);
 });

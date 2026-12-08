@@ -399,6 +399,24 @@ export function createFilesComOperation<Id extends FilesComOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
+		if (operation.id === 'files.upload' && body.action === 'end') {
+			// Files.com's SDK finalizes multipart uploads with paired ETags in JSON.
+			const etags = body['etags[etag]'];
+			const parts = body['etags[part]'];
+			if (etags !== undefined || parts !== undefined) {
+				if (
+					!Array.isArray(etags) ||
+					!Array.isArray(parts) ||
+					etags.length !== parts.length
+				) {
+					throw new Error('Provide one Files.com ETag per upload part');
+				}
+				body['etags[etag]'] = undefined;
+				body['etags[part]'] = undefined;
+				body.etags = etags.map((etag, index) => ({ etag, part: parts[index] }));
+			}
+		}
+
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 			if (operation.bodyEnvelope) {

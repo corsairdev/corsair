@@ -274,11 +274,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? safeErrorPath(entry.loc)
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? safeErrorPath(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -387,8 +387,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
 			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
+			value.forEach((entry, name) => {
+				if (typeof entry === 'string')
+					visit(entry, depth + 1, secret || SECRET_KEY.test(name));
 				else if (typeof File !== 'undefined' && entry instanceof File) {
 					visit(entry.name, depth + 1, secret);
 				}
@@ -411,6 +412,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	visit(request.headers, 0, true);
+	for (const value of Object.values(request.path ?? {})) {
+		if (typeof value !== 'string') continue;
+		try {
+			visit(decodeURIComponent(value), 0, true);
+		} catch {
+			// The original value is already present when a percent escape is invalid.
+		}
+	}
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -574,11 +583,15 @@ export function filescomRequestUrl(
 	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
 }
 
-function retryAfterMs(value: string | null): number | undefined {
+export function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	const text = value.trim();
+	if (/^\d+$/.test(text)) {
+		const seconds = Number(text);
+		return Number.isFinite(seconds) ? seconds * 1000 : undefined;
+	}
+	const time = Date.parse(text);
+	return Number.isFinite(time) ? Math.max(0, time - Date.now()) : undefined;
 }
 
 /**
@@ -715,4 +728,14 @@ export async function makeFilesComHeaderRequest(
 		}
 		return { body, header: response.headers.get(header) };
 	}
+}
+
+function safeErrorPath(parts: unknown[]): string {
+	return parts
+		.filter(
+			(part): part is string | number =>
+				(typeof part === 'string' && part !== 'body') ||
+				(typeof part === 'number' && Number.isFinite(part)),
+		)
+		.join('.');
 }

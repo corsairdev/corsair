@@ -37,6 +37,7 @@ import {
 
 export type FilesComPluginOptions = FilesComAuthOptions & {
 	authType?: PickAuth<'api_key'>;
+	webhookHooks?: InternalFilesComPlugin['webhookHooks'];
 	/** A Files.com API key issued for the configured site and workspace. */
 	key?: string;
 	hooks?: InternalFilesComPlugin['hooks'];
@@ -118,6 +119,7 @@ export function filescom<const T extends FilesComPluginOptions>(
 		hooks: options.hooks,
 		endpoints: filescomEndpointsNested,
 		webhooks: filescomWebhooks,
+		webhookHooks: options.webhookHooks,
 		webhookSchemas: filescomWebhookSchemas,
 		authConfig: filescomAuthConfig,
 		endpointMeta: filescomEndpointMeta,

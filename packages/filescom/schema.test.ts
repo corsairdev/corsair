@@ -109,18 +109,25 @@ describe('schemas', () => {
 				string,
 				Record<string, unknown>
 			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
+			const required = (o.input.required ?? []) as string[];
+			return (
+				required.length > 0 &&
+				required.every((name) => {
+					const field = properties[name];
+					return (
+						field?.['x-corsair-in'] === 'path' &&
+						field.type === 'string' &&
+						!field.format &&
+						!field.pattern &&
+						!field.enum
+					);
+				})
+			);
 		});
-		if (!operation) return;
+		if (!operation)
+			throw new Error(
+				'Files.com is missing a bodyless route fixture with a required string path',
+			);
 		const schema = getFilesComInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
