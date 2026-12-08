@@ -740,6 +740,7 @@ export const BaseProviders = [
 	'spotlightr',
 	'spotify',
 	'square',
+	'squarespace',
 	'stackai',
 	'stackexchange',
 	'stannp',
@@ -1627,6 +1628,7 @@ export const ProviderDisplayNames = {
 	spotlightr: 'Spotlightr',
 	spotify: 'Spotify',
 	square: 'Square',
+	squarespace: 'Squarespace',
 	stackai: 'StackAI',
 	stackexchange: 'Stack Exchange',
 	stannp: 'Stannp',
@@ -2521,6 +2523,7 @@ export type AllProviders =
 	| 'spotlightr'
 	| 'spotify'
 	| 'square'
+	| 'squarespace'
 	| 'stackai'
 	| 'stackexchange'
 	| 'stannp'
