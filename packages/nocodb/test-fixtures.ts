@@ -183,6 +183,18 @@ export const NocoDBOperationTestCases: readonly NocoDBOperationTestCase[] = [
 			workspace_id: 'sample',
 			display_field_id: 'sample',
 			fields: [
+				{
+					id: 'email',
+					title: 'Email',
+					type: 'Email',
+					options: { validation: true },
+				},
+				{
+					id: 'price',
+					title: 'Price',
+					type: 'Currency',
+					options: { locale: 'en-US', code: 'USD' },
+				},
 				{ id: 'pk', title: 'Id', type: 'ID' },
 				{
 					id: 'cost',

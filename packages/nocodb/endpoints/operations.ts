@@ -90,7 +90,10 @@ const tableResponseSchema = z
 								])
 								.optional(),
 							options: z
-								.object({ validate: z.boolean().optional() })
+								.object({
+									validate: z.boolean().optional(),
+									validation: z.boolean().optional(),
+								})
 								.strict()
 								.optional(),
 						})
@@ -174,6 +177,8 @@ const tableResponseSchema = z
 											z.literal('trillion'),
 										])
 										.optional(),
+									locale: z.string().optional(),
+									code: z.string().optional(),
 									currency_locale: z.string().optional(),
 									precision: z.number().min(0).max(8).optional(),
 									currency_code: z
@@ -1218,7 +1223,7 @@ export const NocoDBOperationDefinitions = {
 		description:
 			'Add workspace members. Notes: Workspace collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above).',
 		source: 'https://nocodb.com/apis/v3/meta',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		inputSchema: z
 			.object({
 				path: z.object({ workspaceId: z.string() }).strict(),
@@ -2337,46 +2342,44 @@ export const NocoDBOperationDefinitions = {
 													z
 														.object({
 															id: z.string().optional(),
-															title: z.string().optional(),
-															type: z
-																.union([
-																	z.literal('SingleLineText'),
-																	z.literal('LongText'),
-																	z.literal('PhoneNumber'),
-																	z.literal('URL'),
-																	z.literal('Email'),
-																	z.literal('Number'),
-																	z.literal('Decimal'),
-																	z.literal('Currency'),
-																	z.literal('Percent'),
-																	z.literal('Duration'),
-																	z.literal('Date'),
-																	z.literal('DateTime'),
-																	z.literal('Time'),
-																	z.literal('SingleSelect'),
-																	z.literal('MultiSelect'),
-																	z.literal('Rating'),
-																	z.literal('Checkbox'),
-																	z.literal('Attachment'),
-																	z.literal('Geometry'),
-																	z.literal('Links'),
-																	z.literal('Lookup'),
-																	z.literal('Rollup'),
-																	z.literal('Button'),
-																	z.literal('Formula'),
-																	z.literal('Barcode'),
-																	z.literal('Year'),
-																	z.literal('QrCode'),
-																	z.literal('CreatedTime'),
-																	z.literal('LastModifiedTime'),
-																	z.literal('CreatedBy'),
-																	z.literal('LastModifiedBy'),
-																	z.literal('LinkToAnotherRecord'),
-																	z.literal('User'),
-																	z.literal('JSON'),
-																	z.literal('AutoNumber'),
-																])
-																.optional(),
+															title: z.string(),
+															type: z.union([
+																z.literal('SingleLineText'),
+																z.literal('LongText'),
+																z.literal('PhoneNumber'),
+																z.literal('URL'),
+																z.literal('Email'),
+																z.literal('Number'),
+																z.literal('Decimal'),
+																z.literal('Currency'),
+																z.literal('Percent'),
+																z.literal('Duration'),
+																z.literal('Date'),
+																z.literal('DateTime'),
+																z.literal('Time'),
+																z.literal('SingleSelect'),
+																z.literal('MultiSelect'),
+																z.literal('Rating'),
+																z.literal('Checkbox'),
+																z.literal('Attachment'),
+																z.literal('Geometry'),
+																z.literal('Links'),
+																z.literal('Lookup'),
+																z.literal('Rollup'),
+																z.literal('Button'),
+																z.literal('Formula'),
+																z.literal('Barcode'),
+																z.literal('Year'),
+																z.literal('QrCode'),
+																z.literal('CreatedTime'),
+																z.literal('LastModifiedTime'),
+																z.literal('CreatedBy'),
+																z.literal('LastModifiedBy'),
+																z.literal('LinkToAnotherRecord'),
+																z.literal('User'),
+																z.literal('JSON'),
+																z.literal('AutoNumber'),
+															]),
 															description: z.string().nullable().optional(),
 															default_value: z
 																.union([z.string(), z.boolean(), z.number()])
@@ -7202,45 +7205,43 @@ export const NocoDBOperationDefinitions = {
 									.object({
 										id: z.string().optional(),
 										title: z.string(),
-										type: z
-											.union([
-												z.literal('SingleLineText'),
-												z.literal('LongText'),
-												z.literal('PhoneNumber'),
-												z.literal('URL'),
-												z.literal('Email'),
-												z.literal('Number'),
-												z.literal('Decimal'),
-												z.literal('Currency'),
-												z.literal('Percent'),
-												z.literal('Duration'),
-												z.literal('Date'),
-												z.literal('DateTime'),
-												z.literal('Time'),
-												z.literal('SingleSelect'),
-												z.literal('MultiSelect'),
-												z.literal('Rating'),
-												z.literal('Checkbox'),
-												z.literal('Attachment'),
-												z.literal('Geometry'),
-												z.literal('Links'),
-												z.literal('Lookup'),
-												z.literal('Rollup'),
-												z.literal('Button'),
-												z.literal('Formula'),
-												z.literal('Barcode'),
-												z.literal('Year'),
-												z.literal('QrCode'),
-												z.literal('CreatedTime'),
-												z.literal('LastModifiedTime'),
-												z.literal('CreatedBy'),
-												z.literal('LastModifiedBy'),
-												z.literal('LinkToAnotherRecord'),
-												z.literal('User'),
-												z.literal('JSON'),
-												z.literal('AutoNumber'),
-											])
-											.optional(),
+										type: z.union([
+											z.literal('SingleLineText'),
+											z.literal('LongText'),
+											z.literal('PhoneNumber'),
+											z.literal('URL'),
+											z.literal('Email'),
+											z.literal('Number'),
+											z.literal('Decimal'),
+											z.literal('Currency'),
+											z.literal('Percent'),
+											z.literal('Duration'),
+											z.literal('Date'),
+											z.literal('DateTime'),
+											z.literal('Time'),
+											z.literal('SingleSelect'),
+											z.literal('MultiSelect'),
+											z.literal('Rating'),
+											z.literal('Checkbox'),
+											z.literal('Attachment'),
+											z.literal('Geometry'),
+											z.literal('Links'),
+											z.literal('Lookup'),
+											z.literal('Rollup'),
+											z.literal('Button'),
+											z.literal('Formula'),
+											z.literal('Barcode'),
+											z.literal('Year'),
+											z.literal('QrCode'),
+											z.literal('CreatedTime'),
+											z.literal('LastModifiedTime'),
+											z.literal('CreatedBy'),
+											z.literal('LastModifiedBy'),
+											z.literal('LinkToAnotherRecord'),
+											z.literal('User'),
+											z.literal('JSON'),
+											z.literal('AutoNumber'),
+										]),
 										description: z.string().nullable().optional(),
 										default_value: z
 											.union([z.string(), z.boolean(), z.number()])
@@ -7328,7 +7329,10 @@ export const NocoDBOperationDefinitions = {
 					.object({
 						type: z.literal('Email').optional(),
 						options: z
-							.object({ validate: z.boolean().optional() })
+							.object({
+								validate: z.boolean().optional(),
+								validation: z.boolean().optional(),
+							})
 							.strict()
 							.optional(),
 					})
@@ -7411,6 +7415,8 @@ export const NocoDBOperationDefinitions = {
 										z.literal('trillion'),
 									])
 									.optional(),
+								locale: z.string().optional(),
+								code: z.string().optional(),
 								currency_locale: z.string().optional(),
 								precision: z.number().min(0).max(8).optional(),
 								currency_code: z
@@ -8346,7 +8352,10 @@ export const NocoDBOperationDefinitions = {
 							])
 							.optional(),
 						options: z
-							.object({ validate: z.boolean().optional() })
+							.object({
+								validate: z.boolean().optional(),
+								validation: z.boolean().optional(),
+							})
 							.strict()
 							.optional(),
 					})
@@ -8400,6 +8409,8 @@ export const NocoDBOperationDefinitions = {
 										z.literal('trillion'),
 									])
 									.optional(),
+								locale: z.string().optional(),
+								code: z.string().optional(),
 								currency_locale: z.string().optional(),
 								precision: z.number().min(0).max(8).optional(),
 								currency_code: z
@@ -10073,7 +10084,10 @@ export const NocoDBOperationDefinitions = {
 						.object({
 							type: z.literal('Email').optional(),
 							options: z
-								.object({ validate: z.boolean().optional() })
+								.object({
+									validate: z.boolean().optional(),
+									validation: z.boolean().optional(),
+								})
 								.strict()
 								.optional(),
 						})
@@ -10156,6 +10170,8 @@ export const NocoDBOperationDefinitions = {
 											z.literal('trillion'),
 										])
 										.optional(),
+									locale: z.string().optional(),
+									code: z.string().optional(),
 									currency_locale: z.string().optional(),
 									precision: z.number().min(0).max(8).optional(),
 									currency_code: z
@@ -11146,7 +11162,10 @@ export const NocoDBOperationDefinitions = {
 							])
 							.optional(),
 						options: z
-							.object({ validate: z.boolean().optional() })
+							.object({
+								validate: z.boolean().optional(),
+								validation: z.boolean().optional(),
+							})
 							.strict()
 							.optional(),
 					})
@@ -11200,6 +11219,8 @@ export const NocoDBOperationDefinitions = {
 										z.literal('trillion'),
 									])
 									.optional(),
+								locale: z.string().optional(),
+								code: z.string().optional(),
 								currency_locale: z.string().optional(),
 								precision: z.number().min(0).max(8).optional(),
 								currency_code: z
@@ -12023,7 +12044,10 @@ export const NocoDBOperationDefinitions = {
 							])
 							.optional(),
 						options: z
-							.object({ validate: z.boolean().optional() })
+							.object({
+								validate: z.boolean().optional(),
+								validation: z.boolean().optional(),
+							})
 							.strict()
 							.optional(),
 					})
@@ -12077,6 +12101,8 @@ export const NocoDBOperationDefinitions = {
 										z.literal('trillion'),
 									])
 									.optional(),
+								locale: z.string().optional(),
+								code: z.string().optional(),
 								currency_locale: z.string().optional(),
 								precision: z.number().min(0).max(8).optional(),
 								currency_code: z
@@ -18715,7 +18741,7 @@ export const NocoDBOperationDefinitions = {
 		description:
 			'Invite base members. Notes: Base collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above).',
 		source: 'https://nocodb.com/apis/v3/meta',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		inputSchema: z
 			.object({
 				path: z.object({ baseId: z.string() }).strict(),

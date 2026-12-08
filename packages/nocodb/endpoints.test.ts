@@ -93,7 +93,7 @@ describe('NocoDB operation registry', () => {
 				const url = new URL(calls[0]?.url ?? 'https://app.nocodb.com');
 				for (const [name, value] of Object.entries(input.query)) {
 					const queryName =
-						name === 'include' && Array.isArray(value) ? 'include[]' : name;
+						key === 'workspaceRead' && name === 'include' ? 'include[]' : name;
 					expect(url.searchParams.get(queryName)).toBe(
 						expectedQueryValue(value),
 					);
@@ -116,6 +116,19 @@ describe('NocoDB operation registry', () => {
 			await expect(
 				executeNocoDBOperation({ key: 'nc_pat_test' }, key, invalidInput),
 			).rejects.toThrow();
+			expect(globalThis.fetch).not.toHaveBeenCalled();
+		},
+	);
+
+	it.each(['.', '..'])(
+		'rejects reserved segment %s before fetching',
+		async (baseId) => {
+			reply({});
+			await expect(
+				executeNocoDBOperation({ key: 'fixture' }, 'baseRead', {
+					path: { baseId },
+				}),
+			).rejects.toThrow('Invalid NocoDB path parameter');
 			expect(globalThis.fetch).not.toHaveBeenCalled();
 		},
 	);

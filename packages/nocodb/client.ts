@@ -108,6 +108,7 @@ function safeApiError(error: ApiError): ApiError {
 }
 
 function normalizeQuery(
+	endpoint: string,
 	query: object | undefined,
 ): Record<string, string | number | boolean | undefined> | undefined {
 	if (!query) return undefined;
@@ -126,7 +127,11 @@ function normalizeQuery(
 			continue;
 		}
 		if (Array.isArray(value)) {
-			const queryKey = key === 'include' ? 'include[]' : key;
+			const queryKey =
+				key === 'include' &&
+				/^\/api\/v3\/meta\/workspaces(?:\/[^/]+)?$/.test(endpoint)
+					? 'include[]'
+					: key;
 			const containsScalars = value.every(
 				(item) =>
 					item === null ||
@@ -182,7 +187,7 @@ export async function makeNocoDBRequest<T extends NocoDBOperationOutput>(
 		url: endpoint,
 		body,
 		mediaType: 'application/json; charset=utf-8',
-		query: normalizeQuery(query),
+		query: normalizeQuery(endpoint, query),
 	};
 	// `unknown` because transport and fetch failures can reject with arbitrary values.
 	try {

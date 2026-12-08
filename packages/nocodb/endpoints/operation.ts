@@ -33,6 +33,9 @@ async function requestNocoDBOperation(
 			) {
 				throw new Error(`Missing NocoDB path parameter: ${name}`);
 			}
+			if (value === '.' || value === '..') {
+				throw new Error(`Invalid NocoDB path parameter: ${name}`);
+			}
 			return encodeURIComponent(String(value));
 		},
 	);

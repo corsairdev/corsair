@@ -28,7 +28,7 @@ Every listed route is implemented with a route-specific strict Zod request schem
 | `basesList` | `GET` | `/api/v3/meta/workspaces/{workspaceId}/bases` | `read` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `baseCreate` | `POST` | `/api/v3/meta/workspaces/{workspaceId}/bases` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `workspaceMembersRead` | `GET` | `/api/v3/meta/workspaces/{workspaceId}` | `read` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
-| `workspaceMembersInvite` | `POST` | `/api/v3/meta/workspaces/{workspaceId}/members` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
+| `workspaceMembersInvite` | `POST` | `/api/v3/meta/workspaces/{workspaceId}/members` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `workspaceMembersUpdate` | `PATCH` | `/api/v3/meta/workspaces/{workspaceId}/members` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `workspaceMembersDelete` | `DELETE` | `/api/v3/meta/workspaces/{workspaceId}/members` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `baseRead` | `GET` | `/api/v3/meta/bases/{baseId}` | `read` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
@@ -60,7 +60,7 @@ Every listed route is implemented with a route-specific strict Zod request schem
 | `viewSortUpdate` | `PATCH` | `/api/v3/meta/bases/{baseId}/views/{viewId}/sorts` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `viewSortDelete` | `DELETE` | `/api/v3/meta/bases/{baseId}/views/{viewId}/sorts` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `baseMembersList` | `GET` | `/api/v3/meta/bases/{baseId}` | `read` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
-| `baseMembersInvite` | `POST` | `/api/v3/meta/bases/{baseId}/members` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
+| `baseMembersInvite` | `POST` | `/api/v3/meta/bases/{baseId}/members` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `baseMembersUpdate` | `PATCH` | `/api/v3/meta/bases/{baseId}/members` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `baseMembersDelete` | `DELETE` | `/api/v3/meta/bases/{baseId}/members` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `permissionsList` | `GET` | `/api/v3/meta/bases/{baseId}/permissions` | `read` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
@@ -137,13 +137,14 @@ NocoDB’s route reference identifies the following plan restrictions:
 - Table/field permission listing is available on every plan; changing permissions requires the paid feature.
 - Team operations require a plan with team management. The route reference does not identify the exact tier.
 - Environment APIs are available on Cloud plans and self-hosted Enterprise; creating custom environments also requires the custom-environments feature and an eligible role.
-- API-token management is available on all Cloud plans and licensed self-hosted Business+.
 
 ## Attachment upload
 
 `data` `Upload Attachment to Cell` sends JSON with `contentType`, base64-encoded `file`, and `filename`. NocoDB documents a 20 MB default per-upload limit; attachment count per cell is plan-limited.
 
 ## Exclusions
+
+Token management requires a NocoDB session. Obtain the API token separately and store it as the plugin’s `api_key`.
 
 The five Meta `/hooks` webhook-configuration operations are excluded per scope. The six `/api/v3/docs/{baseId}` document operations are outside the requested Data and Meta REST APIs. No inbound webhook endpoint is registered.
 

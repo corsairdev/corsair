@@ -144,6 +144,9 @@ it('validates field creation options, required names, and unique defaults', () =
 	expect(create.safeParse({ path, body: { type: 'LongText' } }).success).toBe(
 		false,
 	);
+	expect(create.safeParse({ path, body: { title: 'Notes' } }).success).toBe(
+		false,
+	);
 	const invalid = {
 		title: 'Title',
 		type: 'SingleLineText',
@@ -152,6 +155,20 @@ it('validates field creation options, required names, and unique defaults', () =
 	};
 	expect(create.safeParse({ path, body: invalid }).success).toBe(false);
 	const table = NocoDBOperationDefinitions.tableCreate.inputSchema;
+	for (const partial of [{}, { title: 'Notes' }, { type: 'LongText' }]) {
+		expect(
+			table.safeParse({
+				path: { baseId: 'base' },
+				body: { title: 'Table', fields: [partial] },
+			}).success,
+		).toBe(false);
+	}
+	expect(NocoDBOperationDefinitions.workspaceMembersInvite.riskLevel).toBe(
+		'destructive',
+	);
+	expect(NocoDBOperationDefinitions.baseMembersInvite.riskLevel).toBe(
+		'destructive',
+	);
 	expect(
 		table.safeParse({
 			path: { baseId: 'base' },
