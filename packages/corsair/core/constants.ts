@@ -806,6 +806,7 @@ export const BaseProviders = [
 	'tpscheck',
 	'trello',
 	'triggercmd',
+	'triggerdev',
 	'tripadvisor',
 	'trustpilot',
 	'truvera',
@@ -1686,6 +1687,7 @@ export const ProviderDisplayNames = {
 	tpscheck: 'TPSCheck',
 	trello: 'Trello',
 	triggercmd: 'TRIGGERcmd',
+	triggerdev: 'Trigger.dev',
 	tripadvisor: 'Tripadvisor',
 	trustpilot: 'Trustpilot',
 	truvera: 'Truvera',
@@ -2573,6 +2575,7 @@ export type AllProviders =
 	| 'tpscheck'
 	| 'trello'
 	| 'triggercmd'
+	| 'triggerdev'
 	| 'tripadvisor'
 	| 'trustpilot'
 	| 'truvera'
