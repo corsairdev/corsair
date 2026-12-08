@@ -151,12 +151,13 @@ export function protectPrintfulWebhookHooks(hooks: Hooks): Hooks {
 					event,
 					{
 						...hook,
+						after: hook.after?.bind(hook),
 						before(ctx: PrintfulContext, request: WebhookRequest<Payload>) {
 							if (
 								request.hubVerified === true ||
 								verifyPrintfulSignature(request, ctx.key)
 							) {
-								return before(ctx, request);
+								return before.call(hook, ctx, request);
 							}
 							return { ctx, args: request, continue: true };
 						},

@@ -89,3 +89,22 @@ it('prevents user before hooks from running on an invalid delivery', async () =>
 	await hook?.before?.(ctx, { headers, payload, rawBody });
 	expect(before).toHaveBeenCalledTimes(1);
 });
+
+it('preserves after methods inherited from a class', () => {
+	class EventHook {
+		readonly called = jest.fn();
+		before(): never {
+			throw new Error('This test only exercises the after hook');
+		}
+		after() {
+			this.called();
+		}
+	}
+	const original = new EventHook();
+	const hook = protectPrintfulWebhookHooks({
+		events: { order_created: original },
+	})?.events?.order_created;
+	expect(hook?.after).toEqual(expect.any(Function));
+	Reflect.apply(hook!.after!, undefined, []);
+	expect(original.called).toHaveBeenCalledTimes(1);
+});
