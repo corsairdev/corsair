@@ -149,6 +149,7 @@ export const BaseProviders = [
 	'calendly',
 	'callingly',
 	'callpage',
+	'callrail',
 	'campaigncleaner',
 	'campayn',
 	'canny',
@@ -1072,6 +1073,7 @@ export const ProviderDisplayNames = {
 	calendly: 'Calendly',
 	callingly: 'Callingly',
 	callpage: 'CallPage',
+	callrail: 'CallRail',
 	campaigncleaner: 'Campaign Cleaner',
 	campayn: 'Campayn',
 	canny: 'Canny',
@@ -2002,6 +2004,7 @@ export type AllProviders =
 	| 'calendly'
 	| 'callingly'
 	| 'callpage'
+	| 'callrail'
 	| 'campaigncleaner'
 	| 'campayn'
 	| 'canny'
