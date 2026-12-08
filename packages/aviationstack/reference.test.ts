@@ -184,7 +184,9 @@ it('does not spend an extra request on an exhausted monthly quota', async () => 
 	);
 	await expect(api.flights.list({})).rejects.toMatchObject({
 		status: 429,
-		message: expect.stringContaining('Monthly request quota reached'),
+		message: expect.stringContaining(
+			'has reached its monthly allowed request volume',
+		),
 	});
 	expect(mock).toHaveBeenCalledTimes(1);
 });
