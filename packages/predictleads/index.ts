@@ -40,7 +40,7 @@ export type PredictleadsPluginOptions = {
 	/** Defaults to direct authentication using both provider headers. */
 	authMode?: 'headers' | 'client_credentials';
 	/**
-	 * Override the PredictLeads API base URL, for example to use a proxy.
+	 * For the default tenant, override the PredictLeads API base URL, for example to use a proxy.
 	 */
 	baseUrl?: string;
 	/**
@@ -56,7 +56,7 @@ export type PredictleadsPluginOptions = {
 
 /** Each connected account has an API key and its corresponding token. */
 export const predictleadsAuthConfig = {
-	api_key: { account: ['api_token', 'auth_mode'] },
+	api_key: { account: ['api_token'] },
 } as const satisfies PluginAuthConfig;
 
 export type PredictleadsContext = CorsairPluginContext<
@@ -160,16 +160,15 @@ export function predictleads<const T extends PredictleadsPluginOptions>(
 				}
 				return secret;
 			}
-			const [key, token, authMode] = await Promise.all([
+			const [key, token] = await Promise.all([
 				local?.key ?? tryGetStoredKey(() => ctx.keys?.get_api_key()),
 				local?.apiToken ?? tryGetStoredKey(() => ctx.keys?.get_api_token?.()),
-				local?.authMode ?? tryGetStoredKey(() => ctx.keys?.get_auth_mode?.()),
 			]);
 			const credentials = requireCredentials(key, token);
 			return buildHeaders(
 				credentials.key,
 				credentials.token,
-				authMode === 'client_credentials',
+				local?.authMode === 'client_credentials',
 			);
 		},
 	} satisfies InternalPredictleadsPlugin;

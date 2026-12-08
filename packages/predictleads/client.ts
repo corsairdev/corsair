@@ -256,7 +256,11 @@ export function withoutRequestData(
 		if (key.startsWith('{')) {
 			try {
 				for (const value of Object.values(errorFields(JSON.parse(key)))) {
-					if (typeof value === 'string') credentials.push(value);
+					if (typeof value === 'string') {
+						credentials.push(value);
+						const bearer = /^Bearer (.+)$/i.exec(value)?.[1];
+						if (bearer) credentials.push(bearer);
+					}
 				}
 			} catch {
 				// The key itself is already covered.
