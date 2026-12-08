@@ -102,15 +102,15 @@ apiExamples:
   llmConnections.replace:
     args: {"provider": "openai", "adapter": "anthropic", "secretKey": "LANGFUSE_SECRET_KEY"}
   media.create:
-    args: {"contentType": "image/png", "contentLength": 1, "sha256Hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "field": "name"}
+    args: {"contentType": "image/png", "contentLength": 68, "sha256Hash": "2ead41b5952e691b9692a880d85cce1d96e9b12a2cfb10d8aba2850c59359f0b", "field": "input", "traceId": "550e8400-e29b-41d4-a716-446655440000"}
   media.get:
     args: {"mediaId": "m_550e8400-e29b-41d4-a716-446655440000"}
   media.update:
-    args: {"mediaId": "m_550e8400-e29b-41d4-a716-446655440000", "uploadedAt": "2026-04-09T10:00:00Z", "uploadHttpStatus": 1}
+    args: {"mediaId": "m_550e8400-e29b-41d4-a716-446655440000", "uploadedAt": "2026-04-09T10:00:00Z", "uploadHttpStatus": 200}
   metrics.list:
-    args: {"query": "name = \"checkout-assistant\""}
+    args: {"query": "{\"view\":\"observations\",\"metrics\":[{\"measure\":\"totalTokens\",\"aggregation\":\"sum\"}],\"fromTimestamp\":\"2026-12-01T00:00:00Z\",\"toTimestamp\":\"2026-12-08T00:00:00Z\"}"}
   models.create:
-    args: {"modelName": "gpt-4o-mini", "matchPattern": "checkout.*", "unit": "CHARACTERS"}
+    args: {"modelName": "checkout-assistant", "matchPattern": "^checkout-assistant$", "unit": "TOKENS", "inputPrice": 3e-06, "outputPrice": 1.5e-05}
   models.delete:
     args: {"id": "cm0n19yj80000cnr7rpgmzv9p"}
   models.get:
@@ -118,7 +118,7 @@ apiExamples:
   models.list:
     args: {}
   models.replace:
-    args: {"id": "cm0n19yj80000cnr7rpgmzv9p", "modelName": "gpt-4o-mini", "matchPattern": "checkout.*", "unit": "CHARACTERS"}
+    args: {"id": "cm0n19yj80000cnr7rpgmzv9p", "modelName": "checkout-assistant", "matchPattern": "^checkout-assistant$", "unit": "TOKENS", "inputPrice": 3e-06, "outputPrice": 1.5e-05}
   observations.list:
     args: {}
   organizations.apiKeys.list:
@@ -142,7 +142,7 @@ apiExamples:
   organizations.models.list:
     args: {}
   organizations.models.replace:
-    args: {"modelName": "gpt-4o-mini", "matchPattern": "checkout.*", "pricingTiers": [{"name": "movie-critic", "priority": 1, "conditions": [{"usageDetailPattern": "completion_tokens", "operator": "gt", "value": 1}], "prices": {}}]}
+    args: {"modelName": "checkout-assistant", "matchPattern": "^checkout-assistant$", "pricingTiers": [{"name": "Standard", "isDefault": true, "priority": 0, "conditions": [], "prices": {"input": 3e-06, "output": 1.5e-05}}]}
   organizations.projects.list:
     args: {}
   otel.traces.create:
@@ -188,7 +188,7 @@ apiExamples:
   scim.groups.replace:
     args: {"groupId": "checkout", "displayName": "Checkout assistant"}
   scim.groups.update:
-    args: {"groupId": "checkout", "schemas": ["traces"], "Operations": [{"op": "and"}]}
+    args: {"groupId": "checkout", "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], "Operations": [{"op": "replace", "path": "displayName", "value": "Checkout engineering"}]}
   scim.resourceTypes.get:
     args: {}
   scim.schemas.get:
@@ -196,7 +196,7 @@ apiExamples:
   scim.serviceProviderConfig.get:
     args: {}
   scim.users.create:
-    args: {"userName": "Checkout analyst", "name": {}}
+    args: {"userName": "analyst@checkout.test", "name": {"formatted": "Checkout Analyst"}}
   scim.users.delete:
     args: {"userId": "checkout-user-42"}
   scim.users.get:
@@ -204,9 +204,9 @@ apiExamples:
   scim.users.list:
     args: {}
   scim.users.replace:
-    args: {"userId": "checkout-user-42", "schemas": ["traces"]}
+    args: {"userId": "checkout-user-42", "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "active": true}
   scim.users.update:
-    args: {"userId": "checkout-user-42", "schemas": ["traces"], "Operations": [{"op": "and"}]}
+    args: {"userId": "checkout-user-42", "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], "Operations": [{"op": "replace", "path": "active", "value": true}]}
   scoreConfigs.create:
     args: {"name": "movie-critic", "dataType": "NUMERIC"}
   scoreConfigs.get:
@@ -216,7 +216,7 @@ apiExamples:
   scoreConfigs.update:
     args: {"configId": "550e8400-e29b-41d4-a716-446655440000"}
   scores.create:
-    args: {"body": [{"name": "movie-critic", "value": "checkout-assistant"}]}
+    args: {"body": [{"traceId": "550e8400-e29b-41d4-a716-446655440000", "name": "movie-critic", "value": 0.9}]}
   scores.delete:
     args: {"scoreId": "550e8400-e29b-41d4-a716-446655440000"}
   scores.list:

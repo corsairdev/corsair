@@ -3871,9 +3871,10 @@ Get a presigned upload URL for a media record.
 ```ts
 await corsair.langfuse.api.media.create({
 	contentType: 'image/png',
-	contentLength: 1,
-	sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-	field: 'name',
+	contentLength: 68,
+	sha256Hash: '2ead41b5952e691b9692a880d85cce1d96e9b12a2cfb10d8aba2850c59359f0b',
+	field: 'input',
+	traceId: '550e8400-e29b-41d4-a716-446655440000',
 });
 ```
 
@@ -3947,7 +3948,7 @@ Patch a media record.
 **Risk:** `write`
 
 ```ts
-await corsair.langfuse.api.media.update({ mediaId: 'm_550e8400-e29b-41d4-a716-446655440000', uploadedAt: '2026-04-09T10:00:00Z', uploadHttpStatus: 1 });
+await corsair.langfuse.api.media.update({ mediaId: 'm_550e8400-e29b-41d4-a716-446655440000', uploadedAt: '2026-04-09T10:00:00Z', uploadHttpStatus: 200 });
 ```
 
 **Input**
@@ -3983,7 +3984,7 @@ Get metrics from the Langfuse project using a query object.
 **Risk:** `read`
 
 ```ts
-await corsair.langfuse.api.metrics.list({ query: 'name = "checkout-assistant"' });
+await corsair.langfuse.api.metrics.list({ query: '{"view":"observations","metrics":[{"measure":"totalTokens","aggregation":"sum"}],"fromTimestamp":"2026-12-01T00:00:00Z","toTimestamp":"2026-12-08T00:00:00Z"}' });
 ```
 
 **Input**
@@ -4025,7 +4026,13 @@ Create a model (POST /api/public/models).
 **Risk:** `write`
 
 ```ts
-await corsair.langfuse.api.models.create({ modelName: 'gpt-4o-mini', matchPattern: 'checkout.*', unit: 'CHARACTERS' });
+await corsair.langfuse.api.models.create({
+	modelName: 'checkout-assistant',
+	matchPattern: '^checkout-assistant$',
+	unit: 'TOKENS',
+	inputPrice: 0.000003,
+	outputPrice: 0.000015,
+});
 ```
 
 **Input**
@@ -4346,9 +4353,11 @@ Create or replace a project-owned model using its id.
 ```ts
 await corsair.langfuse.api.models.replace({
 	id: 'cm0n19yj80000cnr7rpgmzv9p',
-	modelName: 'gpt-4o-mini',
-	matchPattern: 'checkout.*',
-	unit: 'CHARACTERS',
+	modelName: 'checkout-assistant',
+	matchPattern: '^checkout-assistant$',
+	unit: 'TOKENS',
+	inputPrice: 0.000003,
+	outputPrice: 0.000015,
 });
 ```
 
@@ -5069,13 +5078,14 @@ Create the organization's model with this `modelName`, or fully replace it.
 
 ```ts
 await corsair.langfuse.api.organizations.models.replace({
-	modelName: 'gpt-4o-mini',
-	matchPattern: 'checkout.*',
+	modelName: 'checkout-assistant',
+	matchPattern: '^checkout-assistant$',
 	pricingTiers: [{
-		name: 'movie-critic',
-		priority: 1,
-		conditions: [{ usageDetailPattern: 'completion_tokens', operator: 'gt', value: 1 }],
-		prices: {},
+		name: 'Standard',
+		isDefault: true,
+		priority: 0,
+		conditions: [],
+		prices: { input: 0.000003, output: 0.000015 },
 	}],
 });
 ```
@@ -6380,8 +6390,8 @@ Update a group with a SCIM PatchOp (requires organization-scoped API key).
 ```ts
 await corsair.langfuse.api.scim.groups.update({
 	groupId: 'checkout',
-	schemas: ['traces'],
-	Operations: [{ op: 'and' }],
+	schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'],
+	Operations: [{ op: 'replace', path: 'displayName', value: 'Checkout engineering' }],
 });
 ```
 
@@ -6672,8 +6682,8 @@ Create a new user in the organization (requires organization-scoped API key).
 
 ```ts
 await corsair.langfuse.api.scim.users.create({
-	userName: 'Checkout analyst',
-	name: {},
+	userName: 'analyst@checkout.test',
+	name: { formatted: 'Checkout Analyst' },
 });
 ```
 
@@ -6943,7 +6953,8 @@ Replace a user's organization membership (requires organization-scoped API key).
 ```ts
 await corsair.langfuse.api.scim.users.replace({
 	userId: 'checkout-user-42',
-	schemas: ['traces'],
+	schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+	active: true,
 });
 ```
 
@@ -7019,8 +7030,8 @@ Update a user's organization membership with a SCIM PatchOp (requires organizati
 ```ts
 await corsair.langfuse.api.scim.users.update({
 	userId: 'checkout-user-42',
-	schemas: ['traces'],
-	Operations: [{ op: 'and' }],
+	schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'],
+	Operations: [{ op: 'replace', path: 'active', value: true }],
 });
 ```
 
@@ -7370,7 +7381,7 @@ Create scores asynchronously from a list of scores.
 
 ```ts
 await corsair.langfuse.api.scores.create({
-	body: [{ name: 'movie-critic', value: 'checkout-assistant' }],
+	body: [{ traceId: '550e8400-e29b-41d4-a716-446655440000', name: 'movie-critic', value: 0.9 }],
 });
 ```
 
