@@ -29,7 +29,7 @@ export type AccuweatherPluginOptions = {
 	/** API key from the AccuWeather developer dashboard. */
 	key?: string;
 	/**
-	 * Override the AccuWeather API base URL, for example to use a proxy.
+	 * Override the AccuWeather API base URL for the default tenant.
 	 */
 	baseUrl?: string;
 	hooks?: InternalAccuweatherPlugin['hooks'];

@@ -284,8 +284,7 @@ export function withoutRequestData(
 			? fields.error
 			: undefined);
 	const code =
-		typeof rawCode === 'number' ||
-		(typeof rawCode === 'string' && /^[A-Za-z0-9_-]+$/.test(rawCode))
+		typeof rawCode === 'string' && Object.hasOwn(documentedReasons, rawCode)
 			? rawCode
 			: undefined;
 	const status = error.status;
@@ -306,8 +305,20 @@ export function withoutRequestData(
 		code !== undefined && Object.hasOwn(documentedReasons, String(code))
 			? documentedReasons[String(code)]
 			: undefined;
+	const query = error.request.query?.q;
+	const coordinatePair =
+		typeof query === 'string' &&
+		/^\s*[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d+(?:\.\d+)?\s*$/.test(query)
+			? query.split(',').map(Number)
+			: [];
 	const safeMessage =
-		typeof candidate === 'string' ? scrubSent(candidate, sent) : undefined;
+		typeof candidate === 'string'
+			? String(scrubSent(candidate, sent)).replace(
+					/[+-]?\d+(?:\.\d+)?/g,
+					(value) =>
+						coordinatePair.includes(Number(value)) ? REDACTED : value,
+				)
+			: undefined;
 	const fallback = mapped ?? (STATUS_CODES[status] || `HTTP ${status}`);
 	const reason =
 		safeMessage && safeMessage !== REDACTED

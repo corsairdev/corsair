@@ -340,6 +340,29 @@ describe('errors', () => {
 		);
 	});
 
+	it('redacts normalized coordinate echoes and unrecognized error codes', () => {
+		const error = new ApiError(
+			{ method: 'GET', url: '/lightning', query: { q: '40.7128,-74.0060' } },
+			{
+				url: ACCUWEATHER_API_BASE + '/lightning',
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: {
+					Code: 349727,
+					Message:
+						'Latitude 40.7128 and longitude -74.006 are outside coverage',
+				},
+			},
+			'Bad Request',
+		);
+		const clean = withoutRequestData(error, ACCUWEATHER_API_BASE);
+		expect(clean.status).toBe(400);
+		expect(clean.message).toContain('outside coverage');
+		expect(clean.message).not.toMatch(/40\.7128|-74\.006/);
+		expect(clean.body).toBeUndefined();
+	});
+
 	it('finds the keys a caller chose inside map fields', () => {
 		const schema = {
 			type: 'object',
