@@ -1016,9 +1016,9 @@ export type EodhdOperationInputs = {
 		symbol: string;
 	};
 	'news.list': {
-		/** Ticker code to get news for (e.g., 'AAPL.US'). Required if 't' is not provided. */
+		/** Ticker code to filter news, such as AAPL.US. When neither s nor t is supplied, the endpoint returns the latest general news feed. */
 		s?: string;
-		/** Tag to get news on a given topic. Required if 's' is not provided. */
+		/** Topic tag to filter news, such as technology. When neither s nor t is supplied, the endpoint returns the latest general news feed. */
 		t?: string;
 		/** Start date for news data (YYYY-MM-DD) */
 		from?: string;
