@@ -1,0 +1,152 @@
+---
+title: "Microsoft To Do plugin"
+sidebarTitle: "Overview"
+description: "Manage task lists, checklists, and linked resources, and sync changes with delta queries."
+---
+
+Use **Microsoft To Do** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Register a Microsoft Entra app and grant the delegated scopes used by the operations you need. Managed OAuth requires a configured provider in Corsair Hub. List responses preserve Graph pagination. Pass `@odata.nextLink` back as `nextLink` with the same resource IDs and headers. For delta queries, pass either Graph continuation link back as nextLink on the same delta operation. Attachment upload sessions return the provider URL for byte-range uploads. Register one basic Graph change notification subscription for one task list per Corsair account. Use a unique callback URL for each subscription and include corsairPlugin=microsofttodo in its query string. Store the client state as the account webhook signature and link the subscription ID to the account. When webhookSecret is set, it replaces the stored account webhook signature for the default tenant. Set it to the subscription's clientState, or leave it unset to use the stored signature.
+
+**What you get:**
+
+- 56 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/microsofttodo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/microsofttodo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/microsofttodo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/microsofttodo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { microsofttodo } from '@corsair-dev/microsofttodo';
+
+export const corsair = createCorsair({
+	plugins: [
+		microsofttodo(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Microsoft To Do OAuth app.
+
+```ts
+microsofttodo()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Microsoft To Do** — your tenants connect through Hub when they sign in.
+
+```ts
+microsofttodo({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'microsofttodo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read from Microsoft To Do**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.microsofttodo.api.lists.list({});
+```
+
+
+**Make a change in Microsoft To Do**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.microsofttodo.api.lists.create({ displayName: 'Project checklist' });
+```
+
+
+See the full list on the [API](/plugins/microsofttodo/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/microsofttodo/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/microsofttodo/api">
+    Every `microsofttodo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/microsofttodo/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
