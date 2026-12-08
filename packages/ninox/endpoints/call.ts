@@ -46,7 +46,8 @@ export async function resolveWorkspaceId(
 			? 'in the plugin options'
 			: 'saved with the connection';
 		throw new Error(
-			`The Ninox workspace id ${source} ("${chosen.slice(0, 60)}") is not twelve lowercase letters or digits. ${WHERE_TO_FIND}`,
+			// The value itself stays out: a pasted key or address could be in it.
+			`The Ninox workspace id ${source} is not twelve lowercase letters or digits. ${WHERE_TO_FIND}`,
 		);
 	}
 	return chosen;

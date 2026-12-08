@@ -162,13 +162,16 @@ describe('workspace id', () => {
 		expect(url).toBe(`https://go.ninox.com/api/v1/workspace/${WORKSPACE}`);
 	});
 
-	it('refuses a malformed option before sending it', async () => {
-		await expect(
-			endpoints.modules.list(
-				makeContext({ options: { workspaceId: 'short' } }) as never,
+	it('refuses a malformed option before sending it, without echoing it', async () => {
+		const error = await endpoints.modules
+			.list(
+				makeContext({ options: { workspaceId: 'short-secretish' } }) as never,
 				{},
-			),
-		).rejects.toThrow(/in the plugin options \("short"\)/);
+			)
+			.catch((caught: unknown) => caught); // unknown: a rejection reason has no static type
+
+		expect(String(error)).toContain('in the plugin options');
+		expect(String(error)).not.toContain('short-secretish');
 	});
 
 	it('refuses a pasted address saved with the connection', async () => {
