@@ -1,5 +1,7 @@
 import { createHmac } from 'node:crypto';
+import { createCorsair } from 'corsair/core';
 import type { PinataContext } from './index';
+import { pinata } from './index';
 import {
 	matchPinataTenantWebhook,
 	matchPinataWebhook,
@@ -113,3 +115,21 @@ it.each(events)(
 		});
 	},
 );
+
+it('acknowledges Hub-verified delivery through the bound webhook without credentials', async () => {
+	const corsair = createCorsair({ plugins: [pinata()] });
+	const payload = {
+		event_type: 'ipfs.public.file_added',
+		workspace_id: 'c7cb0028-f390-4bf1-8d9c-935c2f470d19',
+		timestamp: '2024-08-28T14:49:31.246596Z',
+		data: {},
+	};
+	const result = await corsair.pinata.webhooks.publicFiles.added.handler({
+		rawBody: JSON.stringify(payload),
+		payload,
+		headers: {},
+		hubVerified: true,
+	});
+	expect(result).toMatchObject({ success: true, data: payload });
+	expect(result?.statusCode ?? 200).toBe(200);
+});
