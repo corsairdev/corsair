@@ -2006,14 +2006,8 @@ export type FullstoryOperationOutputs = {
 				next_page_token?: string | null;
 		  }
 		| FullstoryJsonValue;
-	'exports.getUserEvents': {
-		/** Fullstory accepted the call; it answered with no body. */
-		success: true;
-	};
-	'exports.getUserPages': {
-		/** Fullstory accepted the call; it answered with no body. */
-		success: true;
-	};
+	'exports.getUserEvents': FileOutput;
+	'exports.getUserPages': FileOutput;
 	'extractionRules.archive': {
 		/** ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single… */
 		rule?: {

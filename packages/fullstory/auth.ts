@@ -12,10 +12,13 @@ export async function resolveFullstoryTarget(
 		options: FullstoryAuthOptions;
 		keys?: FullstoryStoredKeys;
 	},
-	_host?: string,
+	host?: string,
 ) {
 	return {
-		base: 'https://api.fullstory.com',
+		base:
+			host === 'export.fullstory.com'
+				? 'https://export.fullstory.com'
+				: 'https://api.fullstory.com',
 		headers: { Authorization: `Basic ${ctx.key}` },
 		query: {},
 		secrets: [ctx.key],

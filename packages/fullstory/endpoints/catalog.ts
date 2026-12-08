@@ -273,15 +273,15 @@ export const fullstoryEndpointMeta = {
 		description: 'Create Events Batch Import.',
 	},
 	'events.getBatchEventsImportErrors': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get Batch Import Errors.',
 	},
 	'events.getBatchEventsImportStatus': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get Batch Import Job Details.',
 	},
 	'events.getBatchEventsImports': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get Batch Imported Events.',
 	},
 	'exports.getUserEvents': {
@@ -455,15 +455,15 @@ export const fullstoryEndpointMeta = {
 		description: 'Get User (GET /v2/users/{id}).',
 	},
 	'users.getBatchUserImportErrors': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get Batch Import Errors.',
 	},
 	'users.getBatchUserImportStatus': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get Batch Import Job Details.',
 	},
 	'users.getBatchUserImports': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get Batch Imported Users.',
 	},
 	'users.getCreateUserStreamStatus': {
