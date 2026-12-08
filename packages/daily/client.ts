@@ -439,10 +439,12 @@ function escapeRegExp(text: string): string {
 /** Replaces every sent string inside an error body with [REDACTED]. */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		let text = value.replace(
+			/"(?:[^"\\\r\n]|\\.)+"@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
+			REDACTED,
+		);
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -454,10 +456,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text.replace(
-			/"(?:[^"\\\r\n]|\\.)+"@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
-			REDACTED,
-		);
+		return text;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));

@@ -4736,7 +4736,7 @@
         },
         "streaming_endpoints": {
           "type": "array",
-          "description": "An array of stream endpoint configuration objects, which allows configurations to be pre-defined without having to pass them into [`startLiveStreaming()`](/products/daily-js/instance-methods/start-live-streaming) at runtime. For example, an RTMP endpoint can be set up for YouTube as a `streaming_endpoints` configuration along with another configuration for HLS storage. HLS output can only be stored on a customer's S3, not in Daily's storage infrastructure. The stream configuration defines which S3 bucket to store the HLS output. (See the [S3 bucket guide](/guides/products/live-streaming-recording/storing-recordings-in-a-custom-s3-bucket) for more information.) Example: ```json { \"properties\": { // ... add additional room properties here \"streaming_endpoints\": [ { \"name\": \"rtmp_youtube\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://exampleYouTubeServer.com:443/stream\" } }, { \"name\": \"rtmp_ivs\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://811111111111.global-contribute.live-video.net:443/app/\" } }, { \"name\": \"hls_akamai\", \"type\": \"hls\", \"hls_config\": { \"save_hls_recording\": true/false, \"storage\": { \"bucket_name\": \"daily-hls-streams\", \"bucket_region\": \"us-west-2\", \"assume_role_arn\": \"arn:aws:iam::999999999999:role/DailyS3AccessRole\", \"path_template\": \"testHarness/{live_streaming_id}/{instance_id}\" }, \"variant\" : [ { \"width\": 1920, \"height\": 1080, \"fps\": 30, \"bitrate\": 3500, \"iframe_only\": false }, { \"width\": 1280, \"height\": 720, \"fps\": 30, \"bitrate\": 2500, \"iframe_only\": false }, { \"width\": 640, \"height\": 360, \"fps\": 30, \"bitrate\": 780, \"iframe_only\": true } ] } } ] } } ``` To reset the `streaming_endpoints` property, pass `null` instead of an array. When calling `startLiveStreaming()`, the pre-defined `streaming_endpoints` `name` can be used: ```javascript await callObject.startLiveStreaming({ endpoints: [{\"endpoint\":\"rtmp_youtube\"},{\"endpoint\":\"rtmp_fb\"}], width: 1280, height: 720, }); ``` Properties:",
+          "description": "An array of stream endpoint configuration objects, which allows configurations to be pre-defined without having to pass them into [`startLiveStreaming()`](/products/daily-js/instance-methods/start-live-streaming) at runtime. For example, an RTMP endpoint can be set up for YouTube as a `streaming_endpoints` configuration along with another configuration for HLS storage. HLS output can only be stored on a customer's S3, not in Daily's storage infrastructure. The stream configuration defines which S3 bucket to store the HLS output. (See the [S3 bucket guide](/guides/products/live-streaming-recording/storing-recordings-in-a-custom-s3-bucket) for more information.) Example: ```json { \"properties\": { // ... add additional room properties here \"streaming_endpoints\": [ { \"name\": \"rtmp_youtube\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://exampleYouTubeServer.com:443/stream\" } }, { \"name\": \"rtmp_ivs\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://811111111111.global-contribute.live-video.net:443/app/\" } }, { \"name\": \"hls_akamai\", \"type\": \"hls\", \"hls_config\": { \"save_hls_recording\": true/false, \"storage\": { \"bucket_name\": \"daily-hls-streams\", \"bucket_region\": \"us-west-2\", \"assume_role_arn\": \"arn:aws:iam::999999999999:role/DailyS3AccessRole\", \"path_template\": \"testHarness/{live_streaming_id}/{instance_id}\" }, \"variants\": [ { \"width\": 1920, \"height\": 1080, \"fps\": 30, \"bitrate\": 3500, \"iframe_only\": false }, { \"width\": 1280, \"height\": 720, \"fps\": 30, \"bitrate\": 2500, \"iframe_only\": false }, { \"width\": 640, \"height\": 360, \"fps\": 30, \"bitrate\": 780, \"iframe_only\": true } ] } } ] } } ``` To reset the `streaming_endpoints` property, pass `null` instead of an array. When calling `startLiveStreaming()`, the pre-defined `streaming_endpoints` `name` can be used: ```javascript await callObject.startLiveStreaming({ endpoints: [{\"endpoint\":\"rtmp_youtube\"},{\"endpoint\":\"rtmp_fb\"}], width: 1280, height: 720, }); ``` Properties:",
           "items": {
             "type": "object",
             "properties": {
@@ -4785,10 +4785,14 @@
                       "type": "object",
                       "properties": {
                         "width": {
+                          "minimum": 32,
+                          "maximum": 1920,
                           "type": "number",
                           "description": "Output width. Min: `32`. Max: `1920`."
                         },
                         "height": {
+                          "minimum": 32,
+                          "maximum": 1920,
                           "type": "number",
                           "description": "Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width."
                         },
@@ -4797,6 +4801,8 @@
                           "description": "Output FPS. Min: `1`. Max: `30`."
                         },
                         "bitrate": {
+                          "minimum": 100,
+                          "maximum": 5000,
                           "type": "number",
                           "description": "Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`."
                         },
@@ -5547,7 +5553,7 @@
         },
         "streaming_endpoints": {
           "type": "array",
-          "description": "An array of stream endpoint configuration objects, which allows configurations to be pre-defined without having to pass them into [`startLiveStreaming()`](/products/daily-js/instance-methods/start-live-streaming) at runtime. For example, an RTMP endpoint can be set up for YouTube as a `streaming_endpoints` configuration along with another configuration for HLS storage. HLS output can only be stored on a customer's S3, not in Daily's storage infrastructure. The stream configuration defines which S3 bucket to store the HLS output. (See the [S3 bucket guide](/guides/products/live-streaming-recording/storing-recordings-in-a-custom-s3-bucket) for more information.) Example: ```json { \"properties\": { // ... add additional room properties here \"streaming_endpoints\": [ { \"name\": \"rtmp_youtube\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://exampleYouTubeServer.com:443/stream\" } }, { \"name\": \"rtmp_ivs\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://811111111111.global-contribute.live-video.net:443/app/\" } }, { \"name\": \"hls_akamai\", \"type\": \"hls\", \"hls_config\": { \"save_hls_recording\": true/false, \"storage\": { \"bucket_name\": \"daily-hls-streams\", \"bucket_region\": \"us-west-2\", \"assume_role_arn\": \"arn:aws:iam::999999999999:role/DailyS3AccessRole\", \"path_template\": \"testHarness/{live_streaming_id}/{instance_id}\" }, \"variant\" : [ { \"width\": 1920, \"height\": 1080, \"fps\": 30, \"bitrate\": 3500, \"iframe_only\": false }, { \"width\": 1280, \"height\": 720, \"fps\": 30, \"bitrate\": 2500, \"iframe_only\": false }, { \"width\": 640, \"height\": 360, \"fps\": 30, \"bitrate\": 780, \"iframe_only\": true } ] } } ] } } ``` To reset the `streaming_endpoints` property, pass `null` instead of an array. When calling `startLiveStreaming()`, the pre-defined `streaming_endpoints` `name` can be used: ```javascript await callObject.startLiveStreaming({ endpoints: [{\"endpoint\":\"rtmp_youtube\"},{\"endpoint\":\"rtmp_fb\"}], width: 1280, height: 720, }); ``` Properties:",
+          "description": "An array of stream endpoint configuration objects, which allows configurations to be pre-defined without having to pass them into [`startLiveStreaming()`](/products/daily-js/instance-methods/start-live-streaming) at runtime. For example, an RTMP endpoint can be set up for YouTube as a `streaming_endpoints` configuration along with another configuration for HLS storage. HLS output can only be stored on a customer's S3, not in Daily's storage infrastructure. The stream configuration defines which S3 bucket to store the HLS output. (See the [S3 bucket guide](/guides/products/live-streaming-recording/storing-recordings-in-a-custom-s3-bucket) for more information.) Example: ```json { \"properties\": { // ... add additional room properties here \"streaming_endpoints\": [ { \"name\": \"rtmp_youtube\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://exampleYouTubeServer.com:443/stream\" } }, { \"name\": \"rtmp_ivs\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://811111111111.global-contribute.live-video.net:443/app/\" } }, { \"name\": \"hls_akamai\", \"type\": \"hls\", \"hls_config\": { \"save_hls_recording\": true/false, \"storage\": { \"bucket_name\": \"daily-hls-streams\", \"bucket_region\": \"us-west-2\", \"assume_role_arn\": \"arn:aws:iam::999999999999:role/DailyS3AccessRole\", \"path_template\": \"testHarness/{live_streaming_id}/{instance_id}\" }, \"variants\": [ { \"width\": 1920, \"height\": 1080, \"fps\": 30, \"bitrate\": 3500, \"iframe_only\": false }, { \"width\": 1280, \"height\": 720, \"fps\": 30, \"bitrate\": 2500, \"iframe_only\": false }, { \"width\": 640, \"height\": 360, \"fps\": 30, \"bitrate\": 780, \"iframe_only\": true } ] } } ] } } ``` To reset the `streaming_endpoints` property, pass `null` instead of an array. When calling `startLiveStreaming()`, the pre-defined `streaming_endpoints` `name` can be used: ```javascript await callObject.startLiveStreaming({ endpoints: [{\"endpoint\":\"rtmp_youtube\"},{\"endpoint\":\"rtmp_fb\"}], width: 1280, height: 720, }); ``` Properties:",
           "items": {
             "type": "object",
             "properties": {
@@ -5596,10 +5602,14 @@
                       "type": "object",
                       "properties": {
                         "width": {
+                          "minimum": 32,
+                          "maximum": 1920,
                           "type": "number",
                           "description": "Output width. Min: `32`. Max: `1920`."
                         },
                         "height": {
+                          "minimum": 32,
+                          "maximum": 1920,
                           "type": "number",
                           "description": "Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width."
                         },
@@ -5608,6 +5618,8 @@
                           "description": "Output FPS. Min: `1`. Max: `30`."
                         },
                         "bitrate": {
+                          "minimum": 100,
+                          "maximum": 5000,
                           "type": "number",
                           "description": "Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`."
                         },

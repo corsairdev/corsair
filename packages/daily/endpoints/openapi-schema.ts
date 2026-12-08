@@ -422,6 +422,21 @@ function schemaFromOpenApi(
 					}
 				});
 			}
+			if (strict && 'iframe_only' in shape && 'fps' in shape) {
+				objectSchema = objectSchema.superRefine(({ iframe_only, fps }, ctx) => {
+					if (
+						iframe_only !== true &&
+						typeof fps === 'number' &&
+						(fps < 1 || fps > 30)
+					) {
+						ctx.addIssue({
+							code: 'custom',
+							path: ['fps'],
+							message: 'Expected between 1 and 30 fps',
+						});
+					}
+				});
+			}
 			schema = objectSchema;
 		}
 	} else {

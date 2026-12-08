@@ -167,7 +167,7 @@ it('redacts a quoted email address in the provider error body and message', asyn
 	const detail = 'No access for "alice smith"@northwind.test';
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply(403, { detail }));
 	await expect(
-		createDailyOperation('rooms.list')(context, {}),
+		createDailyOperation('rooms.get')(context, { room_name: 'northwind' }),
 	).rejects.toMatchObject({
 		message: 'Daily 403: No access for [REDACTED]',
 		body: { detail: 'No access for [REDACTED]' },
@@ -191,3 +191,26 @@ it('requires a nonempty session filter before listing logs', () => {
 			.success,
 	).toBe(true);
 });
+
+it.each(['rooms.create', 'rooms.update'])(
+	'validates full-stream HLS variants in %s',
+	(id) => {
+		const schema = getDailyInputSchema(id);
+		const base = id === 'rooms.update' ? { room_name: 'northwind' } : {};
+		const valid = (variant: Record<string, number | boolean>) =>
+			schema.safeParse({
+				...base,
+				properties: {
+					streaming_endpoints: [
+						{ type: 'hls', hls_config: { variants: [variant] } },
+					],
+				},
+			}).success;
+		expect(valid({ width: 31 })).toBe(false);
+		expect(valid({ height: 1921 })).toBe(false);
+		expect(valid({ bitrate: 99 })).toBe(false);
+		expect(valid({ fps: 31 })).toBe(false);
+		expect(valid({ fps: 31, iframe_only: true })).toBe(true);
+		expect(valid({ width: 32, height: 32, bitrate: 100, fps: 30 })).toBe(true);
+	},
+);
