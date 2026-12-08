@@ -119,6 +119,20 @@ it('returns an empty group list when Zoho responds with an empty body', async ()
 	});
 });
 
+it('rejects a truncated group list instead of reading it as no groups', async () => {
+	reply(200, new TextEncoder().encode('{"groups":['));
+	await expect(endpointFor('groups.list')(ctx(), {})).rejects.toThrow(
+		'groups.list answered with a body that is not JSON',
+	);
+});
+
+it('still returns the group list Zoho sends', async () => {
+	reply(200, { groups: [] });
+	await expect(endpointFor('groups.list')(ctx(), {})).resolves.toEqual({
+		groups: [],
+	});
+});
+
 it('preserves the literal at sign in a Zoho Calendar event UID', async () => {
 	reply(200, { events: [] });
 	await endpointFor('events.get')(ctx({ region: 'in' }), {

@@ -191,6 +191,15 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 const EMPTY = Symbol('empty');
 
 /**
+ * Lists Zoho answers with an empty 200 when there is nothing to list, and the
+ * empty answer each one stands for. Accounts without group calendars get an
+ * empty body from groups.list, not `{"groups": []}`.
+ */
+const EMPTY_MEANS: Partial<Record<string, () => unknown>> = {
+	'groups.list': () => ({ groups: [] }),
+};
+
+/**
  * The body of a route the spec documents as JSON or no body at all, read as
  * bytes: nothing (or whitespace) is a bodiless success, anything else must
  * be JSON. A body that isn't is an error, never a made-up success.
@@ -400,7 +409,7 @@ export function createZohoCalendarOperation<Id extends ZohoCalendarOperationId>(
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
+			...(operation.emptyOk || operation.response === 'empty' || EMPTY_MEANS[id]
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
@@ -497,15 +506,14 @@ export function createZohoCalendarOperation<Id extends ZohoCalendarOperationId>(
 					`ZohoCalendar ${id} answered with an HTML page, not JSON`,
 				);
 			}
-			if (operation.emptyOk) {
+			const emptyMeans = EMPTY_MEANS[id];
+			if (operation.emptyOk || emptyMeans) {
+				// Read as bytes above, so a body that is not JSON throws here
+				// instead of passing for an empty answer.
 				result = decodeMaybeEmpty(id, result);
 			}
-			if (id === 'groups.list' && (result === '' || result === undefined)) {
-				// Zoho returns an empty 200 response for accounts without group calendars.
-				response = { groups: [] };
-			} else {
-				response = result === EMPTY ? { success: true } : result;
-			}
+			response =
+				result === EMPTY ? (emptyMeans?.() ?? { success: true }) : result;
 		}
 
 		// The output schema is built from the documented response; a body that
