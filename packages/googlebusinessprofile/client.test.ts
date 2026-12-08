@@ -198,3 +198,34 @@ it.each([
 		});
 	},
 );
+
+it('redacts coordinates echoed in a Google error message', async () => {
+	mockHttp().mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					code: 400,
+					status: 'INVALID_ARGUMENT',
+					message:
+						'Coordinates 47.62345, -122.34567 are outside the configured region.',
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		sendRequest(
+			base,
+			{ key: 'redaction-test-token' },
+			{
+				method: 'POST',
+				url: '/v1/regions',
+				body: { latitude: 47.62345, longitude: -122.34567 },
+			},
+		),
+	).rejects.toMatchObject({
+		status: 400,
+		message:
+			'Google API request failed with HTTP 400: INVALID_ARGUMENT: Coordinates [redacted], [redacted] are outside the configured region.',
+	});
+});

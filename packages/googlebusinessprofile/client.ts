@@ -134,6 +134,8 @@ function diagnosticMessage(value: unknown, sent: unknown[]) {
 
 	const echoes = new Set<string>();
 	function collect(input: unknown) {
+		if (typeof input === 'number' && Number.isFinite(input))
+			input = String(input);
 		if (
 			typeof input === 'string' &&
 			input.length > 1 &&
