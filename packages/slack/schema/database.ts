@@ -13,6 +13,7 @@ export const SlackMessage = z.object({
 	username: z.string().optional(),
 	channel: z.string(),
 	createdAt: z.coerce.date().nullable().optional(),
+	updatedAt: z.coerce.date().nullable().optional(),
 	authorId: z.string().optional(),
 	thread_ts: z.string().optional(),
 	reply_count: z.number().optional(),
