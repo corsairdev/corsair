@@ -49,6 +49,14 @@ it.each(
 		data: body,
 	});
 	await expect(
+		handler.handler({ options: {} } as TriggerDevContext, {
+			...request,
+			headers: {},
+			rawBody: undefined,
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ success: true, statusCode: 200 });
+	await expect(
 		handler.handler(ctx, { ...request, rawBody: '{}' }),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
