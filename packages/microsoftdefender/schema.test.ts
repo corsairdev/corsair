@@ -118,7 +118,8 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a body-less operation with a required path');
 		const schema = getMicrosoftDefenderInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
