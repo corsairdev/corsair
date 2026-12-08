@@ -438,15 +438,49 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 
 /**
  * An email address Creatomate names on its own (the owner of a project the
- * key can't reach) was never sent, so the sent-value scrub misses it. Core's
- * pattern (async-core/redact.ts) finds it in strings and keys.
+ * key can't reach) was never sent, so the sent-value scrub misses it. This
+ * finds what core's pattern (async-core/redact.ts) finds, in linear time: it
+ * starts from each `@`, takes at most 64 local-part characters before it (the
+ * RFC limit) and checks the domain after it, so a long string can't make a
+ * regex backtrack over every position.
  */
-const EMAIL =
-	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+const EMAIL_LOCAL_CHAR = /[A-Za-z0-9._%+-]/;
+const EMAIL_DOMAIN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+const EMAIL_LOCAL_MAX = 64;
+const EMAIL_DOMAIN_MAX = 255;
+
+function redactEmails(text: string): string {
+	let at = text.indexOf('@');
+	if (at === -1) return text;
+	let out = '';
+	let done = 0;
+	while (at !== -1) {
+		let start = at;
+		while (
+			start > done &&
+			at - start < EMAIL_LOCAL_MAX &&
+			EMAIL_LOCAL_CHAR.test(text.charAt(start - 1))
+		) {
+			start--;
+		}
+		const domain =
+			start < at
+				? EMAIL_DOMAIN.exec(text.slice(at + 1, at + 1 + EMAIL_DOMAIN_MAX))
+				: null;
+		if (domain) {
+			out += `${text.slice(done, start)}[email]`;
+			done = at + 1 + domain[0].length;
+			at = text.indexOf('@', done);
+		} else {
+			at = text.indexOf('@', at + 1);
+		}
+	}
+	return out + text.slice(done);
+}
 
 // `unknown` because the error body is untrusted provider JSON.
 function withoutEmails(value: unknown, depth = 0): unknown {
-	if (typeof value === 'string') return value.replace(EMAIL, '[email]');
+	if (typeof value === 'string') return redactEmails(value);
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(value)) {
 		return value.map((item) => withoutEmails(item, depth + 1));
@@ -456,7 +490,7 @@ function withoutEmails(value: unknown, depth = 0): unknown {
 		const result: Record<string, unknown> = {};
 		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
-			const name = key.replace(EMAIL, '[email]');
+			const name = redactEmails(key);
 			result[name === key ? key : `${name}#${renamed++}`] = withoutEmails(
 				inner,
 				depth + 1,

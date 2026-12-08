@@ -580,3 +580,26 @@ it('drops the details of an error when the request nests past the key scan', asy
 	expect(error.message).not.toContain('Deep caller text');
 	expect(error.message).toContain('details dropped');
 });
+
+// CodeRabbit round 2 on corsair#3201: the email scan is linear, so a long hint without an
+// address (or with a stray `@`) can't stall the event loop.
+it('finds emails in a long error body in linear time', async () => {
+	const filler = 'a'.repeat(200_000);
+	expectCall(
+		'GET',
+		`https://api.creatomate.com/v2/renders/${RENDER}`,
+		Response.json(
+			{
+				hint: `${filler}@ ${filler} owner@example.com @@ x@y`,
+				detail: filler,
+			},
+			{ status: 400 },
+		),
+	);
+	const started = Date.now();
+	const error = await failure(api.renders.get({ id: RENDER }));
+	expect(Date.now() - started).toBeLessThan(1000);
+	const body = error.body as { hint: string; detail: string };
+	expect(body.hint).toBe(`${filler}@ ${filler} [email] @@ x@y`);
+	expect(body.detail).toBe(filler);
+});
