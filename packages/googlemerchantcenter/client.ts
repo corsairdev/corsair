@@ -103,7 +103,13 @@ function exhaustedQuota(error: ApiError) {
 		return true;
 	const details = Array.isArray(provider.details) ? provider.details : [];
 	return details.some((entry) => {
-		const metadata = record(record(entry).metadata);
+		const detail = record(entry);
+		const metadata = record(detail.metadata);
+		if (
+			detail.domain === 'merchantapi.googleapis.com' &&
+			metadata.REASON === 'QUOTA_TOO_MANY_REQUESTS'
+		)
+			return true;
 		const limit = [
 			metadata.quota_limit,
 			metadata.quota_unit,
@@ -129,13 +135,15 @@ export function isGoogleQuotaError(error: ApiError) {
 function diagnosticMessage(value: unknown, sent: unknown[]) {
 	const message = record(value).message;
 	if (typeof message !== 'string') return undefined;
+	const messageLength = message.length;
+	if (messageLength > 8192) return '[redacted]';
 
 	const echoes = new Set<string>();
 	function collect(input: unknown) {
 		if (
 			typeof input === 'string' &&
 			input.length > 1 &&
-			input.length <= message.length
+			input.length <= messageLength
 		) {
 			echoes.add(input);
 			echoes.add(JSON.stringify(input).slice(1, -1));
@@ -149,12 +157,12 @@ function diagnosticMessage(value: unknown, sent: unknown[]) {
 	sent.forEach(collect);
 
 	const escaped = [...echoes]
-		.filter((echo) => echo.length <= message.length)
+		.filter((echo) => echo.length <= messageLength)
 		.sort((a, b) => b.length - a.length)
 		.map((echo) => echo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 	const spans: Array<{ start: number; end: number }> = [];
 	for (const pattern of [
-		/[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}/gi,
+		/(?<![\w.%+-])[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}/gi,
 		/\bBearer\s+[\w.~+/-]+=*/gi,
 	]) {
 		for (const match of message.matchAll(pattern)) {
@@ -163,12 +171,16 @@ function diagnosticMessage(value: unknown, sent: unknown[]) {
 	}
 	if (escaped.length > 0) {
 		// The lookahead finds overlapping echoes at distinct positions.
-		const pattern = new RegExp(`(?=(${escaped.join('|')}))`, 'gi');
-		for (const match of message.matchAll(pattern)) {
-			spans.push({
-				start: match.index,
-				end: match.index + (match[1]?.length ?? 0),
-			});
+		try {
+			const pattern = new RegExp(`(?=(${escaped.join('|')}))`, 'gi');
+			for (const match of message.matchAll(pattern)) {
+				spans.push({
+					start: match.index,
+					end: match.index + (match[1]?.length ?? 0),
+				});
+			}
+		} catch {
+			return '[redacted]';
 		}
 	}
 	spans.sort((a, b) => a.start - b.start);

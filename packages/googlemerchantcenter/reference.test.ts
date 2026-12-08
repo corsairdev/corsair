@@ -156,3 +156,45 @@ it('requires exactly one area in a new region', async () => {
 		body,
 	);
 });
+
+it.each([
+	['QUOTA_TOO_MANY_REQUESTS', false],
+	['QUOTA_REQUEST_RATE_TOO_HIGH', true],
+] as const)(
+	'uses the Merchant API quota reason %s to decide whether to retry',
+	async (reason, retry) => {
+		const response = Response.json(
+			{
+				error: {
+					code: 429,
+					status: 'RESOURCE_EXHAUSTED',
+					message: retry
+						? 'Quota per minute exceeded.'
+						: 'Daily request quota exceeded.',
+					details: [
+						{
+							'@type': 'type.googleapis.com/google.rpc.ErrorInfo',
+							reason: 'quotaExceeded',
+							domain: 'merchantapi.googleapis.com',
+							metadata: { REASON: reason },
+						},
+					],
+				},
+			},
+			{ status: 429, headers: { 'Retry-After': '0' } },
+		);
+		const http = mockHttp()
+			.mockResolvedValueOnce(response)
+			.mockResolvedValueOnce(Response.json({ accounts: [] }));
+		const request = execute('accounts.list', ctx, {});
+		if (retry) {
+			await expect(request).resolves.toEqual({ accounts: [] });
+		} else {
+			await expect(request).rejects.toMatchObject({
+				status: 429,
+				message: expect.stringContaining('Daily request quota exceeded.'),
+			});
+		}
+		expect(http).toHaveBeenCalledTimes(retry ? 2 : 1);
+	},
+);
