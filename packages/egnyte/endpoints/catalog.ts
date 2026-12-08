@@ -973,7 +973,8 @@ export const egnyteEndpointMeta = {
 		description: 'Delete a metadata key.',
 	},
 	'properties.namespaceKeys.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Update a metadata key.',
 	},
 	'properties.namespaceKeysData.delete': {

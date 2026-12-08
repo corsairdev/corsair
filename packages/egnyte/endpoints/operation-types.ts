@@ -2660,9 +2660,9 @@ export type EgnyteOperationInputs = {
 		/** The full path where the file will be uploaded. */
 		path: string;
 		/** Chunk number starting at 1. */
-		chunkNumber?: number;
+		chunkNumber: number;
 		/** SHA512 hash of the chunk data. */
-		chunkChecksum?: string;
+		chunkChecksum: string;
 		/** Upload ID returned from the first chunk. Required for all chunks after the first. */
 		uploadId?: string;
 		/** Set to `true` for the final chunk. */
@@ -2678,9 +2678,9 @@ export type EgnyteOperationInputs = {
 		/** The unique file system ID (`group_id`) of the file. */
 		id: string;
 		/** Chunk number starting at 1. */
-		chunkNumber?: number;
+		chunkNumber: number;
 		/** SHA512 hash of the chunk data. */
-		chunkChecksum?: string;
+		chunkChecksum: string;
 		/** Upload ID returned from the first chunk. Required for all chunks after the first. */
 		uploadId?: string;
 		/** Set to `true` for the final chunk. */
@@ -2723,16 +2723,11 @@ export type EgnyteOperationInputs = {
 	'groups.update': {
 		/** Group ID. */
 		groupId: string;
-		/** Must include `urn:ietf:params:scim:api:messages:2.0:PatchOp`. */
-		schemas: Array<string>;
-		/** Array of patch operations. */
-		Operations: Array<{
-			/** Operation to perform (add, remove, replace). */
-			op: string;
-			/** Path to the attribute being modified. */
-			path?: string;
-			/** Value to apply. */
-			value?: Record<string, EgnyteJsonValue>;
+		displayName?: string;
+		owners?: Array<string>;
+		members?: Array<{
+			value: number;
+			operation?: 'delete';
 		}>;
 	};
 	'hybridSearch.create': {

@@ -46,6 +46,7 @@ export type EgnyteCallContext = {
 	options: EgnyteAuthOptions;
 	keys?: EgnyteStoredKeys;
 	tenantId?: string;
+	_refreshAuth?: () => Promise<string>;
 	[requestDomain]?: string;
 };
 
@@ -189,6 +190,20 @@ export async function makeEgnyteRequest(
 				: EGNYTE_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
+		// Webhook details can reveal a credential, so approval is required.
+		// The request itself is a GET and can be repeated after refreshing OAuth.
+		if (
+			options.path === '/pubapi/v1/webhooks/{webhookId}/details' &&
+			error instanceof ApiError &&
+			error.status === 401 &&
+			ctx._refreshAuth
+		) {
+			const key = await ctx._refreshAuth();
+			return makeEgnyteRequest(
+				{ ...ctx, key, _refreshAuth: undefined },
+				options,
+			);
+		}
 		if (error instanceof ApiError) {
 			throw withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
@@ -731,6 +746,8 @@ export async function makeEgnyteHeaderRequest(
 			options.path === '/pubapi/v1/audit/{type}/{id}' &&
 			contentType === 'text/csv'
 		) {
+			if (/^\s*<(!doctype|html)/i.test(text))
+				throw new Error('Egnyte returned HTML instead of CSV');
 			body = text;
 		} else if (
 			header === 'X-Egnyte-Upload-Id' &&
@@ -805,9 +822,17 @@ async function readBoundedEgnyteDownload(response: Response) {
 			byteLength += value.byteLength;
 			if (byteLength > MAX_DOWNLOAD_BYTES) {
 				await reader.cancel().catch(() => undefined);
+				const prefix = new TextDecoder().decode(
+					(chunks[0] ?? value).subarray(0, 512),
+				);
+				if (!contentType && /^\s*<(!doctype|html)/i.test(prefix)) {
+					throw new Error('Egnyte returned HTML instead of a file');
+				}
 				return {
 					contentType: fileType,
-					byteLength: Math.max(byteLength, length ?? 0),
+					...(length !== undefined && length >= byteLength
+						? { byteLength: length }
+						: { bytesRead: byteLength }),
 					contentOmitted: 'over_limit' as const,
 				};
 			}

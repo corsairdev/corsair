@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
-import { FileOutputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { EgnyteRequest } from '../client';
 import {
 	EGNYTE_UPLOAD_MAX_BYTES,
@@ -10,6 +10,7 @@ import {
 	makeEgnyteRequest,
 } from '../client';
 import type { EgnyteContext } from '../index';
+import { EgnyteFileOutputSchema } from './file-output';
 import type { EgnyteOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -440,7 +441,7 @@ export function createEgnyteOperation<Id extends EgnyteOperationId>(
 				'content-length',
 			);
 			if (!isBinaryResponse(binary)) {
-				const omitted = FileOutputSchema.safeParse(binary);
+				const omitted = EgnyteFileOutputSchema.safeParse(binary);
 				if (!omitted.success || omitted.data.contentOmitted !== 'over_limit') {
 					throw new Error('Egnyte returned no file');
 				}

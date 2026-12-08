@@ -260,6 +260,7 @@ it('preserves the upload ID from a raw chunk response and sends raw bytes', asyn
 	const result = await createEgnyteOperation('files.uploadChunk')(ctx, {
 		path: 'Shared/test.txt',
 		chunkNumber: 1,
+		chunkChecksum: '1e5ffbbbf6ed',
 		file,
 	});
 	expect(result).toMatchObject({
@@ -384,6 +385,7 @@ it('rejects a missing first upload ID and a non-object chunk response', async ()
 	const params = {
 		id: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
 		file: new Blob(['upload']),
+		chunkChecksum: '1e5ffbbbf6ed',
 	};
 	await expect(upload(ctx, { ...params, chunkNumber: 1 })).rejects.toThrow(
 		/upload ID/,
@@ -432,4 +434,46 @@ it('rejects oversized HTML and requires an explicit media type for an empty down
 	await expect(
 		download(ctx, { path: 'Shared/report.bin' }),
 	).resolves.toMatchObject({ byteLength: 0 });
+});
+
+it('requires an explicit domain before using a configured access token', async () => {
+	const plugin = egnyte({ key: 'test-option-token' });
+	if (!plugin.keyBuilder) throw new Error('Egnyte key builder is unavailable');
+	await expect(
+		plugin.keyBuilder(
+			{
+				authType: 'api_key',
+				tenantId: 'default',
+				options: plugin.options,
+				keys: { get_domain: async () => 'apidemo' },
+			} as unknown as Parameters<typeof plugin.keyBuilder>[0],
+			'endpoint',
+		),
+	).rejects.toThrow(/Set domain/);
+});
+
+it('checks the file prefix when an untyped download exceeds the stream limit', async () => {
+	const block = new Uint8Array(1024 * 1024);
+	const makeStream = (prefix: string) => {
+		let count = 0;
+		return new ReadableStream({
+			pull(controller) {
+				if (count++ === 0) controller.enqueue(new TextEncoder().encode(prefix));
+				else if (count <= 53) controller.enqueue(block);
+				else controller.close();
+			},
+		});
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(makeStream('<html>')))
+		.mockResolvedValueOnce(new Response(makeStream('Binary')));
+	const get = createEgnyteOperation('files.download');
+	await expect(get(ctx, { path: 'Shared/report.bin' })).rejects.toThrow(/HTML/);
+	const result = await get(ctx, { path: 'Shared/report.bin' });
+	expect(result).toMatchObject({
+		contentOmitted: 'over_limit',
+		bytesRead: expect.any(Number),
+	});
+	expect(result).not.toHaveProperty('byteLength');
 });

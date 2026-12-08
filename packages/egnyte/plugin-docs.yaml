@@ -6,7 +6,7 @@ domain: egnyte.com
 description: "Manage Egnyte files, folders, links, metadata, users, and workflows."
 recommendedAuth: api_key
 overviewNote: |
-  Configure the Egnyte domain, for example apidemo for apidemo.egnyte.com. Use a registered OAuth app with that domain or supply an access token for the same domain. File path segments are individually encoded. For folder and link listings, continue with count and offset. Egnyte webhook subscription IDs are stored per Corsair account, and the authorization value must match the value sent when registering the webhook. For API key auth, initialize with egnyte({ domain: 'apidemo' }) or store domain beside api_key. For multi-tenant OAuth, store the domain on each account and call getEgnyteOAuthConfig with that account's keys to build its authorization and token exchange URLs. For the SDK's built-in single-tenant connect flow, initialize with egnyte({ authType: 'oauth_2', domain: 'apidemo' }). Downloads above 50 MiB return a content omission. If Egnyte sends no Content-Length, the omission reports the number of bytes read at the limit. Both chunk routes accept the documented 100 MiB chunks.
+  Configure the Egnyte domain, for example apidemo for apidemo.egnyte.com. Use a registered OAuth app with that domain or supply an access token for the same domain. File path segments are individually encoded. For folder and link listings, continue with count and offset. Egnyte webhook subscription IDs are stored per Corsair account, and the authorization value must match the value sent when registering the webhook. For API key auth, initialize with egnyte({ domain: 'apidemo' }) or store domain beside api_key. For multi-tenant OAuth, store the domain on each account and call getEgnyteOAuthConfig with that account's keys to build its authorization and token exchange URLs. For the SDK's built-in single-tenant connect flow, initialize with egnyte({ authType: 'oauth_2', domain: 'apidemo' }). Downloads above 50 MiB return a content omission. If Egnyte sends no Content-Length, the omission reports bytesRead when the file size is unavailable. Both chunk routes accept the documented 100 MiB chunks.
 examples:
   read:
     path: files.get
@@ -34,7 +34,7 @@ apiExamples:
   audit.etmf.create:
     args: {"format": "csv", "date_start": "2022-03-12", "date_end": "2022-03-16"}
   audit.files.create:
-    args: {"format": "csv", "date_start": "2022-03-12", "date_end": "2022-03-16"}
+    args: {"format": "csv", "date_start": "2022-03-12", "date_end": "2022-03-16", "folders": ["/Shared/Documents"]}
   audit.get:
     args: {"type": "logins", "id": "doc_8f2k1x9q"}
   audit.groups.create:
@@ -78,11 +78,11 @@ apiExamples:
   controlledDocs.assignments.import:
     args: {"assigneeId": 1, "docId": "SOP-1", "version": "1.0", "dueDate": "2023-02-22"}
   controlledDocs.documents.import:
-    args: {"docId": "SOP-1", "name": "Quarterly planning", "version": "1.0", "entryId": "f450227d-044c-45b5-9dbb-c1120a856b81"}
+    args: {"docId": "SOP-1", "name": "Quality procedures", "version": "1.0", "entryId": "f450227d-044c-45b5-9dbb-c1120a856b81", "effectiveFromDate": "2026-01-02", "approvedOn": "2026-01-01"}
   documentPortal.settings.get:
     args: {}
   documentPortal.workspaces.create:
-    args: {"name": "Quarterly planning", "status": "ACTIVE", "type": "Client"}
+    args: {"name": "Client documents", "status": "ACTIVE", "type": "Client", "workspaceParentFolderId": "4abfdc36-2a1b-44b4-8792-01bf43c0d0f9"}
   documentPortal.workspaces.list:
     args: {}
   egnyteSign.signatureRequests.cancel:
@@ -150,9 +150,9 @@ apiExamples:
   files.upload:
     args: {"path": "Shared/Documents", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
   files.uploadChunk:
-    args: {"path": "Shared/Documents", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+    args: {"path": "Shared/Documents/notes.txt", "chunkNumber": 2, "chunkChecksum": "c09248a54d9361ed0eadb98941c6073738ec8eba6a4c109e250500f60020001e23ae9d3749d4717dac2d49a71527ca1fe90a70cd3b0813dc52860878495aba27", "uploadId": "4abfdc36-2a1b-44b4-8792-01bf43c0d0f9", "lastChunk": true, "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
   files.uploadChunkById:
-    args: {"id": "doc_8f2k1x9q", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+    args: {"id": "4abfdc36-2a1b-44b4-8792-01bf43c0d0f9", "chunkNumber": 2, "chunkChecksum": "c09248a54d9361ed0eadb98941c6073738ec8eba6a4c109e250500f60020001e23ae9d3749d4717dac2d49a71527ca1fe90a70cd3b0813dc52860878495aba27", "uploadId": "4abfdc36-2a1b-44b4-8792-01bf43c0d0f9", "lastChunk": true, "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
   groups.create:
     args: {"displayName": "Project Managers"}
   groups.delete:
@@ -164,7 +164,7 @@ apiExamples:
   groups.replace:
     args: {"groupId": "328caaff-08d6-4461-bd52-bb2fbd556420", "displayName": "Project Managers"}
   groups.update:
-    args: {"groupId": "328caaff-08d6-4461-bd52-bb2fbd556420", "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], "Operations": [{"op": "add"}]}
+    args: {"groupId": "a1004249-5e29-438f-ad72-b4e90af14ee7", "displayName": "Sales"}
   hybridSearch.create:
     args: {"query": "Presentation"}
   insights.files.list:
@@ -250,7 +250,7 @@ apiExamples:
   scim.groups.replace:
     args: {"groupId": "328caaff-08d6-4461-bd52-bb2fbd556420"}
   scim.groups.update:
-    args: {"groupId": "328caaff-08d6-4461-bd52-bb2fbd556420", "Operations": [{"op": "add", "path": "Shared/Documents", "value": "Quarterly planning"}]}
+    args: {"groupId": "328caaff-08d6-4461-bd52-bb2fbd556420", "Operations": [{"op": "replace", "path": "displayName", "value": "Project Managers"}]}
   scim.users.create:
     args: {}
   scim.users.get:
@@ -258,7 +258,7 @@ apiExamples:
   scim.users.replace:
     args: {"userId": "328caaff-08d6-4461-bd52-bb2fbd556420"}
   scim.users.update:
-    args: {"userId": "328caaff-08d6-4461-bd52-bb2fbd556420", "Operations": [{"op": "add", "path": "Shared/Documents", "value": "Quarterly planning"}]}
+    args: {"userId": "328caaff-08d6-4461-bd52-bb2fbd556420", "Operations": [{"op": "replace", "path": "name.givenName", "value": "Susan"}]}
   search.list:
     args: {"query": "Presentation"}
   search.query:
@@ -272,7 +272,7 @@ apiExamples:
   uploadRequests.templates.list:
     args: {}
   users.create:
-    args: {"userName": "Quarterly planning", "email": "ada@northwind.test", "name": {"givenName": "Quarterly planning", "familyName": "Quarterly planning"}, "active": true, "authType": "Quarterly planning", "userType": "Quarterly planning"}
+    args: {"userName": "jsmith", "email": "jsmith@acme.test", "name": {"givenName": "Jane", "familyName": "Smith"}, "active": true, "authType": "egnyte", "userType": "standard"}
   users.delete:
     args: {"id": 1}
   users.get:

@@ -531,7 +531,12 @@ Create File Audit Report.
 **Risk:** `write`
 
 ```ts
-await corsair.egnyte.api.audit.files.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+await corsair.egnyte.api.audit.files.create({
+	format: 'csv',
+	date_start: '2022-03-12',
+	date_end: '2022-03-16',
+	folders: ['/Shared/Documents'],
+});
 ```
 
 **Input**
@@ -1384,9 +1389,11 @@ Import a Document (POST /pubapi/v1/controlled-docs/documents/import).
 ```ts
 await corsair.egnyte.api.controlledDocs.documents.import({
 	docId: 'SOP-1',
-	name: 'Quarterly planning',
+	name: 'Quality procedures',
 	version: '1.0',
 	entryId: 'f450227d-044c-45b5-9dbb-c1120a856b81',
+	effectiveFromDate: '2026-01-02',
+	approvedOn: '2026-01-01',
 });
 ```
 
@@ -1452,7 +1459,12 @@ Create Workspace (POST /pubapi/v1/document-portal/workspaces).
 **Risk:** `write`
 
 ```ts
-await corsair.egnyte.api.documentPortal.workspaces.create({ name: 'Quarterly planning', status: 'ACTIVE', type: 'Client' });
+await corsair.egnyte.api.documentPortal.workspaces.create({
+	name: 'Client documents',
+	status: 'ACTIVE',
+	type: 'Client',
+	workspaceParentFolderId: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
+});
 ```
 
 **Input**
@@ -2536,18 +2548,32 @@ await corsair.egnyte.api.files.download({ path: 'Shared/Documents' });
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```ts
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  filename?: string,
+  contentOmitted: over_limit,
+  fileId?: string,
+  bytesRead: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -2573,18 +2599,32 @@ await corsair.egnyte.api.files.downloadById({ id: 'doc_8f2k1x9q' });
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```ts
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  filename?: string,
+  contentOmitted: over_limit,
+  fileId?: string,
+  bytesRead: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -3342,7 +3382,11 @@ Chunked upload by path.
 
 ```ts
 await corsair.egnyte.api.files.uploadChunk({
-	path: 'Shared/Documents',
+	path: 'Shared/Documents/notes.txt',
+	chunkNumber: 2,
+	chunkChecksum: 'c09248a54d9361ed0eadb98941c6073738ec8eba6a4c109e250500f60020001e23ae9d3749d4717dac2d49a71527ca1fe90a70cd3b0813dc52860878495aba27',
+	uploadId: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
+	lastChunk: true,
 	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
 });
 ```
@@ -3352,8 +3396,8 @@ await corsair.egnyte.api.files.uploadChunk({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `path` | `string` | Yes | The full path where the file will be uploaded. |
-| `chunkNumber` | `number` | No | Chunk number starting at 1. |
-| `chunkChecksum` | `string` | No | SHA512 hash of the chunk data. |
+| `chunkNumber` | `number` | Yes | Chunk number starting at 1. |
+| `chunkChecksum` | `string` | Yes | SHA512 hash of the chunk data. |
 | `uploadId` | `string` | No | Upload ID returned from the first chunk. Required for all chunks after the first. |
 | `lastChunk` | `boolean` | No | Set to `true` for the final chunk. |
 | `checksum` | `string` | No | Composite whole-file checksum in the format `{version}-{numChunks}-{chunkSize}-{SHA512 of the concatenated hex-encoded chunk checksums}` — not a plain SHA512 of the file bytes. Required on the final chunk. |
@@ -3407,7 +3451,11 @@ Chunked upload by file ID.
 
 ```ts
 await corsair.egnyte.api.files.uploadChunkById({
-	id: 'doc_8f2k1x9q',
+	id: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
+	chunkNumber: 2,
+	chunkChecksum: 'c09248a54d9361ed0eadb98941c6073738ec8eba6a4c109e250500f60020001e23ae9d3749d4717dac2d49a71527ca1fe90a70cd3b0813dc52860878495aba27',
+	uploadId: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
+	lastChunk: true,
 	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
 });
 ```
@@ -3417,8 +3465,8 @@ await corsair.egnyte.api.files.uploadChunkById({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The unique file system ID (`group_id`) of the file. |
-| `chunkNumber` | `number` | No | Chunk number starting at 1. |
-| `chunkChecksum` | `string` | No | SHA512 hash of the chunk data. |
+| `chunkNumber` | `number` | Yes | Chunk number starting at 1. |
+| `chunkChecksum` | `string` | Yes | SHA512 hash of the chunk data. |
 | `uploadId` | `string` | No | Upload ID returned from the first chunk. Required for all chunks after the first. |
 | `lastChunk` | `boolean` | No | Set to `true` for the final chunk. |
 | `checksum` | `string` | No | Composite whole-file checksum in the format `{version}-{numChunks}-{chunkSize}-{SHA512 of the concatenated hex-encoded chunk checksums}` — not a plain SHA512 of the file bytes. Required on the final chunk. |
@@ -3689,11 +3737,7 @@ Partially update a group.
 **Risk:** `destructive`
 
 ```ts
-await corsair.egnyte.api.groups.update({
-	groupId: '328caaff-08d6-4461-bd52-bb2fbd556420',
-	schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'],
-	Operations: [{ op: 'add' }],
-});
+await corsair.egnyte.api.groups.update({ groupId: 'a1004249-5e29-438f-ad72-b4e90af14ee7', displayName: 'Sales' });
 ```
 
 **Input**
@@ -3701,18 +3745,17 @@ await corsair.egnyte.api.groups.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `groupId` | `string` | Yes | Group ID. |
-| `schemas` | `string[]` | Yes | Must include `urn:ietf:params:scim:api:messages:2.0:PatchOp`. |
-| `Operations` | `object[]` | Yes | Array of patch operations. |
+| `displayName` | `string` | No | — |
+| `owners` | `string[]` | No | — |
+| `members` | `object[]` | No | — |
 
 <AccordionGroup>
-<Accordion title="Operations full type">
+<Accordion title="members full type">
 
 ```ts
 {
-  op: string,
-  path?: string,
-  value?: {
-  }
+  value: number,
+  operation?: delete
 }[]
 ```
 </Accordion>
@@ -5196,7 +5239,7 @@ await corsair.egnyte.api.properties.namespaceKeys.delete({ namespaceName: 'my-na
 
 Update a metadata key.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.egnyte.api.properties.namespaceKeys.update({ namespaceName: 'my-namespace', keyName: 'string-key' });
@@ -5669,7 +5712,7 @@ Update group (PATCH /pubapi/scim/v2/Groups/&#123;groupId&#125;).
 ```ts
 await corsair.egnyte.api.scim.groups.update({
 	groupId: '328caaff-08d6-4461-bd52-bb2fbd556420',
-	Operations: [{ op: 'add', path: 'Shared/Documents', value: 'Quarterly planning' }],
+	Operations: [{ op: 'replace', path: 'displayName', value: 'Project Managers' }],
 });
 ```
 
@@ -6013,7 +6056,7 @@ Update user (PATCH /pubapi/scim/v2/Users/&#123;userId&#125;).
 ```ts
 await corsair.egnyte.api.scim.users.update({
 	userId: '328caaff-08d6-4461-bd52-bb2fbd556420',
-	Operations: [{ op: 'add', path: 'Shared/Documents', value: 'Quarterly planning' }],
+	Operations: [{ op: 'replace', path: 'name.givenName', value: 'Susan' }],
 });
 ```
 
@@ -6451,12 +6494,12 @@ Create a user (POST /pubapi/v2/users).
 
 ```ts
 await corsair.egnyte.api.users.create({
-	userName: 'Quarterly planning',
-	email: 'ada@northwind.test',
-	name: { givenName: 'Quarterly planning', familyName: 'Quarterly planning' },
+	userName: 'jsmith',
+	email: 'jsmith@acme.test',
+	name: { givenName: 'Jane', familyName: 'Smith' },
 	active: true,
-	authType: 'Quarterly planning',
-	userType: 'Quarterly planning',
+	authType: 'egnyte',
+	userType: 'standard',
 });
 ```
 

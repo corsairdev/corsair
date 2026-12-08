@@ -1,5 +1,6 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
+import { EgnyteFileOutputSchema } from './file-output';
 import type {
 	EgnyteOpenApiSchema,
 	EgnyteOperationDefinition,
@@ -497,7 +498,7 @@ export function getEgnyteInputSchema(
 
 function buildOutputSchema(operation: EgnyteOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return EgnyteEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
+	if (operation.response === 'file') return EgnyteFileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	if (operation.response === 'text') return EgnyteTextResponseSchema;

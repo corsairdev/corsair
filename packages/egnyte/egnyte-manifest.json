@@ -3487,7 +3487,7 @@
           }
         },
         "additionalProperties": false,
-        "required": ["path", "file"]
+        "required": ["path", "file", "chunkNumber", "chunkChecksum"]
       },
       "output": {
         "allOf": [
@@ -3592,7 +3592,7 @@
           }
         },
         "additionalProperties": false,
-        "required": ["id", "file"]
+        "required": ["id", "file", "chunkNumber", "chunkChecksum"]
       },
       "output": {
         "allOf": [
@@ -3783,38 +3783,35 @@
             "description": "Group ID.",
             "x-corsair-in": "path"
           },
-          "schemas": {
+          "displayName": {
+            "type": "string"
+          },
+          "owners": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "description": "Must include `urn:ietf:params:scim:api:messages:2.0:PatchOp`."
+            }
           },
-          "Operations": {
+          "members": {
             "type": "array",
-            "description": "Array of patch operations.",
             "items": {
               "type": "object",
               "properties": {
-                "op": {
-                  "type": "string",
-                  "description": "Operation to perform (add, remove, replace)."
-                },
-                "path": {
-                  "type": "string",
-                  "description": "Path to the attribute being modified."
-                },
                 "value": {
-                  "type": "object",
-                  "description": "Value to apply."
+                  "type": "integer"
+                },
+                "operation": {
+                  "type": "string",
+                  "enum": ["delete"]
                 }
               },
-              "required": ["op"]
+              "required": ["value"],
+              "additionalProperties": false
             }
           }
         },
         "additionalProperties": false,
-        "required": ["groupId", "schemas", "Operations"]
+        "required": ["groupId"]
       },
       "output": {
         "$ref": "GroupResource"

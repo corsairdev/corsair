@@ -154,17 +154,26 @@ export function egnyte<const T extends EgnytePluginOptions>(
 					''
 				);
 			}
-			const useOptionKey = ctx.tenantId === 'default' && Boolean(options.key);
+			const optionKey = ctx.tenantId === 'default' ? options.key : undefined;
+			if (optionKey) {
+				if (!options.domain)
+					throw new AuthMissingError(
+						'egnyte',
+						'api_key',
+						'Set domain with the configured Egnyte access token.',
+					);
+				Object.assign(ctx, { [requestDomain]: options.domain });
+				return optionKey;
+			}
 			const [domain, storedKey] = await Promise.all([
 				domainFor(ctx),
-				ctx.authType === 'api_key' && !useOptionKey
+				ctx.authType === 'api_key'
 					? tryGetStoredKey(() => ctx.keys?.get_api_key())
 					: undefined,
 			]);
 			if (!domain) throw new AuthMissingError('egnyte', ctx.authType);
 			// Core copies this per-call context into the endpoint and any retry.
 			Object.assign(ctx, { [requestDomain]: domain });
-			if (ctx.tenantId === 'default' && options.key) return options.key;
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'egnyte',
