@@ -69,6 +69,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type AssemblyAICallContext = {
+	tenantId?: string;
 	key: string;
 	options: { baseUrl?: string };
 };
@@ -123,9 +124,15 @@ export type AssemblyAIRequest = {
 	multipartConfig?: unknown;
 };
 
+function configuredBaseUrl(ctx: AssemblyAICallContext): string | undefined {
+	return (ctx.tenantId ?? 'default') === 'default'
+		? ctx.options.baseUrl?.trim()
+		: undefined;
+}
+
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else AssemblyAI's own. */
 export function baseUrlOf(ctx: AssemblyAICallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured = configuredBaseUrl(ctx);
 	if (!configured) return ASSEMBLYAI_API_BASE;
 	const url = new URL(configured);
 	// The key travels in a header: plain http only to this machine (a local proxy).
@@ -200,7 +207,7 @@ export async function makeAssemblyAIRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('assemblyai', 'api_key');
 	}
-	const base = ctx.options.baseUrl?.trim()
+	const base = configuredBaseUrl(ctx)
 		? baseUrlOf(ctx)
 		: (ASSEMBLYAI_OPERATION_HOSTS[options.path] ?? ASSEMBLYAI_API_BASE);
 	const config = configFor(
@@ -596,7 +603,7 @@ export async function makeAssemblyAIHeaderPagedRequest(
 	if (options.method !== 'GET' || options.body !== undefined) {
 		throw new Error('AssemblyAI header paging is for GET routes only');
 	}
-	const base = ctx.options.baseUrl?.trim()
+	const base = configuredBaseUrl(ctx)
 		? baseUrlOf(ctx)
 		: (ASSEMBLYAI_OPERATION_HOSTS[options.path] ?? ASSEMBLYAI_API_BASE);
 	const config = configFor(

@@ -176,6 +176,13 @@ it.each([
 			success: true,
 			data: payload,
 		});
+		const deliveredFromHub = await handler.handler({} as AssemblyAIContext, {
+			hubVerified: true,
+			headers: {},
+			payload: payload,
+		});
+		expect(deliveredFromHub).toMatchObject({ success: true, data: payload });
+		expect(deliveredFromHub?.statusCode ?? 200).toBe(200);
 		await expect(
 			handler.handler(ctx, { headers: {}, payload }),
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
