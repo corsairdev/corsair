@@ -557,6 +557,7 @@ export const BaseProviders = [
 	'omnisend',
 	'onedesk',
 	'onedrive',
+	'onenote',
 	'onepassword',
 	'openai',
 	'opengraph',
@@ -1445,6 +1446,7 @@ export const ProviderDisplayNames = {
 	omnisend: 'Omnisend',
 	onedesk: 'OneDesk',
 	onedrive: 'OneDrive',
+	onenote: 'OneNote',
 	onepassword: '1Password',
 	openai: 'OpenAI',
 	opengraph: 'OpenGraph.io',
@@ -2340,6 +2342,7 @@ export type AllProviders =
 	| 'omnisend'
 	| 'onedesk'
 	| 'onedrive'
+	| 'onenote'
 	| 'onepassword'
 	| 'openai'
 	| 'opengraph'
