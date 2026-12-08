@@ -273,6 +273,17 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
+	it('preserves numeric SIC codes and the Starter-plan availability message', async () => {
+		const metadata = [
+			{ sicCode: 3571 },
+			{ sicCode: 'Field not available for free/evaluation' },
+		];
+		reply(200, metadata);
+		await expect(
+			endpointFor('fundamentals.listMetadata')(ctx(), {}),
+		).resolves.toEqual(metadata);
+	});
+
 	it('refuses an object route that answers a list', async () => {
 		const operation = tiingoOperations.find(
 			(o) =>

@@ -526,7 +526,7 @@ export type TiingoOperationOutputs = {
 		secFilingWebsite?: string | null;
 		statementLastUpdated?: string | null;
 		dailyLastUpdated?: string | null;
-		sicCode?: number | null;
+		sicCode?: number | string | null;
 		isActive?: boolean | null;
 		isADR?: boolean | null;
 	}>;
