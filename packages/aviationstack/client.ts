@@ -104,8 +104,15 @@ export function baseUrlOf(ctx: AviationstackCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return AVIATIONSTACK_API_BASE;
 	const url = new URL(configured);
-	if (url.href.includes('?') || url.href.includes('#')) {
-		throw new Error('Aviationstack baseUrl cannot include a query or fragment');
+	if (
+		url.username ||
+		url.password ||
+		url.href.includes('?') ||
+		url.href.includes('#')
+	) {
+		throw new Error(
+			'Aviationstack baseUrl cannot include credentials, a query or a fragment',
+		);
 	}
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
@@ -188,11 +195,29 @@ export async function makeAviationstackRequest(
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
-		return await request<unknown>(config, requestOptions, {
+		const result = await request<unknown>(config, requestOptions, {
 			rateLimitConfig: options.singleAttempt
 				? { ...AVIATIONSTACK_RATE_LIMIT_CONFIG, maxRetries: 0 }
 				: AVIATIONSTACK_RATE_LIMIT_CONFIG,
 		});
+		const envelope =
+			result && typeof result === 'object' && 'error' in result
+				? result.error
+				: undefined;
+		if (envelope && typeof envelope === 'object' && 'code' in envelope) {
+			throw new ApiError(
+				{ method: options.method, url: options.path },
+				{
+					url: `${base}${options.path}`,
+					ok: false,
+					status: 200,
+					statusText: '',
+					body: result,
+				},
+				'Aviationstack answered with an error envelope',
+			);
+		}
+		return result;
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(error, base);

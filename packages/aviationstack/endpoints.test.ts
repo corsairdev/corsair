@@ -371,15 +371,29 @@ describe('errors', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = aviationstackOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
+	it.each(aviationstackOperations)(
+		'uses one attempt for $id on a quota response',
+		async (operation) => {
+			expect(operation.singleAttempt).toBe(true);
+			reply(429, { error: { code: 'usage_limit_reached' } });
+			await expect(
+				endpointFor(operation.id)(
+					ctx(),
+					docs.apiExamples[operation.id]?.args ?? {},
+				),
+			).rejects.toMatchObject({ status: 429 });
+			expect(calls).toHaveLength(1);
+		},
+	);
+
+	it('rejects an error envelope with status 200', async () => {
+		reply(200, {
+			error: { code: 'invalid_access_key', info: 'fixture-private-value' },
+		});
+		await expect(endpointFor('flights.list')(ctx(), {})).rejects.toMatchObject({
+			message: expect.stringContaining('invalid API access key'),
+			body: undefined,
+		});
 		expect(calls).toHaveLength(1);
 	});
 

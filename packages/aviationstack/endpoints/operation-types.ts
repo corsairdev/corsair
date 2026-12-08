@@ -109,6 +109,7 @@ export type AviationstackSchedule = {
 	status?: string | null;
 	type?: string | null;
 	weekday?: (string | number) | null;
+	aircraft?: { modelCode?: string | null; modelText?: string | null } | null;
 };
 
 export type AviationstackScheduleEndpoint = {

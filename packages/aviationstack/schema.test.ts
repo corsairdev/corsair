@@ -144,9 +144,15 @@ describe('schemas', () => {
 					: output;
 			if (resolved.type !== 'object' || !resolved.properties) continue;
 			const parsed = getAviationstackOutputSchema(operation.id).safeParse({
+				data: [],
 				__added_later__: { nested: true },
 			});
 			if (!parsed.success) failed.push(operation.id);
+			else
+				expect(parsed.data).toMatchObject({
+					data: [],
+					__added_later__: { nested: true },
+				});
 		}
 		expect(failed).toEqual([]);
 	});
@@ -194,4 +200,20 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('accepts only real calendar dates for flight and schedule lookups', () => {
+	const flight = getAviationstackInputSchema('flights.list');
+	expect(flight.safeParse({}).success).toBe(true);
+	expect(flight.safeParse({ flight_date: '2024-02-29' }).success).toBe(true);
+	expect(flight.safeParse({ flight_date: '2025-02-29' }).success).toBe(false);
+	const future = getAviationstackInputSchema('schedules.future');
+	const location = { iataCode: 'JFK', type: 'departure' };
+	expect(future.safeParse(location).success).toBe(false);
+	expect(future.safeParse({ ...location, date: '12/15/2026' }).success).toBe(
+		false,
+	);
+	expect(future.safeParse({ ...location, date: '2026-12-15' }).success).toBe(
+		true,
+	);
 });

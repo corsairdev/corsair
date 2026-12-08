@@ -287,7 +287,8 @@ function schemaFromOpenApi(
 		const members = value.enum.filter((member) => member !== null);
 		schema = strict ? enumSchema(members) : openScalarSchema(type, members);
 	} else if (type === 'string') {
-		let stringSchema = z.string();
+		let stringSchema =
+			strict && value.format === 'date' ? z.string().date() : z.string();
 		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is one.
 		const minLength = value.minLength;
 		const maxLength = value.maxLength;
