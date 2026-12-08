@@ -167,14 +167,12 @@ it('cancels the known Assembly without leaking a bearer token to the capability 
 });
 
 it('keeps the documented Assembly-not-found reason', async () => {
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			reply(404, {
-				error: 'ASSEMBLY_NOT_FOUND',
-				message: 'Assembly not found',
-			}),
-		);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		reply(404, {
+			error: 'ASSEMBLY_NOT_FOUND',
+			message: 'Assembly not found',
+		}),
+	);
 	const error = await createTransloaditOperation('assemblies.get')(
 		context('fixture-error-key'),
 		{ assemblyId: assembly },
