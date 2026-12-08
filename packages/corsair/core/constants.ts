@@ -833,6 +833,7 @@ export const BaseProviders = [
 	'snapchat',
 	'snowflake',
 	'sourcegraph',
+	'spider',
 	'splitwise',
 	'splunk',
 	'spondyr',
@@ -1851,6 +1852,7 @@ export const ProviderDisplayNames = {
 	snapchat: 'Snapchat',
 	snowflake: 'Snowflake',
 	sourcegraph: 'Sourcegraph',
+	spider: 'Spider',
 	splitwise: 'Splitwise',
 	splunk: 'Splunk',
 	spondyr: 'Spondyr',
@@ -2876,6 +2878,7 @@ export type AllProviders =
 	| 'snapchat'
 	| 'snowflake'
 	| 'sourcegraph'
+	| 'spider'
 	| 'splitwise'
 	| 'splunk'
 	| 'spondyr'
