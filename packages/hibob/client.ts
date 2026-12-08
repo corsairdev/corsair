@@ -44,7 +44,7 @@ export type HiBobCallContext = {
 	key: string;
 	tenantId?: string;
 	options: { baseUrl?: string };
-	keys?: { get_environment?: () => Promise<string | null> };
+	keys?: { get_api_domain?: () => Promise<string | null> };
 };
 
 /**
@@ -108,12 +108,12 @@ async function resolveBaseUrl(ctx: HiBobCallContext): Promise<string> {
 	if ((ctx.tenantId ?? 'default') === 'default' && ctx.options.baseUrl) {
 		return baseUrlOf(ctx);
 	}
-	const environment = await tryGetStoredKey(
-		() => ctx.keys?.get_environment?.() ?? Promise.resolve(null),
+	const domain = await tryGetStoredKey(
+		() => ctx.keys?.get_api_domain?.() ?? Promise.resolve(null),
 	);
-	if (environment === 'sandbox') return 'https://api.sandbox.hibob.com/v1';
-	if (environment && environment !== 'production') {
-		throw new Error('HiBob environment must be production or sandbox');
+	if (domain === 'https://api.sandbox.hibob.com/v1') return domain;
+	if (domain && domain !== HIBOB_API_BASE) {
+		throw new Error('HiBob API origin must be the production or sandbox URL');
 	}
 	return HIBOB_API_BASE;
 }

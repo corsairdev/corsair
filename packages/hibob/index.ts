@@ -48,7 +48,7 @@ export type HiBobPluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const hibobAuthConfig = {
-	api_key: { account: ['environment'] },
+	api_key: { account: ['api_domain'] },
 } as const satisfies PluginAuthConfig;
 
 export type HiBobContext = CorsairPluginContext<
@@ -162,7 +162,10 @@ export function hibob<const T extends HiBobPluginOptions>(
 			if (source === 'webhook')
 				return (
 					local?.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
+					(await tryGetStoredKey(
+						() =>
+							ctx.keys?.get_webhook_signature() ?? Promise.resolve(undefined),
+					)) ??
 					''
 				);
 			if (local?.key) return local.key;
