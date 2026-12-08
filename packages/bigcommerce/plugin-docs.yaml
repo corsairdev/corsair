@@ -10,7 +10,7 @@ overviewNote: |
 
   The plugin supports the REST Management endpoints on `api.bigcommerce.com`. List calls expose the parameters supplied by each route, including `page` and `limit` where supported. Payment processing uses a separate, order-scoped token. The plugin exposes the public management operations such as payment access token creation and order refunds.
 
-  For HTTPS webhooks, supply the client secret from the API account that created the subscription. BigCommerce signs the exact request body, delivery ID and timestamp using Standard Webhooks. The `hash` in the payload identifies duplicate events.
+  For HTTPS webhooks, store `webhook_signature` for each named tenant or pass `webhookSecret` for the default tenant. Use the client secret from the API account that created the subscription. BigCommerce signs the exact request body, delivery ID and timestamp using Standard Webhooks. The `hash` in the payload identifies duplicate events.
 
   Store the BigCommerce store hash as `store_hash` alongside the API token on the receiving account. For a fixed single-store configuration, pass that store hash as the factory `storeHash` option.
 examples:
@@ -24,447 +24,447 @@ examples:
     args: {"name": "Canvas Tote", "type": "physical", "weight": 0.2, "price": 18}
 apiExamples:
   abandonedCarts.get:
-    args: {"token": "example"}
-  abandonedCarts.getChannelAbandonedCartSettings:
+    args: {"token": "abandoned-cart-reference"}
+  abandonedCarts.getChannelSettings:
     args: {"channel_id": 1}
-  abandonedCarts.getGlobalAbandonedCartSettings:
+  abandonedCarts.getGlobalSettings:
     args: {}
-  abandonedCarts.updateChannelAbandonedCartSettings:
+  abandonedCarts.updateChannelSettings:
     args: {"channel_id": 1}
-  abandonedCarts.updateGlobalAbandonedCartSettings:
+  abandonedCarts.updateGlobalSettings:
     args: {"email_customer_until_cart_is_recovered": true, "marketing_emails_require_customer_consent": true, "email_merchant_when_cart_is_converted": true, "email_merchant_when_cart_is_abandoned": true, "merchant_email_address": "ada@example.com", "merchant_abandoned_cart_email_frequency_type": "digest", "merchant_abandoned_cart_digest_email_frequency": 2}
   banners.create:
-    args: {"name": "example", "content": "example", "page": "home_page", "location": "top", "date_type": "always"}
+    args: {"name": "Northwind Canvas Tote", "content": "<p>Free shipping on orders over $50.</p>", "page": "home_page", "location": "top", "date_type": "always"}
   banners.delete:
     args: {"id": 1}
   banners.deleteAll:
     args: {}
   banners.get:
     args: {"id": 1}
-  banners.getBannersCount:
+  banners.count:
     args: {}
   banners.list:
     args: {}
   banners.update:
-    args: {"id": 1, "name": "example", "content": "example", "page": "home_page", "location": "top", "date_type": "always"}
-  blog.createBlogPosts:
-    args: {"title": "example", "body": "example"}
-  blog.deleteBlogPost:
+    args: {"id": 1, "name": "Northwind Canvas Tote", "content": "<p>Free shipping on orders over $50.</p>", "page": "home_page", "location": "top", "date_type": "always"}
+  blog.createPosts:
+    args: {"title": "Spring arrivals", "body": "<p>Explore the new collection.</p>"}
+  blog.deletePost:
     args: {"id": 1}
-  blog.deleteBlogPosts:
+  blog.deleteAllPosts:
     args: {}
-  blog.getBlogPost:
+  blog.getPost:
     args: {"id": 1}
-  blog.getBlogPosts:
+  blog.listPosts:
     args: {}
-  blog.getBlogPostsCount:
+  blog.countPosts:
     args: {}
-  blog.getBlogTags:
+  blog.listTags:
     args: {}
-  blog.updateBlogPost:
-    args: {"id": 1, "title": "example", "body": "example"}
+  blog.updatePost:
+    args: {"id": 1, "title": "Spring arrivals", "body": "<p>Explore the new collection.</p>"}
   brands.create:
-    args: {"name": "example"}
-  brands.createBrandImage:
+    args: {"name": "Northwind Canvas Tote"}
+  brands.createImage:
     args: {"brand_id": 1}
-  brands.createBrandMetafield:
-    args: {"brand_id": 1, "key": "example", "value": "example", "namespace": "example", "permission_set": "app_only"}
-  brands.createBrandsMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": 1}]}
+  brands.createMetafield:
+    args: {"brand_id": 1, "key": "material", "value": "organic cotton", "namespace": "catalog_specs", "permission_set": "app_only"}
+  brands.createMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "resource_id": 1}]}
   brands.delete:
     args: {"brand_id": 1}
-  brands.deleteBrandImage:
+  brands.deleteImage:
     args: {"brand_id": 1}
-  brands.deleteBrandMetafield:
+  brands.deleteMetafield:
     args: {"brand_id": 1, "metafield_id": 1}
-  brands.deleteBrandsMetafields:
+  brands.deleteManyMetafields:
     args: {"body": [1]}
   brands.deleteMany:
-    args: {"name": "example"}
+    args: {"name": "Northwind Canvas Tote"}
   brands.get:
     args: {"brand_id": 1}
-  brands.getBrandMetafield:
+  brands.getMetafield:
     args: {"brand_id": 1, "metafield_id": 1}
-  brands.getBrandMetafields:
+  brands.listMetafields:
     args: {"brand_id": 1}
-  brands.getBrandsMetafields:
+  brands.listAllMetafields:
     args: {}
   brands.list:
     args: {}
   brands.update:
-    args: {"brand_id": 1, "name": "example"}
-  brands.updateBrandMetafield:
+    args: {"brand_id": 1, "name": "Northwind Canvas Tote"}
+  brands.updateMetafield:
     args: {"brand_id": 1, "metafield_id": 1}
-  brands.updateBrandsMetafields:
+  brands.updateMetafields:
     args: {"body": [{"id": 1}]}
-  carts.addCartLineItems:
-    args: {"cartId": "example"}
+  carts.addLineItems:
+    args: {"cartId": "c2367957-f266-57ff-853a-fbc233a23234"}
   carts.create:
     args: {}
-  carts.createCartMetafield:
-    args: {"cart_id": "example", "permission_set": "app_only", "namespace": "example", "key": "example", "value": "example"}
-  carts.createCartRedirectURL:
-    args: {"cartId": "example"}
-  carts.createCartsMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": "example"}]}
+  carts.createMetafield:
+    args: {"cart_id": "5745cffd-118d-516f-a6af-c0995c0edf33", "permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton"}
+  carts.createRedirectUrl:
+    args: {"cartId": "c2367957-f266-57ff-853a-fbc233a23234"}
+  carts.createMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "resource_id": "24b50c86-5e17-5de2-a0d2-ea090875b6a3"}]}
   carts.delete:
-    args: {"cartId": "example"}
-  carts.deleteCartLineItem:
-    args: {"cartId": "example", "itemId": "example"}
-  carts.deleteCartMetafield:
-    args: {"cart_id": "example", "metafield_id": 1}
-  carts.deleteCartsMetafields:
+    args: {"cartId": "c2367957-f266-57ff-853a-fbc233a23234"}
+  carts.deleteLineItem:
+    args: {"cartId": "c2367957-f266-57ff-853a-fbc233a23234", "itemId": "a41ad7ce-afd3-52ec-ac99-a2475bd08233"}
+  carts.deleteMetafield:
+    args: {"cart_id": "5745cffd-118d-516f-a6af-c0995c0edf33", "metafield_id": 1}
+  carts.deleteManyMetafields:
     args: {"body": [1]}
   carts.get:
-    args: {"cartId": "example"}
-  carts.getCartMetafield:
-    args: {"cart_id": "example", "metafield_id": 1}
-  carts.getCartMetafields:
-    args: {"cart_id": "example"}
-  carts.getCartsMetafields:
+    args: {"cartId": "c2367957-f266-57ff-853a-fbc233a23234"}
+  carts.getMetafield:
+    args: {"cart_id": "5745cffd-118d-516f-a6af-c0995c0edf33", "metafield_id": 1}
+  carts.listMetafields:
+    args: {"cart_id": "5745cffd-118d-516f-a6af-c0995c0edf33"}
+  carts.listAllMetafields:
     args: {}
-  carts.getChannelCartSettings:
+  carts.getChannelSettings:
     args: {"channel_id": 1}
-  carts.getGlobalCartSettings:
+  carts.getGlobalSettings:
     args: {}
   carts.update:
-    args: {"cartId": "example", "customer_id": 1}
-  carts.updateCartLineItem:
-    args: {"cartId": "example", "itemId": "example"}
-  carts.updateCartMetafield:
-    args: {"cart_id": "example", "metafield_id": 1, "permission_set": "app_only", "namespace": "example", "key": "example", "value": "example"}
-  carts.updateCartsMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "id": "doc_8f2k1x9q"}]}
-  carts.updateChannelCartSettings:
+    args: {"cartId": "c2367957-f266-57ff-853a-fbc233a23234", "customer_id": 1}
+  carts.updateLineItem:
+    args: {"cartId": "c2367957-f266-57ff-853a-fbc233a23234", "itemId": "a41ad7ce-afd3-52ec-ac99-a2475bd08233"}
+  carts.updateMetafield:
+    args: {"cart_id": "5745cffd-118d-516f-a6af-c0995c0edf33", "metafield_id": 1, "permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton"}
+  carts.updateMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "id": "23d91fb0-716b-5560-9200-da629770ad94"}]}
+  carts.updateChannelSettings:
     args: {"channel_id": 1}
-  carts.updateGlobalCartSettings:
+  carts.updateGlobalSettings:
     args: {"allow_purchasing": true}
-  categories.createCategoriesMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": 1}]}
-  categories.createCategoryImage:
+  categories.createMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "resource_id": 1}]}
+  categories.createImage:
     args: {"category_id": 1}
-  categories.createCategoryMetafield:
-    args: {"category_id": 1, "key": "example", "value": "example", "namespace": "example", "permission_set": "app_only"}
-  categories.deleteCategoriesMetafields:
+  categories.createMetafield:
+    args: {"category_id": 1, "key": "material", "value": "organic cotton", "namespace": "catalog_specs", "permission_set": "app_only"}
+  categories.deleteManyMetafields:
     args: {"body": [1]}
-  categories.deleteCategoryImage:
+  categories.deleteImage:
     args: {"category_id": 1}
-  categories.deleteCategoryMetafield:
+  categories.deleteMetafield:
     args: {"category_id": 1, "metafield_id": 1}
-  categories.getCategoriesMetafields:
+  categories.listAllMetafields:
     args: {}
-  categories.getCategoryMetafield:
+  categories.getMetafield:
     args: {"category_id": 1, "metafield_id": 1}
-  categories.getCategoryMetafields:
+  categories.listMetafields:
     args: {"category_id": 1}
-  categories.getCategorySortOrders:
+  categories.listSortOrders:
     args: {"category_id": 1}
-  categories.updateCategoriesMetafields:
+  categories.updateMetafields:
     args: {"body": [{"id": 1}]}
-  categories.updateCategoryMetafield:
-    args: {"category_id": 1, "metafield_id": 1, "key": "example", "value": "example", "namespace": "example", "permission_set": "app_only"}
-  categories.updateCategorySortOrders:
+  categories.updateMetafield:
+    args: {"category_id": 1, "metafield_id": 1, "key": "material", "value": "organic cotton", "namespace": "catalog_specs", "permission_set": "app_only"}
+  categories.updateSortOrders:
     args: {"category_id": 1, "body": [{"product_id": 1, "sort_order": 1}]}
   channels.create:
-    args: {"name": "example", "type": "pos", "platform": "example"}
-  channels.createChannelListings:
+    args: {"name": "Northwind Canvas Tote", "type": "pos", "platform": "custom"}
+  channels.createListings:
     args: {"channel_id": 1, "body": [{"product_id": 1, "state": "active", "variants": [{"product_id": 1, "variant_id": 1, "state": "active"}]}]}
-  channels.createChannelMenus:
+  channels.createMenus:
     args: {"channel_id": 1}
-  channels.createChannelMetafield:
-    args: {"channel_id": 1, "namespace": "example", "key": "example", "value": "example", "permission_set": "app_only"}
-  channels.createChannelSite:
+  channels.createMetafield:
+    args: {"channel_id": 1, "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "permission_set": "app_only"}
+  channels.createSite:
     args: {"channel_id": 1}
-  channels.createChannelsMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": 1}]}
-  channels.createMultipleChannelsCurrencyAssignments:
-    args: {"body": [{"channel_id": 1, "enabled_currencies": ["example"], "default_currency": "example"}]}
-  channels.createSingleChannelCurrencyAssignments:
-    args: {"channel_id": 1, "enabled_currencies": ["example"], "default_currency": "example"}
-  channels.deleteChannelMenus:
+  channels.createMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "resource_id": 1}]}
+  channels.createMultipleCurrencyAssignments:
+    args: {"body": [{"channel_id": 1, "enabled_currencies": ["USD"], "default_currency": "USD"}]}
+  channels.createSingleCurrencyAssignments:
+    args: {"channel_id": 1, "enabled_currencies": ["USD"], "default_currency": "USD"}
+  channels.deleteMenus:
     args: {"channel_id": 1}
-  channels.deleteChannelMetafield:
-    args: {"channel_id": 1, "metafield_id": "example"}
-  channels.deleteChannelSite:
+  channels.deleteMetafield:
+    args: {"channel_id": 1, "metafield_id": "a6148301-ca4e-54b8-8136-054a5667b6eb"}
+  channels.deleteSite:
     args: {"channel_id": 1}
-  channels.deleteChannelsMetafields:
+  channels.deleteManyMetafields:
     args: {"body": [1]}
   channels.deleteCheckoutUrl:
     args: {"channel_id": 1}
-  channels.deleteSingleChannelCurrencyAssignments:
+  channels.deleteManySingleCurrencyAssignments:
     args: {"channel_id": 1}
   channels.get:
     args: {"channel_id": 1}
-  channels.getAllCurrencyAssignments:
+  channels.listAllCurrencyAssignments:
     args: {}
-  channels.getChannelActiveTheme:
+  channels.getActiveTheme:
     args: {"channel_id": 1}
-  channels.getChannelListing:
+  channels.getListing:
     args: {"channel_id": 1, "listing_id": 1}
-  channels.getChannelListings:
+  channels.listListings:
     args: {"channel_id": 1}
-  channels.getChannelMenus:
+  channels.getMenus:
     args: {"channel_id": 1}
-  channels.getChannelMetafield:
-    args: {"channel_id": 1, "metafield_id": "example"}
-  channels.getChannelMetafields:
+  channels.getMetafield:
+    args: {"channel_id": 1, "metafield_id": "a6148301-ca4e-54b8-8136-054a5667b6eb"}
+  channels.listMetafields:
     args: {"channel_id": 1}
-  channels.getChannelSite:
+  channels.getSite:
     args: {"channel_id": 1}
-  channels.getChannelsMetafields:
+  channels.listAllMetafields:
     args: {}
-  channels.getSingleChannelCurrencyAssignments:
+  channels.listSingleCurrencyAssignments:
     args: {"channel_id": 1}
   channels.list:
     args: {}
   channels.update:
     args: {"channel_id": 1}
-  channels.updateChannelListings:
+  channels.updateListings:
     args: {"channel_id": 1, "body": [{"listing_id": 1, "product_id": 1, "state": "active", "variants": [{"product_id": 1, "variant_id": 1, "state": "active"}]}]}
-  channels.updateChannelMetafield:
-    args: {"channel_id": 1, "metafield_id": "example"}
-  channels.updateChannelSite:
+  channels.updateMetafield:
+    args: {"channel_id": 1, "metafield_id": "a6148301-ca4e-54b8-8136-054a5667b6eb"}
+  channels.updateSite:
     args: {"channel_id": 1}
-  channels.updateChannelsMetafields:
+  channels.updateMetafields:
     args: {"body": [{"id": 1}]}
   channels.updateCheckoutUrl:
     args: {"channel_id": 1}
-  channels.updateMultipleChannelsCurrencyAssignments:
-    args: {"body": [{"channel_id": 1, "enabled_currencies": ["example"], "default_currency": "example"}]}
-  channels.updateSingleChannelCurrencyAssignments:
-    args: {"channel_id": 1, "enabled_currencies": ["example"], "default_currency": "example"}
-  checkouts.addCheckoutBillingAddress:
-    args: {"checkoutId": "example", "email": "ada@example.com", "country_code": "example"}
-  checkouts.addCheckoutConsignment:
-    args: {"checkoutId": "example", "body": [{}]}
-  checkouts.addCheckoutCoupon:
-    args: {"checkoutId": "example"}
-  checkouts.addCheckoutDiscount:
-    args: {"checkoutId": "example"}
+  channels.updateMultipleCurrencyAssignments:
+    args: {"body": [{"channel_id": 1, "enabled_currencies": ["USD"], "default_currency": "USD"}]}
+  channels.updateSingleCurrencyAssignments:
+    args: {"channel_id": 1, "enabled_currencies": ["USD"], "default_currency": "USD"}
+  checkouts.addBillingAddress:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "email": "ada@example.com", "country_code": "US"}
+  checkouts.addConsignment:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "body": [{}]}
+  checkouts.addCoupon:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec"}
+  checkouts.addDiscount:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec"}
   checkouts.addFees:
-    args: {"checkoutId": "example", "fees": [{"type": "custom_fee", "name": "example", "display_name": "example", "cost": 1, "source": "example"}]}
-  checkouts.createCheckoutToken:
-    args: {"checkoutId": "example"}
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "fees": [{"type": "custom_fee", "name": "Northwind Canvas Tote", "display_name": "Northwind Storefront", "cost": 1, "source": "storefront"}]}
+  checkouts.createToken:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec"}
   checkouts.createOrder:
-    args: {"checkoutId": "example"}
-  checkouts.deleteCheckoutConsignment:
-    args: {"checkoutId": "example", "consignmentId": "example"}
-  checkouts.deleteCheckoutCoupon:
-    args: {"checkoutId": "example", "couponCode": "example"}
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec"}
+  checkouts.deleteConsignment:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "consignmentId": "25c81747-f026-5bce-96dd-7781a8f6736a"}
+  checkouts.deleteCoupon:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "couponCode": "SPRING15"}
   checkouts.deleteManyFees:
-    args: {"checkoutId": "example", "ids": ["doc_8f2k1x9q"]}
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "ids": ["9775d028-ea70-5d14-b55d-ea0647270dff"]}
   checkouts.get:
-    args: {"checkoutId": "example"}
-  checkouts.getChannelCheckoutSettings:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec"}
+  checkouts.getChannelSettings:
     args: {"channelId": 1}
-  checkouts.getCheckoutSettings:
+  checkouts.getSettings:
     args: {}
   checkouts.update:
-    args: {"checkoutId": "example", "customer_message": "example"}
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "customer_message": "Thanks for your order."}
   checkouts.updateChannelSettings:
     args: {"channelId": 1}
-  checkouts.updateCheckoutBillingAddress:
-    args: {"checkoutId": "example", "addressId": "example", "email": "ada@example.com", "country_code": "example"}
-  checkouts.updateCheckoutConsignment:
-    args: {"checkoutId": "example", "consignmentId": "example"}
-  checkouts.updateCheckoutSettings:
+  checkouts.updateBillingAddress:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "addressId": "b33a55c4-d9d4-586d-9ff3-d5182058fc50", "email": "ada@example.com", "country_code": "US"}
+  checkouts.updateConsignment:
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "consignmentId": "25c81747-f026-5bce-96dd-7781a8f6736a"}
+  checkouts.updateSettings:
     args: {}
   checkouts.updateFees:
-    args: {"checkoutId": "example", "fees": [{"type": "custom_fee", "name": "example", "display_name": "example", "cost": 1, "source": "example", "id": "doc_8f2k1x9q"}]}
+    args: {"checkoutId": "303987c5-beb7-5300-8b89-9dc4ac120cec", "fees": [{"type": "custom_fee", "name": "Northwind Canvas Tote", "display_name": "Northwind Storefront", "cost": 1, "source": "storefront", "id": "23d91fb0-716b-5560-9200-da629770ad94"}]}
   content.createPageWidgets:
     args: {"regions": [{}]}
   content.createPages:
-    args: {"body": {"name": "example", "type": "page"}}
+    args: {"body": {"name": "Northwind Canvas Tote", "type": "page"}}
   content.createPlacement:
-    args: {"widget_uuid": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "template_file": "example"}
+    args: {"widget_uuid": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "template_file": "pages/product.html"}
   content.createScript:
-    args: {"name": "example"}
+    args: {"name": "Northwind Canvas Tote"}
   content.createWidget:
-    args: {"name": "example", "widget_template_uuid": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+    args: {"name": "Northwind Canvas Tote", "widget_template_uuid": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
   content.createWidgetTemplate:
-    args: {"name": "example", "template": "example"}
+    args: {"name": "Northwind Canvas Tote", "template": "pages/product.html"}
   content.deletePage:
-    args: {"pageId": "example"}
-  content.deletePages:
+    args: {"pageId": "18e673e3-92a9-5535-82b7-7820b904edd9"}
+  content.deleteManyPages:
     args: {"id:in": [1]}
   content.deletePlacement:
-    args: {"uuid": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   content.deleteScript:
-    args: {"uuid": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   content.deleteWidget:
-    args: {"uuid": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   content.deleteWidgetTemplate:
-    args: {"uuid": "example"}
-  content.getContentRegions:
-    args: {"template_file": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  content.listRegions:
+    args: {"template_file": "pages/product.html"}
   content.getPage:
-    args: {"pageId": "example"}
-  content.getPageWidgets:
+    args: {"pageId": "18e673e3-92a9-5535-82b7-7820b904edd9"}
+  content.listPageWidgets:
     args: {}
-  content.getPages:
+  content.listPages:
     args: {}
   content.getPlacement:
-    args: {"uuid": "example"}
-  content.getPlacements:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  content.listPlacements:
     args: {}
   content.getScript:
-    args: {"uuid": "example"}
-  content.getScripts:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  content.listScripts:
     args: {}
   content.getWidget:
-    args: {"uuid": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   content.getWidgetTemplate:
-    args: {"uuid": "example"}
-  content.getWidgetTemplates:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  content.listWidgetTemplates:
     args: {}
-  content.getWidgets:
+  content.listWidgets:
     args: {}
   content.previewWidget:
-    args: {"uuid": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   content.updatePage:
-    args: {"pageId": "example"}
+    args: {"pageId": "18e673e3-92a9-5535-82b7-7820b904edd9"}
   content.updatePages:
     args: {}
   content.updatePlacement:
-    args: {"uuid": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   content.updateScript:
-    args: {"uuid": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   content.updateWidget:
-    args: {"uuid": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   content.updateWidgetTemplate:
-    args: {"uuid": "example"}
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   countries.get:
     args: {"id": 1}
-  countries.getCountriesCount:
+  countries.count:
     args: {}
-  countries.getCountryState:
+  countries.getState:
     args: {"country_id": 1, "id": 1}
-  countries.getCountryStates:
+  countries.listStates:
     args: {"country_id": 1}
-  countries.getCountryStatesCount:
+  countries.countStates:
     args: {"country_id": 1}
-  countries.getStates:
+  countries.listAllStates:
     args: {}
-  countries.getStatesCount:
+  countries.countAllStates:
     args: {}
   countries.list:
     args: {}
   coupons.create:
-    args: {"name": "example", "type": "per_item_discount", "amount": "example", "code": "example", "applies_to": {}}
+    args: {"name": "Northwind Canvas Tote", "type": "per_item_discount", "amount": "19.95", "code": "SPRING15", "applies_to": {}}
   coupons.delete:
     args: {"id": 1}
   coupons.deleteAll:
     args: {}
-  coupons.getCouponsCount:
+  coupons.count:
     args: {}
   coupons.list:
     args: {}
   coupons.update:
-    args: {"id": 1, "name": "example", "type": "per_item_discount", "amount": "example", "code": "example", "applies_to": {}}
+    args: {"id": 1, "name": "Northwind Canvas Tote", "type": "per_item_discount", "amount": "19.95", "code": "SPRING15", "applies_to": {}}
   currencies.create:
-    args: {"currency_code": "example", "currency_exchange_rate": "example", "token_location": "example", "token": "example", "decimal_token": "example", "thousands_token": "example", "decimal_places": 1, "name": "example"}
+    args: {"currency_code": "USD", "currency_exchange_rate": "1.00", "token_location": "left", "token": "abandoned-cart-reference", "decimal_token": ".", "thousands_token": ",", "decimal_places": 1, "name": "Northwind Canvas Tote"}
   currencies.delete:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "23d91fb0-716b-5560-9200-da629770ad94"}
   currencies.deleteAll:
     args: {}
   currencies.get:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "23d91fb0-716b-5560-9200-da629770ad94"}
   currencies.list:
     args: {}
   currencies.update:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "23d91fb0-716b-5560-9200-da629770ad94"}
   customerGroups.create:
     args: {}
   customerGroups.delete:
     args: {"customer_group_id": 1}
   customerGroups.get:
     args: {"customer_group_id": 1}
-  customerGroups.getCustomerGroupsCount:
+  customerGroups.count:
     args: {}
   customerGroups.list:
     args: {}
   customerGroups.update:
     args: {"customer_group_id": 1}
   customers.create:
-    args: {"body": [{"email": "ada@example.com", "first_name": "example", "last_name": "example"}]}
-  customers.createCustomerMetafields:
-    args: {"customerId": 1, "permission_set": "app_only", "namespace": "example", "key": "example", "value": "example"}
-  customers.createCustomersAddresses:
-    args: {"body": [{"first_name": "example", "last_name": "example", "address1": "example", "city": "example", "country_code": "ex", "customer_id": 1, "state_or_province": "example", "postal_code": "example"}]}
-  customers.createCustomersAttributes:
-    args: {"body": [{"name": "example", "type": "string"}]}
-  customers.createCustomersMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": 1}]}
+    args: {"body": [{"email": "ada@example.com", "first_name": "Taylor", "last_name": "Morgan"}]}
+  customers.createMetafields:
+    args: {"customerId": 1, "permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton"}
+  customers.createAddresses:
+    args: {"body": [{"first_name": "Taylor", "last_name": "Morgan", "address1": "101 Market Street", "city": "Portland", "country_code": "ex", "customer_id": 1, "state_or_province": "Oregon", "postal_code": "97201"}]}
+  customers.createAttributes:
+    args: {"body": [{"name": "Northwind Canvas Tote", "type": "string"}]}
+  customers.createManyMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "resource_id": 1}]}
   customers.createSubscriber:
     args: {}
-  customers.deleteCustomerMetafieldsId:
+  customers.deleteMetafieldsId:
     args: {"customerId": 1, "metafieldId": 1}
-  customers.deleteCustomersAddresses:
+  customers.deleteManyAddresses:
     args: {"id:in": [1]}
-  customers.deleteCustomersAttributeValues:
+  customers.deleteManyAttributeValues:
     args: {"id:in": [1]}
-  customers.deleteCustomersAttributes:
+  customers.deleteManyAttributes:
     args: {"id:in": [1]}
-  customers.deleteCustomersMetafields:
+  customers.deleteManyMetafields:
     args: {"body": [1]}
   customers.deleteMany:
     args: {"id:in": [1]}
   customers.deleteSubscriber:
     args: {"subscriber_id": 1}
-  customers.deleteSubscribers:
+  customers.deleteManySubscribers:
     args: {}
-  customers.getAllCustomersMetafields:
+  customers.listAllMetafields:
     args: {}
-  customers.getCustomerConsent:
+  customers.getConsent:
     args: {"customerId": 1}
-  customers.getCustomerStoredInstruments:
+  customers.listStoredInstruments:
     args: {"customerId": 1}
-  customers.getCustomersAddresses:
+  customers.listAddresses:
     args: {}
-  customers.getCustomersAttributeValues:
+  customers.listAttributeValues:
     args: {}
-  customers.getCustomersAttributes:
+  customers.listAttributes:
     args: {}
-  customers.getCustomersFormFieldValues:
+  customers.listFormFieldValues:
     args: {}
-  customers.getCustomersMetafields:
+  customers.listMetafields:
     args: {"customerId": 1}
-  customers.getCustomersSettings:
+  customers.getSettings:
     args: {}
-  customers.getCustomersSettingsChannel:
+  customers.getSettingsChannel:
     args: {"channel_id": 1}
-  customers.getMetafieldsCustomerId:
+  customers.getMetafieldsId:
     args: {"customerId": 1, "metafieldId": 1}
   customers.getSubscriber:
     args: {"subscriber_id": 1}
-  customers.getSubscribers:
+  customers.listSubscribers:
     args: {"id": 1}
   customers.list:
     args: {}
   customers.updateBatch:
     args: {"body": [{"id": 1}]}
-  customers.updateCustomerConsent:
+  customers.updateConsent:
     args: {"customerId": 1}
-  customers.updateCustomerMetafield:
+  customers.updateMetafield:
     args: {"metafieldId": 1, "customerId": 1, "id": 1}
-  customers.updateCustomersAddresses:
+  customers.updateAddresses:
     args: {"body": [{"id": 1}]}
-  customers.updateCustomersAttributes:
-    args: {"body": [{"name": "example", "id": 1}]}
-  customers.updateCustomersMetafields:
+  customers.updateAttributes:
+    args: {"body": [{"name": "Northwind Canvas Tote", "id": 1}]}
+  customers.updateMetafields:
     args: {"body": [{"id": 1}]}
-  customers.updateCustomersSettings:
+  customers.updateSettings:
     args: {}
-  customers.updateCustomersSettingsChannel:
+  customers.updateSettingsChannel:
     args: {"channel_id": 1}
   customers.updateSubscriber:
     args: {"subscriber_id": 1}
-  customers.upsertCustomersAttributeValues:
-    args: {"body": [{"attribute_id": 1, "value": "example", "customer_id": 1}]}
-  customers.validateCustomerCredentials:
-    args: {"email": "ada@example.com", "password": "example"}
+  customers.upsertAttributeValues:
+    args: {"body": [{"attribute_id": 1, "value": "organic cotton", "customer_id": 1}]}
+  customers.validateCredentials:
+    args: {"email": "ada@example.com", "password": "<customer-password>"}
   giftCertificates.create:
-    args: {"to_name": "example", "to_email": "ada@example.com", "from_name": "example", "from_email": "ada@example.com", "amount": "example"}
+    args: {"to_name": "Taylor Morgan", "to_email": "ada@example.com", "from_name": "Northwind Storefront", "from_email": "ada@example.com", "amount": "19.95"}
   giftCertificates.delete:
     args: {"id": 1}
   giftCertificates.deleteAll:
@@ -474,35 +474,35 @@ apiExamples:
   giftCertificates.list:
     args: {}
   giftCertificates.update:
-    args: {"id": 1, "to_name": "example", "to_email": "ada@example.com", "from_name": "example", "from_email": "ada@example.com", "amount": "example"}
+    args: {"id": 1, "to_name": "Taylor Morgan", "to_email": "ada@example.com", "from_name": "Northwind Storefront", "from_email": "ada@example.com", "amount": "19.95"}
   inventory.adjustStock:
-    args: {"items": [{"location_id": 1, "sku": "example", "quantity": 1}]}
+    args: {"items": [{"location_id": 1, "sku": "TOTE-CANVAS-01", "quantity": 1}]}
   inventory.createLocationMetafield:
     args: {"location_id": 1}
   inventory.createLocations:
     args: {"body": [{}]}
   inventory.createLocationsMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": 1}]}
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "resource_id": 1}]}
   inventory.deleteLocationMetafield:
     args: {"location_id": 1, "metafield_id": 1}
-  inventory.deleteLocations:
+  inventory.deleteManyLocations:
     args: {"location_id:in": 1}
-  inventory.deleteLocationsMetafields:
+  inventory.deleteManyLocationsMetafields:
     args: {"body": [1]}
-  inventory.getInventoryItems:
+  inventory.listItems:
     args: {}
-  inventory.getLocationInventoryItems:
+  inventory.listLocationItems:
     args: {"location_id": 1}
   inventory.getLocationMetafield:
     args: {"location_id": 1, "metafield_id": 1}
-  inventory.getLocationMetafields:
+  inventory.listLocationMetafields:
     args: {"location_id": 1}
-  inventory.getLocations:
+  inventory.listLocations:
     args: {}
-  inventory.getLocationsMetafields:
+  inventory.listLocationsMetafields:
     args: {}
   inventory.setStock:
-    args: {"items": [{"location_id": 1, "sku": "example", "quantity": 1}]}
+    args: {"items": [{"location_id": 1, "sku": "TOTE-CANVAS-01", "quantity": 1}]}
   inventory.updateLocationItems:
     args: {"location_id": 1, "settings": [{}]}
   inventory.updateLocationMetafield:
@@ -516,26 +516,26 @@ apiExamples:
   marketing.deleteAbandonedCartEmailTemplate:
     args: {"id": 1}
   marketing.deleteEmailTemplateOverride:
-    args: {"template-name": "example", "channel_id": 1}
+    args: {"template-name": "order_confirmation", "channel_id": 1}
   marketing.getAbandonedCartEmailTemplate:
     args: {"id": 1}
   marketing.getAbandonedCartEmailTemplateSettings:
     args: {"channel_id": 1}
-  marketing.getAbandonedCartEmailTemplates:
+  marketing.listAbandonedCartEmailTemplates:
     args: {}
   marketing.getDefaultAbandonedCartEmailTemplate:
     args: {}
   marketing.getEmailTemplate:
-    args: {"template-name": "example"}
-  marketing.getEmailTemplates:
+    args: {"template-name": "order_confirmation"}
+  marketing.listEmailTemplates:
     args: {}
   marketing.updateAbandonedCartEmailTemplate:
     args: {"id": 1}
   marketing.updateAbandonedCartEmailTemplateSettings:
     args: {"use_global": true}
   marketing.updateEmailTemplate:
-    args: {"template-name": "example", "body": "example", "subject": "example"}
-  orderStatuses.getOrderStatusesStatus:
+    args: {"template-name": "order_confirmation", "body": "<p>Explore the new collection.</p>", "subject": "Your order is confirmed"}
+  orderStatuses.getStatus:
     args: {"status_id": 1}
   orderStatuses.list:
     args: {}
@@ -543,71 +543,71 @@ apiExamples:
     args: {"order_id": 1}
   orders.create:
     args: {}
-  orders.createOrderMetafield:
-    args: {"order_id": 1, "permission_set": "app_only", "namespace": "example", "key": "example", "value": "example"}
-  orders.createOrderShipments:
+  orders.createMetafield:
+    args: {"order_id": 1, "permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton"}
+  orders.createShipments:
     args: {"order_id": 1}
-  orders.createOrdersMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": 1}]}
+  orders.createMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "resource_id": 1}]}
   orders.createPickup:
     args: {"body": [{"pickup_method_id": 1, "order_id": 1, "ready_at": "2026-04-09T10:00:00Z", "pickup_items": [{"order_product_id": 1, "quantity": 1}]}]}
   orders.delete:
     args: {"order_id": 1}
   orders.deleteAll:
     args: {}
-  orders.deleteOrderMetafield:
+  orders.deleteMetafield:
     args: {"order_id": 1, "metafield_id": 1}
-  orders.deleteOrderShipment:
+  orders.deleteShipment:
     args: {"order_id": 1, "shipment_id": 1}
-  orders.deleteOrderShipments:
+  orders.deleteManyShipments:
     args: {"order_id": 1}
-  orders.deleteOrdersMetafields:
+  orders.deleteManyMetafields:
     args: {"body": [1]}
   orders.deletePickup:
     args: {"id:in": 1}
   orders.get:
     args: {"order_id": 1}
-  orders.getChannelOrderSettings:
-    args: {"channel_id": "example"}
-  orders.getGlobalOrderSettings:
+  orders.getChannelSettings:
+    args: {"channel_id": "a2cc169c-92e7-5689-a575-ac690b2a4407"}
+  orders.getGlobalSettings:
     args: {}
-  orders.getOrderConsignmentShippingQuotes:
+  orders.listConsignmentShippingQuotes:
     args: {"order_id": 1, "shipping_consignment_id": 1}
-  orders.getOrderConsignments:
+  orders.listConsignments:
     args: {"order_id": 1}
-  orders.getOrderCoupons:
+  orders.listCoupons:
     args: {"order_id": 1}
-  orders.getOrderFees:
+  orders.listFees:
     args: {"order_id": 1}
-  orders.getOrderMessages:
+  orders.listMessages:
     args: {"order_id": 1}
-  orders.getOrderMetafield:
+  orders.getMetafield:
     args: {"order_id": 1, "metafield_id": 1}
-  orders.getOrderMetafields:
+  orders.listMetafields:
     args: {"order_id": 1}
-  orders.getOrderProduct:
+  orders.getProduct:
     args: {"order_id": 1, "product_id": 1}
-  orders.getOrderProducts:
+  orders.listProducts:
     args: {"order_id": 1}
-  orders.getOrderShipment:
+  orders.getShipment:
     args: {"order_id": 1, "shipment_id": 1}
-  orders.getOrderShipments:
+  orders.listShipments:
     args: {"order_id": 1}
-  orders.getOrderShipmentsCount:
+  orders.countShipments:
     args: {"order_id": 1}
-  orders.getOrderShippingAddress:
-    args: {"order_id": 1, "id": "doc_8f2k1x9q"}
-  orders.getOrderShippingAddressShippingQuotes:
+  orders.getShippingAddress:
+    args: {"order_id": 1, "id": "23d91fb0-716b-5560-9200-da629770ad94"}
+  orders.listShippingAddressShippingQuotes:
     args: {"order_id": 1, "shipping_address_id": 1}
-  orders.getOrderShippingAddresses:
+  orders.listShippingAddresses:
     args: {"order_id": 1}
-  orders.getOrderTaxes:
+  orders.listTaxes:
     args: {"order_id": 1}
-  orders.getOrderTransactions:
+  orders.listTransactions:
     args: {"order_id": 1}
-  orders.getOrdersCount:
+  orders.count:
     args: {}
-  orders.getOrdersMetafields:
+  orders.listAllMetafields:
     args: {}
   orders.getPickup:
     args: {}
@@ -627,209 +627,209 @@ apiExamples:
     args: {"order_id": 1}
   orders.update:
     args: {"order_id": 1}
-  orders.updateChannelOrderSettings:
-    args: {"channel_id": "example"}
-  orders.updateGlobalOrderSettings:
+  orders.updateChannelSettings:
+    args: {"channel_id": "a2cc169c-92e7-5689-a575-ac690b2a4407"}
+  orders.updateGlobalSettings:
     args: {}
-  orders.updateOrderMetafield:
-    args: {"order_id": 1, "metafield_id": 1, "permission_set": "app_only", "namespace": "example", "key": "example", "value": "example"}
-  orders.updateOrderShipment:
+  orders.updateMetafield:
+    args: {"order_id": 1, "metafield_id": 1, "permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton"}
+  orders.updateShipment:
     args: {"order_id": 1, "shipment_id": 1}
-  orders.updateOrderShippingAddress:
-    args: {"order_id": 1, "id": "doc_8f2k1x9q"}
-  orders.updateOrdersMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "id": 1}]}
+  orders.updateShippingAddress:
+    args: {"order_id": 1, "id": "23d91fb0-716b-5560-9200-da629770ad94"}
+  orders.updateMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "id": 1}]}
   orders.updatePickup:
     args: {"body": [{"id": 1, "pickup_id": 1}]}
   orders.voidOrderPayment:
     args: {"order_id": 1}
-  payments.createPaymentAccessToken:
+  payments.createAccessToken:
     args: {"order": {"id": 1}}
-  payments.getPaymentMethods:
+  payments.listMethods:
     args: {}
   pickup.createMethods:
     args: {"body": [{}]}
-  pickup.deletePickupMethods:
+  pickup.deleteManyMethods:
     args: {"id:in": 1}
-  pickup.getPickupMethods:
+  pickup.listMethods:
     args: {}
   pickup.listOptions:
     args: {"search_area": {"radius": {"value": 1, "unit": "KM"}}, "items": [{"variant_id": 1, "quantity": 1}]}
   pickup.updateMethods:
     args: {"body": [{}]}
   pricelists.create:
-    args: {"name": "example"}
+    args: {"name": "Northwind Canvas Tote"}
   pricelists.createPriceListAssignments:
     args: {"body": [{"price_list_id": 1}]}
   pricelists.createPriceListRecords:
     args: {"price_list_id": 1, "body": [{}]}
   pricelists.createPriceListsRecords:
-    args: {"body": [{"price_list_id": 1, "currency": "example"}]}
+    args: {"body": [{"price_list_id": 1, "currency": "USD"}]}
   pricelists.delete:
     args: {"price_list_id": 1}
   pricelists.deleteAll:
     args: {}
-  pricelists.deletePriceListAssignments:
+  pricelists.deleteManyPriceListAssignments:
     args: {}
   pricelists.deletePriceListRecord:
-    args: {"price_list_id": 1, "variant_id": 1, "currency_code": "example"}
-  pricelists.deletePriceListRecords:
+    args: {"price_list_id": 1, "variant_id": 1, "currency_code": "USD"}
+  pricelists.deleteManyPriceListRecords:
     args: {"price_list_id": 1}
   pricelists.get:
     args: {"price_list_id": 1}
-  pricelists.getListOfPriceListAssignments:
+  pricelists.listListOfPriceListAssignments:
     args: {}
   pricelists.getPriceListRecord:
-    args: {"price_list_id": 1, "variant_id": 1, "currency_code": "example"}
-  pricelists.getPriceListRecords:
+    args: {"price_list_id": 1, "variant_id": 1, "currency_code": "USD"}
+  pricelists.listPriceListRecords:
     args: {"price_list_id": 1}
   pricelists.getPriceListRecordsByVariantId:
     args: {"price_list_id": 1, "variant_id": 1}
   pricelists.list:
     args: {}
   pricelists.setPriceListRecord:
-    args: {"price_list_id": 1, "variant_id": 1, "currency_code": "example"}
+    args: {"price_list_id": 1, "variant_id": 1, "currency_code": "USD"}
   pricelists.update:
-    args: {"price_list_id": 1, "name": "example"}
+    args: {"price_list_id": 1, "name": "Northwind Canvas Tote"}
   pricelists.upsertPriceListAssignment:
     args: {"price_list_id": 1, "customer_group_id": 1, "channel_id": 1}
   pricelists.upsertPriceListRecords:
     args: {"price_list_id": 1, "body": [{}]}
   pricelists.upsertPriceListsRecords:
-    args: {"body": [{"price_list_id": 1, "currency": "example"}]}
+    args: {"body": [{"price_list_id": 1, "currency": "USD"}]}
   products.create:
     args: {"name": "Canvas Tote", "type": "physical", "weight": 0.2, "price": 18}
   products.createBulkPricingRule:
-    args: {"product_id": 1, "quantity_min": 1, "quantity_max": 1, "type": "price", "amount": "example"}
-  products.createProductComplexRule:
+    args: {"product_id": 1, "quantity_min": 1, "quantity_max": 1, "type": "price", "amount": "19.95"}
+  products.createComplexRule:
     args: {"product_id": 1, "conditions": [{}]}
-  products.createProductCustomField:
-    args: {"product_id": 1, "name": "example", "value": "example"}
-  products.createProductImage:
+  products.createCustomField:
+    args: {"product_id": 1, "name": "Northwind Canvas Tote", "value": "organic cotton"}
+  products.createImage:
     args: {"product_id": 1}
-  products.createProductMetafield:
-    args: {"product_id": 1, "key": "example", "value": "example", "namespace": "example", "permission_set": "app_only"}
-  products.createProductModifier:
-    args: {"product_id": 1, "type": "date", "required": true, "display_name": "example"}
-  products.createProductModifierImage:
+  products.createMetafield:
+    args: {"product_id": 1, "key": "material", "value": "organic cotton", "namespace": "catalog_specs", "permission_set": "app_only"}
+  products.createModifier:
+    args: {"product_id": 1, "type": "date", "required": true, "display_name": "Northwind Storefront"}
+  products.createModifierImage:
     args: {"product_id": 1, "modifier_id": 1, "value_id": 1, "image_file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
-  products.createProductModifierValue:
-    args: {"product_id": 1, "modifier_id": 1, "label": "example", "sort_order": 1}
-  products.createProductReview:
-    args: {"product_id": 1, "title": "example", "date_reviewed": "example"}
-  products.createProductVariant:
+  products.createModifierValue:
+    args: {"product_id": 1, "modifier_id": 1, "label": "Spring collection", "sort_order": 1}
+  products.createReview:
+    args: {"product_id": 1, "title": "Spring arrivals", "date_reviewed": "2026-04-10T09:00:00Z"}
+  products.createVariant:
     args: {"product_id": 1}
-  products.createProductVariantImage:
+  products.createVariantImage:
     args: {"product_id": 1, "variant_id": 1}
-  products.createProductVariantMetafield:
-    args: {"product_id": 1, "variant_id": 1, "key": "example", "value": "example", "namespace": "example", "permission_set": "app_only"}
-  products.createProductVariantOption:
+  products.createVariantMetafield:
+    args: {"product_id": 1, "variant_id": 1, "key": "material", "value": "organic cotton", "namespace": "catalog_specs", "permission_set": "app_only"}
+  products.createVariantOption:
     args: {"product_id": 1}
-  products.createProductVariantOptionValue:
-    args: {"product_id": 1, "option_id": 1, "label": "example", "sort_order": 1}
-  products.createProductVideo:
+  products.createVariantOptionValue:
+    args: {"product_id": 1, "option_id": 1, "label": "Spring collection", "sort_order": 1}
+  products.createVideo:
     args: {"product_id": 1}
-  products.createProductsCategoryAssignments:
+  products.createCategoryAssignments:
     args: {"body": [{}]}
-  products.createProductsChannelAssignments:
+  products.createChannelAssignments:
     args: {"body": [{}]}
-  products.createProductsMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": 1}]}
+  products.createMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "resource_id": 1}]}
   products.delete:
     args: {"product_id": 1}
   products.deleteBulkPricingRule:
     args: {"product_id": 1, "bulk_pricing_rule_id": 1}
   products.deleteMany:
     args: {}
-  products.deleteProductComplexRule:
+  products.deleteComplexRule:
     args: {"product_id": 1, "complex_rule_id": 1}
-  products.deleteProductCustomField:
+  products.deleteCustomField:
     args: {"product_id": 1, "custom_field_id": 1}
-  products.deleteProductImage:
+  products.deleteImage:
     args: {"product_id": 1, "image_id": 1}
-  products.deleteProductMetafield:
+  products.deleteMetafield:
     args: {"product_id": 1, "metafield_id": 1}
-  products.deleteProductModifier:
+  products.deleteModifier:
     args: {"product_id": 1, "modifier_id": 1}
-  products.deleteProductModifierValue:
+  products.deleteModifierValue:
     args: {"product_id": 1, "modifier_id": 1, "value_id": 1}
-  products.deleteProductReview:
+  products.deleteReview:
     args: {"product_id": 1, "review_id": 1}
-  products.deleteProductVariant:
+  products.deleteVariant:
     args: {"product_id": 1, "variant_id": 1}
-  products.deleteProductVariantMetafield:
+  products.deleteVariantMetafield:
     args: {"product_id": 1, "variant_id": 1, "metafield_id": 1}
-  products.deleteProductVariantOption:
+  products.deleteVariantOption:
     args: {"product_id": 1, "option_id": 1}
-  products.deleteProductVariantOptionValue:
+  products.deleteVariantOptionValue:
     args: {"product_id": 1, "option_id": 1, "value_id": 1}
-  products.deleteProductVideo:
+  products.deleteVideo:
     args: {"product_id": 1, "id": 1}
-  products.deleteProductsCategoryAssignments:
+  products.deleteManyCategoryAssignments:
     args: {}
-  products.deleteProductsChannelAssignments:
+  products.deleteManyChannelAssignments:
     args: {}
-  products.deleteProductsMetafields:
+  products.deleteManyMetafields:
     args: {"body": [1]}
   products.get:
     args: {"product_id": 1}
-  products.getAllBulkPricingRules:
+  products.listAllBulkPricingRules:
     args: {"product_id": 1}
   products.getBulkPricingRule:
     args: {"product_id": 1, "bulk_pricing_rule_id": 1}
-  products.getProductComplexRule:
+  products.getComplexRule:
     args: {"product_id": 1, "complex_rule_id": 1}
-  products.getProductComplexRules:
+  products.listComplexRules:
     args: {"product_id": 1}
-  products.getProductCustomField:
+  products.getCustomField:
     args: {"product_id": 1, "custom_field_id": 1}
-  products.getProductCustomFields:
+  products.listCustomFields:
     args: {"product_id": 1}
-  products.getProductImage:
+  products.getImage:
     args: {"product_id": 1, "image_id": 1}
-  products.getProductImages:
+  products.listImages:
     args: {"product_id": 1}
-  products.getProductMetafield:
+  products.getMetafield:
     args: {"product_id": 1, "metafield_id": 1}
-  products.getProductMetafields:
+  products.listMetafields:
     args: {"product_id": 1}
-  products.getProductModifier:
+  products.getModifier:
     args: {"product_id": 1, "modifier_id": 1}
-  products.getProductModifierValue:
+  products.getModifierValue:
     args: {"product_id": 1, "modifier_id": 1, "value_id": 1}
-  products.getProductModifierValues:
+  products.listModifierValues:
     args: {"product_id": 1, "modifier_id": 1}
-  products.getProductModifiers:
+  products.listModifiers:
     args: {"product_id": 1}
-  products.getProductReview:
+  products.getReview:
     args: {"product_id": 1, "review_id": 1}
-  products.getProductReviews:
+  products.listReviews:
     args: {"product_id": 1}
-  products.getProductVariant:
+  products.getVariant:
     args: {"product_id": 1, "variant_id": 1}
-  products.getProductVariantMetafield:
+  products.getVariantMetafield:
     args: {"product_id": 1, "variant_id": 1, "metafield_id": 1}
-  products.getProductVariantMetafields:
+  products.listVariantMetafields:
     args: {"product_id": 1, "variant_id": 1}
-  products.getProductVariantOption:
+  products.getVariantOption:
     args: {"product_id": 1, "option_id": 1}
-  products.getProductVariantOptionValue:
+  products.getVariantOptionValue:
     args: {"product_id": 1, "option_id": 1, "value_id": 1}
-  products.getProductVariantOptionValues:
+  products.listVariantOptionValues:
     args: {"product_id": 1, "option_id": 1}
-  products.getProductVariantOptions:
+  products.listVariantOptions:
     args: {"product_id": 1}
-  products.getProductVariants:
+  products.listVariants:
     args: {"product_id": 1}
-  products.getProductVideo:
+  products.getVideo:
     args: {"product_id": 1, "id": 1}
-  products.getProductVideos:
+  products.listVideos:
     args: {"product_id": 1}
-  products.getProductsCategoryAssignments:
+  products.listCategoryAssignments:
     args: {}
-  products.getProductsChannelAssignments:
+  products.listChannelAssignments:
     args: {}
-  products.getProductsMetafields:
+  products.listAllMetafields:
     args: {}
   products.list:
     args: {"page": 1, "limit": 20}
@@ -838,425 +838,425 @@ apiExamples:
   products.updateBatch:
     args: {"body": [{"id": 1}]}
   products.updateBulkPricingRule:
-    args: {"product_id": 1, "bulk_pricing_rule_id": 1, "quantity_min": 1, "quantity_max": 1, "type": "price", "amount": "example"}
-  products.updateProductComplexRule:
+    args: {"product_id": 1, "bulk_pricing_rule_id": 1, "quantity_min": 1, "quantity_max": 1, "type": "price", "amount": "19.95"}
+  products.updateComplexRule:
     args: {"product_id": 1, "complex_rule_id": 1}
-  products.updateProductCustomField:
+  products.updateCustomField:
     args: {"product_id": 1, "custom_field_id": 1}
-  products.updateProductImage:
+  products.updateImage:
     args: {"product_id": 1, "image_id": 1}
-  products.updateProductMetafield:
-    args: {"product_id": 1, "metafield_id": 1, "key": "example", "value": "example", "namespace": "example", "permission_set": "app_only"}
-  products.updateProductModifier:
+  products.updateMetafield:
+    args: {"product_id": 1, "metafield_id": 1, "key": "material", "value": "organic cotton", "namespace": "catalog_specs", "permission_set": "app_only"}
+  products.updateModifier:
     args: {"product_id": 1, "modifier_id": 1}
-  products.updateProductModifierValue:
-    args: {"product_id": 1, "modifier_id": 1, "value_id": 1, "label": "example", "sort_order": 1}
-  products.updateProductReview:
-    args: {"product_id": 1, "review_id": 1, "title": "example", "date_reviewed": "example"}
-  products.updateProductVariant:
+  products.updateModifierValue:
+    args: {"product_id": 1, "modifier_id": 1, "value_id": 1, "label": "Spring collection", "sort_order": 1}
+  products.updateReview:
+    args: {"product_id": 1, "review_id": 1, "title": "Spring arrivals", "date_reviewed": "2026-04-10T09:00:00Z"}
+  products.updateVariant:
     args: {"product_id": 1, "variant_id": 1}
-  products.updateProductVariantMetafield:
-    args: {"product_id": 1, "variant_id": 1, "metafield_id": 1, "key": "example", "value": "example", "namespace": "example", "permission_set": "app_only"}
-  products.updateProductVariantOption:
+  products.updateVariantMetafield:
+    args: {"product_id": 1, "variant_id": 1, "metafield_id": 1, "key": "material", "value": "organic cotton", "namespace": "catalog_specs", "permission_set": "app_only"}
+  products.updateVariantOption:
     args: {"product_id": 1, "option_id": 1}
-  products.updateProductVariantOptionValue:
-    args: {"product_id": 1, "option_id": 1, "value_id": 1, "label": "example", "sort_order": 1}
-  products.updateProductVideo:
+  products.updateVariantOptionValue:
+    args: {"product_id": 1, "option_id": 1, "value_id": 1, "label": "Spring collection", "sort_order": 1}
+  products.updateVideo:
     args: {"product_id": 1, "id": 1}
-  products.updateProductsMetafields:
+  products.updateMetafields:
     args: {"body": [{"id": 1}]}
   promotions.archivePromotions:
     args: {"body": [1]}
   promotions.create:
     args: {}
-  promotions.createPromotionCode:
-    args: {"promotion_id": "example", "code": "example"}
+  promotions.createCode:
+    args: {"promotion_id": "985ef27c-28dd-5024-b79e-2622ee1f195b", "code": "SPRING15"}
   promotions.delete:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "23d91fb0-716b-5560-9200-da629770ad94"}
   promotions.deleteCouponCode:
-    args: {"promotion_id": "example", "code_id": "example"}
+    args: {"promotion_id": "985ef27c-28dd-5024-b79e-2622ee1f195b", "code_id": "9e03e06d-a41d-5cff-9e78-21e526ef2555"}
   promotions.deleteCouponCodeByCode:
-    args: {"code": "example"}
-  promotions.deleteCouponCodes:
-    args: {"id:in": [1], "promotion_id": "example"}
+    args: {"code": "SPRING15"}
+  promotions.deleteManyCouponCodes:
+    args: {"id:in": [1], "promotion_id": "985ef27c-28dd-5024-b79e-2622ee1f195b"}
   promotions.deleteMany:
     args: {"id:in": [1]}
   promotions.generatePromotionCodesBatch:
-    args: {"promotion_id": "example", "batch_size": 1}
+    args: {"promotion_id": "985ef27c-28dd-5024-b79e-2622ee1f195b", "batch_size": 1}
   promotions.get:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "23d91fb0-716b-5560-9200-da629770ad94"}
   promotions.getCouponCodeByCode:
-    args: {"code": "example"}
-  promotions.getGlobalPromotionSettings:
+    args: {"code": "SPRING15"}
+  promotions.getGlobalSettings:
     args: {}
-  promotions.getLatestPromotionTask:
+  promotions.getLatestTask:
     args: {}
-  promotions.getPromotionCodes:
-    args: {"promotion_id": "example"}
+  promotions.listCodes:
+    args: {"promotion_id": "985ef27c-28dd-5024-b79e-2622ee1f195b"}
   promotions.importPromotionCodes:
-    args: {"promotion_id": "example", "importfile": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+    args: {"promotion_id": "985ef27c-28dd-5024-b79e-2622ee1f195b", "importfile": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
   promotions.list:
     args: {}
   promotions.reschedulePromotionCodes:
-    args: {"promotion_id": "example", "ids": [1], "schedule": {"valid_from": "example", "valid_until": "example"}}
+    args: {"promotion_id": "985ef27c-28dd-5024-b79e-2622ee1f195b", "ids": [1], "schedule": {"valid_from": "2026-04-10T09:00:00Z", "valid_until": "2026-05-01T09:00:00Z"}}
   promotions.unarchivePromotions:
     args: {"body": [1]}
   promotions.update:
-    args: {"id": "doc_8f2k1x9q"}
-  promotions.updateGlobalPromotionSettings:
+    args: {"id": "23d91fb0-716b-5560-9200-da629770ad94"}
+  promotions.updateGlobalSettings:
     args: {"promotions_apply_on_products_with_custom_product_price": true, "promotions_triggered_by_products_with_zero_product_price": true, "number_of_coupons_allowed_at_checkout": 1, "promotions_applied_on_original_product_price": true}
   redirects.create:
-    args: {"path": "example", "forward": {}}
+    args: {"path": "/spring-collection/", "forward": {}}
   redirects.delete:
     args: {"id": 1}
   redirects.update:
-    args: {"id": 1, "path": "example", "forward": {}}
+    args: {"id": 1, "path": "/spring-collection/", "forward": {}}
   segments.create:
-    args: {"body": [{"name": "example"}]}
-  segments.delete:
+    args: {"body": [{"name": "Northwind Canvas Tote"}]}
+  segments.deleteMany:
     args: {}
-  segments.deleteShopperProfile:
-    args: {"segmentId": "example"}
-  segments.getSegmentProfiles:
-    args: {"segmentId": "example"}
+  segments.removeProfiles:
+    args: {"segmentId": "8c64f91a-e73e-5224-9f5d-de838f1e4a66"}
+  segments.listProfiles:
+    args: {"segmentId": "8c64f91a-e73e-5224-9f5d-de838f1e4a66"}
   segments.list:
     args: {}
-  segments.postShopperProfile:
-    args: {"segmentId": "example", "body": ["example"]}
+  segments.addProfiles:
+    args: {"segmentId": "8c64f91a-e73e-5224-9f5d-de838f1e4a66", "body": ["<p>Explore the new collection.</p>"]}
   segments.updateMany:
-    args: {"body": [{"id": "doc_8f2k1x9q"}]}
-  settings.createSettingsFaviconImage:
+    args: {"body": [{"id": "23d91fb0-716b-5560-9200-da629770ad94"}]}
+  settings.createFaviconImage:
     args: {}
-  settings.createSettingsLogoImage:
+  settings.createLogoImage:
     args: {}
   settings.getAnalyticsProvider:
     args: {"id": 1}
-  settings.getAnalyticsProviders:
+  settings.listAnalyticsProviders:
     args: {}
-  settings.getSettingsAvailableFilters:
+  settings.listAvailableFilters:
     args: {}
-  settings.getSettingsCatalog:
+  settings.getCatalog:
     args: {}
-  settings.getSettingsEmailStatuses:
+  settings.listEmailStatuses:
     args: {}
-  settings.getSettingsEnabledSearchFilters:
+  settings.listEnabledSearchFilters:
     args: {}
-  settings.getSettingsFiltersContexts:
+  settings.listFiltersContexts:
     args: {}
-  settings.getSettingsInventory:
+  settings.getInventory:
     args: {}
-  settings.getSettingsInventoryNotifications:
+  settings.listInventoryNotifications:
     args: {}
-  settings.getSettingsLocale:
+  settings.getLocale:
     args: {}
-  settings.getSettingsLogo:
+  settings.getLogo:
     args: {}
-  settings.getSettingsMeasurementUnits:
+  settings.listMeasurementUnits:
     args: {}
-  settings.getSettingsRobotsTxt:
+  settings.getRobotsTxt:
     args: {}
-  settings.getSettingsStoreProfile:
+  settings.getStoreProfile:
     args: {}
-  settings.getSettingsStorefrontCategory:
+  settings.getStorefrontCategory:
     args: {}
-  settings.getSettingsStorefrontProduct:
+  settings.getStorefrontProduct:
     args: {}
-  settings.getSettingsStorefrontSearch:
+  settings.getStorefrontSearch:
     args: {}
-  settings.getSettingsStorefrontSecurity:
+  settings.getStorefrontSecurity:
     args: {}
-  settings.getSettingsStorefrontSeo:
+  settings.getStorefrontSeo:
     args: {}
-  settings.getSettingsStorefrontStatus:
+  settings.getStorefrontStatus:
     args: {}
   settings.updateAnalyticsProvider:
     args: {"id": 1}
-  settings.updateSettingsCatalog:
+  settings.updateCatalog:
     args: {}
-  settings.updateSettingsEmailStatuses:
+  settings.updateEmailStatuses:
     args: {}
-  settings.updateSettingsEnabledSearchFilters:
+  settings.updateEnabledSearchFilters:
     args: {"body": [{}]}
-  settings.updateSettingsInventory:
+  settings.updateInventory:
     args: {}
-  settings.updateSettingsInventoryNotifications:
+  settings.updateInventoryNotifications:
     args: {}
-  settings.updateSettingsLocale:
-    args: {"default_shopper_language": "example"}
-  settings.updateSettingsLogo:
+  settings.updateLocale:
+    args: {"default_shopper_language": "en"}
+  settings.updateLogo:
     args: {}
-  settings.updateSettingsMeasurementUnits:
+  settings.updateMeasurementUnits:
     args: {}
-  settings.updateSettingsRobotsTxt:
+  settings.updateRobotsTxt:
     args: {}
-  settings.updateSettingsStoreProfile:
+  settings.updateStoreProfile:
     args: {}
-  settings.updateSettingsStorefrontCategory:
+  settings.updateStorefrontCategory:
     args: {}
-  settings.updateSettingsStorefrontProduct:
+  settings.updateStorefrontProduct:
     args: {}
-  settings.updateSettingsStorefrontSearch:
+  settings.updateStorefrontSearch:
     args: {"content_product_sort": "relevance", "default_product_sort": "featured", "product_filtering_enabled": true, "search_suggest": true}
-  settings.updateSettingsStorefrontSecurity:
+  settings.updateStorefrontSecurity:
     args: {}
-  settings.updateSettingsStorefrontSeo:
+  settings.updateStorefrontSeo:
     args: {}
-  settings.updateSettingsStorefrontStatus:
+  settings.updateStorefrontStatus:
     args: {}
-  settings.upsertSettingsFiltersContexts:
+  settings.upsertFiltersContexts:
     args: {"body": [{}]}
   shipping.createCarrierConnection:
     args: {}
-  shipping.createShippingMethod:
+  shipping.createMethod:
     args: {"zone_id": 1}
-  shipping.createShippingZones:
-    args: {"name": "example", "type": "zip"}
+  shipping.createZones:
+    args: {"name": "Northwind Canvas Tote", "type": "zip"}
   shipping.deleteCarrierConnection:
     args: {}
   shipping.deleteCustomsInformation:
     args: {"product_id:in": [1]}
-  shipping.deleteShippingMethod:
+  shipping.deleteMethod:
     args: {"zone_id": 1, "method_id": 1}
-  shipping.deleteShippingZone:
+  shipping.deleteZone:
     args: {"id": 1}
-  shipping.getChannelShippingSettings:
+  shipping.getChannelSettings:
     args: {"channel_id": 1}
   shipping.getCustomsInformation:
     args: {}
-  shipping.getShippingMethod:
+  shipping.getMethod:
     args: {"zone_id": 1, "method_id": 1}
-  shipping.getShippingSettings:
+  shipping.getSettings:
     args: {}
-  shipping.getShippingZone:
+  shipping.getZone:
     args: {"id": 1}
-  shipping.getShippingZoneMethods:
+  shipping.listZoneMethods:
     args: {"zone_id": 1}
-  shipping.getShippingZones:
+  shipping.listZones:
     args: {}
   shipping.updateCarrierConnection:
     args: {}
-  shipping.updateChannelShippingSettings:
+  shipping.updateChannelSettings:
     args: {"channel_id": 1}
   shipping.updateCustomsInformation:
-    args: {"body": [{"product_id": 1, "country_of_origin": "example", "commodity_description": "example", "international_shipping": true, "hs_codes": {}}]}
-  shipping.updateShippingMethod:
+    args: {"body": [{"product_id": 1, "country_of_origin": "US", "commodity_description": "Cotton canvas tote bag", "international_shipping": true, "hs_codes": {}}]}
+  shipping.updateMethod:
     args: {"zone_id": 1, "method_id": 1}
-  shipping.updateShippingSettings:
+  shipping.updateSettings:
     args: {}
-  shipping.updateShippingZone:
-    args: {"id": 1, "name": "example"}
+  shipping.updateZone:
+    args: {"id": 1, "name": "Northwind Canvas Tote"}
   shopperProfiles.create:
     args: {"body": [{}]}
   shopperProfiles.delete:
     args: {}
-  shopperProfiles.get:
-    args: {"shopperProfileId": "example"}
+  shopperProfiles.listSegments:
+    args: {"shopperProfileId": "ecd06a1a-2c69-578f-8371-7a4dc141ea4f"}
   shopperProfiles.list:
     args: {}
   sites.create:
     args: {}
-  sites.createSiteRoute:
+  sites.createRoute:
     args: {"site_id": 1}
   sites.delete:
     args: {"site_id": 1}
-  sites.deleteSiteRoute:
-    args: {"site_id": 1, "route_id": "example"}
+  sites.deleteRoute:
+    args: {"site_id": 1, "route_id": "ced4e4f3-f90f-54be-a041-1bde9fc676da"}
   sites.get:
     args: {"site_id": 1}
-  sites.getSiteCertificate:
+  sites.getCertificate:
     args: {"site_id": 1}
-  sites.getSiteRoute:
-    args: {"site_id": 1, "route_id": "example"}
-  sites.getSiteRoutes:
+  sites.getRoute:
+    args: {"site_id": 1, "route_id": "ced4e4f3-f90f-54be-a041-1bde9fc676da"}
+  sites.listRoutes:
     args: {"site_id": 1}
-  sites.getSitesCertificates:
+  sites.listCertificates:
     args: {}
   sites.list:
     args: {}
   sites.update:
     args: {"site_id": 1}
-  sites.updateSiteRoute:
-    args: {"site_id": 1, "route_id": "example", "type": "product", "matching": "example", "route": "example"}
-  sites.updateSiteRoutes:
+  sites.updateRoute:
+    args: {"site_id": 1, "route_id": "ced4e4f3-f90f-54be-a041-1bde9fc676da", "type": "product", "matching": "products", "route": "/spring-collection/"}
+  sites.updateRoutes:
     args: {"site_id": 1, "body": [{}]}
-  sites.upsertSiteCertificate:
+  sites.upsertCertificate:
     args: {"site_id": 1}
-  store.createStoresMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example"}]}
-  store.deleteStoreMetafield:
+  store.createMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton"}]}
+  store.deleteMetafield:
     args: {"metafieldId": 1}
-  store.deleteStoreMetafields:
+  store.deleteManyMetafields:
     args: {"body": [1]}
-  store.getStoreInformation:
+  store.get:
     args: {}
-  store.getStoreMetafield:
+  store.getMetafield:
     args: {"metafieldId": 1}
-  store.getStoreMetafields:
+  store.listMetafields:
     args: {}
-  store.getStoreStaffActionLogs:
+  store.listStaffActionLogs:
     args: {"timestamp:min": 1}
-  store.getStoreSystemLogs:
+  store.listSystemLogs:
     args: {}
-  store.updateStoreMetafield:
-    args: {"metafieldId": 1, "permission_set": "app_only", "namespace": "example", "key": "example", "value": "example"}
-  store.updateStoreMetafields:
-    args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "id": 1}]}
+  store.updateMetafield:
+    args: {"metafieldId": 1, "permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton"}
+  store.updateMetafields:
+    args: {"body": [{"permission_set": "app_only", "namespace": "catalog_specs", "key": "material", "value": "organic cotton", "id": 1}]}
   storefront.createRedirectExportJob:
     args: {}
   storefront.createRedirectImportJob:
     args: {"import_file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
-  storefront.deleteCustomTemplateAssociations:
+  storefront.deleteManyCustomTemplateAssociations:
     args: {}
-  storefront.deleteRedirects:
+  storefront.deleteManyRedirects:
     args: {"id:in": [1]}
-  storefront.getCustomTemplateAssociations:
+  storefront.listCustomTemplateAssociations:
     args: {}
   storefront.getRedirectExportDownload:
-    args: {"uuid": "example"}
-  storefront.getRedirectExportEvents:
-    args: {"uuid": "example"}
-  storefront.getRedirectImportEvents:
-    args: {"uuid": "example"}
-  storefront.getRedirectImportExportJobs:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  storefront.listRedirectExportEvents:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  storefront.listRedirectImportEvents:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  storefront.listRedirectImportExportJobs:
     args: {}
-  storefront.getRedirects:
+  storefront.listRedirects:
     args: {}
   storefront.upsertCustomTemplateAssociations:
-    args: {"body": [{"channel_id": 1, "entity_type": "product", "entity_id": 1, "file_name": "example"}]}
+    args: {"body": [{"channel_id": 1, "entity_type": "product", "entity_id": 1, "file_name": "northwind-spring.zip"}]}
   storefront.upsertRedirects:
-    args: {"body": [{"from_path": "example", "site_id": 1}]}
-  storefrontTokens.createPrivateToken:
+    args: {"body": [{"from_path": "/spring-sale/", "site_id": 1}]}
+  storefrontTokens.createPrivate:
     args: {"expires_at": 1, "scopes": ["Unauthenticated"]}
-  storefrontTokens.createToken:
+  storefrontTokens.create:
     args: {"expires_at": 1}
-  storefrontTokens.createTokenWithCustomerImpersonation:
+  storefrontTokens.createCustomerImpersonation:
     args: {"expires_at": 1}
-  storefrontTokens.listCustomerImpersonationTokens:
+  storefrontTokens.listCustomerImpersonation:
     args: {}
-  storefrontTokens.listPrivateTokens:
+  storefrontTokens.listPrivate:
     args: {}
-  storefrontTokens.listTokens:
+  storefrontTokens.list:
     args: {}
-  storefrontTokens.revokeAllCustomerImpersonationTokens:
+  storefrontTokens.revokeAllCustomerImpersonation:
     args: {}
-  storefrontTokens.revokeAllPrivateTokens:
+  storefrontTokens.revokeAllPrivate:
     args: {}
-  storefrontTokens.revokeAllTokens:
+  storefrontTokens.revokeAll:
     args: {}
-  storefrontTokens.revokeCustomerImpersonationTokenByJti:
-    args: {"jti": "example"}
-  storefrontTokens.revokePrivateTokenByJti:
-    args: {"jti": "example"}
-  storefrontTokens.revokeToken:
+  storefrontTokens.revokeCustomerImpersonationByJti:
+    args: {"jti": "670faf25-0a9c-5768-b8f3-fadae5475ba1"}
+  storefrontTokens.revokePrivateByJti:
+    args: {"jti": "670faf25-0a9c-5768-b8f3-fadae5475ba1"}
+  storefrontTokens.revoke:
     args: {}
-  storefrontTokens.revokeTokenByJti:
-    args: {"jti": "example"}
-  summary.getCatalogSummary:
+  storefrontTokens.revokeByJti:
+    args: {"jti": "670faf25-0a9c-5768-b8f3-fadae5475ba1"}
+  summary.getCatalog:
     args: {}
   tax.createClasses:
-    args: {"body": [{"name": "example"}]}
-  tax.createTaxProperties:
-    args: {"body": [{"code": "example", "display_name": "example", "type": "PRODUCT"}]}
-  tax.createTaxRates:
-    args: {"body": [{"class_rates": [{"rate": 1, "tax_class_id": 1}], "name": "example", "tax_zone_id": 1}]}
-  tax.createTaxZones:
-    args: {"body": [{"name": "example"}]}
+    args: {"body": [{"name": "Northwind Canvas Tote"}]}
+  tax.createProperties:
+    args: {"body": [{"code": "SPRING15", "display_name": "Northwind Storefront", "type": "PRODUCT"}]}
+  tax.createRates:
+    args: {"body": [{"class_rates": [{"rate": 1, "tax_class_id": 1}], "name": "Northwind Canvas Tote", "tax_zone_id": 1}]}
+  tax.createZones:
+    args: {"body": [{"name": "Northwind Canvas Tote"}]}
   tax.deleteManyClasses:
-    args: {"id:in": "example"}
-  tax.deleteProductTaxProperties:
+    args: {"id:in": "1,2"}
+  tax.deleteManyProductProperties:
     args: {"product_id:in": [1]}
-  tax.deleteTaxCustomers:
+  tax.deleteManyCustomers:
     args: {}
-  tax.deleteTaxProperties:
+  tax.deleteManyProperties:
     args: {"id:in": [1]}
-  tax.deleteTaxRates:
+  tax.deleteManyRates:
     args: {}
-  tax.deleteTaxZones:
+  tax.deleteManyZones:
     args: {}
-  tax.getProductsTaxProperties:
+  tax.listProductsProperties:
     args: {"product_id:in": [1]}
-  tax.getTaxCustomers:
+  tax.listCustomers:
     args: {}
-  tax.getTaxProperties:
+  tax.listProperties:
     args: {}
-  tax.getTaxRates:
+  tax.listRates:
     args: {}
-  tax.getTaxSettings:
+  tax.getSettings:
     args: {}
-  tax.getTaxZones:
+  tax.listZones:
     args: {}
   tax.updateClasses:
-    args: {"body": [{"id": 1, "name": "example"}]}
-  tax.updateProductTaxProperties:
+    args: {"body": [{"id": 1, "name": "Northwind Canvas Tote"}]}
+  tax.updateProductProperties:
     args: {"body": [{"product_id": 1, "tax_properties": {}}]}
-  tax.updateTaxCustomers:
+  tax.updateCustomers:
     args: {"body": [{"customer_id": 1, "tax_properties": {}}]}
-  tax.updateTaxProperties:
+  tax.updateProperties:
     args: {"body": [{"id": 1}]}
-  tax.updateTaxRates:
+  tax.updateRates:
     args: {"body": [{"id": 1}]}
-  tax.updateTaxSettings:
+  tax.updateSettings:
     args: {}
-  tax.updateTaxZones:
+  tax.updateZones:
     args: {"body": [{"id": 1}]}
   tax.zoneCheck:
-    args: {"body": [{"country_code": "example"}]}
-  taxClasses.getTaxClass:
+    args: {"body": [{"country_code": "US"}]}
+  taxClasses.get:
     args: {"id": 1}
   taxClasses.list:
     args: {}
   themes.activateStoreTheme:
-    args: {"variation_id": "example"}
-  themes.deleteStoreTheme:
-    args: {"uuid": "example"}
-  themes.downloadStoreTheme:
-    args: {"uuid": "example"}
-  themes.getStoreTheme:
-    args: {"uuid": "example"}
-  themes.getStoreThemeJob:
-    args: {"job_id": "example"}
-  themes.getStoreThemes:
+    args: {"variation_id": "5f02793d-7639-5419-9985-02af472848e0"}
+  themes.deleteStore:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  themes.downloadStore:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  themes.get:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  themes.getStoreJob:
+    args: {"job_id": "2918702f-16fc-55c0-b8ed-cb119a5c74b9"}
+  themes.list:
     args: {}
-  themes.getThemeConfiguration:
-    args: {"uuid": "example"}
-  themes.getThemeCustomTemplates:
+  themes.getConfiguration:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
+  themes.getCustomTemplates:
     args: {"version_uuid": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
   themes.uploadStoreTheme:
     args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
-  themes.validateThemeConfiguration:
-    args: {"uuid": "example"}
+  themes.validateConfiguration:
+    args: {"uuid": "0680dddc-473d-541e-9d89-7736e4356f9e"}
   time.getSystemTimestamp:
     args: {}
   trees.createCategories:
     args: {"body": [{"tree_id": 1, "parent_id": 0, "name": "Bags"}]}
-  trees.deleteCategoryTrees:
+  trees.deleteCategory:
     args: {}
-  trees.deleteTreeCategories:
+  trees.deleteManyCategories:
     args: {}
-  trees.getAllCategories:
+  trees.listAllCategories:
     args: {}
-  trees.getCategoryTree:
+  trees.getHierarchy:
     args: {"tree_id": 1}
-  trees.getCategoryTrees:
+  trees.list:
     args: {}
   trees.updateCategories:
     args: {"body": [{"category_id": 1}]}
-  trees.upsertCategoryTrees:
+  trees.upsertCategory:
     args: {"body": [{}]}
-  variants.createVariantsMetafields:
-    args: {"body": [{"key": "example", "value": "example", "namespace": "example", "permission_set": "app_only", "resource_id": 1}]}
-  variants.deleteVariantsMetafields:
+  variants.createMetafields:
+    args: {"body": [{"key": "material", "value": "organic cotton", "namespace": "catalog_specs", "permission_set": "app_only", "resource_id": 1}]}
+  variants.deleteManyMetafields:
     args: {"body": [1]}
-  variants.getVariantsMetafields:
+  variants.listMetafields:
     args: {}
   variants.list:
     args: {}
-  variants.updateVariantsBatch:
+  variants.updateBatch:
     args: {"body": [{}]}
-  variants.updateVariantsMetafields:
+  variants.updateMetafields:
     args: {"body": [{"id": 1}]}
   webhooks.create:
-    args: {"scope": "example", "destination": "example"}
+    args: {"scope": "store/product/updated", "destination": "https://hooks.northwind.test/bigcommerce"}
   webhooks.delete:
     args: {"webhook_id": 1}
   webhooks.get:
@@ -1269,13 +1269,13 @@ apiExamples:
     args: {"webhook_id": 1}
   webhooks.updateHooksAdmin:
     args: {}
-  wishlists.addWishlistItem:
+  wishlists.addItem:
     args: {"wishlist_id": 1}
   wishlists.create:
     args: {"customer_id": 1}
   wishlists.delete:
     args: {"wishlist_id": 1}
-  wishlists.deleteWishlistItem:
+  wishlists.deleteItem:
     args: {"wishlist_id": 1, "item_id": 1}
   wishlists.get:
     args: {"wishlist_id": 1}

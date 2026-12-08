@@ -16,128 +16,128 @@ export type BigCommerceJsonValue =
 
 export const BIGCOMMERCE_OPERATION_IDS = [
 	'abandonedCarts.get',
-	'abandonedCarts.getChannelAbandonedCartSettings',
-	'abandonedCarts.getGlobalAbandonedCartSettings',
-	'abandonedCarts.updateChannelAbandonedCartSettings',
-	'abandonedCarts.updateGlobalAbandonedCartSettings',
+	'abandonedCarts.getChannelSettings',
+	'abandonedCarts.getGlobalSettings',
+	'abandonedCarts.updateChannelSettings',
+	'abandonedCarts.updateGlobalSettings',
 	'banners.create',
 	'banners.delete',
 	'banners.deleteAll',
 	'banners.get',
-	'banners.getBannersCount',
+	'banners.count',
 	'banners.list',
 	'banners.update',
-	'blog.createBlogPosts',
-	'blog.deleteBlogPost',
-	'blog.deleteBlogPosts',
-	'blog.getBlogPost',
-	'blog.getBlogPosts',
-	'blog.getBlogPostsCount',
-	'blog.getBlogTags',
-	'blog.updateBlogPost',
+	'blog.createPosts',
+	'blog.deletePost',
+	'blog.deleteAllPosts',
+	'blog.getPost',
+	'blog.listPosts',
+	'blog.countPosts',
+	'blog.listTags',
+	'blog.updatePost',
 	'brands.create',
-	'brands.createBrandImage',
-	'brands.createBrandMetafield',
-	'brands.createBrandsMetafields',
+	'brands.createImage',
+	'brands.createMetafield',
+	'brands.createMetafields',
 	'brands.delete',
-	'brands.deleteBrandImage',
-	'brands.deleteBrandMetafield',
-	'brands.deleteBrandsMetafields',
+	'brands.deleteImage',
+	'brands.deleteMetafield',
+	'brands.deleteManyMetafields',
 	'brands.deleteMany',
 	'brands.get',
-	'brands.getBrandMetafield',
-	'brands.getBrandMetafields',
-	'brands.getBrandsMetafields',
+	'brands.getMetafield',
+	'brands.listMetafields',
+	'brands.listAllMetafields',
 	'brands.list',
 	'brands.update',
-	'brands.updateBrandMetafield',
-	'brands.updateBrandsMetafields',
-	'carts.addCartLineItems',
+	'brands.updateMetafield',
+	'brands.updateMetafields',
+	'carts.addLineItems',
 	'carts.create',
-	'carts.createCartMetafield',
-	'carts.createCartRedirectURL',
-	'carts.createCartsMetafields',
+	'carts.createMetafield',
+	'carts.createRedirectUrl',
+	'carts.createMetafields',
 	'carts.delete',
-	'carts.deleteCartLineItem',
-	'carts.deleteCartMetafield',
-	'carts.deleteCartsMetafields',
+	'carts.deleteLineItem',
+	'carts.deleteMetafield',
+	'carts.deleteManyMetafields',
 	'carts.get',
-	'carts.getCartMetafield',
-	'carts.getCartMetafields',
-	'carts.getCartsMetafields',
-	'carts.getChannelCartSettings',
-	'carts.getGlobalCartSettings',
+	'carts.getMetafield',
+	'carts.listMetafields',
+	'carts.listAllMetafields',
+	'carts.getChannelSettings',
+	'carts.getGlobalSettings',
 	'carts.update',
-	'carts.updateCartLineItem',
-	'carts.updateCartMetafield',
-	'carts.updateCartsMetafields',
-	'carts.updateChannelCartSettings',
-	'carts.updateGlobalCartSettings',
-	'categories.createCategoriesMetafields',
-	'categories.createCategoryImage',
-	'categories.createCategoryMetafield',
-	'categories.deleteCategoriesMetafields',
-	'categories.deleteCategoryImage',
-	'categories.deleteCategoryMetafield',
-	'categories.getCategoriesMetafields',
-	'categories.getCategoryMetafield',
-	'categories.getCategoryMetafields',
-	'categories.getCategorySortOrders',
-	'categories.updateCategoriesMetafields',
-	'categories.updateCategoryMetafield',
-	'categories.updateCategorySortOrders',
+	'carts.updateLineItem',
+	'carts.updateMetafield',
+	'carts.updateMetafields',
+	'carts.updateChannelSettings',
+	'carts.updateGlobalSettings',
+	'categories.createMetafields',
+	'categories.createImage',
+	'categories.createMetafield',
+	'categories.deleteManyMetafields',
+	'categories.deleteImage',
+	'categories.deleteMetafield',
+	'categories.listAllMetafields',
+	'categories.getMetafield',
+	'categories.listMetafields',
+	'categories.listSortOrders',
+	'categories.updateMetafields',
+	'categories.updateMetafield',
+	'categories.updateSortOrders',
 	'channels.create',
-	'channels.createChannelListings',
-	'channels.createChannelMenus',
-	'channels.createChannelMetafield',
-	'channels.createChannelSite',
-	'channels.createChannelsMetafields',
-	'channels.createMultipleChannelsCurrencyAssignments',
-	'channels.createSingleChannelCurrencyAssignments',
-	'channels.deleteChannelMenus',
-	'channels.deleteChannelMetafield',
-	'channels.deleteChannelSite',
-	'channels.deleteChannelsMetafields',
+	'channels.createListings',
+	'channels.createMenus',
+	'channels.createMetafield',
+	'channels.createSite',
+	'channels.createMetafields',
+	'channels.createMultipleCurrencyAssignments',
+	'channels.createSingleCurrencyAssignments',
+	'channels.deleteMenus',
+	'channels.deleteMetafield',
+	'channels.deleteSite',
+	'channels.deleteManyMetafields',
 	'channels.deleteCheckoutUrl',
-	'channels.deleteSingleChannelCurrencyAssignments',
+	'channels.deleteManySingleCurrencyAssignments',
 	'channels.get',
-	'channels.getAllCurrencyAssignments',
-	'channels.getChannelActiveTheme',
-	'channels.getChannelListing',
-	'channels.getChannelListings',
-	'channels.getChannelMenus',
-	'channels.getChannelMetafield',
-	'channels.getChannelMetafields',
-	'channels.getChannelSite',
-	'channels.getChannelsMetafields',
-	'channels.getSingleChannelCurrencyAssignments',
+	'channels.listAllCurrencyAssignments',
+	'channels.getActiveTheme',
+	'channels.getListing',
+	'channels.listListings',
+	'channels.getMenus',
+	'channels.getMetafield',
+	'channels.listMetafields',
+	'channels.getSite',
+	'channels.listAllMetafields',
+	'channels.listSingleCurrencyAssignments',
 	'channels.list',
 	'channels.update',
-	'channels.updateChannelListings',
-	'channels.updateChannelMetafield',
-	'channels.updateChannelSite',
-	'channels.updateChannelsMetafields',
+	'channels.updateListings',
+	'channels.updateMetafield',
+	'channels.updateSite',
+	'channels.updateMetafields',
 	'channels.updateCheckoutUrl',
-	'channels.updateMultipleChannelsCurrencyAssignments',
-	'channels.updateSingleChannelCurrencyAssignments',
-	'checkouts.addCheckoutBillingAddress',
-	'checkouts.addCheckoutConsignment',
-	'checkouts.addCheckoutCoupon',
-	'checkouts.addCheckoutDiscount',
+	'channels.updateMultipleCurrencyAssignments',
+	'channels.updateSingleCurrencyAssignments',
+	'checkouts.addBillingAddress',
+	'checkouts.addConsignment',
+	'checkouts.addCoupon',
+	'checkouts.addDiscount',
 	'checkouts.addFees',
-	'checkouts.createCheckoutToken',
+	'checkouts.createToken',
 	'checkouts.createOrder',
-	'checkouts.deleteCheckoutConsignment',
-	'checkouts.deleteCheckoutCoupon',
+	'checkouts.deleteConsignment',
+	'checkouts.deleteCoupon',
 	'checkouts.deleteManyFees',
 	'checkouts.get',
-	'checkouts.getChannelCheckoutSettings',
-	'checkouts.getCheckoutSettings',
+	'checkouts.getChannelSettings',
+	'checkouts.getSettings',
 	'checkouts.update',
 	'checkouts.updateChannelSettings',
-	'checkouts.updateCheckoutBillingAddress',
-	'checkouts.updateCheckoutConsignment',
-	'checkouts.updateCheckoutSettings',
+	'checkouts.updateBillingAddress',
+	'checkouts.updateConsignment',
+	'checkouts.updateSettings',
 	'checkouts.updateFees',
 	'content.createPageWidgets',
 	'content.createPages',
@@ -146,23 +146,23 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'content.createWidget',
 	'content.createWidgetTemplate',
 	'content.deletePage',
-	'content.deletePages',
+	'content.deleteManyPages',
 	'content.deletePlacement',
 	'content.deleteScript',
 	'content.deleteWidget',
 	'content.deleteWidgetTemplate',
-	'content.getContentRegions',
+	'content.listRegions',
 	'content.getPage',
-	'content.getPageWidgets',
-	'content.getPages',
+	'content.listPageWidgets',
+	'content.listPages',
 	'content.getPlacement',
-	'content.getPlacements',
+	'content.listPlacements',
 	'content.getScript',
-	'content.getScripts',
+	'content.listScripts',
 	'content.getWidget',
 	'content.getWidgetTemplate',
-	'content.getWidgetTemplates',
-	'content.getWidgets',
+	'content.listWidgetTemplates',
+	'content.listWidgets',
 	'content.previewWidget',
 	'content.updatePage',
 	'content.updatePages',
@@ -171,17 +171,17 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'content.updateWidget',
 	'content.updateWidgetTemplate',
 	'countries.get',
-	'countries.getCountriesCount',
-	'countries.getCountryState',
-	'countries.getCountryStates',
-	'countries.getCountryStatesCount',
-	'countries.getStates',
-	'countries.getStatesCount',
+	'countries.count',
+	'countries.getState',
+	'countries.listStates',
+	'countries.countStates',
+	'countries.listAllStates',
+	'countries.countAllStates',
 	'countries.list',
 	'coupons.create',
 	'coupons.delete',
 	'coupons.deleteAll',
-	'coupons.getCouponsCount',
+	'coupons.count',
 	'coupons.list',
 	'coupons.update',
 	'currencies.create',
@@ -193,48 +193,48 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'customerGroups.create',
 	'customerGroups.delete',
 	'customerGroups.get',
-	'customerGroups.getCustomerGroupsCount',
+	'customerGroups.count',
 	'customerGroups.list',
 	'customerGroups.update',
 	'customers.create',
-	'customers.createCustomerMetafields',
-	'customers.createCustomersAddresses',
-	'customers.createCustomersAttributes',
-	'customers.createCustomersMetafields',
+	'customers.createMetafields',
+	'customers.createAddresses',
+	'customers.createAttributes',
+	'customers.createManyMetafields',
 	'customers.createSubscriber',
-	'customers.deleteCustomerMetafieldsId',
-	'customers.deleteCustomersAddresses',
-	'customers.deleteCustomersAttributeValues',
-	'customers.deleteCustomersAttributes',
-	'customers.deleteCustomersMetafields',
+	'customers.deleteMetafieldsId',
+	'customers.deleteManyAddresses',
+	'customers.deleteManyAttributeValues',
+	'customers.deleteManyAttributes',
+	'customers.deleteManyMetafields',
 	'customers.deleteMany',
 	'customers.deleteSubscriber',
-	'customers.deleteSubscribers',
-	'customers.getAllCustomersMetafields',
-	'customers.getCustomerConsent',
-	'customers.getCustomerStoredInstruments',
-	'customers.getCustomersAddresses',
-	'customers.getCustomersAttributeValues',
-	'customers.getCustomersAttributes',
-	'customers.getCustomersFormFieldValues',
-	'customers.getCustomersMetafields',
-	'customers.getCustomersSettings',
-	'customers.getCustomersSettingsChannel',
-	'customers.getMetafieldsCustomerId',
+	'customers.deleteManySubscribers',
+	'customers.listAllMetafields',
+	'customers.getConsent',
+	'customers.listStoredInstruments',
+	'customers.listAddresses',
+	'customers.listAttributeValues',
+	'customers.listAttributes',
+	'customers.listFormFieldValues',
+	'customers.listMetafields',
+	'customers.getSettings',
+	'customers.getSettingsChannel',
+	'customers.getMetafieldsId',
 	'customers.getSubscriber',
-	'customers.getSubscribers',
+	'customers.listSubscribers',
 	'customers.list',
 	'customers.updateBatch',
-	'customers.updateCustomerConsent',
-	'customers.updateCustomerMetafield',
-	'customers.updateCustomersAddresses',
-	'customers.updateCustomersAttributes',
-	'customers.updateCustomersMetafields',
-	'customers.updateCustomersSettings',
-	'customers.updateCustomersSettingsChannel',
+	'customers.updateConsent',
+	'customers.updateMetafield',
+	'customers.updateAddresses',
+	'customers.updateAttributes',
+	'customers.updateMetafields',
+	'customers.updateSettings',
+	'customers.updateSettingsChannel',
 	'customers.updateSubscriber',
-	'customers.upsertCustomersAttributeValues',
-	'customers.validateCustomerCredentials',
+	'customers.upsertAttributeValues',
+	'customers.validateCredentials',
 	'giftCertificates.create',
 	'giftCertificates.delete',
 	'giftCertificates.deleteAll',
@@ -246,14 +246,14 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'inventory.createLocations',
 	'inventory.createLocationsMetafields',
 	'inventory.deleteLocationMetafield',
-	'inventory.deleteLocations',
-	'inventory.deleteLocationsMetafields',
-	'inventory.getInventoryItems',
-	'inventory.getLocationInventoryItems',
+	'inventory.deleteManyLocations',
+	'inventory.deleteManyLocationsMetafields',
+	'inventory.listItems',
+	'inventory.listLocationItems',
 	'inventory.getLocationMetafield',
-	'inventory.getLocationMetafields',
-	'inventory.getLocations',
-	'inventory.getLocationsMetafields',
+	'inventory.listLocationMetafields',
+	'inventory.listLocations',
+	'inventory.listLocationsMetafields',
 	'inventory.setStock',
 	'inventory.updateLocationItems',
 	'inventory.updateLocationMetafield',
@@ -264,50 +264,50 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'marketing.deleteEmailTemplateOverride',
 	'marketing.getAbandonedCartEmailTemplate',
 	'marketing.getAbandonedCartEmailTemplateSettings',
-	'marketing.getAbandonedCartEmailTemplates',
+	'marketing.listAbandonedCartEmailTemplates',
 	'marketing.getDefaultAbandonedCartEmailTemplate',
 	'marketing.getEmailTemplate',
-	'marketing.getEmailTemplates',
+	'marketing.listEmailTemplates',
 	'marketing.updateAbandonedCartEmailTemplate',
 	'marketing.updateAbandonedCartEmailTemplateSettings',
 	'marketing.updateEmailTemplate',
-	'orderStatuses.getOrderStatusesStatus',
+	'orderStatuses.getStatus',
 	'orderStatuses.list',
 	'orders.captureOrderPayment',
 	'orders.create',
-	'orders.createOrderMetafield',
-	'orders.createOrderShipments',
-	'orders.createOrdersMetafields',
+	'orders.createMetafield',
+	'orders.createShipments',
+	'orders.createMetafields',
 	'orders.createPickup',
 	'orders.delete',
 	'orders.deleteAll',
-	'orders.deleteOrderMetafield',
-	'orders.deleteOrderShipment',
-	'orders.deleteOrderShipments',
-	'orders.deleteOrdersMetafields',
+	'orders.deleteMetafield',
+	'orders.deleteShipment',
+	'orders.deleteManyShipments',
+	'orders.deleteManyMetafields',
 	'orders.deletePickup',
 	'orders.get',
-	'orders.getChannelOrderSettings',
-	'orders.getGlobalOrderSettings',
-	'orders.getOrderConsignmentShippingQuotes',
-	'orders.getOrderConsignments',
-	'orders.getOrderCoupons',
-	'orders.getOrderFees',
-	'orders.getOrderMessages',
-	'orders.getOrderMetafield',
-	'orders.getOrderMetafields',
-	'orders.getOrderProduct',
-	'orders.getOrderProducts',
-	'orders.getOrderShipment',
-	'orders.getOrderShipments',
-	'orders.getOrderShipmentsCount',
-	'orders.getOrderShippingAddress',
-	'orders.getOrderShippingAddressShippingQuotes',
-	'orders.getOrderShippingAddresses',
-	'orders.getOrderTaxes',
-	'orders.getOrderTransactions',
-	'orders.getOrdersCount',
-	'orders.getOrdersMetafields',
+	'orders.getChannelSettings',
+	'orders.getGlobalSettings',
+	'orders.listConsignmentShippingQuotes',
+	'orders.listConsignments',
+	'orders.listCoupons',
+	'orders.listFees',
+	'orders.listMessages',
+	'orders.getMetafield',
+	'orders.listMetafields',
+	'orders.getProduct',
+	'orders.listProducts',
+	'orders.getShipment',
+	'orders.listShipments',
+	'orders.countShipments',
+	'orders.getShippingAddress',
+	'orders.listShippingAddressShippingQuotes',
+	'orders.listShippingAddresses',
+	'orders.listTaxes',
+	'orders.listTransactions',
+	'orders.count',
+	'orders.listAllMetafields',
 	'orders.getPickup',
 	'orders.getRefund',
 	'orders.getStoreRefund',
@@ -317,19 +317,19 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'orders.quoteRefund',
 	'orders.refund',
 	'orders.update',
-	'orders.updateChannelOrderSettings',
-	'orders.updateGlobalOrderSettings',
-	'orders.updateOrderMetafield',
-	'orders.updateOrderShipment',
-	'orders.updateOrderShippingAddress',
-	'orders.updateOrdersMetafields',
+	'orders.updateChannelSettings',
+	'orders.updateGlobalSettings',
+	'orders.updateMetafield',
+	'orders.updateShipment',
+	'orders.updateShippingAddress',
+	'orders.updateMetafields',
 	'orders.updatePickup',
 	'orders.voidOrderPayment',
-	'payments.createPaymentAccessToken',
-	'payments.getPaymentMethods',
+	'payments.createAccessToken',
+	'payments.listMethods',
 	'pickup.createMethods',
-	'pickup.deletePickupMethods',
-	'pickup.getPickupMethods',
+	'pickup.deleteManyMethods',
+	'pickup.listMethods',
 	'pickup.listOptions',
 	'pickup.updateMethods',
 	'pricelists.create',
@@ -338,13 +338,13 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'pricelists.createPriceListsRecords',
 	'pricelists.delete',
 	'pricelists.deleteAll',
-	'pricelists.deletePriceListAssignments',
+	'pricelists.deleteManyPriceListAssignments',
 	'pricelists.deletePriceListRecord',
-	'pricelists.deletePriceListRecords',
+	'pricelists.deleteManyPriceListRecords',
 	'pricelists.get',
-	'pricelists.getListOfPriceListAssignments',
+	'pricelists.listListOfPriceListAssignments',
 	'pricelists.getPriceListRecord',
-	'pricelists.getPriceListRecords',
+	'pricelists.listPriceListRecords',
 	'pricelists.getPriceListRecordsByVariantId',
 	'pricelists.list',
 	'pricelists.setPriceListRecord',
@@ -354,283 +354,283 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'pricelists.upsertPriceListsRecords',
 	'products.create',
 	'products.createBulkPricingRule',
-	'products.createProductComplexRule',
-	'products.createProductCustomField',
-	'products.createProductImage',
-	'products.createProductMetafield',
-	'products.createProductModifier',
-	'products.createProductModifierImage',
-	'products.createProductModifierValue',
-	'products.createProductReview',
-	'products.createProductVariant',
-	'products.createProductVariantImage',
-	'products.createProductVariantMetafield',
-	'products.createProductVariantOption',
-	'products.createProductVariantOptionValue',
-	'products.createProductVideo',
-	'products.createProductsCategoryAssignments',
-	'products.createProductsChannelAssignments',
-	'products.createProductsMetafields',
+	'products.createComplexRule',
+	'products.createCustomField',
+	'products.createImage',
+	'products.createMetafield',
+	'products.createModifier',
+	'products.createModifierImage',
+	'products.createModifierValue',
+	'products.createReview',
+	'products.createVariant',
+	'products.createVariantImage',
+	'products.createVariantMetafield',
+	'products.createVariantOption',
+	'products.createVariantOptionValue',
+	'products.createVideo',
+	'products.createCategoryAssignments',
+	'products.createChannelAssignments',
+	'products.createMetafields',
 	'products.delete',
 	'products.deleteBulkPricingRule',
 	'products.deleteMany',
-	'products.deleteProductComplexRule',
-	'products.deleteProductCustomField',
-	'products.deleteProductImage',
-	'products.deleteProductMetafield',
-	'products.deleteProductModifier',
-	'products.deleteProductModifierValue',
-	'products.deleteProductReview',
-	'products.deleteProductVariant',
-	'products.deleteProductVariantMetafield',
-	'products.deleteProductVariantOption',
-	'products.deleteProductVariantOptionValue',
-	'products.deleteProductVideo',
-	'products.deleteProductsCategoryAssignments',
-	'products.deleteProductsChannelAssignments',
-	'products.deleteProductsMetafields',
+	'products.deleteComplexRule',
+	'products.deleteCustomField',
+	'products.deleteImage',
+	'products.deleteMetafield',
+	'products.deleteModifier',
+	'products.deleteModifierValue',
+	'products.deleteReview',
+	'products.deleteVariant',
+	'products.deleteVariantMetafield',
+	'products.deleteVariantOption',
+	'products.deleteVariantOptionValue',
+	'products.deleteVideo',
+	'products.deleteManyCategoryAssignments',
+	'products.deleteManyChannelAssignments',
+	'products.deleteManyMetafields',
 	'products.get',
-	'products.getAllBulkPricingRules',
+	'products.listAllBulkPricingRules',
 	'products.getBulkPricingRule',
-	'products.getProductComplexRule',
-	'products.getProductComplexRules',
-	'products.getProductCustomField',
-	'products.getProductCustomFields',
-	'products.getProductImage',
-	'products.getProductImages',
-	'products.getProductMetafield',
-	'products.getProductMetafields',
-	'products.getProductModifier',
-	'products.getProductModifierValue',
-	'products.getProductModifierValues',
-	'products.getProductModifiers',
-	'products.getProductReview',
-	'products.getProductReviews',
-	'products.getProductVariant',
-	'products.getProductVariantMetafield',
-	'products.getProductVariantMetafields',
-	'products.getProductVariantOption',
-	'products.getProductVariantOptionValue',
-	'products.getProductVariantOptionValues',
-	'products.getProductVariantOptions',
-	'products.getProductVariants',
-	'products.getProductVideo',
-	'products.getProductVideos',
-	'products.getProductsCategoryAssignments',
-	'products.getProductsChannelAssignments',
-	'products.getProductsMetafields',
+	'products.getComplexRule',
+	'products.listComplexRules',
+	'products.getCustomField',
+	'products.listCustomFields',
+	'products.getImage',
+	'products.listImages',
+	'products.getMetafield',
+	'products.listMetafields',
+	'products.getModifier',
+	'products.getModifierValue',
+	'products.listModifierValues',
+	'products.listModifiers',
+	'products.getReview',
+	'products.listReviews',
+	'products.getVariant',
+	'products.getVariantMetafield',
+	'products.listVariantMetafields',
+	'products.getVariantOption',
+	'products.getVariantOptionValue',
+	'products.listVariantOptionValues',
+	'products.listVariantOptions',
+	'products.listVariants',
+	'products.getVideo',
+	'products.listVideos',
+	'products.listCategoryAssignments',
+	'products.listChannelAssignments',
+	'products.listAllMetafields',
 	'products.list',
 	'products.update',
 	'products.updateBatch',
 	'products.updateBulkPricingRule',
-	'products.updateProductComplexRule',
-	'products.updateProductCustomField',
-	'products.updateProductImage',
-	'products.updateProductMetafield',
-	'products.updateProductModifier',
-	'products.updateProductModifierValue',
-	'products.updateProductReview',
-	'products.updateProductVariant',
-	'products.updateProductVariantMetafield',
-	'products.updateProductVariantOption',
-	'products.updateProductVariantOptionValue',
-	'products.updateProductVideo',
-	'products.updateProductsMetafields',
+	'products.updateComplexRule',
+	'products.updateCustomField',
+	'products.updateImage',
+	'products.updateMetafield',
+	'products.updateModifier',
+	'products.updateModifierValue',
+	'products.updateReview',
+	'products.updateVariant',
+	'products.updateVariantMetafield',
+	'products.updateVariantOption',
+	'products.updateVariantOptionValue',
+	'products.updateVideo',
+	'products.updateMetafields',
 	'promotions.archivePromotions',
 	'promotions.create',
-	'promotions.createPromotionCode',
+	'promotions.createCode',
 	'promotions.delete',
 	'promotions.deleteCouponCode',
 	'promotions.deleteCouponCodeByCode',
-	'promotions.deleteCouponCodes',
+	'promotions.deleteManyCouponCodes',
 	'promotions.deleteMany',
 	'promotions.generatePromotionCodesBatch',
 	'promotions.get',
 	'promotions.getCouponCodeByCode',
-	'promotions.getGlobalPromotionSettings',
-	'promotions.getLatestPromotionTask',
-	'promotions.getPromotionCodes',
+	'promotions.getGlobalSettings',
+	'promotions.getLatestTask',
+	'promotions.listCodes',
 	'promotions.importPromotionCodes',
 	'promotions.list',
 	'promotions.reschedulePromotionCodes',
 	'promotions.unarchivePromotions',
 	'promotions.update',
-	'promotions.updateGlobalPromotionSettings',
+	'promotions.updateGlobalSettings',
 	'redirects.create',
 	'redirects.delete',
 	'redirects.update',
 	'segments.create',
-	'segments.delete',
-	'segments.deleteShopperProfile',
-	'segments.getSegmentProfiles',
+	'segments.deleteMany',
+	'segments.removeProfiles',
+	'segments.listProfiles',
 	'segments.list',
-	'segments.postShopperProfile',
+	'segments.addProfiles',
 	'segments.updateMany',
-	'settings.createSettingsFaviconImage',
-	'settings.createSettingsLogoImage',
+	'settings.createFaviconImage',
+	'settings.createLogoImage',
 	'settings.getAnalyticsProvider',
-	'settings.getAnalyticsProviders',
-	'settings.getSettingsAvailableFilters',
-	'settings.getSettingsCatalog',
-	'settings.getSettingsEmailStatuses',
-	'settings.getSettingsEnabledSearchFilters',
-	'settings.getSettingsFiltersContexts',
-	'settings.getSettingsInventory',
-	'settings.getSettingsInventoryNotifications',
-	'settings.getSettingsLocale',
-	'settings.getSettingsLogo',
-	'settings.getSettingsMeasurementUnits',
-	'settings.getSettingsRobotsTxt',
-	'settings.getSettingsStoreProfile',
-	'settings.getSettingsStorefrontCategory',
-	'settings.getSettingsStorefrontProduct',
-	'settings.getSettingsStorefrontSearch',
-	'settings.getSettingsStorefrontSecurity',
-	'settings.getSettingsStorefrontSeo',
-	'settings.getSettingsStorefrontStatus',
+	'settings.listAnalyticsProviders',
+	'settings.listAvailableFilters',
+	'settings.getCatalog',
+	'settings.listEmailStatuses',
+	'settings.listEnabledSearchFilters',
+	'settings.listFiltersContexts',
+	'settings.getInventory',
+	'settings.listInventoryNotifications',
+	'settings.getLocale',
+	'settings.getLogo',
+	'settings.listMeasurementUnits',
+	'settings.getRobotsTxt',
+	'settings.getStoreProfile',
+	'settings.getStorefrontCategory',
+	'settings.getStorefrontProduct',
+	'settings.getStorefrontSearch',
+	'settings.getStorefrontSecurity',
+	'settings.getStorefrontSeo',
+	'settings.getStorefrontStatus',
 	'settings.updateAnalyticsProvider',
-	'settings.updateSettingsCatalog',
-	'settings.updateSettingsEmailStatuses',
-	'settings.updateSettingsEnabledSearchFilters',
-	'settings.updateSettingsInventory',
-	'settings.updateSettingsInventoryNotifications',
-	'settings.updateSettingsLocale',
-	'settings.updateSettingsLogo',
-	'settings.updateSettingsMeasurementUnits',
-	'settings.updateSettingsRobotsTxt',
-	'settings.updateSettingsStoreProfile',
-	'settings.updateSettingsStorefrontCategory',
-	'settings.updateSettingsStorefrontProduct',
-	'settings.updateSettingsStorefrontSearch',
-	'settings.updateSettingsStorefrontSecurity',
-	'settings.updateSettingsStorefrontSeo',
-	'settings.updateSettingsStorefrontStatus',
-	'settings.upsertSettingsFiltersContexts',
+	'settings.updateCatalog',
+	'settings.updateEmailStatuses',
+	'settings.updateEnabledSearchFilters',
+	'settings.updateInventory',
+	'settings.updateInventoryNotifications',
+	'settings.updateLocale',
+	'settings.updateLogo',
+	'settings.updateMeasurementUnits',
+	'settings.updateRobotsTxt',
+	'settings.updateStoreProfile',
+	'settings.updateStorefrontCategory',
+	'settings.updateStorefrontProduct',
+	'settings.updateStorefrontSearch',
+	'settings.updateStorefrontSecurity',
+	'settings.updateStorefrontSeo',
+	'settings.updateStorefrontStatus',
+	'settings.upsertFiltersContexts',
 	'shipping.createCarrierConnection',
-	'shipping.createShippingMethod',
-	'shipping.createShippingZones',
+	'shipping.createMethod',
+	'shipping.createZones',
 	'shipping.deleteCarrierConnection',
 	'shipping.deleteCustomsInformation',
-	'shipping.deleteShippingMethod',
-	'shipping.deleteShippingZone',
-	'shipping.getChannelShippingSettings',
+	'shipping.deleteMethod',
+	'shipping.deleteZone',
+	'shipping.getChannelSettings',
 	'shipping.getCustomsInformation',
-	'shipping.getShippingMethod',
-	'shipping.getShippingSettings',
-	'shipping.getShippingZone',
-	'shipping.getShippingZoneMethods',
-	'shipping.getShippingZones',
+	'shipping.getMethod',
+	'shipping.getSettings',
+	'shipping.getZone',
+	'shipping.listZoneMethods',
+	'shipping.listZones',
 	'shipping.updateCarrierConnection',
-	'shipping.updateChannelShippingSettings',
+	'shipping.updateChannelSettings',
 	'shipping.updateCustomsInformation',
-	'shipping.updateShippingMethod',
-	'shipping.updateShippingSettings',
-	'shipping.updateShippingZone',
+	'shipping.updateMethod',
+	'shipping.updateSettings',
+	'shipping.updateZone',
 	'shopperProfiles.create',
 	'shopperProfiles.delete',
-	'shopperProfiles.get',
+	'shopperProfiles.listSegments',
 	'shopperProfiles.list',
 	'sites.create',
-	'sites.createSiteRoute',
+	'sites.createRoute',
 	'sites.delete',
-	'sites.deleteSiteRoute',
+	'sites.deleteRoute',
 	'sites.get',
-	'sites.getSiteCertificate',
-	'sites.getSiteRoute',
-	'sites.getSiteRoutes',
-	'sites.getSitesCertificates',
+	'sites.getCertificate',
+	'sites.getRoute',
+	'sites.listRoutes',
+	'sites.listCertificates',
 	'sites.list',
 	'sites.update',
-	'sites.updateSiteRoute',
-	'sites.updateSiteRoutes',
-	'sites.upsertSiteCertificate',
-	'store.createStoresMetafields',
-	'store.deleteStoreMetafield',
-	'store.deleteStoreMetafields',
-	'store.getStoreInformation',
-	'store.getStoreMetafield',
-	'store.getStoreMetafields',
-	'store.getStoreStaffActionLogs',
-	'store.getStoreSystemLogs',
-	'store.updateStoreMetafield',
-	'store.updateStoreMetafields',
+	'sites.updateRoute',
+	'sites.updateRoutes',
+	'sites.upsertCertificate',
+	'store.createMetafields',
+	'store.deleteMetafield',
+	'store.deleteManyMetafields',
+	'store.get',
+	'store.getMetafield',
+	'store.listMetafields',
+	'store.listStaffActionLogs',
+	'store.listSystemLogs',
+	'store.updateMetafield',
+	'store.updateMetafields',
 	'storefront.createRedirectExportJob',
 	'storefront.createRedirectImportJob',
-	'storefront.deleteCustomTemplateAssociations',
-	'storefront.deleteRedirects',
-	'storefront.getCustomTemplateAssociations',
+	'storefront.deleteManyCustomTemplateAssociations',
+	'storefront.deleteManyRedirects',
+	'storefront.listCustomTemplateAssociations',
 	'storefront.getRedirectExportDownload',
-	'storefront.getRedirectExportEvents',
-	'storefront.getRedirectImportEvents',
-	'storefront.getRedirectImportExportJobs',
-	'storefront.getRedirects',
+	'storefront.listRedirectExportEvents',
+	'storefront.listRedirectImportEvents',
+	'storefront.listRedirectImportExportJobs',
+	'storefront.listRedirects',
 	'storefront.upsertCustomTemplateAssociations',
 	'storefront.upsertRedirects',
-	'storefrontTokens.createPrivateToken',
-	'storefrontTokens.createToken',
-	'storefrontTokens.createTokenWithCustomerImpersonation',
-	'storefrontTokens.listCustomerImpersonationTokens',
-	'storefrontTokens.listPrivateTokens',
-	'storefrontTokens.listTokens',
-	'storefrontTokens.revokeAllCustomerImpersonationTokens',
-	'storefrontTokens.revokeAllPrivateTokens',
-	'storefrontTokens.revokeAllTokens',
-	'storefrontTokens.revokeCustomerImpersonationTokenByJti',
-	'storefrontTokens.revokePrivateTokenByJti',
-	'storefrontTokens.revokeToken',
-	'storefrontTokens.revokeTokenByJti',
-	'summary.getCatalogSummary',
+	'storefrontTokens.createPrivate',
+	'storefrontTokens.create',
+	'storefrontTokens.createCustomerImpersonation',
+	'storefrontTokens.listCustomerImpersonation',
+	'storefrontTokens.listPrivate',
+	'storefrontTokens.list',
+	'storefrontTokens.revokeAllCustomerImpersonation',
+	'storefrontTokens.revokeAllPrivate',
+	'storefrontTokens.revokeAll',
+	'storefrontTokens.revokeCustomerImpersonationByJti',
+	'storefrontTokens.revokePrivateByJti',
+	'storefrontTokens.revoke',
+	'storefrontTokens.revokeByJti',
+	'summary.getCatalog',
 	'tax.createClasses',
-	'tax.createTaxProperties',
-	'tax.createTaxRates',
-	'tax.createTaxZones',
+	'tax.createProperties',
+	'tax.createRates',
+	'tax.createZones',
 	'tax.deleteManyClasses',
-	'tax.deleteProductTaxProperties',
-	'tax.deleteTaxCustomers',
-	'tax.deleteTaxProperties',
-	'tax.deleteTaxRates',
-	'tax.deleteTaxZones',
-	'tax.getProductsTaxProperties',
-	'tax.getTaxCustomers',
-	'tax.getTaxProperties',
-	'tax.getTaxRates',
-	'tax.getTaxSettings',
-	'tax.getTaxZones',
+	'tax.deleteManyProductProperties',
+	'tax.deleteManyCustomers',
+	'tax.deleteManyProperties',
+	'tax.deleteManyRates',
+	'tax.deleteManyZones',
+	'tax.listProductsProperties',
+	'tax.listCustomers',
+	'tax.listProperties',
+	'tax.listRates',
+	'tax.getSettings',
+	'tax.listZones',
 	'tax.updateClasses',
-	'tax.updateProductTaxProperties',
-	'tax.updateTaxCustomers',
-	'tax.updateTaxProperties',
-	'tax.updateTaxRates',
-	'tax.updateTaxSettings',
-	'tax.updateTaxZones',
+	'tax.updateProductProperties',
+	'tax.updateCustomers',
+	'tax.updateProperties',
+	'tax.updateRates',
+	'tax.updateSettings',
+	'tax.updateZones',
 	'tax.zoneCheck',
-	'taxClasses.getTaxClass',
+	'taxClasses.get',
 	'taxClasses.list',
 	'themes.activateStoreTheme',
-	'themes.deleteStoreTheme',
-	'themes.downloadStoreTheme',
-	'themes.getStoreTheme',
-	'themes.getStoreThemeJob',
-	'themes.getStoreThemes',
-	'themes.getThemeConfiguration',
-	'themes.getThemeCustomTemplates',
+	'themes.deleteStore',
+	'themes.downloadStore',
+	'themes.get',
+	'themes.getStoreJob',
+	'themes.list',
+	'themes.getConfiguration',
+	'themes.getCustomTemplates',
 	'themes.uploadStoreTheme',
-	'themes.validateThemeConfiguration',
+	'themes.validateConfiguration',
 	'time.getSystemTimestamp',
 	'trees.createCategories',
-	'trees.deleteCategoryTrees',
-	'trees.deleteTreeCategories',
-	'trees.getAllCategories',
-	'trees.getCategoryTree',
-	'trees.getCategoryTrees',
+	'trees.deleteCategory',
+	'trees.deleteManyCategories',
+	'trees.listAllCategories',
+	'trees.getHierarchy',
+	'trees.list',
 	'trees.updateCategories',
-	'trees.upsertCategoryTrees',
-	'variants.createVariantsMetafields',
-	'variants.deleteVariantsMetafields',
-	'variants.getVariantsMetafields',
+	'trees.upsertCategory',
+	'variants.createMetafields',
+	'variants.deleteManyMetafields',
+	'variants.listMetafields',
 	'variants.list',
-	'variants.updateVariantsBatch',
-	'variants.updateVariantsMetafields',
+	'variants.updateBatch',
+	'variants.updateMetafields',
 	'webhooks.create',
 	'webhooks.delete',
 	'webhooks.get',
@@ -638,10 +638,10 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'webhooks.list',
 	'webhooks.update',
 	'webhooks.updateHooksAdmin',
-	'wishlists.addWishlistItem',
+	'wishlists.addItem',
 	'wishlists.create',
 	'wishlists.delete',
-	'wishlists.deleteWishlistItem',
+	'wishlists.deleteItem',
 	'wishlists.get',
 	'wishlists.list',
 	'wishlists.update',
@@ -11735,12 +11735,12 @@ export type BigCommerceOperationInputs = {
 		/** Unique cart `UUID`. Unique cart `UUID` token that is generated for abandoned cart emails. */
 		token: string;
 	};
-	'abandonedCarts.getChannelAbandonedCartSettings': {
+	'abandonedCarts.getChannelSettings': {
 		/** The channel ID of the settings overrides */
 		channel_id: number;
 	};
-	'abandonedCarts.getGlobalAbandonedCartSettings': Record<string, never>;
-	'abandonedCarts.updateChannelAbandonedCartSettings': {
+	'abandonedCarts.getGlobalSettings': Record<string, never>;
+	'abandonedCarts.updateChannelSettings': {
 		/** The channel ID of the settings overrides */
 		channel_id: number;
 		/** Indicates whether or not abandoned cart notification is on. If it is null, it means there is no override for the specified channel. */
@@ -11760,7 +11760,7 @@ export type BigCommerceOperationInputs = {
 		/** The number of abandoned carts to accumulate before a digest email is sent to a merchant. If it is null, it means there is no override for the specified channel. */
 		merchant_abandoned_cart_digest_email_frequency?: number | null;
 	};
-	'abandonedCarts.updateGlobalAbandonedCartSettings': {
+	'abandonedCarts.updateGlobalSettings': {
 		/** Indicates whether or not abandoned cart notification is on */
 		enable_notification?: boolean;
 		/** Indicates whether or not a customer should continue to receive abandoned cart emails until their cart is recovered */
@@ -11807,7 +11807,7 @@ export type BigCommerceOperationInputs = {
 		/** ID of the banner. */
 		id: number;
 	};
-	'banners.getBannersCount': Record<string, never>;
+	'banners.count': Record<string, never>;
 	'banners.list': {
 		/** Optional filter param `/api/v2/banners?min_id={value}` */
 		min_id?: number;
@@ -11840,7 +11840,7 @@ export type BigCommerceOperationInputs = {
 		/** If the banner is on a specific category or brand page, then the item_id will correspond the category or brand ID. */
 		item_id?: string;
 	};
-	'blog.createBlogPosts': {
+	'blog.createPosts': {
 		/** Title of this blog post. */
 		title: string;
 		/** URL for the public blog post. */
@@ -11861,21 +11861,21 @@ export type BigCommerceOperationInputs = {
 		thumbnail_path?: string;
 		published_date?: string;
 	};
-	'blog.deleteBlogPost': {
+	'blog.deletePost': {
 		/** ID of the blog post. */
 		id: number;
 	};
-	'blog.deleteBlogPosts': {
+	'blog.deleteAllPosts': {
 		/** Filter param. */
 		page?: number;
 		/** Filter param. */
 		limit?: number;
 	};
-	'blog.getBlogPost': {
+	'blog.getPost': {
 		/** ID of the blog post. */
 		id: number;
 	};
-	'blog.getBlogPosts': {
+	'blog.listPosts': {
 		/** Filter param. */
 		is_published?: boolean;
 		/** Filter param. Value must be URL encoded. */
@@ -11889,9 +11889,9 @@ export type BigCommerceOperationInputs = {
 		/** Filter param. */
 		limit?: number;
 	};
-	'blog.getBlogPostsCount': Record<string, never>;
-	'blog.getBlogTags': Record<string, never>;
-	'blog.updateBlogPost': {
+	'blog.countPosts': Record<string, never>;
+	'blog.listTags': Record<string, never>;
+	'blog.updatePost': {
 		/** ID of the blog post. */
 		id: number;
 		/** Title of this blog post. */
@@ -11935,12 +11935,12 @@ export type BigCommerceOperationInputs = {
 			is_customized?: boolean;
 		};
 	};
-	'brands.createBrandImage': {
+	'brands.createImage': {
 		/** The ID of the brand to which the resource belongs. */
 		brand_id: number;
 		image_file?: FileInput;
 	};
-	'brands.createBrandMetafield': {
+	'brands.createMetafield': {
 		/** The ID of the brand to which the resource belongs. */
 		brand_id: number;
 		/** The name of the field, for example: `location_id`, `color`. Required for POST. */
@@ -11954,7 +11954,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'brands.createBrandsMetafields': {
+	'brands.createMetafields': {
 		body: Array<BigCommerceCatalogBrandsBrandsV3MetafieldBasePostInput & {
 			/** The ID for the brand with which the metafield is associated. */
 			resource_id: number;
@@ -11964,17 +11964,17 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the brand to which the resource belongs. */
 		brand_id: number;
 	};
-	'brands.deleteBrandImage': {
+	'brands.deleteImage': {
 		/** The ID of the brand to which the resource belongs. */
 		brand_id: number;
 	};
-	'brands.deleteBrandMetafield': {
+	'brands.deleteMetafield': {
 		/** The ID of the brand to which the resource belongs. */
 		brand_id: number;
 		/** The ID of the `Metafield`. */
 		metafield_id: number;
 	};
-	'brands.deleteBrandsMetafields': {
+	'brands.deleteManyMetafields': {
 		body: Array<number>;
 	};
 	'brands.deleteMany': {
@@ -11991,7 +11991,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'brands.getBrandMetafield': {
+	'brands.getMetafield': {
 		/** The ID of the brand to which the resource belongs. */
 		brand_id: number;
 		/** The ID of the `Metafield`. */
@@ -12001,7 +12001,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'brands.getBrandMetafields': {
+	'brands.listMetafields': {
 		/** The ID of the brand to which the resource belongs. */
 		brand_id: number;
 		/** Filter items by ID. */
@@ -12031,7 +12031,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'brands.getBrandsMetafields': {
+	'brands.listAllMetafields': {
 		/** A comma-separated list of entity ID values that filter results to metafields that belong to one of the matching entities. */
 		"resource_id:in"?: string;
 		/** Specifies the page number in a limited (paginated) list of products. */
@@ -12108,7 +12108,7 @@ export type BigCommerceOperationInputs = {
 			is_customized?: boolean;
 		};
 	};
-	'brands.updateBrandMetafield': {
+	'brands.updateMetafield': {
 		/** The ID of the brand to which the resource belongs. */
 		brand_id: number;
 		/** The ID of the `Metafield`. */
@@ -12124,13 +12124,13 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'brands.updateBrandsMetafields': {
+	'brands.updateMetafields': {
 		body: Array<BigCommerceCatalogBrandsBrandsV3MetafieldBasePutInput & {
 			/** The ID of metafield to update. */
 			id: number;
 		}>;
 	};
-	'carts.addCartLineItems': {
+	'carts.addLineItems': {
 		/** The identifier of a specific cart. */
 		cartId: string;
 		/** * `redirect_urls`: Create a direct link to a cart. This can be used for the /POST request for carts. * `line_items.physical_items.options`: The cart returns an abbreviated result. Use this to return physical items product options. To return the extended cart object, use in a /POST request. *… */
@@ -12191,7 +12191,7 @@ export type BigCommerceOperationInputs = {
 		/** The locale of the cart. Accepts strings of format `xx` or `xx-YY`. Uses the [ISO-639 standard](https://www.iso.org/iso-639-language-codes.html) format. */
 		locale?: string;
 	};
-	'carts.createCartMetafield': {
+	'carts.createMetafield': {
 		/** The ID of the `Cart` to which the transactions belong. */
 		cart_id: string;
 		/** Determines the visibility and writeability of the field by other API consumers. | Value | Description | | :--- | :--- | | `app_only` | Private to the app that owns the field. | | `read` | Visible to other API consumers. | | `write` | Open for reading and writing by other API consumers. | |… */
@@ -12205,7 +12205,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'carts.createCartRedirectURL': {
+	'carts.createRedirectUrl': {
 		/** The identifier of a specific cart. */
 		cartId: string;
 		query_params?: {
@@ -12213,7 +12213,7 @@ export type BigCommerceOperationInputs = {
 			value?: string;
 		};
 	};
-	'carts.createCartsMetafields': {
+	'carts.createMetafields': {
 		body: Array<BigCommerceManagementCartsV3MetafieldBasePostInput & {
 			/** The ID for the cart with which the metafield is associated. */
 			resource_id: string;
@@ -12223,7 +12223,7 @@ export type BigCommerceOperationInputs = {
 		/** The identifier of a specific cart. */
 		cartId: string;
 	};
-	'carts.deleteCartLineItem': {
+	'carts.deleteLineItem': {
 		/** The identifier of a specific cart. */
 		cartId: string;
 		/** The ID of the line item. */
@@ -12233,13 +12233,13 @@ export type BigCommerceOperationInputs = {
 		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
 		version?: number;
 	};
-	'carts.deleteCartMetafield': {
+	'carts.deleteMetafield': {
 		/** The ID of the `Cart` to which the transactions belong. */
 		cart_id: string;
 		/** The unique ID of the subject `Metafield`. */
 		metafield_id: number;
 	};
-	'carts.deleteCartsMetafields': {
+	'carts.deleteManyMetafields': {
 		body: Array<number>;
 	};
 	'carts.get': {
@@ -12248,7 +12248,7 @@ export type BigCommerceOperationInputs = {
 		/** * `redirect_urls`: Create a direct link to a cart. This can be used for the /POST request for carts. * `line_items.physical_items.options`: The cart returns an abbreviated result. Use this to return physical items product options. To return the extended cart object, use in a /POST request. *… */
 		include?: Array<"redirect_urls" | "line_items.physical_items.options" | "line_items.digital_items.options" | "line_items.physical_items.stock_position" | "line_items.digital_items.stock_position" | "promotions.banners">;
 	};
-	'carts.getCartMetafield': {
+	'carts.getMetafield': {
 		/** The ID of the `Cart` to which the transactions belong. */
 		cart_id: string;
 		/** The unique ID of the subject `Metafield`. */
@@ -12264,7 +12264,7 @@ export type BigCommerceOperationInputs = {
 		/** Sort direction. Acceptable values are: `asc`, `desc`. */
 		direction?: "asc" | "desc";
 	};
-	'carts.getCartMetafields': {
+	'carts.listMetafields': {
 		/** The ID of the `Cart` to which the transactions belong. */
 		cart_id: string;
 		/** Specifies the page number in a limited (paginated) list of products. */
@@ -12278,7 +12278,7 @@ export type BigCommerceOperationInputs = {
 		/** Sort direction. Acceptable values are: `asc`, `desc`. */
 		direction?: "asc" | "desc";
 	};
-	'carts.getCartsMetafields': {
+	'carts.listAllMetafields': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -12304,11 +12304,11 @@ export type BigCommerceOperationInputs = {
 		/** 'Query parameter that lets you filter by the maximum date created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields created before this date.' */
 		"date_created:max"?: string;
 	};
-	'carts.getChannelCartSettings': {
+	'carts.getChannelSettings': {
 		/** The channel ID of the settings overrides. ### OAuth scopes | UI Name | Permission | Parameter | |:--------|:-----------|:----------| |Information & Settings | modify | `store_v2_information`| |Information & Settings | read-only| `store_v2_information`| */
 		channel_id: number;
 	};
-	'carts.getGlobalCartSettings': Record<string, never>;
+	'carts.getGlobalSettings': Record<string, never>;
 	'carts.update': {
 		/** The identifier of a specific cart. */
 		cartId: string;
@@ -12319,7 +12319,7 @@ export type BigCommerceOperationInputs = {
 		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
 		version?: number;
 	};
-	'carts.updateCartLineItem': {
+	'carts.updateLineItem': {
 		/** The identifier of a specific cart. */
 		cartId: string;
 		/** The ID of the line item. */
@@ -12401,7 +12401,7 @@ export type BigCommerceOperationInputs = {
 		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
 		version?: number;
 	};
-	'carts.updateCartMetafield': {
+	'carts.updateMetafield': {
 		/** The ID of the `Cart` to which the transactions belong. */
 		cart_id: string;
 		/** The unique ID of the subject `Metafield`. */
@@ -12417,32 +12417,32 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'carts.updateCartsMetafields': {
+	'carts.updateMetafields': {
 		body: Array<BigCommerceManagementCartsV3MetafieldBasePostInput & {
 			/** The ID of metafield to update. */
 			id: string;
 		}>;
 	};
-	'carts.updateChannelCartSettings': {
+	'carts.updateChannelSettings': {
 		/** The channel ID of the settings overrides. ### OAuth scopes | UI Name | Permission | Parameter | |:--------|:-----------|:----------| |Information & Settings | modify | `store_v2_information`| |Information & Settings | read-only| `store_v2_information`| */
 		channel_id: number;
 		allow_purchasing?: boolean | null;
 	};
-	'carts.updateGlobalCartSettings': {
+	'carts.updateGlobalSettings': {
 		allow_purchasing: boolean;
 	};
-	'categories.createCategoriesMetafields': {
+	'categories.createMetafields': {
 		body: Array<BigCommerceCatalogCategoriesCategoriesV3MetafieldBasePostInput & {
 			/** The ID for the category with which the metafield is associated. */
 			resource_id: number;
 		}>;
 	};
-	'categories.createCategoryImage': {
+	'categories.createImage': {
 		/** The ID of the `Category` to which the resource belongs. */
 		category_id: number;
 		image_file?: FileInput;
 	};
-	'categories.createCategoryMetafield': {
+	'categories.createMetafield': {
 		/** The ID of the `Category` to which the resource belongs. */
 		category_id: number;
 		/** The name of the field, for example: `location_id`, `color`. Required for POST. */
@@ -12456,20 +12456,20 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'categories.deleteCategoriesMetafields': {
+	'categories.deleteManyMetafields': {
 		body: Array<number>;
 	};
-	'categories.deleteCategoryImage': {
+	'categories.deleteImage': {
 		/** The ID of the `Category` to which the resource belongs. */
 		category_id: number;
 	};
-	'categories.deleteCategoryMetafield': {
+	'categories.deleteMetafield': {
 		/** The ID of the `Category` to which the resource belongs. */
 		category_id: number;
 		/** The ID of the `Metafield`. */
 		metafield_id: number;
 	};
-	'categories.getCategoriesMetafields': {
+	'categories.listAllMetafields': {
 		/** A comma-separated list of entity ID values that filter results to metafields that belong to one of the matching entities. */
 		"resource_id:in"?: string;
 		/** Specifies the page number in a limited (paginated) list of results. */
@@ -12497,7 +12497,7 @@ export type BigCommerceOperationInputs = {
 		/** 'Query parameter that lets you filter by the maximum date created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields created before this date.' */
 		"date_created:max"?: string;
 	};
-	'categories.getCategoryMetafield': {
+	'categories.getMetafield': {
 		/** The ID of the `Category` to which the resource belongs. */
 		category_id: number;
 		/** The ID of the `Metafield`. */
@@ -12507,7 +12507,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'categories.getCategoryMetafields': {
+	'categories.listMetafields': {
 		/** The ID of the `Category` to which the resource belongs. */
 		category_id: number;
 		/** Filter items by metafield ID. */
@@ -12537,19 +12537,19 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'categories.getCategorySortOrders': {
+	'categories.listSortOrders': {
 		/** The ID of the `Category` to which the resource belongs. */
 		category_id: number;
 		/** Specifies the page number in a limited (paginated) list of results. */
 		page?: number;
 	};
-	'categories.updateCategoriesMetafields': {
+	'categories.updateMetafields': {
 		body: Array<BigCommerceCatalogCategoriesCategoriesV3MetafieldBasePutInput & {
 			/** The ID of metafield to update. */
 			id: number;
 		}>;
 	};
-	'categories.updateCategoryMetafield': {
+	'categories.updateMetafield': {
 		/** The ID of the `Category` to which the resource belongs. */
 		category_id: number;
 		/** The ID of the `Metafield`. */
@@ -12565,7 +12565,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'categories.updateCategorySortOrders': {
+	'categories.updateSortOrders': {
 		/** The ID of the `Category` to which the resource belongs. */
 		category_id: number;
 		/** Specifies the page number in a limited (paginated) list of results. */
@@ -12581,18 +12581,18 @@ export type BigCommerceOperationInputs = {
 		type: BigCommerceManagementChannelsV3ChannelTypeInput;
 		platform: BigCommerceManagementChannelsV3ChannelPlatformInput;
 	};
-	'channels.createChannelListings': {
+	'channels.createListings': {
 		/** The ID of a channel. */
 		channel_id: number;
 		body: BigCommerceManagementChannelsV3CreateMultipleListingsReqInput;
 	};
-	'channels.createChannelMenus': {
+	'channels.createMenus': {
 		/** The ID of a channel. */
 		channel_id: number;
 		bigcommerce_protected_app_sections?: BigCommerceManagementChannelsV3BigCommerceProtectedAppSectionsInput;
 		custom_app_sections?: BigCommerceManagementChannelsV3CustomAppSectionsInput;
 	};
-	'channels.createChannelMetafield': {
+	'channels.createMetafield': {
 		/** The ID of a channel. */
 		channel_id: number;
 		/** Namespace for the metafield, for organizational purposes. This is set by the developer. */
@@ -12606,46 +12606,46 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafield. */
 		description?: string;
 	};
-	'channels.createChannelSite': {
+	'channels.createSite': {
 		/** The ID of a channel. */
 		channel_id: number;
 		/** The Fully Qualified URL (including host and scheme) where this site is hosted. All URLs generated for this site will be appended to this. */
 		url?: string;
 	};
-	'channels.createChannelsMetafields': {
+	'channels.createMetafields': {
 		body: Array<BigCommerceManagementChannelsV3MetafieldPostInput>;
 	};
-	'channels.createMultipleChannelsCurrencyAssignments': {
+	'channels.createMultipleCurrencyAssignments': {
 		body: BigCommerceManagementChannelsV3UpsertMultipleChannelsCurrencyAssignmentsReqInput;
 	};
-	'channels.createSingleChannelCurrencyAssignments': {
+	'channels.createSingleCurrencyAssignments': {
 		/** The ID of a channel. */
 		channel_id: number;
 		enabled_currencies: BigCommerceManagementChannelsV3EnabledCurrenciesInput;
 		default_currency: BigCommerceManagementChannelsV3DefaultCurrencyInput;
 	};
-	'channels.deleteChannelMenus': {
+	'channels.deleteMenus': {
 		/** The ID of a channel. */
 		channel_id: number;
 	};
-	'channels.deleteChannelMetafield': {
+	'channels.deleteMetafield': {
 		/** The ID of a channel. */
 		channel_id: number;
 		/** The ID of the metafield. */
 		metafield_id: string;
 	};
-	'channels.deleteChannelSite': {
+	'channels.deleteSite': {
 		/** The ID of a channel. */
 		channel_id: number;
 	};
-	'channels.deleteChannelsMetafields': {
+	'channels.deleteManyMetafields': {
 		body: Array<number>;
 	};
 	'channels.deleteCheckoutUrl': {
 		/** The ID of a channel. */
 		channel_id: number;
 	};
-	'channels.deleteSingleChannelCurrencyAssignments': {
+	'channels.deleteManySingleCurrencyAssignments': {
 		/** The ID of a channel. */
 		channel_id: number;
 	};
@@ -12655,18 +12655,18 @@ export type BigCommerceOperationInputs = {
 		/** Channels subresources that can be included in the response. */
 		include?: "currencies";
 	};
-	'channels.getAllCurrencyAssignments': Record<string, never>;
-	'channels.getChannelActiveTheme': {
+	'channels.listAllCurrencyAssignments': Record<string, never>;
+	'channels.getActiveTheme': {
 		/** The ID of a channel. */
 		channel_id: number;
 	};
-	'channels.getChannelListing': {
+	'channels.getListing': {
 		/** The ID of a channel. */
 		channel_id: number;
 		/** The ID of a channel listing. */
 		listing_id: number;
 	};
-	'channels.getChannelListings': {
+	'channels.listListings': {
 		/** The ID of a channel. */
 		channel_id: number;
 		/** Controls the number of items per page for paginated responses. */
@@ -12688,17 +12688,17 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by maximum date modified. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields modified before this date. */
 		"date_modified:max"?: string;
 	};
-	'channels.getChannelMenus': {
+	'channels.getMenus': {
 		/** The ID of a channel. */
 		channel_id: number;
 	};
-	'channels.getChannelMetafield': {
+	'channels.getMetafield': {
 		/** The ID of a channel. */
 		channel_id: number;
 		/** The ID of the metafield. */
 		metafield_id: string;
 	};
-	'channels.getChannelMetafields': {
+	'channels.listMetafields': {
 		/** The ID of a channel. */
 		channel_id: number;
 		/** Specifies the page number in a limited (paginated) list of products. */
@@ -12712,11 +12712,11 @@ export type BigCommerceOperationInputs = {
 		/** Sort direction. Acceptable values are: `asc`, `desc`. */
 		direction?: "asc" | "desc";
 	};
-	'channels.getChannelSite': {
+	'channels.getSite': {
 		/** The ID of a channel. */
 		channel_id: number;
 	};
-	'channels.getChannelsMetafields': {
+	'channels.listAllMetafields': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -12742,7 +12742,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by maximum date created. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields created before this date. */
 		"date_created:max"?: string;
 	};
-	'channels.getSingleChannelCurrencyAssignments': {
+	'channels.listSingleCurrencyAssignments': {
 		/** The ID of a channel. */
 		channel_id: number;
 	};
@@ -12783,12 +12783,12 @@ export type BigCommerceOperationInputs = {
 		name?: BigCommerceManagementChannelsV3ChannelNameInput;
 		status?: BigCommerceManagementChannelsV3ChannelStatusInput;
 	};
-	'channels.updateChannelListings': {
+	'channels.updateListings': {
 		/** The ID of a channel. */
 		channel_id: number;
 		body: BigCommerceManagementChannelsV3UpdateMultipleListingsReqInput;
 	};
-	'channels.updateChannelMetafield': {
+	'channels.updateMetafield': {
 		/** The ID of a channel. */
 		channel_id: number;
 		/** The ID of the metafield. */
@@ -12804,13 +12804,13 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafield. */
 		description?: string;
 	};
-	'channels.updateChannelSite': {
+	'channels.updateSite': {
 		/** The ID of a channel. */
 		channel_id: number;
 		/** The Fully Qualified URL (including host and scheme) where this site is hosted. All URLs generated for this site will be appended to this. */
 		url?: string;
 	};
-	'channels.updateChannelsMetafields': {
+	'channels.updateMetafields': {
 		body: Array<BigCommerceManagementChannelsV3MetafieldPutInput>;
 	};
 	'channels.updateCheckoutUrl': {
@@ -12819,16 +12819,16 @@ export type BigCommerceOperationInputs = {
 		/** Unique site checkout URL. It must be valid and a sub-domain of the primary channel URL. Note: The API will change all URLs using the HTTP protocol to HTTPS. */
 		url?: string;
 	};
-	'channels.updateMultipleChannelsCurrencyAssignments': {
+	'channels.updateMultipleCurrencyAssignments': {
 		body: BigCommerceManagementChannelsV3UpsertMultipleChannelsCurrencyAssignmentsReqInput;
 	};
-	'channels.updateSingleChannelCurrencyAssignments': {
+	'channels.updateSingleCurrencyAssignments': {
 		/** The ID of a channel. */
 		channel_id: number;
 		enabled_currencies: BigCommerceManagementChannelsV3EnabledCurrenciesInput;
 		default_currency: BigCommerceManagementChannelsV3DefaultCurrencyInput;
 	};
-	'checkouts.addCheckoutBillingAddress': {
+	'checkouts.addBillingAddress': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		first_name?: string;
@@ -12853,14 +12853,14 @@ export type BigCommerceOperationInputs = {
 		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
 		version?: number;
 	};
-	'checkouts.addCheckoutConsignment': {
+	'checkouts.addConsignment': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		/** Include the shipping options available to this checkout. */
 		include?: "consignments.available_shipping_options";
 		body: BigCommerceManagementCheckoutsV3CreateConsignmentRequestInput;
 	};
-	'checkouts.addCheckoutCoupon': {
+	'checkouts.addCoupon': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		/** Coupon codes have a 50-character limit. */
@@ -12868,7 +12868,7 @@ export type BigCommerceOperationInputs = {
 		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
 		version?: number;
 	};
-	'checkouts.addCheckoutDiscount': {
+	'checkouts.addDiscount': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		/** The complete manual-discount state to apply to the checkout. */
@@ -12892,7 +12892,7 @@ export type BigCommerceOperationInputs = {
 		/** The fees to be added to a checkout. */
 		fees: Array<BigCommerceManagementCheckoutsV3BaseFeeInput>;
 	};
-	'checkouts.createCheckoutToken': {
+	'checkouts.createToken': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		maxUses?: number;
@@ -12903,7 +12903,7 @@ export type BigCommerceOperationInputs = {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 	};
-	'checkouts.deleteCheckoutConsignment': {
+	'checkouts.deleteConsignment': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		/** The ID of the consignment. */
@@ -12911,7 +12911,7 @@ export type BigCommerceOperationInputs = {
 		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
 		version?: number;
 	};
-	'checkouts.deleteCheckoutCoupon': {
+	'checkouts.deleteCoupon': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		/** The actual coupon code value, not the coupon ID. */
@@ -12931,11 +12931,11 @@ export type BigCommerceOperationInputs = {
 		/** Comma-separated list of sub-resources to add to the response. The default response omits all of them. * `cart.line_items.physical_items.options` - product options on physical line items * `cart.line_items.digital_items.options` - product options on digital line items *… */
 		include?: Array<"cart.line_items.physical_items.options" | "cart.line_items.digital_items.options" | "cart.line_items.physical_items.stock_position" | "cart.line_items.digital_items.stock_position" | "consignments.available_shipping_options" | "promotions.banners">;
 	};
-	'checkouts.getChannelCheckoutSettings': {
+	'checkouts.getChannelSettings': {
 		/** The ID of the channel. */
 		channelId: number;
 	};
-	'checkouts.getCheckoutSettings': Record<string, never>;
+	'checkouts.getSettings': Record<string, never>;
 	'checkouts.update': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
@@ -12983,7 +12983,7 @@ export type BigCommerceOperationInputs = {
 		/** The Subresource Integrity (SRI) hash for the custom order confirmation script. Accepts a `sha256-`, `sha384-`, or `sha512-` hash, or an empty string to remove the hash. */
 		custom_order_confirmation_sri_hash?: string | null;
 	};
-	'checkouts.updateCheckoutBillingAddress': {
+	'checkouts.updateBillingAddress': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		/** The ID of the address. */
@@ -13010,7 +13010,7 @@ export type BigCommerceOperationInputs = {
 		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
 		version?: number;
 	};
-	'checkouts.updateCheckoutConsignment': {
+	'checkouts.updateConsignment': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		/** The ID of the consignment. */
@@ -13053,7 +13053,7 @@ export type BigCommerceOperationInputs = {
 		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
 		version?: number;
 	};
-	'checkouts.updateCheckoutSettings': {
+	'checkouts.updateSettings': {
 		/** The checkout type. `optimized` uses Optimized One-Page Checkout. `custom` loads the script at `custom_checkout_script_url`, which must be set when the type is `custom`. Setting a non-empty `custom_checkout_script_url` while the type is `optimized` returns a 422. */
 		checkout_type?: "optimized" | "custom";
 		/** How guest shoppers can check out. `guest_checkout` allows guest checkout. `guest_checkout_account` allows guest checkout and creates a customer account when the order completes. `no_guest_checkout` requires shoppers to sign in. */
@@ -13191,7 +13191,7 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the page to be operated on. */
 		pageId: string;
 	};
-	'content.deletePages': {
+	'content.deleteManyPages': {
 		/** Request deletion of multiple pages by passing a comma-separated string of corresponding page IDs. Supports bulk operations. */
 		"id:in": Array<number>;
 		/** When you explicitly set this query parameter to `true`, deleting a parent page will recursively delete all its immediate children and their descendants. Otherwise, if you set this query parameter to `false` or not provided, deleting a parent page will update its immediate children by setting… */
@@ -13213,7 +13213,7 @@ export type BigCommerceOperationInputs = {
 		/** The identifier for a specific template. */
 		uuid: string;
 	};
-	'content.getContentRegions': {
+	'content.listRegions': {
 		/** The template file, for example: `templateFile=pages/home`. */
 		template_file: string;
 		/** The channel ID. */
@@ -13225,7 +13225,7 @@ export type BigCommerceOperationInputs = {
 		/** Include the requested property in the response. The `body` property returns the page’s markup, text, or raw content. */
 		include?: Array<"body">;
 	};
-	'content.getPageWidgets': {
+	'content.listPageWidgets': {
 		/** Please specify a user agent to identify your integration or client. */
 		userAgent?: string;
 		/** An identifier unique to a set of related requests. For use on headless storefronts, excluding BigCommerce for WordPress. For more information, see [Best Practices](/developer/docs/storefront/headless#correlating-requests) or the [Headless… */
@@ -13237,7 +13237,7 @@ export type BigCommerceOperationInputs = {
 		/** The identifier of a page you would like to target. For product pages, choose product ID. For category pages, choose category ID. Home page does not support `entity_id`. Leave empty if the request is for global regions. */
 		entity_id?: string;
 	};
-	'content.getPages': {
+	'content.listPages': {
 		/** Return only pages associated with the specified channel. */
 		channel_id?: number;
 		/** A comma-separated string of page IDs to fetch. Supports bulk operations. If none of the page IDs passed exist, the query will return an empty `data` array. */
@@ -13257,7 +13257,7 @@ export type BigCommerceOperationInputs = {
 		/** The identifier for a specific placement. */
 		uuid: string;
 	};
-	'content.getPlacements': {
+	'content.listPlacements': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -13279,7 +13279,7 @@ export type BigCommerceOperationInputs = {
 		/** The identifier for a specific script. */
 		uuid: string;
 	};
-	'content.getScripts': {
+	'content.listScripts': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -13301,7 +13301,7 @@ export type BigCommerceOperationInputs = {
 		/** This is an optional query parameter used to fetch a specific widget template version. */
 		version_uuid?: string;
 	};
-	'content.getWidgetTemplates': {
+	'content.listWidgetTemplates': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -13311,7 +13311,7 @@ export type BigCommerceOperationInputs = {
 		/** A comma-separated list of channel ids to filter the results by. */
 		"channel_id:in"?: Array<number>;
 	};
-	'content.getWidgets': {
+	'content.listWidgets': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -13462,14 +13462,14 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the country. */
 		id: number;
 	};
-	'countries.getCountriesCount': Record<string, never>;
-	'countries.getCountryState': {
+	'countries.count': Record<string, never>;
+	'countries.getState': {
 		/** Id of the country */
 		country_id: number;
 		/** Id of the states */
 		id: number;
 	};
-	'countries.getCountryStates': {
+	'countries.listStates': {
 		/** Id of the country */
 		country_id: number;
 		/** Name of the state/province. */
@@ -13481,17 +13481,17 @@ export type BigCommerceOperationInputs = {
 		/** Number of results to return per page. A `limit` above 250 returns a `413` error. */
 		limit?: number;
 	};
-	'countries.getCountryStatesCount': {
+	'countries.countStates': {
 		/** The ID of the country. */
 		country_id: number;
 	};
-	'countries.getStates': {
+	'countries.listAllStates': {
 		/** Number of results to return per page. A `limit` above 250 returns a `413` error. */
 		limit?: number;
 		/** Page number to return. */
 		page?: number;
 	};
-	'countries.getStatesCount': Record<string, never>;
+	'countries.countAllStates': Record<string, never>;
 	'countries.list': {
 		/** Page number to return. */
 		page?: number;
@@ -13543,7 +13543,7 @@ export type BigCommerceOperationInputs = {
 		/** Optional param to identify a comma-separated list of IDs for coupons to delete in a batch. `/api/v2/coupons?id:in=1,2,3` */
 		"id:in"?: Array<number>;
 	};
-	'coupons.getCouponsCount': Record<string, never>;
+	'coupons.count': Record<string, never>;
 	'coupons.list': {
 		/** Optional filter param. `/api/v2/coupons?id={value}` */
 		id?: string;
@@ -13734,7 +13734,7 @@ export type BigCommerceOperationInputs = {
 		/** Whether customers who sign up are added to this group by default. */
 		is_default?: boolean;
 	};
-	'customerGroups.getCustomerGroupsCount': Record<string, never>;
+	'customerGroups.count': Record<string, never>;
 	'customerGroups.list': {
 		/** Number of pages. */
 		page?: number;
@@ -13804,7 +13804,7 @@ export type BigCommerceOperationInputs = {
 	'customers.create': {
 		body: Array<BigCommerceManagementCustomersV3CustomerPostInput>;
 	};
-	'customers.createCustomerMetafields': {
+	'customers.createMetafields': {
 		/** The ID of the customer. */
 		customerId: number;
 		/** Determines the visibility and writeability of the field by other API consumers. | Value | Description | | :--- | :--- | | `app_only` | Private to the app that owns the field. | | `read` | Visible to other API consumers. | | `write` | Open for reading and writing by other API consumers. | |… */
@@ -13818,13 +13818,13 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'customers.createCustomersAddresses': {
+	'customers.createAddresses': {
 		body: Array<BigCommerceManagementCustomersV3AddressPostInput>;
 	};
-	'customers.createCustomersAttributes': {
+	'customers.createAttributes': {
 		body: Array<BigCommerceManagementCustomersV3AttributePostInput>;
 	};
-	'customers.createCustomersMetafields': {
+	'customers.createManyMetafields': {
 		body: Array<BigCommerceManagementCustomersV3MetafieldBasePostInput & {
 			/** The ID for the resource with which the metafield is associated. */
 			resource_id: number;
@@ -13846,25 +13846,25 @@ export type BigCommerceOperationInputs = {
 		/** Shows the active subscriptions a shopper may have. If the consents array is empty, the user has unsubscribed or didn’t enable the newsletter subscription checkbox during checkout. The array will contain consent types like 'marketing_newsletter' and 'abandoned_cart'. */
 		consents?: Array<"marketing_newsletter" | "abandoned_cart">;
 	};
-	'customers.deleteCustomerMetafieldsId': {
+	'customers.deleteMetafieldsId': {
 		/** The ID of the customer. */
 		customerId: number;
 		/** The ID of the metafield belonging to the customer. The metafieldId is a generated response when sending a POST query to the Create a Customer Metafields endpoint. */
 		metafieldId: number;
 	};
-	'customers.deleteCustomersAddresses': {
+	'customers.deleteManyAddresses': {
 		/** Filter items by ID. `id:in=4,5,6` */
 		"id:in": Array<number>;
 	};
-	'customers.deleteCustomersAttributeValues': {
+	'customers.deleteManyAttributeValues': {
 		/** Filter items by ID. `id:in=4,5,6` */
 		"id:in": Array<number>;
 	};
-	'customers.deleteCustomersAttributes': {
+	'customers.deleteManyAttributes': {
 		/** Filter items by ID. */
 		"id:in": Array<number>;
 	};
-	'customers.deleteCustomersMetafields': {
+	'customers.deleteManyMetafields': {
 		body: Array<number>;
 	};
 	'customers.deleteMany': {
@@ -13875,7 +13875,7 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the `Subscriber` requested. */
 		subscriber_id: number;
 	};
-	'customers.deleteSubscribers': {
+	'customers.deleteManySubscribers': {
 		/** Filter items by email. */
 		email?: string;
 		/** Filter items by first_name. */
@@ -13891,7 +13891,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by date_modified. For example `v3/catalog/products?date_last_imported:min=2018-06-15` */
 		date_modified?: string;
 	};
-	'customers.getAllCustomersMetafields': {
+	'customers.listAllMetafields': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -13917,15 +13917,15 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by maximum date created. For example, `date_created:max=`2024-05-14T09:34:00` or `date_created:max=2019-09-04`. Returns metafields created before this date. */
 		"date_created:max"?: string;
 	};
-	'customers.getCustomerConsent': {
+	'customers.getConsent': {
 		/** The ID of the customer. */
 		customerId: number;
 	};
-	'customers.getCustomerStoredInstruments': {
+	'customers.listStoredInstruments': {
 		/** The ID of the customer. */
 		customerId: number;
 	};
-	'customers.getCustomersAddresses': {
+	'customers.listAddresses': {
 		/** Page number. `page=1` */
 		page?: number;
 		/** Items count per page. `limit=50` */
@@ -13941,7 +13941,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by ID. `id:in=4,5,6` */
 		"id:in"?: Array<number>;
 	};
-	'customers.getCustomersAttributeValues': {
+	'customers.listAttributeValues': {
 		/** Page number. `page=1` */
 		page?: number;
 		/** Items count per page. `limit=50` */
@@ -13965,7 +13965,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by minimum `date_modified`, for example, `2024-05-14T09:34:00` or `2024-05-14`. ISO 8601 full-date is required, ISO 8601 full-time is not required. UNIX timestamp also accepted. Returns metafields modified after this date. */
 		"date_modified:min"?: string;
 	};
-	'customers.getCustomersAttributes': {
+	'customers.listAttributes': {
 		/** Page number. `page=1` */
 		page?: number;
 		/** Items count per page. `limit=50` */
@@ -13989,7 +13989,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by minimum `date_modified`, for example, `2024-05-14T09:34:00` or `2024-05-14`. ISO 8601 full-date is required, ISO 8601 full-time is not required. UNIX timestamp also accepted. Returns metafields modified after this date. */
 		"date_modified:min"?: string;
 	};
-	'customers.getCustomersFormFieldValues': {
+	'customers.listFormFieldValues': {
 		/** Page number (`page` will be ignored if you provide `before` or `after` in the request). For example `page=1`. */
 		page?: number;
 		/** Items count per page. `limit=50` */
@@ -14007,16 +14007,16 @@ export type BigCommerceOperationInputs = {
 		/** The cursor reference of the first entry for the next page. Use the `start_cursor` value from the last response to get the previous page (`start_cursor` is only returned on the first page or when the request contains query parameter `before` or `after`). For example… */
 		before?: string;
 	};
-	'customers.getCustomersMetafields': {
+	'customers.listMetafields': {
 		/** The ID of the customer. */
 		customerId: number;
 	};
-	'customers.getCustomersSettings': Record<string, never>;
-	'customers.getCustomersSettingsChannel': {
+	'customers.getSettings': Record<string, never>;
+	'customers.getSettingsChannel': {
 		/** The ID of the channel. */
 		channel_id: number;
 	};
-	'customers.getMetafieldsCustomerId': {
+	'customers.getMetafieldsId': {
 		/** The ID that belongs to the customer. */
 		customerId: number;
 		/** The ID that is generated for a metafield when created. */
@@ -14026,7 +14026,7 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the `Subscriber` requested. */
 		subscriber_id: number;
 	};
-	'customers.getSubscribers': {
+	'customers.listSubscribers': {
 		/** Filter items by email. */
 		email?: string;
 		/** Filter items by first_name. */
@@ -14107,13 +14107,13 @@ export type BigCommerceOperationInputs = {
 	'customers.updateBatch': {
 		body: Array<BigCommerceManagementCustomersV3CustomerPutInput>;
 	};
-	'customers.updateCustomerConsent': {
+	'customers.updateConsent': {
 		/** The ID of the customer. */
 		customerId: number;
 		allow?: BigCommerceManagementCustomersV3ConsentAllowInput;
 		deny?: BigCommerceManagementCustomersV3DenyInput;
 	};
-	'customers.updateCustomerMetafield': {
+	'customers.updateMetafield': {
 		/** The ID of the metafield belonging to the customer. The metafieldId is a generated response when sending a POST query to the Create a Customer Metafields endpoint. */
 		metafieldId: number;
 		/** The ID of the customer. */
@@ -14131,19 +14131,19 @@ export type BigCommerceOperationInputs = {
 		/** The ID of metafield to update. */
 		id: number;
 	};
-	'customers.updateCustomersAddresses': {
+	'customers.updateAddresses': {
 		body: Array<BigCommerceManagementCustomersV3AddressPutInput>;
 	};
-	'customers.updateCustomersAttributes': {
+	'customers.updateAttributes': {
 		body: Array<BigCommerceManagementCustomersV3AttributePutInput>;
 	};
-	'customers.updateCustomersMetafields': {
+	'customers.updateMetafields': {
 		body: Array<BigCommerceManagementCustomersV3MetafieldBasePutInput & {
 			/** The ID of metafield to update. */
 			id: number;
 		}>;
 	};
-	'customers.updateCustomersSettings': {
+	'customers.updateSettings': {
 		/** Controls the privacy settings. */
 		privacy_settings?: {
 			/** Determines if a customer requires consent for tracking privacy. */
@@ -14159,7 +14159,7 @@ export type BigCommerceOperationInputs = {
 			default_customer_group_id?: number;
 		};
 	};
-	'customers.updateCustomersSettingsChannel': {
+	'customers.updateSettingsChannel': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** Controls the privacy settings. */
@@ -14197,10 +14197,10 @@ export type BigCommerceOperationInputs = {
 		/** Shows the active subscriptions a shopper may have. If the consents array is empty, the user has unsubscribed or didn’t enable the newsletter subscription checkbox during checkout. The array will contain consent types like 'marketing_newsletter' and 'abandoned_cart'. */
 		consents?: Array<"marketing_newsletter" | "abandoned_cart">;
 	};
-	'customers.upsertCustomersAttributeValues': {
+	'customers.upsertAttributeValues': {
 		body: Array<BigCommerceManagementCustomersV3AttributeValueBaseInput>;
 	};
-	'customers.validateCustomerCredentials': {
+	'customers.validateCredentials': {
 		/** Customer email address. */
 		email: string;
 		/** Customer password. */
@@ -14359,14 +14359,14 @@ export type BigCommerceOperationInputs = {
 		/** Unique identifier for a metafield. */
 		metafield_id: number;
 	};
-	'inventory.deleteLocations': {
+	'inventory.deleteManyLocations': {
 		/** Comma separated list of `location_id`. */
 		"location_id:in": number;
 	};
-	'inventory.deleteLocationsMetafields': {
+	'inventory.deleteManyLocationsMetafields': {
 		body: Array<number>;
 	};
-	'inventory.getInventoryItems': {
+	'inventory.listItems': {
 		/** List of `sku` separated by comma. */
 		"sku:in"?: string;
 		/** List of `variant_id` separated by comma. */
@@ -14382,7 +14382,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list. */
 		limit?: number;
 	};
-	'inventory.getLocationInventoryItems': {
+	'inventory.listLocationItems': {
 		/** Unique identifier for a location. */
 		location_id: number;
 		/** List of `variant_id` separated by comma. */
@@ -14402,11 +14402,11 @@ export type BigCommerceOperationInputs = {
 		/** Unique identifier for a metafield. */
 		metafield_id: number;
 	};
-	'inventory.getLocationMetafields': {
+	'inventory.listLocationMetafields': {
 		/** Unique identifier for a location. */
 		location_id: number;
 	};
-	'inventory.getLocations': {
+	'inventory.listLocations': {
 		/** Comma separated list of `location_id`. */
 		"location_id:in"?: number;
 		/** Comma separated list of `location_code`. */
@@ -14424,7 +14424,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of products. */
 		limit?: number;
 	};
-	'inventory.getLocationsMetafields': {
+	'inventory.listLocationsMetafields': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -14555,7 +14555,7 @@ export type BigCommerceOperationInputs = {
 		/** Channel ID to use for channel-specific settings. */
 		channel_id: number;
 	};
-	'marketing.getAbandonedCartEmailTemplates': {
+	'marketing.listAbandonedCartEmailTemplates': {
 		/** Channel ID to use for channel-level data. */
 		channel_id?: number;
 	};
@@ -14566,7 +14566,7 @@ export type BigCommerceOperationInputs = {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global setting only. */
 		channel_id?: number;
 	};
-	'marketing.getEmailTemplates': {
+	'marketing.listEmailTemplates': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global setting only. */
 		channel_id?: number;
 	};
@@ -14593,7 +14593,7 @@ export type BigCommerceOperationInputs = {
 		translations?: BigCommerceContentEmailTemplatesV3LocaleCollectionInput;
 		subject: string;
 	};
-	'orderStatuses.getOrderStatusesStatus': {
+	'orderStatuses.getStatus': {
 		/** The status ID of the order. You can get the status id from the `/orders` endpoints. */
 		status_id: number;
 	};
@@ -14696,7 +14696,7 @@ export type BigCommerceOperationInputs = {
 		/** The value of the wrapping cost, including tax. The value can't be negative. (Float, Float-As-String, Integer) */
 		wrapping_cost_inc_tax?: string;
 	};
-	'orders.createOrderMetafield': {
+	'orders.createMetafield': {
 		/** The ID of the `Order` to which the transactions belong. */
 		order_id: number;
 		/** Determines the visibility and writeability of the field by other API consumers. |Value|Description | |:-|:-| |`app_only`|Private to the app that owns the field| |`read`|Visible to other API consumers| |`write`|Open for reading and writing by other API consumers| |`read_and_sf_access`|Visible to… */
@@ -14710,7 +14710,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'orders.createOrderShipments': {
+	'orders.createShipments': {
 		/** ID of the order. */
 		order_id: number;
 		/** ID of the desired `shipping_address` associated with the shipment. */
@@ -14734,7 +14734,7 @@ export type BigCommerceOperationInputs = {
 			quantity?: number;
 		}>;
 	};
-	'orders.createOrdersMetafields': {
+	'orders.createMetafields': {
 		body: Array<BigCommerceManagementOrdersV3MetafieldBasePostInput & {
 			/** The ID for the order with which the metafield is associated. */
 			resource_id: number;
@@ -14751,23 +14751,23 @@ export type BigCommerceOperationInputs = {
 		/** Number of results to return. */
 		limit?: number;
 	};
-	'orders.deleteOrderMetafield': {
+	'orders.deleteMetafield': {
 		/** The ID of the `Order` to which the transactions belong. */
 		order_id: number;
 		/** The ID of the `Metafield`. */
 		metafield_id: number;
 	};
-	'orders.deleteOrderShipment': {
+	'orders.deleteShipment': {
 		/** ID of the order. */
 		order_id: number;
 		/** Shipment ID. */
 		shipment_id: number;
 	};
-	'orders.deleteOrderShipments': {
+	'orders.deleteManyShipments': {
 		/** ID of the order. */
 		order_id: number;
 	};
-	'orders.deleteOrdersMetafields': {
+	'orders.deleteManyMetafields': {
 		body: Array<number>;
 	};
 	'orders.deletePickup': {
@@ -14782,24 +14782,24 @@ export type BigCommerceOperationInputs = {
 		/** Should be specified along with `include=consignments` or `include=consignments.line_items` to return consignments in the supported object structure. The default array structure provided is legacy and may not be supported in the future. */
 		consignment_structure?: "object";
 	};
-	'orders.getChannelOrderSettings': {
+	'orders.getChannelSettings': {
 		/** Channel ID */
 		channel_id: string;
 	};
-	'orders.getGlobalOrderSettings': Record<string, never>;
-	'orders.getOrderConsignmentShippingQuotes': {
+	'orders.getGlobalSettings': Record<string, never>;
+	'orders.listConsignmentShippingQuotes': {
 		/** ID of the order. */
 		order_id: number;
 		/** Shipping consignment ID. */
 		shipping_consignment_id: number;
 	};
-	'orders.getOrderConsignments': {
+	'orders.listConsignments': {
 		/** * `consignments.line_items` - include the response returned from the request to the `/orders/{order_id}/products` endpoint in consignments. */
 		include?: Array<"consignments.line_items">;
 		/** ID of the order. */
 		order_id: number;
 	};
-	'orders.getOrderCoupons': {
+	'orders.listCoupons': {
 		/** ID of the order. */
 		order_id: number;
 		/** The page to return in the response. */
@@ -14807,11 +14807,11 @@ export type BigCommerceOperationInputs = {
 		/** Number of results to return. */
 		limit?: number;
 	};
-	'orders.getOrderFees': {
+	'orders.listFees': {
 		/** ID of the order. */
 		order_id: number;
 	};
-	'orders.getOrderMessages': {
+	'orders.listMessages': {
 		/** ID of the order. */
 		order_id: number;
 		/** The minimum order ID. */
@@ -14833,13 +14833,13 @@ export type BigCommerceOperationInputs = {
 		/** Number of results to return. */
 		limit?: number;
 	};
-	'orders.getOrderMetafield': {
+	'orders.getMetafield': {
 		/** The ID of the `Order` to which the transactions belong. */
 		order_id: number;
 		/** The ID of the `Metafield`. */
 		metafield_id: number;
 	};
-	'orders.getOrderMetafields': {
+	'orders.listMetafields': {
 		/** The ID of the `Order` to which the transactions belong. */
 		order_id: number;
 		/** Specifies the page number in a limited (paginated) list of products. */
@@ -14853,13 +14853,13 @@ export type BigCommerceOperationInputs = {
 		/** Sort direction. Acceptable values are: `asc`, `desc`. */
 		direction?: "asc" | "desc";
 	};
-	'orders.getOrderProduct': {
+	'orders.getProduct': {
 		/** ID of the order. */
 		order_id: number;
 		/** ID of the product. */
 		product_id: number;
 	};
-	'orders.getOrderProducts': {
+	'orders.listProducts': {
 		/** ID of the order. */
 		order_id: number;
 		/** The page to return in the response. */
@@ -14867,13 +14867,13 @@ export type BigCommerceOperationInputs = {
 		/** Number of results to return. */
 		limit?: number;
 	};
-	'orders.getOrderShipment': {
+	'orders.getShipment': {
 		/** ID of the order. */
 		order_id: number;
 		/** Shipment ID. */
 		shipment_id: number;
 	};
-	'orders.getOrderShipments': {
+	'orders.listShipments': {
 		/** ID of the order. */
 		order_id: number;
 		/** The page to return in the response. */
@@ -14881,23 +14881,23 @@ export type BigCommerceOperationInputs = {
 		/** Number of results to return. */
 		limit?: number;
 	};
-	'orders.getOrderShipmentsCount': {
+	'orders.countShipments': {
 		/** ID of the order. */
 		order_id: number;
 	};
-	'orders.getOrderShippingAddress': {
+	'orders.getShippingAddress': {
 		/** ID of the order. */
 		order_id: number;
 		/** Shipping address ID. */
 		id: string;
 	};
-	'orders.getOrderShippingAddressShippingQuotes': {
+	'orders.listShippingAddressShippingQuotes': {
 		/** ID of the order. */
 		order_id: number;
 		/** Shipping address ID. */
 		shipping_address_id: number;
 	};
-	'orders.getOrderShippingAddresses': {
+	'orders.listShippingAddresses': {
 		/** ID of the order. */
 		order_id: number;
 		/** The page to return in the response. */
@@ -14905,7 +14905,7 @@ export type BigCommerceOperationInputs = {
 		/** Number of results to return. */
 		limit?: number;
 	};
-	'orders.getOrderTaxes': {
+	'orders.listTaxes': {
 		/** ID of the order. */
 		order_id: number;
 		/** The page to return in the response. */
@@ -14915,11 +14915,11 @@ export type BigCommerceOperationInputs = {
 		/** To return detailed tax information, pass in the details query. */
 		details?: string;
 	};
-	'orders.getOrderTransactions': {
+	'orders.listTransactions': {
 		/** The ID of the `Order` to which the transactions belong. */
 		order_id: number;
 	};
-	'orders.getOrdersCount': {
+	'orders.count': {
 		/** The minimum order ID. */
 		min_id?: number;
 		/** The maximum order ID. */
@@ -14951,7 +14951,7 @@ export type BigCommerceOperationInputs = {
 		/** The order ID in another system, such as the Amazon Order ID if this is an Amazon order. After setting it, you can update this field using a POST or PUT request. */
 		external_order_id?: string;
 	};
-	'orders.getOrdersMetafields': {
+	'orders.listAllMetafields': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -15160,7 +15160,7 @@ export type BigCommerceOperationInputs = {
 		wrapping_cost_inc_tax?: string;
 		fees?: Array<BigCommerceManagementOrdersV2OrderFeesPutInput>;
 	};
-	'orders.updateChannelOrderSettings': {
+	'orders.updateChannelSettings': {
 		/** Channel ID */
 		channel_id: string;
 		/** Channel notification settings. */
@@ -15177,7 +15177,7 @@ export type BigCommerceOperationInputs = {
 			};
 		};
 	};
-	'orders.updateGlobalOrderSettings': {
+	'orders.updateGlobalSettings': {
 		/** Global notification settings. */
 		notifications?: {
 			/** Global order notification settings. */
@@ -15192,7 +15192,7 @@ export type BigCommerceOperationInputs = {
 			};
 		};
 	};
-	'orders.updateOrderMetafield': {
+	'orders.updateMetafield': {
 		/** The ID of the `Order` to which the transactions belong. */
 		order_id: number;
 		/** The ID of the `Metafield`. */
@@ -15208,7 +15208,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'orders.updateOrderShipment': {
+	'orders.updateShipment': {
 		/** ID of the order. */
 		order_id: number;
 		/** Shipment ID. */
@@ -15229,7 +15229,7 @@ export type BigCommerceOperationInputs = {
 		/** Comments the shipper wishes to add. */
 		comments?: string;
 	};
-	'orders.updateOrderShippingAddress': {
+	'orders.updateShippingAddress': {
 		/** ID of the order. */
 		order_id: number;
 		/** Shipping address ID. */
@@ -15256,7 +15256,7 @@ export type BigCommerceOperationInputs = {
 		shipping_method?: string;
 		form_fields?: Array<BigCommerceManagementOrdersV2FormFieldsInput>;
 	};
-	'orders.updateOrdersMetafields': {
+	'orders.updateMetafields': {
 		body: Array<BigCommerceManagementOrdersV3MetafieldBasePostInput & {
 			/** The ID of metafield to update. */
 			id: number;
@@ -15269,10 +15269,10 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the `Order` to which the transactions belong. */
 		order_id: number;
 	};
-	'payments.createPaymentAccessToken': {
+	'payments.createAccessToken': {
 		order: BigCommercePaymentsAccessTokensV3OrderInput;
 	};
-	'payments.getPaymentMethods': {
+	'payments.listMethods': {
 		/** The ID of the subject order. */
 		order_id?: number;
 		/** The ID of the subject checkout; identical to the cart ID. */
@@ -15281,11 +15281,11 @@ export type BigCommerceOperationInputs = {
 	'pickup.createMethods': {
 		body: Array<BigCommerceManagementPickupMethodsV3BasePickupMethodInput>;
 	};
-	'pickup.deletePickupMethods': {
+	'pickup.deleteManyMethods': {
 		/** Comma separated list of pickup method IDs. */
 		"id:in": number;
 	};
-	'pickup.getPickupMethods': {
+	'pickup.listMethods': {
 		/** Comma separated list of pickup method IDs. */
 		"id:in"?: number;
 		/** Maximum number of results per page. */
@@ -15375,7 +15375,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by name. */
 		name?: string;
 	};
-	'pricelists.deletePriceListAssignments': {
+	'pricelists.deleteManyPriceListAssignments': {
 		/** The ID of the `Price List Assignment`. */
 		id?: number;
 		/** The ID of the `Price List`. */
@@ -15395,7 +15395,7 @@ export type BigCommerceOperationInputs = {
 		/** The currency code associated with the price record being acted upon. */
 		currency_code: string;
 	};
-	'pricelists.deletePriceListRecords': {
+	'pricelists.deleteManyPriceListRecords': {
 		/** The ID of the `Price List` requested. */
 		price_list_id: number;
 		/** The 3-letter currency code with which this set of prices is associated. */
@@ -15409,7 +15409,7 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the `Price List` requested. */
 		price_list_id: number;
 	};
-	'pricelists.getListOfPriceListAssignments': {
+	'pricelists.listListOfPriceListAssignments': {
 		/** The ID of the `Price List Assignment`. */
 		id?: number;
 		/** The ID of the `Price List`. */
@@ -15445,7 +15445,7 @@ export type BigCommerceOperationInputs = {
 		/** Sub-resources to include on a price record, in a comma-separated list. Valid expansions currently include `bulk_pricing_tiers` and `sku`. Other values will be ignored. */
 		include?: Array<"bulk_pricing_tiers" | "sku">;
 	};
-	'pricelists.getPriceListRecords': {
+	'pricelists.listPriceListRecords': {
 		/** The ID of the `Price List` requested. */
 		price_list_id: number;
 		/** A comma-separated list of IDs for one or more variants for which prices were requested. */
@@ -15783,7 +15783,7 @@ export type BigCommerceOperationInputs = {
 		/** You can express the adjustment type as either a fixed dollar amount or a percentage. Send a number; the response will return a number for `price` and `fixed` adjustments. Divide the adjustment percentage by 100 and send the result in string format. For example, represent 10% as “.10”. The… */
 		amount: (number | string);
 	};
-	'products.createProductComplexRule': {
+	'products.createComplexRule': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The priority to give this rule when making adjustments to the product properties. */
@@ -15816,7 +15816,7 @@ export type BigCommerceOperationInputs = {
 		};
 		conditions: BigCommerceCatalogProductsProductsV3ConditionsRequestInput;
 	};
-	'products.createProductCustomField': {
+	'products.createCustomField': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The name of the field, shown on the storefront, orders, etc. This field is a requirement for /POST requests. */
@@ -15824,7 +15824,7 @@ export type BigCommerceOperationInputs = {
 		/** The value of the field, shown on the storefront, orders, etc. This field is a requirement for /POST requests. */
 		value: string;
 	};
-	'products.createProductImage': {
+	'products.createImage': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The URL for an image displayed on the storefront when the conditions are applied. Limit of 8MB per file. Cannot be used with `image_file`. */
@@ -15836,7 +15836,7 @@ export type BigCommerceOperationInputs = {
 		/** The description for the image. */
 		description?: string;
 	};
-	'products.createProductMetafield': {
+	'products.createMetafield': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The name of the field, for example: `location_id`, `color`. Required for POST. */
@@ -15850,7 +15850,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'products.createProductModifier': {
+	'products.createModifier': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** BigCommerce API, which determines how it will display on the storefront. Acceptable values: `date`, `checkbox`, `file`, `text`, `multi_line_text`, `numbers_only_text`, `radio_buttons`, `rectangles`, `dropdown`, `product_list`, `product_list_with_images`, `swatch`. Required in a /POST. */
@@ -15865,7 +15865,7 @@ export type BigCommerceOperationInputs = {
 		/** The name of the option shown on the storefront. */
 		display_name: string;
 	};
-	'products.createProductModifierImage': {
+	'products.createModifierImage': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** The ID of the product modifier. */
@@ -15875,7 +15875,7 @@ export type BigCommerceOperationInputs = {
 		/** The image file to upload. Maximum 8 MB. */
 		image_file: FileInput;
 	};
-	'products.createProductModifierValue': {
+	'products.createModifierValue': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** The ID of the product modifier. */
@@ -15911,7 +15911,7 @@ export type BigCommerceOperationInputs = {
 			};
 		};
 	};
-	'products.createProductReview': {
+	'products.createReview': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The title for the product review. Required in /POST. */
@@ -15929,7 +15929,7 @@ export type BigCommerceOperationInputs = {
 		/** Date the product was reviewed. Required in /POST. */
 		date_reviewed: string;
 	};
-	'products.createProductVariant': {
+	'products.createVariant': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** The cost price of the variant. It is not affected by Price List prices. This value displays as null in the control panel when `cost_price` equals zero. */
@@ -15974,7 +15974,7 @@ export type BigCommerceOperationInputs = {
 		/** Array of option and option values IDs that make up this variant. Will be empty if the variant is the productʼs base variant. */
 		option_values?: Array<BigCommerceCatalogProductVariantsProductVariantsV3ProductVariantOptionValueFullInput>;
 	};
-	'products.createProductVariantImage': {
+	'products.createVariantImage': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** ID of the variant on a product, or on an associated Price List Record. */
@@ -15982,7 +15982,7 @@ export type BigCommerceOperationInputs = {
 		/** A public URL for an image. Supported image file types are BMP, GIF, JPEG, PNG, and WEBP. Limit of 8MB per file. */
 		image_url?: string;
 	};
-	'products.createProductVariantMetafield': {
+	'products.createVariantMetafield': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** ID of the variant on a product, or on an associated Price List Record. */
@@ -15998,7 +15998,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'products.createProductVariantOption': {
+	'products.createVariantOption': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The name of the option shown on the storefront. */
@@ -16074,7 +16074,7 @@ export type BigCommerceOperationInputs = {
 		/** Publicly available image url */
 		image_url?: string;
 	};
-	'products.createProductVariantOptionValue': {
+	'products.createVariantOptionValue': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Option`. */
@@ -16086,7 +16086,7 @@ export type BigCommerceOperationInputs = {
 		/** Extra data describing the value, based on the type of option or modifier with which the value is associated. The `swatch` type option can accept an array of `colors`, with up to three hexidecimal color keys; or an `image_url`, which is a full image URL path including protocol. The `product list`… */
 		value_data?: Record<string, BigCommerceJsonValue>;
 	};
-	'products.createProductVideo': {
+	'products.createVideo': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The title for the video. If left blank, this will be filled in according to data on a host site. */
@@ -16100,13 +16100,13 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the video on a host site. */
 		video_id?: string;
 	};
-	'products.createProductsCategoryAssignments': {
+	'products.createCategoryAssignments': {
 		body: Array<BigCommerceCatalogProductsProductsV3ProductCategoryAssignmentInput>;
 	};
-	'products.createProductsChannelAssignments': {
+	'products.createChannelAssignments': {
 		body: Array<BigCommerceCatalogProductsProductsV3ProductChannelAssignmentInput>;
 	};
-	'products.createProductsMetafields': {
+	'products.createMetafields': {
 		body: Array<BigCommerceCatalogProductsProductsV3MetafieldBasePostInput & {
 			/** The ID for the product with which the metafield is associated. */
 			resource_id: number;
@@ -16156,37 +16156,37 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by keywords found in the `name`, `description`, or `sku` fields, or in the brand name. */
 		keyword?: string;
 	};
-	'products.deleteProductComplexRule': {
+	'products.deleteComplexRule': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `ComplexRule`. */
 		complex_rule_id: number;
 	};
-	'products.deleteProductCustomField': {
+	'products.deleteCustomField': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `CustomField`. */
 		custom_field_id: number;
 	};
-	'products.deleteProductImage': {
+	'products.deleteImage': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Image` that is being operated on. */
 		image_id: number;
 	};
-	'products.deleteProductMetafield': {
+	'products.deleteMetafield': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Metafield`. */
 		metafield_id: number;
 	};
-	'products.deleteProductModifier': {
+	'products.deleteModifier': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** The ID of the product modifier. */
 		modifier_id: number;
 	};
-	'products.deleteProductModifierValue': {
+	'products.deleteModifierValue': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** The ID of the product modifier. */
@@ -16194,19 +16194,19 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the product modifier value. */
 		value_id: number;
 	};
-	'products.deleteProductReview': {
+	'products.deleteReview': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `review` that is being operated on. */
 		review_id: number;
 	};
-	'products.deleteProductVariant': {
+	'products.deleteVariant': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** ID of the variant on a product, or on an associated Price List Record. */
 		variant_id: number;
 	};
-	'products.deleteProductVariantMetafield': {
+	'products.deleteVariantMetafield': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** ID of the variant on a product, or on an associated Price List Record. */
@@ -16214,13 +16214,13 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the `Metafield`. */
 		metafield_id: number;
 	};
-	'products.deleteProductVariantOption': {
+	'products.deleteVariantOption': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Option`. */
 		option_id: number;
 	};
-	'products.deleteProductVariantOptionValue': {
+	'products.deleteVariantOptionValue': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Option`. */
@@ -16228,25 +16228,25 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the `Modifier/Option Value`. */
 		value_id: number;
 	};
-	'products.deleteProductVideo': {
+	'products.deleteVideo': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The BigCommerce ID of the `Video` */
 		id: number;
 	};
-	'products.deleteProductsCategoryAssignments': {
+	'products.deleteManyCategoryAssignments': {
 		/** Pass a comma-separated list to filter by one or more product IDs. */
 		"product_id:in"?: Array<number>;
 		/** Pass a comma-separated list to filter by one or more category IDs. */
 		"category_id:in"?: Array<number>;
 	};
-	'products.deleteProductsChannelAssignments': {
+	'products.deleteManyChannelAssignments': {
 		/** Pass a comma-separated list to filter by one or more product IDs. */
 		"product_id:in"?: Array<number>;
 		/** Pass a comma-separated list to filter by one or more channel IDs. */
 		"channel_id:in"?: Array<number>;
 	};
-	'products.deleteProductsMetafields': {
+	'products.deleteManyMetafields': {
 		body: Array<number>;
 	};
 	'products.get': {
@@ -16259,7 +16259,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getAllBulkPricingRules': {
+	'products.listAllBulkPricingRules': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** Fields to include, in a comma-separated list. The ID and the specified fields will be returned. */
@@ -16277,7 +16277,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductComplexRule': {
+	'products.getComplexRule': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `ComplexRule`. */
@@ -16287,7 +16287,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductComplexRules': {
+	'products.listComplexRules': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** Fields to include, in a comma-separated list. The ID and the specified fields will be returned. */
@@ -16299,7 +16299,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of products. */
 		limit?: number;
 	};
-	'products.getProductCustomField': {
+	'products.getCustomField': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `CustomField`. */
@@ -16309,7 +16309,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<"name" | "value">;
 	};
-	'products.getProductCustomFields': {
+	'products.listCustomFields': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** Fields to include, in a comma-separated list. The ID and the specified fields will be returned. */
@@ -16321,7 +16321,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of products. */
 		limit?: number;
 	};
-	'products.getProductImage': {
+	'products.getImage': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Image` that is being operated on. */
@@ -16331,7 +16331,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductImages': {
+	'products.listImages': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** Specifies the page number in a limited (paginated) list of products. */
@@ -16343,7 +16343,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductMetafield': {
+	'products.getMetafield': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Metafield`. */
@@ -16353,7 +16353,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductMetafields': {
+	'products.listMetafields': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** Specifies the page number in a limited (paginated) list of products. */
@@ -16371,7 +16371,7 @@ export type BigCommerceOperationInputs = {
 		/** A comma-separated list of entity ID values that filter results to metafields that belong to one of the matching entities. */
 		"resource_id:in"?: string;
 	};
-	'products.getProductModifier': {
+	'products.getModifier': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** The ID of the product modifier. */
@@ -16381,7 +16381,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductModifierValue': {
+	'products.getModifierValue': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** The ID of the product modifier. */
@@ -16393,7 +16393,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductModifierValues': {
+	'products.listModifierValues': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** The ID of the product modifier. */
@@ -16407,7 +16407,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of products. */
 		limit?: number;
 	};
-	'products.getProductModifiers': {
+	'products.listModifiers': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** Fields to include, in a comma-separated list. The ID and the specified fields will be returned. */
@@ -16419,7 +16419,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of products. */
 		limit?: number;
 	};
-	'products.getProductReview': {
+	'products.getReview': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `review` that is being operated on. */
@@ -16429,7 +16429,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductReviews': {
+	'products.listReviews': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** Fields to include, in a comma-separated list. The ID and the specified fields will be returned. */
@@ -16443,7 +16443,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by status. `1` for approved, `0` for pending. */
 		status?: 0 | 1;
 	};
-	'products.getProductVariant': {
+	'products.getVariant': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** ID of the variant on a product, or on an associated Price List Record. */
@@ -16453,7 +16453,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductVariantMetafield': {
+	'products.getVariantMetafield': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** ID of the variant on a product, or on an associated Price List Record. */
@@ -16465,7 +16465,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductVariantMetafields': {
+	'products.listVariantMetafields': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** ID of the variant on a product, or on an associated Price List Record. */
@@ -16485,7 +16485,7 @@ export type BigCommerceOperationInputs = {
 		/** A comma-separated list of entity ID values that filter results to metafields that belong to one of the matching entities. */
 		"resource_id:in"?: string;
 	};
-	'products.getProductVariantOption': {
+	'products.getVariantOption': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Option`. */
@@ -16495,7 +16495,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductVariantOptionValue': {
+	'products.getVariantOptionValue': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Option`. */
@@ -16507,7 +16507,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<"label" | "sort_order" | "value_data" | "is_default">;
 	};
-	'products.getProductVariantOptionValues': {
+	'products.listVariantOptionValues': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Option`. */
@@ -16521,7 +16521,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<"label" | "sort_order" | "value_data" | "is_default">;
 	};
-	'products.getProductVariantOptions': {
+	'products.listVariantOptions': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** Specifies the page number in a limited (paginated) list of products. */
@@ -16533,7 +16533,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductVariants': {
+	'products.listVariants': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** Fields to include, in a comma-separated list. The ID and the specified fields will be returned. */
@@ -16545,7 +16545,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of products. */
 		limit?: number;
 	};
-	'products.getProductVideo': {
+	'products.getVideo': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The BigCommerce ID of the `Video` */
@@ -16555,7 +16555,7 @@ export type BigCommerceOperationInputs = {
 		/** Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. */
 		exclude_fields?: Array<string>;
 	};
-	'products.getProductVideos': {
+	'products.listVideos': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** Fields to include, in a comma-separated list. The ID and the specified fields will be returned. */
@@ -16567,7 +16567,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of products. */
 		limit?: number;
 	};
-	'products.getProductsCategoryAssignments': {
+	'products.listCategoryAssignments': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -16577,7 +16577,7 @@ export type BigCommerceOperationInputs = {
 		/** Pass a comma-separated list to filter by one or more category IDs. */
 		"category_id:in"?: Array<number>;
 	};
-	'products.getProductsChannelAssignments': {
+	'products.listChannelAssignments': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -16587,7 +16587,7 @@ export type BigCommerceOperationInputs = {
 		/** Pass a comma-separated list to filter by one or more channel IDs. */
 		"channel_id:in"?: Array<number>;
 	};
-	'products.getProductsMetafields': {
+	'products.listAllMetafields': {
 		/** A comma-separated list of entity ID values that filter results to metafields that belong to one of the matching entities. */
 		"resource_id:in"?: string;
 		/** Specifies the page number in a limited (paginated) list of products. */
@@ -16903,7 +16903,7 @@ export type BigCommerceOperationInputs = {
 		/** You can express the adjustment type as either a fixed dollar amount or a percentage. Send a number; the response will return a number for `price` and `fixed` adjustments. Divide the adjustment percentage by 100 and send the result in string format. For example, represent 10% as “.10”. The… */
 		amount: (number | string);
 	};
-	'products.updateProductComplexRule': {
+	'products.updateComplexRule': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `ComplexRule`. */
@@ -16938,7 +16938,7 @@ export type BigCommerceOperationInputs = {
 		};
 		conditions?: Array<BigCommerceCatalogProductsProductsV3ComplexRuleConditionPutInput>;
 	};
-	'products.updateProductCustomField': {
+	'products.updateCustomField': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `CustomField`. */
@@ -16948,7 +16948,7 @@ export type BigCommerceOperationInputs = {
 		/** The value of the field, shown on the storefront, orders, etc. This field is a requirement for /POST requests. */
 		value?: string;
 	};
-	'products.updateProductImage': {
+	'products.updateImage': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Image` that is being operated on. */
@@ -16962,7 +16962,7 @@ export type BigCommerceOperationInputs = {
 		/** The description for the image. */
 		description?: string;
 	};
-	'products.updateProductMetafield': {
+	'products.updateMetafield': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Metafield`. */
@@ -16978,7 +16978,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'products.updateProductModifier': {
+	'products.updateModifier': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** The ID of the product modifier. */
@@ -17045,7 +17045,7 @@ export type BigCommerceOperationInputs = {
 		/** The name of the option shown on the storefront. */
 		display_name?: string;
 	};
-	'products.updateProductModifierValue': {
+	'products.updateModifierValue': {
 		/** The ID of the product to which the resource belongs. */
 		product_id: number;
 		/** The ID of the product modifier. */
@@ -17085,7 +17085,7 @@ export type BigCommerceOperationInputs = {
 		/** The unique numeric ID of the value; increments sequentially. */
 		id?: number;
 	};
-	'products.updateProductReview': {
+	'products.updateReview': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `review` that is being operated on. */
@@ -17105,7 +17105,7 @@ export type BigCommerceOperationInputs = {
 		/** Date the product was reviewed. Required in /POST. */
 		date_reviewed: string;
 	};
-	'products.updateProductVariant': {
+	'products.updateVariant': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** ID of the variant on a product, or on an associated Price List Record. */
@@ -17149,7 +17149,7 @@ export type BigCommerceOperationInputs = {
 		gtin?: string | null;
 		sku?: string;
 	};
-	'products.updateProductVariantMetafield': {
+	'products.updateVariantMetafield': {
 		/** The ID of the `Product` to which the resource belongs. Product variant metafield endpoints that have the `product_id` in the request path are successful as long as the parameter is not empty. The `product_id` segment is there only for path consistency. */
 		product_id: number;
 		/** ID of the variant on a product, or on an associated Price List Record. */
@@ -17167,7 +17167,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'products.updateProductVariantOption': {
+	'products.updateVariantOption': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Option`. */
@@ -17247,7 +17247,7 @@ export type BigCommerceOperationInputs = {
 		/** Publicly available image url */
 		image_url?: string;
 	};
-	'products.updateProductVariantOptionValue': {
+	'products.updateVariantOptionValue': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The ID of the `Option`. */
@@ -17263,7 +17263,7 @@ export type BigCommerceOperationInputs = {
 		/** The unique numeric ID of the value; increments sequentially. */
 		id?: number;
 	};
-	'products.updateProductVideo': {
+	'products.updateVideo': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
 		/** The BigCommerce ID of the `Video` */
@@ -17277,7 +17277,7 @@ export type BigCommerceOperationInputs = {
 		/** The video type (a short name of a host site). */
 		type?: "youtube";
 	};
-	'products.updateProductsMetafields': {
+	'products.updateMetafields': {
 		body: Array<BigCommerceCatalogProductsProductsV3MetafieldBasePutInput & {
 			/** The ID of metafield to update. */
 			id: number;
@@ -17326,7 +17326,7 @@ export type BigCommerceOperationInputs = {
 		/** The type of the coupon promotion, whether it will have single or multiple codes, defaults to "SINGLE" if not provided. */
 		coupon_type?: "SINGLE" | "BULK";
 	};
-	'promotions.createPromotionCode': {
+	'promotions.createCode': {
 		/** The ID of the associated promotion. */
 		promotion_id: string;
 		/** A unique code that can be used to manually apply a discount. Only letters, numbers, white spaces, underscores, and hyphens are allowed. */
@@ -17350,7 +17350,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by `code`. */
 		code: string;
 	};
-	'promotions.deleteCouponCodes': {
+	'promotions.deleteManyCouponCodes': {
 		/** A comma-separated list of promotions to filter or target with this operation. Example: **?id:in=11,12,13,14** */
 		"id:in": Array<number>;
 		/** The ID of the associated promotion. */
@@ -17392,9 +17392,9 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by `code`. */
 		code: string;
 	};
-	'promotions.getGlobalPromotionSettings': Record<string, never>;
-	'promotions.getLatestPromotionTask': Record<string, never>;
-	'promotions.getPromotionCodes': {
+	'promotions.getGlobalSettings': Record<string, never>;
+	'promotions.getLatestTask': Record<string, never>;
+	'promotions.listCodes': {
 		/** The ID of the associated promotion. */
 		promotion_id: string;
 		/** A cursor that can be used for backwards pagination. Will fetch results before the position corresponding to the cursor. Cannot be used with the 'page' query parameter. Cannot be used with the 'after' query parameter. */
@@ -17498,7 +17498,7 @@ export type BigCommerceOperationInputs = {
 		/** The type of the coupon promotion, whether it will have single or multiple codes. Must be the same as existing value because changing coupon type is not supported. The field is there just for the ease of drafting PUT payload. */
 		coupon_type?: "SINGLE" | "BULK";
 	};
-	'promotions.updateGlobalPromotionSettings': {
+	'promotions.updateGlobalSettings': {
 		/** - When the property is set to "true", promotions will apply for products with custom pricing. - When the property is set to "false", promotions will not apply for products with custom pricing. - Note: This field can only be edited for Enterprise Accounts. */
 		promotions_apply_on_products_with_custom_product_price: boolean;
 		/** - When the property is set to "true", promotions will be triggered by zero price products. - When the property is set to "false", promotions will not be triggered by zero price products. - Note: This field can only be edited for Enterprise Accounts. */
@@ -17534,17 +17534,17 @@ export type BigCommerceOperationInputs = {
 	'segments.create': {
 		body: BigCommerceManagementSegmentsV3SegmentsPostRequestInput;
 	};
-	'segments.delete': {
+	'segments.deleteMany': {
 		/** Comma separated IDs. */
 		"id:in"?: Array<string>;
 	};
-	'segments.deleteShopperProfile': {
+	'segments.removeProfiles': {
 		/** The *Segment* ID. */
 		segmentId: string;
 		/** Comma separated IDs. */
 		"id:in"?: Array<string>;
 	};
-	'segments.getSegmentProfiles': {
+	'segments.listProfiles': {
 		/** The *Segment* ID. */
 		segmentId: string;
 		/** Page number. */
@@ -17560,7 +17560,7 @@ export type BigCommerceOperationInputs = {
 		/** Comma separated IDs. */
 		"id:in"?: Array<string>;
 	};
-	'segments.postShopperProfile': {
+	'segments.addProfiles': {
 		/** The *Segment* ID. */
 		segmentId: string;
 		body: BigCommerceManagementSegmentsV3ShopperProfilesAddRequestInput;
@@ -17568,12 +17568,12 @@ export type BigCommerceOperationInputs = {
 	'segments.updateMany': {
 		body: BigCommerceManagementSegmentsV3SegmentsPutRequestInput;
 	};
-	'settings.createSettingsFaviconImage': {
+	'settings.createFaviconImage': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		FaviconFile?: FileInput;
 	};
-	'settings.createSettingsLogoImage': {
+	'settings.createLogoImage': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		LogoFile?: FileInput;
@@ -17584,77 +17584,77 @@ export type BigCommerceOperationInputs = {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getAnalyticsProviders': {
+	'settings.listAnalyticsProviders': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsAvailableFilters': {
+	'settings.listAvailableFilters': {
 		/** Narrows the list of available filters based on channel ID. Only products currently assigned to the given Channel will be considered. */
 		channel_id?: number;
 		/** Narrows the list of available filters based on category ID. You can display settings to show products from the provided category, subcategories only, or both the category and its child categories. */
 		category_id?: number;
 	};
-	'settings.getSettingsCatalog': {
+	'settings.getCatalog': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsEmailStatuses': {
+	'settings.listEmailStatuses': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsEnabledSearchFilters': Record<string, never>;
-	'settings.getSettingsFiltersContexts': {
+	'settings.listEnabledSearchFilters': Record<string, never>;
+	'settings.listFiltersContexts': {
 		/** Only return contextual overrides related to a particular Channel. */
 		channel_id?: number;
 		/** Only return contextual overrides related to a particular Category. */
 		category_id?: number;
 	};
-	'settings.getSettingsInventory': {
+	'settings.getInventory': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsInventoryNotifications': {
+	'settings.listInventoryNotifications': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsLocale': Record<string, never>;
-	'settings.getSettingsLogo': {
+	'settings.getLocale': Record<string, never>;
+	'settings.getLogo': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsMeasurementUnits': {
+	'settings.listMeasurementUnits': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsRobotsTxt': {
+	'settings.getRobotsTxt': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsStoreProfile': {
+	'settings.getStoreProfile': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsStorefrontCategory': {
+	'settings.getStorefrontCategory': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsStorefrontProduct': {
+	'settings.getStorefrontProduct': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsStorefrontSearch': {
+	'settings.getStorefrontSearch': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsStorefrontSecurity': {
+	'settings.getStorefrontSecurity': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsStorefrontSeo': {
+	'settings.getStorefrontSeo': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
-	'settings.getSettingsStorefrontStatus': {
+	'settings.getStorefrontStatus': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 	};
@@ -17670,13 +17670,13 @@ export type BigCommerceOperationInputs = {
 		name?: string;
 		version?: number;
 	};
-	'settings.updateSettingsCatalog': {
+	'settings.updateCatalog': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		auto_approve_reviews?: boolean;
 		enable_product_comparisons?: boolean;
 	};
-	'settings.updateSettingsEmailStatuses': {
+	'settings.updateEmailStatuses': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		abandoned_cart_email?: boolean;
@@ -17691,10 +17691,10 @@ export type BigCommerceOperationInputs = {
 		return_confirmation_email?: boolean;
 		return_statuschange_email?: boolean;
 	};
-	'settings.updateSettingsEnabledSearchFilters': {
+	'settings.updateEnabledSearchFilters': {
 		body: BigCommerceManagementSettingsV3ConfiguredFiltersInput;
 	};
-	'settings.updateSettingsInventory': {
+	'settings.updateInventory': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		/** Describes storefront behavior when product is out of stock. */
@@ -17732,25 +17732,25 @@ export type BigCommerceOperationInputs = {
 		/** Text of the shipping expectation message shown in cart totals. Only shown when `show_default_shipping_expectation_prompt` is `true`. */
 		default_shipping_expectation_prompt?: string;
 	};
-	'settings.updateSettingsInventoryNotifications': {
+	'settings.updateInventoryNotifications': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		low_stock_notification_address?: Array<string>;
 		out_of_stock_notification_address?: Array<string>;
 	};
-	'settings.updateSettingsLocale': {
+	'settings.updateLocale': {
 		default_shopper_language: string;
 		/** Determines whether to display the storefront content in the shopperʼs browser language or the shopperʼs selected default language. Available values: * `browser` - language updates automatically based on the shopper browser language. Multiple languages are supported. * `default_shopper_language`… */
 		shopper_language_selection_method?: "browser" | "default_shopper_language";
 		store_country?: string;
 	};
-	'settings.updateSettingsLogo': {
+	'settings.updateLogo': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		logo_text?: string;
 		type?: "image" | "text";
 	};
-	'settings.updateSettingsMeasurementUnits': {
+	'settings.updateMeasurementUnits': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		weight_measurement?: "LBS" | "Ounces" | "KGS" | "Grams" | "Tonnes";
@@ -17760,12 +17760,12 @@ export type BigCommerceOperationInputs = {
 		decimal_places?: number;
 		factoring_dimension?: "depth" | "height" | "width";
 	};
-	'settings.updateSettingsRobotsTxt': {
+	'settings.updateRobotsTxt': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		robots_txt_ssl?: string;
 	};
-	'settings.updateSettingsStoreProfile': {
+	'settings.updateStoreProfile': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		store_address?: string;
@@ -17774,14 +17774,14 @@ export type BigCommerceOperationInputs = {
 		store_name?: string;
 		store_phone?: string;
 	};
-	'settings.updateSettingsStorefrontCategory': {
+	'settings.updateStorefrontCategory': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		category_tree_depth?: number;
 		default_product_sort?: BigCommerceManagementSettingsV3ProductSortEnumValuesInput;
 		listing_mode?: BigCommerceManagementSettingsV3CategoryListingModeEnumValuesInput;
 	};
-	'settings.updateSettingsStorefrontProduct': {
+	'settings.updateStorefrontProduct': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		/** Determines the visibility of the product price. */
@@ -17808,7 +17808,7 @@ export type BigCommerceOperationInputs = {
 		/** Determines the visibility of the price. */
 		hide_price_from_guests?: boolean;
 	};
-	'settings.updateSettingsStorefrontSearch': {
+	'settings.updateStorefrontSearch': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		content_product_sort: BigCommerceManagementSettingsV3ContentSortEnumValuesInput;
@@ -17817,7 +17817,7 @@ export type BigCommerceOperationInputs = {
 		product_filtering_enabled: boolean;
 		search_suggest: boolean;
 	};
-	'settings.updateSettingsStorefrontSecurity': {
+	'settings.updateStorefrontSecurity': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		csp_header?: {
@@ -17837,7 +17837,7 @@ export type BigCommerceOperationInputs = {
 			setting?: "deny" | "same_origin" | "allow_from_url";
 		};
 	};
-	'settings.updateSettingsStorefrontSeo': {
+	'settings.updateStorefrontSeo': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		meta_description?: string;
@@ -17845,7 +17845,7 @@ export type BigCommerceOperationInputs = {
 		page_title?: string;
 		www_redirect?: "www" | "no-www" | "none";
 	};
-	'settings.updateSettingsStorefrontStatus': {
+	'settings.updateStorefrontStatus': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
 		channel_id?: number;
 		down_for_maintenance_message?: string;
@@ -17853,7 +17853,7 @@ export type BigCommerceOperationInputs = {
 		/** A read-only value representing the auto-generated storefront password. */
 		prelaunch_password?: string;
 	};
-	'settings.upsertSettingsFiltersContexts': {
+	'settings.upsertFiltersContexts': {
 		body: Array<BigCommerceManagementSettingsV3ConfiguredFiltersOverrideInput>;
 	};
 	'shipping.createCarrierConnection': {
@@ -17861,7 +17861,7 @@ export type BigCommerceOperationInputs = {
 		/** The `connection` object varies by carrier. */
 		connection?: Record<string, BigCommerceJsonValue>;
 	};
-	'shipping.createShippingMethod': {
+	'shipping.createMethod': {
 		/** ID of the shipping zone. */
 		zone_id: number;
 		/** Display name for shipping method. */
@@ -17886,7 +17886,7 @@ export type BigCommerceOperationInputs = {
 		/** List of channels associated to a method. When creating a new method, all available channels are associated by default. (Optional) */
 		channel_ids?: Array<number>;
 	};
-	'shipping.createShippingZones': {
+	'shipping.createZones': {
 		/** Zone name. Required for PUT requests. */
 		name: string;
 		type: "zip" | "country" | "state" | "global";
@@ -17919,17 +17919,17 @@ export type BigCommerceOperationInputs = {
 		/** Filter results to those whose product ID is in this list. */
 		"product_id:in": Array<number>;
 	};
-	'shipping.deleteShippingMethod': {
+	'shipping.deleteMethod': {
 		/** ID of the shipping zone. */
 		zone_id: number;
 		/** ID of the shipping method within the shipping zone. */
 		method_id: number;
 	};
-	'shipping.deleteShippingZone': {
+	'shipping.deleteZone': {
 		/** ID of the shipping zone. */
 		id: number;
 	};
-	'shipping.getChannelShippingSettings': {
+	'shipping.getChannelSettings': {
 		/** Channel ID */
 		channel_id: number;
 	};
@@ -17941,28 +17941,28 @@ export type BigCommerceOperationInputs = {
 		/** The number of results to return per page. */
 		limit?: number;
 	};
-	'shipping.getShippingMethod': {
+	'shipping.getMethod': {
 		/** ID of the shipping zone. */
 		zone_id: number;
 		/** ID of the shipping method within the shipping zone. */
 		method_id: number;
 	};
-	'shipping.getShippingSettings': Record<string, never>;
-	'shipping.getShippingZone': {
+	'shipping.getSettings': Record<string, never>;
+	'shipping.getZone': {
 		/** ID of the shipping zone. */
 		id: number;
 	};
-	'shipping.getShippingZoneMethods': {
+	'shipping.listZoneMethods': {
 		/** ID of the shipping zone. */
 		zone_id: number;
 	};
-	'shipping.getShippingZones': Record<string, never>;
+	'shipping.listZones': Record<string, never>;
 	'shipping.updateCarrierConnection': {
 		carrier_id?: string;
 		/** The `connection` object varies by carrier. */
 		connection?: Record<string, BigCommerceJsonValue>;
 	};
-	'shipping.updateChannelShippingSettings': {
+	'shipping.updateChannelSettings': {
 		/** Channel ID */
 		channel_id: number;
 		checkout?: {
@@ -17973,7 +17973,7 @@ export type BigCommerceOperationInputs = {
 	'shipping.updateCustomsInformation': {
 		body: Array<BigCommerceManagementShippingV3CustomsInformationRequestInput>;
 	};
-	'shipping.updateShippingMethod': {
+	'shipping.updateMethod': {
 		/** ID of the shipping zone. */
 		zone_id: number;
 		/** ID of the shipping method within the shipping zone. */
@@ -18000,7 +18000,7 @@ export type BigCommerceOperationInputs = {
 		/** List of channels associated to a method. When creating a new method, all available channels are associated by default. (Optional) */
 		channel_ids?: Array<number>;
 	};
-	'shipping.updateShippingSettings': {
+	'shipping.updateSettings': {
 		checkout?: {
 			/** The approach for displaying the list of countries at checkout. */
 			country_list_strategy?: "DISPLAY_ALL_COUNTRIES" | "DISPLAY_ONLY_SHIPPABLE_COUNTRIES";
@@ -18008,7 +18008,7 @@ export type BigCommerceOperationInputs = {
 			out_of_delivery_zone_message?: string;
 		};
 	};
-	'shipping.updateShippingZone': {
+	'shipping.updateZone': {
 		/** ID of the shipping zone. */
 		id: number;
 		/** Zone name. Required for PUT requests. */
@@ -18043,7 +18043,7 @@ export type BigCommerceOperationInputs = {
 		/** Comma separated IDs. */
 		"id:in"?: Array<string>;
 	};
-	'shopperProfiles.get': {
+	'shopperProfiles.listSegments': {
 		/** The *Shopper Profile* ID. */
 		shopperProfileId: string;
 		/** Page number. */
@@ -18064,7 +18064,7 @@ export type BigCommerceOperationInputs = {
 		channel_id?: number;
 		certificate?: BigCommerceManagementSitesV3CertificateWriteInput;
 	};
-	'sites.createSiteRoute': {
+	'sites.createRoute': {
 		/** The ID of the site. */
 		site_id: number;
 		/** The type of resource being routed to; [supported types](/developer/api-reference/rest/admin/management/sites#route-types). */
@@ -18078,7 +18078,7 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the site. */
 		site_id: number;
 	};
-	'sites.deleteSiteRoute': {
+	'sites.deleteRoute': {
 		/** The ID of the site. */
 		site_id: number;
 		/** The ID of the site route. */
@@ -18088,17 +18088,17 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the site. */
 		site_id: number;
 	};
-	'sites.getSiteCertificate': {
+	'sites.getCertificate': {
 		/** The ID of the site. */
 		site_id: number;
 	};
-	'sites.getSiteRoute': {
+	'sites.getRoute': {
 		/** The ID of the site. */
 		site_id: number;
 		/** The ID of the site route. */
 		route_id: string;
 	};
-	'sites.getSiteRoutes': {
+	'sites.listRoutes': {
 		/** The ID of the site. */
 		site_id: number;
 		/** Filter routes by a specified resource type. */
@@ -18108,7 +18108,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of items. */
 		limit?: number;
 	};
-	'sites.getSitesCertificates': {
+	'sites.listCertificates': {
 		/** A comma-separated list that filters certificates by one or more URLs. */
 		"urls:in"?: Array<string>;
 	};
@@ -18128,7 +18128,7 @@ export type BigCommerceOperationInputs = {
 		/** The Fully Qualified URL (including host and scheme) where this site is hosted. All URLs generated for this site will be appended to this. */
 		url?: string;
 	};
-	'sites.updateSiteRoute': {
+	'sites.updateRoute': {
 		/** The ID of the site. */
 		site_id: number;
 		/** The ID of the site route. */
@@ -18140,34 +18140,34 @@ export type BigCommerceOperationInputs = {
 		/** The route template that will be used to generate the URL for the requested resource. Supports several tokens: - `{id}` The **ID** of the requested item. - `{slug}` The **slug** for the requested item (if available). Note: the `slug` value may contain `/` slash. - `{language}` The **language**… */
 		route: string;
 	};
-	'sites.updateSiteRoutes': {
+	'sites.updateRoutes': {
 		/** The ID of the site. */
 		site_id: number;
 		body: Array<BigCommerceManagementSitesV3SiteRouteFullInput>;
 	};
-	'sites.upsertSiteCertificate': {
+	'sites.upsertCertificate': {
 		/** The ID of the site. */
 		site_id: number;
 		/** URL for the site. */
 		url?: string;
 		certificate?: BigCommerceManagementSitesV3CertificateWriteInput;
 	};
-	'store.createStoresMetafields': {
+	'store.createMetafields': {
 		body: Array<BigCommerceManagementStoreInformationV3MetafieldBasePostPutInput>;
 	};
-	'store.deleteStoreMetafield': {
+	'store.deleteMetafield': {
 		/** The ID of the `Metafield`. */
 		metafieldId: number;
 	};
-	'store.deleteStoreMetafields': {
+	'store.deleteManyMetafields': {
 		body: Array<number>;
 	};
-	'store.getStoreInformation': Record<string, never>;
-	'store.getStoreMetafield': {
+	'store.get': Record<string, never>;
+	'store.getMetafield': {
 		/** The ID of the `Metafield`. */
 		metafieldId: number;
 	};
-	'store.getStoreMetafields': {
+	'store.listMetafields': {
 		/** Specifies the page number in a limited (paginated) list of products. */
 		page?: number;
 		/** Controls the number of items per page in a limited (paginated) list of products. */
@@ -18197,7 +18197,7 @@ export type BigCommerceOperationInputs = {
 		/** A cursor indicating where to start retrieving the next page of results. Use this parameter to paginate forward. Not required for the initial request. For subsequent requests, use the start_cursor value returned in meta.cursor_pagination from the previous response. Works with limit, direction,… */
 		after?: string;
 	};
-	'store.getStoreStaffActionLogs': {
+	'store.listStaffActionLogs': {
 		/** Start of the time window, as a Unix timestamp in seconds. Required. */
 		"timestamp:min": number;
 		/** End of the time window, as a Unix timestamp in seconds. Defaults to the current time. Must not precede `timestamp:min`, and the window between the two must not exceed 90 days (7,776,000 seconds). */
@@ -18219,7 +18219,7 @@ export type BigCommerceOperationInputs = {
 		/** The direction in which to sort results. This parameter is case-sensitive. */
 		direction?: "asc" | "desc";
 	};
-	'store.getStoreSystemLogs': {
+	'store.listSystemLogs': {
 		/** Query parameter that lets you return the number of results displayed per page. */
 		limit?: number;
 		/** Query parameter that lets you specify the starting page in which results are returned. */
@@ -18245,7 +18245,7 @@ export type BigCommerceOperationInputs = {
 		/** The direction in which to sort results. Defaults to ascending (`asc`). This parameter is case-sensitive. */
 		direction?: "asc" | "desc";
 	};
-	'store.updateStoreMetafield': {
+	'store.updateMetafield': {
 		/** The ID of the `Metafield`. */
 		metafieldId: number;
 		/** Determines the visibility and writeability of the field by other API consumers. | Value | Description | | :--- | :--- | | `app_only` | Private to the app that owns the field. | | `read` | Visible to other API consumers. | | `write` | Open for reading and writing by other API consumers. | |… */
@@ -18259,7 +18259,7 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'store.updateStoreMetafields': {
+	'store.updateMetafields': {
 		body: Array<BigCommerceManagementStoreInformationV3MetafieldBasePostPutInput & {
 			/** The ID of metafield to update. */
 			id: number;
@@ -18277,7 +18277,7 @@ export type BigCommerceOperationInputs = {
 		/** A CSV file containing a list of Redirects to be imported. The headers must be defined as follows: `Domain,Old Path,Manual URL/Path,Dynamic Target Type,Dynamic Target ID` Not every line will have a value for every column. */
 		import_file: FileInput;
 	};
-	'storefront.deleteCustomTemplateAssociations': {
+	'storefront.deleteManyCustomTemplateAssociations': {
 		/** A comma-separated string that specifies a list of association IDs to delete. */
 		"id:in"?: Array<number>;
 		/** Return results or act upon only template associations in the specified channel. */
@@ -18287,13 +18287,13 @@ export type BigCommerceOperationInputs = {
 		/** A comma-separated list of entity IDs to return or act upon. Must be used together with the `type` filter. Currently, all supported entities have integer-type IDs. */
 		"entity_id:in"?: Array<number>;
 	};
-	'storefront.deleteRedirects': {
+	'storefront.deleteManyRedirects': {
 		/** A comma-separated list of redirect IDs to delete explicitly. */
 		"id:in": Array<number>;
 		/** To delete all redirects for a given site, provide the site ID. */
 		site_id?: number;
 	};
-	'storefront.getCustomTemplateAssociations': {
+	'storefront.listCustomTemplateAssociations': {
 		/** Return results or act upon only template associations in the specified channel. */
 		channel_id?: number;
 		/** A comma-separated list of entity IDs to return or act upon. Must be used together with the `type` filter. Currently, all supported entities have integer-type IDs. */
@@ -18311,15 +18311,15 @@ export type BigCommerceOperationInputs = {
 		/** The import-export job identifier. */
 		uuid: string;
 	};
-	'storefront.getRedirectExportEvents': {
+	'storefront.listRedirectExportEvents': {
 		/** The import-export job identifier. */
 		uuid: string;
 	};
-	'storefront.getRedirectImportEvents': {
+	'storefront.listRedirectImportEvents': {
 		/** The import-export job identifier. */
 		uuid: string;
 	};
-	'storefront.getRedirectImportExportJobs': {
+	'storefront.listRedirectImportExportJobs': {
 		/** Filters results by redirect import-export job ID. */
 		id?: string;
 		/** Filters results by the type of the redirect import-export job. */
@@ -18331,7 +18331,7 @@ export type BigCommerceOperationInputs = {
 		/** Specifies the page number to return when the number of items returned exceeds the page limit. Used to paginate large collections. */
 		page?: number;
 	};
-	'storefront.getRedirects': {
+	'storefront.listRedirects': {
 		/** Filters items by site ID. */
 		site_id?: number;
 		/** Filters items by redirect ID. Also accepts comma-separated values to filter for multiple redirects. */
@@ -18359,7 +18359,7 @@ export type BigCommerceOperationInputs = {
 	'storefront.upsertRedirects': {
 		body: Array<BigCommerceContentRedirectsV3301RedirectUpsertInput>;
 	};
-	'storefrontTokens.createPrivateToken': {
+	'storefrontTokens.createPrivate': {
 		/** Unix timestamp (UTC time) defining when the token should expire. Supports seconds, but does not support milliseconds, microseconds, or nanoseconds. */
 		expires_at: number;
 		/** Optional label for the token. Surfaced by the list endpoints to help you identify tokens. Trimmed server-side and never included in the JWT. Must not contain 4-byte characters such as emoji. */
@@ -18371,7 +18371,7 @@ export type BigCommerceOperationInputs = {
 		/** Access scope identifiers. Required for private tokens. Include all scopes required by the GraphQL fields you need. */
 		scopes: Array<"Unauthenticated" | "Customer" | "B2B">;
 	};
-	'storefrontTokens.createToken': {
+	'storefrontTokens.create': {
 		/** List of allowed domains for Cross-Origin Request Sharing. Currently accepts a maximum of two domains per created token. */
 		allowed_cors_origins?: Array<string>;
 		/** Unix timestamp (UTC time) defining when the token should expire. Supports seconds, but does not support milliseconds, microseconds, or nanoseconds. */
@@ -18383,7 +18383,7 @@ export type BigCommerceOperationInputs = {
 		/** Channel ID that is valid for the requested token. Use this field to enter a single channel ID. We support this field for backwards compatibility, but `channel_ids` is preferred. One of `channel_id` or `channel_ids` is required; including neither returns an error, and including both results in… */
 		channel_id?: number;
 	};
-	'storefrontTokens.createTokenWithCustomerImpersonation': {
+	'storefrontTokens.createCustomerImpersonation': {
 		/** Unix timestamp (UTC time) defining when the token should expire. Supports seconds, but does not support milliseconds, microseconds, or nanoseconds. */
 		expires_at: number;
 		/** Optional label for the token. Surfaced by the list endpoints to help you identify tokens. Trimmed server-side and never included in the JWT. Must not contain 4-byte characters such as emoji. */
@@ -18393,7 +18393,7 @@ export type BigCommerceOperationInputs = {
 		/** Channel ID that is valid for the requested token. Use this field to enter a single channel ID. We support this field for backwards compatibility, but `channel_ids` is preferred. One of `channel_id` or `channel_ids` is required; including neither returns an error, and including both results in… */
 		channel_id?: number;
 	};
-	'storefrontTokens.listCustomerImpersonationTokens': {
+	'storefrontTokens.listCustomerImpersonation': {
 		/** The page of results to return. */
 		page?: number;
 		/** The number of results to return per page. Values above 250 are capped at 250. */
@@ -18403,7 +18403,7 @@ export type BigCommerceOperationInputs = {
 		/** The direction to sort the results by. */
 		direction?: "asc" | "desc";
 	};
-	'storefrontTokens.listPrivateTokens': {
+	'storefrontTokens.listPrivate': {
 		/** The page of results to return. */
 		page?: number;
 		/** The number of results to return per page. Values above 250 are capped at 250. */
@@ -18413,7 +18413,7 @@ export type BigCommerceOperationInputs = {
 		/** The direction to sort the results by. */
 		direction?: "asc" | "desc";
 	};
-	'storefrontTokens.listTokens': {
+	'storefrontTokens.list': {
 		/** The page of results to return. */
 		page?: number;
 		/** The number of results to return per page. Values above 250 are capped at 250. */
@@ -18423,103 +18423,103 @@ export type BigCommerceOperationInputs = {
 		/** The direction to sort the results by. */
 		direction?: "asc" | "desc";
 	};
-	'storefrontTokens.revokeAllCustomerImpersonationTokens': Record<string, never>;
-	'storefrontTokens.revokeAllPrivateTokens': Record<string, never>;
-	'storefrontTokens.revokeAllTokens': Record<string, never>;
-	'storefrontTokens.revokeCustomerImpersonationTokenByJti': {
+	'storefrontTokens.revokeAllCustomerImpersonation': Record<string, never>;
+	'storefrontTokens.revokeAllPrivate': Record<string, never>;
+	'storefrontTokens.revokeAll': Record<string, never>;
+	'storefrontTokens.revokeCustomerImpersonationByJti': {
 		/** Unique identifier (the JWT `jti` claim) of the token to revoke. */
 		jti: string;
 	};
-	'storefrontTokens.revokePrivateTokenByJti': {
+	'storefrontTokens.revokePrivateByJti': {
 		/** Unique identifier (the JWT `jti` claim) of the token to revoke. */
 		jti: string;
 	};
-	'storefrontTokens.revokeToken': {
+	'storefrontTokens.revoke': {
 		/** An existing JWT token that you want to revoke. */
 		storefrontApiToken?: string;
 	};
-	'storefrontTokens.revokeTokenByJti': {
+	'storefrontTokens.revokeByJti': {
 		/** Unique identifier (the JWT `jti` claim) of the token to revoke. */
 		jti: string;
 	};
-	'summary.getCatalogSummary': Record<string, never>;
+	'summary.getCatalog': Record<string, never>;
 	'tax.createClasses': {
 		body: BigCommerceManagementTaxClassesV3TaxClassCreateBatchInput;
 	};
-	'tax.createTaxProperties': {
+	'tax.createProperties': {
 		body: Array<BigCommerceManagementTaxPropertiesV3PropertyPOSTInput>;
 	};
-	'tax.createTaxRates': {
+	'tax.createRates': {
 		body: Array<BigCommerceManagementTaxRatesZonesV3TaxRatePOSTInput>;
 	};
-	'tax.createTaxZones': {
+	'tax.createZones': {
 		body: Array<BigCommerceManagementTaxRatesZonesV3TaxZonePOSTInput>;
 	};
 	'tax.deleteManyClasses': {
 		/** Comma-separated list of tax class IDs to delete (e.g., `1,2,3`). */
 		"id:in": string;
 	};
-	'tax.deleteProductTaxProperties': {
+	'tax.deleteManyProductProperties': {
 		/** ID of product. To target multiple products, provide a comma-separated list of IDs such as `12,34,56`. */
 		"product_id:in": Array<number>;
 	};
-	'tax.deleteTaxCustomers': {
+	'tax.deleteManyCustomers': {
 		/** ID of customer. To target multiple customers, provide a comma-separated list of IDs such as `12,34,56`. */
 		"customer_id:in"?: Array<number>;
 	};
-	'tax.deleteTaxProperties': {
+	'tax.deleteManyProperties': {
 		/** ID of tax property. To target multiple tax properties, provide a comma-separated list of IDs such as `12,34,56`. */
 		"id:in": Array<number>;
 	};
-	'tax.deleteTaxRates': {
+	'tax.deleteManyRates': {
 		/** Filter by tax rate `id`. Use a comma-separated CSV string of IDs for multiple tax rates. For example, `5` or `12,34,56`. */
 		"id:in"?: Array<number>;
 	};
-	'tax.deleteTaxZones': {
+	'tax.deleteManyZones': {
 		/** Filter by tax zone `id`. Use a comma-separated CSV string of IDs for multiple tax zones. For example, `5` or `12,34,56`. */
 		"id:in"?: Array<number>;
 	};
-	'tax.getProductsTaxProperties': {
+	'tax.listProductsProperties': {
 		/** ID of product. To target multiple products, provide a comma-separated list of IDs such as `12,34,56`. */
 		"product_id:in": Array<number>;
 	};
-	'tax.getTaxCustomers': {
+	'tax.listCustomers': {
 		/** ID of customer. To target multiple customers, provide a comma-separated list of IDs such as `12,34,56`. */
 		"customer_id:in"?: Array<number>;
 	};
-	'tax.getTaxProperties': {
+	'tax.listProperties': {
 		/** ID of tax property. To target multiple tax properties, provide a comma-separated list of IDs such as `12,34,56`. */
 		"id:in"?: Array<number>;
 		/** Filter result by the type of tax property. To target multiple types, provide a comma-separated list of types such as `customer,product`. */
 		"type:in"?: Array<string>;
 	};
-	'tax.getTaxRates': {
+	'tax.listRates': {
 		/** Filter by tax rate `id`. Use a comma-separated CSV string of IDs for multiple tax rates. For example, `5` or `12,34,56`. */
 		"id:in"?: Array<number>;
 		/** Filter by tax zone `id`. Use a comma-separated CSV string of IDs for multiple tax zones. For example, `5` or `12,34,56`. */
 		"tax_zone_id:in"?: Array<number>;
 	};
-	'tax.getTaxSettings': Record<string, never>;
-	'tax.getTaxZones': {
+	'tax.getSettings': Record<string, never>;
+	'tax.listZones': {
 		/** Filter by tax zone `id`. Use a comma-separated CSV string of IDs for multiple tax zones. For example, `5` or `12,34,56`. */
 		"id:in"?: Array<number>;
 	};
 	'tax.updateClasses': {
 		body: BigCommerceManagementTaxClassesV3TaxClassUpdateBatchInput;
 	};
-	'tax.updateProductTaxProperties': {
+	'tax.updateProductProperties': {
 		body: Array<BigCommerceManagementTaxPropertiesV3ProductTaxPropertyInput>;
 	};
-	'tax.updateTaxCustomers': {
+	'tax.updateCustomers': {
 		body: Array<BigCommerceManagementTaxCustomersV3TaxCustomerInput>;
 	};
-	'tax.updateTaxProperties': {
+	'tax.updateProperties': {
 		body: Array<BigCommerceManagementTaxPropertiesV3PropertyPUTInput>;
 	};
-	'tax.updateTaxRates': {
+	'tax.updateRates': {
 		body: Array<BigCommerceManagementTaxRatesZonesV3TaxRatePUTInput>;
 	};
-	'tax.updateTaxSettings': {
+	'tax.updateSettings': {
 		/** Whether prices entered on this store include a tax component or not. */
 		tax_entered_with_prices?: boolean;
 		/** Settings that describe how prices display at the global level. */
@@ -18544,13 +18544,13 @@ export type BigCommerceOperationInputs = {
 		/** This setting affects the rounding behavior of tax amounts calculated by the basic tax provider. The NO_ROUNDING option offers a high accuracy total tax amount for orders. The RATE_RESULT_ROUNDING option means every resulting tax rate amount has been rounded based on the active currency's… */
 		rounding_strategy?: "NO_ROUNDING" | "RATE_RESULT_ROUNDING" | "UNIT_LEVEL_ROUNDING";
 	};
-	'tax.updateTaxZones': {
+	'tax.updateZones': {
 		body: Array<BigCommerceManagementTaxRatesZonesV3TaxZonePUTInput>;
 	};
 	'tax.zoneCheck': {
 		body: Array<BigCommerceManagementTaxZoneCheckV3ZoneCheckInput>;
 	};
-	'taxClasses.getTaxClass': {
+	'taxClasses.get': {
 		/** ID of the tax class. */
 		id: number;
 	};
@@ -18563,26 +18563,26 @@ export type BigCommerceOperationInputs = {
 		/** Which configuration to use. */
 		which?: "original" | "last_activated" | "last_created";
 	};
-	'themes.deleteStoreTheme': {
+	'themes.deleteStore': {
 		/** The theme identifier. */
 		uuid: string;
 	};
-	'themes.downloadStoreTheme': {
+	'themes.downloadStore': {
 		/** The theme identifier. */
 		uuid: string;
 		/** Which revision to use. */
 		which?: "original" | "last_activated" | "last_created";
 	};
-	'themes.getStoreTheme': {
+	'themes.get': {
 		/** The theme identifier. */
 		uuid: string;
 	};
-	'themes.getStoreThemeJob': {
+	'themes.getStoreJob': {
 		/** The job identifier. */
 		job_id: string;
 	};
-	'themes.getStoreThemes': Record<string, never>;
-	'themes.getThemeConfiguration': {
+	'themes.list': Record<string, never>;
+	'themes.getConfiguration': {
 		/** The theme identifier. */
 		uuid: string;
 		/** Filter configurations by passing a comma-separated list of configuration UUIDs. */
@@ -18596,7 +18596,7 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of products. */
 		limit?: number;
 	};
-	'themes.getThemeCustomTemplates': {
+	'themes.getCustomTemplates': {
 		/** The UUID of the theme version. */
 		version_uuid: string;
 	};
@@ -18604,7 +18604,7 @@ export type BigCommerceOperationInputs = {
 		/** The file. */
 		file: FileInput;
 	};
-	'themes.validateThemeConfiguration': {
+	'themes.validateConfiguration': {
 		/** The theme identifier. */
 		uuid: string;
 		/** The Variation to which the Configuration belongs. */
@@ -18616,11 +18616,11 @@ export type BigCommerceOperationInputs = {
 	'trees.createCategories': {
 		body: BigCommerceCatalogCategoryTreesCategoryTreesV3CreateCategoriesInput;
 	};
-	'trees.deleteCategoryTrees': {
+	'trees.deleteCategory': {
 		/** Filter by supplying a comma-separated list of category tree IDs. */
 		"id:in"?: Array<number>;
 	};
-	'trees.deleteTreeCategories': {
+	'trees.deleteManyCategories': {
 		/** Filter using a comma-separated list of one or more category UUIDs. To use category IDs, use the `category_id:in` parameter. */
 		"category_uuid:in"?: Array<string>;
 		/** Filter using a comma-separated list of one or more category IDs. To use category UUIDs, use the `category_uuid:in` parameter. */
@@ -18630,7 +18630,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter results to those whose parent ID is in this list. */
 		"parent_id:in"?: Array<number>;
 	};
-	'trees.getAllCategories': {
+	'trees.listAllCategories': {
 		/** Filter using a comma-separated list of one or more category UUIDs. To use category IDs, use the `category_id:in` parameter. */
 		"category_uuid:in"?: Array<string>;
 		/** Filter using a comma-separated list to exclude one or more category UUIDs. To exclude using category IDs, use the `category_id:not_in` parameter. */
@@ -18668,13 +18668,13 @@ export type BigCommerceOperationInputs = {
 		/** Controls the number of items per page in a limited (paginated) list of products. */
 		limit?: number;
 	};
-	'trees.getCategoryTree': {
+	'trees.getHierarchy': {
 		/** The ID of the category tree. */
 		tree_id: number;
 		/** Max depth for a tree of categories. */
 		depth?: number;
 	};
-	'trees.getCategoryTrees': {
+	'trees.list': {
 		/** Filter by supplying a comma-separated list of category tree IDs. */
 		"id:in"?: Array<number>;
 		/** Filter by supplying a comma-separated list of channel IDs. */
@@ -18683,19 +18683,19 @@ export type BigCommerceOperationInputs = {
 	'trees.updateCategories': {
 		body: BigCommerceCatalogCategoryTreesCategoryTreesV3UpdateCategoriesInput;
 	};
-	'trees.upsertCategoryTrees': {
+	'trees.upsertCategory': {
 		body: BigCommerceCatalogCategoryTreesCategoryTreesV3CategoryTreeListRequestInput;
 	};
-	'variants.createVariantsMetafields': {
+	'variants.createMetafields': {
 		body: Array<BigCommerceCatalogProductVariantsProductVariantsV3MetafieldBasePostInput & {
 			/** The ID for the product variant with which the metafield is associated. */
 			resource_id: number;
 		}>;
 	};
-	'variants.deleteVariantsMetafields': {
+	'variants.deleteManyMetafields': {
 		body: Array<number>;
 	};
-	'variants.getVariantsMetafields': {
+	'variants.listMetafields': {
 		/** A comma-separated list of entity ID values that filter results to metafields that belong to one of the matching entities. */
 		"resource_id:in"?: string;
 		/** Specifies the page number in a limited (paginated) list of products. */
@@ -18741,7 +18741,7 @@ export type BigCommerceOperationInputs = {
 		/** A comma-separated list of IDs of products you want to request. For example, `?product_id:in=77,80,81`. */
 		"product_id:in"?: Array<number>;
 	};
-	'variants.updateVariantsBatch': {
+	'variants.updateBatch': {
 		body: Array<{
 			/** The cost price of the variant. It is not affected by Price List prices. This value displays as null in the control panel when `cost_price` equals zero. */
 			cost_price?: number;
@@ -18779,7 +18779,7 @@ export type BigCommerceOperationInputs = {
 			id?: number;
 		}>;
 	};
-	'variants.updateVariantsMetafields': {
+	'variants.updateMetafields': {
 		body: Array<BigCommerceCatalogProductVariantsProductVariantsV3MetafieldBasePutInput & {
 			/** The ID of metafield to update. */
 			id: number;
@@ -18834,7 +18834,7 @@ export type BigCommerceOperationInputs = {
 	'webhooks.updateHooksAdmin': {
 		emails?: Array<string>;
 	};
-	'wishlists.addWishlistItem': {
+	'wishlists.addItem': {
 		/** ID of the Wishlist. */
 		wishlist_id: number;
 		items?: Array<{
@@ -18861,7 +18861,7 @@ export type BigCommerceOperationInputs = {
 		/** ID of the Wishlist. */
 		wishlist_id: number;
 	};
-	'wishlists.deleteWishlistItem': {
+	'wishlists.deleteItem': {
 		/** ID of the Wishlist. */
 		wishlist_id: number;
 		/** The ID of the wishlist item. */
@@ -18905,10 +18905,10 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementAbandonedCartsV3AbandonedCartInfoFull | null;
 		meta?: BigCommerceManagementAbandonedCartsV3MetaEmptyFull | null;
 	};
-	'abandonedCarts.getChannelAbandonedCartSettings': BigCommerceManagementAbandonedCartsV3ChannelAbandonedCartSettingsResponse;
-	'abandonedCarts.getGlobalAbandonedCartSettings': BigCommerceManagementAbandonedCartsV3GlobalAbandonedCartSettingsResponse;
-	'abandonedCarts.updateChannelAbandonedCartSettings': BigCommerceManagementAbandonedCartsV3ChannelAbandonedCartSettingsResponse;
-	'abandonedCarts.updateGlobalAbandonedCartSettings': BigCommerceManagementAbandonedCartsV3GlobalAbandonedCartSettingsResponse;
+	'abandonedCarts.getChannelSettings': BigCommerceManagementAbandonedCartsV3ChannelAbandonedCartSettingsResponse;
+	'abandonedCarts.getGlobalSettings': BigCommerceManagementAbandonedCartsV3GlobalAbandonedCartSettingsResponse;
+	'abandonedCarts.updateChannelSettings': BigCommerceManagementAbandonedCartsV3ChannelAbandonedCartSettingsResponse;
+	'abandonedCarts.updateGlobalSettings': BigCommerceManagementAbandonedCartsV3GlobalAbandonedCartSettingsResponse;
 	'banners.create': BigCommerceContentMarketingV2BannerFull;
 	'banners.delete': {
 		/** BigCommerce accepted the call; it answered with no body. */
@@ -18919,25 +18919,25 @@ export type BigCommerceOperationOutputs = {
 		success: true;
 	};
 	'banners.get': BigCommerceContentMarketingV2BannerFull;
-	'banners.getBannersCount': {
+	'banners.count': {
 		count?: number | null;
 	};
 	'banners.list': Array<BigCommerceContentMarketingV2BannerFull>;
 	'banners.update': BigCommerceContentMarketingV2BannerFull;
-	'blog.createBlogPosts': (BigCommerceContentStoreContentV2BlogPostBaseRes | Record<string, BigCommerceJsonValue>);
-	'blog.deleteBlogPost': {
+	'blog.createPosts': (BigCommerceContentStoreContentV2BlogPostBaseRes | Record<string, BigCommerceJsonValue>);
+	'blog.deletePost': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'blog.deleteBlogPosts': {
+	'blog.deleteAllPosts': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'blog.getBlogPost': BigCommerceContentStoreContentV2BlogPostFull;
-	'blog.getBlogPosts': Array<BigCommerceContentStoreContentV2BlogPostFull>;
-	'blog.getBlogPostsCount': BigCommerceContentStoreContentV2CountResponse;
-	'blog.getBlogTags': Array<BigCommerceContentStoreContentV2BlogTags>;
-	'blog.updateBlogPost': (BigCommerceContentStoreContentV2BlogPostBaseRes | Record<string, BigCommerceJsonValue>);
+	'blog.getPost': BigCommerceContentStoreContentV2BlogPostFull;
+	'blog.listPosts': Array<BigCommerceContentStoreContentV2BlogPostFull>;
+	'blog.countPosts': BigCommerceContentStoreContentV2CountResponse;
+	'blog.listTags': Array<BigCommerceContentStoreContentV2BlogTags>;
+	'blog.updatePost': (BigCommerceContentStoreContentV2BlogPostBaseRes | Record<string, BigCommerceJsonValue>);
 	'brands.create': ({
 		/** Common Brand properties. */
 		data?: {
@@ -18969,31 +18969,31 @@ export type BigCommerceOperationOutputs = {
 		errors?: BigCommerceCatalogBrandsBrandsV3Error | null;
 		meta?: BigCommerceCatalogBrandsBrandsV3WriteCollectionSuccessMeta | null;
 	});
-	'brands.createBrandImage': {
+	'brands.createImage': {
 		data?: {
 			image_url?: string | null;
 		} | null;
 		meta?: BigCommerceCatalogBrandsBrandsV3MetaEmptyFull | null;
 	};
-	'brands.createBrandMetafield': {
+	'brands.createMetafield': {
 		data?: BigCommerceCatalogBrandsBrandsV3MetafieldFull | null;
 		/** Empty meta object; may be used later. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'brands.createBrandsMetafields': BigCommerceCatalogBrandsBrandsV3MetaFieldCollectionResponsePOSTPUT;
+	'brands.createMetafields': BigCommerceCatalogBrandsBrandsV3MetaFieldCollectionResponsePOSTPUT;
 	'brands.delete': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'brands.deleteBrandImage': {
+	'brands.deleteImage': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'brands.deleteBrandMetafield': {
+	'brands.deleteMetafield': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'brands.deleteBrandsMetafields': BigCommerceCatalogBrandsBrandsV3MetaFieldCollectionDeleteResponseSuccess;
+	'brands.deleteManyMetafields': BigCommerceCatalogBrandsBrandsV3MetaFieldCollectionDeleteResponseSuccess;
 	'brands.deleteMany': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -19006,15 +19006,15 @@ export type BigCommerceOperationOutputs = {
 		errors?: BigCommerceCatalogBrandsBrandsV3Error | null;
 		meta?: BigCommerceCatalogBrandsBrandsV3WriteCollectionSuccessMeta | null;
 	});
-	'brands.getBrandMetafield': {
+	'brands.getMetafield': {
 		data?: BigCommerceCatalogBrandsBrandsV3MetafieldFull | null;
 		meta?: BigCommerceCatalogBrandsBrandsV3MetaEmptyFull | null;
 	};
-	'brands.getBrandMetafields': {
+	'brands.listMetafields': {
 		data?: Array<BigCommerceCatalogBrandsBrandsV3MetafieldFull> | null;
 		meta?: BigCommerceCatalogBrandsBrandsV3MetaCollectionFull | null;
 	};
-	'brands.getBrandsMetafields': BigCommerceCatalogBrandsBrandsV3MetaFieldCollectionResponse;
+	'brands.listAllMetafields': BigCommerceCatalogBrandsBrandsV3MetaFieldCollectionResponse;
 	'brands.list': {
 		data?: Array<BigCommerceCatalogBrandsBrandsV3BrandFull> | null;
 		meta?: BigCommerceCatalogBrandsBrandsV3MetaCollectionFull | null;
@@ -19050,12 +19050,12 @@ export type BigCommerceOperationOutputs = {
 		errors?: BigCommerceCatalogBrandsBrandsV3Error | null;
 		meta?: BigCommerceCatalogBrandsBrandsV3WriteCollectionSuccessMeta | null;
 	});
-	'brands.updateBrandMetafield': {
+	'brands.updateMetafield': {
 		data?: BigCommerceCatalogBrandsBrandsV3MetafieldFull | null;
 		meta?: BigCommerceCatalogBrandsBrandsV3MetaEmptyFull | null;
 	};
-	'brands.updateBrandsMetafields': BigCommerceCatalogBrandsBrandsV3MetaFieldCollectionResponsePOSTPUT;
-	'carts.addCartLineItems': {
+	'brands.updateMetafields': BigCommerceCatalogBrandsBrandsV3MetaFieldCollectionResponsePOSTPUT;
+	'carts.addLineItems': {
 		data?: BigCommerceManagementCartsV3CartFull | null;
 		meta?: BigCommerceManagementCartsV3MetaCollectionOpen | null;
 	};
@@ -19063,8 +19063,8 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementCartsV3CartFull | null;
 		meta?: BigCommerceManagementCartsV3MetaCollectionOpen | null;
 	};
-	'carts.createCartMetafield': BigCommerceManagementCartsV3MetaFieldCollectionResponse;
-	'carts.createCartRedirectURL': {
+	'carts.createMetafield': BigCommerceManagementCartsV3MetaFieldCollectionResponse;
+	'carts.createRedirectUrl': {
 		data?: {
 			cart_url?: string | null;
 			checkout_url?: string | null;
@@ -19072,124 +19072,124 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceManagementCartsV3MetaCollectionOpen | null;
 	};
-	'carts.createCartsMetafields': BigCommerceManagementCartsV3MetaFieldCollectionResponseBatchPOSTPUT;
+	'carts.createMetafields': BigCommerceManagementCartsV3MetaFieldCollectionResponseBatchPOSTPUT;
 	'carts.delete': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'carts.deleteCartLineItem': (BigCommerceManagementCartsV3CartFull) | { /** BigCommerce accepted the call; it answered with no body. */ success: true; };
-	'carts.deleteCartMetafield': {
+	'carts.deleteLineItem': (BigCommerceManagementCartsV3CartFull) | { /** BigCommerce accepted the call; it answered with no body. */ success: true; };
+	'carts.deleteMetafield': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'carts.deleteCartsMetafields': BigCommerceManagementCartsV3MetaFieldCollectionDeleteResponseSuccess;
+	'carts.deleteManyMetafields': BigCommerceManagementCartsV3MetaFieldCollectionDeleteResponseSuccess;
 	'carts.get': {
 		data?: BigCommerceManagementCartsV3CartFull | null;
 		meta?: BigCommerceManagementCartsV3MetaCollectionOpen | null;
 	};
-	'carts.getCartMetafield': BigCommerceManagementCartsV3MetafieldResponse;
-	'carts.getCartMetafields': BigCommerceManagementCartsV3MetafieldResponse;
-	'carts.getCartsMetafields': BigCommerceManagementCartsV3MetaFieldCollectionResponseBatch;
-	'carts.getChannelCartSettings': BigCommerceManagementCartsV3ChannelCartSettingsResponse;
-	'carts.getGlobalCartSettings': BigCommerceManagementCartsV3GlobalCartSettingsResponse;
+	'carts.getMetafield': BigCommerceManagementCartsV3MetafieldResponse;
+	'carts.listMetafields': BigCommerceManagementCartsV3MetafieldResponse;
+	'carts.listAllMetafields': BigCommerceManagementCartsV3MetaFieldCollectionResponseBatch;
+	'carts.getChannelSettings': BigCommerceManagementCartsV3ChannelCartSettingsResponse;
+	'carts.getGlobalSettings': BigCommerceManagementCartsV3GlobalCartSettingsResponse;
 	'carts.update': {
 		data?: BigCommerceManagementCartsV3CartFull | null;
 		meta?: BigCommerceManagementCartsV3MetaCollectionOpen | null;
 	};
-	'carts.updateCartLineItem': {
+	'carts.updateLineItem': {
 		data?: BigCommerceManagementCartsV3CartFull | null;
 		meta?: BigCommerceManagementCartsV3MetaCollectionOpen | null;
 	};
-	'carts.updateCartMetafield': BigCommerceManagementCartsV3MetaFieldCollectionResponse;
-	'carts.updateCartsMetafields': BigCommerceManagementCartsV3MetaFieldCollectionResponseBatchPOSTPUT;
-	'carts.updateChannelCartSettings': BigCommerceManagementCartsV3ChannelCartSettingsResponse;
-	'carts.updateGlobalCartSettings': BigCommerceManagementCartsV3GlobalCartSettingsResponse;
-	'categories.createCategoriesMetafields': BigCommerceCatalogCategoriesCategoriesV3MetaFieldCollectionResponsePOSTPUT;
-	'categories.createCategoryImage': {
+	'carts.updateMetafield': BigCommerceManagementCartsV3MetaFieldCollectionResponse;
+	'carts.updateMetafields': BigCommerceManagementCartsV3MetaFieldCollectionResponseBatchPOSTPUT;
+	'carts.updateChannelSettings': BigCommerceManagementCartsV3ChannelCartSettingsResponse;
+	'carts.updateGlobalSettings': BigCommerceManagementCartsV3GlobalCartSettingsResponse;
+	'categories.createMetafields': BigCommerceCatalogCategoriesCategoriesV3MetaFieldCollectionResponsePOSTPUT;
+	'categories.createImage': {
 		data?: {
 			image_url?: string | null;
 		} | null;
 		meta?: BigCommerceCatalogCategoriesCategoriesV3MetaEmptyFull | null;
 	};
-	'categories.createCategoryMetafield': {
+	'categories.createMetafield': {
 		data?: BigCommerceCatalogCategoriesCategoriesV3MetafieldFull | null;
 		meta?: BigCommerceCatalogCategoriesCategoriesV3MetaEmptyFull | null;
 	};
-	'categories.deleteCategoriesMetafields': BigCommerceCatalogCategoriesCategoriesV3MetaFieldCollectionDeleteResponseSuccess;
-	'categories.deleteCategoryImage': {
+	'categories.deleteManyMetafields': BigCommerceCatalogCategoriesCategoriesV3MetaFieldCollectionDeleteResponseSuccess;
+	'categories.deleteImage': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'categories.deleteCategoryMetafield': {
+	'categories.deleteMetafield': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'categories.getCategoriesMetafields': BigCommerceCatalogCategoriesCategoriesV3MetaFieldCollectionResponse;
-	'categories.getCategoryMetafield': {
+	'categories.listAllMetafields': BigCommerceCatalogCategoriesCategoriesV3MetaFieldCollectionResponse;
+	'categories.getMetafield': {
 		data?: BigCommerceCatalogCategoriesCategoriesV3MetafieldFull | null;
 		meta?: BigCommerceCatalogCategoriesCategoriesV3MetaEmptyFull | null;
 	};
-	'categories.getCategoryMetafields': {
+	'categories.listMetafields': {
 		data?: Array<BigCommerceCatalogCategoriesCategoriesV3MetafieldFull> | null;
 		meta?: BigCommerceCatalogCategoriesCategoriesV3MetaCollectionFull | null;
 	};
-	'categories.getCategorySortOrders': {
+	'categories.listSortOrders': {
 		data?: Array<BigCommerceCatalogCategoriesCategoriesV3ProductSortOrder> | null;
 		meta?: BigCommerceCatalogCategoriesCategoriesV3MetaCollectionFull | null;
 	};
-	'categories.updateCategoriesMetafields': BigCommerceCatalogCategoriesCategoriesV3MetaFieldCollectionResponsePOSTPUT;
-	'categories.updateCategoryMetafield': {
+	'categories.updateMetafields': BigCommerceCatalogCategoriesCategoriesV3MetaFieldCollectionResponsePOSTPUT;
+	'categories.updateMetafield': {
 		data?: BigCommerceCatalogCategoriesCategoriesV3MetafieldFull | null;
 		meta?: BigCommerceCatalogCategoriesCategoriesV3MetaEmptyFull | null;
 	};
-	'categories.updateCategorySortOrders': Array<BigCommerceCatalogCategoriesCategoriesV3ProductSortOrder>;
+	'categories.updateSortOrders': Array<BigCommerceCatalogCategoriesCategoriesV3ProductSortOrder>;
 	'channels.create': {
 		data?: BigCommerceManagementChannelsV3ChannelWithoutCurrencies | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.createChannelListings': {
+	'channels.createListings': {
 		data?: Array<BigCommerceManagementChannelsV3Listing> | null;
 		meta?: BigCommerceManagementChannelsV3MetaWithPartialPagination | null;
 	};
-	'channels.createChannelMenus': {
+	'channels.createMenus': {
 		data?: {
 			bigcommerce_protected_app_sections?: BigCommerceManagementChannelsV3BigCommerceProtectedAppSections | null;
 			custom_app_sections?: BigCommerceManagementChannelsV3CustomAppSections | null;
 		} | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.createChannelMetafield': {
+	'channels.createMetafield': {
 		data?: BigCommerceManagementChannelsV3Metafield | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.createChannelSite': {
+	'channels.createSite': {
 		data?: BigCommerceManagementChannelsV3Site | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.createChannelsMetafields': BigCommerceManagementChannelsV3MetaFieldCollectionResponsePOSTPUT;
-	'channels.createMultipleChannelsCurrencyAssignments': {
+	'channels.createMetafields': BigCommerceManagementChannelsV3MetaFieldCollectionResponsePOSTPUT;
+	'channels.createMultipleCurrencyAssignments': {
 		data?: Array<BigCommerceManagementChannelsV3CurrencyNotRequiredWithChannelId> | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.createSingleChannelCurrencyAssignments': {
+	'channels.createSingleCurrencyAssignments': {
 		data?: BigCommerceManagementChannelsV3CurrencyNotRequiredWithChannelId | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.deleteChannelMenus': {
+	'channels.deleteMenus': {
 		data?: number | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.deleteChannelMetafield': {
+	'channels.deleteMetafield': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.deleteChannelSite': Record<string, BigCommerceJsonValue>;
-	'channels.deleteChannelsMetafields': BigCommerceManagementChannelsV3MetaFieldCollectionDeleteResponseSuccess;
+	'channels.deleteSite': Record<string, BigCommerceJsonValue>;
+	'channels.deleteManyMetafields': BigCommerceManagementChannelsV3MetaFieldCollectionDeleteResponseSuccess;
 	'channels.deleteCheckoutUrl': {
 		data?: Record<string, BigCommerceJsonValue> | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.deleteSingleChannelCurrencyAssignments': {
+	'channels.deleteManySingleCurrencyAssignments': {
 		data?: BigCommerceManagementChannelsV3ChannelId | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
@@ -19197,44 +19197,44 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementChannelsV3ChannelWithCurrencies | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.getAllCurrencyAssignments': {
+	'channels.listAllCurrencyAssignments': {
 		data?: Array<BigCommerceManagementChannelsV3CurrencyNotRequiredWithChannelId> | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.getChannelActiveTheme': {
+	'channels.getActiveTheme': {
 		data?: BigCommerceManagementChannelsV3ActiveTheme | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.getChannelListing': {
+	'channels.getListing': {
 		data?: BigCommerceManagementChannelsV3Listing | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.getChannelListings': {
+	'channels.listListings': {
 		data?: Array<BigCommerceManagementChannelsV3Listing> | null;
 		meta?: BigCommerceManagementChannelsV3MetaWithPartialPagination | null;
 	};
-	'channels.getChannelMenus': {
+	'channels.getMenus': {
 		data?: {
 			bigcommerce_protected_app_sections?: BigCommerceManagementChannelsV3BigCommerceProtectedAppSections | null;
 			custom_app_sections?: BigCommerceManagementChannelsV3CustomAppSections | null;
 		} | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.getChannelMetafield': {
+	'channels.getMetafield': {
 		data?: BigCommerceManagementChannelsV3Metafield | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.getChannelMetafields': {
+	'channels.listMetafields': {
 		data?: Array<BigCommerceManagementChannelsV3MetafieldBase> | null;
 	} & {
 		meta?: BigCommerceManagementChannelsV3MetaWithFullPagination | null;
 	};
-	'channels.getChannelSite': {
+	'channels.getSite': {
 		data?: BigCommerceManagementChannelsV3Site | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.getChannelsMetafields': BigCommerceManagementChannelsV3MetaFieldCollectionResponse;
-	'channels.getSingleChannelCurrencyAssignments': {
+	'channels.listAllMetafields': BigCommerceManagementChannelsV3MetaFieldCollectionResponse;
+	'channels.listSingleCurrencyAssignments': {
 		data?: BigCommerceManagementChannelsV3CurrencyNotRequiredWithChannelId | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
@@ -19246,41 +19246,41 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementChannelsV3ChannelWithoutCurrencies | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.updateChannelListings': {
+	'channels.updateListings': {
 		data?: Array<BigCommerceManagementChannelsV3Listing> | null;
 		meta?: BigCommerceManagementChannelsV3MetaWithPartialPagination | null;
 	};
-	'channels.updateChannelMetafield': {
+	'channels.updateMetafield': {
 		data?: BigCommerceManagementChannelsV3Metafield | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.updateChannelSite': {
+	'channels.updateSite': {
 		data?: BigCommerceManagementChannelsV3Site | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.updateChannelsMetafields': BigCommerceManagementChannelsV3MetaFieldCollectionResponsePOSTPUT;
+	'channels.updateMetafields': BigCommerceManagementChannelsV3MetaFieldCollectionResponsePOSTPUT;
 	'channels.updateCheckoutUrl': BigCommerceManagementChannelsV3Site;
-	'channels.updateMultipleChannelsCurrencyAssignments': {
+	'channels.updateMultipleCurrencyAssignments': {
 		data?: Array<BigCommerceManagementChannelsV3CurrencyNotRequiredWithChannelId> | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'channels.updateSingleChannelCurrencyAssignments': {
+	'channels.updateSingleCurrencyAssignments': {
 		data?: BigCommerceManagementChannelsV3CurrencyNotRequiredWithChannelId | null;
 		meta?: BigCommerceManagementChannelsV3EmptyMeta | null;
 	};
-	'checkouts.addCheckoutBillingAddress': {
+	'checkouts.addBillingAddress': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.addCheckoutConsignment': {
+	'checkouts.addConsignment': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.addCheckoutCoupon': {
+	'checkouts.addCoupon': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.addCheckoutDiscount': {
+	'checkouts.addDiscount': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
@@ -19288,7 +19288,7 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.createCheckoutToken': {
+	'checkouts.createToken': {
 		checkoutToken?: string | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
@@ -19296,11 +19296,11 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementCheckoutsV3Order | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.deleteCheckoutConsignment': {
+	'checkouts.deleteConsignment': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.deleteCheckoutCoupon': {
+	'checkouts.deleteCoupon': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
@@ -19312,11 +19312,11 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.getChannelCheckoutSettings': {
+	'checkouts.getChannelSettings': {
 		data?: BigCommerceManagementCheckoutsV3ChannelCheckoutsSettings | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.getCheckoutSettings': {
+	'checkouts.getSettings': {
 		data?: BigCommerceManagementCheckoutsV3CheckoutsSettings | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
@@ -19328,15 +19328,15 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementCheckoutsV3ChannelCheckoutsSettings | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.updateCheckoutBillingAddress': {
+	'checkouts.updateBillingAddress': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.updateCheckoutConsignment': {
+	'checkouts.updateConsignment': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.updateCheckoutSettings': {
+	'checkouts.updateSettings': {
 		data?: BigCommerceManagementCheckoutsV3CheckoutsSettings | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
@@ -19369,7 +19369,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'content.deletePages': {
+	'content.deleteManyPages': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -19389,28 +19389,28 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'content.getContentRegions': {
+	'content.listRegions': {
 		data?: Array<BigCommerceContentWidgetsV3ThemeRegion> | null;
 		meta?: BigCommerceContentWidgetsV3Meta | null;
 	};
 	'content.getPage': BigCommerceContentPagesV3SinglePageResponse;
-	'content.getPageWidgets': {
+	'content.listPageWidgets': {
 		data?: {
 			regions?: Array<BigCommerceContentPageWidgetsV3Region> | null;
 		} | null;
 		meta?: BigCommerceContentPageWidgetsV3MetaCollection | null;
 	};
-	'content.getPages': BigCommerceContentPagesV3PagesCollectionResponse;
+	'content.listPages': BigCommerceContentPagesV3PagesCollectionResponse;
 	'content.getPlacement': {
 		data?: BigCommerceContentWidgetsV3PlacementFull | null;
 		meta?: BigCommerceContentWidgetsV3Meta | null;
 	};
-	'content.getPlacements': {
+	'content.listPlacements': {
 		data?: Array<BigCommerceContentWidgetsV3PlacementFull> | null;
 		meta?: BigCommerceContentWidgetsV3MetaCollection | null;
 	};
 	'content.getScript': BigCommerceContentScriptsV3ScriptResponse;
-	'content.getScripts': {
+	'content.listScripts': {
 		data?: Array<BigCommerceContentScriptsV3ScriptFull> | null;
 		meta?: BigCommerceContentScriptsV3CollectionMeta | null;
 	};
@@ -19422,11 +19422,11 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceContentWidgetsV3WidgetTemplateFull | null;
 		meta?: BigCommerceContentWidgetsV3Meta | null;
 	};
-	'content.getWidgetTemplates': {
+	'content.listWidgetTemplates': {
 		data?: Array<BigCommerceContentWidgetsV3WidgetTemplateFull> | null;
 		meta?: BigCommerceContentWidgetsV3MetaCollection | null;
 	};
-	'content.getWidgets': {
+	'content.listWidgets': {
 		data?: Array<BigCommerceContentWidgetsV3WidgetFull> | null;
 		meta?: BigCommerceContentWidgetsV3MetaCollection | null;
 	};
@@ -19447,12 +19447,12 @@ export type BigCommerceOperationOutputs = {
 		meta?: BigCommerceContentWidgetsV3Meta | null;
 	};
 	'countries.get': BigCommerceManagementGeographyV2CountryFull;
-	'countries.getCountriesCount': BigCommerceManagementGeographyV2CountFull;
-	'countries.getCountryState': BigCommerceManagementGeographyV2CountriesStateFull;
-	'countries.getCountryStates': Array<BigCommerceManagementGeographyV2CountriesStateFull>;
-	'countries.getCountryStatesCount': BigCommerceManagementGeographyV2CountFull;
-	'countries.getStates': Array<BigCommerceManagementGeographyV2CountriesStateFull>;
-	'countries.getStatesCount': BigCommerceManagementGeographyV2CountFull;
+	'countries.count': BigCommerceManagementGeographyV2CountFull;
+	'countries.getState': BigCommerceManagementGeographyV2CountriesStateFull;
+	'countries.listStates': Array<BigCommerceManagementGeographyV2CountriesStateFull>;
+	'countries.countStates': BigCommerceManagementGeographyV2CountFull;
+	'countries.listAllStates': Array<BigCommerceManagementGeographyV2CountriesStateFull>;
+	'countries.countAllStates': BigCommerceManagementGeographyV2CountFull;
 	'countries.list': Array<BigCommerceManagementGeographyV2CountryFull>;
 	'coupons.create': BigCommerceContentMarketingV2CouponFull;
 	'coupons.delete': {
@@ -19463,7 +19463,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'coupons.getCouponsCount': {
+	'coupons.count': {
 		count?: number | null;
 	};
 	'coupons.list': Array<BigCommerceContentMarketingV2CouponFull>;
@@ -19489,7 +19489,7 @@ export type BigCommerceOperationOutputs = {
 		success: true;
 	};
 	'customerGroups.get': BigCommerceManagementCustomersV2CustomerGroupFull;
-	'customerGroups.getCustomerGroupsCount': BigCommerceManagementCustomersV2CountFull;
+	'customerGroups.count': BigCommerceManagementCustomersV2CountFull;
 	'customerGroups.list': Array<BigCommerceManagementCustomersV2CustomerGroupFull>;
 	'customerGroups.update': (BigCommerceManagementCustomersV2CustomerGroupFull | {
 		status?: number | null;
@@ -19499,8 +19499,8 @@ export type BigCommerceOperationOutputs = {
 		data?: Array<BigCommerceManagementCustomersV3CustomerFull> | null;
 		meta?: BigCommerceManagementCustomersV3MetaOpen | null;
 	};
-	'customers.createCustomerMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionPostPutResponses;
-	'customers.createCustomersAddresses': ({
+	'customers.createMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionPostPutResponses;
+	'customers.createAddresses': ({
 		data?: Array<{
 			/** The address 1 line. */
 			address1?: string | null;
@@ -19535,7 +19535,7 @@ export type BigCommerceOperationOutputs = {
 		}> | null;
 		meta?: BigCommerceManagementCustomersV3MetaOpen | null;
 	} | Record<string, BigCommerceJsonValue>);
-	'customers.createCustomersAttributes': {
+	'customers.createAttributes': {
 		data?: Array<{
 			/** Attribute name. */
 			name?: string | null;
@@ -19550,28 +19550,28 @@ export type BigCommerceOperationOutputs = {
 		}> | null;
 		meta?: BigCommerceManagementCustomersV3MetaOpen | null;
 	};
-	'customers.createCustomersMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionPostPutResponses;
+	'customers.createManyMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionPostPutResponses;
 	'customers.createSubscriber': {
 		data?: BigCommerceManagementSubscribersV3SubscriberFull | null;
 		meta?: BigCommerceManagementSubscribersV3OpenMeta | null;
 	};
-	'customers.deleteCustomerMetafieldsId': {
+	'customers.deleteMetafieldsId': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'customers.deleteCustomersAddresses': {
+	'customers.deleteManyAddresses': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'customers.deleteCustomersAttributeValues': {
+	'customers.deleteManyAttributeValues': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'customers.deleteCustomersAttributes': {
+	'customers.deleteManyAttributes': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'customers.deleteCustomersMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionDeleteResponseSuccess;
+	'customers.deleteManyMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionDeleteResponseSuccess;
 	'customers.deleteMany': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -19580,14 +19580,14 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'customers.deleteSubscribers': {
+	'customers.deleteManySubscribers': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'customers.getAllCustomersMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionResponse;
-	'customers.getCustomerConsent': BigCommerceManagementCustomersV3ConsentFull;
-	'customers.getCustomerStoredInstruments': Array<(BigCommerceManagementCustomersV3CardInstrument | BigCommerceManagementCustomersV3PayPalAccountInstrument | BigCommerceManagementCustomersV3BankAccountInstrument)>;
-	'customers.getCustomersAddresses': {
+	'customers.listAllMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionResponse;
+	'customers.getConsent': BigCommerceManagementCustomersV3ConsentFull;
+	'customers.listStoredInstruments': Array<(BigCommerceManagementCustomersV3CardInstrument | BigCommerceManagementCustomersV3PayPalAccountInstrument | BigCommerceManagementCustomersV3BankAccountInstrument)>;
+	'customers.listAddresses': {
 		data?: Array<{
 			/** The address 1 line. */
 			address1?: string | null;
@@ -19622,7 +19622,7 @@ export type BigCommerceOperationOutputs = {
 		}> | null;
 		meta?: BigCommerceManagementCustomersV3MetaCollection | null;
 	};
-	'customers.getCustomersAttributeValues': {
+	'customers.listAttributeValues': {
 		data?: Array<{
 			/** Attribute ID. */
 			attribute_id?: number | null;
@@ -19663,7 +19663,7 @@ export type BigCommerceOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'customers.getCustomersAttributes': {
+	'customers.listAttributes': {
 		data?: Array<{
 			/** Attribute name. */
 			name?: string | null;
@@ -19678,7 +19678,7 @@ export type BigCommerceOperationOutputs = {
 		}> | null;
 		meta?: BigCommerceManagementCustomersV3MetaOpen | null;
 	};
-	'customers.getCustomersFormFieldValues': {
+	'customers.listFormFieldValues': {
 		data?: Array<({
 			/** The form field name. */
 			name?: string | null;
@@ -19695,19 +19695,19 @@ export type BigCommerceOperationOutputs = {
 		})> | null;
 		meta?: BigCommerceManagementCustomersV3MetaCollectionWithCursorPagination | null;
 	};
-	'customers.getCustomersMetafields': {
+	'customers.listMetafields': {
 		data?: Array<BigCommerceManagementCustomersV3MetafieldFull> | null;
 		meta?: BigCommerceManagementCustomersV3MetaCollectionFull | null;
 	};
-	'customers.getCustomersSettings': {
+	'customers.getSettings': {
 		data?: BigCommerceManagementCustomersV3CustomerSettingsObject | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'customers.getCustomersSettingsChannel': {
+	'customers.getSettingsChannel': {
 		data?: BigCommerceManagementCustomersV3CustomerChannelSettingsObject | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'customers.getMetafieldsCustomerId': {
+	'customers.getMetafieldsId': {
 		data?: BigCommerceManagementCustomersV3MetafieldFull | null;
 		meta?: BigCommerceManagementCustomersV3MetaEmptyFull | null;
 	};
@@ -19715,7 +19715,7 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementSubscribersV3SubscriberFull | null;
 		meta?: BigCommerceManagementSubscribersV3OpenMeta | null;
 	};
-	'customers.getSubscribers': {
+	'customers.listSubscribers': {
 		data?: Array<BigCommerceManagementSubscribersV3SubscriberFull> | null;
 		meta?: BigCommerceManagementSubscribersV3CollectionMeta | null;
 	};
@@ -19727,9 +19727,9 @@ export type BigCommerceOperationOutputs = {
 		data?: Array<BigCommerceManagementCustomersV3CustomerFull> | null;
 		meta?: BigCommerceManagementCustomersV3MetaOpen | null;
 	};
-	'customers.updateCustomerConsent': BigCommerceManagementCustomersV3ConsentFull;
-	'customers.updateCustomerMetafield': BigCommerceManagementCustomersV3MetaFieldCollectionPostPutResponses;
-	'customers.updateCustomersAddresses': ({
+	'customers.updateConsent': BigCommerceManagementCustomersV3ConsentFull;
+	'customers.updateMetafield': BigCommerceManagementCustomersV3MetaFieldCollectionPostPutResponses;
+	'customers.updateAddresses': ({
 		data?: Array<{
 			/** The address 1 line. */
 			address1?: string | null;
@@ -19764,7 +19764,7 @@ export type BigCommerceOperationOutputs = {
 		}> | null;
 		meta?: BigCommerceManagementCustomersV3MetaOpen | null;
 	} | Record<string, BigCommerceJsonValue>);
-	'customers.updateCustomersAttributes': {
+	'customers.updateAttributes': {
 		data?: Array<{
 			/** Attribute name. */
 			name?: string | null;
@@ -19779,12 +19779,12 @@ export type BigCommerceOperationOutputs = {
 		}> | null;
 		meta?: BigCommerceManagementCustomersV3MetaOpen | null;
 	};
-	'customers.updateCustomersMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionPostPutResponses;
-	'customers.updateCustomersSettings': {
+	'customers.updateMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionPostPutResponses;
+	'customers.updateSettings': {
 		data?: BigCommerceManagementCustomersV3CustomerSettingsObject | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'customers.updateCustomersSettingsChannel': {
+	'customers.updateSettingsChannel': {
 		data?: BigCommerceManagementCustomersV3CustomerSettingsObject | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
@@ -19792,7 +19792,7 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementSubscribersV3SubscriberFull | null;
 		meta?: BigCommerceManagementSubscribersV3OpenMeta | null;
 	};
-	'customers.upsertCustomersAttributeValues': {
+	'customers.upsertAttributeValues': {
 		data?: Array<{
 			/** Attribute ID. */
 			attribute_id?: number | null;
@@ -19833,7 +19833,7 @@ export type BigCommerceOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'customers.validateCustomerCredentials': BigCommerceManagementCustomersV3ValidateCustomerCredentialsResponseObject;
+	'customers.validateCredentials': BigCommerceManagementCustomersV3ValidateCustomerCredentialsResponseObject;
 	'giftCertificates.create': BigCommerceContentMarketingV2GiftCertificateFull;
 	'giftCertificates.delete': {
 		/** BigCommerce accepted the call; it answered with no body. */
@@ -19857,16 +19857,16 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'inventory.deleteLocations': {
+	'inventory.deleteManyLocations': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'inventory.deleteLocationsMetafields': BigCommerceManagementLocationsV3MetaFieldCollectionDeleteResponseSuccess;
-	'inventory.getInventoryItems': {
+	'inventory.deleteManyLocationsMetafields': BigCommerceManagementLocationsV3MetaFieldCollectionDeleteResponseSuccess;
+	'inventory.listItems': {
 		data?: Array<BigCommerceManagementInventoryV3ItemResponse> | null;
 		meta?: BigCommerceManagementInventoryV3Meta | null;
 	};
-	'inventory.getLocationInventoryItems': {
+	'inventory.listLocationItems': {
 		data?: Array<BigCommerceManagementInventoryV3LocationItemsResponse> | null;
 		meta?: BigCommerceManagementInventoryV3Meta | null;
 	};
@@ -19874,7 +19874,7 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementLocationsV3Metafield | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'inventory.getLocationMetafields': {
+	'inventory.listLocationMetafields': {
 		data?: Array<BigCommerceManagementLocationsV3Metafield> | null;
 		meta?: {
 			pagination?: {
@@ -19896,11 +19896,11 @@ export type BigCommerceOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'inventory.getLocations': {
+	'inventory.listLocations': {
 		data?: Array<BigCommerceManagementLocationsV3LocationResponse> | null;
 		meta?: BigCommerceManagementLocationsV3Meta | null;
 	};
-	'inventory.getLocationsMetafields': BigCommerceManagementLocationsV3MetaFieldCollectionResponse;
+	'inventory.listLocationsMetafields': BigCommerceManagementLocationsV3MetaFieldCollectionResponse;
 	'inventory.setStock': BigCommerceManagementInventoryV3SimpleTransactionResponse;
 	'inventory.updateLocationItems': BigCommerceManagementInventoryV3SimpleTransactionResponse;
 	'inventory.updateLocationMetafield': {
@@ -19926,7 +19926,7 @@ export type BigCommerceOperationOutputs = {
 		meta?: BigCommerceContentAbandonedCartEmailsV3MetaCollectionOpen | null;
 	};
 	'marketing.getAbandonedCartEmailTemplateSettings': BigCommerceContentAbandonedCartEmailsV3AbandonedCartSettings;
-	'marketing.getAbandonedCartEmailTemplates': {
+	'marketing.listAbandonedCartEmailTemplates': {
 		data?: Array<BigCommerceContentAbandonedCartEmailsV3AbandondedCartEmail> | null;
 		meta?: BigCommerceContentAbandonedCartEmailsV3MetaCollectionOpen | null;
 	};
@@ -19945,7 +19945,7 @@ export type BigCommerceOperationOutputs = {
 		/** Response metadata. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'marketing.getEmailTemplates': {
+	'marketing.listEmailTemplates': {
 		data?: BigCommerceContentEmailTemplatesV3EmailTemplatesCollection | null;
 		/** Response metadata. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
@@ -19960,13 +19960,13 @@ export type BigCommerceOperationOutputs = {
 		/** Response metadata. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'orderStatuses.getOrderStatusesStatus': BigCommerceManagementOrdersV2OrderStatusBase;
+	'orderStatuses.getStatus': BigCommerceManagementOrdersV2OrderStatusBase;
 	'orderStatuses.list': Array<BigCommerceManagementOrdersV2OrderStatusBase>;
 	'orders.captureOrderPayment': Record<string, BigCommerceJsonValue>;
 	'orders.create': BigCommerceManagementOrdersV2OrderResp;
-	'orders.createOrderMetafield': BigCommerceManagementOrdersV3MetafieldResponse;
-	'orders.createOrderShipments': BigCommerceManagementOrdersV2OrderShipment;
-	'orders.createOrdersMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponsePOSTPUT;
+	'orders.createMetafield': BigCommerceManagementOrdersV3MetafieldResponse;
+	'orders.createShipments': BigCommerceManagementOrdersV2OrderShipment;
+	'orders.createMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponsePOSTPUT;
 	'orders.createPickup': {
 		data?: Array<BigCommerceManagementPickupV3Pickup> | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
@@ -19979,52 +19979,52 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'orders.deleteOrderMetafield': {
+	'orders.deleteMetafield': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'orders.deleteOrderShipment': {
+	'orders.deleteShipment': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'orders.deleteOrderShipments': {
+	'orders.deleteManyShipments': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'orders.deleteOrdersMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionDeleteResponseSuccess;
+	'orders.deleteManyMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionDeleteResponseSuccess;
 	'orders.deletePickup': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
 	'orders.get': BigCommerceManagementOrdersV2OrderResp;
-	'orders.getChannelOrderSettings': BigCommerceManagementOrdersV3ChannelOrderSettings & {
+	'orders.getChannelSettings': BigCommerceManagementOrdersV3ChannelOrderSettings & {
 		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
 	};
-	'orders.getGlobalOrderSettings': BigCommerceManagementOrdersV3GlobalOrderSettings & {
+	'orders.getGlobalSettings': BigCommerceManagementOrdersV3GlobalOrderSettings & {
 		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
 	};
-	'orders.getOrderConsignmentShippingQuotes': BigCommerceManagementOrdersV2ShippingQuotesBase;
-	'orders.getOrderConsignments': BigCommerceManagementOrdersV2OrderConsignmentGet;
-	'orders.getOrderCoupons': Array<BigCommerceManagementOrdersV2OrderCouponsBase>;
-	'orders.getOrderFees': BigCommerceManagementOrdersV2OrderFeesResp;
-	'orders.getOrderMessages': BigCommerceManagementOrdersV2OrderMessages;
-	'orders.getOrderMetafield': BigCommerceManagementOrdersV3MetafieldResponse;
-	'orders.getOrderMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponse;
-	'orders.getOrderProduct': BigCommerceManagementOrdersV2OrderProducts;
-	'orders.getOrderProducts': Array<BigCommerceManagementOrdersV2OrderProducts>;
-	'orders.getOrderShipment': BigCommerceManagementOrdersV2OrderShipment;
-	'orders.getOrderShipments': (Array<BigCommerceManagementOrdersV2OrderShipment>) | { /** BigCommerce accepted the call; it answered with no body. */ success: true; };
-	'orders.getOrderShipmentsCount': BigCommerceManagementOrdersV2OrderCount;
-	'orders.getOrderShippingAddress': BigCommerceManagementOrdersV2OrderShippingAddress;
-	'orders.getOrderShippingAddressShippingQuotes': BigCommerceManagementOrdersV2ShippingQuotesBase;
-	'orders.getOrderShippingAddresses': Array<BigCommerceManagementOrdersV2OrderShippingAddress>;
-	'orders.getOrderTaxes': Array<BigCommerceManagementOrdersV2OrderTaxesBase>;
-	'orders.getOrderTransactions': ({
+	'orders.listConsignmentShippingQuotes': BigCommerceManagementOrdersV2ShippingQuotesBase;
+	'orders.listConsignments': BigCommerceManagementOrdersV2OrderConsignmentGet;
+	'orders.listCoupons': Array<BigCommerceManagementOrdersV2OrderCouponsBase>;
+	'orders.listFees': BigCommerceManagementOrdersV2OrderFeesResp;
+	'orders.listMessages': BigCommerceManagementOrdersV2OrderMessages;
+	'orders.getMetafield': BigCommerceManagementOrdersV3MetafieldResponse;
+	'orders.listMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponse;
+	'orders.getProduct': BigCommerceManagementOrdersV2OrderProducts;
+	'orders.listProducts': Array<BigCommerceManagementOrdersV2OrderProducts>;
+	'orders.getShipment': BigCommerceManagementOrdersV2OrderShipment;
+	'orders.listShipments': (Array<BigCommerceManagementOrdersV2OrderShipment>) | { /** BigCommerce accepted the call; it answered with no body. */ success: true; };
+	'orders.countShipments': BigCommerceManagementOrdersV2OrderCount;
+	'orders.getShippingAddress': BigCommerceManagementOrdersV2OrderShippingAddress;
+	'orders.listShippingAddressShippingQuotes': BigCommerceManagementOrdersV2ShippingQuotesBase;
+	'orders.listShippingAddresses': Array<BigCommerceManagementOrdersV2OrderShippingAddress>;
+	'orders.listTaxes': Array<BigCommerceManagementOrdersV2OrderTaxesBase>;
+	'orders.listTransactions': ({
 		data?: Array<BigCommerceManagementOrdersV3Transaction> | null;
 		meta?: BigCommerceManagementOrdersV3MetaCollectionFull | null;
 	}) | { /** BigCommerce accepted the call; it answered with no body. */ success: true; };
-	'orders.getOrdersCount': BigCommerceManagementOrdersV2OrdersCountFull;
-	'orders.getOrdersMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponse;
+	'orders.count': BigCommerceManagementOrdersV2OrdersCountFull;
+	'orders.listAllMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponse;
 	'orders.getPickup': {
 		data?: Array<BigCommerceManagementPickupV3Pickup> | null;
 	};
@@ -20050,22 +20050,22 @@ export type BigCommerceOperationOutputs = {
 		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
 	};
 	'orders.update': BigCommerceManagementOrdersV2OrderResp;
-	'orders.updateChannelOrderSettings': BigCommerceManagementOrdersV3ChannelOrderSettings & {
+	'orders.updateChannelSettings': BigCommerceManagementOrdersV3ChannelOrderSettings & {
 		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
 	};
-	'orders.updateGlobalOrderSettings': BigCommerceManagementOrdersV3GlobalOrderSettings & {
+	'orders.updateGlobalSettings': BigCommerceManagementOrdersV3GlobalOrderSettings & {
 		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
 	};
-	'orders.updateOrderMetafield': BigCommerceManagementOrdersV3MetafieldResponse;
-	'orders.updateOrderShipment': BigCommerceManagementOrdersV2OrderShipment;
-	'orders.updateOrderShippingAddress': BigCommerceManagementOrdersV2OrderShippingAddress;
-	'orders.updateOrdersMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponsePOSTPUT;
+	'orders.updateMetafield': BigCommerceManagementOrdersV3MetafieldResponse;
+	'orders.updateShipment': BigCommerceManagementOrdersV2OrderShipment;
+	'orders.updateShippingAddress': BigCommerceManagementOrdersV2OrderShippingAddress;
+	'orders.updateMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponsePOSTPUT;
 	'orders.updatePickup': {
 		data?: Array<BigCommerceManagementPickupV3Pickup> | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
 	'orders.voidOrderPayment': Record<string, BigCommerceJsonValue>;
-	'payments.createPaymentAccessToken': {
+	'payments.createAccessToken': {
 		data?: {
 			/** Payment access token. This token is required in the subsequent request to the [Process a payment](/developer/api-reference/rest/admin/payments/processing/payments-post) endpoint. */
 			id?: string | null;
@@ -20073,7 +20073,7 @@ export type BigCommerceOperationOutputs = {
 		/** Response metadata. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'payments.getPaymentMethods': {
+	'payments.listMethods': {
 		data?: Array<BigCommercePaymentsAcceptedMethodsV3PaymentMethodFull> | null;
 		/** Response metadata. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
@@ -20082,11 +20082,11 @@ export type BigCommerceOperationOutputs = {
 		data?: Array<BigCommerceManagementPickupMethodsV3PickupMethodResponse> | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'pickup.deletePickupMethods': {
+	'pickup.deleteManyMethods': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'pickup.getPickupMethods': {
+	'pickup.listMethods': {
 		data?: Array<BigCommerceManagementPickupMethodsV3PickupMethodResponse> | null;
 		meta?: BigCommerceManagementPickupMethodsV3MetaCollection | null;
 	};
@@ -20130,7 +20130,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'pricelists.deletePriceListAssignments': {
+	'pricelists.deleteManyPriceListAssignments': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -20138,7 +20138,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'pricelists.deletePriceListRecords': {
+	'pricelists.deleteManyPriceListRecords': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -20160,7 +20160,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceManagementPriceListsV3Meta | null;
 	};
-	'pricelists.getListOfPriceListAssignments': BigCommerceManagementPriceListsV3AssignmentsForGetResponse;
+	'pricelists.listListOfPriceListAssignments': BigCommerceManagementPriceListsV3AssignmentsForGetResponse;
 	'pricelists.getPriceListRecord': {
 		/** The Price Record object. */
 		data?: {
@@ -20205,7 +20205,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceManagementPriceListsV3Meta | null;
 	};
-	'pricelists.getPriceListRecords': {
+	'pricelists.listPriceListRecords': {
 		data?: Array<{
 			/** The price of the variant as seen on the storefront if a price record is in effect. It will be equal to the `sale_price`, if set, and the `price` if there is not a `sale_price`. Read only. */
 			calculated_price?: number | null;
@@ -20491,7 +20491,7 @@ export type BigCommerceOperationOutputs = {
 		} & BigCommerceCatalogProductsProductsV3BulkPricingRuleResponse | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.createProductComplexRule': {
+	'products.createComplexRule': {
 		/** Common ComplexRule properties. */
 		data?: {
 			/** The unique numeric ID of the rule; increments sequentially. Read-Only */
@@ -20530,11 +20530,11 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.createProductCustomField': {
+	'products.createCustomField': {
 		data?: BigCommerceCatalogProductsProductsV3CustomFieldData | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFull | null;
 	};
-	'products.createProductImage': {
+	'products.createImage': {
 		data?: ({
 			/** The unique numeric ID of the image; increments sequentially. */
 			id?: number | null;
@@ -20584,15 +20584,15 @@ export type BigCommerceOperationOutputs = {
 		}) | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.createProductMetafield': {
+	'products.createMetafield': {
 		data?: BigCommerceCatalogProductsProductsV3MetafieldFull | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.createProductModifier': {
+	'products.createModifier': {
 		data?: BigCommerceCatalogProductModifiersProductModifiersV3ProductModifierFull | null;
 		meta?: BigCommerceCatalogProductModifiersProductModifiersV3MetaEmptyFull | null;
 	};
-	'products.createProductModifierImage': {
+	'products.createModifierImage': {
 		/** An object containing a publicly accessible image URL, or a form post that contains an image file. */
 		data?: {
 			/** A public URL for a GIF, JPEG, or PNG image. Limit of 8MB per file. */
@@ -20600,11 +20600,11 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductModifiersProductModifiersV3MetaEmptyFull | null;
 	};
-	'products.createProductModifierValue': {
+	'products.createModifierValue': {
 		data?: BigCommerceCatalogProductModifiersProductModifiersV3ProductModifierOptionValueFull | null;
 		meta?: BigCommerceCatalogProductModifiersProductModifiersV3MetaEmptyFull | null;
 	};
-	'products.createProductReview': {
+	'products.createReview': {
 		/** A product review model. */
 		data?: {
 			/** The title for the product review. Required in /POST. */
@@ -20631,11 +20631,11 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.createProductVariant': ({
+	'products.createVariant': ({
 		data?: BigCommerceCatalogProductVariantsProductVariantsV3ProductVariantFull | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3MetaEmptyFull | null;
 	} | BigCommerceCatalogProductVariantsProductVariantsV3MultiStatus);
-	'products.createProductVariantImage': {
+	'products.createVariantImage': {
 		/** An object containing a publicly accessible image URL, or a form post that contains an image file. */
 		data?: {
 			/** A public URL for an image. Supported image file types are BMP, GIF, JPEG, PNG, and WEBP. Limit of 8MB per file. */
@@ -20643,11 +20643,11 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3MetaEmptyFull | null;
 	};
-	'products.createProductVariantMetafield': {
+	'products.createVariantMetafield': {
 		data?: BigCommerceCatalogProductVariantsProductVariantsV3MetafieldFull | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3MetaEmptyFull | null;
 	};
-	'products.createProductVariantOption': {
+	'products.createVariantOption': {
 		data?: {
 			/** The unique numerical ID of the option, increments sequentially. */
 			id?: number | null;
@@ -20732,7 +20732,7 @@ export type BigCommerceOperationOutputs = {
 		/** Empty meta object; may be used later. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'products.createProductVariantOptionValue': {
+	'products.createVariantOptionValue': {
 		data?: {
 			/** The flag for preselecting a value as the default on the storefront. This field is not supported for swatch options/modifiers. */
 			is_default?: boolean | null;
@@ -20748,7 +20748,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductVariantOptionsProductVariantOptionsV3MetaEmptyFull | null;
 	};
-	'products.createProductVideo': {
+	'products.createVideo': {
 		/** A product video model. */
 		data?: {
 			/** The title for the video. If left blank, this will be filled in according to data on a host site. */
@@ -20771,15 +20771,15 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.createProductsCategoryAssignments': {
+	'products.createCategoryAssignments': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.createProductsChannelAssignments': {
+	'products.createChannelAssignments': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.createProductsMetafields': BigCommerceCatalogProductsProductsV3MetaFieldCollectionResponsePOSTPUT;
+	'products.createMetafields': BigCommerceCatalogProductsProductsV3MetaFieldCollectionResponsePOSTPUT;
 	'products.delete': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -20792,63 +20792,63 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductComplexRule': {
+	'products.deleteComplexRule': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductCustomField': {
+	'products.deleteCustomField': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductImage': {
+	'products.deleteImage': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductMetafield': {
+	'products.deleteMetafield': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductModifier': {
+	'products.deleteModifier': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductModifierValue': {
+	'products.deleteModifierValue': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductReview': {
+	'products.deleteReview': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductVariant': {
+	'products.deleteVariant': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductVariantMetafield': {
+	'products.deleteVariantMetafield': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductVariantOption': {
+	'products.deleteVariantOption': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductVariantOptionValue': {
+	'products.deleteVariantOptionValue': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductVideo': {
+	'products.deleteVideo': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductsCategoryAssignments': {
+	'products.deleteManyCategoryAssignments': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductsChannelAssignments': {
+	'products.deleteManyChannelAssignments': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.deleteProductsMetafields': BigCommerceCatalogProductsProductsV3MetaFieldCollectionDeleteResponseSuccess;
+	'products.deleteManyMetafields': BigCommerceCatalogProductsProductsV3MetaFieldCollectionDeleteResponseSuccess;
 	'products.get': {
 		data?: BigCommerceCatalogProductsProductsV3ProductFull & {
 			/** The channels to which the product is assigned. This field only appears in the response if you include `channels` in the `include` query parameter. */
@@ -20856,7 +20856,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.getAllBulkPricingRules': {
+	'products.listAllBulkPricingRules': {
 		data?: {
 			/** Unique ID of the *Bulk Pricing Rule*. Read-Only. */
 			id?: number | null;
@@ -20870,7 +20870,7 @@ export type BigCommerceOperationOutputs = {
 		} & BigCommerceCatalogProductsProductsV3BulkPricingRuleResponse | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.getProductComplexRule': {
+	'products.getComplexRule': {
 		/** Common ComplexRule properties. */
 		data?: {
 			/** The unique numeric ID of the rule; increments sequentially. Read-Only */
@@ -20909,51 +20909,51 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.getProductComplexRules': {
+	'products.listComplexRules': {
 		data?: Array<BigCommerceCatalogProductsProductsV3ComplexRuleBase> | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaCollectionFullAlternative | null;
 	};
-	'products.getProductCustomField': {
+	'products.getCustomField': {
 		data?: BigCommerceCatalogProductsProductsV3CustomFieldData | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFull | null;
 	};
-	'products.getProductCustomFields': {
+	'products.listCustomFields': {
 		data?: Array<BigCommerceCatalogProductsProductsV3CustomFieldData> | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaCollectionFull | null;
 	};
-	'products.getProductImage': {
+	'products.getImage': {
 		data?: BigCommerceCatalogProductsProductsV3ProductImageFull | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.getProductImages': ({
+	'products.listImages': ({
 		data?: Array<BigCommerceCatalogProductsProductsV3ProductImageFull> | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaCollectionFullAlternative | null;
 	}) | { /** BigCommerce accepted the call; it answered with no body. */ success: true; };
-	'products.getProductMetafield': {
+	'products.getMetafield': {
 		data?: BigCommerceCatalogProductsProductsV3MetafieldFull | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.getProductMetafields': {
+	'products.listMetafields': {
 		data?: Array<BigCommerceCatalogProductsProductsV3MetafieldFull> | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaCollectionFullAlternative | null;
 	};
-	'products.getProductModifier': {
+	'products.getModifier': {
 		data?: BigCommerceCatalogProductModifiersProductModifiersV3ProductModifierFull | null;
 		meta?: BigCommerceCatalogProductModifiersProductModifiersV3MetaEmptyFull | null;
 	};
-	'products.getProductModifierValue': {
+	'products.getModifierValue': {
 		data?: BigCommerceCatalogProductModifiersProductModifiersV3ProductModifierOptionValueFull | null;
 		meta?: BigCommerceCatalogProductModifiersProductModifiersV3MetaEmptyFull | null;
 	};
-	'products.getProductModifierValues': {
+	'products.listModifierValues': {
 		data?: Array<BigCommerceCatalogProductModifiersProductModifiersV3ProductModifierOptionValueFull> | null;
 		meta?: BigCommerceCatalogProductModifiersProductModifiersV3MetaCollectionFull | null;
 	};
-	'products.getProductModifiers': {
+	'products.listModifiers': {
 		data?: Array<BigCommerceCatalogProductModifiersProductModifiersV3ProductModifierFull> | null;
 		meta?: BigCommerceCatalogProductModifiersProductModifiersV3MetaCollectionFull | null;
 	};
-	'products.getProductReview': {
+	'products.getReview': {
 		/** A product review model. */
 		data?: {
 			/** The title for the product review. Required in /POST. */
@@ -20980,7 +20980,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.getProductReviews': {
+	'products.listReviews': {
 		data?: Array<{
 			/** The title for the product review. Required in /POST. */
 			title?: string | null;
@@ -21006,23 +21006,23 @@ export type BigCommerceOperationOutputs = {
 		}> | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaCollectionFullAlternative | null;
 	};
-	'products.getProductVariant': {
+	'products.getVariant': {
 		data?: BigCommerceCatalogProductVariantsProductVariantsV3ProductVariantFull | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3MetaEmptyFull | null;
 	};
-	'products.getProductVariantMetafield': {
+	'products.getVariantMetafield': {
 		data?: BigCommerceCatalogProductVariantsProductVariantsV3MetafieldFull | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3MetaEmptyFull | null;
 	};
-	'products.getProductVariantMetafields': {
+	'products.listVariantMetafields': {
 		data?: Array<BigCommerceCatalogProductVariantsProductVariantsV3MetafieldFull> | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3CategoriesTreeResp | null;
 	};
-	'products.getProductVariantOption': {
+	'products.getVariantOption': {
 		data?: BigCommerceCatalogProductVariantOptionsProductVariantOptionsV3ProductOptionFull | null;
 		meta?: BigCommerceCatalogProductVariantOptionsProductVariantOptionsV3MetaEmptyFull | null;
 	};
-	'products.getProductVariantOptionValue': {
+	'products.getVariantOptionValue': {
 		data?: {
 			/** The flag for preselecting a value as the default on the storefront. This field is not supported for swatch options/modifiers. */
 			is_default?: boolean | null;
@@ -21038,7 +21038,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductVariantOptionsProductVariantOptionsV3MetaEmptyFull | null;
 	};
-	'products.getProductVariantOptionValues': {
+	'products.listVariantOptionValues': {
 		data?: Array<{
 			/** The flag for preselecting a value as the default on the storefront. This field is not supported for swatch options/modifiers. */
 			is_default?: boolean | null;
@@ -21054,31 +21054,31 @@ export type BigCommerceOperationOutputs = {
 		}> | null;
 		meta?: BigCommerceCatalogProductVariantOptionsProductVariantOptionsV3MetaCollectionFull | null;
 	};
-	'products.getProductVariantOptions': {
+	'products.listVariantOptions': {
 		data?: Array<BigCommerceCatalogProductVariantOptionsProductVariantOptionsV3ProductOptionFull> | null;
 		meta?: BigCommerceCatalogProductVariantOptionsProductVariantOptionsV3MetaCollectionFull | null;
 	};
-	'products.getProductVariants': {
+	'products.listVariants': {
 		data?: Array<BigCommerceCatalogProductVariantsProductVariantsV3ProductVariantFull> | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3MetaCollectionFull | null;
 	};
-	'products.getProductVideo': {
+	'products.getVideo': {
 		data?: BigCommerceCatalogProductsProductsV3ProductVideoFull | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.getProductVideos': {
+	'products.listVideos': {
 		data?: Array<BigCommerceCatalogProductsProductsV3ProductVideoFull> | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaCollectionFullAlternative | null;
 	};
-	'products.getProductsCategoryAssignments': {
+	'products.listCategoryAssignments': {
 		data?: Array<BigCommerceCatalogProductsProductsV3ProductCategoryAssignment> | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaPaginationObject | null;
 	};
-	'products.getProductsChannelAssignments': {
+	'products.listChannelAssignments': {
 		data?: Array<BigCommerceCatalogProductsProductsV3ProductChannelAssignment> | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaPaginationObject | null;
 	};
-	'products.getProductsMetafields': BigCommerceCatalogProductsProductsV3MetaFieldCollectionResponse;
+	'products.listAllMetafields': BigCommerceCatalogProductsProductsV3MetaFieldCollectionResponse;
 	'products.list': {
 		data?: Array<BigCommerceCatalogProductsProductsV3ProductFull & {
 			/** The channels to which the product is assigned. This field only appears in the response if you include `channels` in the `include` query parameter. */
@@ -21109,7 +21109,7 @@ export type BigCommerceOperationOutputs = {
 		} & BigCommerceCatalogProductsProductsV3BulkPricingRuleResponse | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.updateProductComplexRule': {
+	'products.updateComplexRule': {
 		/** Common ComplexRule properties. */
 		data?: {
 			/** The unique numeric ID of the rule; increments sequentially. Read-Only */
@@ -21148,11 +21148,11 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.updateProductCustomField': {
+	'products.updateCustomField': {
 		data?: BigCommerceCatalogProductsProductsV3CustomFieldData | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFull | null;
 	};
-	'products.updateProductImage': ({
+	'products.updateImage': ({
 		data?: ({
 			/** The unique numeric ID of the image; increments sequentially. */
 			id?: number | null;
@@ -21202,19 +21202,19 @@ export type BigCommerceOperationOutputs = {
 		}) | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	} | Record<string, BigCommerceJsonValue>);
-	'products.updateProductMetafield': {
+	'products.updateMetafield': {
 		data?: BigCommerceCatalogProductsProductsV3MetafieldFull | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.updateProductModifier': {
+	'products.updateModifier': {
 		data?: BigCommerceCatalogProductModifiersProductModifiersV3ProductModifierFull | null;
 		meta?: BigCommerceCatalogProductModifiersProductModifiersV3MetaEmptyFull | null;
 	};
-	'products.updateProductModifierValue': {
+	'products.updateModifierValue': {
 		data?: BigCommerceCatalogProductModifiersProductModifiersV3ProductModifierOptionValueFull | null;
 		meta?: BigCommerceCatalogProductModifiersProductModifiersV3MetaEmptyFull | null;
 	};
-	'products.updateProductReview': {
+	'products.updateReview': {
 		/** A product review model. */
 		data?: {
 			/** The title for the product review. Required in /POST. */
@@ -21241,15 +21241,15 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.updateProductVariant': ({
+	'products.updateVariant': ({
 		data?: BigCommerceCatalogProductVariantsProductVariantsV3ProductVariantFull | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3MetaEmptyFull | null;
 	} | BigCommerceCatalogProductVariantsProductVariantsV3MultiStatus);
-	'products.updateProductVariantMetafield': {
+	'products.updateVariantMetafield': {
 		data?: BigCommerceCatalogProductVariantsProductVariantsV3MetafieldFull | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3MetaEmptyFull | null;
 	};
-	'products.updateProductVariantOption': {
+	'products.updateVariantOption': {
 		data?: {
 			/** The unique numerical ID of the option, increments sequentially. */
 			id?: number | null;
@@ -21333,7 +21333,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductVariantOptionsProductVariantOptionsV3MetaEmptyFull | null;
 	};
-	'products.updateProductVariantOptionValue': {
+	'products.updateVariantOptionValue': {
 		data?: {
 			/** The flag for preselecting a value as the default on the storefront. This field is not supported for swatch options/modifiers. */
 			is_default?: boolean | null;
@@ -21349,7 +21349,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductVariantOptionsProductVariantOptionsV3MetaEmptyFull | null;
 	};
-	'products.updateProductVideo': {
+	'products.updateVideo': {
 		/** A product video model. */
 		data?: {
 			/** The title for the video. If left blank, this will be filled in according to data on a host site. */
@@ -21372,7 +21372,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
-	'products.updateProductsMetafields': BigCommerceCatalogProductsProductsV3MetaFieldCollectionResponsePOSTPUT;
+	'products.updateMetafields': BigCommerceCatalogProductsProductsV3MetaFieldCollectionResponsePOSTPUT;
 	'promotions.archivePromotions': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -21382,7 +21382,7 @@ export type BigCommerceOperationOutputs = {
 		/** Empty meta object, which may be used at a later time. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'promotions.createPromotionCode': {
+	'promotions.createCode': {
 		data?: BigCommerceManagementPromotionsV3CouponCode | null;
 		/** Empty meta object, which may be used at a later time. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
@@ -21399,7 +21399,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'promotions.deleteCouponCodes': {
+	'promotions.deleteManyCouponCodes': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -21433,13 +21433,13 @@ export type BigCommerceOperationOutputs = {
 		data?: Array<BigCommerceManagementPromotionsV3CouponCode> | null;
 		meta?: BigCommerceManagementPromotionsV3OptionalCursorCollectionMeta | null;
 	};
-	'promotions.getGlobalPromotionSettings': BigCommerceManagementPromotionSettingsV3GlobalPromotionSettings;
-	'promotions.getLatestPromotionTask': ({
+	'promotions.getGlobalSettings': BigCommerceManagementPromotionSettingsV3GlobalPromotionSettings;
+	'promotions.getLatestTask': ({
 		data?: BigCommerceManagementPromotionsV3PromotionTask | null;
 		/** Empty meta object, which may be used at a later time. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	}) | { /** BigCommerce accepted the call; it answered with no body. */ success: true; };
-	'promotions.getPromotionCodes': {
+	'promotions.listCodes': {
 		data?: Array<BigCommerceManagementPromotionsV3CouponCode> | null;
 		meta?: BigCommerceManagementPromotionsV3OptionalCursorCollectionMeta | null;
 	};
@@ -21465,7 +21465,7 @@ export type BigCommerceOperationOutputs = {
 		/** Empty meta object, which may be used at a later time. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'promotions.updateGlobalPromotionSettings': BigCommerceManagementPromotionSettingsV3GlobalPromotionSettings;
+	'promotions.updateGlobalSettings': BigCommerceManagementPromotionSettingsV3GlobalPromotionSettings;
 	'redirects.create': BigCommerceContentStoreContentV2Redirect;
 	'redirects.delete': {
 		/** BigCommerce accepted the call; it answered with no body. */
@@ -21473,163 +21473,163 @@ export type BigCommerceOperationOutputs = {
 	};
 	'redirects.update': BigCommerceContentStoreContentV2Redirect;
 	'segments.create': BigCommerceManagementSegmentsV3SegmentsResponse;
-	'segments.delete': BigCommerceManagementSegmentsV3SegmentsRemoveResponse;
-	'segments.deleteShopperProfile': BigCommerceManagementSegmentsV3ShopperProfilesRemoveResponse;
-	'segments.getSegmentProfiles': BigCommerceManagementSegmentsV3ShopperProfilesGetResponse;
+	'segments.deleteMany': BigCommerceManagementSegmentsV3SegmentsRemoveResponse;
+	'segments.removeProfiles': BigCommerceManagementSegmentsV3ShopperProfilesRemoveResponse;
+	'segments.listProfiles': BigCommerceManagementSegmentsV3ShopperProfilesGetResponse;
 	'segments.list': BigCommerceManagementSegmentsV3SegmentCollectionResponse;
-	'segments.postShopperProfile': BigCommerceManagementSegmentsV3ShopperProfilesAddResponse;
+	'segments.addProfiles': BigCommerceManagementSegmentsV3ShopperProfilesAddResponse;
 	'segments.updateMany': BigCommerceManagementSegmentsV3SegmentsResponse;
-	'settings.createSettingsFaviconImage': {
+	'settings.createFaviconImage': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'settings.createSettingsLogoImage': {
+	'settings.createLogoImage': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
 	'settings.getAnalyticsProvider': BigCommerceManagementSettingsV3AnalyticsProvider;
-	'settings.getAnalyticsProviders': {
+	'settings.listAnalyticsProviders': {
 		data?: BigCommerceManagementSettingsV3AnalyticsProviders | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsAvailableFilters': {
+	'settings.listAvailableFilters': {
 		data?: Array<BigCommerceManagementSettingsV3AvailableFilter> | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsCatalog': {
+	'settings.getCatalog': {
 		data?: BigCommerceManagementSettingsV3CatalogSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsEmailStatuses': {
+	'settings.listEmailStatuses': {
 		data?: BigCommerceManagementSettingsV3EnabledTransactionalEmails | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsEnabledSearchFilters': {
+	'settings.listEnabledSearchFilters': {
 		data?: BigCommerceManagementSettingsV3ConfiguredFilters | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsFiltersContexts': {
+	'settings.listFiltersContexts': {
 		data?: Array<BigCommerceManagementSettingsV3ConfiguredFiltersOverride> | null;
 		meta?: BigCommerceManagementSettingsV3MetaPaginationObject | null;
 	};
-	'settings.getSettingsInventory': {
+	'settings.getInventory': {
 		data?: BigCommerceManagementSettingsV3InventorySettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsInventoryNotifications': {
+	'settings.listInventoryNotifications': {
 		data?: BigCommerceManagementSettingsV3InventoryNotificationsSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsLocale': {
+	'settings.getLocale': {
 		data?: BigCommerceManagementSettingsV3Locale | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsLogo': {
+	'settings.getLogo': {
 		data?: BigCommerceManagementSettingsV3LogoSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsMeasurementUnits': {
+	'settings.listMeasurementUnits': {
 		data?: BigCommerceManagementSettingsV3MeasurementUnitsSettings | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'settings.getSettingsRobotsTxt': {
+	'settings.getRobotsTxt': {
 		data?: BigCommerceManagementSettingsV3RobotsTxtSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsStoreProfile': {
+	'settings.getStoreProfile': {
 		data?: BigCommerceManagementSettingsV3StoreProfile | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsStorefrontCategory': {
+	'settings.getStorefrontCategory': {
 		data?: BigCommerceManagementSettingsV3StorefrontCategorySettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsStorefrontProduct': {
+	'settings.getStorefrontProduct': {
 		data?: BigCommerceManagementSettingsV3StorefrontProductSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsStorefrontSearch': {
+	'settings.getStorefrontSearch': {
 		data?: BigCommerceManagementSettingsV3StorefrontSearchSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsStorefrontSecurity': {
+	'settings.getStorefrontSecurity': {
 		data?: BigCommerceManagementSettingsV3StorefrontSecuritySettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsStorefrontSeo': {
+	'settings.getStorefrontSeo': {
 		data?: BigCommerceManagementSettingsV3SEOSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.getSettingsStorefrontStatus': {
+	'settings.getStorefrontStatus': {
 		data?: BigCommerceManagementSettingsV3StorefrontStatus | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
 	'settings.updateAnalyticsProvider': BigCommerceManagementSettingsV3AnalyticsProvider;
-	'settings.updateSettingsCatalog': {
+	'settings.updateCatalog': {
 		data?: BigCommerceManagementSettingsV3CatalogSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsEmailStatuses': {
+	'settings.updateEmailStatuses': {
 		data?: BigCommerceManagementSettingsV3EnabledTransactionalEmails | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsEnabledSearchFilters': {
+	'settings.updateEnabledSearchFilters': {
 		data?: BigCommerceManagementSettingsV3ConfiguredFilters | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsInventory': {
+	'settings.updateInventory': {
 		data?: BigCommerceManagementSettingsV3InventorySettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsInventoryNotifications': {
+	'settings.updateInventoryNotifications': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'settings.updateSettingsLocale': {
+	'settings.updateLocale': {
 		data?: BigCommerceManagementSettingsV3Locale | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsLogo': {
+	'settings.updateLogo': {
 		data?: BigCommerceManagementSettingsV3LogoSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsMeasurementUnits': {
+	'settings.updateMeasurementUnits': {
 		data?: BigCommerceManagementSettingsV3MeasurementUnitsSettings | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'settings.updateSettingsRobotsTxt': {
+	'settings.updateRobotsTxt': {
 		data?: BigCommerceManagementSettingsV3RobotsTxtSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsStoreProfile': {
+	'settings.updateStoreProfile': {
 		data?: BigCommerceManagementSettingsV3StoreProfile | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsStorefrontCategory': {
+	'settings.updateStorefrontCategory': {
 		data?: BigCommerceManagementSettingsV3StorefrontCategorySettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsStorefrontProduct': {
+	'settings.updateStorefrontProduct': {
 		data?: BigCommerceManagementSettingsV3StorefrontProductSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsStorefrontSearch': {
+	'settings.updateStorefrontSearch': {
 		data?: BigCommerceManagementSettingsV3StorefrontSearchSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsStorefrontSecurity': {
+	'settings.updateStorefrontSecurity': {
 		data?: BigCommerceManagementSettingsV3StorefrontSecuritySettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsStorefrontSeo': {
+	'settings.updateStorefrontSeo': {
 		data?: BigCommerceManagementSettingsV3SEOSettings | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.updateSettingsStorefrontStatus': {
+	'settings.updateStorefrontStatus': {
 		data?: BigCommerceManagementSettingsV3StorefrontStatus | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
-	'settings.upsertSettingsFiltersContexts': {
+	'settings.upsertFiltersContexts': {
 		data?: Array<BigCommerceManagementSettingsV3ConfiguredFiltersOverride> | null;
 		meta?: BigCommerceManagementSettingsV3MetaOpen | null;
 	};
@@ -21637,8 +21637,8 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'shipping.createShippingMethod': BigCommerceManagementShippingV2ShippingMethodFull;
-	'shipping.createShippingZones': {
+	'shipping.createMethod': BigCommerceManagementShippingV2ShippingMethodFull;
+	'shipping.createZones': {
 		/** Zone ID. */
 		id?: number | null;
 		/** Zone name. */
@@ -21674,15 +21674,15 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'shipping.deleteShippingMethod': {
+	'shipping.deleteMethod': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'shipping.deleteShippingZone': {
+	'shipping.deleteZone': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'shipping.getChannelShippingSettings': {
+	'shipping.getChannelSettings': {
 		data?: BigCommerceManagementShippingV3ChannelShippingSettings | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
@@ -21690,7 +21690,7 @@ export type BigCommerceOperationOutputs = {
 		data?: Array<BigCommerceManagementShippingV3CustomsInformation> | null;
 		meta?: BigCommerceManagementShippingV3MetaCollection | null;
 	};
-	'shipping.getShippingMethod': {
+	'shipping.getMethod': {
 		/** Shipping method ID. Read-only. */
 		id?: number | null;
 		/** Display name for shipping method. */
@@ -21712,11 +21712,11 @@ export type BigCommerceOperationOutputs = {
 		/** List of channels associated to a method. When creating a new method, all available channels are associated by default. (Optional) */
 		channel_ids?: Array<number> | null;
 	};
-	'shipping.getShippingSettings': {
+	'shipping.getSettings': {
 		data?: BigCommerceManagementShippingV3ShippingSettings | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'shipping.getShippingZone': {
+	'shipping.getZone': {
 		/** Zone ID */
 		id?: number | null;
 		/** Zone name. */
@@ -21744,8 +21744,8 @@ export type BigCommerceOperationOutputs = {
 		/** Whether this shipping zone is enabled. */
 		enabled?: boolean | null;
 	};
-	'shipping.getShippingZoneMethods': Array<BigCommerceManagementShippingV2ShippingMethodFull>;
-	'shipping.getShippingZones': Array<{
+	'shipping.listZoneMethods': Array<BigCommerceManagementShippingV2ShippingMethodFull>;
+	'shipping.listZones': Array<{
 		/** Zone ID */
 		id?: number | null;
 		/** Zone name. Required for PUT requests. */
@@ -21777,19 +21777,19 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'shipping.updateChannelShippingSettings': {
+	'shipping.updateChannelSettings': {
 		data?: BigCommerceManagementShippingV3ChannelShippingSettings | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
 	'shipping.updateCustomsInformation': {
 		data?: Array<BigCommerceManagementShippingV3CustomsInformation> | null;
 	};
-	'shipping.updateShippingMethod': BigCommerceManagementShippingV2ShippingMethodFull;
-	'shipping.updateShippingSettings': {
+	'shipping.updateMethod': BigCommerceManagementShippingV2ShippingMethodFull;
+	'shipping.updateSettings': {
 		data?: BigCommerceManagementShippingV3ShippingSettings | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
-	'shipping.updateShippingZone': {
+	'shipping.updateZone': {
 		/** Zone ID. Read-only. */
 		id?: number | null;
 		/** Zone name. Required for PUT requests. */
@@ -21819,13 +21819,13 @@ export type BigCommerceOperationOutputs = {
 	};
 	'shopperProfiles.create': BigCommerceManagementSegmentsV3ShopperProfilesResponse;
 	'shopperProfiles.delete': BigCommerceManagementSegmentsV3ShopperProfilesRemoveResponse;
-	'shopperProfiles.get': BigCommerceManagementSegmentsV3SegmentCollectionResponse;
+	'shopperProfiles.listSegments': BigCommerceManagementSegmentsV3SegmentCollectionResponse;
 	'shopperProfiles.list': BigCommerceManagementSegmentsV3ShopperProfilesCollectionResponse;
 	'sites.create': {
 		data?: BigCommerceManagementSitesV3Site | null;
 		meta?: BigCommerceManagementSitesV3MetaOpen | null;
 	};
-	'sites.createSiteRoute': {
+	'sites.createRoute': {
 		data?: BigCommerceManagementSitesV3SiteRouteFull | null;
 		meta?: BigCommerceManagementSitesV3MetaOpen | null;
 	};
@@ -21833,7 +21833,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'sites.deleteSiteRoute': {
+	'sites.deleteRoute': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -21841,16 +21841,16 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementSitesV3Site | null;
 		meta?: BigCommerceManagementSitesV3MetaOpen | null;
 	};
-	'sites.getSiteCertificate': BigCommerceManagementSitesV3CertificateResponse;
-	'sites.getSiteRoute': {
+	'sites.getCertificate': BigCommerceManagementSitesV3CertificateResponse;
+	'sites.getRoute': {
 		data?: BigCommerceManagementSitesV3SiteRouteFull | null;
 		meta?: BigCommerceManagementSitesV3MetaOpen | null;
 	};
-	'sites.getSiteRoutes': {
+	'sites.listRoutes': {
 		data?: Array<BigCommerceManagementSitesV3SiteRouteFull> | null;
 		meta?: BigCommerceManagementSitesV3MetaCollection | null;
 	};
-	'sites.getSitesCertificates': BigCommerceManagementSitesV3GetCertificatesResponse;
+	'sites.listCertificates': BigCommerceManagementSitesV3GetCertificatesResponse;
 	'sites.list': {
 		data?: Array<BigCommerceManagementSitesV3Site> | null;
 		meta?: BigCommerceManagementSitesV3Meta | null;
@@ -21859,70 +21859,70 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementSitesV3Site | null;
 		meta?: BigCommerceManagementSitesV3MetaOpen | null;
 	};
-	'sites.updateSiteRoute': {
+	'sites.updateRoute': {
 		data?: BigCommerceManagementSitesV3SiteRouteFull | null;
 		meta?: BigCommerceManagementSitesV3MetaOpen | null;
 	};
-	'sites.updateSiteRoutes': {
+	'sites.updateRoutes': {
 		data?: Array<BigCommerceManagementSitesV3SiteRouteFull> | null;
 		meta?: BigCommerceManagementSitesV3MetaCollection | null;
 	};
-	'sites.upsertSiteCertificate': BigCommerceManagementSitesV3EmptyResponse;
-	'store.createStoresMetafields': BigCommerceManagementStoreInformationV3MetaFieldCollectionResponseBatchPOSTPUT;
-	'store.deleteStoreMetafield': {
+	'sites.upsertCertificate': BigCommerceManagementSitesV3EmptyResponse;
+	'store.createMetafields': BigCommerceManagementStoreInformationV3MetaFieldCollectionResponseBatchPOSTPUT;
+	'store.deleteMetafield': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'store.deleteStoreMetafields': BigCommerceManagementStoreInformationV3MetaFieldCollectionDeleteResponseSuccess;
-	'store.getStoreInformation': BigCommerceManagementStoreInformationV2StoreInformation;
-	'store.getStoreMetafield': BigCommerceManagementStoreInformationV3MetafieldResponse;
-	'store.getStoreMetafields': BigCommerceManagementStoreInformationV3MetaFieldCollectionResponseBatch;
-	'store.getStoreStaffActionLogs': {
+	'store.deleteManyMetafields': BigCommerceManagementStoreInformationV3MetaFieldCollectionDeleteResponseSuccess;
+	'store.get': BigCommerceManagementStoreInformationV2StoreInformation;
+	'store.getMetafield': BigCommerceManagementStoreInformationV3MetafieldResponse;
+	'store.listMetafields': BigCommerceManagementStoreInformationV3MetaFieldCollectionResponseBatch;
+	'store.listStaffActionLogs': {
 		data?: Array<BigCommerceManagementStoreLogsV3StaffActionLog> | null;
 		meta?: BigCommerceManagementStoreLogsV3IndexMeta | null;
 	};
-	'store.getStoreSystemLogs': {
+	'store.listSystemLogs': {
 		data?: Array<BigCommerceManagementStoreLogsV3SystemLog> | null;
 		meta?: BigCommerceManagementStoreLogsV3IndexMeta | null;
 	};
-	'store.updateStoreMetafield': BigCommerceManagementStoreInformationV3MetaFieldCollectionResponse;
-	'store.updateStoreMetafields': BigCommerceManagementStoreInformationV3MetaFieldCollectionResponseBatchPOSTPUT;
+	'store.updateMetafield': BigCommerceManagementStoreInformationV3MetaFieldCollectionResponse;
+	'store.updateMetafields': BigCommerceManagementStoreInformationV3MetaFieldCollectionResponseBatchPOSTPUT;
 	'storefront.createRedirectExportJob': {
 		id?: string | null;
 	};
 	'storefront.createRedirectImportJob': {
 		id?: string | null;
 	};
-	'storefront.deleteCustomTemplateAssociations': {
+	'storefront.deleteManyCustomTemplateAssociations': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storefront.deleteRedirects': {
+	'storefront.deleteManyRedirects': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storefront.getCustomTemplateAssociations': {
+	'storefront.listCustomTemplateAssociations': {
 		data?: Array<BigCommerceContentCustomTemplateAssociationsV3CustomTemplateAssociation> | null;
 		meta?: BigCommerceContentCustomTemplateAssociationsV3MetaPaginationObject | null;
 	};
 	'storefront.getRedirectExportDownload': FileOutput;
-	'storefront.getRedirectExportEvents': {
+	'storefront.listRedirectExportEvents': {
 		/** The response body as text. */
 		text: string;
 		/** The content type BigCommerce answered with. */
 		contentType: string | null;
 	};
-	'storefront.getRedirectImportEvents': {
+	'storefront.listRedirectImportEvents': {
 		/** The response body as text. */
 		text: string;
 		/** The content type BigCommerce answered with. */
 		contentType: string | null;
 	};
-	'storefront.getRedirectImportExportJobs': {
+	'storefront.listRedirectImportExportJobs': {
 		data?: Array<BigCommerceContentRedirectsV3301RedirectImportExportJobRead> | null;
 		meta?: BigCommerceContentRedirectsV3MetaPaginationObject | null;
 	};
-	'storefront.getRedirects': {
+	'storefront.listRedirects': {
 		data?: Array<BigCommerceContentRedirectsV3301RedirectRead> | null;
 		meta?: BigCommerceContentRedirectsV3MetaPaginationObject | null;
 	};
@@ -21931,41 +21931,41 @@ export type BigCommerceOperationOutputs = {
 		data?: Array<BigCommerceContentRedirectsV3301RedirectRead> | null;
 		meta?: BigCommerceContentRedirectsV3MetaPaginationObject | null;
 	};
-	'storefrontTokens.createPrivateToken': BigCommerceAuthenticationStorefrontTokensV3TokenFull;
-	'storefrontTokens.createToken': BigCommerceAuthenticationStorefrontTokensV3TokenFull;
-	'storefrontTokens.createTokenWithCustomerImpersonation': BigCommerceAuthenticationStorefrontTokensV3TokenFull;
-	'storefrontTokens.listCustomerImpersonationTokens': BigCommerceAuthenticationStorefrontTokensV3IssuedTokensResponse;
-	'storefrontTokens.listPrivateTokens': BigCommerceAuthenticationStorefrontTokensV3IssuedTokensResponse;
-	'storefrontTokens.listTokens': BigCommerceAuthenticationStorefrontTokensV3IssuedTokensResponse;
-	'storefrontTokens.revokeAllCustomerImpersonationTokens': {
+	'storefrontTokens.createPrivate': BigCommerceAuthenticationStorefrontTokensV3TokenFull;
+	'storefrontTokens.create': BigCommerceAuthenticationStorefrontTokensV3TokenFull;
+	'storefrontTokens.createCustomerImpersonation': BigCommerceAuthenticationStorefrontTokensV3TokenFull;
+	'storefrontTokens.listCustomerImpersonation': BigCommerceAuthenticationStorefrontTokensV3IssuedTokensResponse;
+	'storefrontTokens.listPrivate': BigCommerceAuthenticationStorefrontTokensV3IssuedTokensResponse;
+	'storefrontTokens.list': BigCommerceAuthenticationStorefrontTokensV3IssuedTokensResponse;
+	'storefrontTokens.revokeAllCustomerImpersonation': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storefrontTokens.revokeAllPrivateTokens': {
+	'storefrontTokens.revokeAllPrivate': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storefrontTokens.revokeAllTokens': {
+	'storefrontTokens.revokeAll': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storefrontTokens.revokeCustomerImpersonationTokenByJti': {
+	'storefrontTokens.revokeCustomerImpersonationByJti': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storefrontTokens.revokePrivateTokenByJti': {
+	'storefrontTokens.revokePrivateByJti': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storefrontTokens.revokeToken': {
+	'storefrontTokens.revoke': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storefrontTokens.revokeTokenByJti': {
+	'storefrontTokens.revokeByJti': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'summary.getCatalogSummary': {
+	'summary.getCatalog': {
 		/** Catalog Summary object describes a lightweight summary of the catalog. */
 		data?: {
 			/** A count of all inventory items in the catalog. */
@@ -21990,15 +21990,15 @@ export type BigCommerceOperationOutputs = {
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
 	'tax.createClasses': BigCommerceManagementTaxClassesV3TaxClassCollectionEnvelope;
-	'tax.createTaxProperties': {
+	'tax.createProperties': {
 		data?: Array<BigCommerceManagementTaxPropertiesV3Property> | null;
 		meta?: BigCommerceManagementTaxPropertiesV3MetaOpen | null;
 	};
-	'tax.createTaxRates': {
+	'tax.createRates': {
 		data?: Array<BigCommerceManagementTaxRatesZonesV3TaxRate> | null;
 		meta?: BigCommerceManagementTaxRatesZonesV3MetaOpen | null;
 	};
-	'tax.createTaxZones': {
+	'tax.createZones': {
 		data?: Array<BigCommerceManagementTaxRatesZonesV3TaxZone> | null;
 		meta?: BigCommerceManagementTaxRatesZonesV3MetaOpen | null;
 	};
@@ -22006,97 +22006,97 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tax.deleteProductTaxProperties': {
+	'tax.deleteManyProductProperties': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tax.deleteTaxCustomers': {
+	'tax.deleteManyCustomers': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tax.deleteTaxProperties': {
+	'tax.deleteManyProperties': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tax.deleteTaxRates': {
+	'tax.deleteManyRates': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tax.deleteTaxZones': {
+	'tax.deleteManyZones': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tax.getProductsTaxProperties': {
+	'tax.listProductsProperties': {
 		data?: Array<BigCommerceManagementTaxPropertiesV3ProductTaxProperty> | null;
 		meta?: BigCommerceManagementTaxPropertiesV3MetaOpen | null;
 	};
-	'tax.getTaxCustomers': {
+	'tax.listCustomers': {
 		data?: Array<BigCommerceManagementTaxCustomersV3TaxCustomer> | null;
 		meta?: BigCommerceManagementTaxCustomersV3MetaOpen | null;
 	};
-	'tax.getTaxProperties': {
+	'tax.listProperties': {
 		data?: Array<BigCommerceManagementTaxPropertiesV3Property> | null;
 		meta?: BigCommerceManagementTaxPropertiesV3MetaOpen | null;
 	};
-	'tax.getTaxRates': {
+	'tax.listRates': {
 		data?: Array<BigCommerceManagementTaxRatesZonesV3TaxRate> | null;
 		meta?: BigCommerceManagementTaxRatesZonesV3Meta | null;
 	};
-	'tax.getTaxSettings': {
+	'tax.getSettings': {
 		data?: BigCommerceManagementTaxSettingsV3TaxSettings | null;
 		meta?: BigCommerceManagementTaxSettingsV3MetaOpen | null;
 	};
-	'tax.getTaxZones': {
+	'tax.listZones': {
 		data?: Array<BigCommerceManagementTaxRatesZonesV3TaxZone> | null;
 		meta?: BigCommerceManagementTaxRatesZonesV3MetaOpen | null;
 	};
 	'tax.updateClasses': BigCommerceManagementTaxClassesV3TaxClassCollectionEnvelope;
-	'tax.updateProductTaxProperties': {
+	'tax.updateProductProperties': {
 		data?: Array<BigCommerceManagementTaxPropertiesV3ProductTaxProperty> | null;
 		meta?: BigCommerceManagementTaxPropertiesV3MetaOpen | null;
 	};
-	'tax.updateTaxCustomers': {
+	'tax.updateCustomers': {
 		data?: Array<BigCommerceManagementTaxCustomersV3TaxCustomer> | null;
 		meta?: BigCommerceManagementTaxCustomersV3MetaOpen | null;
 	};
-	'tax.updateTaxProperties': {
+	'tax.updateProperties': {
 		data?: Array<BigCommerceManagementTaxPropertiesV3Property> | null;
 		meta?: BigCommerceManagementTaxPropertiesV3MetaOpen | null;
 	};
-	'tax.updateTaxRates': {
+	'tax.updateRates': {
 		data?: Array<BigCommerceManagementTaxRatesZonesV3TaxRate> | null;
 		meta?: BigCommerceManagementTaxRatesZonesV3MetaOpen | null;
 	};
-	'tax.updateTaxSettings': {
+	'tax.updateSettings': {
 		data?: BigCommerceManagementTaxSettingsV3TaxSettings | null;
 		meta?: BigCommerceManagementTaxSettingsV3MetaOpen | null;
 	};
-	'tax.updateTaxZones': {
+	'tax.updateZones': {
 		data?: Array<BigCommerceManagementTaxRatesZonesV3TaxZone> | null;
 		meta?: BigCommerceManagementTaxRatesZonesV3MetaOpen | null;
 	};
 	'tax.zoneCheck': {
 		data?: Array<BigCommerceManagementTaxZoneCheckV3TaxZone> | null;
 	};
-	'taxClasses.getTaxClass': BigCommerceManagementTaxClassesV2TaxClassFull;
+	'taxClasses.get': BigCommerceManagementTaxClassesV2TaxClassFull;
 	'taxClasses.list': Array<BigCommerceManagementTaxClassesV2TaxClassFull>;
 	'themes.activateStoreTheme': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'themes.deleteStoreTheme': {
+	'themes.deleteStore': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'themes.downloadStoreTheme': BigCommerceContentThemesV3JobId;
-	'themes.getStoreTheme': BigCommerceContentThemesV3ThemeResponse;
-	'themes.getStoreThemeJob': BigCommerceContentThemesV3JobResponse;
-	'themes.getStoreThemes': BigCommerceContentThemesV3ThemesCollectionResponse;
-	'themes.getThemeConfiguration': {
+	'themes.downloadStore': BigCommerceContentThemesV3JobId;
+	'themes.get': BigCommerceContentThemesV3ThemeResponse;
+	'themes.getStoreJob': BigCommerceContentThemesV3JobResponse;
+	'themes.list': BigCommerceContentThemesV3ThemesCollectionResponse;
+	'themes.getConfiguration': {
 		data?: Array<BigCommerceContentThemesV3ThemeConfigurationFull> | null;
 		meta?: BigCommerceContentThemesV3ThemesCollectionMeta | null;
 	};
-	'themes.getThemeCustomTemplates': {
+	'themes.getCustomTemplates': {
 		data?: {
 			product?: Array<string> | null;
 			category?: Array<string> | null;
@@ -22106,22 +22106,22 @@ export type BigCommerceOperationOutputs = {
 		meta?: BigCommerceContentThemesV3OpenMeta | null;
 	};
 	'themes.uploadStoreTheme': BigCommerceContentThemesV3JobId;
-	'themes.validateThemeConfiguration': Record<string, BigCommerceJsonValue>;
+	'themes.validateConfiguration': Record<string, BigCommerceJsonValue>;
 	'time.getSystemTimestamp': BigCommerceManagementStoreInformationV2TimeStampFull;
 	'trees.createCategories': (BigCommerceCatalogCategoryTreesCategoryTreesV3SuccessResponse | BigCommerceCatalogCategoryTreesCategoryTreesV3PartialSuccessResponse);
-	'trees.deleteCategoryTrees': {
+	'trees.deleteCategory': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'trees.deleteTreeCategories': BigCommerceCatalogCategoryTreesCategoryTreesV3SuccessNoContentResponse;
-	'trees.getAllCategories': BigCommerceCatalogCategoryTreesCategoryTreesV3CategoryList;
-	'trees.getCategoryTree': BigCommerceCatalogCategoryTreesCategoryTreesV3CategoryNodeTree;
-	'trees.getCategoryTrees': BigCommerceCatalogCategoryTreesCategoryTreesV3CategoryTreeList;
+	'trees.deleteManyCategories': BigCommerceCatalogCategoryTreesCategoryTreesV3SuccessNoContentResponse;
+	'trees.listAllCategories': BigCommerceCatalogCategoryTreesCategoryTreesV3CategoryList;
+	'trees.getHierarchy': BigCommerceCatalogCategoryTreesCategoryTreesV3CategoryNodeTree;
+	'trees.list': BigCommerceCatalogCategoryTreesCategoryTreesV3CategoryTreeList;
 	'trees.updateCategories': (BigCommerceCatalogCategoryTreesCategoryTreesV3SuccessNoContentResponse | BigCommerceCatalogCategoryTreesCategoryTreesV3PartialSuccessNoContentResponse);
-	'trees.upsertCategoryTrees': BigCommerceCatalogCategoryTreesCategoryTreesV3CategoryTree;
-	'variants.createVariantsMetafields': BigCommerceCatalogProductVariantsProductVariantsV3MetaFieldCollectionResponsePOSTPUT;
-	'variants.deleteVariantsMetafields': BigCommerceCatalogProductVariantsProductVariantsV3MetaFieldCollectionDeleteResponseSuccess;
-	'variants.getVariantsMetafields': BigCommerceCatalogProductVariantsProductVariantsV3MetaFieldCollectionResponse;
+	'trees.upsertCategory': BigCommerceCatalogCategoryTreesCategoryTreesV3CategoryTree;
+	'variants.createMetafields': BigCommerceCatalogProductVariantsProductVariantsV3MetaFieldCollectionResponsePOSTPUT;
+	'variants.deleteManyMetafields': BigCommerceCatalogProductVariantsProductVariantsV3MetaFieldCollectionDeleteResponseSuccess;
+	'variants.listMetafields': BigCommerceCatalogProductVariantsProductVariantsV3MetaFieldCollectionResponse;
 	'variants.list': {
 		data?: Array<{
 			/** The cost price of the variant. It is not affected by Price List prices. This value displays as null in the control panel when `cost_price` equals zero. */
@@ -22177,7 +22177,7 @@ export type BigCommerceOperationOutputs = {
 		}> | null;
 		meta?: BigCommerceCatalogProductVariantsProductVariantsV3MetaCollectionFull | null;
 	};
-	'variants.updateVariantsBatch': {
+	'variants.updateBatch': {
 		data?: Array<{
 			/** The cost price of the variant. It is not affected by Price List prices. This value displays as null in the control panel when `cost_price` equals zero. */
 			cost_price?: number | null;
@@ -22256,7 +22256,7 @@ export type BigCommerceOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'variants.updateVariantsMetafields': BigCommerceCatalogProductVariantsProductVariantsV3MetaFieldCollectionResponsePOSTPUT;
+	'variants.updateMetafields': BigCommerceCatalogProductVariantsProductVariantsV3MetaFieldCollectionResponsePOSTPUT;
 	'webhooks.create': {
 		data?: BigCommerceIntegrationsWebhooksV3WebhookFull | null;
 		meta?: BigCommerceJsonValue | null;
@@ -22376,7 +22376,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'wishlists.addWishlistItem': {
+	'wishlists.addItem': {
 		data?: BigCommerceManagementWishlistsV3WishlistFull | null;
 		/** Response metadata. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
@@ -22390,7 +22390,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'wishlists.deleteWishlistItem': {
+	'wishlists.deleteItem': {
 		data?: BigCommerceManagementWishlistsV3WishlistFull | null;
 		/** Response metadata. */
 		meta?: Record<string, BigCommerceJsonValue> | null;

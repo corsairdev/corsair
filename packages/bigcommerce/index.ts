@@ -145,22 +145,24 @@ export function bigcommerce<const T extends BigCommercePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: BigCommerceKeyBuilderContext, source) => {
+			const local: BigCommercePluginOptions =
+				(ctx.tenantId ?? 'default') === 'default' ? options : {};
 			if (source === 'webhook') {
 				const secret =
-					options.webhookSecret ??
+					local.webhookSecret?.trim() ||
 					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature()));
 				if (!secret)
 					throw new AuthMissingError('bigcommerce', 'webhook_signature');
 				return secret;
 			}
-			if (options.key) {
+			if (local.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveBigCommerceTarget({
-					key: options.key,
-					options,
+					key: local.key,
+					options: local,
 					keys: ctx.keys,
 				});
-				return options.key;
+				return local.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
@@ -168,10 +170,10 @@ export function bigcommerce<const T extends BigCommercePluginOptions>(
 			if (!storedKey) throw new AuthMissingError('bigcommerce', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkBigCommerceStoredPairing(options, ctx.keys);
+			await checkBigCommerceStoredPairing(local, ctx.keys);
 			await resolveBigCommerceTarget({
 				key: storedKey,
-				options,
+				options: local,
 				keys: ctx.keys,
 			});
 			return storedKey;

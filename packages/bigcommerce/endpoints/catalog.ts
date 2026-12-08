@@ -11,163 +11,153 @@ import { createBigCommerceOperation as op } from './operations';
 export const bigcommerceEndpointsNested = {
 	abandonedCarts: {
 		get: op('abandonedCarts.get'),
-		getChannelAbandonedCartSettings: op(
-			'abandonedCarts.getChannelAbandonedCartSettings',
-		),
-		getGlobalAbandonedCartSettings: op(
-			'abandonedCarts.getGlobalAbandonedCartSettings',
-		),
-		updateChannelAbandonedCartSettings: op(
-			'abandonedCarts.updateChannelAbandonedCartSettings',
-		),
-		updateGlobalAbandonedCartSettings: op(
-			'abandonedCarts.updateGlobalAbandonedCartSettings',
-		),
+		getChannelSettings: op('abandonedCarts.getChannelSettings'),
+		getGlobalSettings: op('abandonedCarts.getGlobalSettings'),
+		updateChannelSettings: op('abandonedCarts.updateChannelSettings'),
+		updateGlobalSettings: op('abandonedCarts.updateGlobalSettings'),
 	},
 	banners: {
+		count: op('banners.count'),
 		create: op('banners.create'),
 		delete: op('banners.delete'),
 		deleteAll: op('banners.deleteAll'),
 		get: op('banners.get'),
-		getBannersCount: op('banners.getBannersCount'),
 		list: op('banners.list'),
 		update: op('banners.update'),
 	},
 	blog: {
-		createBlogPosts: op('blog.createBlogPosts'),
-		deleteBlogPost: op('blog.deleteBlogPost'),
-		deleteBlogPosts: op('blog.deleteBlogPosts'),
-		getBlogPost: op('blog.getBlogPost'),
-		getBlogPosts: op('blog.getBlogPosts'),
-		getBlogPostsCount: op('blog.getBlogPostsCount'),
-		getBlogTags: op('blog.getBlogTags'),
-		updateBlogPost: op('blog.updateBlogPost'),
+		countPosts: op('blog.countPosts'),
+		createPosts: op('blog.createPosts'),
+		deleteAllPosts: op('blog.deleteAllPosts'),
+		deletePost: op('blog.deletePost'),
+		getPost: op('blog.getPost'),
+		listPosts: op('blog.listPosts'),
+		listTags: op('blog.listTags'),
+		updatePost: op('blog.updatePost'),
 	},
 	brands: {
 		create: op('brands.create'),
-		createBrandImage: op('brands.createBrandImage'),
-		createBrandMetafield: op('brands.createBrandMetafield'),
-		createBrandsMetafields: op('brands.createBrandsMetafields'),
+		createImage: op('brands.createImage'),
+		createMetafield: op('brands.createMetafield'),
+		createMetafields: op('brands.createMetafields'),
 		delete: op('brands.delete'),
-		deleteBrandImage: op('brands.deleteBrandImage'),
-		deleteBrandMetafield: op('brands.deleteBrandMetafield'),
-		deleteBrandsMetafields: op('brands.deleteBrandsMetafields'),
+		deleteImage: op('brands.deleteImage'),
 		deleteMany: op('brands.deleteMany'),
+		deleteManyMetafields: op('brands.deleteManyMetafields'),
+		deleteMetafield: op('brands.deleteMetafield'),
 		get: op('brands.get'),
-		getBrandMetafield: op('brands.getBrandMetafield'),
-		getBrandMetafields: op('brands.getBrandMetafields'),
-		getBrandsMetafields: op('brands.getBrandsMetafields'),
+		getMetafield: op('brands.getMetafield'),
 		list: op('brands.list'),
+		listAllMetafields: op('brands.listAllMetafields'),
+		listMetafields: op('brands.listMetafields'),
 		update: op('brands.update'),
-		updateBrandMetafield: op('brands.updateBrandMetafield'),
-		updateBrandsMetafields: op('brands.updateBrandsMetafields'),
+		updateMetafield: op('brands.updateMetafield'),
+		updateMetafields: op('brands.updateMetafields'),
 	},
 	carts: {
-		addCartLineItems: op('carts.addCartLineItems'),
+		addLineItems: op('carts.addLineItems'),
 		create: op('carts.create'),
-		createCartMetafield: op('carts.createCartMetafield'),
-		createCartRedirectURL: op('carts.createCartRedirectURL'),
-		createCartsMetafields: op('carts.createCartsMetafields'),
+		createMetafield: op('carts.createMetafield'),
+		createMetafields: op('carts.createMetafields'),
+		createRedirectUrl: op('carts.createRedirectUrl'),
 		delete: op('carts.delete'),
-		deleteCartLineItem: op('carts.deleteCartLineItem'),
-		deleteCartMetafield: op('carts.deleteCartMetafield'),
-		deleteCartsMetafields: op('carts.deleteCartsMetafields'),
+		deleteLineItem: op('carts.deleteLineItem'),
+		deleteManyMetafields: op('carts.deleteManyMetafields'),
+		deleteMetafield: op('carts.deleteMetafield'),
 		get: op('carts.get'),
-		getCartMetafield: op('carts.getCartMetafield'),
-		getCartMetafields: op('carts.getCartMetafields'),
-		getCartsMetafields: op('carts.getCartsMetafields'),
-		getChannelCartSettings: op('carts.getChannelCartSettings'),
-		getGlobalCartSettings: op('carts.getGlobalCartSettings'),
+		getChannelSettings: op('carts.getChannelSettings'),
+		getGlobalSettings: op('carts.getGlobalSettings'),
+		getMetafield: op('carts.getMetafield'),
+		listAllMetafields: op('carts.listAllMetafields'),
+		listMetafields: op('carts.listMetafields'),
 		update: op('carts.update'),
-		updateCartLineItem: op('carts.updateCartLineItem'),
-		updateCartMetafield: op('carts.updateCartMetafield'),
-		updateCartsMetafields: op('carts.updateCartsMetafields'),
-		updateChannelCartSettings: op('carts.updateChannelCartSettings'),
-		updateGlobalCartSettings: op('carts.updateGlobalCartSettings'),
+		updateChannelSettings: op('carts.updateChannelSettings'),
+		updateGlobalSettings: op('carts.updateGlobalSettings'),
+		updateLineItem: op('carts.updateLineItem'),
+		updateMetafield: op('carts.updateMetafield'),
+		updateMetafields: op('carts.updateMetafields'),
 	},
 	categories: {
-		createCategoriesMetafields: op('categories.createCategoriesMetafields'),
-		createCategoryImage: op('categories.createCategoryImage'),
-		createCategoryMetafield: op('categories.createCategoryMetafield'),
-		deleteCategoriesMetafields: op('categories.deleteCategoriesMetafields'),
-		deleteCategoryImage: op('categories.deleteCategoryImage'),
-		deleteCategoryMetafield: op('categories.deleteCategoryMetafield'),
-		getCategoriesMetafields: op('categories.getCategoriesMetafields'),
-		getCategoryMetafield: op('categories.getCategoryMetafield'),
-		getCategoryMetafields: op('categories.getCategoryMetafields'),
-		getCategorySortOrders: op('categories.getCategorySortOrders'),
-		updateCategoriesMetafields: op('categories.updateCategoriesMetafields'),
-		updateCategoryMetafield: op('categories.updateCategoryMetafield'),
-		updateCategorySortOrders: op('categories.updateCategorySortOrders'),
+		createImage: op('categories.createImage'),
+		createMetafield: op('categories.createMetafield'),
+		createMetafields: op('categories.createMetafields'),
+		deleteImage: op('categories.deleteImage'),
+		deleteManyMetafields: op('categories.deleteManyMetafields'),
+		deleteMetafield: op('categories.deleteMetafield'),
+		getMetafield: op('categories.getMetafield'),
+		listAllMetafields: op('categories.listAllMetafields'),
+		listMetafields: op('categories.listMetafields'),
+		listSortOrders: op('categories.listSortOrders'),
+		updateMetafield: op('categories.updateMetafield'),
+		updateMetafields: op('categories.updateMetafields'),
+		updateSortOrders: op('categories.updateSortOrders'),
 	},
 	channels: {
 		create: op('channels.create'),
-		createChannelListings: op('channels.createChannelListings'),
-		createChannelMenus: op('channels.createChannelMenus'),
-		createChannelMetafield: op('channels.createChannelMetafield'),
-		createChannelSite: op('channels.createChannelSite'),
-		createChannelsMetafields: op('channels.createChannelsMetafields'),
-		createMultipleChannelsCurrencyAssignments: op(
-			'channels.createMultipleChannelsCurrencyAssignments',
+		createListings: op('channels.createListings'),
+		createMenus: op('channels.createMenus'),
+		createMetafield: op('channels.createMetafield'),
+		createMetafields: op('channels.createMetafields'),
+		createMultipleCurrencyAssignments: op(
+			'channels.createMultipleCurrencyAssignments',
 		),
-		createSingleChannelCurrencyAssignments: op(
-			'channels.createSingleChannelCurrencyAssignments',
+		createSingleCurrencyAssignments: op(
+			'channels.createSingleCurrencyAssignments',
 		),
-		deleteChannelMenus: op('channels.deleteChannelMenus'),
-		deleteChannelMetafield: op('channels.deleteChannelMetafield'),
-		deleteChannelSite: op('channels.deleteChannelSite'),
-		deleteChannelsMetafields: op('channels.deleteChannelsMetafields'),
+		createSite: op('channels.createSite'),
 		deleteCheckoutUrl: op('channels.deleteCheckoutUrl'),
-		deleteSingleChannelCurrencyAssignments: op(
-			'channels.deleteSingleChannelCurrencyAssignments',
+		deleteManyMetafields: op('channels.deleteManyMetafields'),
+		deleteManySingleCurrencyAssignments: op(
+			'channels.deleteManySingleCurrencyAssignments',
 		),
+		deleteMenus: op('channels.deleteMenus'),
+		deleteMetafield: op('channels.deleteMetafield'),
+		deleteSite: op('channels.deleteSite'),
 		get: op('channels.get'),
-		getAllCurrencyAssignments: op('channels.getAllCurrencyAssignments'),
-		getChannelActiveTheme: op('channels.getChannelActiveTheme'),
-		getChannelListing: op('channels.getChannelListing'),
-		getChannelListings: op('channels.getChannelListings'),
-		getChannelMenus: op('channels.getChannelMenus'),
-		getChannelMetafield: op('channels.getChannelMetafield'),
-		getChannelMetafields: op('channels.getChannelMetafields'),
-		getChannelSite: op('channels.getChannelSite'),
-		getChannelsMetafields: op('channels.getChannelsMetafields'),
-		getSingleChannelCurrencyAssignments: op(
-			'channels.getSingleChannelCurrencyAssignments',
-		),
+		getActiveTheme: op('channels.getActiveTheme'),
+		getListing: op('channels.getListing'),
+		getMenus: op('channels.getMenus'),
+		getMetafield: op('channels.getMetafield'),
+		getSite: op('channels.getSite'),
 		list: op('channels.list'),
+		listAllCurrencyAssignments: op('channels.listAllCurrencyAssignments'),
+		listAllMetafields: op('channels.listAllMetafields'),
+		listListings: op('channels.listListings'),
+		listMetafields: op('channels.listMetafields'),
+		listSingleCurrencyAssignments: op('channels.listSingleCurrencyAssignments'),
 		update: op('channels.update'),
-		updateChannelListings: op('channels.updateChannelListings'),
-		updateChannelMetafield: op('channels.updateChannelMetafield'),
-		updateChannelSite: op('channels.updateChannelSite'),
-		updateChannelsMetafields: op('channels.updateChannelsMetafields'),
 		updateCheckoutUrl: op('channels.updateCheckoutUrl'),
-		updateMultipleChannelsCurrencyAssignments: op(
-			'channels.updateMultipleChannelsCurrencyAssignments',
+		updateListings: op('channels.updateListings'),
+		updateMetafield: op('channels.updateMetafield'),
+		updateMetafields: op('channels.updateMetafields'),
+		updateMultipleCurrencyAssignments: op(
+			'channels.updateMultipleCurrencyAssignments',
 		),
-		updateSingleChannelCurrencyAssignments: op(
-			'channels.updateSingleChannelCurrencyAssignments',
+		updateSingleCurrencyAssignments: op(
+			'channels.updateSingleCurrencyAssignments',
 		),
+		updateSite: op('channels.updateSite'),
 	},
 	checkouts: {
-		addCheckoutBillingAddress: op('checkouts.addCheckoutBillingAddress'),
-		addCheckoutConsignment: op('checkouts.addCheckoutConsignment'),
-		addCheckoutCoupon: op('checkouts.addCheckoutCoupon'),
-		addCheckoutDiscount: op('checkouts.addCheckoutDiscount'),
+		addBillingAddress: op('checkouts.addBillingAddress'),
+		addConsignment: op('checkouts.addConsignment'),
+		addCoupon: op('checkouts.addCoupon'),
+		addDiscount: op('checkouts.addDiscount'),
 		addFees: op('checkouts.addFees'),
-		createCheckoutToken: op('checkouts.createCheckoutToken'),
 		createOrder: op('checkouts.createOrder'),
-		deleteCheckoutConsignment: op('checkouts.deleteCheckoutConsignment'),
-		deleteCheckoutCoupon: op('checkouts.deleteCheckoutCoupon'),
+		createToken: op('checkouts.createToken'),
+		deleteConsignment: op('checkouts.deleteConsignment'),
+		deleteCoupon: op('checkouts.deleteCoupon'),
 		deleteManyFees: op('checkouts.deleteManyFees'),
 		get: op('checkouts.get'),
-		getChannelCheckoutSettings: op('checkouts.getChannelCheckoutSettings'),
-		getCheckoutSettings: op('checkouts.getCheckoutSettings'),
+		getChannelSettings: op('checkouts.getChannelSettings'),
+		getSettings: op('checkouts.getSettings'),
 		update: op('checkouts.update'),
+		updateBillingAddress: op('checkouts.updateBillingAddress'),
 		updateChannelSettings: op('checkouts.updateChannelSettings'),
-		updateCheckoutBillingAddress: op('checkouts.updateCheckoutBillingAddress'),
-		updateCheckoutConsignment: op('checkouts.updateCheckoutConsignment'),
-		updateCheckoutSettings: op('checkouts.updateCheckoutSettings'),
+		updateConsignment: op('checkouts.updateConsignment'),
 		updateFees: op('checkouts.updateFees'),
+		updateSettings: op('checkouts.updateSettings'),
 	},
 	content: {
 		createPageWidgets: op('content.createPageWidgets'),
@@ -176,24 +166,24 @@ export const bigcommerceEndpointsNested = {
 		createScript: op('content.createScript'),
 		createWidget: op('content.createWidget'),
 		createWidgetTemplate: op('content.createWidgetTemplate'),
+		deleteManyPages: op('content.deleteManyPages'),
 		deletePage: op('content.deletePage'),
-		deletePages: op('content.deletePages'),
 		deletePlacement: op('content.deletePlacement'),
 		deleteScript: op('content.deleteScript'),
 		deleteWidget: op('content.deleteWidget'),
 		deleteWidgetTemplate: op('content.deleteWidgetTemplate'),
-		getContentRegions: op('content.getContentRegions'),
 		getPage: op('content.getPage'),
-		getPageWidgets: op('content.getPageWidgets'),
-		getPages: op('content.getPages'),
 		getPlacement: op('content.getPlacement'),
-		getPlacements: op('content.getPlacements'),
 		getScript: op('content.getScript'),
-		getScripts: op('content.getScripts'),
 		getWidget: op('content.getWidget'),
 		getWidgetTemplate: op('content.getWidgetTemplate'),
-		getWidgetTemplates: op('content.getWidgetTemplates'),
-		getWidgets: op('content.getWidgets'),
+		listPageWidgets: op('content.listPageWidgets'),
+		listPages: op('content.listPages'),
+		listPlacements: op('content.listPlacements'),
+		listRegions: op('content.listRegions'),
+		listScripts: op('content.listScripts'),
+		listWidgetTemplates: op('content.listWidgetTemplates'),
+		listWidgets: op('content.listWidgets'),
 		previewWidget: op('content.previewWidget'),
 		updatePage: op('content.updatePage'),
 		updatePages: op('content.updatePages'),
@@ -203,20 +193,20 @@ export const bigcommerceEndpointsNested = {
 		updateWidgetTemplate: op('content.updateWidgetTemplate'),
 	},
 	countries: {
+		count: op('countries.count'),
+		countAllStates: op('countries.countAllStates'),
+		countStates: op('countries.countStates'),
 		get: op('countries.get'),
-		getCountriesCount: op('countries.getCountriesCount'),
-		getCountryState: op('countries.getCountryState'),
-		getCountryStates: op('countries.getCountryStates'),
-		getCountryStatesCount: op('countries.getCountryStatesCount'),
-		getStates: op('countries.getStates'),
-		getStatesCount: op('countries.getStatesCount'),
+		getState: op('countries.getState'),
 		list: op('countries.list'),
+		listAllStates: op('countries.listAllStates'),
+		listStates: op('countries.listStates'),
 	},
 	coupons: {
+		count: op('coupons.count'),
 		create: op('coupons.create'),
 		delete: op('coupons.delete'),
 		deleteAll: op('coupons.deleteAll'),
-		getCouponsCount: op('coupons.getCouponsCount'),
 		list: op('coupons.list'),
 		update: op('coupons.update'),
 	},
@@ -229,59 +219,53 @@ export const bigcommerceEndpointsNested = {
 		update: op('currencies.update'),
 	},
 	customerGroups: {
+		count: op('customerGroups.count'),
 		create: op('customerGroups.create'),
 		delete: op('customerGroups.delete'),
 		get: op('customerGroups.get'),
-		getCustomerGroupsCount: op('customerGroups.getCustomerGroupsCount'),
 		list: op('customerGroups.list'),
 		update: op('customerGroups.update'),
 	},
 	customers: {
 		create: op('customers.create'),
-		createCustomerMetafields: op('customers.createCustomerMetafields'),
-		createCustomersAddresses: op('customers.createCustomersAddresses'),
-		createCustomersAttributes: op('customers.createCustomersAttributes'),
-		createCustomersMetafields: op('customers.createCustomersMetafields'),
+		createAddresses: op('customers.createAddresses'),
+		createAttributes: op('customers.createAttributes'),
+		createManyMetafields: op('customers.createManyMetafields'),
+		createMetafields: op('customers.createMetafields'),
 		createSubscriber: op('customers.createSubscriber'),
-		deleteCustomerMetafieldsId: op('customers.deleteCustomerMetafieldsId'),
-		deleteCustomersAddresses: op('customers.deleteCustomersAddresses'),
-		deleteCustomersAttributeValues: op(
-			'customers.deleteCustomersAttributeValues',
-		),
-		deleteCustomersAttributes: op('customers.deleteCustomersAttributes'),
-		deleteCustomersMetafields: op('customers.deleteCustomersMetafields'),
 		deleteMany: op('customers.deleteMany'),
+		deleteManyAddresses: op('customers.deleteManyAddresses'),
+		deleteManyAttributeValues: op('customers.deleteManyAttributeValues'),
+		deleteManyAttributes: op('customers.deleteManyAttributes'),
+		deleteManyMetafields: op('customers.deleteManyMetafields'),
+		deleteManySubscribers: op('customers.deleteManySubscribers'),
+		deleteMetafieldsId: op('customers.deleteMetafieldsId'),
 		deleteSubscriber: op('customers.deleteSubscriber'),
-		deleteSubscribers: op('customers.deleteSubscribers'),
-		getAllCustomersMetafields: op('customers.getAllCustomersMetafields'),
-		getCustomerConsent: op('customers.getCustomerConsent'),
-		getCustomerStoredInstruments: op('customers.getCustomerStoredInstruments'),
-		getCustomersAddresses: op('customers.getCustomersAddresses'),
-		getCustomersAttributeValues: op('customers.getCustomersAttributeValues'),
-		getCustomersAttributes: op('customers.getCustomersAttributes'),
-		getCustomersFormFieldValues: op('customers.getCustomersFormFieldValues'),
-		getCustomersMetafields: op('customers.getCustomersMetafields'),
-		getCustomersSettings: op('customers.getCustomersSettings'),
-		getCustomersSettingsChannel: op('customers.getCustomersSettingsChannel'),
-		getMetafieldsCustomerId: op('customers.getMetafieldsCustomerId'),
+		getConsent: op('customers.getConsent'),
+		getMetafieldsId: op('customers.getMetafieldsId'),
+		getSettings: op('customers.getSettings'),
+		getSettingsChannel: op('customers.getSettingsChannel'),
 		getSubscriber: op('customers.getSubscriber'),
-		getSubscribers: op('customers.getSubscribers'),
 		list: op('customers.list'),
+		listAddresses: op('customers.listAddresses'),
+		listAllMetafields: op('customers.listAllMetafields'),
+		listAttributeValues: op('customers.listAttributeValues'),
+		listAttributes: op('customers.listAttributes'),
+		listFormFieldValues: op('customers.listFormFieldValues'),
+		listMetafields: op('customers.listMetafields'),
+		listStoredInstruments: op('customers.listStoredInstruments'),
+		listSubscribers: op('customers.listSubscribers'),
+		updateAddresses: op('customers.updateAddresses'),
+		updateAttributes: op('customers.updateAttributes'),
 		updateBatch: op('customers.updateBatch'),
-		updateCustomerConsent: op('customers.updateCustomerConsent'),
-		updateCustomerMetafield: op('customers.updateCustomerMetafield'),
-		updateCustomersAddresses: op('customers.updateCustomersAddresses'),
-		updateCustomersAttributes: op('customers.updateCustomersAttributes'),
-		updateCustomersMetafields: op('customers.updateCustomersMetafields'),
-		updateCustomersSettings: op('customers.updateCustomersSettings'),
-		updateCustomersSettingsChannel: op(
-			'customers.updateCustomersSettingsChannel',
-		),
+		updateConsent: op('customers.updateConsent'),
+		updateMetafield: op('customers.updateMetafield'),
+		updateMetafields: op('customers.updateMetafields'),
+		updateSettings: op('customers.updateSettings'),
+		updateSettingsChannel: op('customers.updateSettingsChannel'),
 		updateSubscriber: op('customers.updateSubscriber'),
-		upsertCustomersAttributeValues: op(
-			'customers.upsertCustomersAttributeValues',
-		),
-		validateCustomerCredentials: op('customers.validateCustomerCredentials'),
+		upsertAttributeValues: op('customers.upsertAttributeValues'),
+		validateCredentials: op('customers.validateCredentials'),
 	},
 	giftCertificates: {
 		create: op('giftCertificates.create'),
@@ -297,14 +281,16 @@ export const bigcommerceEndpointsNested = {
 		createLocations: op('inventory.createLocations'),
 		createLocationsMetafields: op('inventory.createLocationsMetafields'),
 		deleteLocationMetafield: op('inventory.deleteLocationMetafield'),
-		deleteLocations: op('inventory.deleteLocations'),
-		deleteLocationsMetafields: op('inventory.deleteLocationsMetafields'),
-		getInventoryItems: op('inventory.getInventoryItems'),
-		getLocationInventoryItems: op('inventory.getLocationInventoryItems'),
+		deleteManyLocations: op('inventory.deleteManyLocations'),
+		deleteManyLocationsMetafields: op(
+			'inventory.deleteManyLocationsMetafields',
+		),
 		getLocationMetafield: op('inventory.getLocationMetafield'),
-		getLocationMetafields: op('inventory.getLocationMetafields'),
-		getLocations: op('inventory.getLocations'),
-		getLocationsMetafields: op('inventory.getLocationsMetafields'),
+		listItems: op('inventory.listItems'),
+		listLocationItems: op('inventory.listLocationItems'),
+		listLocationMetafields: op('inventory.listLocationMetafields'),
+		listLocations: op('inventory.listLocations'),
+		listLocationsMetafields: op('inventory.listLocationsMetafields'),
 		setStock: op('inventory.setStock'),
 		updateLocationItems: op('inventory.updateLocationItems'),
 		updateLocationMetafield: op('inventory.updateLocationMetafield'),
@@ -325,14 +311,14 @@ export const bigcommerceEndpointsNested = {
 		getAbandonedCartEmailTemplateSettings: op(
 			'marketing.getAbandonedCartEmailTemplateSettings',
 		),
-		getAbandonedCartEmailTemplates: op(
-			'marketing.getAbandonedCartEmailTemplates',
-		),
 		getDefaultAbandonedCartEmailTemplate: op(
 			'marketing.getDefaultAbandonedCartEmailTemplate',
 		),
 		getEmailTemplate: op('marketing.getEmailTemplate'),
-		getEmailTemplates: op('marketing.getEmailTemplates'),
+		listAbandonedCartEmailTemplates: op(
+			'marketing.listAbandonedCartEmailTemplates',
+		),
+		listEmailTemplates: op('marketing.listEmailTemplates'),
 		updateAbandonedCartEmailTemplate: op(
 			'marketing.updateAbandonedCartEmailTemplate',
 		),
@@ -342,75 +328,73 @@ export const bigcommerceEndpointsNested = {
 		updateEmailTemplate: op('marketing.updateEmailTemplate'),
 	},
 	orderStatuses: {
-		getOrderStatusesStatus: op('orderStatuses.getOrderStatusesStatus'),
+		getStatus: op('orderStatuses.getStatus'),
 		list: op('orderStatuses.list'),
 	},
 	orders: {
 		captureOrderPayment: op('orders.captureOrderPayment'),
+		count: op('orders.count'),
+		countShipments: op('orders.countShipments'),
 		create: op('orders.create'),
-		createOrderMetafield: op('orders.createOrderMetafield'),
-		createOrderShipments: op('orders.createOrderShipments'),
-		createOrdersMetafields: op('orders.createOrdersMetafields'),
+		createMetafield: op('orders.createMetafield'),
+		createMetafields: op('orders.createMetafields'),
 		createPickup: op('orders.createPickup'),
+		createShipments: op('orders.createShipments'),
 		delete: op('orders.delete'),
 		deleteAll: op('orders.deleteAll'),
-		deleteOrderMetafield: op('orders.deleteOrderMetafield'),
-		deleteOrderShipment: op('orders.deleteOrderShipment'),
-		deleteOrderShipments: op('orders.deleteOrderShipments'),
-		deleteOrdersMetafields: op('orders.deleteOrdersMetafields'),
+		deleteManyMetafields: op('orders.deleteManyMetafields'),
+		deleteManyShipments: op('orders.deleteManyShipments'),
+		deleteMetafield: op('orders.deleteMetafield'),
 		deletePickup: op('orders.deletePickup'),
+		deleteShipment: op('orders.deleteShipment'),
 		get: op('orders.get'),
-		getChannelOrderSettings: op('orders.getChannelOrderSettings'),
-		getGlobalOrderSettings: op('orders.getGlobalOrderSettings'),
-		getOrderConsignmentShippingQuotes: op(
-			'orders.getOrderConsignmentShippingQuotes',
-		),
-		getOrderConsignments: op('orders.getOrderConsignments'),
-		getOrderCoupons: op('orders.getOrderCoupons'),
-		getOrderFees: op('orders.getOrderFees'),
-		getOrderMessages: op('orders.getOrderMessages'),
-		getOrderMetafield: op('orders.getOrderMetafield'),
-		getOrderMetafields: op('orders.getOrderMetafields'),
-		getOrderProduct: op('orders.getOrderProduct'),
-		getOrderProducts: op('orders.getOrderProducts'),
-		getOrderShipment: op('orders.getOrderShipment'),
-		getOrderShipments: op('orders.getOrderShipments'),
-		getOrderShipmentsCount: op('orders.getOrderShipmentsCount'),
-		getOrderShippingAddress: op('orders.getOrderShippingAddress'),
-		getOrderShippingAddressShippingQuotes: op(
-			'orders.getOrderShippingAddressShippingQuotes',
-		),
-		getOrderShippingAddresses: op('orders.getOrderShippingAddresses'),
-		getOrderTaxes: op('orders.getOrderTaxes'),
-		getOrderTransactions: op('orders.getOrderTransactions'),
-		getOrdersCount: op('orders.getOrdersCount'),
-		getOrdersMetafields: op('orders.getOrdersMetafields'),
+		getChannelSettings: op('orders.getChannelSettings'),
+		getGlobalSettings: op('orders.getGlobalSettings'),
+		getMetafield: op('orders.getMetafield'),
 		getPickup: op('orders.getPickup'),
+		getProduct: op('orders.getProduct'),
 		getRefund: op('orders.getRefund'),
+		getShipment: op('orders.getShipment'),
+		getShippingAddress: op('orders.getShippingAddress'),
 		getStoreRefund: op('orders.getStoreRefund'),
 		list: op('orders.list'),
+		listAllMetafields: op('orders.listAllMetafields'),
+		listConsignmentShippingQuotes: op('orders.listConsignmentShippingQuotes'),
+		listConsignments: op('orders.listConsignments'),
+		listCoupons: op('orders.listCoupons'),
+		listFees: op('orders.listFees'),
+		listMessages: op('orders.listMessages'),
+		listMetafields: op('orders.listMetafields'),
+		listProducts: op('orders.listProducts'),
 		listRefunds: op('orders.listRefunds'),
+		listShipments: op('orders.listShipments'),
+		listShippingAddressShippingQuotes: op(
+			'orders.listShippingAddressShippingQuotes',
+		),
+		listShippingAddresses: op('orders.listShippingAddresses'),
 		listStoreRefunds: op('orders.listStoreRefunds'),
+		listTaxes: op('orders.listTaxes'),
+		listTransactions: op('orders.listTransactions'),
 		quoteRefund: op('orders.quoteRefund'),
 		refund: op('orders.refund'),
 		update: op('orders.update'),
-		updateChannelOrderSettings: op('orders.updateChannelOrderSettings'),
-		updateGlobalOrderSettings: op('orders.updateGlobalOrderSettings'),
-		updateOrderMetafield: op('orders.updateOrderMetafield'),
-		updateOrderShipment: op('orders.updateOrderShipment'),
-		updateOrderShippingAddress: op('orders.updateOrderShippingAddress'),
-		updateOrdersMetafields: op('orders.updateOrdersMetafields'),
+		updateChannelSettings: op('orders.updateChannelSettings'),
+		updateGlobalSettings: op('orders.updateGlobalSettings'),
+		updateMetafield: op('orders.updateMetafield'),
+		updateMetafields: op('orders.updateMetafields'),
 		updatePickup: op('orders.updatePickup'),
+		updateShipment: op('orders.updateShipment'),
+		updateShippingAddress: op('orders.updateShippingAddress'),
 		voidOrderPayment: op('orders.voidOrderPayment'),
 	},
 	payments: {
-		createPaymentAccessToken: op('payments.createPaymentAccessToken'),
-		getPaymentMethods: op('payments.getPaymentMethods'),
+		createAccessToken: op('payments.createAccessToken'),
+		listMethods: op('payments.listMethods'),
 	},
 	pickup: {
 		createMethods: op('pickup.createMethods'),
-		deletePickupMethods: op('pickup.deletePickupMethods'),
-		getPickupMethods: op('pickup.getPickupMethods'),
+		deleteManyMethods: op('pickup.deleteManyMethods'),
+		listMethods: op('pickup.listMethods'),
 		listOptions: op('pickup.listOptions'),
 		updateMethods: op('pickup.updateMethods'),
 	},
@@ -421,19 +405,21 @@ export const bigcommerceEndpointsNested = {
 		createPriceListsRecords: op('pricelists.createPriceListsRecords'),
 		delete: op('pricelists.delete'),
 		deleteAll: op('pricelists.deleteAll'),
-		deletePriceListAssignments: op('pricelists.deletePriceListAssignments'),
-		deletePriceListRecord: op('pricelists.deletePriceListRecord'),
-		deletePriceListRecords: op('pricelists.deletePriceListRecords'),
-		get: op('pricelists.get'),
-		getListOfPriceListAssignments: op(
-			'pricelists.getListOfPriceListAssignments',
+		deleteManyPriceListAssignments: op(
+			'pricelists.deleteManyPriceListAssignments',
 		),
+		deleteManyPriceListRecords: op('pricelists.deleteManyPriceListRecords'),
+		deletePriceListRecord: op('pricelists.deletePriceListRecord'),
+		get: op('pricelists.get'),
 		getPriceListRecord: op('pricelists.getPriceListRecord'),
-		getPriceListRecords: op('pricelists.getPriceListRecords'),
 		getPriceListRecordsByVariantId: op(
 			'pricelists.getPriceListRecordsByVariantId',
 		),
 		list: op('pricelists.list'),
+		listListOfPriceListAssignments: op(
+			'pricelists.listListOfPriceListAssignments',
+		),
+		listPriceListRecords: op('pricelists.listPriceListRecords'),
 		setPriceListRecord: op('pricelists.setPriceListRecord'),
 		update: op('pricelists.update'),
 		upsertPriceListAssignment: op('pricelists.upsertPriceListAssignment'),
@@ -443,128 +429,110 @@ export const bigcommerceEndpointsNested = {
 	products: {
 		create: op('products.create'),
 		createBulkPricingRule: op('products.createBulkPricingRule'),
-		createProductComplexRule: op('products.createProductComplexRule'),
-		createProductCustomField: op('products.createProductCustomField'),
-		createProductImage: op('products.createProductImage'),
-		createProductMetafield: op('products.createProductMetafield'),
-		createProductModifier: op('products.createProductModifier'),
-		createProductModifierImage: op('products.createProductModifierImage'),
-		createProductModifierValue: op('products.createProductModifierValue'),
-		createProductReview: op('products.createProductReview'),
-		createProductVariant: op('products.createProductVariant'),
-		createProductVariantImage: op('products.createProductVariantImage'),
-		createProductVariantMetafield: op('products.createProductVariantMetafield'),
-		createProductVariantOption: op('products.createProductVariantOption'),
-		createProductVariantOptionValue: op(
-			'products.createProductVariantOptionValue',
-		),
-		createProductVideo: op('products.createProductVideo'),
-		createProductsCategoryAssignments: op(
-			'products.createProductsCategoryAssignments',
-		),
-		createProductsChannelAssignments: op(
-			'products.createProductsChannelAssignments',
-		),
-		createProductsMetafields: op('products.createProductsMetafields'),
+		createCategoryAssignments: op('products.createCategoryAssignments'),
+		createChannelAssignments: op('products.createChannelAssignments'),
+		createComplexRule: op('products.createComplexRule'),
+		createCustomField: op('products.createCustomField'),
+		createImage: op('products.createImage'),
+		createMetafield: op('products.createMetafield'),
+		createMetafields: op('products.createMetafields'),
+		createModifier: op('products.createModifier'),
+		createModifierImage: op('products.createModifierImage'),
+		createModifierValue: op('products.createModifierValue'),
+		createReview: op('products.createReview'),
+		createVariant: op('products.createVariant'),
+		createVariantImage: op('products.createVariantImage'),
+		createVariantMetafield: op('products.createVariantMetafield'),
+		createVariantOption: op('products.createVariantOption'),
+		createVariantOptionValue: op('products.createVariantOptionValue'),
+		createVideo: op('products.createVideo'),
 		delete: op('products.delete'),
 		deleteBulkPricingRule: op('products.deleteBulkPricingRule'),
+		deleteComplexRule: op('products.deleteComplexRule'),
+		deleteCustomField: op('products.deleteCustomField'),
+		deleteImage: op('products.deleteImage'),
 		deleteMany: op('products.deleteMany'),
-		deleteProductComplexRule: op('products.deleteProductComplexRule'),
-		deleteProductCustomField: op('products.deleteProductCustomField'),
-		deleteProductImage: op('products.deleteProductImage'),
-		deleteProductMetafield: op('products.deleteProductMetafield'),
-		deleteProductModifier: op('products.deleteProductModifier'),
-		deleteProductModifierValue: op('products.deleteProductModifierValue'),
-		deleteProductReview: op('products.deleteProductReview'),
-		deleteProductVariant: op('products.deleteProductVariant'),
-		deleteProductVariantMetafield: op('products.deleteProductVariantMetafield'),
-		deleteProductVariantOption: op('products.deleteProductVariantOption'),
-		deleteProductVariantOptionValue: op(
-			'products.deleteProductVariantOptionValue',
-		),
-		deleteProductVideo: op('products.deleteProductVideo'),
-		deleteProductsCategoryAssignments: op(
-			'products.deleteProductsCategoryAssignments',
-		),
-		deleteProductsChannelAssignments: op(
-			'products.deleteProductsChannelAssignments',
-		),
-		deleteProductsMetafields: op('products.deleteProductsMetafields'),
+		deleteManyCategoryAssignments: op('products.deleteManyCategoryAssignments'),
+		deleteManyChannelAssignments: op('products.deleteManyChannelAssignments'),
+		deleteManyMetafields: op('products.deleteManyMetafields'),
+		deleteMetafield: op('products.deleteMetafield'),
+		deleteModifier: op('products.deleteModifier'),
+		deleteModifierValue: op('products.deleteModifierValue'),
+		deleteReview: op('products.deleteReview'),
+		deleteVariant: op('products.deleteVariant'),
+		deleteVariantMetafield: op('products.deleteVariantMetafield'),
+		deleteVariantOption: op('products.deleteVariantOption'),
+		deleteVariantOptionValue: op('products.deleteVariantOptionValue'),
+		deleteVideo: op('products.deleteVideo'),
 		get: op('products.get'),
-		getAllBulkPricingRules: op('products.getAllBulkPricingRules'),
 		getBulkPricingRule: op('products.getBulkPricingRule'),
-		getProductComplexRule: op('products.getProductComplexRule'),
-		getProductComplexRules: op('products.getProductComplexRules'),
-		getProductCustomField: op('products.getProductCustomField'),
-		getProductCustomFields: op('products.getProductCustomFields'),
-		getProductImage: op('products.getProductImage'),
-		getProductImages: op('products.getProductImages'),
-		getProductMetafield: op('products.getProductMetafield'),
-		getProductMetafields: op('products.getProductMetafields'),
-		getProductModifier: op('products.getProductModifier'),
-		getProductModifierValue: op('products.getProductModifierValue'),
-		getProductModifierValues: op('products.getProductModifierValues'),
-		getProductModifiers: op('products.getProductModifiers'),
-		getProductReview: op('products.getProductReview'),
-		getProductReviews: op('products.getProductReviews'),
-		getProductVariant: op('products.getProductVariant'),
-		getProductVariantMetafield: op('products.getProductVariantMetafield'),
-		getProductVariantMetafields: op('products.getProductVariantMetafields'),
-		getProductVariantOption: op('products.getProductVariantOption'),
-		getProductVariantOptionValue: op('products.getProductVariantOptionValue'),
-		getProductVariantOptionValues: op('products.getProductVariantOptionValues'),
-		getProductVariantOptions: op('products.getProductVariantOptions'),
-		getProductVariants: op('products.getProductVariants'),
-		getProductVideo: op('products.getProductVideo'),
-		getProductVideos: op('products.getProductVideos'),
-		getProductsCategoryAssignments: op(
-			'products.getProductsCategoryAssignments',
-		),
-		getProductsChannelAssignments: op('products.getProductsChannelAssignments'),
-		getProductsMetafields: op('products.getProductsMetafields'),
+		getComplexRule: op('products.getComplexRule'),
+		getCustomField: op('products.getCustomField'),
+		getImage: op('products.getImage'),
+		getMetafield: op('products.getMetafield'),
+		getModifier: op('products.getModifier'),
+		getModifierValue: op('products.getModifierValue'),
+		getReview: op('products.getReview'),
+		getVariant: op('products.getVariant'),
+		getVariantMetafield: op('products.getVariantMetafield'),
+		getVariantOption: op('products.getVariantOption'),
+		getVariantOptionValue: op('products.getVariantOptionValue'),
+		getVideo: op('products.getVideo'),
 		list: op('products.list'),
+		listAllBulkPricingRules: op('products.listAllBulkPricingRules'),
+		listAllMetafields: op('products.listAllMetafields'),
+		listCategoryAssignments: op('products.listCategoryAssignments'),
+		listChannelAssignments: op('products.listChannelAssignments'),
+		listComplexRules: op('products.listComplexRules'),
+		listCustomFields: op('products.listCustomFields'),
+		listImages: op('products.listImages'),
+		listMetafields: op('products.listMetafields'),
+		listModifierValues: op('products.listModifierValues'),
+		listModifiers: op('products.listModifiers'),
+		listReviews: op('products.listReviews'),
+		listVariantMetafields: op('products.listVariantMetafields'),
+		listVariantOptionValues: op('products.listVariantOptionValues'),
+		listVariantOptions: op('products.listVariantOptions'),
+		listVariants: op('products.listVariants'),
+		listVideos: op('products.listVideos'),
 		update: op('products.update'),
 		updateBatch: op('products.updateBatch'),
 		updateBulkPricingRule: op('products.updateBulkPricingRule'),
-		updateProductComplexRule: op('products.updateProductComplexRule'),
-		updateProductCustomField: op('products.updateProductCustomField'),
-		updateProductImage: op('products.updateProductImage'),
-		updateProductMetafield: op('products.updateProductMetafield'),
-		updateProductModifier: op('products.updateProductModifier'),
-		updateProductModifierValue: op('products.updateProductModifierValue'),
-		updateProductReview: op('products.updateProductReview'),
-		updateProductVariant: op('products.updateProductVariant'),
-		updateProductVariantMetafield: op('products.updateProductVariantMetafield'),
-		updateProductVariantOption: op('products.updateProductVariantOption'),
-		updateProductVariantOptionValue: op(
-			'products.updateProductVariantOptionValue',
-		),
-		updateProductVideo: op('products.updateProductVideo'),
-		updateProductsMetafields: op('products.updateProductsMetafields'),
+		updateComplexRule: op('products.updateComplexRule'),
+		updateCustomField: op('products.updateCustomField'),
+		updateImage: op('products.updateImage'),
+		updateMetafield: op('products.updateMetafield'),
+		updateMetafields: op('products.updateMetafields'),
+		updateModifier: op('products.updateModifier'),
+		updateModifierValue: op('products.updateModifierValue'),
+		updateReview: op('products.updateReview'),
+		updateVariant: op('products.updateVariant'),
+		updateVariantMetafield: op('products.updateVariantMetafield'),
+		updateVariantOption: op('products.updateVariantOption'),
+		updateVariantOptionValue: op('products.updateVariantOptionValue'),
+		updateVideo: op('products.updateVideo'),
 	},
 	promotions: {
 		archivePromotions: op('promotions.archivePromotions'),
 		create: op('promotions.create'),
-		createPromotionCode: op('promotions.createPromotionCode'),
+		createCode: op('promotions.createCode'),
 		delete: op('promotions.delete'),
 		deleteCouponCode: op('promotions.deleteCouponCode'),
 		deleteCouponCodeByCode: op('promotions.deleteCouponCodeByCode'),
-		deleteCouponCodes: op('promotions.deleteCouponCodes'),
 		deleteMany: op('promotions.deleteMany'),
+		deleteManyCouponCodes: op('promotions.deleteManyCouponCodes'),
 		generatePromotionCodesBatch: op('promotions.generatePromotionCodesBatch'),
 		get: op('promotions.get'),
 		getCouponCodeByCode: op('promotions.getCouponCodeByCode'),
-		getGlobalPromotionSettings: op('promotions.getGlobalPromotionSettings'),
-		getLatestPromotionTask: op('promotions.getLatestPromotionTask'),
-		getPromotionCodes: op('promotions.getPromotionCodes'),
+		getGlobalSettings: op('promotions.getGlobalSettings'),
+		getLatestTask: op('promotions.getLatestTask'),
 		importPromotionCodes: op('promotions.importPromotionCodes'),
 		list: op('promotions.list'),
+		listCodes: op('promotions.listCodes'),
 		reschedulePromotionCodes: op('promotions.reschedulePromotionCodes'),
 		unarchivePromotions: op('promotions.unarchivePromotions'),
 		update: op('promotions.update'),
-		updateGlobalPromotionSettings: op(
-			'promotions.updateGlobalPromotionSettings',
-		),
+		updateGlobalSettings: op('promotions.updateGlobalSettings'),
 	},
 	redirects: {
 		create: op('redirects.create'),
@@ -572,240 +540,218 @@ export const bigcommerceEndpointsNested = {
 		update: op('redirects.update'),
 	},
 	segments: {
+		addProfiles: op('segments.addProfiles'),
 		create: op('segments.create'),
-		delete: op('segments.delete'),
-		deleteShopperProfile: op('segments.deleteShopperProfile'),
-		getSegmentProfiles: op('segments.getSegmentProfiles'),
+		deleteMany: op('segments.deleteMany'),
 		list: op('segments.list'),
-		postShopperProfile: op('segments.postShopperProfile'),
+		listProfiles: op('segments.listProfiles'),
+		removeProfiles: op('segments.removeProfiles'),
 		updateMany: op('segments.updateMany'),
 	},
 	settings: {
-		createSettingsFaviconImage: op('settings.createSettingsFaviconImage'),
-		createSettingsLogoImage: op('settings.createSettingsLogoImage'),
+		createFaviconImage: op('settings.createFaviconImage'),
+		createLogoImage: op('settings.createLogoImage'),
 		getAnalyticsProvider: op('settings.getAnalyticsProvider'),
-		getAnalyticsProviders: op('settings.getAnalyticsProviders'),
-		getSettingsAvailableFilters: op('settings.getSettingsAvailableFilters'),
-		getSettingsCatalog: op('settings.getSettingsCatalog'),
-		getSettingsEmailStatuses: op('settings.getSettingsEmailStatuses'),
-		getSettingsEnabledSearchFilters: op(
-			'settings.getSettingsEnabledSearchFilters',
-		),
-		getSettingsFiltersContexts: op('settings.getSettingsFiltersContexts'),
-		getSettingsInventory: op('settings.getSettingsInventory'),
-		getSettingsInventoryNotifications: op(
-			'settings.getSettingsInventoryNotifications',
-		),
-		getSettingsLocale: op('settings.getSettingsLocale'),
-		getSettingsLogo: op('settings.getSettingsLogo'),
-		getSettingsMeasurementUnits: op('settings.getSettingsMeasurementUnits'),
-		getSettingsRobotsTxt: op('settings.getSettingsRobotsTxt'),
-		getSettingsStoreProfile: op('settings.getSettingsStoreProfile'),
-		getSettingsStorefrontCategory: op('settings.getSettingsStorefrontCategory'),
-		getSettingsStorefrontProduct: op('settings.getSettingsStorefrontProduct'),
-		getSettingsStorefrontSearch: op('settings.getSettingsStorefrontSearch'),
-		getSettingsStorefrontSecurity: op('settings.getSettingsStorefrontSecurity'),
-		getSettingsStorefrontSeo: op('settings.getSettingsStorefrontSeo'),
-		getSettingsStorefrontStatus: op('settings.getSettingsStorefrontStatus'),
+		getCatalog: op('settings.getCatalog'),
+		getInventory: op('settings.getInventory'),
+		getLocale: op('settings.getLocale'),
+		getLogo: op('settings.getLogo'),
+		getRobotsTxt: op('settings.getRobotsTxt'),
+		getStoreProfile: op('settings.getStoreProfile'),
+		getStorefrontCategory: op('settings.getStorefrontCategory'),
+		getStorefrontProduct: op('settings.getStorefrontProduct'),
+		getStorefrontSearch: op('settings.getStorefrontSearch'),
+		getStorefrontSecurity: op('settings.getStorefrontSecurity'),
+		getStorefrontSeo: op('settings.getStorefrontSeo'),
+		getStorefrontStatus: op('settings.getStorefrontStatus'),
+		listAnalyticsProviders: op('settings.listAnalyticsProviders'),
+		listAvailableFilters: op('settings.listAvailableFilters'),
+		listEmailStatuses: op('settings.listEmailStatuses'),
+		listEnabledSearchFilters: op('settings.listEnabledSearchFilters'),
+		listFiltersContexts: op('settings.listFiltersContexts'),
+		listInventoryNotifications: op('settings.listInventoryNotifications'),
+		listMeasurementUnits: op('settings.listMeasurementUnits'),
 		updateAnalyticsProvider: op('settings.updateAnalyticsProvider'),
-		updateSettingsCatalog: op('settings.updateSettingsCatalog'),
-		updateSettingsEmailStatuses: op('settings.updateSettingsEmailStatuses'),
-		updateSettingsEnabledSearchFilters: op(
-			'settings.updateSettingsEnabledSearchFilters',
-		),
-		updateSettingsInventory: op('settings.updateSettingsInventory'),
-		updateSettingsInventoryNotifications: op(
-			'settings.updateSettingsInventoryNotifications',
-		),
-		updateSettingsLocale: op('settings.updateSettingsLocale'),
-		updateSettingsLogo: op('settings.updateSettingsLogo'),
-		updateSettingsMeasurementUnits: op(
-			'settings.updateSettingsMeasurementUnits',
-		),
-		updateSettingsRobotsTxt: op('settings.updateSettingsRobotsTxt'),
-		updateSettingsStoreProfile: op('settings.updateSettingsStoreProfile'),
-		updateSettingsStorefrontCategory: op(
-			'settings.updateSettingsStorefrontCategory',
-		),
-		updateSettingsStorefrontProduct: op(
-			'settings.updateSettingsStorefrontProduct',
-		),
-		updateSettingsStorefrontSearch: op(
-			'settings.updateSettingsStorefrontSearch',
-		),
-		updateSettingsStorefrontSecurity: op(
-			'settings.updateSettingsStorefrontSecurity',
-		),
-		updateSettingsStorefrontSeo: op('settings.updateSettingsStorefrontSeo'),
-		updateSettingsStorefrontStatus: op(
-			'settings.updateSettingsStorefrontStatus',
-		),
-		upsertSettingsFiltersContexts: op('settings.upsertSettingsFiltersContexts'),
+		updateCatalog: op('settings.updateCatalog'),
+		updateEmailStatuses: op('settings.updateEmailStatuses'),
+		updateEnabledSearchFilters: op('settings.updateEnabledSearchFilters'),
+		updateInventory: op('settings.updateInventory'),
+		updateInventoryNotifications: op('settings.updateInventoryNotifications'),
+		updateLocale: op('settings.updateLocale'),
+		updateLogo: op('settings.updateLogo'),
+		updateMeasurementUnits: op('settings.updateMeasurementUnits'),
+		updateRobotsTxt: op('settings.updateRobotsTxt'),
+		updateStoreProfile: op('settings.updateStoreProfile'),
+		updateStorefrontCategory: op('settings.updateStorefrontCategory'),
+		updateStorefrontProduct: op('settings.updateStorefrontProduct'),
+		updateStorefrontSearch: op('settings.updateStorefrontSearch'),
+		updateStorefrontSecurity: op('settings.updateStorefrontSecurity'),
+		updateStorefrontSeo: op('settings.updateStorefrontSeo'),
+		updateStorefrontStatus: op('settings.updateStorefrontStatus'),
+		upsertFiltersContexts: op('settings.upsertFiltersContexts'),
 	},
 	shipping: {
 		createCarrierConnection: op('shipping.createCarrierConnection'),
-		createShippingMethod: op('shipping.createShippingMethod'),
-		createShippingZones: op('shipping.createShippingZones'),
+		createMethod: op('shipping.createMethod'),
+		createZones: op('shipping.createZones'),
 		deleteCarrierConnection: op('shipping.deleteCarrierConnection'),
 		deleteCustomsInformation: op('shipping.deleteCustomsInformation'),
-		deleteShippingMethod: op('shipping.deleteShippingMethod'),
-		deleteShippingZone: op('shipping.deleteShippingZone'),
-		getChannelShippingSettings: op('shipping.getChannelShippingSettings'),
+		deleteMethod: op('shipping.deleteMethod'),
+		deleteZone: op('shipping.deleteZone'),
+		getChannelSettings: op('shipping.getChannelSettings'),
 		getCustomsInformation: op('shipping.getCustomsInformation'),
-		getShippingMethod: op('shipping.getShippingMethod'),
-		getShippingSettings: op('shipping.getShippingSettings'),
-		getShippingZone: op('shipping.getShippingZone'),
-		getShippingZoneMethods: op('shipping.getShippingZoneMethods'),
-		getShippingZones: op('shipping.getShippingZones'),
+		getMethod: op('shipping.getMethod'),
+		getSettings: op('shipping.getSettings'),
+		getZone: op('shipping.getZone'),
+		listZoneMethods: op('shipping.listZoneMethods'),
+		listZones: op('shipping.listZones'),
 		updateCarrierConnection: op('shipping.updateCarrierConnection'),
-		updateChannelShippingSettings: op('shipping.updateChannelShippingSettings'),
+		updateChannelSettings: op('shipping.updateChannelSettings'),
 		updateCustomsInformation: op('shipping.updateCustomsInformation'),
-		updateShippingMethod: op('shipping.updateShippingMethod'),
-		updateShippingSettings: op('shipping.updateShippingSettings'),
-		updateShippingZone: op('shipping.updateShippingZone'),
+		updateMethod: op('shipping.updateMethod'),
+		updateSettings: op('shipping.updateSettings'),
+		updateZone: op('shipping.updateZone'),
 	},
 	shopperProfiles: {
 		create: op('shopperProfiles.create'),
 		delete: op('shopperProfiles.delete'),
-		get: op('shopperProfiles.get'),
 		list: op('shopperProfiles.list'),
+		listSegments: op('shopperProfiles.listSegments'),
 	},
 	sites: {
 		create: op('sites.create'),
-		createSiteRoute: op('sites.createSiteRoute'),
+		createRoute: op('sites.createRoute'),
 		delete: op('sites.delete'),
-		deleteSiteRoute: op('sites.deleteSiteRoute'),
+		deleteRoute: op('sites.deleteRoute'),
 		get: op('sites.get'),
-		getSiteCertificate: op('sites.getSiteCertificate'),
-		getSiteRoute: op('sites.getSiteRoute'),
-		getSiteRoutes: op('sites.getSiteRoutes'),
-		getSitesCertificates: op('sites.getSitesCertificates'),
+		getCertificate: op('sites.getCertificate'),
+		getRoute: op('sites.getRoute'),
 		list: op('sites.list'),
+		listCertificates: op('sites.listCertificates'),
+		listRoutes: op('sites.listRoutes'),
 		update: op('sites.update'),
-		updateSiteRoute: op('sites.updateSiteRoute'),
-		updateSiteRoutes: op('sites.updateSiteRoutes'),
-		upsertSiteCertificate: op('sites.upsertSiteCertificate'),
+		updateRoute: op('sites.updateRoute'),
+		updateRoutes: op('sites.updateRoutes'),
+		upsertCertificate: op('sites.upsertCertificate'),
 	},
 	store: {
-		createStoresMetafields: op('store.createStoresMetafields'),
-		deleteStoreMetafield: op('store.deleteStoreMetafield'),
-		deleteStoreMetafields: op('store.deleteStoreMetafields'),
-		getStoreInformation: op('store.getStoreInformation'),
-		getStoreMetafield: op('store.getStoreMetafield'),
-		getStoreMetafields: op('store.getStoreMetafields'),
-		getStoreStaffActionLogs: op('store.getStoreStaffActionLogs'),
-		getStoreSystemLogs: op('store.getStoreSystemLogs'),
-		updateStoreMetafield: op('store.updateStoreMetafield'),
-		updateStoreMetafields: op('store.updateStoreMetafields'),
+		createMetafields: op('store.createMetafields'),
+		deleteManyMetafields: op('store.deleteManyMetafields'),
+		deleteMetafield: op('store.deleteMetafield'),
+		get: op('store.get'),
+		getMetafield: op('store.getMetafield'),
+		listMetafields: op('store.listMetafields'),
+		listStaffActionLogs: op('store.listStaffActionLogs'),
+		listSystemLogs: op('store.listSystemLogs'),
+		updateMetafield: op('store.updateMetafield'),
+		updateMetafields: op('store.updateMetafields'),
 	},
 	storefront: {
 		createRedirectExportJob: op('storefront.createRedirectExportJob'),
 		createRedirectImportJob: op('storefront.createRedirectImportJob'),
-		deleteCustomTemplateAssociations: op(
-			'storefront.deleteCustomTemplateAssociations',
+		deleteManyCustomTemplateAssociations: op(
+			'storefront.deleteManyCustomTemplateAssociations',
 		),
-		deleteRedirects: op('storefront.deleteRedirects'),
-		getCustomTemplateAssociations: op(
-			'storefront.getCustomTemplateAssociations',
-		),
+		deleteManyRedirects: op('storefront.deleteManyRedirects'),
 		getRedirectExportDownload: op('storefront.getRedirectExportDownload'),
-		getRedirectExportEvents: op('storefront.getRedirectExportEvents'),
-		getRedirectImportEvents: op('storefront.getRedirectImportEvents'),
-		getRedirectImportExportJobs: op('storefront.getRedirectImportExportJobs'),
-		getRedirects: op('storefront.getRedirects'),
+		listCustomTemplateAssociations: op(
+			'storefront.listCustomTemplateAssociations',
+		),
+		listRedirectExportEvents: op('storefront.listRedirectExportEvents'),
+		listRedirectImportEvents: op('storefront.listRedirectImportEvents'),
+		listRedirectImportExportJobs: op('storefront.listRedirectImportExportJobs'),
+		listRedirects: op('storefront.listRedirects'),
 		upsertCustomTemplateAssociations: op(
 			'storefront.upsertCustomTemplateAssociations',
 		),
 		upsertRedirects: op('storefront.upsertRedirects'),
 	},
 	storefrontTokens: {
-		createPrivateToken: op('storefrontTokens.createPrivateToken'),
-		createToken: op('storefrontTokens.createToken'),
-		createTokenWithCustomerImpersonation: op(
-			'storefrontTokens.createTokenWithCustomerImpersonation',
+		create: op('storefrontTokens.create'),
+		createCustomerImpersonation: op(
+			'storefrontTokens.createCustomerImpersonation',
 		),
-		listCustomerImpersonationTokens: op(
-			'storefrontTokens.listCustomerImpersonationTokens',
+		createPrivate: op('storefrontTokens.createPrivate'),
+		list: op('storefrontTokens.list'),
+		listCustomerImpersonation: op('storefrontTokens.listCustomerImpersonation'),
+		listPrivate: op('storefrontTokens.listPrivate'),
+		revoke: op('storefrontTokens.revoke'),
+		revokeAll: op('storefrontTokens.revokeAll'),
+		revokeAllCustomerImpersonation: op(
+			'storefrontTokens.revokeAllCustomerImpersonation',
 		),
-		listPrivateTokens: op('storefrontTokens.listPrivateTokens'),
-		listTokens: op('storefrontTokens.listTokens'),
-		revokeAllCustomerImpersonationTokens: op(
-			'storefrontTokens.revokeAllCustomerImpersonationTokens',
+		revokeAllPrivate: op('storefrontTokens.revokeAllPrivate'),
+		revokeByJti: op('storefrontTokens.revokeByJti'),
+		revokeCustomerImpersonationByJti: op(
+			'storefrontTokens.revokeCustomerImpersonationByJti',
 		),
-		revokeAllPrivateTokens: op('storefrontTokens.revokeAllPrivateTokens'),
-		revokeAllTokens: op('storefrontTokens.revokeAllTokens'),
-		revokeCustomerImpersonationTokenByJti: op(
-			'storefrontTokens.revokeCustomerImpersonationTokenByJti',
-		),
-		revokePrivateTokenByJti: op('storefrontTokens.revokePrivateTokenByJti'),
-		revokeToken: op('storefrontTokens.revokeToken'),
-		revokeTokenByJti: op('storefrontTokens.revokeTokenByJti'),
+		revokePrivateByJti: op('storefrontTokens.revokePrivateByJti'),
 	},
 	summary: {
-		getCatalogSummary: op('summary.getCatalogSummary'),
+		getCatalog: op('summary.getCatalog'),
 	},
 	tax: {
 		createClasses: op('tax.createClasses'),
-		createTaxProperties: op('tax.createTaxProperties'),
-		createTaxRates: op('tax.createTaxRates'),
-		createTaxZones: op('tax.createTaxZones'),
+		createProperties: op('tax.createProperties'),
+		createRates: op('tax.createRates'),
+		createZones: op('tax.createZones'),
 		deleteManyClasses: op('tax.deleteManyClasses'),
-		deleteProductTaxProperties: op('tax.deleteProductTaxProperties'),
-		deleteTaxCustomers: op('tax.deleteTaxCustomers'),
-		deleteTaxProperties: op('tax.deleteTaxProperties'),
-		deleteTaxRates: op('tax.deleteTaxRates'),
-		deleteTaxZones: op('tax.deleteTaxZones'),
-		getProductsTaxProperties: op('tax.getProductsTaxProperties'),
-		getTaxCustomers: op('tax.getTaxCustomers'),
-		getTaxProperties: op('tax.getTaxProperties'),
-		getTaxRates: op('tax.getTaxRates'),
-		getTaxSettings: op('tax.getTaxSettings'),
-		getTaxZones: op('tax.getTaxZones'),
+		deleteManyCustomers: op('tax.deleteManyCustomers'),
+		deleteManyProductProperties: op('tax.deleteManyProductProperties'),
+		deleteManyProperties: op('tax.deleteManyProperties'),
+		deleteManyRates: op('tax.deleteManyRates'),
+		deleteManyZones: op('tax.deleteManyZones'),
+		getSettings: op('tax.getSettings'),
+		listCustomers: op('tax.listCustomers'),
+		listProductsProperties: op('tax.listProductsProperties'),
+		listProperties: op('tax.listProperties'),
+		listRates: op('tax.listRates'),
+		listZones: op('tax.listZones'),
 		updateClasses: op('tax.updateClasses'),
-		updateProductTaxProperties: op('tax.updateProductTaxProperties'),
-		updateTaxCustomers: op('tax.updateTaxCustomers'),
-		updateTaxProperties: op('tax.updateTaxProperties'),
-		updateTaxRates: op('tax.updateTaxRates'),
-		updateTaxSettings: op('tax.updateTaxSettings'),
-		updateTaxZones: op('tax.updateTaxZones'),
+		updateCustomers: op('tax.updateCustomers'),
+		updateProductProperties: op('tax.updateProductProperties'),
+		updateProperties: op('tax.updateProperties'),
+		updateRates: op('tax.updateRates'),
+		updateSettings: op('tax.updateSettings'),
+		updateZones: op('tax.updateZones'),
 		zoneCheck: op('tax.zoneCheck'),
 	},
 	taxClasses: {
-		getTaxClass: op('taxClasses.getTaxClass'),
+		get: op('taxClasses.get'),
 		list: op('taxClasses.list'),
 	},
 	themes: {
 		activateStoreTheme: op('themes.activateStoreTheme'),
-		deleteStoreTheme: op('themes.deleteStoreTheme'),
-		downloadStoreTheme: op('themes.downloadStoreTheme'),
-		getStoreTheme: op('themes.getStoreTheme'),
-		getStoreThemeJob: op('themes.getStoreThemeJob'),
-		getStoreThemes: op('themes.getStoreThemes'),
-		getThemeConfiguration: op('themes.getThemeConfiguration'),
-		getThemeCustomTemplates: op('themes.getThemeCustomTemplates'),
+		deleteStore: op('themes.deleteStore'),
+		downloadStore: op('themes.downloadStore'),
+		get: op('themes.get'),
+		getConfiguration: op('themes.getConfiguration'),
+		getCustomTemplates: op('themes.getCustomTemplates'),
+		getStoreJob: op('themes.getStoreJob'),
+		list: op('themes.list'),
 		uploadStoreTheme: op('themes.uploadStoreTheme'),
-		validateThemeConfiguration: op('themes.validateThemeConfiguration'),
+		validateConfiguration: op('themes.validateConfiguration'),
 	},
 	time: {
 		getSystemTimestamp: op('time.getSystemTimestamp'),
 	},
 	trees: {
 		createCategories: op('trees.createCategories'),
-		deleteCategoryTrees: op('trees.deleteCategoryTrees'),
-		deleteTreeCategories: op('trees.deleteTreeCategories'),
-		getAllCategories: op('trees.getAllCategories'),
-		getCategoryTree: op('trees.getCategoryTree'),
-		getCategoryTrees: op('trees.getCategoryTrees'),
+		deleteCategory: op('trees.deleteCategory'),
+		deleteManyCategories: op('trees.deleteManyCategories'),
+		getHierarchy: op('trees.getHierarchy'),
+		list: op('trees.list'),
+		listAllCategories: op('trees.listAllCategories'),
 		updateCategories: op('trees.updateCategories'),
-		upsertCategoryTrees: op('trees.upsertCategoryTrees'),
+		upsertCategory: op('trees.upsertCategory'),
 	},
 	variants: {
-		createVariantsMetafields: op('variants.createVariantsMetafields'),
-		deleteVariantsMetafields: op('variants.deleteVariantsMetafields'),
-		getVariantsMetafields: op('variants.getVariantsMetafields'),
+		createMetafields: op('variants.createMetafields'),
+		deleteManyMetafields: op('variants.deleteManyMetafields'),
 		list: op('variants.list'),
-		updateVariantsBatch: op('variants.updateVariantsBatch'),
-		updateVariantsMetafields: op('variants.updateVariantsMetafields'),
+		listMetafields: op('variants.listMetafields'),
+		updateBatch: op('variants.updateBatch'),
+		updateMetafields: op('variants.updateMetafields'),
 	},
 	webhooks: {
 		create: op('webhooks.create'),
@@ -817,10 +763,10 @@ export const bigcommerceEndpointsNested = {
 		updateHooksAdmin: op('webhooks.updateHooksAdmin'),
 	},
 	wishlists: {
-		addWishlistItem: op('wishlists.addWishlistItem'),
+		addItem: op('wishlists.addItem'),
 		create: op('wishlists.create'),
 		delete: op('wishlists.delete'),
-		deleteWishlistItem: op('wishlists.deleteWishlistItem'),
+		deleteItem: op('wishlists.deleteItem'),
 		get: op('wishlists.get'),
 		list: op('wishlists.list'),
 		update: op('wishlists.update'),
@@ -829,293 +775,217 @@ export const bigcommerceEndpointsNested = {
 
 export const bigcommerceEndpointSchemas = {
 	'abandonedCarts.get': bigcommerceSchemaEntry('abandonedCarts.get'),
-	'abandonedCarts.getChannelAbandonedCartSettings': bigcommerceSchemaEntry(
-		'abandonedCarts.getChannelAbandonedCartSettings',
+	'abandonedCarts.getChannelSettings': bigcommerceSchemaEntry(
+		'abandonedCarts.getChannelSettings',
 	),
-	'abandonedCarts.getGlobalAbandonedCartSettings': bigcommerceSchemaEntry(
-		'abandonedCarts.getGlobalAbandonedCartSettings',
+	'abandonedCarts.getGlobalSettings': bigcommerceSchemaEntry(
+		'abandonedCarts.getGlobalSettings',
 	),
-	'abandonedCarts.updateChannelAbandonedCartSettings': bigcommerceSchemaEntry(
-		'abandonedCarts.updateChannelAbandonedCartSettings',
+	'abandonedCarts.updateChannelSettings': bigcommerceSchemaEntry(
+		'abandonedCarts.updateChannelSettings',
 	),
-	'abandonedCarts.updateGlobalAbandonedCartSettings': bigcommerceSchemaEntry(
-		'abandonedCarts.updateGlobalAbandonedCartSettings',
+	'abandonedCarts.updateGlobalSettings': bigcommerceSchemaEntry(
+		'abandonedCarts.updateGlobalSettings',
 	),
 	'banners.create': bigcommerceSchemaEntry('banners.create'),
 	'banners.delete': bigcommerceSchemaEntry('banners.delete'),
 	'banners.deleteAll': bigcommerceSchemaEntry('banners.deleteAll'),
 	'banners.get': bigcommerceSchemaEntry('banners.get'),
-	'banners.getBannersCount': bigcommerceSchemaEntry('banners.getBannersCount'),
+	'banners.count': bigcommerceSchemaEntry('banners.count'),
 	'banners.list': bigcommerceSchemaEntry('banners.list'),
 	'banners.update': bigcommerceSchemaEntry('banners.update'),
-	'blog.createBlogPosts': bigcommerceSchemaEntry('blog.createBlogPosts'),
-	'blog.deleteBlogPost': bigcommerceSchemaEntry('blog.deleteBlogPost'),
-	'blog.deleteBlogPosts': bigcommerceSchemaEntry('blog.deleteBlogPosts'),
-	'blog.getBlogPost': bigcommerceSchemaEntry('blog.getBlogPost'),
-	'blog.getBlogPosts': bigcommerceSchemaEntry('blog.getBlogPosts'),
-	'blog.getBlogPostsCount': bigcommerceSchemaEntry('blog.getBlogPostsCount'),
-	'blog.getBlogTags': bigcommerceSchemaEntry('blog.getBlogTags'),
-	'blog.updateBlogPost': bigcommerceSchemaEntry('blog.updateBlogPost'),
+	'blog.createPosts': bigcommerceSchemaEntry('blog.createPosts'),
+	'blog.deletePost': bigcommerceSchemaEntry('blog.deletePost'),
+	'blog.deleteAllPosts': bigcommerceSchemaEntry('blog.deleteAllPosts'),
+	'blog.getPost': bigcommerceSchemaEntry('blog.getPost'),
+	'blog.listPosts': bigcommerceSchemaEntry('blog.listPosts'),
+	'blog.countPosts': bigcommerceSchemaEntry('blog.countPosts'),
+	'blog.listTags': bigcommerceSchemaEntry('blog.listTags'),
+	'blog.updatePost': bigcommerceSchemaEntry('blog.updatePost'),
 	'brands.create': bigcommerceSchemaEntry('brands.create'),
-	'brands.createBrandImage': bigcommerceSchemaEntry('brands.createBrandImage'),
-	'brands.createBrandMetafield': bigcommerceSchemaEntry(
-		'brands.createBrandMetafield',
-	),
-	'brands.createBrandsMetafields': bigcommerceSchemaEntry(
-		'brands.createBrandsMetafields',
-	),
+	'brands.createImage': bigcommerceSchemaEntry('brands.createImage'),
+	'brands.createMetafield': bigcommerceSchemaEntry('brands.createMetafield'),
+	'brands.createMetafields': bigcommerceSchemaEntry('brands.createMetafields'),
 	'brands.delete': bigcommerceSchemaEntry('brands.delete'),
-	'brands.deleteBrandImage': bigcommerceSchemaEntry('brands.deleteBrandImage'),
-	'brands.deleteBrandMetafield': bigcommerceSchemaEntry(
-		'brands.deleteBrandMetafield',
-	),
-	'brands.deleteBrandsMetafields': bigcommerceSchemaEntry(
-		'brands.deleteBrandsMetafields',
+	'brands.deleteImage': bigcommerceSchemaEntry('brands.deleteImage'),
+	'brands.deleteMetafield': bigcommerceSchemaEntry('brands.deleteMetafield'),
+	'brands.deleteManyMetafields': bigcommerceSchemaEntry(
+		'brands.deleteManyMetafields',
 	),
 	'brands.deleteMany': bigcommerceSchemaEntry('brands.deleteMany'),
 	'brands.get': bigcommerceSchemaEntry('brands.get'),
-	'brands.getBrandMetafield': bigcommerceSchemaEntry(
-		'brands.getBrandMetafield',
-	),
-	'brands.getBrandMetafields': bigcommerceSchemaEntry(
-		'brands.getBrandMetafields',
-	),
-	'brands.getBrandsMetafields': bigcommerceSchemaEntry(
-		'brands.getBrandsMetafields',
+	'brands.getMetafield': bigcommerceSchemaEntry('brands.getMetafield'),
+	'brands.listMetafields': bigcommerceSchemaEntry('brands.listMetafields'),
+	'brands.listAllMetafields': bigcommerceSchemaEntry(
+		'brands.listAllMetafields',
 	),
 	'brands.list': bigcommerceSchemaEntry('brands.list'),
 	'brands.update': bigcommerceSchemaEntry('brands.update'),
-	'brands.updateBrandMetafield': bigcommerceSchemaEntry(
-		'brands.updateBrandMetafield',
-	),
-	'brands.updateBrandsMetafields': bigcommerceSchemaEntry(
-		'brands.updateBrandsMetafields',
-	),
-	'carts.addCartLineItems': bigcommerceSchemaEntry('carts.addCartLineItems'),
+	'brands.updateMetafield': bigcommerceSchemaEntry('brands.updateMetafield'),
+	'brands.updateMetafields': bigcommerceSchemaEntry('brands.updateMetafields'),
+	'carts.addLineItems': bigcommerceSchemaEntry('carts.addLineItems'),
 	'carts.create': bigcommerceSchemaEntry('carts.create'),
-	'carts.createCartMetafield': bigcommerceSchemaEntry(
-		'carts.createCartMetafield',
-	),
-	'carts.createCartRedirectURL': bigcommerceSchemaEntry(
-		'carts.createCartRedirectURL',
-	),
-	'carts.createCartsMetafields': bigcommerceSchemaEntry(
-		'carts.createCartsMetafields',
-	),
+	'carts.createMetafield': bigcommerceSchemaEntry('carts.createMetafield'),
+	'carts.createRedirectUrl': bigcommerceSchemaEntry('carts.createRedirectUrl'),
+	'carts.createMetafields': bigcommerceSchemaEntry('carts.createMetafields'),
 	'carts.delete': bigcommerceSchemaEntry('carts.delete'),
-	'carts.deleteCartLineItem': bigcommerceSchemaEntry(
-		'carts.deleteCartLineItem',
-	),
-	'carts.deleteCartMetafield': bigcommerceSchemaEntry(
-		'carts.deleteCartMetafield',
-	),
-	'carts.deleteCartsMetafields': bigcommerceSchemaEntry(
-		'carts.deleteCartsMetafields',
+	'carts.deleteLineItem': bigcommerceSchemaEntry('carts.deleteLineItem'),
+	'carts.deleteMetafield': bigcommerceSchemaEntry('carts.deleteMetafield'),
+	'carts.deleteManyMetafields': bigcommerceSchemaEntry(
+		'carts.deleteManyMetafields',
 	),
 	'carts.get': bigcommerceSchemaEntry('carts.get'),
-	'carts.getCartMetafield': bigcommerceSchemaEntry('carts.getCartMetafield'),
-	'carts.getCartMetafields': bigcommerceSchemaEntry('carts.getCartMetafields'),
-	'carts.getCartsMetafields': bigcommerceSchemaEntry(
-		'carts.getCartsMetafields',
+	'carts.getMetafield': bigcommerceSchemaEntry('carts.getMetafield'),
+	'carts.listMetafields': bigcommerceSchemaEntry('carts.listMetafields'),
+	'carts.listAllMetafields': bigcommerceSchemaEntry('carts.listAllMetafields'),
+	'carts.getChannelSettings': bigcommerceSchemaEntry(
+		'carts.getChannelSettings',
 	),
-	'carts.getChannelCartSettings': bigcommerceSchemaEntry(
-		'carts.getChannelCartSettings',
-	),
-	'carts.getGlobalCartSettings': bigcommerceSchemaEntry(
-		'carts.getGlobalCartSettings',
-	),
+	'carts.getGlobalSettings': bigcommerceSchemaEntry('carts.getGlobalSettings'),
 	'carts.update': bigcommerceSchemaEntry('carts.update'),
-	'carts.updateCartLineItem': bigcommerceSchemaEntry(
-		'carts.updateCartLineItem',
+	'carts.updateLineItem': bigcommerceSchemaEntry('carts.updateLineItem'),
+	'carts.updateMetafield': bigcommerceSchemaEntry('carts.updateMetafield'),
+	'carts.updateMetafields': bigcommerceSchemaEntry('carts.updateMetafields'),
+	'carts.updateChannelSettings': bigcommerceSchemaEntry(
+		'carts.updateChannelSettings',
 	),
-	'carts.updateCartMetafield': bigcommerceSchemaEntry(
-		'carts.updateCartMetafield',
+	'carts.updateGlobalSettings': bigcommerceSchemaEntry(
+		'carts.updateGlobalSettings',
 	),
-	'carts.updateCartsMetafields': bigcommerceSchemaEntry(
-		'carts.updateCartsMetafields',
+	'categories.createMetafields': bigcommerceSchemaEntry(
+		'categories.createMetafields',
 	),
-	'carts.updateChannelCartSettings': bigcommerceSchemaEntry(
-		'carts.updateChannelCartSettings',
+	'categories.createImage': bigcommerceSchemaEntry('categories.createImage'),
+	'categories.createMetafield': bigcommerceSchemaEntry(
+		'categories.createMetafield',
 	),
-	'carts.updateGlobalCartSettings': bigcommerceSchemaEntry(
-		'carts.updateGlobalCartSettings',
+	'categories.deleteManyMetafields': bigcommerceSchemaEntry(
+		'categories.deleteManyMetafields',
 	),
-	'categories.createCategoriesMetafields': bigcommerceSchemaEntry(
-		'categories.createCategoriesMetafields',
+	'categories.deleteImage': bigcommerceSchemaEntry('categories.deleteImage'),
+	'categories.deleteMetafield': bigcommerceSchemaEntry(
+		'categories.deleteMetafield',
 	),
-	'categories.createCategoryImage': bigcommerceSchemaEntry(
-		'categories.createCategoryImage',
+	'categories.listAllMetafields': bigcommerceSchemaEntry(
+		'categories.listAllMetafields',
 	),
-	'categories.createCategoryMetafield': bigcommerceSchemaEntry(
-		'categories.createCategoryMetafield',
+	'categories.getMetafield': bigcommerceSchemaEntry('categories.getMetafield'),
+	'categories.listMetafields': bigcommerceSchemaEntry(
+		'categories.listMetafields',
 	),
-	'categories.deleteCategoriesMetafields': bigcommerceSchemaEntry(
-		'categories.deleteCategoriesMetafields',
+	'categories.listSortOrders': bigcommerceSchemaEntry(
+		'categories.listSortOrders',
 	),
-	'categories.deleteCategoryImage': bigcommerceSchemaEntry(
-		'categories.deleteCategoryImage',
+	'categories.updateMetafields': bigcommerceSchemaEntry(
+		'categories.updateMetafields',
 	),
-	'categories.deleteCategoryMetafield': bigcommerceSchemaEntry(
-		'categories.deleteCategoryMetafield',
+	'categories.updateMetafield': bigcommerceSchemaEntry(
+		'categories.updateMetafield',
 	),
-	'categories.getCategoriesMetafields': bigcommerceSchemaEntry(
-		'categories.getCategoriesMetafields',
-	),
-	'categories.getCategoryMetafield': bigcommerceSchemaEntry(
-		'categories.getCategoryMetafield',
-	),
-	'categories.getCategoryMetafields': bigcommerceSchemaEntry(
-		'categories.getCategoryMetafields',
-	),
-	'categories.getCategorySortOrders': bigcommerceSchemaEntry(
-		'categories.getCategorySortOrders',
-	),
-	'categories.updateCategoriesMetafields': bigcommerceSchemaEntry(
-		'categories.updateCategoriesMetafields',
-	),
-	'categories.updateCategoryMetafield': bigcommerceSchemaEntry(
-		'categories.updateCategoryMetafield',
-	),
-	'categories.updateCategorySortOrders': bigcommerceSchemaEntry(
-		'categories.updateCategorySortOrders',
+	'categories.updateSortOrders': bigcommerceSchemaEntry(
+		'categories.updateSortOrders',
 	),
 	'channels.create': bigcommerceSchemaEntry('channels.create'),
-	'channels.createChannelListings': bigcommerceSchemaEntry(
-		'channels.createChannelListings',
+	'channels.createListings': bigcommerceSchemaEntry('channels.createListings'),
+	'channels.createMenus': bigcommerceSchemaEntry('channels.createMenus'),
+	'channels.createMetafield': bigcommerceSchemaEntry(
+		'channels.createMetafield',
 	),
-	'channels.createChannelMenus': bigcommerceSchemaEntry(
-		'channels.createChannelMenus',
+	'channels.createSite': bigcommerceSchemaEntry('channels.createSite'),
+	'channels.createMetafields': bigcommerceSchemaEntry(
+		'channels.createMetafields',
 	),
-	'channels.createChannelMetafield': bigcommerceSchemaEntry(
-		'channels.createChannelMetafield',
+	'channels.createMultipleCurrencyAssignments': bigcommerceSchemaEntry(
+		'channels.createMultipleCurrencyAssignments',
 	),
-	'channels.createChannelSite': bigcommerceSchemaEntry(
-		'channels.createChannelSite',
+	'channels.createSingleCurrencyAssignments': bigcommerceSchemaEntry(
+		'channels.createSingleCurrencyAssignments',
 	),
-	'channels.createChannelsMetafields': bigcommerceSchemaEntry(
-		'channels.createChannelsMetafields',
+	'channels.deleteMenus': bigcommerceSchemaEntry('channels.deleteMenus'),
+	'channels.deleteMetafield': bigcommerceSchemaEntry(
+		'channels.deleteMetafield',
 	),
-	'channels.createMultipleChannelsCurrencyAssignments': bigcommerceSchemaEntry(
-		'channels.createMultipleChannelsCurrencyAssignments',
-	),
-	'channels.createSingleChannelCurrencyAssignments': bigcommerceSchemaEntry(
-		'channels.createSingleChannelCurrencyAssignments',
-	),
-	'channels.deleteChannelMenus': bigcommerceSchemaEntry(
-		'channels.deleteChannelMenus',
-	),
-	'channels.deleteChannelMetafield': bigcommerceSchemaEntry(
-		'channels.deleteChannelMetafield',
-	),
-	'channels.deleteChannelSite': bigcommerceSchemaEntry(
-		'channels.deleteChannelSite',
-	),
-	'channels.deleteChannelsMetafields': bigcommerceSchemaEntry(
-		'channels.deleteChannelsMetafields',
+	'channels.deleteSite': bigcommerceSchemaEntry('channels.deleteSite'),
+	'channels.deleteManyMetafields': bigcommerceSchemaEntry(
+		'channels.deleteManyMetafields',
 	),
 	'channels.deleteCheckoutUrl': bigcommerceSchemaEntry(
 		'channels.deleteCheckoutUrl',
 	),
-	'channels.deleteSingleChannelCurrencyAssignments': bigcommerceSchemaEntry(
-		'channels.deleteSingleChannelCurrencyAssignments',
+	'channels.deleteManySingleCurrencyAssignments': bigcommerceSchemaEntry(
+		'channels.deleteManySingleCurrencyAssignments',
 	),
 	'channels.get': bigcommerceSchemaEntry('channels.get'),
-	'channels.getAllCurrencyAssignments': bigcommerceSchemaEntry(
-		'channels.getAllCurrencyAssignments',
+	'channels.listAllCurrencyAssignments': bigcommerceSchemaEntry(
+		'channels.listAllCurrencyAssignments',
 	),
-	'channels.getChannelActiveTheme': bigcommerceSchemaEntry(
-		'channels.getChannelActiveTheme',
+	'channels.getActiveTheme': bigcommerceSchemaEntry('channels.getActiveTheme'),
+	'channels.getListing': bigcommerceSchemaEntry('channels.getListing'),
+	'channels.listListings': bigcommerceSchemaEntry('channels.listListings'),
+	'channels.getMenus': bigcommerceSchemaEntry('channels.getMenus'),
+	'channels.getMetafield': bigcommerceSchemaEntry('channels.getMetafield'),
+	'channels.listMetafields': bigcommerceSchemaEntry('channels.listMetafields'),
+	'channels.getSite': bigcommerceSchemaEntry('channels.getSite'),
+	'channels.listAllMetafields': bigcommerceSchemaEntry(
+		'channels.listAllMetafields',
 	),
-	'channels.getChannelListing': bigcommerceSchemaEntry(
-		'channels.getChannelListing',
-	),
-	'channels.getChannelListings': bigcommerceSchemaEntry(
-		'channels.getChannelListings',
-	),
-	'channels.getChannelMenus': bigcommerceSchemaEntry(
-		'channels.getChannelMenus',
-	),
-	'channels.getChannelMetafield': bigcommerceSchemaEntry(
-		'channels.getChannelMetafield',
-	),
-	'channels.getChannelMetafields': bigcommerceSchemaEntry(
-		'channels.getChannelMetafields',
-	),
-	'channels.getChannelSite': bigcommerceSchemaEntry('channels.getChannelSite'),
-	'channels.getChannelsMetafields': bigcommerceSchemaEntry(
-		'channels.getChannelsMetafields',
-	),
-	'channels.getSingleChannelCurrencyAssignments': bigcommerceSchemaEntry(
-		'channels.getSingleChannelCurrencyAssignments',
+	'channels.listSingleCurrencyAssignments': bigcommerceSchemaEntry(
+		'channels.listSingleCurrencyAssignments',
 	),
 	'channels.list': bigcommerceSchemaEntry('channels.list'),
 	'channels.update': bigcommerceSchemaEntry('channels.update'),
-	'channels.updateChannelListings': bigcommerceSchemaEntry(
-		'channels.updateChannelListings',
+	'channels.updateListings': bigcommerceSchemaEntry('channels.updateListings'),
+	'channels.updateMetafield': bigcommerceSchemaEntry(
+		'channels.updateMetafield',
 	),
-	'channels.updateChannelMetafield': bigcommerceSchemaEntry(
-		'channels.updateChannelMetafield',
-	),
-	'channels.updateChannelSite': bigcommerceSchemaEntry(
-		'channels.updateChannelSite',
-	),
-	'channels.updateChannelsMetafields': bigcommerceSchemaEntry(
-		'channels.updateChannelsMetafields',
+	'channels.updateSite': bigcommerceSchemaEntry('channels.updateSite'),
+	'channels.updateMetafields': bigcommerceSchemaEntry(
+		'channels.updateMetafields',
 	),
 	'channels.updateCheckoutUrl': bigcommerceSchemaEntry(
 		'channels.updateCheckoutUrl',
 	),
-	'channels.updateMultipleChannelsCurrencyAssignments': bigcommerceSchemaEntry(
-		'channels.updateMultipleChannelsCurrencyAssignments',
+	'channels.updateMultipleCurrencyAssignments': bigcommerceSchemaEntry(
+		'channels.updateMultipleCurrencyAssignments',
 	),
-	'channels.updateSingleChannelCurrencyAssignments': bigcommerceSchemaEntry(
-		'channels.updateSingleChannelCurrencyAssignments',
+	'channels.updateSingleCurrencyAssignments': bigcommerceSchemaEntry(
+		'channels.updateSingleCurrencyAssignments',
 	),
-	'checkouts.addCheckoutBillingAddress': bigcommerceSchemaEntry(
-		'checkouts.addCheckoutBillingAddress',
+	'checkouts.addBillingAddress': bigcommerceSchemaEntry(
+		'checkouts.addBillingAddress',
 	),
-	'checkouts.addCheckoutConsignment': bigcommerceSchemaEntry(
-		'checkouts.addCheckoutConsignment',
+	'checkouts.addConsignment': bigcommerceSchemaEntry(
+		'checkouts.addConsignment',
 	),
-	'checkouts.addCheckoutCoupon': bigcommerceSchemaEntry(
-		'checkouts.addCheckoutCoupon',
-	),
-	'checkouts.addCheckoutDiscount': bigcommerceSchemaEntry(
-		'checkouts.addCheckoutDiscount',
-	),
+	'checkouts.addCoupon': bigcommerceSchemaEntry('checkouts.addCoupon'),
+	'checkouts.addDiscount': bigcommerceSchemaEntry('checkouts.addDiscount'),
 	'checkouts.addFees': bigcommerceSchemaEntry('checkouts.addFees'),
-	'checkouts.createCheckoutToken': bigcommerceSchemaEntry(
-		'checkouts.createCheckoutToken',
-	),
+	'checkouts.createToken': bigcommerceSchemaEntry('checkouts.createToken'),
 	'checkouts.createOrder': bigcommerceSchemaEntry('checkouts.createOrder'),
-	'checkouts.deleteCheckoutConsignment': bigcommerceSchemaEntry(
-		'checkouts.deleteCheckoutConsignment',
+	'checkouts.deleteConsignment': bigcommerceSchemaEntry(
+		'checkouts.deleteConsignment',
 	),
-	'checkouts.deleteCheckoutCoupon': bigcommerceSchemaEntry(
-		'checkouts.deleteCheckoutCoupon',
-	),
+	'checkouts.deleteCoupon': bigcommerceSchemaEntry('checkouts.deleteCoupon'),
 	'checkouts.deleteManyFees': bigcommerceSchemaEntry(
 		'checkouts.deleteManyFees',
 	),
 	'checkouts.get': bigcommerceSchemaEntry('checkouts.get'),
-	'checkouts.getChannelCheckoutSettings': bigcommerceSchemaEntry(
-		'checkouts.getChannelCheckoutSettings',
+	'checkouts.getChannelSettings': bigcommerceSchemaEntry(
+		'checkouts.getChannelSettings',
 	),
-	'checkouts.getCheckoutSettings': bigcommerceSchemaEntry(
-		'checkouts.getCheckoutSettings',
-	),
+	'checkouts.getSettings': bigcommerceSchemaEntry('checkouts.getSettings'),
 	'checkouts.update': bigcommerceSchemaEntry('checkouts.update'),
 	'checkouts.updateChannelSettings': bigcommerceSchemaEntry(
 		'checkouts.updateChannelSettings',
 	),
-	'checkouts.updateCheckoutBillingAddress': bigcommerceSchemaEntry(
-		'checkouts.updateCheckoutBillingAddress',
+	'checkouts.updateBillingAddress': bigcommerceSchemaEntry(
+		'checkouts.updateBillingAddress',
 	),
-	'checkouts.updateCheckoutConsignment': bigcommerceSchemaEntry(
-		'checkouts.updateCheckoutConsignment',
+	'checkouts.updateConsignment': bigcommerceSchemaEntry(
+		'checkouts.updateConsignment',
 	),
-	'checkouts.updateCheckoutSettings': bigcommerceSchemaEntry(
-		'checkouts.updateCheckoutSettings',
+	'checkouts.updateSettings': bigcommerceSchemaEntry(
+		'checkouts.updateSettings',
 	),
 	'checkouts.updateFees': bigcommerceSchemaEntry('checkouts.updateFees'),
 	'content.createPageWidgets': bigcommerceSchemaEntry(
@@ -1129,31 +999,29 @@ export const bigcommerceEndpointSchemas = {
 		'content.createWidgetTemplate',
 	),
 	'content.deletePage': bigcommerceSchemaEntry('content.deletePage'),
-	'content.deletePages': bigcommerceSchemaEntry('content.deletePages'),
+	'content.deleteManyPages': bigcommerceSchemaEntry('content.deleteManyPages'),
 	'content.deletePlacement': bigcommerceSchemaEntry('content.deletePlacement'),
 	'content.deleteScript': bigcommerceSchemaEntry('content.deleteScript'),
 	'content.deleteWidget': bigcommerceSchemaEntry('content.deleteWidget'),
 	'content.deleteWidgetTemplate': bigcommerceSchemaEntry(
 		'content.deleteWidgetTemplate',
 	),
-	'content.getContentRegions': bigcommerceSchemaEntry(
-		'content.getContentRegions',
-	),
+	'content.listRegions': bigcommerceSchemaEntry('content.listRegions'),
 	'content.getPage': bigcommerceSchemaEntry('content.getPage'),
-	'content.getPageWidgets': bigcommerceSchemaEntry('content.getPageWidgets'),
-	'content.getPages': bigcommerceSchemaEntry('content.getPages'),
+	'content.listPageWidgets': bigcommerceSchemaEntry('content.listPageWidgets'),
+	'content.listPages': bigcommerceSchemaEntry('content.listPages'),
 	'content.getPlacement': bigcommerceSchemaEntry('content.getPlacement'),
-	'content.getPlacements': bigcommerceSchemaEntry('content.getPlacements'),
+	'content.listPlacements': bigcommerceSchemaEntry('content.listPlacements'),
 	'content.getScript': bigcommerceSchemaEntry('content.getScript'),
-	'content.getScripts': bigcommerceSchemaEntry('content.getScripts'),
+	'content.listScripts': bigcommerceSchemaEntry('content.listScripts'),
 	'content.getWidget': bigcommerceSchemaEntry('content.getWidget'),
 	'content.getWidgetTemplate': bigcommerceSchemaEntry(
 		'content.getWidgetTemplate',
 	),
-	'content.getWidgetTemplates': bigcommerceSchemaEntry(
-		'content.getWidgetTemplates',
+	'content.listWidgetTemplates': bigcommerceSchemaEntry(
+		'content.listWidgetTemplates',
 	),
-	'content.getWidgets': bigcommerceSchemaEntry('content.getWidgets'),
+	'content.listWidgets': bigcommerceSchemaEntry('content.listWidgets'),
 	'content.previewWidget': bigcommerceSchemaEntry('content.previewWidget'),
 	'content.updatePage': bigcommerceSchemaEntry('content.updatePage'),
 	'content.updatePages': bigcommerceSchemaEntry('content.updatePages'),
@@ -1164,27 +1032,19 @@ export const bigcommerceEndpointSchemas = {
 		'content.updateWidgetTemplate',
 	),
 	'countries.get': bigcommerceSchemaEntry('countries.get'),
-	'countries.getCountriesCount': bigcommerceSchemaEntry(
-		'countries.getCountriesCount',
-	),
-	'countries.getCountryState': bigcommerceSchemaEntry(
-		'countries.getCountryState',
-	),
-	'countries.getCountryStates': bigcommerceSchemaEntry(
-		'countries.getCountryStates',
-	),
-	'countries.getCountryStatesCount': bigcommerceSchemaEntry(
-		'countries.getCountryStatesCount',
-	),
-	'countries.getStates': bigcommerceSchemaEntry('countries.getStates'),
-	'countries.getStatesCount': bigcommerceSchemaEntry(
-		'countries.getStatesCount',
+	'countries.count': bigcommerceSchemaEntry('countries.count'),
+	'countries.getState': bigcommerceSchemaEntry('countries.getState'),
+	'countries.listStates': bigcommerceSchemaEntry('countries.listStates'),
+	'countries.countStates': bigcommerceSchemaEntry('countries.countStates'),
+	'countries.listAllStates': bigcommerceSchemaEntry('countries.listAllStates'),
+	'countries.countAllStates': bigcommerceSchemaEntry(
+		'countries.countAllStates',
 	),
 	'countries.list': bigcommerceSchemaEntry('countries.list'),
 	'coupons.create': bigcommerceSchemaEntry('coupons.create'),
 	'coupons.delete': bigcommerceSchemaEntry('coupons.delete'),
 	'coupons.deleteAll': bigcommerceSchemaEntry('coupons.deleteAll'),
-	'coupons.getCouponsCount': bigcommerceSchemaEntry('coupons.getCouponsCount'),
+	'coupons.count': bigcommerceSchemaEntry('coupons.count'),
 	'coupons.list': bigcommerceSchemaEntry('coupons.list'),
 	'coupons.update': bigcommerceSchemaEntry('coupons.update'),
 	'currencies.create': bigcommerceSchemaEntry('currencies.create'),
@@ -1196,117 +1056,107 @@ export const bigcommerceEndpointSchemas = {
 	'customerGroups.create': bigcommerceSchemaEntry('customerGroups.create'),
 	'customerGroups.delete': bigcommerceSchemaEntry('customerGroups.delete'),
 	'customerGroups.get': bigcommerceSchemaEntry('customerGroups.get'),
-	'customerGroups.getCustomerGroupsCount': bigcommerceSchemaEntry(
-		'customerGroups.getCustomerGroupsCount',
-	),
+	'customerGroups.count': bigcommerceSchemaEntry('customerGroups.count'),
 	'customerGroups.list': bigcommerceSchemaEntry('customerGroups.list'),
 	'customerGroups.update': bigcommerceSchemaEntry('customerGroups.update'),
 	'customers.create': bigcommerceSchemaEntry('customers.create'),
-	'customers.createCustomerMetafields': bigcommerceSchemaEntry(
-		'customers.createCustomerMetafields',
+	'customers.createMetafields': bigcommerceSchemaEntry(
+		'customers.createMetafields',
 	),
-	'customers.createCustomersAddresses': bigcommerceSchemaEntry(
-		'customers.createCustomersAddresses',
+	'customers.createAddresses': bigcommerceSchemaEntry(
+		'customers.createAddresses',
 	),
-	'customers.createCustomersAttributes': bigcommerceSchemaEntry(
-		'customers.createCustomersAttributes',
+	'customers.createAttributes': bigcommerceSchemaEntry(
+		'customers.createAttributes',
 	),
-	'customers.createCustomersMetafields': bigcommerceSchemaEntry(
-		'customers.createCustomersMetafields',
+	'customers.createManyMetafields': bigcommerceSchemaEntry(
+		'customers.createManyMetafields',
 	),
 	'customers.createSubscriber': bigcommerceSchemaEntry(
 		'customers.createSubscriber',
 	),
-	'customers.deleteCustomerMetafieldsId': bigcommerceSchemaEntry(
-		'customers.deleteCustomerMetafieldsId',
+	'customers.deleteMetafieldsId': bigcommerceSchemaEntry(
+		'customers.deleteMetafieldsId',
 	),
-	'customers.deleteCustomersAddresses': bigcommerceSchemaEntry(
-		'customers.deleteCustomersAddresses',
+	'customers.deleteManyAddresses': bigcommerceSchemaEntry(
+		'customers.deleteManyAddresses',
 	),
-	'customers.deleteCustomersAttributeValues': bigcommerceSchemaEntry(
-		'customers.deleteCustomersAttributeValues',
+	'customers.deleteManyAttributeValues': bigcommerceSchemaEntry(
+		'customers.deleteManyAttributeValues',
 	),
-	'customers.deleteCustomersAttributes': bigcommerceSchemaEntry(
-		'customers.deleteCustomersAttributes',
+	'customers.deleteManyAttributes': bigcommerceSchemaEntry(
+		'customers.deleteManyAttributes',
 	),
-	'customers.deleteCustomersMetafields': bigcommerceSchemaEntry(
-		'customers.deleteCustomersMetafields',
+	'customers.deleteManyMetafields': bigcommerceSchemaEntry(
+		'customers.deleteManyMetafields',
 	),
 	'customers.deleteMany': bigcommerceSchemaEntry('customers.deleteMany'),
 	'customers.deleteSubscriber': bigcommerceSchemaEntry(
 		'customers.deleteSubscriber',
 	),
-	'customers.deleteSubscribers': bigcommerceSchemaEntry(
-		'customers.deleteSubscribers',
+	'customers.deleteManySubscribers': bigcommerceSchemaEntry(
+		'customers.deleteManySubscribers',
 	),
-	'customers.getAllCustomersMetafields': bigcommerceSchemaEntry(
-		'customers.getAllCustomersMetafields',
+	'customers.listAllMetafields': bigcommerceSchemaEntry(
+		'customers.listAllMetafields',
 	),
-	'customers.getCustomerConsent': bigcommerceSchemaEntry(
-		'customers.getCustomerConsent',
+	'customers.getConsent': bigcommerceSchemaEntry('customers.getConsent'),
+	'customers.listStoredInstruments': bigcommerceSchemaEntry(
+		'customers.listStoredInstruments',
 	),
-	'customers.getCustomerStoredInstruments': bigcommerceSchemaEntry(
-		'customers.getCustomerStoredInstruments',
+	'customers.listAddresses': bigcommerceSchemaEntry('customers.listAddresses'),
+	'customers.listAttributeValues': bigcommerceSchemaEntry(
+		'customers.listAttributeValues',
 	),
-	'customers.getCustomersAddresses': bigcommerceSchemaEntry(
-		'customers.getCustomersAddresses',
+	'customers.listAttributes': bigcommerceSchemaEntry(
+		'customers.listAttributes',
 	),
-	'customers.getCustomersAttributeValues': bigcommerceSchemaEntry(
-		'customers.getCustomersAttributeValues',
+	'customers.listFormFieldValues': bigcommerceSchemaEntry(
+		'customers.listFormFieldValues',
 	),
-	'customers.getCustomersAttributes': bigcommerceSchemaEntry(
-		'customers.getCustomersAttributes',
+	'customers.listMetafields': bigcommerceSchemaEntry(
+		'customers.listMetafields',
 	),
-	'customers.getCustomersFormFieldValues': bigcommerceSchemaEntry(
-		'customers.getCustomersFormFieldValues',
+	'customers.getSettings': bigcommerceSchemaEntry('customers.getSettings'),
+	'customers.getSettingsChannel': bigcommerceSchemaEntry(
+		'customers.getSettingsChannel',
 	),
-	'customers.getCustomersMetafields': bigcommerceSchemaEntry(
-		'customers.getCustomersMetafields',
-	),
-	'customers.getCustomersSettings': bigcommerceSchemaEntry(
-		'customers.getCustomersSettings',
-	),
-	'customers.getCustomersSettingsChannel': bigcommerceSchemaEntry(
-		'customers.getCustomersSettingsChannel',
-	),
-	'customers.getMetafieldsCustomerId': bigcommerceSchemaEntry(
-		'customers.getMetafieldsCustomerId',
+	'customers.getMetafieldsId': bigcommerceSchemaEntry(
+		'customers.getMetafieldsId',
 	),
 	'customers.getSubscriber': bigcommerceSchemaEntry('customers.getSubscriber'),
-	'customers.getSubscribers': bigcommerceSchemaEntry(
-		'customers.getSubscribers',
+	'customers.listSubscribers': bigcommerceSchemaEntry(
+		'customers.listSubscribers',
 	),
 	'customers.list': bigcommerceSchemaEntry('customers.list'),
 	'customers.updateBatch': bigcommerceSchemaEntry('customers.updateBatch'),
-	'customers.updateCustomerConsent': bigcommerceSchemaEntry(
-		'customers.updateCustomerConsent',
+	'customers.updateConsent': bigcommerceSchemaEntry('customers.updateConsent'),
+	'customers.updateMetafield': bigcommerceSchemaEntry(
+		'customers.updateMetafield',
 	),
-	'customers.updateCustomerMetafield': bigcommerceSchemaEntry(
-		'customers.updateCustomerMetafield',
+	'customers.updateAddresses': bigcommerceSchemaEntry(
+		'customers.updateAddresses',
 	),
-	'customers.updateCustomersAddresses': bigcommerceSchemaEntry(
-		'customers.updateCustomersAddresses',
+	'customers.updateAttributes': bigcommerceSchemaEntry(
+		'customers.updateAttributes',
 	),
-	'customers.updateCustomersAttributes': bigcommerceSchemaEntry(
-		'customers.updateCustomersAttributes',
+	'customers.updateMetafields': bigcommerceSchemaEntry(
+		'customers.updateMetafields',
 	),
-	'customers.updateCustomersMetafields': bigcommerceSchemaEntry(
-		'customers.updateCustomersMetafields',
+	'customers.updateSettings': bigcommerceSchemaEntry(
+		'customers.updateSettings',
 	),
-	'customers.updateCustomersSettings': bigcommerceSchemaEntry(
-		'customers.updateCustomersSettings',
-	),
-	'customers.updateCustomersSettingsChannel': bigcommerceSchemaEntry(
-		'customers.updateCustomersSettingsChannel',
+	'customers.updateSettingsChannel': bigcommerceSchemaEntry(
+		'customers.updateSettingsChannel',
 	),
 	'customers.updateSubscriber': bigcommerceSchemaEntry(
 		'customers.updateSubscriber',
 	),
-	'customers.upsertCustomersAttributeValues': bigcommerceSchemaEntry(
-		'customers.upsertCustomersAttributeValues',
+	'customers.upsertAttributeValues': bigcommerceSchemaEntry(
+		'customers.upsertAttributeValues',
 	),
-	'customers.validateCustomerCredentials': bigcommerceSchemaEntry(
-		'customers.validateCustomerCredentials',
+	'customers.validateCredentials': bigcommerceSchemaEntry(
+		'customers.validateCredentials',
 	),
 	'giftCertificates.create': bigcommerceSchemaEntry('giftCertificates.create'),
 	'giftCertificates.delete': bigcommerceSchemaEntry('giftCertificates.delete'),
@@ -1329,27 +1179,25 @@ export const bigcommerceEndpointSchemas = {
 	'inventory.deleteLocationMetafield': bigcommerceSchemaEntry(
 		'inventory.deleteLocationMetafield',
 	),
-	'inventory.deleteLocations': bigcommerceSchemaEntry(
-		'inventory.deleteLocations',
+	'inventory.deleteManyLocations': bigcommerceSchemaEntry(
+		'inventory.deleteManyLocations',
 	),
-	'inventory.deleteLocationsMetafields': bigcommerceSchemaEntry(
-		'inventory.deleteLocationsMetafields',
+	'inventory.deleteManyLocationsMetafields': bigcommerceSchemaEntry(
+		'inventory.deleteManyLocationsMetafields',
 	),
-	'inventory.getInventoryItems': bigcommerceSchemaEntry(
-		'inventory.getInventoryItems',
-	),
-	'inventory.getLocationInventoryItems': bigcommerceSchemaEntry(
-		'inventory.getLocationInventoryItems',
+	'inventory.listItems': bigcommerceSchemaEntry('inventory.listItems'),
+	'inventory.listLocationItems': bigcommerceSchemaEntry(
+		'inventory.listLocationItems',
 	),
 	'inventory.getLocationMetafield': bigcommerceSchemaEntry(
 		'inventory.getLocationMetafield',
 	),
-	'inventory.getLocationMetafields': bigcommerceSchemaEntry(
-		'inventory.getLocationMetafields',
+	'inventory.listLocationMetafields': bigcommerceSchemaEntry(
+		'inventory.listLocationMetafields',
 	),
-	'inventory.getLocations': bigcommerceSchemaEntry('inventory.getLocations'),
-	'inventory.getLocationsMetafields': bigcommerceSchemaEntry(
-		'inventory.getLocationsMetafields',
+	'inventory.listLocations': bigcommerceSchemaEntry('inventory.listLocations'),
+	'inventory.listLocationsMetafields': bigcommerceSchemaEntry(
+		'inventory.listLocationsMetafields',
 	),
 	'inventory.setStock': bigcommerceSchemaEntry('inventory.setStock'),
 	'inventory.updateLocationItems': bigcommerceSchemaEntry(
@@ -1379,8 +1227,8 @@ export const bigcommerceEndpointSchemas = {
 	'marketing.getAbandonedCartEmailTemplateSettings': bigcommerceSchemaEntry(
 		'marketing.getAbandonedCartEmailTemplateSettings',
 	),
-	'marketing.getAbandonedCartEmailTemplates': bigcommerceSchemaEntry(
-		'marketing.getAbandonedCartEmailTemplates',
+	'marketing.listAbandonedCartEmailTemplates': bigcommerceSchemaEntry(
+		'marketing.listAbandonedCartEmailTemplates',
 	),
 	'marketing.getDefaultAbandonedCartEmailTemplate': bigcommerceSchemaEntry(
 		'marketing.getDefaultAbandonedCartEmailTemplate',
@@ -1388,8 +1236,8 @@ export const bigcommerceEndpointSchemas = {
 	'marketing.getEmailTemplate': bigcommerceSchemaEntry(
 		'marketing.getEmailTemplate',
 	),
-	'marketing.getEmailTemplates': bigcommerceSchemaEntry(
-		'marketing.getEmailTemplates',
+	'marketing.listEmailTemplates': bigcommerceSchemaEntry(
+		'marketing.listEmailTemplates',
 	),
 	'marketing.updateAbandonedCartEmailTemplate': bigcommerceSchemaEntry(
 		'marketing.updateAbandonedCartEmailTemplate',
@@ -1400,86 +1248,62 @@ export const bigcommerceEndpointSchemas = {
 	'marketing.updateEmailTemplate': bigcommerceSchemaEntry(
 		'marketing.updateEmailTemplate',
 	),
-	'orderStatuses.getOrderStatusesStatus': bigcommerceSchemaEntry(
-		'orderStatuses.getOrderStatusesStatus',
-	),
+	'orderStatuses.getStatus': bigcommerceSchemaEntry('orderStatuses.getStatus'),
 	'orderStatuses.list': bigcommerceSchemaEntry('orderStatuses.list'),
 	'orders.captureOrderPayment': bigcommerceSchemaEntry(
 		'orders.captureOrderPayment',
 	),
 	'orders.create': bigcommerceSchemaEntry('orders.create'),
-	'orders.createOrderMetafield': bigcommerceSchemaEntry(
-		'orders.createOrderMetafield',
-	),
-	'orders.createOrderShipments': bigcommerceSchemaEntry(
-		'orders.createOrderShipments',
-	),
-	'orders.createOrdersMetafields': bigcommerceSchemaEntry(
-		'orders.createOrdersMetafields',
-	),
+	'orders.createMetafield': bigcommerceSchemaEntry('orders.createMetafield'),
+	'orders.createShipments': bigcommerceSchemaEntry('orders.createShipments'),
+	'orders.createMetafields': bigcommerceSchemaEntry('orders.createMetafields'),
 	'orders.createPickup': bigcommerceSchemaEntry('orders.createPickup'),
 	'orders.delete': bigcommerceSchemaEntry('orders.delete'),
 	'orders.deleteAll': bigcommerceSchemaEntry('orders.deleteAll'),
-	'orders.deleteOrderMetafield': bigcommerceSchemaEntry(
-		'orders.deleteOrderMetafield',
+	'orders.deleteMetafield': bigcommerceSchemaEntry('orders.deleteMetafield'),
+	'orders.deleteShipment': bigcommerceSchemaEntry('orders.deleteShipment'),
+	'orders.deleteManyShipments': bigcommerceSchemaEntry(
+		'orders.deleteManyShipments',
 	),
-	'orders.deleteOrderShipment': bigcommerceSchemaEntry(
-		'orders.deleteOrderShipment',
-	),
-	'orders.deleteOrderShipments': bigcommerceSchemaEntry(
-		'orders.deleteOrderShipments',
-	),
-	'orders.deleteOrdersMetafields': bigcommerceSchemaEntry(
-		'orders.deleteOrdersMetafields',
+	'orders.deleteManyMetafields': bigcommerceSchemaEntry(
+		'orders.deleteManyMetafields',
 	),
 	'orders.deletePickup': bigcommerceSchemaEntry('orders.deletePickup'),
 	'orders.get': bigcommerceSchemaEntry('orders.get'),
-	'orders.getChannelOrderSettings': bigcommerceSchemaEntry(
-		'orders.getChannelOrderSettings',
+	'orders.getChannelSettings': bigcommerceSchemaEntry(
+		'orders.getChannelSettings',
 	),
-	'orders.getGlobalOrderSettings': bigcommerceSchemaEntry(
-		'orders.getGlobalOrderSettings',
+	'orders.getGlobalSettings': bigcommerceSchemaEntry(
+		'orders.getGlobalSettings',
 	),
-	'orders.getOrderConsignmentShippingQuotes': bigcommerceSchemaEntry(
-		'orders.getOrderConsignmentShippingQuotes',
+	'orders.listConsignmentShippingQuotes': bigcommerceSchemaEntry(
+		'orders.listConsignmentShippingQuotes',
 	),
-	'orders.getOrderConsignments': bigcommerceSchemaEntry(
-		'orders.getOrderConsignments',
+	'orders.listConsignments': bigcommerceSchemaEntry('orders.listConsignments'),
+	'orders.listCoupons': bigcommerceSchemaEntry('orders.listCoupons'),
+	'orders.listFees': bigcommerceSchemaEntry('orders.listFees'),
+	'orders.listMessages': bigcommerceSchemaEntry('orders.listMessages'),
+	'orders.getMetafield': bigcommerceSchemaEntry('orders.getMetafield'),
+	'orders.listMetafields': bigcommerceSchemaEntry('orders.listMetafields'),
+	'orders.getProduct': bigcommerceSchemaEntry('orders.getProduct'),
+	'orders.listProducts': bigcommerceSchemaEntry('orders.listProducts'),
+	'orders.getShipment': bigcommerceSchemaEntry('orders.getShipment'),
+	'orders.listShipments': bigcommerceSchemaEntry('orders.listShipments'),
+	'orders.countShipments': bigcommerceSchemaEntry('orders.countShipments'),
+	'orders.getShippingAddress': bigcommerceSchemaEntry(
+		'orders.getShippingAddress',
 	),
-	'orders.getOrderCoupons': bigcommerceSchemaEntry('orders.getOrderCoupons'),
-	'orders.getOrderFees': bigcommerceSchemaEntry('orders.getOrderFees'),
-	'orders.getOrderMessages': bigcommerceSchemaEntry('orders.getOrderMessages'),
-	'orders.getOrderMetafield': bigcommerceSchemaEntry(
-		'orders.getOrderMetafield',
+	'orders.listShippingAddressShippingQuotes': bigcommerceSchemaEntry(
+		'orders.listShippingAddressShippingQuotes',
 	),
-	'orders.getOrderMetafields': bigcommerceSchemaEntry(
-		'orders.getOrderMetafields',
+	'orders.listShippingAddresses': bigcommerceSchemaEntry(
+		'orders.listShippingAddresses',
 	),
-	'orders.getOrderProduct': bigcommerceSchemaEntry('orders.getOrderProduct'),
-	'orders.getOrderProducts': bigcommerceSchemaEntry('orders.getOrderProducts'),
-	'orders.getOrderShipment': bigcommerceSchemaEntry('orders.getOrderShipment'),
-	'orders.getOrderShipments': bigcommerceSchemaEntry(
-		'orders.getOrderShipments',
-	),
-	'orders.getOrderShipmentsCount': bigcommerceSchemaEntry(
-		'orders.getOrderShipmentsCount',
-	),
-	'orders.getOrderShippingAddress': bigcommerceSchemaEntry(
-		'orders.getOrderShippingAddress',
-	),
-	'orders.getOrderShippingAddressShippingQuotes': bigcommerceSchemaEntry(
-		'orders.getOrderShippingAddressShippingQuotes',
-	),
-	'orders.getOrderShippingAddresses': bigcommerceSchemaEntry(
-		'orders.getOrderShippingAddresses',
-	),
-	'orders.getOrderTaxes': bigcommerceSchemaEntry('orders.getOrderTaxes'),
-	'orders.getOrderTransactions': bigcommerceSchemaEntry(
-		'orders.getOrderTransactions',
-	),
-	'orders.getOrdersCount': bigcommerceSchemaEntry('orders.getOrdersCount'),
-	'orders.getOrdersMetafields': bigcommerceSchemaEntry(
-		'orders.getOrdersMetafields',
+	'orders.listTaxes': bigcommerceSchemaEntry('orders.listTaxes'),
+	'orders.listTransactions': bigcommerceSchemaEntry('orders.listTransactions'),
+	'orders.count': bigcommerceSchemaEntry('orders.count'),
+	'orders.listAllMetafields': bigcommerceSchemaEntry(
+		'orders.listAllMetafields',
 	),
 	'orders.getPickup': bigcommerceSchemaEntry('orders.getPickup'),
 	'orders.getRefund': bigcommerceSchemaEntry('orders.getRefund'),
@@ -1490,37 +1314,29 @@ export const bigcommerceEndpointSchemas = {
 	'orders.quoteRefund': bigcommerceSchemaEntry('orders.quoteRefund'),
 	'orders.refund': bigcommerceSchemaEntry('orders.refund'),
 	'orders.update': bigcommerceSchemaEntry('orders.update'),
-	'orders.updateChannelOrderSettings': bigcommerceSchemaEntry(
-		'orders.updateChannelOrderSettings',
+	'orders.updateChannelSettings': bigcommerceSchemaEntry(
+		'orders.updateChannelSettings',
 	),
-	'orders.updateGlobalOrderSettings': bigcommerceSchemaEntry(
-		'orders.updateGlobalOrderSettings',
+	'orders.updateGlobalSettings': bigcommerceSchemaEntry(
+		'orders.updateGlobalSettings',
 	),
-	'orders.updateOrderMetafield': bigcommerceSchemaEntry(
-		'orders.updateOrderMetafield',
+	'orders.updateMetafield': bigcommerceSchemaEntry('orders.updateMetafield'),
+	'orders.updateShipment': bigcommerceSchemaEntry('orders.updateShipment'),
+	'orders.updateShippingAddress': bigcommerceSchemaEntry(
+		'orders.updateShippingAddress',
 	),
-	'orders.updateOrderShipment': bigcommerceSchemaEntry(
-		'orders.updateOrderShipment',
-	),
-	'orders.updateOrderShippingAddress': bigcommerceSchemaEntry(
-		'orders.updateOrderShippingAddress',
-	),
-	'orders.updateOrdersMetafields': bigcommerceSchemaEntry(
-		'orders.updateOrdersMetafields',
-	),
+	'orders.updateMetafields': bigcommerceSchemaEntry('orders.updateMetafields'),
 	'orders.updatePickup': bigcommerceSchemaEntry('orders.updatePickup'),
 	'orders.voidOrderPayment': bigcommerceSchemaEntry('orders.voidOrderPayment'),
-	'payments.createPaymentAccessToken': bigcommerceSchemaEntry(
-		'payments.createPaymentAccessToken',
+	'payments.createAccessToken': bigcommerceSchemaEntry(
+		'payments.createAccessToken',
 	),
-	'payments.getPaymentMethods': bigcommerceSchemaEntry(
-		'payments.getPaymentMethods',
-	),
+	'payments.listMethods': bigcommerceSchemaEntry('payments.listMethods'),
 	'pickup.createMethods': bigcommerceSchemaEntry('pickup.createMethods'),
-	'pickup.deletePickupMethods': bigcommerceSchemaEntry(
-		'pickup.deletePickupMethods',
+	'pickup.deleteManyMethods': bigcommerceSchemaEntry(
+		'pickup.deleteManyMethods',
 	),
-	'pickup.getPickupMethods': bigcommerceSchemaEntry('pickup.getPickupMethods'),
+	'pickup.listMethods': bigcommerceSchemaEntry('pickup.listMethods'),
 	'pickup.listOptions': bigcommerceSchemaEntry('pickup.listOptions'),
 	'pickup.updateMethods': bigcommerceSchemaEntry('pickup.updateMethods'),
 	'pricelists.create': bigcommerceSchemaEntry('pricelists.create'),
@@ -1535,24 +1351,24 @@ export const bigcommerceEndpointSchemas = {
 	),
 	'pricelists.delete': bigcommerceSchemaEntry('pricelists.delete'),
 	'pricelists.deleteAll': bigcommerceSchemaEntry('pricelists.deleteAll'),
-	'pricelists.deletePriceListAssignments': bigcommerceSchemaEntry(
-		'pricelists.deletePriceListAssignments',
+	'pricelists.deleteManyPriceListAssignments': bigcommerceSchemaEntry(
+		'pricelists.deleteManyPriceListAssignments',
 	),
 	'pricelists.deletePriceListRecord': bigcommerceSchemaEntry(
 		'pricelists.deletePriceListRecord',
 	),
-	'pricelists.deletePriceListRecords': bigcommerceSchemaEntry(
-		'pricelists.deletePriceListRecords',
+	'pricelists.deleteManyPriceListRecords': bigcommerceSchemaEntry(
+		'pricelists.deleteManyPriceListRecords',
 	),
 	'pricelists.get': bigcommerceSchemaEntry('pricelists.get'),
-	'pricelists.getListOfPriceListAssignments': bigcommerceSchemaEntry(
-		'pricelists.getListOfPriceListAssignments',
+	'pricelists.listListOfPriceListAssignments': bigcommerceSchemaEntry(
+		'pricelists.listListOfPriceListAssignments',
 	),
 	'pricelists.getPriceListRecord': bigcommerceSchemaEntry(
 		'pricelists.getPriceListRecord',
 	),
-	'pricelists.getPriceListRecords': bigcommerceSchemaEntry(
-		'pricelists.getPriceListRecords',
+	'pricelists.listPriceListRecords': bigcommerceSchemaEntry(
+		'pricelists.listPriceListRecords',
 	),
 	'pricelists.getPriceListRecordsByVariantId': bigcommerceSchemaEntry(
 		'pricelists.getPriceListRecordsByVariantId',
@@ -1575,194 +1391,146 @@ export const bigcommerceEndpointSchemas = {
 	'products.createBulkPricingRule': bigcommerceSchemaEntry(
 		'products.createBulkPricingRule',
 	),
-	'products.createProductComplexRule': bigcommerceSchemaEntry(
-		'products.createProductComplexRule',
+	'products.createComplexRule': bigcommerceSchemaEntry(
+		'products.createComplexRule',
 	),
-	'products.createProductCustomField': bigcommerceSchemaEntry(
-		'products.createProductCustomField',
+	'products.createCustomField': bigcommerceSchemaEntry(
+		'products.createCustomField',
 	),
-	'products.createProductImage': bigcommerceSchemaEntry(
-		'products.createProductImage',
+	'products.createImage': bigcommerceSchemaEntry('products.createImage'),
+	'products.createMetafield': bigcommerceSchemaEntry(
+		'products.createMetafield',
 	),
-	'products.createProductMetafield': bigcommerceSchemaEntry(
-		'products.createProductMetafield',
+	'products.createModifier': bigcommerceSchemaEntry('products.createModifier'),
+	'products.createModifierImage': bigcommerceSchemaEntry(
+		'products.createModifierImage',
 	),
-	'products.createProductModifier': bigcommerceSchemaEntry(
-		'products.createProductModifier',
+	'products.createModifierValue': bigcommerceSchemaEntry(
+		'products.createModifierValue',
 	),
-	'products.createProductModifierImage': bigcommerceSchemaEntry(
-		'products.createProductModifierImage',
+	'products.createReview': bigcommerceSchemaEntry('products.createReview'),
+	'products.createVariant': bigcommerceSchemaEntry('products.createVariant'),
+	'products.createVariantImage': bigcommerceSchemaEntry(
+		'products.createVariantImage',
 	),
-	'products.createProductModifierValue': bigcommerceSchemaEntry(
-		'products.createProductModifierValue',
+	'products.createVariantMetafield': bigcommerceSchemaEntry(
+		'products.createVariantMetafield',
 	),
-	'products.createProductReview': bigcommerceSchemaEntry(
-		'products.createProductReview',
+	'products.createVariantOption': bigcommerceSchemaEntry(
+		'products.createVariantOption',
 	),
-	'products.createProductVariant': bigcommerceSchemaEntry(
-		'products.createProductVariant',
+	'products.createVariantOptionValue': bigcommerceSchemaEntry(
+		'products.createVariantOptionValue',
 	),
-	'products.createProductVariantImage': bigcommerceSchemaEntry(
-		'products.createProductVariantImage',
+	'products.createVideo': bigcommerceSchemaEntry('products.createVideo'),
+	'products.createCategoryAssignments': bigcommerceSchemaEntry(
+		'products.createCategoryAssignments',
 	),
-	'products.createProductVariantMetafield': bigcommerceSchemaEntry(
-		'products.createProductVariantMetafield',
+	'products.createChannelAssignments': bigcommerceSchemaEntry(
+		'products.createChannelAssignments',
 	),
-	'products.createProductVariantOption': bigcommerceSchemaEntry(
-		'products.createProductVariantOption',
-	),
-	'products.createProductVariantOptionValue': bigcommerceSchemaEntry(
-		'products.createProductVariantOptionValue',
-	),
-	'products.createProductVideo': bigcommerceSchemaEntry(
-		'products.createProductVideo',
-	),
-	'products.createProductsCategoryAssignments': bigcommerceSchemaEntry(
-		'products.createProductsCategoryAssignments',
-	),
-	'products.createProductsChannelAssignments': bigcommerceSchemaEntry(
-		'products.createProductsChannelAssignments',
-	),
-	'products.createProductsMetafields': bigcommerceSchemaEntry(
-		'products.createProductsMetafields',
+	'products.createMetafields': bigcommerceSchemaEntry(
+		'products.createMetafields',
 	),
 	'products.delete': bigcommerceSchemaEntry('products.delete'),
 	'products.deleteBulkPricingRule': bigcommerceSchemaEntry(
 		'products.deleteBulkPricingRule',
 	),
 	'products.deleteMany': bigcommerceSchemaEntry('products.deleteMany'),
-	'products.deleteProductComplexRule': bigcommerceSchemaEntry(
-		'products.deleteProductComplexRule',
+	'products.deleteComplexRule': bigcommerceSchemaEntry(
+		'products.deleteComplexRule',
 	),
-	'products.deleteProductCustomField': bigcommerceSchemaEntry(
-		'products.deleteProductCustomField',
+	'products.deleteCustomField': bigcommerceSchemaEntry(
+		'products.deleteCustomField',
 	),
-	'products.deleteProductImage': bigcommerceSchemaEntry(
-		'products.deleteProductImage',
+	'products.deleteImage': bigcommerceSchemaEntry('products.deleteImage'),
+	'products.deleteMetafield': bigcommerceSchemaEntry(
+		'products.deleteMetafield',
 	),
-	'products.deleteProductMetafield': bigcommerceSchemaEntry(
-		'products.deleteProductMetafield',
+	'products.deleteModifier': bigcommerceSchemaEntry('products.deleteModifier'),
+	'products.deleteModifierValue': bigcommerceSchemaEntry(
+		'products.deleteModifierValue',
 	),
-	'products.deleteProductModifier': bigcommerceSchemaEntry(
-		'products.deleteProductModifier',
+	'products.deleteReview': bigcommerceSchemaEntry('products.deleteReview'),
+	'products.deleteVariant': bigcommerceSchemaEntry('products.deleteVariant'),
+	'products.deleteVariantMetafield': bigcommerceSchemaEntry(
+		'products.deleteVariantMetafield',
 	),
-	'products.deleteProductModifierValue': bigcommerceSchemaEntry(
-		'products.deleteProductModifierValue',
+	'products.deleteVariantOption': bigcommerceSchemaEntry(
+		'products.deleteVariantOption',
 	),
-	'products.deleteProductReview': bigcommerceSchemaEntry(
-		'products.deleteProductReview',
+	'products.deleteVariantOptionValue': bigcommerceSchemaEntry(
+		'products.deleteVariantOptionValue',
 	),
-	'products.deleteProductVariant': bigcommerceSchemaEntry(
-		'products.deleteProductVariant',
+	'products.deleteVideo': bigcommerceSchemaEntry('products.deleteVideo'),
+	'products.deleteManyCategoryAssignments': bigcommerceSchemaEntry(
+		'products.deleteManyCategoryAssignments',
 	),
-	'products.deleteProductVariantMetafield': bigcommerceSchemaEntry(
-		'products.deleteProductVariantMetafield',
+	'products.deleteManyChannelAssignments': bigcommerceSchemaEntry(
+		'products.deleteManyChannelAssignments',
 	),
-	'products.deleteProductVariantOption': bigcommerceSchemaEntry(
-		'products.deleteProductVariantOption',
-	),
-	'products.deleteProductVariantOptionValue': bigcommerceSchemaEntry(
-		'products.deleteProductVariantOptionValue',
-	),
-	'products.deleteProductVideo': bigcommerceSchemaEntry(
-		'products.deleteProductVideo',
-	),
-	'products.deleteProductsCategoryAssignments': bigcommerceSchemaEntry(
-		'products.deleteProductsCategoryAssignments',
-	),
-	'products.deleteProductsChannelAssignments': bigcommerceSchemaEntry(
-		'products.deleteProductsChannelAssignments',
-	),
-	'products.deleteProductsMetafields': bigcommerceSchemaEntry(
-		'products.deleteProductsMetafields',
+	'products.deleteManyMetafields': bigcommerceSchemaEntry(
+		'products.deleteManyMetafields',
 	),
 	'products.get': bigcommerceSchemaEntry('products.get'),
-	'products.getAllBulkPricingRules': bigcommerceSchemaEntry(
-		'products.getAllBulkPricingRules',
+	'products.listAllBulkPricingRules': bigcommerceSchemaEntry(
+		'products.listAllBulkPricingRules',
 	),
 	'products.getBulkPricingRule': bigcommerceSchemaEntry(
 		'products.getBulkPricingRule',
 	),
-	'products.getProductComplexRule': bigcommerceSchemaEntry(
-		'products.getProductComplexRule',
+	'products.getComplexRule': bigcommerceSchemaEntry('products.getComplexRule'),
+	'products.listComplexRules': bigcommerceSchemaEntry(
+		'products.listComplexRules',
 	),
-	'products.getProductComplexRules': bigcommerceSchemaEntry(
-		'products.getProductComplexRules',
+	'products.getCustomField': bigcommerceSchemaEntry('products.getCustomField'),
+	'products.listCustomFields': bigcommerceSchemaEntry(
+		'products.listCustomFields',
 	),
-	'products.getProductCustomField': bigcommerceSchemaEntry(
-		'products.getProductCustomField',
+	'products.getImage': bigcommerceSchemaEntry('products.getImage'),
+	'products.listImages': bigcommerceSchemaEntry('products.listImages'),
+	'products.getMetafield': bigcommerceSchemaEntry('products.getMetafield'),
+	'products.listMetafields': bigcommerceSchemaEntry('products.listMetafields'),
+	'products.getModifier': bigcommerceSchemaEntry('products.getModifier'),
+	'products.getModifierValue': bigcommerceSchemaEntry(
+		'products.getModifierValue',
 	),
-	'products.getProductCustomFields': bigcommerceSchemaEntry(
-		'products.getProductCustomFields',
+	'products.listModifierValues': bigcommerceSchemaEntry(
+		'products.listModifierValues',
 	),
-	'products.getProductImage': bigcommerceSchemaEntry(
-		'products.getProductImage',
+	'products.listModifiers': bigcommerceSchemaEntry('products.listModifiers'),
+	'products.getReview': bigcommerceSchemaEntry('products.getReview'),
+	'products.listReviews': bigcommerceSchemaEntry('products.listReviews'),
+	'products.getVariant': bigcommerceSchemaEntry('products.getVariant'),
+	'products.getVariantMetafield': bigcommerceSchemaEntry(
+		'products.getVariantMetafield',
 	),
-	'products.getProductImages': bigcommerceSchemaEntry(
-		'products.getProductImages',
+	'products.listVariantMetafields': bigcommerceSchemaEntry(
+		'products.listVariantMetafields',
 	),
-	'products.getProductMetafield': bigcommerceSchemaEntry(
-		'products.getProductMetafield',
+	'products.getVariantOption': bigcommerceSchemaEntry(
+		'products.getVariantOption',
 	),
-	'products.getProductMetafields': bigcommerceSchemaEntry(
-		'products.getProductMetafields',
+	'products.getVariantOptionValue': bigcommerceSchemaEntry(
+		'products.getVariantOptionValue',
 	),
-	'products.getProductModifier': bigcommerceSchemaEntry(
-		'products.getProductModifier',
+	'products.listVariantOptionValues': bigcommerceSchemaEntry(
+		'products.listVariantOptionValues',
 	),
-	'products.getProductModifierValue': bigcommerceSchemaEntry(
-		'products.getProductModifierValue',
+	'products.listVariantOptions': bigcommerceSchemaEntry(
+		'products.listVariantOptions',
 	),
-	'products.getProductModifierValues': bigcommerceSchemaEntry(
-		'products.getProductModifierValues',
+	'products.listVariants': bigcommerceSchemaEntry('products.listVariants'),
+	'products.getVideo': bigcommerceSchemaEntry('products.getVideo'),
+	'products.listVideos': bigcommerceSchemaEntry('products.listVideos'),
+	'products.listCategoryAssignments': bigcommerceSchemaEntry(
+		'products.listCategoryAssignments',
 	),
-	'products.getProductModifiers': bigcommerceSchemaEntry(
-		'products.getProductModifiers',
+	'products.listChannelAssignments': bigcommerceSchemaEntry(
+		'products.listChannelAssignments',
 	),
-	'products.getProductReview': bigcommerceSchemaEntry(
-		'products.getProductReview',
-	),
-	'products.getProductReviews': bigcommerceSchemaEntry(
-		'products.getProductReviews',
-	),
-	'products.getProductVariant': bigcommerceSchemaEntry(
-		'products.getProductVariant',
-	),
-	'products.getProductVariantMetafield': bigcommerceSchemaEntry(
-		'products.getProductVariantMetafield',
-	),
-	'products.getProductVariantMetafields': bigcommerceSchemaEntry(
-		'products.getProductVariantMetafields',
-	),
-	'products.getProductVariantOption': bigcommerceSchemaEntry(
-		'products.getProductVariantOption',
-	),
-	'products.getProductVariantOptionValue': bigcommerceSchemaEntry(
-		'products.getProductVariantOptionValue',
-	),
-	'products.getProductVariantOptionValues': bigcommerceSchemaEntry(
-		'products.getProductVariantOptionValues',
-	),
-	'products.getProductVariantOptions': bigcommerceSchemaEntry(
-		'products.getProductVariantOptions',
-	),
-	'products.getProductVariants': bigcommerceSchemaEntry(
-		'products.getProductVariants',
-	),
-	'products.getProductVideo': bigcommerceSchemaEntry(
-		'products.getProductVideo',
-	),
-	'products.getProductVideos': bigcommerceSchemaEntry(
-		'products.getProductVideos',
-	),
-	'products.getProductsCategoryAssignments': bigcommerceSchemaEntry(
-		'products.getProductsCategoryAssignments',
-	),
-	'products.getProductsChannelAssignments': bigcommerceSchemaEntry(
-		'products.getProductsChannelAssignments',
-	),
-	'products.getProductsMetafields': bigcommerceSchemaEntry(
-		'products.getProductsMetafields',
+	'products.listAllMetafields': bigcommerceSchemaEntry(
+		'products.listAllMetafields',
 	),
 	'products.list': bigcommerceSchemaEntry('products.list'),
 	'products.update': bigcommerceSchemaEntry('products.update'),
@@ -1770,52 +1538,40 @@ export const bigcommerceEndpointSchemas = {
 	'products.updateBulkPricingRule': bigcommerceSchemaEntry(
 		'products.updateBulkPricingRule',
 	),
-	'products.updateProductComplexRule': bigcommerceSchemaEntry(
-		'products.updateProductComplexRule',
+	'products.updateComplexRule': bigcommerceSchemaEntry(
+		'products.updateComplexRule',
 	),
-	'products.updateProductCustomField': bigcommerceSchemaEntry(
-		'products.updateProductCustomField',
+	'products.updateCustomField': bigcommerceSchemaEntry(
+		'products.updateCustomField',
 	),
-	'products.updateProductImage': bigcommerceSchemaEntry(
-		'products.updateProductImage',
+	'products.updateImage': bigcommerceSchemaEntry('products.updateImage'),
+	'products.updateMetafield': bigcommerceSchemaEntry(
+		'products.updateMetafield',
 	),
-	'products.updateProductMetafield': bigcommerceSchemaEntry(
-		'products.updateProductMetafield',
+	'products.updateModifier': bigcommerceSchemaEntry('products.updateModifier'),
+	'products.updateModifierValue': bigcommerceSchemaEntry(
+		'products.updateModifierValue',
 	),
-	'products.updateProductModifier': bigcommerceSchemaEntry(
-		'products.updateProductModifier',
+	'products.updateReview': bigcommerceSchemaEntry('products.updateReview'),
+	'products.updateVariant': bigcommerceSchemaEntry('products.updateVariant'),
+	'products.updateVariantMetafield': bigcommerceSchemaEntry(
+		'products.updateVariantMetafield',
 	),
-	'products.updateProductModifierValue': bigcommerceSchemaEntry(
-		'products.updateProductModifierValue',
+	'products.updateVariantOption': bigcommerceSchemaEntry(
+		'products.updateVariantOption',
 	),
-	'products.updateProductReview': bigcommerceSchemaEntry(
-		'products.updateProductReview',
+	'products.updateVariantOptionValue': bigcommerceSchemaEntry(
+		'products.updateVariantOptionValue',
 	),
-	'products.updateProductVariant': bigcommerceSchemaEntry(
-		'products.updateProductVariant',
-	),
-	'products.updateProductVariantMetafield': bigcommerceSchemaEntry(
-		'products.updateProductVariantMetafield',
-	),
-	'products.updateProductVariantOption': bigcommerceSchemaEntry(
-		'products.updateProductVariantOption',
-	),
-	'products.updateProductVariantOptionValue': bigcommerceSchemaEntry(
-		'products.updateProductVariantOptionValue',
-	),
-	'products.updateProductVideo': bigcommerceSchemaEntry(
-		'products.updateProductVideo',
-	),
-	'products.updateProductsMetafields': bigcommerceSchemaEntry(
-		'products.updateProductsMetafields',
+	'products.updateVideo': bigcommerceSchemaEntry('products.updateVideo'),
+	'products.updateMetafields': bigcommerceSchemaEntry(
+		'products.updateMetafields',
 	),
 	'promotions.archivePromotions': bigcommerceSchemaEntry(
 		'promotions.archivePromotions',
 	),
 	'promotions.create': bigcommerceSchemaEntry('promotions.create'),
-	'promotions.createPromotionCode': bigcommerceSchemaEntry(
-		'promotions.createPromotionCode',
-	),
+	'promotions.createCode': bigcommerceSchemaEntry('promotions.createCode'),
 	'promotions.delete': bigcommerceSchemaEntry('promotions.delete'),
 	'promotions.deleteCouponCode': bigcommerceSchemaEntry(
 		'promotions.deleteCouponCode',
@@ -1823,8 +1579,8 @@ export const bigcommerceEndpointSchemas = {
 	'promotions.deleteCouponCodeByCode': bigcommerceSchemaEntry(
 		'promotions.deleteCouponCodeByCode',
 	),
-	'promotions.deleteCouponCodes': bigcommerceSchemaEntry(
-		'promotions.deleteCouponCodes',
+	'promotions.deleteManyCouponCodes': bigcommerceSchemaEntry(
+		'promotions.deleteManyCouponCodes',
 	),
 	'promotions.deleteMany': bigcommerceSchemaEntry('promotions.deleteMany'),
 	'promotions.generatePromotionCodesBatch': bigcommerceSchemaEntry(
@@ -1834,15 +1590,13 @@ export const bigcommerceEndpointSchemas = {
 	'promotions.getCouponCodeByCode': bigcommerceSchemaEntry(
 		'promotions.getCouponCodeByCode',
 	),
-	'promotions.getGlobalPromotionSettings': bigcommerceSchemaEntry(
-		'promotions.getGlobalPromotionSettings',
+	'promotions.getGlobalSettings': bigcommerceSchemaEntry(
+		'promotions.getGlobalSettings',
 	),
-	'promotions.getLatestPromotionTask': bigcommerceSchemaEntry(
-		'promotions.getLatestPromotionTask',
+	'promotions.getLatestTask': bigcommerceSchemaEntry(
+		'promotions.getLatestTask',
 	),
-	'promotions.getPromotionCodes': bigcommerceSchemaEntry(
-		'promotions.getPromotionCodes',
-	),
+	'promotions.listCodes': bigcommerceSchemaEntry('promotions.listCodes'),
 	'promotions.importPromotionCodes': bigcommerceSchemaEntry(
 		'promotions.importPromotionCodes',
 	),
@@ -1854,418 +1608,337 @@ export const bigcommerceEndpointSchemas = {
 		'promotions.unarchivePromotions',
 	),
 	'promotions.update': bigcommerceSchemaEntry('promotions.update'),
-	'promotions.updateGlobalPromotionSettings': bigcommerceSchemaEntry(
-		'promotions.updateGlobalPromotionSettings',
+	'promotions.updateGlobalSettings': bigcommerceSchemaEntry(
+		'promotions.updateGlobalSettings',
 	),
 	'redirects.create': bigcommerceSchemaEntry('redirects.create'),
 	'redirects.delete': bigcommerceSchemaEntry('redirects.delete'),
 	'redirects.update': bigcommerceSchemaEntry('redirects.update'),
 	'segments.create': bigcommerceSchemaEntry('segments.create'),
-	'segments.delete': bigcommerceSchemaEntry('segments.delete'),
-	'segments.deleteShopperProfile': bigcommerceSchemaEntry(
-		'segments.deleteShopperProfile',
-	),
-	'segments.getSegmentProfiles': bigcommerceSchemaEntry(
-		'segments.getSegmentProfiles',
-	),
+	'segments.deleteMany': bigcommerceSchemaEntry('segments.deleteMany'),
+	'segments.removeProfiles': bigcommerceSchemaEntry('segments.removeProfiles'),
+	'segments.listProfiles': bigcommerceSchemaEntry('segments.listProfiles'),
 	'segments.list': bigcommerceSchemaEntry('segments.list'),
-	'segments.postShopperProfile': bigcommerceSchemaEntry(
-		'segments.postShopperProfile',
-	),
+	'segments.addProfiles': bigcommerceSchemaEntry('segments.addProfiles'),
 	'segments.updateMany': bigcommerceSchemaEntry('segments.updateMany'),
-	'settings.createSettingsFaviconImage': bigcommerceSchemaEntry(
-		'settings.createSettingsFaviconImage',
+	'settings.createFaviconImage': bigcommerceSchemaEntry(
+		'settings.createFaviconImage',
 	),
-	'settings.createSettingsLogoImage': bigcommerceSchemaEntry(
-		'settings.createSettingsLogoImage',
+	'settings.createLogoImage': bigcommerceSchemaEntry(
+		'settings.createLogoImage',
 	),
 	'settings.getAnalyticsProvider': bigcommerceSchemaEntry(
 		'settings.getAnalyticsProvider',
 	),
-	'settings.getAnalyticsProviders': bigcommerceSchemaEntry(
-		'settings.getAnalyticsProviders',
+	'settings.listAnalyticsProviders': bigcommerceSchemaEntry(
+		'settings.listAnalyticsProviders',
 	),
-	'settings.getSettingsAvailableFilters': bigcommerceSchemaEntry(
-		'settings.getSettingsAvailableFilters',
+	'settings.listAvailableFilters': bigcommerceSchemaEntry(
+		'settings.listAvailableFilters',
 	),
-	'settings.getSettingsCatalog': bigcommerceSchemaEntry(
-		'settings.getSettingsCatalog',
+	'settings.getCatalog': bigcommerceSchemaEntry('settings.getCatalog'),
+	'settings.listEmailStatuses': bigcommerceSchemaEntry(
+		'settings.listEmailStatuses',
 	),
-	'settings.getSettingsEmailStatuses': bigcommerceSchemaEntry(
-		'settings.getSettingsEmailStatuses',
+	'settings.listEnabledSearchFilters': bigcommerceSchemaEntry(
+		'settings.listEnabledSearchFilters',
 	),
-	'settings.getSettingsEnabledSearchFilters': bigcommerceSchemaEntry(
-		'settings.getSettingsEnabledSearchFilters',
+	'settings.listFiltersContexts': bigcommerceSchemaEntry(
+		'settings.listFiltersContexts',
 	),
-	'settings.getSettingsFiltersContexts': bigcommerceSchemaEntry(
-		'settings.getSettingsFiltersContexts',
+	'settings.getInventory': bigcommerceSchemaEntry('settings.getInventory'),
+	'settings.listInventoryNotifications': bigcommerceSchemaEntry(
+		'settings.listInventoryNotifications',
 	),
-	'settings.getSettingsInventory': bigcommerceSchemaEntry(
-		'settings.getSettingsInventory',
+	'settings.getLocale': bigcommerceSchemaEntry('settings.getLocale'),
+	'settings.getLogo': bigcommerceSchemaEntry('settings.getLogo'),
+	'settings.listMeasurementUnits': bigcommerceSchemaEntry(
+		'settings.listMeasurementUnits',
 	),
-	'settings.getSettingsInventoryNotifications': bigcommerceSchemaEntry(
-		'settings.getSettingsInventoryNotifications',
+	'settings.getRobotsTxt': bigcommerceSchemaEntry('settings.getRobotsTxt'),
+	'settings.getStoreProfile': bigcommerceSchemaEntry(
+		'settings.getStoreProfile',
 	),
-	'settings.getSettingsLocale': bigcommerceSchemaEntry(
-		'settings.getSettingsLocale',
+	'settings.getStorefrontCategory': bigcommerceSchemaEntry(
+		'settings.getStorefrontCategory',
 	),
-	'settings.getSettingsLogo': bigcommerceSchemaEntry(
-		'settings.getSettingsLogo',
+	'settings.getStorefrontProduct': bigcommerceSchemaEntry(
+		'settings.getStorefrontProduct',
 	),
-	'settings.getSettingsMeasurementUnits': bigcommerceSchemaEntry(
-		'settings.getSettingsMeasurementUnits',
+	'settings.getStorefrontSearch': bigcommerceSchemaEntry(
+		'settings.getStorefrontSearch',
 	),
-	'settings.getSettingsRobotsTxt': bigcommerceSchemaEntry(
-		'settings.getSettingsRobotsTxt',
+	'settings.getStorefrontSecurity': bigcommerceSchemaEntry(
+		'settings.getStorefrontSecurity',
 	),
-	'settings.getSettingsStoreProfile': bigcommerceSchemaEntry(
-		'settings.getSettingsStoreProfile',
+	'settings.getStorefrontSeo': bigcommerceSchemaEntry(
+		'settings.getStorefrontSeo',
 	),
-	'settings.getSettingsStorefrontCategory': bigcommerceSchemaEntry(
-		'settings.getSettingsStorefrontCategory',
-	),
-	'settings.getSettingsStorefrontProduct': bigcommerceSchemaEntry(
-		'settings.getSettingsStorefrontProduct',
-	),
-	'settings.getSettingsStorefrontSearch': bigcommerceSchemaEntry(
-		'settings.getSettingsStorefrontSearch',
-	),
-	'settings.getSettingsStorefrontSecurity': bigcommerceSchemaEntry(
-		'settings.getSettingsStorefrontSecurity',
-	),
-	'settings.getSettingsStorefrontSeo': bigcommerceSchemaEntry(
-		'settings.getSettingsStorefrontSeo',
-	),
-	'settings.getSettingsStorefrontStatus': bigcommerceSchemaEntry(
-		'settings.getSettingsStorefrontStatus',
+	'settings.getStorefrontStatus': bigcommerceSchemaEntry(
+		'settings.getStorefrontStatus',
 	),
 	'settings.updateAnalyticsProvider': bigcommerceSchemaEntry(
 		'settings.updateAnalyticsProvider',
 	),
-	'settings.updateSettingsCatalog': bigcommerceSchemaEntry(
-		'settings.updateSettingsCatalog',
+	'settings.updateCatalog': bigcommerceSchemaEntry('settings.updateCatalog'),
+	'settings.updateEmailStatuses': bigcommerceSchemaEntry(
+		'settings.updateEmailStatuses',
 	),
-	'settings.updateSettingsEmailStatuses': bigcommerceSchemaEntry(
-		'settings.updateSettingsEmailStatuses',
+	'settings.updateEnabledSearchFilters': bigcommerceSchemaEntry(
+		'settings.updateEnabledSearchFilters',
 	),
-	'settings.updateSettingsEnabledSearchFilters': bigcommerceSchemaEntry(
-		'settings.updateSettingsEnabledSearchFilters',
+	'settings.updateInventory': bigcommerceSchemaEntry(
+		'settings.updateInventory',
 	),
-	'settings.updateSettingsInventory': bigcommerceSchemaEntry(
-		'settings.updateSettingsInventory',
+	'settings.updateInventoryNotifications': bigcommerceSchemaEntry(
+		'settings.updateInventoryNotifications',
 	),
-	'settings.updateSettingsInventoryNotifications': bigcommerceSchemaEntry(
-		'settings.updateSettingsInventoryNotifications',
+	'settings.updateLocale': bigcommerceSchemaEntry('settings.updateLocale'),
+	'settings.updateLogo': bigcommerceSchemaEntry('settings.updateLogo'),
+	'settings.updateMeasurementUnits': bigcommerceSchemaEntry(
+		'settings.updateMeasurementUnits',
 	),
-	'settings.updateSettingsLocale': bigcommerceSchemaEntry(
-		'settings.updateSettingsLocale',
+	'settings.updateRobotsTxt': bigcommerceSchemaEntry(
+		'settings.updateRobotsTxt',
 	),
-	'settings.updateSettingsLogo': bigcommerceSchemaEntry(
-		'settings.updateSettingsLogo',
+	'settings.updateStoreProfile': bigcommerceSchemaEntry(
+		'settings.updateStoreProfile',
 	),
-	'settings.updateSettingsMeasurementUnits': bigcommerceSchemaEntry(
-		'settings.updateSettingsMeasurementUnits',
+	'settings.updateStorefrontCategory': bigcommerceSchemaEntry(
+		'settings.updateStorefrontCategory',
 	),
-	'settings.updateSettingsRobotsTxt': bigcommerceSchemaEntry(
-		'settings.updateSettingsRobotsTxt',
+	'settings.updateStorefrontProduct': bigcommerceSchemaEntry(
+		'settings.updateStorefrontProduct',
 	),
-	'settings.updateSettingsStoreProfile': bigcommerceSchemaEntry(
-		'settings.updateSettingsStoreProfile',
+	'settings.updateStorefrontSearch': bigcommerceSchemaEntry(
+		'settings.updateStorefrontSearch',
 	),
-	'settings.updateSettingsStorefrontCategory': bigcommerceSchemaEntry(
-		'settings.updateSettingsStorefrontCategory',
+	'settings.updateStorefrontSecurity': bigcommerceSchemaEntry(
+		'settings.updateStorefrontSecurity',
 	),
-	'settings.updateSettingsStorefrontProduct': bigcommerceSchemaEntry(
-		'settings.updateSettingsStorefrontProduct',
+	'settings.updateStorefrontSeo': bigcommerceSchemaEntry(
+		'settings.updateStorefrontSeo',
 	),
-	'settings.updateSettingsStorefrontSearch': bigcommerceSchemaEntry(
-		'settings.updateSettingsStorefrontSearch',
+	'settings.updateStorefrontStatus': bigcommerceSchemaEntry(
+		'settings.updateStorefrontStatus',
 	),
-	'settings.updateSettingsStorefrontSecurity': bigcommerceSchemaEntry(
-		'settings.updateSettingsStorefrontSecurity',
-	),
-	'settings.updateSettingsStorefrontSeo': bigcommerceSchemaEntry(
-		'settings.updateSettingsStorefrontSeo',
-	),
-	'settings.updateSettingsStorefrontStatus': bigcommerceSchemaEntry(
-		'settings.updateSettingsStorefrontStatus',
-	),
-	'settings.upsertSettingsFiltersContexts': bigcommerceSchemaEntry(
-		'settings.upsertSettingsFiltersContexts',
+	'settings.upsertFiltersContexts': bigcommerceSchemaEntry(
+		'settings.upsertFiltersContexts',
 	),
 	'shipping.createCarrierConnection': bigcommerceSchemaEntry(
 		'shipping.createCarrierConnection',
 	),
-	'shipping.createShippingMethod': bigcommerceSchemaEntry(
-		'shipping.createShippingMethod',
-	),
-	'shipping.createShippingZones': bigcommerceSchemaEntry(
-		'shipping.createShippingZones',
-	),
+	'shipping.createMethod': bigcommerceSchemaEntry('shipping.createMethod'),
+	'shipping.createZones': bigcommerceSchemaEntry('shipping.createZones'),
 	'shipping.deleteCarrierConnection': bigcommerceSchemaEntry(
 		'shipping.deleteCarrierConnection',
 	),
 	'shipping.deleteCustomsInformation': bigcommerceSchemaEntry(
 		'shipping.deleteCustomsInformation',
 	),
-	'shipping.deleteShippingMethod': bigcommerceSchemaEntry(
-		'shipping.deleteShippingMethod',
-	),
-	'shipping.deleteShippingZone': bigcommerceSchemaEntry(
-		'shipping.deleteShippingZone',
-	),
-	'shipping.getChannelShippingSettings': bigcommerceSchemaEntry(
-		'shipping.getChannelShippingSettings',
+	'shipping.deleteMethod': bigcommerceSchemaEntry('shipping.deleteMethod'),
+	'shipping.deleteZone': bigcommerceSchemaEntry('shipping.deleteZone'),
+	'shipping.getChannelSettings': bigcommerceSchemaEntry(
+		'shipping.getChannelSettings',
 	),
 	'shipping.getCustomsInformation': bigcommerceSchemaEntry(
 		'shipping.getCustomsInformation',
 	),
-	'shipping.getShippingMethod': bigcommerceSchemaEntry(
-		'shipping.getShippingMethod',
+	'shipping.getMethod': bigcommerceSchemaEntry('shipping.getMethod'),
+	'shipping.getSettings': bigcommerceSchemaEntry('shipping.getSettings'),
+	'shipping.getZone': bigcommerceSchemaEntry('shipping.getZone'),
+	'shipping.listZoneMethods': bigcommerceSchemaEntry(
+		'shipping.listZoneMethods',
 	),
-	'shipping.getShippingSettings': bigcommerceSchemaEntry(
-		'shipping.getShippingSettings',
-	),
-	'shipping.getShippingZone': bigcommerceSchemaEntry(
-		'shipping.getShippingZone',
-	),
-	'shipping.getShippingZoneMethods': bigcommerceSchemaEntry(
-		'shipping.getShippingZoneMethods',
-	),
-	'shipping.getShippingZones': bigcommerceSchemaEntry(
-		'shipping.getShippingZones',
-	),
+	'shipping.listZones': bigcommerceSchemaEntry('shipping.listZones'),
 	'shipping.updateCarrierConnection': bigcommerceSchemaEntry(
 		'shipping.updateCarrierConnection',
 	),
-	'shipping.updateChannelShippingSettings': bigcommerceSchemaEntry(
-		'shipping.updateChannelShippingSettings',
+	'shipping.updateChannelSettings': bigcommerceSchemaEntry(
+		'shipping.updateChannelSettings',
 	),
 	'shipping.updateCustomsInformation': bigcommerceSchemaEntry(
 		'shipping.updateCustomsInformation',
 	),
-	'shipping.updateShippingMethod': bigcommerceSchemaEntry(
-		'shipping.updateShippingMethod',
-	),
-	'shipping.updateShippingSettings': bigcommerceSchemaEntry(
-		'shipping.updateShippingSettings',
-	),
-	'shipping.updateShippingZone': bigcommerceSchemaEntry(
-		'shipping.updateShippingZone',
-	),
+	'shipping.updateMethod': bigcommerceSchemaEntry('shipping.updateMethod'),
+	'shipping.updateSettings': bigcommerceSchemaEntry('shipping.updateSettings'),
+	'shipping.updateZone': bigcommerceSchemaEntry('shipping.updateZone'),
 	'shopperProfiles.create': bigcommerceSchemaEntry('shopperProfiles.create'),
 	'shopperProfiles.delete': bigcommerceSchemaEntry('shopperProfiles.delete'),
-	'shopperProfiles.get': bigcommerceSchemaEntry('shopperProfiles.get'),
+	'shopperProfiles.listSegments': bigcommerceSchemaEntry(
+		'shopperProfiles.listSegments',
+	),
 	'shopperProfiles.list': bigcommerceSchemaEntry('shopperProfiles.list'),
 	'sites.create': bigcommerceSchemaEntry('sites.create'),
-	'sites.createSiteRoute': bigcommerceSchemaEntry('sites.createSiteRoute'),
+	'sites.createRoute': bigcommerceSchemaEntry('sites.createRoute'),
 	'sites.delete': bigcommerceSchemaEntry('sites.delete'),
-	'sites.deleteSiteRoute': bigcommerceSchemaEntry('sites.deleteSiteRoute'),
+	'sites.deleteRoute': bigcommerceSchemaEntry('sites.deleteRoute'),
 	'sites.get': bigcommerceSchemaEntry('sites.get'),
-	'sites.getSiteCertificate': bigcommerceSchemaEntry(
-		'sites.getSiteCertificate',
-	),
-	'sites.getSiteRoute': bigcommerceSchemaEntry('sites.getSiteRoute'),
-	'sites.getSiteRoutes': bigcommerceSchemaEntry('sites.getSiteRoutes'),
-	'sites.getSitesCertificates': bigcommerceSchemaEntry(
-		'sites.getSitesCertificates',
-	),
+	'sites.getCertificate': bigcommerceSchemaEntry('sites.getCertificate'),
+	'sites.getRoute': bigcommerceSchemaEntry('sites.getRoute'),
+	'sites.listRoutes': bigcommerceSchemaEntry('sites.listRoutes'),
+	'sites.listCertificates': bigcommerceSchemaEntry('sites.listCertificates'),
 	'sites.list': bigcommerceSchemaEntry('sites.list'),
 	'sites.update': bigcommerceSchemaEntry('sites.update'),
-	'sites.updateSiteRoute': bigcommerceSchemaEntry('sites.updateSiteRoute'),
-	'sites.updateSiteRoutes': bigcommerceSchemaEntry('sites.updateSiteRoutes'),
-	'sites.upsertSiteCertificate': bigcommerceSchemaEntry(
-		'sites.upsertSiteCertificate',
+	'sites.updateRoute': bigcommerceSchemaEntry('sites.updateRoute'),
+	'sites.updateRoutes': bigcommerceSchemaEntry('sites.updateRoutes'),
+	'sites.upsertCertificate': bigcommerceSchemaEntry('sites.upsertCertificate'),
+	'store.createMetafields': bigcommerceSchemaEntry('store.createMetafields'),
+	'store.deleteMetafield': bigcommerceSchemaEntry('store.deleteMetafield'),
+	'store.deleteManyMetafields': bigcommerceSchemaEntry(
+		'store.deleteManyMetafields',
 	),
-	'store.createStoresMetafields': bigcommerceSchemaEntry(
-		'store.createStoresMetafields',
+	'store.get': bigcommerceSchemaEntry('store.get'),
+	'store.getMetafield': bigcommerceSchemaEntry('store.getMetafield'),
+	'store.listMetafields': bigcommerceSchemaEntry('store.listMetafields'),
+	'store.listStaffActionLogs': bigcommerceSchemaEntry(
+		'store.listStaffActionLogs',
 	),
-	'store.deleteStoreMetafield': bigcommerceSchemaEntry(
-		'store.deleteStoreMetafield',
-	),
-	'store.deleteStoreMetafields': bigcommerceSchemaEntry(
-		'store.deleteStoreMetafields',
-	),
-	'store.getStoreInformation': bigcommerceSchemaEntry(
-		'store.getStoreInformation',
-	),
-	'store.getStoreMetafield': bigcommerceSchemaEntry('store.getStoreMetafield'),
-	'store.getStoreMetafields': bigcommerceSchemaEntry(
-		'store.getStoreMetafields',
-	),
-	'store.getStoreStaffActionLogs': bigcommerceSchemaEntry(
-		'store.getStoreStaffActionLogs',
-	),
-	'store.getStoreSystemLogs': bigcommerceSchemaEntry(
-		'store.getStoreSystemLogs',
-	),
-	'store.updateStoreMetafield': bigcommerceSchemaEntry(
-		'store.updateStoreMetafield',
-	),
-	'store.updateStoreMetafields': bigcommerceSchemaEntry(
-		'store.updateStoreMetafields',
-	),
+	'store.listSystemLogs': bigcommerceSchemaEntry('store.listSystemLogs'),
+	'store.updateMetafield': bigcommerceSchemaEntry('store.updateMetafield'),
+	'store.updateMetafields': bigcommerceSchemaEntry('store.updateMetafields'),
 	'storefront.createRedirectExportJob': bigcommerceSchemaEntry(
 		'storefront.createRedirectExportJob',
 	),
 	'storefront.createRedirectImportJob': bigcommerceSchemaEntry(
 		'storefront.createRedirectImportJob',
 	),
-	'storefront.deleteCustomTemplateAssociations': bigcommerceSchemaEntry(
-		'storefront.deleteCustomTemplateAssociations',
+	'storefront.deleteManyCustomTemplateAssociations': bigcommerceSchemaEntry(
+		'storefront.deleteManyCustomTemplateAssociations',
 	),
-	'storefront.deleteRedirects': bigcommerceSchemaEntry(
-		'storefront.deleteRedirects',
+	'storefront.deleteManyRedirects': bigcommerceSchemaEntry(
+		'storefront.deleteManyRedirects',
 	),
-	'storefront.getCustomTemplateAssociations': bigcommerceSchemaEntry(
-		'storefront.getCustomTemplateAssociations',
+	'storefront.listCustomTemplateAssociations': bigcommerceSchemaEntry(
+		'storefront.listCustomTemplateAssociations',
 	),
 	'storefront.getRedirectExportDownload': bigcommerceSchemaEntry(
 		'storefront.getRedirectExportDownload',
 	),
-	'storefront.getRedirectExportEvents': bigcommerceSchemaEntry(
-		'storefront.getRedirectExportEvents',
+	'storefront.listRedirectExportEvents': bigcommerceSchemaEntry(
+		'storefront.listRedirectExportEvents',
 	),
-	'storefront.getRedirectImportEvents': bigcommerceSchemaEntry(
-		'storefront.getRedirectImportEvents',
+	'storefront.listRedirectImportEvents': bigcommerceSchemaEntry(
+		'storefront.listRedirectImportEvents',
 	),
-	'storefront.getRedirectImportExportJobs': bigcommerceSchemaEntry(
-		'storefront.getRedirectImportExportJobs',
+	'storefront.listRedirectImportExportJobs': bigcommerceSchemaEntry(
+		'storefront.listRedirectImportExportJobs',
 	),
-	'storefront.getRedirects': bigcommerceSchemaEntry('storefront.getRedirects'),
+	'storefront.listRedirects': bigcommerceSchemaEntry(
+		'storefront.listRedirects',
+	),
 	'storefront.upsertCustomTemplateAssociations': bigcommerceSchemaEntry(
 		'storefront.upsertCustomTemplateAssociations',
 	),
 	'storefront.upsertRedirects': bigcommerceSchemaEntry(
 		'storefront.upsertRedirects',
 	),
-	'storefrontTokens.createPrivateToken': bigcommerceSchemaEntry(
-		'storefrontTokens.createPrivateToken',
+	'storefrontTokens.createPrivate': bigcommerceSchemaEntry(
+		'storefrontTokens.createPrivate',
 	),
-	'storefrontTokens.createToken': bigcommerceSchemaEntry(
-		'storefrontTokens.createToken',
+	'storefrontTokens.create': bigcommerceSchemaEntry('storefrontTokens.create'),
+	'storefrontTokens.createCustomerImpersonation': bigcommerceSchemaEntry(
+		'storefrontTokens.createCustomerImpersonation',
 	),
-	'storefrontTokens.createTokenWithCustomerImpersonation':
-		bigcommerceSchemaEntry(
-			'storefrontTokens.createTokenWithCustomerImpersonation',
-		),
-	'storefrontTokens.listCustomerImpersonationTokens': bigcommerceSchemaEntry(
-		'storefrontTokens.listCustomerImpersonationTokens',
+	'storefrontTokens.listCustomerImpersonation': bigcommerceSchemaEntry(
+		'storefrontTokens.listCustomerImpersonation',
 	),
-	'storefrontTokens.listPrivateTokens': bigcommerceSchemaEntry(
-		'storefrontTokens.listPrivateTokens',
+	'storefrontTokens.listPrivate': bigcommerceSchemaEntry(
+		'storefrontTokens.listPrivate',
 	),
-	'storefrontTokens.listTokens': bigcommerceSchemaEntry(
-		'storefrontTokens.listTokens',
+	'storefrontTokens.list': bigcommerceSchemaEntry('storefrontTokens.list'),
+	'storefrontTokens.revokeAllCustomerImpersonation': bigcommerceSchemaEntry(
+		'storefrontTokens.revokeAllCustomerImpersonation',
 	),
-	'storefrontTokens.revokeAllCustomerImpersonationTokens':
-		bigcommerceSchemaEntry(
-			'storefrontTokens.revokeAllCustomerImpersonationTokens',
-		),
-	'storefrontTokens.revokeAllPrivateTokens': bigcommerceSchemaEntry(
-		'storefrontTokens.revokeAllPrivateTokens',
+	'storefrontTokens.revokeAllPrivate': bigcommerceSchemaEntry(
+		'storefrontTokens.revokeAllPrivate',
 	),
-	'storefrontTokens.revokeAllTokens': bigcommerceSchemaEntry(
-		'storefrontTokens.revokeAllTokens',
+	'storefrontTokens.revokeAll': bigcommerceSchemaEntry(
+		'storefrontTokens.revokeAll',
 	),
-	'storefrontTokens.revokeCustomerImpersonationTokenByJti':
-		bigcommerceSchemaEntry(
-			'storefrontTokens.revokeCustomerImpersonationTokenByJti',
-		),
-	'storefrontTokens.revokePrivateTokenByJti': bigcommerceSchemaEntry(
-		'storefrontTokens.revokePrivateTokenByJti',
+	'storefrontTokens.revokeCustomerImpersonationByJti': bigcommerceSchemaEntry(
+		'storefrontTokens.revokeCustomerImpersonationByJti',
 	),
-	'storefrontTokens.revokeToken': bigcommerceSchemaEntry(
-		'storefrontTokens.revokeToken',
+	'storefrontTokens.revokePrivateByJti': bigcommerceSchemaEntry(
+		'storefrontTokens.revokePrivateByJti',
 	),
-	'storefrontTokens.revokeTokenByJti': bigcommerceSchemaEntry(
-		'storefrontTokens.revokeTokenByJti',
+	'storefrontTokens.revoke': bigcommerceSchemaEntry('storefrontTokens.revoke'),
+	'storefrontTokens.revokeByJti': bigcommerceSchemaEntry(
+		'storefrontTokens.revokeByJti',
 	),
-	'summary.getCatalogSummary': bigcommerceSchemaEntry(
-		'summary.getCatalogSummary',
-	),
+	'summary.getCatalog': bigcommerceSchemaEntry('summary.getCatalog'),
 	'tax.createClasses': bigcommerceSchemaEntry('tax.createClasses'),
-	'tax.createTaxProperties': bigcommerceSchemaEntry('tax.createTaxProperties'),
-	'tax.createTaxRates': bigcommerceSchemaEntry('tax.createTaxRates'),
-	'tax.createTaxZones': bigcommerceSchemaEntry('tax.createTaxZones'),
+	'tax.createProperties': bigcommerceSchemaEntry('tax.createProperties'),
+	'tax.createRates': bigcommerceSchemaEntry('tax.createRates'),
+	'tax.createZones': bigcommerceSchemaEntry('tax.createZones'),
 	'tax.deleteManyClasses': bigcommerceSchemaEntry('tax.deleteManyClasses'),
-	'tax.deleteProductTaxProperties': bigcommerceSchemaEntry(
-		'tax.deleteProductTaxProperties',
+	'tax.deleteManyProductProperties': bigcommerceSchemaEntry(
+		'tax.deleteManyProductProperties',
 	),
-	'tax.deleteTaxCustomers': bigcommerceSchemaEntry('tax.deleteTaxCustomers'),
-	'tax.deleteTaxProperties': bigcommerceSchemaEntry('tax.deleteTaxProperties'),
-	'tax.deleteTaxRates': bigcommerceSchemaEntry('tax.deleteTaxRates'),
-	'tax.deleteTaxZones': bigcommerceSchemaEntry('tax.deleteTaxZones'),
-	'tax.getProductsTaxProperties': bigcommerceSchemaEntry(
-		'tax.getProductsTaxProperties',
+	'tax.deleteManyCustomers': bigcommerceSchemaEntry('tax.deleteManyCustomers'),
+	'tax.deleteManyProperties': bigcommerceSchemaEntry(
+		'tax.deleteManyProperties',
 	),
-	'tax.getTaxCustomers': bigcommerceSchemaEntry('tax.getTaxCustomers'),
-	'tax.getTaxProperties': bigcommerceSchemaEntry('tax.getTaxProperties'),
-	'tax.getTaxRates': bigcommerceSchemaEntry('tax.getTaxRates'),
-	'tax.getTaxSettings': bigcommerceSchemaEntry('tax.getTaxSettings'),
-	'tax.getTaxZones': bigcommerceSchemaEntry('tax.getTaxZones'),
+	'tax.deleteManyRates': bigcommerceSchemaEntry('tax.deleteManyRates'),
+	'tax.deleteManyZones': bigcommerceSchemaEntry('tax.deleteManyZones'),
+	'tax.listProductsProperties': bigcommerceSchemaEntry(
+		'tax.listProductsProperties',
+	),
+	'tax.listCustomers': bigcommerceSchemaEntry('tax.listCustomers'),
+	'tax.listProperties': bigcommerceSchemaEntry('tax.listProperties'),
+	'tax.listRates': bigcommerceSchemaEntry('tax.listRates'),
+	'tax.getSettings': bigcommerceSchemaEntry('tax.getSettings'),
+	'tax.listZones': bigcommerceSchemaEntry('tax.listZones'),
 	'tax.updateClasses': bigcommerceSchemaEntry('tax.updateClasses'),
-	'tax.updateProductTaxProperties': bigcommerceSchemaEntry(
-		'tax.updateProductTaxProperties',
+	'tax.updateProductProperties': bigcommerceSchemaEntry(
+		'tax.updateProductProperties',
 	),
-	'tax.updateTaxCustomers': bigcommerceSchemaEntry('tax.updateTaxCustomers'),
-	'tax.updateTaxProperties': bigcommerceSchemaEntry('tax.updateTaxProperties'),
-	'tax.updateTaxRates': bigcommerceSchemaEntry('tax.updateTaxRates'),
-	'tax.updateTaxSettings': bigcommerceSchemaEntry('tax.updateTaxSettings'),
-	'tax.updateTaxZones': bigcommerceSchemaEntry('tax.updateTaxZones'),
+	'tax.updateCustomers': bigcommerceSchemaEntry('tax.updateCustomers'),
+	'tax.updateProperties': bigcommerceSchemaEntry('tax.updateProperties'),
+	'tax.updateRates': bigcommerceSchemaEntry('tax.updateRates'),
+	'tax.updateSettings': bigcommerceSchemaEntry('tax.updateSettings'),
+	'tax.updateZones': bigcommerceSchemaEntry('tax.updateZones'),
 	'tax.zoneCheck': bigcommerceSchemaEntry('tax.zoneCheck'),
-	'taxClasses.getTaxClass': bigcommerceSchemaEntry('taxClasses.getTaxClass'),
+	'taxClasses.get': bigcommerceSchemaEntry('taxClasses.get'),
 	'taxClasses.list': bigcommerceSchemaEntry('taxClasses.list'),
 	'themes.activateStoreTheme': bigcommerceSchemaEntry(
 		'themes.activateStoreTheme',
 	),
-	'themes.deleteStoreTheme': bigcommerceSchemaEntry('themes.deleteStoreTheme'),
-	'themes.downloadStoreTheme': bigcommerceSchemaEntry(
-		'themes.downloadStoreTheme',
-	),
-	'themes.getStoreTheme': bigcommerceSchemaEntry('themes.getStoreTheme'),
-	'themes.getStoreThemeJob': bigcommerceSchemaEntry('themes.getStoreThemeJob'),
-	'themes.getStoreThemes': bigcommerceSchemaEntry('themes.getStoreThemes'),
-	'themes.getThemeConfiguration': bigcommerceSchemaEntry(
-		'themes.getThemeConfiguration',
-	),
-	'themes.getThemeCustomTemplates': bigcommerceSchemaEntry(
-		'themes.getThemeCustomTemplates',
+	'themes.deleteStore': bigcommerceSchemaEntry('themes.deleteStore'),
+	'themes.downloadStore': bigcommerceSchemaEntry('themes.downloadStore'),
+	'themes.get': bigcommerceSchemaEntry('themes.get'),
+	'themes.getStoreJob': bigcommerceSchemaEntry('themes.getStoreJob'),
+	'themes.list': bigcommerceSchemaEntry('themes.list'),
+	'themes.getConfiguration': bigcommerceSchemaEntry('themes.getConfiguration'),
+	'themes.getCustomTemplates': bigcommerceSchemaEntry(
+		'themes.getCustomTemplates',
 	),
 	'themes.uploadStoreTheme': bigcommerceSchemaEntry('themes.uploadStoreTheme'),
-	'themes.validateThemeConfiguration': bigcommerceSchemaEntry(
-		'themes.validateThemeConfiguration',
+	'themes.validateConfiguration': bigcommerceSchemaEntry(
+		'themes.validateConfiguration',
 	),
 	'time.getSystemTimestamp': bigcommerceSchemaEntry('time.getSystemTimestamp'),
 	'trees.createCategories': bigcommerceSchemaEntry('trees.createCategories'),
-	'trees.deleteCategoryTrees': bigcommerceSchemaEntry(
-		'trees.deleteCategoryTrees',
+	'trees.deleteCategory': bigcommerceSchemaEntry('trees.deleteCategory'),
+	'trees.deleteManyCategories': bigcommerceSchemaEntry(
+		'trees.deleteManyCategories',
 	),
-	'trees.deleteTreeCategories': bigcommerceSchemaEntry(
-		'trees.deleteTreeCategories',
-	),
-	'trees.getAllCategories': bigcommerceSchemaEntry('trees.getAllCategories'),
-	'trees.getCategoryTree': bigcommerceSchemaEntry('trees.getCategoryTree'),
-	'trees.getCategoryTrees': bigcommerceSchemaEntry('trees.getCategoryTrees'),
+	'trees.listAllCategories': bigcommerceSchemaEntry('trees.listAllCategories'),
+	'trees.getHierarchy': bigcommerceSchemaEntry('trees.getHierarchy'),
+	'trees.list': bigcommerceSchemaEntry('trees.list'),
 	'trees.updateCategories': bigcommerceSchemaEntry('trees.updateCategories'),
-	'trees.upsertCategoryTrees': bigcommerceSchemaEntry(
-		'trees.upsertCategoryTrees',
+	'trees.upsertCategory': bigcommerceSchemaEntry('trees.upsertCategory'),
+	'variants.createMetafields': bigcommerceSchemaEntry(
+		'variants.createMetafields',
 	),
-	'variants.createVariantsMetafields': bigcommerceSchemaEntry(
-		'variants.createVariantsMetafields',
+	'variants.deleteManyMetafields': bigcommerceSchemaEntry(
+		'variants.deleteManyMetafields',
 	),
-	'variants.deleteVariantsMetafields': bigcommerceSchemaEntry(
-		'variants.deleteVariantsMetafields',
-	),
-	'variants.getVariantsMetafields': bigcommerceSchemaEntry(
-		'variants.getVariantsMetafields',
-	),
+	'variants.listMetafields': bigcommerceSchemaEntry('variants.listMetafields'),
 	'variants.list': bigcommerceSchemaEntry('variants.list'),
-	'variants.updateVariantsBatch': bigcommerceSchemaEntry(
-		'variants.updateVariantsBatch',
-	),
-	'variants.updateVariantsMetafields': bigcommerceSchemaEntry(
-		'variants.updateVariantsMetafields',
+	'variants.updateBatch': bigcommerceSchemaEntry('variants.updateBatch'),
+	'variants.updateMetafields': bigcommerceSchemaEntry(
+		'variants.updateMetafields',
 	),
 	'webhooks.create': bigcommerceSchemaEntry('webhooks.create'),
 	'webhooks.delete': bigcommerceSchemaEntry('webhooks.delete'),
@@ -2276,14 +1949,10 @@ export const bigcommerceEndpointSchemas = {
 	'webhooks.updateHooksAdmin': bigcommerceSchemaEntry(
 		'webhooks.updateHooksAdmin',
 	),
-	'wishlists.addWishlistItem': bigcommerceSchemaEntry(
-		'wishlists.addWishlistItem',
-	),
+	'wishlists.addItem': bigcommerceSchemaEntry('wishlists.addItem'),
 	'wishlists.create': bigcommerceSchemaEntry('wishlists.create'),
 	'wishlists.delete': bigcommerceSchemaEntry('wishlists.delete'),
-	'wishlists.deleteWishlistItem': bigcommerceSchemaEntry(
-		'wishlists.deleteWishlistItem',
-	),
+	'wishlists.deleteItem': bigcommerceSchemaEntry('wishlists.deleteItem'),
 	'wishlists.get': bigcommerceSchemaEntry('wishlists.get'),
 	'wishlists.list': bigcommerceSchemaEntry('wishlists.list'),
 	'wishlists.update': bigcommerceSchemaEntry('wishlists.update'),
@@ -2295,22 +1964,22 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Abandoned Cart. BigCommerce GET /v3/abandoned-carts/{token}.',
 	},
-	'abandonedCarts.getChannelAbandonedCartSettings': {
+	'abandonedCarts.getChannelSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Channel Abandoned Cart Settings. BigCommerce GET /v3/abandoned-carts/settings/channels/{channel_id}.',
 	},
-	'abandonedCarts.getGlobalAbandonedCartSettings': {
+	'abandonedCarts.getGlobalSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Global Abandoned Cart Settings. BigCommerce GET /v3/abandoned-carts/settings.',
 	},
-	'abandonedCarts.updateChannelAbandonedCartSettings': {
+	'abandonedCarts.updateChannelSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Channel Abandoned Cart Settings. BigCommerce PUT /v3/abandoned-carts/settings/channels/{channel_id}.',
 	},
-	'abandonedCarts.updateGlobalAbandonedCartSettings': {
+	'abandonedCarts.updateGlobalSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Global Abandoned Cart Settings. BigCommerce PUT /v3/abandoned-carts/settings.',
@@ -2333,7 +2002,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Banner. BigCommerce GET /v2/banners/{id}.',
 	},
-	'banners.getBannersCount': {
+	'banners.count': {
 		riskLevel: 'read',
 		description:
 			'Get Count of Store Banners. BigCommerce GET /v2/banners/count.',
@@ -2346,38 +2015,38 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Banner. BigCommerce PUT /v2/banners/{id}.',
 	},
-	'blog.createBlogPosts': {
+	'blog.createPosts': {
 		riskLevel: 'write',
 		description: 'Create Blog Post. BigCommerce POST /v2/blog/posts.',
 	},
-	'blog.deleteBlogPost': {
+	'blog.deletePost': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Blog Post. BigCommerce DELETE /v2/blog/posts/{id}.',
 	},
-	'blog.deleteBlogPosts': {
+	'blog.deleteAllPosts': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Blog Posts. BigCommerce DELETE /v2/blog/posts.',
 	},
-	'blog.getBlogPost': {
+	'blog.getPost': {
 		riskLevel: 'read',
 		description: 'Get Blog Post. BigCommerce GET /v2/blog/posts/{id}.',
 	},
-	'blog.getBlogPosts': {
+	'blog.listPosts': {
 		riskLevel: 'read',
 		description: 'List Blog Posts. BigCommerce GET /v2/blog/posts.',
 	},
-	'blog.getBlogPostsCount': {
+	'blog.countPosts': {
 		riskLevel: 'read',
 		description:
 			'Get Count of Blog Posts. BigCommerce GET /v2/blog/posts/count.',
 	},
-	'blog.getBlogTags': {
+	'blog.listTags': {
 		riskLevel: 'read',
 		description: 'List Blog Tags. BigCommerce GET /v2/blog/tags.',
 	},
-	'blog.updateBlogPost': {
+	'blog.updatePost': {
 		riskLevel: 'write',
 		description: 'Update Blog Post. BigCommerce PUT /v2/blog/posts/{id}.',
 	},
@@ -2385,17 +2054,17 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Brand. BigCommerce POST /v3/catalog/brands.',
 	},
-	'brands.createBrandImage': {
+	'brands.createImage': {
 		riskLevel: 'write',
 		description:
 			'Create Brand Image. BigCommerce POST /v3/catalog/brands/{brand_id}/image.',
 	},
-	'brands.createBrandMetafield': {
+	'brands.createMetafield': {
 		riskLevel: 'write',
 		description:
 			'Create Brand Metafield. BigCommerce POST /v3/catalog/brands/{brand_id}/metafields.',
 	},
-	'brands.createBrandsMetafields': {
+	'brands.createMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/catalog/brands/metafields.',
@@ -2406,19 +2075,19 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Brand. BigCommerce DELETE /v3/catalog/brands/{brand_id}.',
 	},
-	'brands.deleteBrandImage': {
+	'brands.deleteImage': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Brand Image. BigCommerce DELETE /v3/catalog/brands/{brand_id}/image.',
 	},
-	'brands.deleteBrandMetafield': {
+	'brands.deleteMetafield': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Brand Metafield. BigCommerce DELETE /v3/catalog/brands/{brand_id}/metafields/{metafield_id}.',
 	},
-	'brands.deleteBrandsMetafields': {
+	'brands.deleteManyMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -2433,17 +2102,17 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Brand. BigCommerce GET /v3/catalog/brands/{brand_id}.',
 	},
-	'brands.getBrandMetafield': {
+	'brands.getMetafield': {
 		riskLevel: 'read',
 		description:
 			'Get Brand Metafield. BigCommerce GET /v3/catalog/brands/{brand_id}/metafields/{metafield_id}.',
 	},
-	'brands.getBrandMetafields': {
+	'brands.listMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Brand Metafields. BigCommerce GET /v3/catalog/brands/{brand_id}/metafields.',
 	},
-	'brands.getBrandsMetafields': {
+	'brands.listAllMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Multiple Brand Metafields. BigCommerce GET /v3/catalog/brands/metafields.',
@@ -2456,17 +2125,17 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Brand. BigCommerce PUT /v3/catalog/brands/{brand_id}.',
 	},
-	'brands.updateBrandMetafield': {
+	'brands.updateMetafield': {
 		riskLevel: 'write',
 		description:
 			'Update Brand Metafield. BigCommerce PUT /v3/catalog/brands/{brand_id}/metafields/{metafield_id}.',
 	},
-	'brands.updateBrandsMetafields': {
+	'brands.updateMetafields': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/catalog/brands/metafields.',
 	},
-	'carts.addCartLineItems': {
+	'carts.addLineItems': {
 		riskLevel: 'write',
 		description:
 			'Add Cart Line Items. BigCommerce POST /v3/carts/{cartId}/items.',
@@ -2475,17 +2144,17 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Cart. BigCommerce POST /v3/carts.',
 	},
-	'carts.createCartMetafield': {
+	'carts.createMetafield': {
 		riskLevel: 'write',
 		description:
 			'Create Cart Metafield. BigCommerce POST /v3/carts/{cart_id}/metafields.',
 	},
-	'carts.createCartRedirectURL': {
+	'carts.createRedirectUrl': {
 		riskLevel: 'write',
 		description:
 			'Create Cart Redirect URL. BigCommerce POST /v3/carts/{cartId}/redirect_urls.',
 	},
-	'carts.createCartsMetafields': {
+	'carts.createMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/carts/metafields.',
@@ -2495,19 +2164,19 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Cart. BigCommerce DELETE /v3/carts/{cartId}.',
 	},
-	'carts.deleteCartLineItem': {
+	'carts.deleteLineItem': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Cart Line Item. BigCommerce DELETE /v3/carts/{cartId}/items/{itemId}.',
 	},
-	'carts.deleteCartMetafield': {
+	'carts.deleteMetafield': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Metafield. BigCommerce DELETE /v3/carts/{cart_id}/metafields/{metafield_id}.',
 	},
-	'carts.deleteCartsMetafields': {
+	'carts.deleteManyMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -2517,26 +2186,26 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Cart. BigCommerce GET /v3/carts/{cartId}.',
 	},
-	'carts.getCartMetafield': {
+	'carts.getMetafield': {
 		riskLevel: 'read',
 		description:
 			'Get Cart Metafield. BigCommerce GET /v3/carts/{cart_id}/metafields/{metafield_id}.',
 	},
-	'carts.getCartMetafields': {
+	'carts.listMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Cart Metafields. BigCommerce GET /v3/carts/{cart_id}/metafields.',
 	},
-	'carts.getCartsMetafields': {
+	'carts.listAllMetafields': {
 		riskLevel: 'read',
 		description: 'List Cart Metafields. BigCommerce GET /v3/carts/metafields.',
 	},
-	'carts.getChannelCartSettings': {
+	'carts.getChannelSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Channel Cart Settings. BigCommerce GET /v3/carts/settings/channels/{channel_id}.',
 	},
-	'carts.getGlobalCartSettings': {
+	'carts.getGlobalSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Global Cart Settings. BigCommerce GET /v3/carts/settings.',
@@ -2545,95 +2214,95 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Cart. BigCommerce PUT /v3/carts/{cartId}.',
 	},
-	'carts.updateCartLineItem': {
+	'carts.updateLineItem': {
 		riskLevel: 'write',
 		description:
 			'Update Cart Line Item. BigCommerce PUT /v3/carts/{cartId}/items/{itemId}.',
 	},
-	'carts.updateCartMetafield': {
+	'carts.updateMetafield': {
 		riskLevel: 'write',
 		description:
 			'Update Cart Metafield. BigCommerce PUT /v3/carts/{cart_id}/metafields/{metafield_id}.',
 	},
-	'carts.updateCartsMetafields': {
+	'carts.updateMetafields': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/carts/metafields.',
 	},
-	'carts.updateChannelCartSettings': {
+	'carts.updateChannelSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Channel Cart Settings. BigCommerce PUT /v3/carts/settings/channels/{channel_id}.',
 	},
-	'carts.updateGlobalCartSettings': {
+	'carts.updateGlobalSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Global Cart Settings. BigCommerce PUT /v3/carts/settings.',
 	},
-	'categories.createCategoriesMetafields': {
+	'categories.createMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/catalog/categories/metafields.',
 	},
-	'categories.createCategoryImage': {
+	'categories.createImage': {
 		riskLevel: 'write',
 		description:
 			'Create Category Image. BigCommerce POST /v3/catalog/categories/{category_id}/image.',
 	},
-	'categories.createCategoryMetafield': {
+	'categories.createMetafield': {
 		riskLevel: 'write',
 		description:
 			'Create Category Metafield. BigCommerce POST /v3/catalog/categories/{category_id}/metafields.',
 	},
-	'categories.deleteCategoriesMetafields': {
+	'categories.deleteManyMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Multiple Metafields. BigCommerce DELETE /v3/catalog/categories/metafields.',
 	},
-	'categories.deleteCategoryImage': {
+	'categories.deleteImage': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Category Image. BigCommerce DELETE /v3/catalog/categories/{category_id}/image.',
 	},
-	'categories.deleteCategoryMetafield': {
+	'categories.deleteMetafield': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Category Metafield. BigCommerce DELETE /v3/catalog/categories/{category_id}/metafields/{metafield_id}.',
 	},
-	'categories.getCategoriesMetafields': {
+	'categories.listAllMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Multiple Category Metafields. BigCommerce GET /v3/catalog/categories/metafields.',
 	},
-	'categories.getCategoryMetafield': {
+	'categories.getMetafield': {
 		riskLevel: 'read',
 		description:
 			'Get Category Metafield. BigCommerce GET /v3/catalog/categories/{category_id}/metafields/{metafield_id}.',
 	},
-	'categories.getCategoryMetafields': {
+	'categories.listMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Category Metafields. BigCommerce GET /v3/catalog/categories/{category_id}/metafields.',
 	},
-	'categories.getCategorySortOrders': {
+	'categories.listSortOrders': {
 		riskLevel: 'read',
 		description:
 			'Get Product Sort Order. BigCommerce GET /v3/catalog/categories/{category_id}/products/sort-order.',
 	},
-	'categories.updateCategoriesMetafields': {
+	'categories.updateMetafields': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/catalog/categories/metafields.',
 	},
-	'categories.updateCategoryMetafield': {
+	'categories.updateMetafield': {
 		riskLevel: 'write',
 		description:
 			'Update Category Metafield. BigCommerce PUT /v3/catalog/categories/{category_id}/metafields/{metafield_id}.',
 	},
-	'categories.updateCategorySortOrders': {
+	'categories.updateSortOrders': {
 		riskLevel: 'write',
 		description:
 			'Update Product Sort Order. BigCommerce PUT /v3/catalog/categories/{category_id}/products/sort-order.',
@@ -2642,60 +2311,60 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Channel. BigCommerce POST /v3/channels.',
 	},
-	'channels.createChannelListings': {
+	'channels.createListings': {
 		riskLevel: 'write',
 		description:
 			'Create Channel Listings. BigCommerce POST /v3/channels/{channel_id}/listings.',
 	},
-	'channels.createChannelMenus': {
+	'channels.createMenus': {
 		riskLevel: 'write',
 		description:
 			'Create Channel Menus. BigCommerce POST /v3/channels/{channel_id}/channel-menus.',
 	},
-	'channels.createChannelMetafield': {
+	'channels.createMetafield': {
 		riskLevel: 'write',
 		description:
 			'Create Channel Metafield. BigCommerce POST /v3/channels/{channel_id}/metafields.',
 	},
-	'channels.createChannelSite': {
+	'channels.createSite': {
 		riskLevel: 'write',
 		description:
 			'Create Channel Site. BigCommerce POST /v3/channels/{channel_id}/site.',
 	},
-	'channels.createChannelsMetafields': {
+	'channels.createMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/channels/metafields.',
 	},
-	'channels.createMultipleChannelsCurrencyAssignments': {
+	'channels.createMultipleCurrencyAssignments': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Channels Currency Assignments. BigCommerce POST /v3/channels/currency-assignments.',
 	},
-	'channels.createSingleChannelCurrencyAssignments': {
+	'channels.createSingleCurrencyAssignments': {
 		riskLevel: 'write',
 		description:
 			'Create Channel Currency Assignments. BigCommerce POST /v3/channels/{channel_id}/currency-assignments.',
 	},
-	'channels.deleteChannelMenus': {
+	'channels.deleteMenus': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Channel Menus. BigCommerce DELETE /v3/channels/{channel_id}/channel-menus.',
 	},
-	'channels.deleteChannelMetafield': {
+	'channels.deleteMetafield': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Channel Metafield. BigCommerce DELETE /v3/channels/{channel_id}/metafields/{metafield_id}.',
 	},
-	'channels.deleteChannelSite': {
+	'channels.deleteSite': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Channel Site. BigCommerce DELETE /v3/channels/{channel_id}/site.',
 	},
-	'channels.deleteChannelsMetafields': {
+	'channels.deleteManyMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -2707,7 +2376,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Siteʼs Checkout URL. BigCommerce DELETE /v3/channels/{channel_id}/site/checkout-url.',
 	},
-	'channels.deleteSingleChannelCurrencyAssignments': {
+	'channels.deleteManySingleCurrencyAssignments': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -2717,52 +2386,52 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Channel. BigCommerce GET /v3/channels/{channel_id}.',
 	},
-	'channels.getAllCurrencyAssignments': {
+	'channels.listAllCurrencyAssignments': {
 		riskLevel: 'read',
 		description:
 			'List Channels Currency Assignments. BigCommerce GET /v3/channels/currency-assignments.',
 	},
-	'channels.getChannelActiveTheme': {
+	'channels.getActiveTheme': {
 		riskLevel: 'read',
 		description:
 			'Get Channel Active Theme. BigCommerce GET /v3/channels/{channel_id}/active-theme.',
 	},
-	'channels.getChannelListing': {
+	'channels.getListing': {
 		riskLevel: 'read',
 		description:
 			'Get Channel Listing. BigCommerce GET /v3/channels/{channel_id}/listings/{listing_id}.',
 	},
-	'channels.getChannelListings': {
+	'channels.listListings': {
 		riskLevel: 'read',
 		description:
 			'List Channel Listings. BigCommerce GET /v3/channels/{channel_id}/listings.',
 	},
-	'channels.getChannelMenus': {
+	'channels.getMenus': {
 		riskLevel: 'read',
 		description:
 			'List Channel Menus. BigCommerce GET /v3/channels/{channel_id}/channel-menus.',
 	},
-	'channels.getChannelMetafield': {
+	'channels.getMetafield': {
 		riskLevel: 'read',
 		description:
 			'Get Channel Metafield. BigCommerce GET /v3/channels/{channel_id}/metafields/{metafield_id}.',
 	},
-	'channels.getChannelMetafields': {
+	'channels.listMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Channel Metafields. BigCommerce GET /v3/channels/{channel_id}/metafields.',
 	},
-	'channels.getChannelSite': {
+	'channels.getSite': {
 		riskLevel: 'read',
 		description:
 			'Get Channel Site. BigCommerce GET /v3/channels/{channel_id}/site.',
 	},
-	'channels.getChannelsMetafields': {
+	'channels.listAllMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Channel Metafields. BigCommerce GET /v3/channels/metafields.',
 	},
-	'channels.getSingleChannelCurrencyAssignments': {
+	'channels.listSingleCurrencyAssignments': {
 		riskLevel: 'read',
 		description:
 			'List Channel Currency Assignments. BigCommerce GET /v3/channels/{channel_id}/currency-assignments.',
@@ -2775,22 +2444,22 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Channel. BigCommerce PUT /v3/channels/{channel_id}.',
 	},
-	'channels.updateChannelListings': {
+	'channels.updateListings': {
 		riskLevel: 'write',
 		description:
 			'Update Channel Listings. BigCommerce PUT /v3/channels/{channel_id}/listings.',
 	},
-	'channels.updateChannelMetafield': {
+	'channels.updateMetafield': {
 		riskLevel: 'write',
 		description:
 			'Update Channel Metafield. BigCommerce PUT /v3/channels/{channel_id}/metafields/{metafield_id}.',
 	},
-	'channels.updateChannelSite': {
+	'channels.updateSite': {
 		riskLevel: 'write',
 		description:
 			'Update Channel Site. BigCommerce PUT /v3/channels/{channel_id}/site.',
 	},
-	'channels.updateChannelsMetafields': {
+	'channels.updateMetafields': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/channels/metafields.',
@@ -2800,32 +2469,32 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Upsert Siteʼs Checkout URL. BigCommerce PUT /v3/channels/{channel_id}/site/checkout-url.',
 	},
-	'channels.updateMultipleChannelsCurrencyAssignments': {
+	'channels.updateMultipleCurrencyAssignments': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Channels Currency Assignments. BigCommerce PUT /v3/channels/currency-assignments.',
 	},
-	'channels.updateSingleChannelCurrencyAssignments': {
+	'channels.updateSingleCurrencyAssignments': {
 		riskLevel: 'write',
 		description:
 			'Update Channel Currency Assignments. BigCommerce PUT /v3/channels/{channel_id}/currency-assignments.',
 	},
-	'checkouts.addCheckoutBillingAddress': {
+	'checkouts.addBillingAddress': {
 		riskLevel: 'write',
 		description:
 			'Add Checkout Billing Address. BigCommerce POST /v3/checkouts/{checkoutId}/billing-address.',
 	},
-	'checkouts.addCheckoutConsignment': {
+	'checkouts.addConsignment': {
 		riskLevel: 'write',
 		description:
 			'Add Consignment to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/consignments.',
 	},
-	'checkouts.addCheckoutCoupon': {
+	'checkouts.addCoupon': {
 		riskLevel: 'write',
 		description:
 			'Add Coupon to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/coupons.',
 	},
-	'checkouts.addCheckoutDiscount': {
+	'checkouts.addDiscount': {
 		riskLevel: 'write',
 		description:
 			'Add Discount to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/discounts.',
@@ -2835,7 +2504,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Add Order Level Fees to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/fees.',
 	},
-	'checkouts.createCheckoutToken': {
+	'checkouts.createToken': {
 		riskLevel: 'write',
 		description:
 			'Create Checkout Token. BigCommerce POST /v3/checkouts/{checkoutId}/token.',
@@ -2846,13 +2515,13 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Create Order. BigCommerce POST /v3/checkouts/{checkoutId}/orders.',
 	},
-	'checkouts.deleteCheckoutConsignment': {
+	'checkouts.deleteConsignment': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Checkout Consignment. BigCommerce DELETE /v3/checkouts/{checkoutId}/consignments/{consignmentId}.',
 	},
-	'checkouts.deleteCheckoutCoupon': {
+	'checkouts.deleteCoupon': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -2868,12 +2537,12 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Checkout. BigCommerce GET /v3/checkouts/{checkoutId}.',
 	},
-	'checkouts.getChannelCheckoutSettings': {
+	'checkouts.getChannelSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Channel-Specific Checkout Settings. BigCommerce GET /v3/checkouts/settings/channels/{channelId}.',
 	},
-	'checkouts.getCheckoutSettings': {
+	'checkouts.getSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Checkout Settings. BigCommerce GET /v3/checkouts/settings.',
@@ -2888,17 +2557,17 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Update Channel-Specific Checkout Settings. BigCommerce PUT /v3/checkouts/settings/channels/{channelId}.',
 	},
-	'checkouts.updateCheckoutBillingAddress': {
+	'checkouts.updateBillingAddress': {
 		riskLevel: 'write',
 		description:
 			'Update Checkout Billing Address. BigCommerce PUT /v3/checkouts/{checkoutId}/billing-address/{addressId}.',
 	},
-	'checkouts.updateCheckoutConsignment': {
+	'checkouts.updateConsignment': {
 		riskLevel: 'write',
 		description:
 			'Update Checkout Consignment. BigCommerce PUT /v3/checkouts/{checkoutId}/consignments/{consignmentId}.',
 	},
-	'checkouts.updateCheckoutSettings': {
+	'checkouts.updateSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Checkout Settings. BigCommerce PUT /v3/checkouts/settings.',
@@ -2939,7 +2608,7 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Page. BigCommerce DELETE /v3/content/pages/{pageId}.',
 	},
-	'content.deletePages': {
+	'content.deleteManyPages': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Pages. BigCommerce DELETE /v3/content/pages.',
@@ -2968,7 +2637,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Widget Template. BigCommerce DELETE /v3/content/widget-templates/{uuid}.',
 	},
-	'content.getContentRegions': {
+	'content.listRegions': {
 		riskLevel: 'read',
 		description: 'List Theme Regions. BigCommerce GET /v3/content/regions.',
 	},
@@ -2976,11 +2645,11 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Page. BigCommerce GET /v3/content/pages/{pageId}.',
 	},
-	'content.getPageWidgets': {
+	'content.listPageWidgets': {
 		riskLevel: 'read',
 		description: 'Get Page Snapshot. BigCommerce GET /v3/content/page-widgets.',
 	},
-	'content.getPages': {
+	'content.listPages': {
 		riskLevel: 'read',
 		description: 'List Pages. BigCommerce GET /v3/content/pages.',
 	},
@@ -2989,7 +2658,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Placement. BigCommerce GET /v3/content/placements/{uuid}.',
 	},
-	'content.getPlacements': {
+	'content.listPlacements': {
 		riskLevel: 'read',
 		description: 'List Placements. BigCommerce GET /v3/content/placements.',
 	},
@@ -2997,7 +2666,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Script. BigCommerce GET /v3/content/scripts/{uuid}.',
 	},
-	'content.getScripts': {
+	'content.listScripts': {
 		riskLevel: 'read',
 		description: 'List Scripts. BigCommerce GET /v3/content/scripts.',
 	},
@@ -3010,12 +2679,12 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Widget Template. BigCommerce GET /v3/content/widget-templates/{uuid}.',
 	},
-	'content.getWidgetTemplates': {
+	'content.listWidgetTemplates': {
 		riskLevel: 'read',
 		description:
 			'List Widget Templates. BigCommerce GET /v3/content/widget-templates.',
 	},
-	'content.getWidgets': {
+	'content.listWidgets': {
 		riskLevel: 'read',
 		description: 'List Widgets. BigCommerce GET /v3/content/widgets.',
 	},
@@ -3054,30 +2723,30 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Country. BigCommerce GET /v2/countries/{id}.',
 	},
-	'countries.getCountriesCount': {
+	'countries.count': {
 		riskLevel: 'read',
 		description: 'Get Count of Countries. BigCommerce GET /v2/countries/count.',
 	},
-	'countries.getCountryState': {
+	'countries.getState': {
 		riskLevel: 'read',
 		description:
 			'Get Countryʼs State. BigCommerce GET /v2/countries/{country_id}/states/{id}.',
 	},
-	'countries.getCountryStates': {
+	'countries.listStates': {
 		riskLevel: 'read',
 		description:
 			'List Countryʼs States. BigCommerce GET /v2/countries/{country_id}/states.',
 	},
-	'countries.getCountryStatesCount': {
+	'countries.countStates': {
 		riskLevel: 'read',
 		description:
 			'Get Count of Country’s States. BigCommerce GET /v2/countries/{country_id}/states/count.',
 	},
-	'countries.getStates': {
+	'countries.listAllStates': {
 		riskLevel: 'read',
 		description: 'List States. BigCommerce GET /v2/countries/states.',
 	},
-	'countries.getStatesCount': {
+	'countries.countAllStates': {
 		riskLevel: 'read',
 		description:
 			'Get Count of States. BigCommerce GET /v2/countries/states/count.',
@@ -3100,7 +2769,7 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete All Coupons. BigCommerce DELETE /v2/coupons.',
 	},
-	'coupons.getCouponsCount': {
+	'coupons.count': {
 		riskLevel: 'read',
 		description: 'Get Count of Coupons. BigCommerce GET /v2/coupons/count.',
 	},
@@ -3153,7 +2822,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Customer Group. BigCommerce GET /v2/customer_groups/{customer_group_id}.',
 	},
-	'customerGroups.getCustomerGroupsCount': {
+	'customerGroups.count': {
 		riskLevel: 'read',
 		description:
 			'Get Count of Customer Groups. BigCommerce GET /v2/customer_groups/count.',
@@ -3171,22 +2840,22 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Customers. BigCommerce POST /v3/customers.',
 	},
-	'customers.createCustomerMetafields': {
+	'customers.createMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Customer Metafields. BigCommerce POST /v3/customers/{customerId}/metafields.',
 	},
-	'customers.createCustomersAddresses': {
+	'customers.createAddresses': {
 		riskLevel: 'write',
 		description:
 			'Create Customer Address. BigCommerce POST /v3/customers/addresses.',
 	},
-	'customers.createCustomersAttributes': {
+	'customers.createAttributes': {
 		riskLevel: 'write',
 		description:
 			'Create Customer Attribute. BigCommerce POST /v3/customers/attributes.',
 	},
-	'customers.createCustomersMetafields': {
+	'customers.createManyMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/customers/metafields.',
@@ -3196,31 +2865,31 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Create Subscriber. BigCommerce POST /v3/customers/subscribers.',
 	},
-	'customers.deleteCustomerMetafieldsId': {
+	'customers.deleteMetafieldsId': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Customer Metafield. BigCommerce DELETE /v3/customers/{customerId}/metafields/{metafieldId}.',
 	},
-	'customers.deleteCustomersAddresses': {
+	'customers.deleteManyAddresses': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Customer Address. BigCommerce DELETE /v3/customers/addresses.',
 	},
-	'customers.deleteCustomersAttributeValues': {
+	'customers.deleteManyAttributeValues': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Customer Attribute Values. BigCommerce DELETE /v3/customers/attribute-values.',
 	},
-	'customers.deleteCustomersAttributes': {
+	'customers.deleteManyAttributes': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Customer Attributes. BigCommerce DELETE /v3/customers/attributes.',
 	},
-	'customers.deleteCustomersMetafields': {
+	'customers.deleteManyMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -3237,63 +2906,63 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Subscriber. BigCommerce DELETE /v3/customers/subscribers/{subscriber_id}.',
 	},
-	'customers.deleteSubscribers': {
+	'customers.deleteManySubscribers': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Subscribers. BigCommerce DELETE /v3/customers/subscribers.',
 	},
-	'customers.getAllCustomersMetafields': {
+	'customers.listAllMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Customer Metafields. BigCommerce GET /v3/customers/metafields.',
 	},
-	'customers.getCustomerConsent': {
+	'customers.getConsent': {
 		riskLevel: 'read',
 		description:
 			'Get Customer Consent. BigCommerce GET /v3/customers/{customerId}/consent.',
 	},
-	'customers.getCustomerStoredInstruments': {
+	'customers.listStoredInstruments': {
 		riskLevel: 'read',
 		description:
 			'List Stored Instruments. BigCommerce GET /v3/customers/{customerId}/stored-instruments.',
 	},
-	'customers.getCustomersAddresses': {
+	'customers.listAddresses': {
 		riskLevel: 'read',
 		description:
 			'List Customer Addresses. BigCommerce GET /v3/customers/addresses.',
 	},
-	'customers.getCustomersAttributeValues': {
+	'customers.listAttributeValues': {
 		riskLevel: 'read',
 		description:
 			'List Customer Attribute Values. BigCommerce GET /v3/customers/attribute-values.',
 	},
-	'customers.getCustomersAttributes': {
+	'customers.listAttributes': {
 		riskLevel: 'read',
 		description:
 			'List Customer Attributes. BigCommerce GET /v3/customers/attributes.',
 	},
-	'customers.getCustomersFormFieldValues': {
+	'customers.listFormFieldValues': {
 		riskLevel: 'read',
 		description:
 			'List Customer Form Field Values. BigCommerce GET /v3/customers/form-field-values.',
 	},
-	'customers.getCustomersMetafields': {
+	'customers.listMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Customer Metafields. BigCommerce GET /v3/customers/{customerId}/metafields.',
 	},
-	'customers.getCustomersSettings': {
+	'customers.getSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Customer Settings. BigCommerce GET /v3/customers/settings.',
 	},
-	'customers.getCustomersSettingsChannel': {
+	'customers.getSettingsChannel': {
 		riskLevel: 'read',
 		description:
 			'Get Customer Settings per Channel. BigCommerce GET /v3/customers/settings/channels/{channel_id}.',
 	},
-	'customers.getMetafieldsCustomerId': {
+	'customers.getMetafieldsId': {
 		riskLevel: 'read',
 		description:
 			'Get Customer Metafield. BigCommerce GET /v3/customers/{customerId}/metafields/{metafieldId}.',
@@ -3303,7 +2972,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Subscriber. BigCommerce GET /v3/customers/subscribers/{subscriber_id}.',
 	},
-	'customers.getSubscribers': {
+	'customers.listSubscribers': {
 		riskLevel: 'read',
 		description: 'List Subscribers. BigCommerce GET /v3/customers/subscribers.',
 	},
@@ -3315,37 +2984,37 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Customers. BigCommerce PUT /v3/customers.',
 	},
-	'customers.updateCustomerConsent': {
+	'customers.updateConsent': {
 		riskLevel: 'write',
 		description:
 			'Update Customer Consent. BigCommerce PUT /v3/customers/{customerId}/consent.',
 	},
-	'customers.updateCustomerMetafield': {
+	'customers.updateMetafield': {
 		riskLevel: 'write',
 		description:
 			'Update Metafield. BigCommerce PUT /v3/customers/{customerId}/metafields/{metafieldId}.',
 	},
-	'customers.updateCustomersAddresses': {
+	'customers.updateAddresses': {
 		riskLevel: 'write',
 		description:
 			'Update Customer Address. BigCommerce PUT /v3/customers/addresses.',
 	},
-	'customers.updateCustomersAttributes': {
+	'customers.updateAttributes': {
 		riskLevel: 'write',
 		description:
 			'Update Customer Attribute. BigCommerce PUT /v3/customers/attributes.',
 	},
-	'customers.updateCustomersMetafields': {
+	'customers.updateMetafields': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/customers/metafields.',
 	},
-	'customers.updateCustomersSettings': {
+	'customers.updateSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Customer Settings. BigCommerce PUT /v3/customers/settings.',
 	},
-	'customers.updateCustomersSettingsChannel': {
+	'customers.updateSettingsChannel': {
 		riskLevel: 'write',
 		description:
 			'Update Customer Settings per Channel. BigCommerce PUT /v3/customers/settings/channels/{channel_id}.',
@@ -3355,12 +3024,12 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Update Subscriber. BigCommerce PUT /v3/customers/subscribers/{subscriber_id}.',
 	},
-	'customers.upsertCustomersAttributeValues': {
+	'customers.upsertAttributeValues': {
 		riskLevel: 'write',
 		description:
 			'Upsert Customer Attribute Values. BigCommerce PUT /v3/customers/attribute-values.',
 	},
-	'customers.validateCustomerCredentials': {
+	'customers.validateCredentials': {
 		riskLevel: 'write',
 		description:
 			'Validate Customer Credentials. BigCommerce POST /v3/customers/validate-credentials.',
@@ -3422,24 +3091,24 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Metafield. BigCommerce DELETE /v3/inventory/locations/{location_id}/metafields/{metafield_id}.',
 	},
-	'inventory.deleteLocations': {
+	'inventory.deleteManyLocations': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Locations. BigCommerce DELETE /v3/inventory/locations.',
 	},
-	'inventory.deleteLocationsMetafields': {
+	'inventory.deleteManyLocationsMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Multiple Metafields. BigCommerce DELETE /v3/inventory/locations/metafields.',
 	},
-	'inventory.getInventoryItems': {
+	'inventory.listItems': {
 		riskLevel: 'read',
 		description:
 			'List Inventory at Locations. BigCommerce GET /v3/inventory/items.',
 	},
-	'inventory.getLocationInventoryItems': {
+	'inventory.listLocationItems': {
 		riskLevel: 'read',
 		description:
 			'Get Inventory at Location. BigCommerce GET /v3/inventory/locations/{location_id}/items.',
@@ -3449,16 +3118,16 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Metafield. BigCommerce GET /v3/inventory/locations/{location_id}/metafields/{metafield_id}.',
 	},
-	'inventory.getLocationMetafields': {
+	'inventory.listLocationMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Metafields. BigCommerce GET /v3/inventory/locations/{location_id}/metafields.',
 	},
-	'inventory.getLocations': {
+	'inventory.listLocations': {
 		riskLevel: 'read',
 		description: 'List Locations. BigCommerce GET /v3/inventory/locations.',
 	},
-	'inventory.getLocationsMetafields': {
+	'inventory.listLocationsMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Metafields. BigCommerce GET /v3/inventory/locations/metafields.',
@@ -3514,7 +3183,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Email Template Settings. BigCommerce GET /v3/marketing/abandoned-cart-emails/settings.',
 	},
-	'marketing.getAbandonedCartEmailTemplates': {
+	'marketing.listAbandonedCartEmailTemplates': {
 		riskLevel: 'read',
 		description:
 			'List Abandoned Cart Email Templates. BigCommerce GET /v3/marketing/abandoned-cart-emails.',
@@ -3529,7 +3198,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Email Template. BigCommerce GET /v3/marketing/email-templates/{template-name}.',
 	},
-	'marketing.getEmailTemplates': {
+	'marketing.listEmailTemplates': {
 		riskLevel: 'read',
 		description:
 			'List Email Templates. BigCommerce GET /v3/marketing/email-templates.',
@@ -3549,7 +3218,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Update Template. BigCommerce PUT /v3/marketing/email-templates/{template-name}.',
 	},
-	'orderStatuses.getOrderStatusesStatus': {
+	'orderStatuses.getStatus': {
 		riskLevel: 'read',
 		description:
 			'Get Single Order Status by ID. BigCommerce GET /v2/order_statuses/{status_id}.',
@@ -3569,18 +3238,18 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Create Order. BigCommerce POST /v2/orders.',
 	},
-	'orders.createOrderMetafield': {
+	'orders.createMetafield': {
 		riskLevel: 'write',
 		description:
 			'Create Metafields. BigCommerce POST /v3/orders/{order_id}/metafields.',
 	},
-	'orders.createOrderShipments': {
+	'orders.createShipments': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Create Order Shipment. BigCommerce POST /v2/orders/{order_id}/shipments.',
 	},
-	'orders.createOrdersMetafields': {
+	'orders.createMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/orders/metafields.',
@@ -3599,25 +3268,25 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete All Orders. BigCommerce DELETE /v2/orders.',
 	},
-	'orders.deleteOrderMetafield': {
+	'orders.deleteMetafield': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Metafield. BigCommerce DELETE /v3/orders/{order_id}/metafields/{metafield_id}.',
 	},
-	'orders.deleteOrderShipment': {
+	'orders.deleteShipment': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Order Shipment. BigCommerce DELETE /v2/orders/{order_id}/shipments/{shipment_id}.',
 	},
-	'orders.deleteOrderShipments': {
+	'orders.deleteManyShipments': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Order Shipments. BigCommerce DELETE /v2/orders/{order_id}/shipments.',
 	},
-	'orders.deleteOrdersMetafields': {
+	'orders.deleteManyMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -3632,105 +3301,105 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Order. BigCommerce GET /v2/orders/{order_id}.',
 	},
-	'orders.getChannelOrderSettings': {
+	'orders.getChannelSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Channel Order Settings. BigCommerce GET /v3/orders/settings/channels/{channel_id}.',
 	},
-	'orders.getGlobalOrderSettings': {
+	'orders.getGlobalSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Global Order Settings. BigCommerce GET /v3/orders/settings.',
 	},
-	'orders.getOrderConsignmentShippingQuotes': {
+	'orders.listConsignmentShippingQuotes': {
 		riskLevel: 'read',
 		description:
 			'List Consignment Shipping Quotes. BigCommerce GET /v2/orders/{order_id}/consignments/shipping/{shipping_consignment_id}/shipping_quotes.',
 	},
-	'orders.getOrderConsignments': {
+	'orders.listConsignments': {
 		riskLevel: 'read',
 		description:
 			'List Consignments. BigCommerce GET /v2/orders/{order_id}/consignments.',
 	},
-	'orders.getOrderCoupons': {
+	'orders.listCoupons': {
 		riskLevel: 'read',
 		description:
 			'List Order Coupons. BigCommerce GET /v2/orders/{order_id}/coupons.',
 	},
-	'orders.getOrderFees': {
+	'orders.listFees': {
 		riskLevel: 'read',
 		description: 'List Fees. BigCommerce GET /v2/orders/{order_id}/fees.',
 	},
-	'orders.getOrderMessages': {
+	'orders.listMessages': {
 		riskLevel: 'read',
 		description:
 			'List Order Messages. BigCommerce GET /v2/orders/{order_id}/messages.',
 	},
-	'orders.getOrderMetafield': {
+	'orders.getMetafield': {
 		riskLevel: 'read',
 		description:
 			'Get Metafield. BigCommerce GET /v3/orders/{order_id}/metafields/{metafield_id}.',
 	},
-	'orders.getOrderMetafields': {
+	'orders.listMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Order Metafields. BigCommerce GET /v3/orders/{order_id}/metafields.',
 	},
-	'orders.getOrderProduct': {
+	'orders.getProduct': {
 		riskLevel: 'read',
 		description:
 			'Get Order Product. BigCommerce GET /v2/orders/{order_id}/products/{product_id}.',
 	},
-	'orders.getOrderProducts': {
+	'orders.listProducts': {
 		riskLevel: 'read',
 		description:
 			'List Order Products. BigCommerce GET /v2/orders/{order_id}/products.',
 	},
-	'orders.getOrderShipment': {
+	'orders.getShipment': {
 		riskLevel: 'read',
 		description:
 			'Get Shipment. BigCommerce GET /v2/orders/{order_id}/shipments/{shipment_id}.',
 	},
-	'orders.getOrderShipments': {
+	'orders.listShipments': {
 		riskLevel: 'read',
 		description:
 			'List Order Shipments. BigCommerce GET /v2/orders/{order_id}/shipments.',
 	},
-	'orders.getOrderShipmentsCount': {
+	'orders.countShipments': {
 		riskLevel: 'read',
 		description:
 			'Get Count of Order Shipments. BigCommerce GET /v2/orders/{order_id}/shipments/count.',
 	},
-	'orders.getOrderShippingAddress': {
+	'orders.getShippingAddress': {
 		riskLevel: 'read',
 		description:
 			'Get Shipping Address. BigCommerce GET /v2/orders/{order_id}/shipping_addresses/{id}.',
 	},
-	'orders.getOrderShippingAddressShippingQuotes': {
+	'orders.listShippingAddressShippingQuotes': {
 		riskLevel: 'read',
 		description:
 			'List Order Shipping Quotes. BigCommerce GET /v2/orders/{order_id}/shipping_addresses/{shipping_address_id}/shipping_quotes.',
 	},
-	'orders.getOrderShippingAddresses': {
+	'orders.listShippingAddresses': {
 		riskLevel: 'read',
 		description:
 			'List Order Shipping Addresses. BigCommerce GET /v2/orders/{order_id}/shipping_addresses.',
 	},
-	'orders.getOrderTaxes': {
+	'orders.listTaxes': {
 		riskLevel: 'read',
 		description:
 			'List Order Taxes. BigCommerce GET /v2/orders/{order_id}/taxes.',
 	},
-	'orders.getOrderTransactions': {
+	'orders.listTransactions': {
 		riskLevel: 'read',
 		description:
 			'List Transactions. BigCommerce GET /v3/orders/{order_id}/transactions.',
 	},
-	'orders.getOrdersCount': {
+	'orders.count': {
 		riskLevel: 'read',
 		description: 'Get Count of Orders. BigCommerce GET /v2/orders/count.',
 	},
-	'orders.getOrdersMetafields': {
+	'orders.listAllMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Order Metafields. BigCommerce GET /v3/orders/metafields.',
@@ -3779,33 +3448,33 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Update Order. BigCommerce PUT /v2/orders/{order_id}.',
 	},
-	'orders.updateChannelOrderSettings': {
+	'orders.updateChannelSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Channel Order Settings. BigCommerce PUT /v3/orders/settings/channels/{channel_id}.',
 	},
-	'orders.updateGlobalOrderSettings': {
+	'orders.updateGlobalSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Global Order Settings. BigCommerce PUT /v3/orders/settings.',
 	},
-	'orders.updateOrderMetafield': {
+	'orders.updateMetafield': {
 		riskLevel: 'write',
 		description:
 			'Update Metafield. BigCommerce PUT /v3/orders/{order_id}/metafields/{metafield_id}.',
 	},
-	'orders.updateOrderShipment': {
+	'orders.updateShipment': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Update Shipment. BigCommerce PUT /v2/orders/{order_id}/shipments/{shipment_id}.',
 	},
-	'orders.updateOrderShippingAddress': {
+	'orders.updateShippingAddress': {
 		riskLevel: 'write',
 		description:
 			'Update Shipping Address. BigCommerce PUT /v2/orders/{order_id}/shipping_addresses/{id}.',
 	},
-	'orders.updateOrdersMetafields': {
+	'orders.updateMetafields': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/orders/metafields.',
@@ -3820,13 +3489,13 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Void. BigCommerce POST /v3/orders/{order_id}/payment_actions/void.',
 	},
-	'payments.createPaymentAccessToken': {
+	'payments.createAccessToken': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Create Payment Access Token. BigCommerce POST /v3/payments/access_tokens.',
 	},
-	'payments.getPaymentMethods': {
+	'payments.listMethods': {
 		riskLevel: 'read',
 		description:
 			'List Accepted Payment Methods. BigCommerce GET /v3/payments/methods.',
@@ -3835,13 +3504,13 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Pickup Methods. BigCommerce POST /v3/pickup/methods.',
 	},
-	'pickup.deletePickupMethods': {
+	'pickup.deleteManyMethods': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Pickup Methods. BigCommerce DELETE /v3/pickup/methods.',
 	},
-	'pickup.getPickupMethods': {
+	'pickup.listMethods': {
 		riskLevel: 'read',
 		description: 'List Pickup Methods. BigCommerce GET /v3/pickup/methods.',
 	},
@@ -3884,7 +3553,7 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete All Price Lists. BigCommerce DELETE /v3/pricelists.',
 	},
-	'pricelists.deletePriceListAssignments': {
+	'pricelists.deleteManyPriceListAssignments': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -3896,7 +3565,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Price Record by Currency Code. BigCommerce DELETE /v3/pricelists/{price_list_id}/records/{variant_id}/{currency_code}.',
 	},
-	'pricelists.deletePriceListRecords': {
+	'pricelists.deleteManyPriceListRecords': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -3907,7 +3576,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Price List. BigCommerce GET /v3/pricelists/{price_list_id}.',
 	},
-	'pricelists.getListOfPriceListAssignments': {
+	'pricelists.listListOfPriceListAssignments': {
 		riskLevel: 'read',
 		description:
 			'Get Price List Assignments. BigCommerce GET /v3/pricelists/assignments.',
@@ -3917,7 +3586,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Price Record by Currency Code. BigCommerce GET /v3/pricelists/{price_list_id}/records/{variant_id}/{currency_code}.',
 	},
-	'pricelists.getPriceListRecords': {
+	'pricelists.listPriceListRecords': {
 		riskLevel: 'read',
 		description:
 			'List Price List Records. BigCommerce GET /v3/pricelists/{price_list_id}/records.',
@@ -3965,87 +3634,87 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Create Bulk Pricing Rule. BigCommerce POST /v3/catalog/products/{product_id}/bulk-pricing-rules.',
 	},
-	'products.createProductComplexRule': {
+	'products.createComplexRule': {
 		riskLevel: 'write',
 		description:
 			'Create Complex Rule. BigCommerce POST /v3/catalog/products/{product_id}/complex-rules.',
 	},
-	'products.createProductCustomField': {
+	'products.createCustomField': {
 		riskLevel: 'write',
 		description:
 			'Create Product Custom Field. BigCommerce POST /v3/catalog/products/{product_id}/custom-fields.',
 	},
-	'products.createProductImage': {
+	'products.createImage': {
 		riskLevel: 'write',
 		description:
 			'Create Product Image. BigCommerce POST /v3/catalog/products/{product_id}/images.',
 	},
-	'products.createProductMetafield': {
+	'products.createMetafield': {
 		riskLevel: 'write',
 		description:
 			'Create Product Metafield. BigCommerce POST /v3/catalog/products/{product_id}/metafields.',
 	},
-	'products.createProductModifier': {
+	'products.createModifier': {
 		riskLevel: 'write',
 		description:
 			'Create Product Modifier. BigCommerce POST /v3/catalog/products/{product_id}/modifiers.',
 	},
-	'products.createProductModifierImage': {
+	'products.createModifierImage': {
 		riskLevel: 'write',
 		description:
 			'Create Product Modifier Image. BigCommerce POST /v3/catalog/products/{product_id}/modifiers/{modifier_id}/values/{value_id}/image.',
 	},
-	'products.createProductModifierValue': {
+	'products.createModifierValue': {
 		riskLevel: 'write',
 		description:
 			'Create Product Modifier Value. BigCommerce POST /v3/catalog/products/{product_id}/modifiers/{modifier_id}/values.',
 	},
-	'products.createProductReview': {
+	'products.createReview': {
 		riskLevel: 'write',
 		description:
 			'Create Product Review. BigCommerce POST /v3/catalog/products/{product_id}/reviews.',
 	},
-	'products.createProductVariant': {
+	'products.createVariant': {
 		riskLevel: 'write',
 		description:
 			'Create Product Variant. BigCommerce POST /v3/catalog/products/{product_id}/variants.',
 	},
-	'products.createProductVariantImage': {
+	'products.createVariantImage': {
 		riskLevel: 'write',
 		description:
 			'Create Product Variant Image. BigCommerce POST /v3/catalog/products/{product_id}/variants/{variant_id}/image.',
 	},
-	'products.createProductVariantMetafield': {
+	'products.createVariantMetafield': {
 		riskLevel: 'write',
 		description:
 			'Create Product Variant Metafield. BigCommerce POST /v3/catalog/products/{product_id}/variants/{variant_id}/metafields.',
 	},
-	'products.createProductVariantOption': {
+	'products.createVariantOption': {
 		riskLevel: 'write',
 		description:
 			'Create Product Variant Option. BigCommerce POST /v3/catalog/products/{product_id}/options.',
 	},
-	'products.createProductVariantOptionValue': {
+	'products.createVariantOptionValue': {
 		riskLevel: 'write',
 		description:
 			'Create Product Variant Option Value. BigCommerce POST /v3/catalog/products/{product_id}/options/{option_id}/values.',
 	},
-	'products.createProductVideo': {
+	'products.createVideo': {
 		riskLevel: 'write',
 		description:
 			'Create Product Video. BigCommerce POST /v3/catalog/products/{product_id}/videos.',
 	},
-	'products.createProductsCategoryAssignments': {
+	'products.createCategoryAssignments': {
 		riskLevel: 'write',
 		description:
 			'Create Products Category Assignments. BigCommerce PUT /v3/catalog/products/category-assignments.',
 	},
-	'products.createProductsChannelAssignments': {
+	'products.createChannelAssignments': {
 		riskLevel: 'write',
 		description:
 			'Create Products Channel Assignments. BigCommerce PUT /v3/catalog/products/channel-assignments.',
 	},
-	'products.createProductsMetafields': {
+	'products.createMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/catalog/products/metafields.',
@@ -4067,91 +3736,91 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Products. BigCommerce DELETE /v3/catalog/products.',
 	},
-	'products.deleteProductComplexRule': {
+	'products.deleteComplexRule': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Complex Rule. BigCommerce DELETE /v3/catalog/products/{product_id}/complex-rules/{complex_rule_id}.',
 	},
-	'products.deleteProductCustomField': {
+	'products.deleteCustomField': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Custom Field. BigCommerce DELETE /v3/catalog/products/{product_id}/custom-fields/{custom_field_id}.',
 	},
-	'products.deleteProductImage': {
+	'products.deleteImage': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Image. BigCommerce DELETE /v3/catalog/products/{product_id}/images/{image_id}.',
 	},
-	'products.deleteProductMetafield': {
+	'products.deleteMetafield': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Metafield. BigCommerce DELETE /v3/catalog/products/{product_id}/metafields/{metafield_id}.',
 	},
-	'products.deleteProductModifier': {
+	'products.deleteModifier': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Modifier. BigCommerce DELETE /v3/catalog/products/{product_id}/modifiers/{modifier_id}.',
 	},
-	'products.deleteProductModifierValue': {
+	'products.deleteModifierValue': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Modifier Value. BigCommerce DELETE /v3/catalog/products/{product_id}/modifiers/{modifier_id}/values/{value_id}.',
 	},
-	'products.deleteProductReview': {
+	'products.deleteReview': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Review. BigCommerce DELETE /v3/catalog/products/{product_id}/reviews/{review_id}.',
 	},
-	'products.deleteProductVariant': {
+	'products.deleteVariant': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Variant. BigCommerce DELETE /v3/catalog/products/{product_id}/variants/{variant_id}.',
 	},
-	'products.deleteProductVariantMetafield': {
+	'products.deleteVariantMetafield': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Variant Metafield. BigCommerce DELETE /v3/catalog/products/{product_id}/variants/{variant_id}/metafields/{metafield_id}.',
 	},
-	'products.deleteProductVariantOption': {
+	'products.deleteVariantOption': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Variant Option. BigCommerce DELETE /v3/catalog/products/{product_id}/options/{option_id}.',
 	},
-	'products.deleteProductVariantOptionValue': {
+	'products.deleteVariantOptionValue': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Variant Option Value. BigCommerce DELETE /v3/catalog/products/{product_id}/options/{option_id}/values/{value_id}.',
 	},
-	'products.deleteProductVideo': {
+	'products.deleteVideo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Video. BigCommerce DELETE /v3/catalog/products/{product_id}/videos/{id}.',
 	},
-	'products.deleteProductsCategoryAssignments': {
+	'products.deleteManyCategoryAssignments': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Products Category Assignments. BigCommerce DELETE /v3/catalog/products/category-assignments.',
 	},
-	'products.deleteProductsChannelAssignments': {
+	'products.deleteManyChannelAssignments': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Products Channel Assignments. BigCommerce DELETE /v3/catalog/products/channel-assignments.',
 	},
-	'products.deleteProductsMetafields': {
+	'products.deleteManyMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -4162,7 +3831,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Product. BigCommerce GET /v3/catalog/products/{product_id}.',
 	},
-	'products.getAllBulkPricingRules': {
+	'products.listAllBulkPricingRules': {
 		riskLevel: 'read',
 		description:
 			'List Bulk Pricing Rules. BigCommerce GET /v3/catalog/products/{product_id}/bulk-pricing-rules.',
@@ -4172,137 +3841,137 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Bulk Pricing Rule. BigCommerce GET /v3/catalog/products/{product_id}/bulk-pricing-rules/{bulk_pricing_rule_id}.',
 	},
-	'products.getProductComplexRule': {
+	'products.getComplexRule': {
 		riskLevel: 'read',
 		description:
 			'Get Product Complex Rule. BigCommerce GET /v3/catalog/products/{product_id}/complex-rules/{complex_rule_id}.',
 	},
-	'products.getProductComplexRules': {
+	'products.listComplexRules': {
 		riskLevel: 'read',
 		description:
 			'List Complex Rules. BigCommerce GET /v3/catalog/products/{product_id}/complex-rules.',
 	},
-	'products.getProductCustomField': {
+	'products.getCustomField': {
 		riskLevel: 'read',
 		description:
 			'Get Product Custom Field. BigCommerce GET /v3/catalog/products/{product_id}/custom-fields/{custom_field_id}.',
 	},
-	'products.getProductCustomFields': {
+	'products.listCustomFields': {
 		riskLevel: 'read',
 		description:
 			'List Product Custom Fields. BigCommerce GET /v3/catalog/products/{product_id}/custom-fields.',
 	},
-	'products.getProductImage': {
+	'products.getImage': {
 		riskLevel: 'read',
 		description:
 			'Get Product Image. BigCommerce GET /v3/catalog/products/{product_id}/images/{image_id}.',
 	},
-	'products.getProductImages': {
+	'products.listImages': {
 		riskLevel: 'read',
 		description:
 			'List Product Images. BigCommerce GET /v3/catalog/products/{product_id}/images.',
 	},
-	'products.getProductMetafield': {
+	'products.getMetafield': {
 		riskLevel: 'read',
 		description:
 			'Get Product Metafield. BigCommerce GET /v3/catalog/products/{product_id}/metafields/{metafield_id}.',
 	},
-	'products.getProductMetafields': {
+	'products.listMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Product Metafields. BigCommerce GET /v3/catalog/products/{product_id}/metafields.',
 	},
-	'products.getProductModifier': {
+	'products.getModifier': {
 		riskLevel: 'read',
 		description:
 			'Get Product Modifier. BigCommerce GET /v3/catalog/products/{product_id}/modifiers/{modifier_id}.',
 	},
-	'products.getProductModifierValue': {
+	'products.getModifierValue': {
 		riskLevel: 'read',
 		description:
 			'Get Product Modifier Value. BigCommerce GET /v3/catalog/products/{product_id}/modifiers/{modifier_id}/values/{value_id}.',
 	},
-	'products.getProductModifierValues': {
+	'products.listModifierValues': {
 		riskLevel: 'read',
 		description:
 			'List Product Modifier Values. BigCommerce GET /v3/catalog/products/{product_id}/modifiers/{modifier_id}/values.',
 	},
-	'products.getProductModifiers': {
+	'products.listModifiers': {
 		riskLevel: 'read',
 		description:
 			'List Product Modifiers. BigCommerce GET /v3/catalog/products/{product_id}/modifiers.',
 	},
-	'products.getProductReview': {
+	'products.getReview': {
 		riskLevel: 'read',
 		description:
 			'Get Product Review. BigCommerce GET /v3/catalog/products/{product_id}/reviews/{review_id}.',
 	},
-	'products.getProductReviews': {
+	'products.listReviews': {
 		riskLevel: 'read',
 		description:
 			'List Product Reviews. BigCommerce GET /v3/catalog/products/{product_id}/reviews.',
 	},
-	'products.getProductVariant': {
+	'products.getVariant': {
 		riskLevel: 'read',
 		description:
 			'Get Product Variant. BigCommerce GET /v3/catalog/products/{product_id}/variants/{variant_id}.',
 	},
-	'products.getProductVariantMetafield': {
+	'products.getVariantMetafield': {
 		riskLevel: 'read',
 		description:
 			'Get Product Variant Metafield. BigCommerce GET /v3/catalog/products/{product_id}/variants/{variant_id}/metafields/{metafield_id}.',
 	},
-	'products.getProductVariantMetafields': {
+	'products.listVariantMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Product Variant Metafields. BigCommerce GET /v3/catalog/products/{product_id}/variants/{variant_id}/metafields.',
 	},
-	'products.getProductVariantOption': {
+	'products.getVariantOption': {
 		riskLevel: 'read',
 		description:
 			'Get Product Variant Option. BigCommerce GET /v3/catalog/products/{product_id}/options/{option_id}.',
 	},
-	'products.getProductVariantOptionValue': {
+	'products.getVariantOptionValue': {
 		riskLevel: 'read',
 		description:
 			'Get Product Variant Option Value. BigCommerce GET /v3/catalog/products/{product_id}/options/{option_id}/values/{value_id}.',
 	},
-	'products.getProductVariantOptionValues': {
+	'products.listVariantOptionValues': {
 		riskLevel: 'read',
 		description:
 			'List Product Variant Option Values. BigCommerce GET /v3/catalog/products/{product_id}/options/{option_id}/values.',
 	},
-	'products.getProductVariantOptions': {
+	'products.listVariantOptions': {
 		riskLevel: 'read',
 		description:
 			'List Product Variant Options. BigCommerce GET /v3/catalog/products/{product_id}/options.',
 	},
-	'products.getProductVariants': {
+	'products.listVariants': {
 		riskLevel: 'read',
 		description:
 			'List Product Variants. BigCommerce GET /v3/catalog/products/{product_id}/variants.',
 	},
-	'products.getProductVideo': {
+	'products.getVideo': {
 		riskLevel: 'read',
 		description:
 			'Get Product Video. BigCommerce GET /v3/catalog/products/{product_id}/videos/{id}.',
 	},
-	'products.getProductVideos': {
+	'products.listVideos': {
 		riskLevel: 'read',
 		description:
 			'List Product Videos. BigCommerce GET /v3/catalog/products/{product_id}/videos.',
 	},
-	'products.getProductsCategoryAssignments': {
+	'products.listCategoryAssignments': {
 		riskLevel: 'read',
 		description:
 			'List Products Category Assignments. BigCommerce GET /v3/catalog/products/category-assignments.',
 	},
-	'products.getProductsChannelAssignments': {
+	'products.listChannelAssignments': {
 		riskLevel: 'read',
 		description:
 			'List Products Channel Assignments. BigCommerce GET /v3/catalog/products/channel-assignments.',
 	},
-	'products.getProductsMetafields': {
+	'products.listAllMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Multiple Product Metafields. BigCommerce GET /v3/catalog/products/metafields.',
@@ -4326,67 +3995,67 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Update Bulk Pricing Rule. BigCommerce PUT /v3/catalog/products/{product_id}/bulk-pricing-rules/{bulk_pricing_rule_id}.',
 	},
-	'products.updateProductComplexRule': {
+	'products.updateComplexRule': {
 		riskLevel: 'write',
 		description:
 			'Update Product Complex Rule. BigCommerce PUT /v3/catalog/products/{product_id}/complex-rules/{complex_rule_id}.',
 	},
-	'products.updateProductCustomField': {
+	'products.updateCustomField': {
 		riskLevel: 'write',
 		description:
 			'Update Product Custom Field. BigCommerce PUT /v3/catalog/products/{product_id}/custom-fields/{custom_field_id}.',
 	},
-	'products.updateProductImage': {
+	'products.updateImage': {
 		riskLevel: 'write',
 		description:
 			'Update Product Image. BigCommerce PUT /v3/catalog/products/{product_id}/images/{image_id}.',
 	},
-	'products.updateProductMetafield': {
+	'products.updateMetafield': {
 		riskLevel: 'write',
 		description:
 			'Update Product Metafield. BigCommerce PUT /v3/catalog/products/{product_id}/metafields/{metafield_id}.',
 	},
-	'products.updateProductModifier': {
+	'products.updateModifier': {
 		riskLevel: 'write',
 		description:
 			'Update Product Modifier. BigCommerce PUT /v3/catalog/products/{product_id}/modifiers/{modifier_id}.',
 	},
-	'products.updateProductModifierValue': {
+	'products.updateModifierValue': {
 		riskLevel: 'write',
 		description:
 			'Update Product Modifier Value. BigCommerce PUT /v3/catalog/products/{product_id}/modifiers/{modifier_id}/values/{value_id}.',
 	},
-	'products.updateProductReview': {
+	'products.updateReview': {
 		riskLevel: 'write',
 		description:
 			'Update Product Review. BigCommerce PUT /v3/catalog/products/{product_id}/reviews/{review_id}.',
 	},
-	'products.updateProductVariant': {
+	'products.updateVariant': {
 		riskLevel: 'write',
 		description:
 			'Update Product Variant. BigCommerce PUT /v3/catalog/products/{product_id}/variants/{variant_id}.',
 	},
-	'products.updateProductVariantMetafield': {
+	'products.updateVariantMetafield': {
 		riskLevel: 'write',
 		description:
 			'Update Product Variant Metafields. BigCommerce PUT /v3/catalog/products/{product_id}/variants/{variant_id}/metafields/{metafield_id}.',
 	},
-	'products.updateProductVariantOption': {
+	'products.updateVariantOption': {
 		riskLevel: 'write',
 		description:
 			'Update Product Variant Option. BigCommerce PUT /v3/catalog/products/{product_id}/options/{option_id}.',
 	},
-	'products.updateProductVariantOptionValue': {
+	'products.updateVariantOptionValue': {
 		riskLevel: 'write',
 		description:
 			'Update Product Variant Option Value. BigCommerce PUT /v3/catalog/products/{product_id}/options/{option_id}/values/{value_id}.',
 	},
-	'products.updateProductVideo': {
+	'products.updateVideo': {
 		riskLevel: 'write',
 		description:
 			'Update Product Video. BigCommerce PUT /v3/catalog/products/{product_id}/videos/{id}.',
 	},
-	'products.updateProductsMetafields': {
+	'products.updateMetafields': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/catalog/products/metafields.',
@@ -4400,7 +4069,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Promotion. BigCommerce POST /v3/promotions.',
 	},
-	'promotions.createPromotionCode': {
+	'promotions.createCode': {
 		riskLevel: 'write',
 		description:
 			'Create Coupon Code. BigCommerce POST /v3/promotions/{promotion_id}/codes.',
@@ -4421,7 +4090,7 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Coupon Code. BigCommerce DELETE /v3/promotions/codes.',
 	},
-	'promotions.deleteCouponCodes': {
+	'promotions.deleteManyCouponCodes': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -4446,17 +4115,17 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Coupon Code. BigCommerce GET /v3/promotions/codes.',
 	},
-	'promotions.getGlobalPromotionSettings': {
+	'promotions.getGlobalSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Global Promotion Settings. BigCommerce GET /v3/promotions/settings.',
 	},
-	'promotions.getLatestPromotionTask': {
+	'promotions.getLatestTask': {
 		riskLevel: 'read',
 		description:
 			'Get Latest Promotion Task. BigCommerce GET /v3/promotions/latest-task.',
 	},
-	'promotions.getPromotionCodes': {
+	'promotions.listCodes': {
 		riskLevel: 'read',
 		description:
 			'List Coupon Codes. BigCommerce GET /v3/promotions/{promotion_id}/codes.',
@@ -4484,7 +4153,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Promotion. BigCommerce PUT /v3/promotions/{id}.',
 	},
-	'promotions.updateGlobalPromotionSettings': {
+	'promotions.updateGlobalSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Global Promotion Settings. BigCommerce PUT /v3/promotions/settings.',
@@ -4506,18 +4175,18 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Segments. BigCommerce POST /v3/segments.',
 	},
-	'segments.delete': {
+	'segments.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Segments. BigCommerce DELETE /v3/segments.',
 	},
-	'segments.deleteShopperProfile': {
+	'segments.removeProfiles': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Remove Shopper Profiles from Segment. BigCommerce DELETE /v3/segments/{segmentId}/shopper-profiles.',
 	},
-	'segments.getSegmentProfiles': {
+	'segments.listProfiles': {
 		riskLevel: 'read',
 		description:
 			'List Shopper Profiles in Segment. BigCommerce GET /v3/segments/{segmentId}/shopper-profiles.',
@@ -4526,7 +4195,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Segments. BigCommerce GET /v3/segments.',
 	},
-	'segments.postShopperProfile': {
+	'segments.addProfiles': {
 		riskLevel: 'write',
 		description:
 			'Add Shopper Profiles to Segment. BigCommerce POST /v3/segments/{segmentId}/shopper-profiles.',
@@ -4535,12 +4204,12 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Segments. BigCommerce PUT /v3/segments.',
 	},
-	'settings.createSettingsFaviconImage': {
+	'settings.createFaviconImage': {
 		riskLevel: 'write',
 		description:
 			'Create Favicon Image. BigCommerce POST /v3/settings/favicon/image.',
 	},
-	'settings.createSettingsLogoImage': {
+	'settings.createLogoImage': {
 		riskLevel: 'write',
 		description: 'Create Logo Image. BigCommerce POST /v3/settings/logo/image.',
 	},
@@ -4549,95 +4218,95 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Web Analytics Provider. BigCommerce GET /v3/settings/analytics/{id}.',
 	},
-	'settings.getAnalyticsProviders': {
+	'settings.listAnalyticsProviders': {
 		riskLevel: 'read',
 		description:
 			'List Web Analytics Providers. BigCommerce GET /v3/settings/analytics.',
 	},
-	'settings.getSettingsAvailableFilters': {
+	'settings.listAvailableFilters': {
 		riskLevel: 'read',
 		description:
 			'List Available Filters. BigCommerce GET /v3/settings/search/filters/available.',
 	},
-	'settings.getSettingsCatalog': {
+	'settings.getCatalog': {
 		riskLevel: 'read',
 		description: 'Get Catalog Settings. BigCommerce GET /v3/settings/catalog.',
 	},
-	'settings.getSettingsEmailStatuses': {
+	'settings.listEmailStatuses': {
 		riskLevel: 'read',
 		description:
 			'Get Transactional Email Settings. BigCommerce GET /v3/settings/email-statuses.',
 	},
-	'settings.getSettingsEnabledSearchFilters': {
+	'settings.listEnabledSearchFilters': {
 		riskLevel: 'read',
 		description:
 			'List Enabled Filters. BigCommerce GET /v3/settings/search/filters.',
 	},
-	'settings.getSettingsFiltersContexts': {
+	'settings.listFiltersContexts': {
 		riskLevel: 'read',
 		description:
 			'List Contextual Filters. BigCommerce GET /v3/settings/search/filters/contexts.',
 	},
-	'settings.getSettingsInventory': {
+	'settings.getInventory': {
 		riskLevel: 'read',
 		description:
 			'Get Inventory Settings. BigCommerce GET /v3/settings/inventory.',
 	},
-	'settings.getSettingsInventoryNotifications': {
+	'settings.listInventoryNotifications': {
 		riskLevel: 'read',
 		description:
 			'Get Inventory Notifications Settings. BigCommerce GET /v3/settings/inventory/notifications.',
 	},
-	'settings.getSettingsLocale': {
+	'settings.getLocale': {
 		riskLevel: 'read',
 		description:
 			'Get Locale Settings. BigCommerce GET /v3/settings/store/locale.',
 	},
-	'settings.getSettingsLogo': {
+	'settings.getLogo': {
 		riskLevel: 'read',
 		description: 'Get Store Logo Settings. BigCommerce GET /v3/settings/logo.',
 	},
-	'settings.getSettingsMeasurementUnits': {
+	'settings.listMeasurementUnits': {
 		riskLevel: 'read',
 		description:
 			'Get Units of Measurement Settings. BigCommerce GET /v3/settings/store/units-of-measurement.',
 	},
-	'settings.getSettingsRobotsTxt': {
+	'settings.getRobotsTxt': {
 		riskLevel: 'read',
 		description:
 			'Get Robots.txt Settings. BigCommerce GET /v3/settings/storefront/robotstxt.',
 	},
-	'settings.getSettingsStoreProfile': {
+	'settings.getStoreProfile': {
 		riskLevel: 'read',
 		description:
 			'Get Store Profile Settings. BigCommerce GET /v3/settings/store/profile.',
 	},
-	'settings.getSettingsStorefrontCategory': {
+	'settings.getStorefrontCategory': {
 		riskLevel: 'read',
 		description:
 			'Get Storefront Category Settings. BigCommerce GET /v3/settings/storefront/category.',
 	},
-	'settings.getSettingsStorefrontProduct': {
+	'settings.getStorefrontProduct': {
 		riskLevel: 'read',
 		description:
 			'Get Storefront Product Settings. BigCommerce GET /v3/settings/storefront/product.',
 	},
-	'settings.getSettingsStorefrontSearch': {
+	'settings.getStorefrontSearch': {
 		riskLevel: 'read',
 		description:
 			'Get Storefront Search Settings. BigCommerce GET /v3/settings/storefront/search.',
 	},
-	'settings.getSettingsStorefrontSecurity': {
+	'settings.getStorefrontSecurity': {
 		riskLevel: 'read',
 		description:
 			'Get Storefront Security Settings. BigCommerce GET /v3/settings/storefront/security.',
 	},
-	'settings.getSettingsStorefrontSeo': {
+	'settings.getStorefrontSeo': {
 		riskLevel: 'read',
 		description:
 			'Get Storefront SEO Settings. BigCommerce GET /v3/settings/storefront/seo.',
 	},
-	'settings.getSettingsStorefrontStatus': {
+	'settings.getStorefrontStatus': {
 		riskLevel: 'read',
 		description:
 			'Get Storefront Status. BigCommerce GET /v3/settings/storefront/status.',
@@ -4647,87 +4316,87 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Update Web Analytics Provider. BigCommerce PUT /v3/settings/analytics/{id}.',
 	},
-	'settings.updateSettingsCatalog': {
+	'settings.updateCatalog': {
 		riskLevel: 'write',
 		description:
 			'Update Catalog Settings. BigCommerce PUT /v3/settings/catalog.',
 	},
-	'settings.updateSettingsEmailStatuses': {
+	'settings.updateEmailStatuses': {
 		riskLevel: 'write',
 		description:
 			'Update Transactional Email Settings. BigCommerce PUT /v3/settings/email-statuses.',
 	},
-	'settings.updateSettingsEnabledSearchFilters': {
+	'settings.updateEnabledSearchFilters': {
 		riskLevel: 'write',
 		description:
 			'Update Enabled Filters. BigCommerce PUT /v3/settings/search/filters.',
 	},
-	'settings.updateSettingsInventory': {
+	'settings.updateInventory': {
 		riskLevel: 'write',
 		description:
 			'Update Inventory Settings. BigCommerce PUT /v3/settings/inventory.',
 	},
-	'settings.updateSettingsInventoryNotifications': {
+	'settings.updateInventoryNotifications': {
 		riskLevel: 'write',
 		description:
 			'Update Inventory Notifications Settings. BigCommerce PUT /v3/settings/inventory/notifications.',
 	},
-	'settings.updateSettingsLocale': {
+	'settings.updateLocale': {
 		riskLevel: 'write',
 		description:
 			'Update Locale Settings. BigCommerce PUT /v3/settings/store/locale.',
 	},
-	'settings.updateSettingsLogo': {
+	'settings.updateLogo': {
 		riskLevel: 'write',
 		description:
 			'Update Store Logo Settings. BigCommerce PUT /v3/settings/logo.',
 	},
-	'settings.updateSettingsMeasurementUnits': {
+	'settings.updateMeasurementUnits': {
 		riskLevel: 'write',
 		description:
 			'Update Units of Measurement Settings. BigCommerce PUT /v3/settings/store/units-of-measurement.',
 	},
-	'settings.updateSettingsRobotsTxt': {
+	'settings.updateRobotsTxt': {
 		riskLevel: 'write',
 		description:
 			'Update Robots.txt Settings. BigCommerce PUT /v3/settings/storefront/robotstxt.',
 	},
-	'settings.updateSettingsStoreProfile': {
+	'settings.updateStoreProfile': {
 		riskLevel: 'write',
 		description:
 			'Update Store Profile Settings. BigCommerce PUT /v3/settings/store/profile.',
 	},
-	'settings.updateSettingsStorefrontCategory': {
+	'settings.updateStorefrontCategory': {
 		riskLevel: 'write',
 		description:
 			'Update Storefront Category Settings. BigCommerce PUT /v3/settings/storefront/category.',
 	},
-	'settings.updateSettingsStorefrontProduct': {
+	'settings.updateStorefrontProduct': {
 		riskLevel: 'write',
 		description:
 			'Update Storefront Product Settings. BigCommerce PUT /v3/settings/storefront/product.',
 	},
-	'settings.updateSettingsStorefrontSearch': {
+	'settings.updateStorefrontSearch': {
 		riskLevel: 'write',
 		description:
 			'Update Storefront Search Settings. BigCommerce PUT /v3/settings/storefront/search.',
 	},
-	'settings.updateSettingsStorefrontSecurity': {
+	'settings.updateStorefrontSecurity': {
 		riskLevel: 'write',
 		description:
 			'Update Storefront Security Settings. BigCommerce PUT /v3/settings/storefront/security.',
 	},
-	'settings.updateSettingsStorefrontSeo': {
+	'settings.updateStorefrontSeo': {
 		riskLevel: 'write',
 		description:
 			'Update Storefront SEO Settings. BigCommerce PUT /v3/settings/storefront/seo.',
 	},
-	'settings.updateSettingsStorefrontStatus': {
+	'settings.updateStorefrontStatus': {
 		riskLevel: 'write',
 		description:
 			'Update Storefront Status. BigCommerce PUT /v3/settings/storefront/status.',
 	},
-	'settings.upsertSettingsFiltersContexts': {
+	'settings.upsertFiltersContexts': {
 		riskLevel: 'write',
 		description:
 			'Upsert Contextual Filters. BigCommerce PUT /v3/settings/search/filters/contexts.',
@@ -4737,12 +4406,12 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Create Carrier Connection. BigCommerce POST /v2/shipping/carrier/connection.',
 	},
-	'shipping.createShippingMethod': {
+	'shipping.createMethod': {
 		riskLevel: 'write',
 		description:
 			'Create Shipping Method. BigCommerce POST /v2/shipping/zones/{zone_id}/methods.',
 	},
-	'shipping.createShippingZones': {
+	'shipping.createZones': {
 		riskLevel: 'write',
 		description: 'Create Shipping Zone. BigCommerce POST /v2/shipping/zones.',
 	},
@@ -4758,19 +4427,19 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Customs Information. BigCommerce DELETE /v3/shipping/products/customs-information.',
 	},
-	'shipping.deleteShippingMethod': {
+	'shipping.deleteMethod': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Shipping Method. BigCommerce DELETE /v2/shipping/zones/{zone_id}/methods/{method_id}.',
 	},
-	'shipping.deleteShippingZone': {
+	'shipping.deleteZone': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Shipping Zone. BigCommerce DELETE /v2/shipping/zones/{id}.',
 	},
-	'shipping.getChannelShippingSettings': {
+	'shipping.getChannelSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Shipping Settings per Channel. BigCommerce GET /v3/shipping/settings/channels/{channel_id}.',
@@ -4780,26 +4449,26 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'List Customs Information. BigCommerce GET /v3/shipping/products/customs-information.',
 	},
-	'shipping.getShippingMethod': {
+	'shipping.getMethod': {
 		riskLevel: 'read',
 		description:
 			'Get Shipping Method. BigCommerce GET /v2/shipping/zones/{zone_id}/methods/{method_id}.',
 	},
-	'shipping.getShippingSettings': {
+	'shipping.getSettings': {
 		riskLevel: 'read',
 		description:
 			'Get Shipping Settings. BigCommerce GET /v3/shipping/settings.',
 	},
-	'shipping.getShippingZone': {
+	'shipping.getZone': {
 		riskLevel: 'read',
 		description: 'Get Shipping Zone. BigCommerce GET /v2/shipping/zones/{id}.',
 	},
-	'shipping.getShippingZoneMethods': {
+	'shipping.listZoneMethods': {
 		riskLevel: 'read',
 		description:
 			'List Shipping Methods in Zone. BigCommerce GET /v2/shipping/zones/{zone_id}/methods.',
 	},
-	'shipping.getShippingZones': {
+	'shipping.listZones': {
 		riskLevel: 'read',
 		description: 'List Shipping Zones. BigCommerce GET /v2/shipping/zones.',
 	},
@@ -4808,7 +4477,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Update Carrier Connection. BigCommerce PUT /v2/shipping/carrier/connection.',
 	},
-	'shipping.updateChannelShippingSettings': {
+	'shipping.updateChannelSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Shipping Settings per Channel. BigCommerce PUT /v3/shipping/settings/channels/{channel_id}.',
@@ -4818,17 +4487,17 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Upsert Customs Information. BigCommerce PUT /v3/shipping/products/customs-information.',
 	},
-	'shipping.updateShippingMethod': {
+	'shipping.updateMethod': {
 		riskLevel: 'write',
 		description:
 			'Update Shipping Method. BigCommerce PUT /v2/shipping/zones/{zone_id}/methods/{method_id}.',
 	},
-	'shipping.updateShippingSettings': {
+	'shipping.updateSettings': {
 		riskLevel: 'write',
 		description:
 			'Update Shipping Settings. BigCommerce PUT /v3/shipping/settings.',
 	},
-	'shipping.updateShippingZone': {
+	'shipping.updateZone': {
 		riskLevel: 'write',
 		description:
 			'Update Shipping Zone. BigCommerce PUT /v2/shipping/zones/{id}.',
@@ -4844,7 +4513,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Shopper Profiles. BigCommerce DELETE /v3/shopper-profiles.',
 	},
-	'shopperProfiles.get': {
+	'shopperProfiles.listSegments': {
 		riskLevel: 'read',
 		description:
 			'List Segments for Shopper Profile. BigCommerce GET /v3/shopper-profiles/{shopperProfileId}/segments.',
@@ -4857,7 +4526,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Site. BigCommerce POST /v3/sites.',
 	},
-	'sites.createSiteRoute': {
+	'sites.createRoute': {
 		riskLevel: 'write',
 		description:
 			'Create Site Route. BigCommerce POST /v3/sites/{site_id}/routes.',
@@ -4867,7 +4536,7 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Site. BigCommerce DELETE /v3/sites/{site_id}.',
 	},
-	'sites.deleteSiteRoute': {
+	'sites.deleteRoute': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -4877,22 +4546,22 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Site. BigCommerce GET /v3/sites/{site_id}.',
 	},
-	'sites.getSiteCertificate': {
+	'sites.getCertificate': {
 		riskLevel: 'read',
 		description:
 			'Get Site’s SSL TLS Certificate Information. BigCommerce GET /v3/sites/{site_id}/certificate.',
 	},
-	'sites.getSiteRoute': {
+	'sites.getRoute': {
 		riskLevel: 'read',
 		description:
 			'Get Site Route. BigCommerce GET /v3/sites/{site_id}/routes/{route_id}.',
 	},
-	'sites.getSiteRoutes': {
+	'sites.listRoutes': {
 		riskLevel: 'read',
 		description:
 			'Get Site’s Routes. BigCommerce GET /v3/sites/{site_id}/routes.',
 	},
-	'sites.getSitesCertificates': {
+	'sites.listCertificates': {
 		riskLevel: 'read',
 		description:
 			'List Site Certificates. BigCommerce GET /v3/sites/certificates.',
@@ -4905,65 +4574,65 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Site. BigCommerce PUT /v3/sites/{site_id}.',
 	},
-	'sites.updateSiteRoute': {
+	'sites.updateRoute': {
 		riskLevel: 'write',
 		description:
 			'Update Site Route. BigCommerce PUT /v3/sites/{site_id}/routes/{route_id}.',
 	},
-	'sites.updateSiteRoutes': {
+	'sites.updateRoutes': {
 		riskLevel: 'write',
 		description:
 			'Update Site’s Routes. BigCommerce PUT /v3/sites/{site_id}/routes.',
 	},
-	'sites.upsertSiteCertificate': {
+	'sites.upsertCertificate': {
 		riskLevel: 'write',
 		description:
 			'Upsert Site’s SSL TLS Certificate Information. BigCommerce PUT /v3/sites/{site_id}/certificate.',
 	},
-	'store.createStoresMetafields': {
+	'store.createMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/store/metafields.',
 	},
-	'store.deleteStoreMetafield': {
+	'store.deleteMetafield': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Metafield. BigCommerce DELETE /v3/store/metafields/{metafieldId}.',
 	},
-	'store.deleteStoreMetafields': {
+	'store.deleteManyMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Multiple Metafields. BigCommerce DELETE /v3/store/metafields.',
 	},
-	'store.getStoreInformation': {
+	'store.get': {
 		riskLevel: 'read',
 		description: 'Get Store Information. BigCommerce GET /v2/store.',
 	},
-	'store.getStoreMetafield': {
+	'store.getMetafield': {
 		riskLevel: 'read',
 		description:
 			'Get Store Metafield. BigCommerce GET /v3/store/metafields/{metafieldId}.',
 	},
-	'store.getStoreMetafields': {
+	'store.listMetafields': {
 		riskLevel: 'read',
 		description: 'List Store Metafields. BigCommerce GET /v3/store/metafields.',
 	},
-	'store.getStoreStaffActionLogs': {
+	'store.listStaffActionLogs': {
 		riskLevel: 'read',
 		description: 'List Staff Action Logs. BigCommerce GET /v3/store/stafflogs.',
 	},
-	'store.getStoreSystemLogs': {
+	'store.listSystemLogs': {
 		riskLevel: 'read',
 		description: 'List System Logs. BigCommerce GET /v3/store/systemlogs.',
 	},
-	'store.updateStoreMetafield': {
+	'store.updateMetafield': {
 		riskLevel: 'write',
 		description:
 			'Update Store Metafield. BigCommerce PUT /v3/store/metafields/{metafieldId}.',
 	},
-	'store.updateStoreMetafields': {
+	'store.updateMetafields': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/store/metafields.',
@@ -4978,19 +4647,19 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Create Redirects Import Job. BigCommerce POST /v3/storefront/redirects/imex/import.',
 	},
-	'storefront.deleteCustomTemplateAssociations': {
+	'storefront.deleteManyCustomTemplateAssociations': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Custom Template Associations. BigCommerce DELETE /v3/storefront/custom-template-associations.',
 	},
-	'storefront.deleteRedirects': {
+	'storefront.deleteManyRedirects': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Redirects. BigCommerce DELETE /v3/storefront/redirects.',
 	},
-	'storefront.getCustomTemplateAssociations': {
+	'storefront.listCustomTemplateAssociations': {
 		riskLevel: 'read',
 		description:
 			'List Custom Template Associations. BigCommerce GET /v3/storefront/custom-template-associations.',
@@ -5000,22 +4669,22 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Download Redirect Export. BigCommerce GET /v3/storefront/redirects/imex/export/{uuid}/download.',
 	},
-	'storefront.getRedirectExportEvents': {
+	'storefront.listRedirectExportEvents': {
 		riskLevel: 'read',
 		description:
 			'Open Redirect Export Event Stream. BigCommerce GET /v3/storefront/redirects/imex/export/{uuid}/events.',
 	},
-	'storefront.getRedirectImportEvents': {
+	'storefront.listRedirectImportEvents': {
 		riskLevel: 'read',
 		description:
 			'Open Redirect Import Event Stream. BigCommerce GET /v3/storefront/redirects/imex/import/{uuid}/events.',
 	},
-	'storefront.getRedirectImportExportJobs': {
+	'storefront.listRedirectImportExportJobs': {
 		riskLevel: 'read',
 		description:
 			'List Redirect Import-Export Jobs. BigCommerce GET /v3/storefront/redirects/imex/jobs.',
 	},
-	'storefront.getRedirects': {
+	'storefront.listRedirects': {
 		riskLevel: 'read',
 		description: 'List Redirects. BigCommerce GET /v3/storefront/redirects.',
 	},
@@ -5028,76 +4697,76 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Upsert Redirects. BigCommerce PUT /v3/storefront/redirects.',
 	},
-	'storefrontTokens.createPrivateToken': {
-		riskLevel: 'write',
+	'storefrontTokens.createPrivate': {
+		riskLevel: 'destructive',
 		description:
 			'Create a private API token. BigCommerce POST /v3/storefront/api-token-private.',
 	},
-	'storefrontTokens.createToken': {
+	'storefrontTokens.create': {
 		riskLevel: 'write',
 		description: 'Create a token. BigCommerce POST /v3/storefront/api-token.',
 	},
-	'storefrontTokens.createTokenWithCustomerImpersonation': {
-		riskLevel: 'write',
+	'storefrontTokens.createCustomerImpersonation': {
+		riskLevel: 'destructive',
 		description:
 			'Create a token. BigCommerce POST /v3/storefront/api-token-customer-impersonation.',
 	},
-	'storefrontTokens.listCustomerImpersonationTokens': {
+	'storefrontTokens.listCustomerImpersonation': {
 		riskLevel: 'read',
 		description:
 			'List customer impersonation tokens. BigCommerce GET /v3/storefront/api-token-customer-impersonation.',
 	},
-	'storefrontTokens.listPrivateTokens': {
+	'storefrontTokens.listPrivate': {
 		riskLevel: 'read',
 		description:
 			'List private tokens. BigCommerce GET /v3/storefront/api-token-private.',
 	},
-	'storefrontTokens.listTokens': {
+	'storefrontTokens.list': {
 		riskLevel: 'read',
 		description: 'List tokens. BigCommerce GET /v3/storefront/api-token.',
 	},
-	'storefrontTokens.revokeAllCustomerImpersonationTokens': {
+	'storefrontTokens.revokeAllCustomerImpersonation': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Revoke all customer impersonation tokens. BigCommerce POST /v3/storefront/api-token-customer-impersonation/revoke-all.',
 	},
-	'storefrontTokens.revokeAllPrivateTokens': {
+	'storefrontTokens.revokeAllPrivate': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Revoke all private tokens. BigCommerce POST /v3/storefront/api-token-private/revoke-all.',
 	},
-	'storefrontTokens.revokeAllTokens': {
+	'storefrontTokens.revokeAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Revoke all tokens. BigCommerce POST /v3/storefront/api-token/revoke-all.',
 	},
-	'storefrontTokens.revokeCustomerImpersonationTokenByJti': {
+	'storefrontTokens.revokeCustomerImpersonationByJti': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Revoke a customer impersonation token by ID. BigCommerce DELETE /v3/storefront/api-token-customer-impersonation/{jti}.',
 	},
-	'storefrontTokens.revokePrivateTokenByJti': {
+	'storefrontTokens.revokePrivateByJti': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Revoke a private token by ID. BigCommerce DELETE /v3/storefront/api-token-private/{jti}.',
 	},
-	'storefrontTokens.revokeToken': {
+	'storefrontTokens.revoke': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Revoke a token. BigCommerce DELETE /v3/storefront/api-token.',
 	},
-	'storefrontTokens.revokeTokenByJti': {
+	'storefrontTokens.revokeByJti': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Revoke a token by ID. BigCommerce DELETE /v3/storefront/api-token/{jti}.',
 	},
-	'summary.getCatalogSummary': {
+	'summary.getCatalog': {
 		riskLevel: 'read',
 		description: 'Get Catalog Summary. BigCommerce GET /v3/catalog/summary.',
 	},
@@ -5105,15 +4774,15 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create tax classes. BigCommerce POST /v3/tax/classes.',
 	},
-	'tax.createTaxProperties': {
+	'tax.createProperties': {
 		riskLevel: 'write',
 		description: 'Create Tax Properties. BigCommerce POST /v3/tax/properties.',
 	},
-	'tax.createTaxRates': {
+	'tax.createRates': {
 		riskLevel: 'write',
 		description: 'Create Tax Rates. BigCommerce POST /v3/tax/rates.',
 	},
-	'tax.createTaxZones': {
+	'tax.createZones': {
 		riskLevel: 'write',
 		description: 'Create Tax Zones. BigCommerce POST /v3/tax/zones.',
 	},
@@ -5122,55 +4791,55 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete tax classes. BigCommerce DELETE /v3/tax/classes.',
 	},
-	'tax.deleteProductTaxProperties': {
+	'tax.deleteManyProductProperties': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Product Tax Properties. BigCommerce DELETE /v3/tax/products/properties.',
 	},
-	'tax.deleteTaxCustomers': {
+	'tax.deleteManyCustomers': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Tax Customers. BigCommerce DELETE /v3/tax/customers.',
 	},
-	'tax.deleteTaxProperties': {
+	'tax.deleteManyProperties': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Tax Properties. BigCommerce DELETE /v3/tax/properties.',
 	},
-	'tax.deleteTaxRates': {
+	'tax.deleteManyRates': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Tax Rates. BigCommerce DELETE /v3/tax/rates.',
 	},
-	'tax.deleteTaxZones': {
+	'tax.deleteManyZones': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Tax Zones. BigCommerce DELETE /v3/tax/zones.',
 	},
-	'tax.getProductsTaxProperties': {
+	'tax.listProductsProperties': {
 		riskLevel: 'read',
 		description:
 			'List Product Tax Properties. BigCommerce GET /v3/tax/products/properties.',
 	},
-	'tax.getTaxCustomers': {
+	'tax.listCustomers': {
 		riskLevel: 'read',
 		description: 'List Tax Customers. BigCommerce GET /v3/tax/customers.',
 	},
-	'tax.getTaxProperties': {
+	'tax.listProperties': {
 		riskLevel: 'read',
 		description: 'List Tax Properties. BigCommerce GET /v3/tax/properties.',
 	},
-	'tax.getTaxRates': {
+	'tax.listRates': {
 		riskLevel: 'read',
 		description: 'List Tax Rates. BigCommerce GET /v3/tax/rates.',
 	},
-	'tax.getTaxSettings': {
+	'tax.getSettings': {
 		riskLevel: 'read',
 		description: 'Get Tax Settings. BigCommerce GET /v3/tax/settings.',
 	},
-	'tax.getTaxZones': {
+	'tax.listZones': {
 		riskLevel: 'read',
 		description: 'List Tax Zones. BigCommerce GET /v3/tax/zones.',
 	},
@@ -5178,28 +4847,28 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update tax classes. BigCommerce PUT /v3/tax/classes.',
 	},
-	'tax.updateProductTaxProperties': {
+	'tax.updateProductProperties': {
 		riskLevel: 'write',
 		description:
 			'Update Product Tax Properties. BigCommerce PUT /v3/tax/products/properties.',
 	},
-	'tax.updateTaxCustomers': {
+	'tax.updateCustomers': {
 		riskLevel: 'write',
 		description: 'Update Tax Customers. BigCommerce PUT /v3/tax/customers.',
 	},
-	'tax.updateTaxProperties': {
+	'tax.updateProperties': {
 		riskLevel: 'write',
 		description: 'Update Tax Properties. BigCommerce PUT /v3/tax/properties.',
 	},
-	'tax.updateTaxRates': {
+	'tax.updateRates': {
 		riskLevel: 'write',
 		description: 'Update Tax Rates. BigCommerce PUT /v3/tax/rates.',
 	},
-	'tax.updateTaxSettings': {
+	'tax.updateSettings': {
 		riskLevel: 'write',
 		description: 'Update Tax Settings. BigCommerce PUT /v3/tax/settings.',
 	},
-	'tax.updateTaxZones': {
+	'tax.updateZones': {
 		riskLevel: 'write',
 		description: 'Update Tax Zones. BigCommerce PUT /v3/tax/zones.',
 	},
@@ -5207,7 +4876,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Check Zone for Address. BigCommerce POST /v3/tax/zonecheck.',
 	},
-	'taxClasses.getTaxClass': {
+	'taxClasses.get': {
 		riskLevel: 'read',
 		description: 'Get Tax Class. BigCommerce GET /v2/tax_classes/{id}.',
 	},
@@ -5221,34 +4890,34 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Activate Theme. BigCommerce POST /v3/themes/actions/activate.',
 	},
-	'themes.deleteStoreTheme': {
+	'themes.deleteStore': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Theme. BigCommerce DELETE /v3/themes/{uuid}.',
 	},
-	'themes.downloadStoreTheme': {
+	'themes.downloadStore': {
 		riskLevel: 'write',
 		description:
 			'Download Theme. BigCommerce POST /v3/themes/{uuid}/actions/download.',
 	},
-	'themes.getStoreTheme': {
+	'themes.get': {
 		riskLevel: 'read',
 		description: 'Get Theme. BigCommerce GET /v3/themes/{uuid}.',
 	},
-	'themes.getStoreThemeJob': {
+	'themes.getStoreJob': {
 		riskLevel: 'read',
 		description: 'Get Theme Job. BigCommerce GET /v3/themes/jobs/{job_id}.',
 	},
-	'themes.getStoreThemes': {
+	'themes.list': {
 		riskLevel: 'read',
 		description: 'List Themes. BigCommerce GET /v3/themes.',
 	},
-	'themes.getThemeConfiguration': {
+	'themes.getConfiguration': {
 		riskLevel: 'read',
 		description:
 			'Get Theme Configuration. BigCommerce GET /v3/themes/{uuid}/configurations.',
 	},
-	'themes.getThemeCustomTemplates': {
+	'themes.getCustomTemplates': {
 		riskLevel: 'read',
 		description:
 			'List Custom Templates. BigCommerce GET /v3/themes/custom-templates/{version_uuid}.',
@@ -5257,7 +4926,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Upload Theme. BigCommerce POST /v3/themes.',
 	},
-	'themes.validateThemeConfiguration': {
+	'themes.validateConfiguration': {
 		riskLevel: 'write',
 		description:
 			'Validate Theme Configuration. BigCommerce POST /v3/themes/{uuid}/configurations/validate.',
@@ -5271,28 +4940,28 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Create Categories. BigCommerce POST /v3/catalog/trees/categories.',
 	},
-	'trees.deleteCategoryTrees': {
+	'trees.deleteCategory': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Category Trees. BigCommerce DELETE /v3/catalog/trees.',
 	},
-	'trees.deleteTreeCategories': {
+	'trees.deleteManyCategories': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Categories. BigCommerce DELETE /v3/catalog/trees/categories.',
 	},
-	'trees.getAllCategories': {
+	'trees.listAllCategories': {
 		riskLevel: 'read',
 		description:
 			'List Categories. BigCommerce GET /v3/catalog/trees/categories.',
 	},
-	'trees.getCategoryTree': {
+	'trees.getHierarchy': {
 		riskLevel: 'read',
 		description:
 			'Get Category Tree. BigCommerce GET /v3/catalog/trees/{tree_id}/categories.',
 	},
-	'trees.getCategoryTrees': {
+	'trees.list': {
 		riskLevel: 'read',
 		description: 'List Category Trees. BigCommerce GET /v3/catalog/trees.',
 	},
@@ -5301,22 +4970,22 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Update Categories. BigCommerce PUT /v3/catalog/trees/categories.',
 	},
-	'trees.upsertCategoryTrees': {
+	'trees.upsertCategory': {
 		riskLevel: 'write',
 		description: 'Upsert Category Trees. BigCommerce PUT /v3/catalog/trees.',
 	},
-	'variants.createVariantsMetafields': {
+	'variants.createMetafields': {
 		riskLevel: 'write',
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/catalog/variants/metafields.',
 	},
-	'variants.deleteVariantsMetafields': {
+	'variants.deleteManyMetafields': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Multiple Metafields. BigCommerce DELETE /v3/catalog/variants/metafields.',
 	},
-	'variants.getVariantsMetafields': {
+	'variants.listMetafields': {
 		riskLevel: 'read',
 		description:
 			'List Multiple Product Variant Metafields. BigCommerce GET /v3/catalog/variants/metafields.',
@@ -5325,12 +4994,12 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Variants. BigCommerce GET /v3/catalog/variants.',
 	},
-	'variants.updateVariantsBatch': {
+	'variants.updateBatch': {
 		riskLevel: 'write',
 		description:
 			'Update Variants (batch). BigCommerce PUT /v3/catalog/variants.',
 	},
-	'variants.updateVariantsMetafields': {
+	'variants.updateMetafields': {
 		riskLevel: 'write',
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/catalog/variants/metafields.',
@@ -5364,7 +5033,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Upsert Email Notifications. BigCommerce PUT /v3/hooks/admin.',
 	},
-	'wishlists.addWishlistItem': {
+	'wishlists.addItem': {
 		riskLevel: 'write',
 		description:
 			'Add Wishlist Item. BigCommerce POST /v3/wishlists/{wishlist_id}/items.',
@@ -5379,7 +5048,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Wishlist. BigCommerce DELETE /v3/wishlists/{wishlist_id}.',
 	},
-	'wishlists.deleteWishlistItem': {
+	'wishlists.deleteItem': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:

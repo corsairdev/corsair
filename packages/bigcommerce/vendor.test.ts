@@ -136,7 +136,7 @@ it('pairs the store hash with the X-Auth-Token credential', async () => {
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(Response.json({ name: 'My Store' }));
-	await expect(api.store.getStoreInformation({})).resolves.toEqual({
+	await expect(api.store.get({})).resolves.toEqual({
 		name: 'My Store',
 	});
 	const [url, init] = fetch.mock.calls[0] ?? [];

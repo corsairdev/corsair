@@ -1,5 +1,7 @@
 import { createHmac } from 'node:crypto';
+import { createCorsair } from 'corsair/core';
 import type { BigCommerceContext } from '../index';
+import { bigcommerce } from '../index';
 import examples from './examples.json';
 import {
 	bigcommerceWebhookSchemas,
@@ -96,4 +98,12 @@ it('does not call a before hook on an altered price-list delivery', async () => 
 			rawBody,
 		}),
 	).resolves.toEqual({ success: true, data: payload });
+	const { webhooks } = createCorsair({ plugins: [bigcommerce()] }).bigcommerce;
+	const delivery = await webhooks.events.priceListRecordsCreated.handler({
+		headers: {},
+		payload,
+		hubVerified: true,
+	});
+	expect(delivery).toMatchObject({ success: true, data: payload });
+	expect(delivery?.statusCode ?? 200).toBe(200);
 });

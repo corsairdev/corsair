@@ -38,12 +38,17 @@ export async function checkBigCommerceStoredPairing(
 export async function resolveBigCommerceTarget(
 	ctx: {
 		key: string;
+		tenantId?: string;
 		options: BigCommerceAuthOptions;
 		keys?: BigCommerceStoredKeys;
 	},
 	_host?: string,
 ) {
-	const hash = validHash(ctx.options.storeHash ?? (await storedHash(ctx.keys)));
+	const inlineHash =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.storeHash
+			: undefined;
+	const hash = validHash(inlineHash ?? (await storedHash(ctx.keys)));
 	return {
 		base: `https://api.bigcommerce.com/stores/${hash}`,
 		headers: { 'X-Auth-Token': ctx.key },

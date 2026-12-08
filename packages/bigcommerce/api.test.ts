@@ -18,9 +18,7 @@ live('BigCommerce store API', () => {
 		.bigcommerce.api;
 
 	it('reads the connected store', async () => {
-		await expect(api.store.getStoreInformation({})).resolves.toEqual(
-			expect.any(Object),
-		);
+		await expect(api.store.get({})).resolves.toEqual(expect.any(Object));
 	});
 
 	it('lists the first product page', async () => {
