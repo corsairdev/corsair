@@ -1,6 +1,9 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
-import { microsoftAdvertisingAccountHeaders } from '../account';
+import {
+	microsoftAdvertisingAccountHeaders,
+	microsoftAdvertisingSandbox,
+} from '../account';
 import type { MicrosoftAdvertisingRequest } from '../client';
 import { makeMicrosoftAdvertisingRequest } from '../client';
 import type { MicrosoftAdvertisingContext } from '../index';
@@ -161,11 +164,15 @@ export function createMicrosoftAdvertisingOperation<
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
+		// Sandbox or production: the default tenant's `sandbox` option, else the
+		// account's stored `environment`.
+		const sandbox = await microsoftAdvertisingSandbox(ctx);
 		// DeveloperToken, CustomerId and CustomerAccountId on every call; this
 		// call's own customerId / customerAccountId inputs win.
-		const account = await microsoftAdvertisingAccountHeaders(ctx);
+		const account = await microsoftAdvertisingAccountHeaders(ctx, sandbox);
 		request.headers = { ...account, ...headers };
 		request.sensitive = [...(request.sensitive ?? []), account.DeveloperToken];
+		request.sandbox = sandbox;
 		const response = await makeMicrosoftAdvertisingRequest(ctx, request);
 		// Core hands back a non-JSON body as a string; an HTML page there is a
 		// proxy or login page, never a MicrosoftAdvertising answer.

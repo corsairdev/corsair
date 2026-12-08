@@ -1195,8 +1195,10 @@ export const microsoftadvertisingEndpointMeta = {
 		description: 'Gets account level properties by name.',
 	},
 	'account.setProperties': {
-		riskLevel: 'write',
-		description: 'Sets account level properties by name.',
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Sets account-level properties (`AccountProperties`, each a `Name` and `Value`), such as the tracking template (`TrackingUrlTemplate`, the default for every URL in the account unless a campaign, ad group or ad sets its own), `FinalUrlSuffix`, `MSCLKIDAutoTaggingEnabled` and `AutoApplyRecommendations`. Changes reach the account's live ads.",
 	},
 	'account.updateAnnotationOptOut': {
 		riskLevel: 'write',
@@ -1245,9 +1247,10 @@ export const microsoftadvertisingEndpointMeta = {
 			'Associates the specified ad extensions with the respective campaigns or ad groups.',
 	},
 	'adExtensions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			"Updates one or more ad extensions within an account's ad extension library.",
+			"Updates ad extensions (`AdExtensions`, each with its `Id`) in the account's ad extension library. An extension already associated with campaigns or ad groups changes on their live ads.",
 	},
 	'adGroupCriterions.add': {
 		riskLevel: 'destructive',
@@ -1906,9 +1909,10 @@ export const microsoftadvertisingEndpointMeta = {
 		description: 'Updates specified campaigns in a specified account.',
 	},
 	'conversionGoals.add': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			"Adds new conversion goals to the account's shared conversion goal library.",
+			"Adds conversion goals (`ConversionGoals`) to the account's shared conversion goal library. Unless `ExcludeFromBidding` is true, a goal's conversions count in automated bidding calculations.",
 	},
 	'conversionGoals.addNewCustomerAcquisitionGoals': {
 		riskLevel: 'write',
@@ -1942,9 +1946,10 @@ export const microsoftadvertisingEndpointMeta = {
 			'Lists the new customer acquisition goals of the account `AccountId`: the audiences that define existing customers and the extra conversion value for a new one.',
 	},
 	'conversionGoals.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			"Updates conversion goals within the account's shared conversion goal library.",
+			"Updates conversion goals (`ConversionGoals`, each with its `Id`) in the account's shared library: name, status, revenue, windows, and `ExcludeFromBidding`, which decides whether the goal's conversions count in automated bidding.",
 	},
 	'conversionGoals.updateNewCustomerAcquisitionGoals': {
 		riskLevel: 'write',
@@ -1952,7 +1957,8 @@ export const microsoftadvertisingEndpointMeta = {
 			'Updates new customer acquisition goals (`NewCustomerAcquisitionGoals`, each with its `Id`): the target audiences and the additional conversion value. Items that fail come back in `PartialErrors`.',
 	},
 	'conversionValueRules.add': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			"Creates conversion value rules (`ConversionValueRules`) that raise or lower a conversion's value by location, device or audience. `Lcid` sets the locale (1033, English US, by default). Returns the new `ConversionValueRuleIds`.",
 	},
@@ -1967,12 +1973,14 @@ export const microsoftadvertisingEndpointMeta = {
 			'Reads conversion value rules by id (`RuleIds`), with names in the locale `Lcid` (1033, English US, by default). Ids that fail come back in `PartialErrors`.',
 	},
 	'conversionValueRules.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Updates conversion value rules (`ConversionValueRules`, each with its `Id`): conditions, value adjustment and name. Items that fail come back in `PartialErrors`.',
 	},
 	'conversionValueRules.updateStatus': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Sets the status (`Status`: `Active`, `Paused` or `Deleted`) of the conversion value rules `RuleIds`. Items that fail come back in `PartialErrors`.',
 	},

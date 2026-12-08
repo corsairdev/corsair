@@ -41,10 +41,17 @@ describe('microsoftadvertising plugin', () => {
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('oauth_2');
 		expect(plugin.authConfig).toEqual({
-			api_key: { account: ['developer_token', 'customer_id', 'account_id'] },
+			api_key: {
+				account: [
+					'developer_token',
+					'customer_id',
+					'account_id',
+					'environment',
+				],
+			},
 			oauth_2: {
 				integration: ['developer_token'],
-				account: ['customer_id', 'account_id'],
+				account: ['customer_id', 'account_id', 'environment'],
 			},
 		});
 	});

@@ -27,6 +27,7 @@ export type MicrosoftAdvertisingAccountKeys = {
 	get_developer_token?: StoredValue;
 	get_customer_id?: StoredValue;
 	get_account_id?: StoredValue;
+	get_environment?: StoredValue;
 	get_integration_credentials?: () => Promise<
 		Record<string, string | null | undefined>
 	>;
@@ -61,19 +62,45 @@ async function storedDeveloperToken(
 }
 
 /**
+ * Whether a tenant's calls go to Microsoft's sandbox
+ * (`*.api.sandbox.bingads.microsoft.com`). The default tenant uses the
+ * `sandbox` option when it is set; otherwise, and for every named tenant, the
+ * account's stored `environment`: `sandbox`, or `production` (the default).
+ * The option never reaches a named tenant, whose sandbox or production
+ * account is its own.
+ */
+export async function microsoftAdvertisingSandbox(
+	ctx: MicrosoftAdvertisingAccountContext,
+): Promise<boolean> {
+	const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
+	if (isDefaultTenant && ctx.options.sandbox !== undefined) {
+		return ctx.options.sandbox === true;
+	}
+	const environment = (await stored(ctx.keys?.get_environment))?.toLowerCase();
+	if (environment === undefined || environment === 'production') return false;
+	if (environment === 'sandbox') return true;
+	throw new Error(
+		"Microsoft Advertising's stored environment must be sandbox or production",
+	);
+}
+
+/**
  * `DeveloperToken` goes on every call ("The developer token used to access
  * the Bing Ads API"); `CustomerId` and `CustomerAccountId` are "required for
  * most service operations, and as a best practice you should always set it"
  * (the Request Header Elements of each operation). The developer token comes
  * from the `developerToken` option and the stored `developer_token` (the
  * option first for the default tenant, the stored token first for a named
- * one), else (with `sandbox`) Microsoft's universal sandbox token. The ids come from the
+ * one), else, for a tenant in the sandbox, Microsoft's universal sandbox token.
+ * `sandbox` is {@link microsoftAdvertisingSandbox}'s answer when the caller has
+ * it already. The ids come from the
  * `customerId` and `accountId` options for the default tenant, else the
  * account's stored `customer_id` and `account_id`; a call's own `customerId`
  * or `customerAccountId` input wins over both.
  */
 export async function microsoftAdvertisingAccountHeaders(
 	ctx: MicrosoftAdvertisingAccountContext,
+	sandbox?: boolean,
 ): Promise<MicrosoftAdvertisingAccountHeaders> {
 	const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 	const option = ctx.options.developerToken?.trim() || undefined;
@@ -82,7 +109,7 @@ export async function microsoftAdvertisingAccountHeaders(
 		(isDefaultTenant ? option : undefined) ||
 		(await storedDeveloperToken(ctx.keys)) ||
 		option ||
-		(ctx.options.sandbox
+		((sandbox ?? (await microsoftAdvertisingSandbox(ctx)))
 			? MICROSOFTADVERTISING_SANDBOX_DEVELOPER_TOKEN
 			: undefined);
 	if (!developerToken) {

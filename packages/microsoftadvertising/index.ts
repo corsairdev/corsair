@@ -40,8 +40,8 @@ export type MicrosoftAdvertisingPluginOptions = {
 	 * Your developer token (Settings > Developer settings in the Microsoft
 	 * Advertising web app), sent as `DeveloperToken` on every call. The default
 	 * tenant prefers it over a stored `developer_token`; a named tenant's stored
-	 * token wins. With `sandbox` it defaults to Microsoft's universal sandbox
-	 * token.
+	 * token wins. A tenant in the sandbox falls back to Microsoft's universal
+	 * sandbox token.
 	 */
 	developerToken?: string;
 	/**
@@ -57,8 +57,11 @@ export type MicrosoftAdvertisingPluginOptions = {
 	 */
 	accountId?: string;
 	/**
-	 * Send every call to Microsoft's sandbox (`*.api.sandbox.bingads.microsoft.com`),
-	 * which needs a sandbox account and a token signed in with it.
+	 * Send the default tenant's calls to Microsoft's sandbox
+	 * (`*.api.sandbox.bingads.microsoft.com`), which needs a sandbox account and
+	 * a token signed in with it. Unset, the default tenant reads its stored
+	 * `environment` like a named tenant; named tenants always do (`sandbox` or
+	 * `production`, the default).
 	 */
 	sandbox?: boolean;
 	hooks?: InternalMicrosoftAdvertisingPlugin['hooks'];
@@ -70,11 +73,13 @@ export type MicrosoftAdvertisingPluginOptions = {
 
 /**
  * The manager account (customer) and ad account a tenant acts on by default,
- * sent as `CustomerId` and `CustomerAccountId`.
+ * sent as `CustomerId` and `CustomerAccountId`, and its `environment`:
+ * `sandbox` or `production` (the default).
  */
 export const MICROSOFTADVERTISING_ACCOUNT_FIELDS = [
 	'customer_id',
 	'account_id',
+	'environment',
 ] as const;
 
 /**
@@ -267,6 +272,7 @@ export function microsoftadvertising<
 export {
 	MICROSOFTADVERTISING_SANDBOX_DEVELOPER_TOKEN,
 	microsoftAdvertisingAccountHeaders,
+	microsoftAdvertisingSandbox,
 } from './account';
 export { serviceBaseUrl } from './client';
 export {

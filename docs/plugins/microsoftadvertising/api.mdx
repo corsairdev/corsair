@@ -397,12 +397,7 @@ Defines the get diagnostics service operation.
 
 ```ts
 await corsair.microsoftadvertising.api.account.listDiagnostics({
-	Entities: [{ Type: 'Campaign', SubType: 'Search' }],
-	Checks: [{
-		Key: 'season',
-		Values: ['Contoso Outdoor'],
-	}],
-	Settings: { EnableCache: true, LastCheckTimeUTC: '2027-03-01T00:00:00Z', EnablePilot: true },
+	Entities: [{ Id: '804003141', Type: 'Campaign', SubType: 'Search' }],
 	CallerName: 'corsair-plugin-test',
 });
 ```
@@ -666,13 +661,13 @@ await corsair.microsoftadvertising.api.account.listProperties({
 
 `account.setProperties`
 
-Sets account level properties by name.
+Sets account-level properties (`AccountProperties`, each a `Name` and `Value`), such as the tracking template (`TrackingUrlTemplate`, the default for every URL in the account unless a campaign, ad group or ad sets its own), `FinalUrlSuffix`, `MSCLKIDAutoTaggingEnabled` and `AutoApplyRecommendations`. Changes reach the account's live ads.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.microsoftadvertising.api.account.setProperties({
-	AccountProperties: [{ Name: 'TrackingUrlTemplate', Value: 'Contoso Outdoor' }],
+	AccountProperties: [{ Name: 'TrackingUrlTemplate', Value: '{lpurl}?source=bing&kw={keyword}' }],
 });
 ```
 
@@ -4119,9 +4114,9 @@ await corsair.microsoftadvertising.api.adExtensions.setAssociations({
 
 `adExtensions.update`
 
-Updates one or more ad extensions within an account's ad extension library.
+Updates ad extensions (`AdExtensions`, each with its `Id`) in the account's ad extension library. An extension already associated with campaigns or ad groups changes on their live ads.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.microsoftadvertising.api.adExtensions.update({
@@ -25378,7 +25373,7 @@ Claims feature adoption coupons, one coupon code per account (`AccountCouponPair
 
 ```ts
 await corsair.microsoftadvertising.api.billing.claimFeatureAdoptionCoupons({
-	AccountCouponPairs: [{ Key: 'season', Value: 'Contoso Outdoor' }],
+	AccountCouponPairs: [{ Key: '180512345', Value: 'CORSAIRTEST27' }],
 });
 ```
 
@@ -25966,7 +25961,7 @@ Searches for coupons that match a specified criteria from within the set of coup
 
 ```ts
 await corsair.microsoftadvertising.api.billing.searchCoupons({
-	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: 'Contoso Outdoor' }],
+	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: '180512345' }],
 	Ordering: [{ Field: 'Id', Order: 'Ascending' }],
 	PageInfo: { Index: 0, Size: 100 },
 	ReturnAdditionalFields: 'TaxCertificate',
@@ -31437,9 +31432,9 @@ await corsair.microsoftadvertising.api.campaigns.update({
 
 `conversionGoals.add`
 
-Adds new conversion goals to the account's shared conversion goal library.
+Adds conversion goals (`ConversionGoals`) to the account's shared conversion goal library. Unless `ExcludeFromBidding` is true, a goal's conversions count in automated bidding calculations.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.microsoftadvertising.api.conversionGoals.add({
@@ -32612,9 +32607,9 @@ await corsair.microsoftadvertising.api.conversionGoals.listNewCustomerAcquisitio
 
 `conversionGoals.update`
 
-Updates conversion goals within the account's shared conversion goal library.
+Updates conversion goals (`ConversionGoals`, each with its `Id`) in the account's shared library: name, status, revenue, windows, and `ExcludeFromBidding`, which decides whether the goal's conversions count in automated bidding.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.microsoftadvertising.api.conversionGoals.update({
@@ -33477,7 +33472,7 @@ await corsair.microsoftadvertising.api.conversions.listOfflineConversionReports(
 
 Creates conversion value rules (`ConversionValueRules`) that raise or lower a conversion's value by location, device or audience. `Lcid` sets the locale (1033, English US, by default). Returns the new `ConversionValueRuleIds`.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.microsoftadvertising.api.conversionValueRules.add({
@@ -33823,7 +33818,7 @@ await corsair.microsoftadvertising.api.conversionValueRules.listByIds({
 
 Updates conversion value rules (`ConversionValueRules`, each with its `Id`): conditions, value adjustment and name. Items that fail come back in `PartialErrors`.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.microsoftadvertising.api.conversionValueRules.update({
@@ -33954,7 +33949,7 @@ await corsair.microsoftadvertising.api.conversionValueRules.update({
 
 Sets the status (`Status`: `Active`, `Paused` or `Deleted`) of the conversion value rules `RuleIds`. Items that fail come back in `PartialErrors`.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.microsoftadvertising.api.conversionValueRules.updateStatus({
@@ -34356,7 +34351,7 @@ Dismisses notifications for the user `UserId`: each pair in `NotificationTypePai
 
 ```ts
 await corsair.microsoftadvertising.api.customerManagement.dismissNotifications({
-	NotificationTypePairs: [{ Key: 'season', Value: 10 }],
+	NotificationTypePairs: [{ Key: '640123457', Value: 10 }],
 	UserId: 712345670,
 });
 ```
@@ -35306,7 +35301,7 @@ Searches for the client links for the customer of the current authenticated user
 
 ```ts
 await corsair.microsoftadvertising.api.customerManagement.searchClientLinks({
-	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: 'Contoso Outdoor' }],
+	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: '180512345' }],
 	PageInfo: { Index: 0, Size: 100 },
 });
 ```
@@ -35419,7 +35414,7 @@ Searches for customers that match the request criteria.
 
 ```ts
 await corsair.microsoftadvertising.api.customerManagement.searchCustomers({
-	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: 'Contoso Outdoor' }],
+	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: '180512345' }],
 	PageInfo: { Index: 0, Size: 100 },
 });
 ```
@@ -35547,7 +35542,7 @@ Searches for user invitations that match the request criteria. This operation re
 
 ```ts
 await corsair.microsoftadvertising.api.customerManagement.searchUserInvitations({
-	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: 'Contoso Outdoor' }],
+	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: '180512345' }],
 });
 ```
 

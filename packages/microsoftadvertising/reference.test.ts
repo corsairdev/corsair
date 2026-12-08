@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import {
 	MICROSOFTADVERTISING_SANDBOX_DEVELOPER_TOKEN,
 	microsoftAdvertisingAccountHeaders,
+	microsoftAdvertisingSandbox,
 } from './account';
 import { microsoftadvertisingErrorMessage } from './client';
 import { errorHandlers } from './error-handlers';
@@ -273,6 +274,116 @@ describe('Microsoft Advertising account headers', () => {
 				},
 			}),
 		).resolves.toEqual({ DeveloperToken: 'fixture-tenant-developer-token' });
+	});
+});
+
+describe('Microsoft Advertising sandbox per tenant', () => {
+	const stored = (value: string | null) => async () => value;
+
+	it.each([
+		['the default tenant with sandbox: true', 'default', true, null, true],
+		[
+			'the default tenant with sandbox: false over a stored sandbox',
+			'default',
+			false,
+			'sandbox',
+			false,
+		],
+		[
+			'the default tenant without the option, from its stored environment',
+			'default',
+			undefined,
+			'sandbox',
+			true,
+		],
+		[
+			'a named tenant, whatever the option says',
+			'northwind',
+			true,
+			null,
+			false,
+		],
+		[
+			'a named tenant with a stored sandbox environment',
+			'northwind',
+			undefined,
+			'Sandbox',
+			true,
+		],
+		[
+			'a named tenant stored as production',
+			'northwind',
+			true,
+			'production',
+			false,
+		],
+	] as const)('%s', async (_name, tenantId, sandbox, environment, expected) => {
+		await expect(
+			microsoftAdvertisingSandbox({
+				tenantId,
+				options: { sandbox },
+				keys: { get_environment: stored(environment) },
+			}),
+		).resolves.toBe(expected);
+	});
+
+	it('refuses a stored environment it does not know', async () => {
+		await expect(
+			microsoftAdvertisingSandbox({
+				tenantId: 'northwind',
+				options: {},
+				keys: { get_environment: stored('staging') },
+			}),
+		).rejects.toThrow(/sandbox or production/);
+	});
+
+	it("doesn't give a named tenant the universal sandbox token from the default tenant's option", async () => {
+		await expect(
+			microsoftAdvertisingAccountHeaders({
+				tenantId: 'northwind',
+				options: { sandbox: true },
+				keys: {
+					get_developer_token: stored(null),
+					get_environment: stored(null),
+				},
+			}),
+		).rejects.toThrow(/needs a developer token/);
+		await expect(
+			microsoftAdvertisingAccountHeaders({
+				tenantId: 'northwind',
+				options: {},
+				keys: {
+					get_developer_token: stored(null),
+					get_environment: stored('sandbox'),
+				},
+			}),
+		).resolves.toEqual({
+			DeveloperToken: MICROSOFTADVERTISING_SANDBOX_DEVELOPER_TOKEN,
+		});
+	});
+});
+
+describe('Microsoft Advertising risk levels', () => {
+	it.each([
+		// Account-wide settings on every live ad: AutoApplyRecommendations, the
+		// tracking template and final URL suffix.
+		'account.setProperties',
+		// Changes extensions already associated with live ads.
+		'adExtensions.update',
+		// Goals and value rules re-aim conversion-based bidding, like
+		// conversionGoals.addToCampaigns; updateStatus also accepts Deleted.
+		'conversionGoals.add',
+		'conversionGoals.update',
+		'conversionValueRules.add',
+		'conversionValueRules.update',
+		'conversionValueRules.updateStatus',
+		'conversionGoals.addToCampaigns',
+	])('%s is destructive', (path) => {
+		const meta = microsoftadvertising().endpointMeta as unknown as Record<
+			string,
+			{ riskLevel: string }
+		>;
+		expect(meta[path]?.riskLevel).toBe('destructive');
 	});
 });
 

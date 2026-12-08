@@ -82,6 +82,8 @@ export type MicrosoftAdvertisingRequest = {
 	 * (metadata keys). Scrubbed from error bodies like the values sent.
 	 */
 	sensitive?: string[];
+	/** Send to the sandbox hosts (the tenant's environment, resolved per call). */
+	sandbox?: boolean;
 };
 
 function configuredBaseUrl(
@@ -122,17 +124,17 @@ export function serviceBaseUrl(path: string, sandbox = false): string {
 
 /**
  * The API base: the plugin's `baseUrl` option (a proxy in front of every
- * service), else the route's service host, in the sandbox with `sandbox`.
+ * service), else the route's service host, in the sandbox for a tenant that
+ * uses it (`microsoftAdvertisingSandbox` in account.ts decides).
  */
 export function baseUrlOf(
 	ctx: MicrosoftAdvertisingCallContext,
 	path?: string,
+	sandbox = false,
 ): string {
 	const configured = configuredBaseUrl(ctx);
 	if (!configured) {
-		return path
-			? serviceBaseUrl(path, ctx.options.sandbox === true)
-			: MICROSOFTADVERTISING_API_BASE;
+		return path ? serviceBaseUrl(path, sandbox) : MICROSOFTADVERTISING_API_BASE;
 	}
 	const url = new URL(configured);
 	if (url.href.includes('?') || url.href.includes('#')) {
@@ -147,7 +149,14 @@ export function baseUrlOf(
 			'MicrosoftAdvertising baseUrl must be an https URL (plain http only for localhost)',
 		);
 	}
-	return configured.replace(/\/+$/, '');
+	return withoutTrailingSlashes(configured);
+}
+
+/** `url` without its trailing slashes (a loop: CodeQL flags `/\/+$/` on input as slow). */
+function withoutTrailingSlashes(url: string): string {
+	let end = url.length;
+	while (end > 0 && url[end - 1] === '/') end--;
+	return url.slice(0, end);
 }
 
 function configFor(base: string, key: string, timeoutMs?: number) {
@@ -190,7 +199,7 @@ export async function makeMicrosoftAdvertisingRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('microsoftadvertising', 'api_key');
 	}
-	const base = baseUrlOf(ctx, options.path);
+	const base = baseUrlOf(ctx, options.path, options.sandbox === true);
 	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
