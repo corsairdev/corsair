@@ -277,9 +277,14 @@ export function verifyFellowSignature(
 	return found;
 }
 
-/** A signed Fellow delivery's event type, when it is one of the four. */
+/**
+ * A Fellow delivery's event type, when it is one of the four: Svix's message
+ * id header plus the body. Hub drops `svix-signature` when it passes a
+ * delivery on, so a per-event match can't ask for it; the handler still
+ * refuses an unsigned delivery Hub didn't verify.
+ */
 function eventTypeOf(request: RawWebhookRequest): EventName | undefined {
-	if (!header(request.headers, 'svix-signature')) return undefined;
+	if (!header(request.headers, 'svix-id')) return undefined;
 	const body = bodyObject(request.body);
 	if (!body || typeof body.id !== 'string') return undefined;
 	const type = body.event_type;
@@ -449,7 +454,15 @@ export const fellowWebhookSchemas = {
 	},
 } as const satisfies RequiredPluginWebhookSchemas<typeof fellowWebhooksNested>;
 
-/** A Fellow delivery: a signed event or the URL check. */
+/**
+ * A Fellow delivery: a signed event or the URL check. Only used when no plugin
+ * is named (self-hosted `processWebhook`); Hub names the plugin, so core skips
+ * it.
+ */
 export function matchFellowWebhook(request: RawWebhookRequest): boolean {
-	return eventTypeOf(request) !== undefined || isUrlVerification(request);
+	return (
+		(header(request.headers, 'svix-signature') !== undefined &&
+			eventTypeOf(request) !== undefined) ||
+		isUrlVerification(request)
+	);
 }

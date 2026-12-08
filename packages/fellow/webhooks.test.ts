@@ -301,10 +301,26 @@ describe('fellow webhook events', () => {
 		});
 	});
 
-	it('does not match unsigned bodies or other Standard Webhooks senders', () => {
+	it('matches each event without the signature header, which Hub drops; the plugin matcher still needs it', () => {
 		const signed = delivery(aiNoteGenerated);
 		const { 'svix-signature': _, ...unsigned } = signed.headers;
-		expect(matchFellowWebhook({ ...signed, headers: unsigned })).toBe(false);
+		const hubRetry = { ...signed, headers: unsigned };
+		expect(fellowWebhooksNested.aiNotes.generated.match(hubRetry)).toBe(true);
+		expect(fellowWebhooksNested.actionItems.assigned.match(hubRetry)).toBe(
+			false,
+		);
+		// With no plugin named, an unsigned body is not claimed as Fellow's.
+		expect(matchFellowWebhook(hubRetry)).toBe(false);
+		const { 'svix-id': _id, ...noId } = signed.headers;
+		expect(
+			fellowWebhooksNested.aiNotes.generated.match({
+				...signed,
+				headers: noId,
+			}),
+		).toBe(false);
+	});
+
+	it('does not match other Standard Webhooks senders', () => {
 		// Granola signs with the Standard Webhooks names and its own events.
 		expect(
 			matchFellowWebhook({
@@ -410,6 +426,58 @@ describe('processWebhook', () => {
 		expect(result.responseHeaders).toEqual({
 			'content-type': 'text/plain; charset=utf-8',
 		});
+	});
+
+	it('takes Hub deliveries (plugin named, signature header dropped, hubVerified) with no secret', async () => {
+		const hub = () => createCorsair({ plugins: [fellow()] });
+		for (const [payload, action] of [
+			[aiNoteGenerated, 'aiNotes.generated'],
+			[actionItemCompletedWorkspace, 'actionItems.completed'],
+		] as const) {
+			const request = delivery(payload, { secret: OTHER });
+			const { 'svix-signature': _, ...headers } = request.headers;
+			const result = await processWebhook(
+				hub(),
+				headers,
+				request.body,
+				undefined,
+				{
+					plugin: 'fellow',
+					hubVerified: true,
+				},
+			);
+			expect(result).toMatchObject({
+				plugin: 'fellow',
+				action,
+				response: { success: true },
+			});
+		}
+		const check = { type: 'url_verification', challenge: 'c4a1Xk9Lm2Pq7Rt' };
+		const result = await processWebhook(
+			hub(),
+			{ 'content-type': 'application/json' },
+			JSON.stringify(check),
+			undefined,
+			{ plugin: 'fellow', hubVerified: true },
+		);
+		expect(result).toMatchObject({
+			action: 'challenge',
+			returnToSender: { challenge: 'c4a1Xk9Lm2Pq7Rt' },
+		});
+	});
+
+	it('refuses an unsigned delivery for the named plugin that Hub did not verify', async () => {
+		const request = delivery(aiNoteGenerated);
+		const { 'svix-signature': _, ...headers } = request.headers;
+		const result = await processWebhook(
+			corsair(),
+			headers,
+			request.body,
+			undefined,
+			{ plugin: 'fellow' },
+		);
+		expect(result.action).toBe('aiNotes.generated');
+		expect(result.response?.statusCode).toBe(401);
 	});
 
 	it('refuses a delivery signed with neither secret', async () => {

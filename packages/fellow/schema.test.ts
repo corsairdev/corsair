@@ -135,8 +135,14 @@ describe('schemas', () => {
 
 describe('risk levels (R8)', () => {
 	it('marks every DELETE destructive', () => {
-		const wrong = fellowOperations
-			.filter((o) => o.method === 'DELETE')
+		const deletes = fellowOperations.filter((o) => o.method === 'DELETE');
+		// notes.delete, recordings.delete, webhooks.delete.
+		expect(deletes.map((o) => o.id).sort()).toEqual([
+			'notes.delete',
+			'recordings.delete',
+			'webhooks.delete',
+		]);
+		const wrong = deletes
 			.filter(
 				(o) =>
 					fellowEndpointMeta[o.id as keyof typeof fellowEndpointMeta]
