@@ -866,8 +866,10 @@ export const bitlyEndpointMeta = {
 			'Changes the destination URL that a stand alone QR Code redirects to. This only works for stand alone QR Codes; a QR Code already associated with a bitlink must be updated via the Bitlinks API.',
 	},
 	'qrCodes.update': {
-		riskLevel: 'write',
-		description: 'Updates the QR code with a matching id and returns it.',
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Updates a QR code's title, tags, look (`render_customizations`), `expiration_at`, `archived` flag or `dynamic_routing` rules, and returns it. Archiving it, setting an expiry or changing its routing rules changes what people get when they scan a code that may already be printed.",
 	},
 	'qrCodes.updateMany': {
 		riskLevel: 'destructive',

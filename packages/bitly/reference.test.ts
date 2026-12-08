@@ -348,6 +348,7 @@ describe('Bitly risk levels', () => {
 		['bitlinks.update', 'destructive'],
 		['bitlinks.updateMany', 'destructive'],
 		['customBitlinks.update', 'destructive'],
+		['qrCodes.update', 'destructive'],
 		['qrCodes.redirect', 'destructive'],
 		['domains.purchase', 'destructive'],
 		['sites.publish', 'destructive'],
