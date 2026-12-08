@@ -6,7 +6,7 @@ import type {
 } from './operation-types';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
-// (`projects.tasks.create`, `invoices.list`).
+// (`annotations.delete.create`, `invoices.list`).
 
 export type DifyEndpointInputs = DifyOperationInputs;
 export type DifyEndpointOutputs = DifyOperationOutputs;

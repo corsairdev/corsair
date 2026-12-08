@@ -506,7 +506,7 @@ export type DifyCompletionResponse = {
 	} | null;
 	/** App mode, fixed as `completion`. */
 	mode?: string | null;
-	/** Task ID for request tracking and the [Stop Completion Message Generation](/en/api-reference/completion-messages/stop-completion-message-generation) API. */
+	/** Task ID for request tracking and the [Stop Completion Message Generation](https://docs.dify.ai/en/api-reference/completion-messages/stop-completion-message-generation) API. */
 	task_id?: string | null;
 };
 
@@ -846,7 +846,7 @@ export type DifyEndUserDetail = {
 	app_id?: string | null;
 	/** Creation timestamp. */
 	created_at?: string | null;
-	/** The `user` identifier provided in API requests (e.g., the `user` field in [Send Chat Message](/en/api-reference/chat-messages/send-chat-message)). */
+	/** The `user` identifier provided in API requests (e.g., the `user` field in [Send Chat Message](https://docs.dify.ai/en/api-reference/chat-messages/send-chat-message)). */
 	external_user_id?: string | null;
 	/** End user ID. */
 	id?: string | null;
@@ -906,7 +906,7 @@ export type DifyFileUploadResponse = {
 	conversation_id?: string | null;
 	/** Upload timestamp (Unix epoch seconds). */
 	created_at?: number | null;
-	/** End-user ID of the uploader. Look up details with [Get End User Info](/en/api-reference/end-users/get-end-user-info). */
+	/** End-user ID of the uploader. Look up details with [Get End User Info](https://docs.dify.ai/en/api-reference/end-users/get-end-user-info). */
 	created_by?: string | null;
 	/** File extension. */
 	extension?: string | null;
@@ -997,7 +997,7 @@ export type DifyHumanInputFormDefinition = {
 	form_content?: string | null;
 	/** Unique form identifier. */
 	form_id?: string | null;
-	/** Access token for [Get Human Input Form](/en/api-reference/human-input/get-human-input-form) and [Submit Human Input Form](/en/api-reference/human-input/submit-human-input-form). `null` once the form is no longer waiting for a response, and when the Human Input node doesn't send it to your end user. */
+	/** Access token for [Get Human Input Form](https://docs.dify.ai/en/api-reference/human-input/get-human-input-form) and [Submit Human Input Form](https://docs.dify.ai/en/api-reference/human-input/submit-human-input-form). `null` once the form is no longer waiting for a response, and when the Human… */
 	form_token?: string | null;
 	/** Which Human Input node made the form: `"1"` for the old Human Input node, `"2"` for the new one. */
 	form_version?: string | null;
@@ -1028,25 +1028,25 @@ export type DifyHumanInputFormSubmissionData = {
 };
 
 export type DifyInitialAnnotationReplySettingsResponse = {
-	/** Asynchronous job ID. Use with [Get Annotation Reply Job Status](/en/api-reference/annotations/get-annotation-reply-job-status) to track progress. */
+	/** Asynchronous job ID. Use with [Get Annotation Reply Job Status](https://docs.dify.ai/en/api-reference/annotations/get-annotation-reply-job-status) to track progress. */
 	job_id?: string | null;
-	/** Current job status: `waiting` (queued) or `processing` (in progress). `completed` and `error` are returned only by [Get Annotation Reply Job Status](/en/api-reference/annotations/get-annotation-reply-job-status). */
+	/** Current job status: `waiting` (queued) or `processing` (in progress). `completed` and `error` are returned only by [Get Annotation Reply Job Status](https://docs.dify.ai/en/api-reference/annotations/get-annotation-reply-job-status). */
 	job_status?: string | null;
 };
 
 export type DifyInitialAnnotationReplySettingsStatusResponse = {
 	/** Error message describing why the job failed. Empty string when `job_status` is not `error`. */
 	error_msg?: string | null;
-	/** Job ID from the [Configure Annotation Reply](/en/api-reference/annotations/configure-annotation-reply) call. */
+	/** Job ID from the [Configure Annotation Reply](https://docs.dify.ai/en/api-reference/annotations/configure-annotation-reply) call. */
 	job_id?: string | null;
 	/** Current job status. `waiting` for queued, `processing` for in progress, `completed` when finished, `error` if failed. */
 	job_status?: string | null;
 };
 
 export type DifyKnowledgeBaseBackgroundTask = {
-	/** Whether the task can be canceled now. For `task_kind: document`, cancel it with [Cancel Indexing Task](/en/api-reference/indexing-tasks/cancel-indexing-task) using `id`. A bulk task has no cancel operation in this API, even when `can_cancel` is `true`. */
+	/** Whether the task can be canceled now. For `task_kind: document`, cancel it with [Cancel Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/cancel-indexing-task) using `id`. A bulk task has no cancel operation in this API, even when `can_cancel` is `true`. */
 	can_cancel?: boolean | null;
-	/** Whether the task can be retried now. For `task_kind: document`, retry it with [Retry Indexing Task](/en/api-reference/indexing-tasks/retry-indexing-task) using `id`. */
+	/** Whether the task can be retried now. For `task_kind: document`, retry it with [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) using `id`. */
 	can_retry?: boolean | null;
 	/** When the task ended, ISO 8601. `null` while it runs. */
 	completed_at?: string | null;
@@ -1078,11 +1078,11 @@ export type DifyKnowledgeBaseBackgroundTask = {
 		/** ID of the document's task, when there is one. */
 		job_id?: string | null;
 	}> | null;
-	/** Task ID: an indexing task ID for `task_kind: document`, a bulk task ID for `document_bulk`, or a source run ID for `source`. For a `document_delete` task from [Delete Document](/en/api-reference/documents-and-chunks/delete-document), it's the deletion job ID: poll [Get Deletion… */
+	/** Task ID: an indexing task ID for `task_kind: document`, a bulk task ID for `document_bulk`, or a source run ID for `source`. For a `document_delete` task from [Delete Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document), it's the deletion job ID: poll [Get… */
 	id?: string | null;
 	/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
 	knowledge_space_id?: string | null;
-	/** What the task does: - `document_processing`: an indexing task. - `document_reindex`, `document_upload`, `document_delete`: a bulk task. Bulk uploads and deletions come from Dify. A deletion with [Delete Document](/en/api-reference/documents-and-chunks/delete-document) also appears as a… */
+	/** What the task does: - `document_processing`: an indexing task. - `document_reindex`, `document_upload`, `document_delete`: a bulk task. Bulk uploads and deletions come from Dify. A deletion with [Delete Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document) also… */
 	operation?: string | null;
 	/** Items completed: the document of an indexing task, the documents of a bulk task, or the items of a source run. */
 	progress_completed?: number | null;
@@ -1098,7 +1098,7 @@ export type DifyKnowledgeBaseBackgroundTask = {
 	source_id?: string | null;
 	/** Name of the source of a source run. Set only when listing without `task_ids`. */
 	source_title?: string | null;
-	/** `queued`, `running`, `completed`, `failed`, or `canceled`, mapped from the task's own state. A crawl preview waiting for its pages to be selected is `completed`. For the exact state, read an indexing task with [Get Indexing Task](/en/api-reference/indexing-tasks/get-indexing-task) and a source… */
+	/** `queued`, `running`, `completed`, `failed`, or `canceled`, mapped from the task's own state. A crawl preview waiting for its pages to be selected is `completed`. For the exact state, read an indexing task with [Get Indexing… */
 	state?: string | null;
 	/** `document` (an indexing task), `document_bulk` (a bulk task), or `source` (a source run). */
 	task_kind?: string | null;
@@ -1110,7 +1110,7 @@ export type DifyKnowledgeBaseBackgroundTask = {
 export type DifyKnowledgeBaseChunk = {
 	/** When the chunk was created, ISO 8601. */
 	created_at?: string | null;
-	/** Document ID: the `id` of [Get Document](/en/api-reference/documents-and-chunks/get-document). */
+	/** Document ID: the `id` of [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document). */
 	document_id?: string | null;
 	/** Revision the chunk belongs to. Each revision has its own chunks. A chunk ID is addressable only through its own revision. */
 	document_revision?: number | null;
@@ -1118,7 +1118,7 @@ export type DifyKnowledgeBaseChunk = {
 	enabled?: boolean | null;
 	/** Zero-based UTF-8 byte offset in the parsed document text. Exclusive end. `null` when unknown. */
 	end_offset?: number | null;
-	/** Chunk ID. The `chunk_id` path value for [Get Chunk](/en/api-reference/documents-and-chunks/get-chunk). */
+	/** Chunk ID. The `chunk_id` path value for [Get Chunk](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-chunk). */
 	id?: string | null;
 	/** What the chunk was built from: `chunk` for a run of body text (the default), `section` for a heading section, `table` for a table, `image` for an image, `summary` for a generated summary. */
 	kind?: string | null;
@@ -1143,10 +1143,10 @@ export type DifyKnowledgeBaseChunk = {
 };
 
 export type DifyKnowledgeBaseDeletionAccepted = {
-	/** The document's title, for a [Delete Document](/en/api-reference/documents-and-chunks/delete-document) request. It's `null` when you resend the request with the same `Idempotency-Key`, and always `null` for document file deletions. */
+	/** The document's title, for a [Delete Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document) request. It's `null` when you resend the request with the same `Idempotency-Key`, and always `null` for document file deletions. */
 	document_title?: string | null;
 	job?: DifyKnowledgeBaseDeletionJob | null;
-	/** URL of [Get Deletion Job](/en/api-reference/deletion-jobs/get-deletion-job) for this job: absolute when the deployment sets `SERVICE_API_URL`, otherwise a path that starts with `/v1/`. The same value is sent in the `Location` response header. */
+	/** URL of [Get Deletion Job](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-job) for this job: absolute when the deployment sets `SERVICE_API_URL`, otherwise a path that starts with `/v1/`. The same value is sent in the `Location` response header. */
 	status_url?: string | null;
 };
 
@@ -1160,7 +1160,7 @@ export type DifyKnowledgeBaseDeletionBatch = {
 		/** Always `null` for document file deletions. */
 		document_title?: string | null;
 		job?: DifyKnowledgeBaseDeletionJob | null;
-		/** URL of the file's job in [Get Deletion Job](/en/api-reference/deletion-jobs/get-deletion-job). */
+		/** URL of the file's job in [Get Deletion Job](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-job). */
 		status_url?: string | null;
 	}> | null;
 	/** One entry per requested file, with its outcome. */
@@ -1180,10 +1180,10 @@ export type DifyKnowledgeBaseDeletionBatch = {
 		job?: DifyKnowledgeBaseDeletionJob | null;
 		/** - `accepted`: deletion was accepted, and `job` and `status_url` are set. - `rejected`: the file was not deleted. `error` says why. - `pending`: the file was not accepted yet. To retry it, send the original request again with the same `Idempotency-Key`. */
 		status?: string | null;
-		/** URL of [Get Deletion Job](/en/api-reference/deletion-jobs/get-deletion-job) for the file's job. `null` unless `status` is `accepted`. */
+		/** URL of [Get Deletion Job](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-job) for the file's job. `null` unless `status` is `accepted`. */
 		status_url?: string | null;
 	}> | null;
-	/** URL of [Get Deletion Batch](/en/api-reference/deletion-jobs/get-deletion-batch) for this batch: absolute when the deployment sets `SERVICE_API_URL`, otherwise a path that starts with `/v1/`. [Delete Document Files in Batch](/en/api-reference/documents-and-chunks/delete-document-files-in-batch)… */
+	/** URL of [Get Deletion Batch](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-batch) for this batch: absolute when the deployment sets `SERVICE_API_URL`, otherwise a path that starts with `/v1/`. [Delete Document Files in… */
 	status_url?: string | null;
 	/** Number of files in the original request. */
 	total?: number | null;
@@ -1233,7 +1233,7 @@ export type DifyKnowledgeBaseDeletionJob = {
 };
 
 export type DifyKnowledgeBaseDocument = {
-	/** The active revision: the content the knowledge base serves. Pass its `revision` to [List Chunks](/en/api-reference/documents-and-chunks/list-chunks) and its `document_asset_id` to [Get Document File](/en/api-reference/documents-and-chunks/get-document-file). `null` while no revision is active. */
+	/** The active revision: the content the knowledge base serves. Pass its `revision` to [List Chunks](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-chunks) and its `document_asset_id` to [Get Document… */
 	active?: DifyKnowledgeBaseDocumentRevision | null;
 	/** Number of the active revision. `null` while none is active. */
 	active_revision?: number | null;
@@ -1243,17 +1243,17 @@ export type DifyKnowledgeBaseDocument = {
 	disabled_at?: string | null;
 	/** Internal ID of whoever disabled the document. Not needed to call this API. */
 	disabled_by_subject_id?: string | null;
-	/** `false` after the document is disabled in Dify. [Re-index Documents](/en/api-reference/documents-and-chunks/re-index-documents) skips disabled documents. */
+	/** `false` after the document is disabled in Dify. [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) skips disabled documents. */
 	enabled?: boolean | null;
 	/** Document ID. It stays the same when the document's content is updated. */
 	id?: string | null;
 	/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
 	knowledge_space_id?: string | null;
-	/** The newest indexing task behind the document's revisions, with `task_kind: document`. Follow it with [Get Document Indexing Task](/en/api-reference/indexing-tasks/get-document-indexing-task) using its `id`. `null` when there is none, and always `null` in the [Update Document… */
+	/** The newest indexing task behind the document's revisions, with `task_kind: document`. Follow it with [Get Document Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-document-indexing-task) using its `id`. `null` when there is none, and always `null` in the [Update Document… */
 	latest_task?: DifyKnowledgeBaseBackgroundTask | null;
-	/** For a document imported from a source, the item's identifier there: the `providerItemId` sent to [Import Source Items](/en/api-reference/source-syncs-and-imports/import-source-items), or the `page_id` of a website page. */
+	/** For a document imported from a source, the item's identifier there: the `providerItemId` sent to [Import Source Items](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-source-items), or the `page_id` of a website page. */
 	provider_item_id?: string | null;
-	/** Change counter. Send it as `expectedRowVersion` on [Update Document Metadata](/en/api-reference/documents-and-chunks/update-document-metadata), and as `expectedRevision` on [Delete Document](/en/api-reference/documents-and-chunks/delete-document). It increases on metadata updates, when a new… */
+	/** Change counter. Send it as `expectedRowVersion` on [Update Document Metadata](https://docs.dify.ai/en/api-reference/documents-and-chunks/update-document-metadata), and as `expectedRevision` on [Delete Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document). It… */
 	row_version?: number | null;
 	/** Source the document came from. `null` for uploaded files. */
 	source_id?: string | null;
@@ -1263,7 +1263,7 @@ export type DifyKnowledgeBaseDocument = {
 	title?: string | null;
 	/** When the document last changed, ISO 8601. */
 	updated_at?: string | null;
-	/** Custom metadata, keyed by metadata field name. Change it with [Update Document Metadata](/en/api-reference/documents-and-chunks/update-document-metadata) or in Dify. */
+	/** Custom metadata, keyed by metadata field name. Change it with [Update Document Metadata](https://docs.dify.ai/en/api-reference/documents-and-chunks/update-document-metadata) or in Dify. */
 	user_metadata?: Record<string, DifyJsonValue> | null;
 };
 
@@ -1301,7 +1301,7 @@ export type DifyKnowledgeBaseDocumentIndexingTask = {
 	active_operations?: Array<string> | null;
 	/** When the task ended, ISO 8601. `null` while it runs. */
 	completed_at?: string | null;
-	/** When the task was created, ISO 8601. [Get Indexing Task](/en/api-reference/indexing-tasks/get-indexing-task) reports the same task's times in epoch milliseconds. */
+	/** When the task was created, ISO 8601. [Get Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-indexing-task) reports the same task's times in epoch milliseconds. */
 	created_at?: string | null;
 	/** Document ID. */
 	document_id?: string | null;
@@ -1313,7 +1313,7 @@ export type DifyKnowledgeBaseDocumentIndexingTask = {
 	error_message?: string | null;
 	/** Error details when `state` is `failed`. `stage` is the `phase` the task failed in, and `traceId` is the task ID. `null` otherwise. */
 	failure?: DifyKnowledgeBaseErrorDetails | null;
-	/** Indexing task ID. The same ID works with [Get Indexing Task](/en/api-reference/indexing-tasks/get-indexing-task), [Cancel Indexing Task](/en/api-reference/indexing-tasks/cancel-indexing-task), and [Retry Indexing Task](/en/api-reference/indexing-tasks/retry-indexing-task). */
+	/** Indexing task ID. The same ID works with [Get Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-indexing-task), [Cancel Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/cancel-indexing-task), and [Retry Indexing… */
 	id?: string | null;
 	/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
 	knowledge_space_id?: string | null;
@@ -1340,17 +1340,17 @@ export type DifyKnowledgeBaseDocumentRevision = {
 	content_hash?: string | null;
 	/** When the revision was created, ISO 8601. */
 	created_at?: string | null;
-	/** ID of the document file behind this revision. Use it with [Get Document File](/en/api-reference/documents-and-chunks/get-document-file). */
+	/** ID of the document file behind this revision. Use it with [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). */
 	document_asset_id?: string | null;
 	/** The document file's `version` when this revision was created. */
 	document_asset_version?: number | null;
-	/** Document ID: the `id` of [Get Document](/en/api-reference/documents-and-chunks/get-document). */
+	/** Document ID: the `id` of [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document). */
 	document_id?: string | null;
 	/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
 	knowledge_space_id?: string | null;
 	/** MIME type of the document file. */
 	mime_type?: string | null;
-	/** Revision number, starting at `1`. The `revision` path value for [List Chunks](/en/api-reference/documents-and-chunks/list-chunks). */
+	/** Revision number, starting at `1`. The `revision` path value for [List Chunks](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-chunks). */
 	revision?: number | null;
 	/** Size of the document file in bytes. */
 	size_bytes?: number | null;
@@ -1388,11 +1388,11 @@ export type DifyKnowledgeBaseIndexingTask = {
 	completed_at?: number | null;
 	/** When the task was created, in epoch milliseconds. */
 	created_at?: number | null;
-	/** ID of the document file being indexed. Usable with [Get Document File](/en/api-reference/documents-and-chunks/get-document-file). It is the `asset.id` of the [Re-index Documents](/en/api-reference/documents-and-chunks/re-index-documents) item that started the task, even when you submitted a… */
+	/** ID of the document file being indexed. Usable with [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). It is the `asset.id` of the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) item that started… */
 	document_asset_id?: string | null;
 	/** Short failure message. Can differ from `failure.message`. Set only when `stage` or `run_state` is `failed`. Otherwise `null`, including on canceled tasks. */
 	error?: string | null;
-	/** Attempts made so far. [Retry Indexing Task](/en/api-reference/indexing-tasks/retry-indexing-task) resets it to `0`, so repeated retries never exhaust the attempt budget on their own. */
+	/** Attempts made so far. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) resets it to `0`, so repeated retries never exhaust the attempt budget on their own. */
 	execution_attempts?: number | null;
 	/** Error details when the task failed. `null` otherwise. */
 	failure?: DifyKnowledgeBaseErrorDetails | null;
@@ -1463,7 +1463,7 @@ export type DifyKnowledgeBaseQueryRecordEntries = {
 			citationCount?: number | null;
 			/** Chunks view: number of conflicts recorded on the chunk. `0` when the chunk is unavailable. */
 			conflictCount?: number | null;
-			/** Chunks view: document file ID of the primary citation. Usable with [Get Document File](/en/api-reference/documents-and-chunks/get-document-file). Present only when the chunk has a citation. */
+			/** Chunks view: document file ID of the primary citation. Usable with [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). Present only when the chunk has a citation. */
 			documentId?: string | null;
 			/** Chunks view: version of that document file. Present only when the chunk has a citation. */
 			documentVersion?: number | null;
@@ -1556,7 +1556,7 @@ export type DifyKnowledgeBaseResearchTask = {
 	created_at?: number | null;
 	/** Failure code, the same value as `failure.code`. Present only when `stage` is `failed`, and `null` otherwise, including for canceled tasks. On a failed research task, `failure.code` is one of `RESEARCH_TASK_CAPABILITY_REVOKED`, `RESEARCH_TASK_DISPATCH_DEAD`,… */
 	error?: string | null;
-	/** Error details. Present only when `stage` is `failed`, and `null` otherwise. Members without a value are `null` here. `traceId` is the task ID. When `action` is `retry`, create a new task with [Create Research Task](/en/api-reference/research-tasks/create-research-task). */
+	/** Error details. Present only when `stage` is `failed`, and `null` otherwise. Members without a value are `null` here. `traceId` is the task ID. When `action` is `retry`, create a new task with [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). */
 	failure?: {
 		/** Suggested next step, when there is one: `configure_model`, `configure_parser`, `configure_source`, `contact_admin`, `reupload`, or `retry`. `null` when not applicable. */
 		action?: string | null;
@@ -1579,7 +1579,7 @@ export type DifyKnowledgeBaseResearchTask = {
 	id?: string | null;
 	/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
 	knowledge_space_id?: string | null;
-	/** Limits from the request, with snake_case keys. `null` when the request carried no `limits`. A member that was not sent is `null`. Convert the keys back to camelCase before sending them to [Create Research Task](/en/api-reference/research-tasks/create-research-task) again. */
+	/** Limits from the request, with snake_case keys. `null` when the request carried no `limits`. A member that was not sent is `null`. Convert the keys back to camelCase before sending them to [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task) again. */
 	limits?: {
 		/** Value of the request's `limits.maxRetrievalSteps`. */
 		max_retrieval_steps?: number | null;
@@ -1641,7 +1641,7 @@ export type DifyKnowledgeBaseSemanticEnrichment = {
 export type DifyKnowledgeBaseSettings = {
 	/** `true` when both an embedding model and retrieval settings are live, which happens after the first document is indexed. */
 	active_profile_available?: boolean | null;
-	/** Revisions of the live models. Each is `null` until the first document is indexed. Once a profile is active, a change through [Update Knowledge Base Settings](/en/api-reference/settings/update-knowledge-base-settings) runs as a migration. */
+	/** Revisions of the live models. Each is `null` until the first document is indexed. Once a profile is active, a change through [Update Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/update-knowledge-base-settings) runs as a migration. */
 	active_profile_revisions?: {
 		/** Revision of the live embedding model. */
 		embedding?: number | null;
@@ -1736,7 +1736,7 @@ export type DifyKnowledgeBaseSettings = {
 		/** Maximum number of chunks each search returns. */
 		top_k?: number | null;
 	} | null;
-	/** Settings revision. Send it as `expectedRevision` in [Update Knowledge Base Settings](/en/api-reference/settings/update-knowledge-base-settings). The other revision fields in this response are not that value. */
+	/** Settings revision. Send it as `expectedRevision` in [Update Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/update-knowledge-base-settings). The other revision fields in this response are not that value. */
 	revision?: number | null;
 };
 
@@ -1755,13 +1755,13 @@ export type DifyKnowledgeBaseSettingsMigration = {
 	error_code?: string | null;
 	/** Flat map of results recorded for the migration. Not needed to follow the migration. `null` when none was recorded. */
 	evaluation_summary?: Record<string, DifyJsonValue> | null;
-	/** Migration ID. Pass it to [Get Settings Migration](/en/api-reference/settings/get-settings-migration). */
+	/** Migration ID. Pass it to [Get Settings Migration](https://docs.dify.ai/en/api-reference/settings/get-settings-migration). */
 	id?: string | null;
 	/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
 	knowledge_space_id?: string | null;
 	/** What the migration rebuilds: - `full-vector-space`: an embedding model change re-embeds every document. - `clone-publication`: any retrieval change reuses the current index. - `full-page-index-summary-outline`: deprecated. Older migrations may still report it; a reasoning model change reports… */
 	rebuild_scope?: string | null;
-	/** Progress of the migration: - `queued`, `running`: in progress. - `succeeded`: the new settings are in effect. - `failed`: stopped. `error_code` says why. Check the models in [Get Knowledge Base Settings](/en/api-reference/settings/get-knowledge-base-settings) before trying the change again. -… */
+	/** Progress of the migration: - `queued`, `running`: in progress. - `succeeded`: the new settings are in effect. - `failed`: stopped. `error_code` says why. Check the models in [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings) before trying… */
 	run_state?: string | null;
 	/** When the migration last changed, ISO 8601. */
 	updated_at?: string | null;
@@ -1778,7 +1778,7 @@ export type DifyKnowledgeBaseSource = {
 	id?: string | null;
 	/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
 	knowledge_space_id?: string | null;
-	/** Completion time of the latest completed sync (`completed` or `zero_results`) or completed import. Set by [List Sources](/en/api-reference/sources/list-sources) only. `null` elsewhere and when the source has never synced. */
+	/** Completion time of the latest completed sync (`completed` or `zero_results`) or completed import. Set by [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources) only. `null` elsewhere and when the source has never synced. */
 	last_synced_at?: string | null;
 	/** Provider settings and server-managed sync or page-selection data. May include provider identifiers and `parameters`; connection-managed settings need not appear here. Credential-like keys are removed. Do not copy the entire object when creating another source. */
 	metadata?: Record<string, DifyJsonValue> | null;
@@ -1786,11 +1786,11 @@ export type DifyKnowledgeBaseSource = {
 	name?: string | null;
 	/** Content scopes required to read this source. An empty list adds no content restriction within the knowledge base. Knowledge base authorization still applies. */
 	permission_scope?: Array<string> | null;
-	/** `active`, `syncing`, `error`, or `disabled`. Most operations return the stored value. [List Sources](/en/api-reference/sources/list-sources) derives it from the latest sync run: - `failed` or `canceled` run: `error` - `completed` or `zero_results` run: `active` - Any live run: `syncing`… */
+	/** `active`, `syncing`, `error`, or `disabled`. Most operations return the stored value. [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources) derives it from the latest sync run: - `failed` or `canceled` run: `error` - `completed` or `zero_results` run: `active` - Any live… */
 	status?: string | null;
-	/** The source's sync schedule. Set by [List Sources](/en/api-reference/sources/list-sources) only. `null` elsewhere and when no schedule exists. Read it on its own with [Get Sync Policy](/en/api-reference/sources/get-sync-policy) and change it with [Update Sync… */
+	/** The source's sync schedule. Set by [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources) only. `null` elsewhere and when no schedule exists. Read it on its own with [Get Sync Policy](https://docs.dify.ai/en/api-reference/sources/get-sync-policy) and change it with [Update… */
 	sync_policy?: DifyKnowledgeBaseSyncPolicy | null;
-	/** The source's active sync or import run (`crawl-import`, `online-document-import`, or `online-drive-import`), or else its latest sync run. [List Sources](/en/api-reference/sources/list-sources) sets it when a run is active or newer than the source. [Update… */
+	/** The source's active sync or import run (`crawl-import`, `online-document-import`, or `online-drive-import`), or else its latest sync run. [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources) sets it when a run is active or newer than the source. [Update… */
 	sync_workflow?: DifyKnowledgeBaseSourceRun | null;
 	/** `web` (website crawl), `connector` (online document or online drive), `upload`, or `object-storage`. For a `connector` source, `metadata.providerKind` is `online-document` or `online-drive`. For a `web` source it is `website`. Dify fills `upload` and `object-storage` sources. */
 	type?: string | null;
@@ -1798,7 +1798,7 @@ export type DifyKnowledgeBaseSource = {
 	updated_at?: string | null;
 	/** Crawl root URL for `web` sources. `connector://<connection_id>` for Dify-created connector sources. */
 	uri?: string | null;
-	/** Source version, increased on every write. Send it as `expectedVersion` on [Update Source](/en/api-reference/sources/update-source), as `expectedRevision` on [Delete Source](/en/api-reference/sources/delete-source), and as `expectedSourceVersion` on [Update Sync… */
+	/** Source version, increased on every write. Send it as `expectedVersion` on [Update Source](https://docs.dify.ai/en/api-reference/sources/update-source), as `expectedRevision` on [Delete Source](https://docs.dify.ai/en/api-reference/sources/delete-source), and as `expectedSourceVersion` on [Update… */
 	version?: number | null;
 };
 
@@ -1813,7 +1813,7 @@ export type DifyKnowledgeBaseSourceConnection = {
 	error_code?: string | null;
 	/** When the connection expires, ISO 8601. `null` for connections Dify manages. */
 	expires_at?: string | null;
-	/** Connection ID. Pass it as `connectionId` to [Create Source](/en/api-reference/sources/create-source). */
+	/** Connection ID. Pass it as `connectionId` to [Create Source](https://docs.dify.ai/en/api-reference/sources/create-source). */
 	id?: string | null;
 	/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
 	knowledge_space_id?: string | null;
@@ -1823,7 +1823,7 @@ export type DifyKnowledgeBaseSourceConnection = {
 	provider_id?: string | null;
 	/** Empty for connections Dify manages. */
 	scopes?: Array<string> | null;
-	/** `provisioning`, `active`, `expired`, `error`, or `revoked`. [Create Source](/en/api-reference/sources/create-source) needs an `active` connection. */
+	/** `provisioning`, `active`, `expired`, `error`, or `revoked`. [Create Source](https://docs.dify.ai/en/api-reference/sources/create-source) needs an `active` connection. */
 	status?: string | null;
 	/** Last change, ISO 8601. */
 	updated_at?: string | null;
@@ -1834,7 +1834,7 @@ export type DifyKnowledgeBaseSourceConnection = {
 export type DifyKnowledgeBaseSourceRun = {
 	/** When the run was canceled. `null` unless `state` is `canceled`. */
 	canceled_at?: string | null;
-	/** Last step the run reached: `queued`, `provider-read`, `preview-staged`, `selection-frozen`, `materialized`, `cleanup-staging`, or `source-committed`. [Retry Source Run](/en/api-reference/source-syncs-and-imports/retry-source-run) starts the run over whatever its checkpoint. */
+	/** Last step the run reached: `queued`, `provider-read`, `preview-staged`, `selection-frozen`, `materialized`, `cleanup-staging`, or `source-committed`. [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) starts the run over whatever its checkpoint. */
 	checkpoint?: string | null;
 	/** When the run ended (`completed`, `zero_results`, `failed`, or `canceled`), ISO 8601. `null` while it runs. */
 	completed_at?: string | null;
@@ -1842,19 +1842,19 @@ export type DifyKnowledgeBaseSourceRun = {
 	created_at?: string | null;
 	/** Provider cursor the run resumes from. `null` when the run has not paged. */
 	cursor?: string | null;
-	/** Times a worker has picked up the run, including after [Retry Source Run](/en/api-reference/source-syncs-and-imports/retry-source-run), which does not reset it. */
+	/** Times a worker has picked up the run, including after [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run), which does not reset it. */
 	execution_attempts?: number | null;
 	/** Error details when `state` is `failed`. `stage` is the run's `checkpoint` at the failure, and `traceId` is the run ID. `null` otherwise. */
 	failure?: DifyKnowledgeBaseErrorDetails | null;
-	/** Run ID. Pass it to [Get Source Run](/en/api-reference/source-syncs-and-imports/get-source-run), [Cancel Source Run](/en/api-reference/source-syncs-and-imports/cancel-source-run), or [Retry Source Run](/en/api-reference/source-syncs-and-imports/retry-source-run). */
+	/** Run ID. Pass it to [Get Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/get-source-run), [Cancel Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/cancel-source-run), or [Retry Source… */
 	id?: string | null;
-	/** What the run does: - `sync`: started by [Sync Source](/en/api-reference/source-syncs-and-imports/sync-source), [Update Source](/en/api-reference/sources/update-source), a schedule, or Dify. - `crawl-preview`: started by [Preview Website… */
+	/** What the run does: - `sync`: started by [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source), [Update Source](https://docs.dify.ai/en/api-reference/sources/update-source), a schedule, or Dify. - `crawl-preview`: started by [Preview Website… */
 	kind?: string | null;
 	/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
 	knowledge_space_id?: string | null;
 	/** `failure.code` when `state` is `failed`. `null` otherwise. */
 	last_error_code?: string | null;
-	/** Limit on `execution_attempts`. Once it is reached, [Retry Source Run](/en/api-reference/source-syncs-and-imports/retry-source-run) answers `409`. */
+	/** Limit on `execution_attempts`. Once it is reached, [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) answers `409`. */
 	max_execution_attempts?: number | null;
 	/** Items finished, including unchanged items a sync checked. */
 	progress_completed?: number | null;
@@ -1862,11 +1862,11 @@ export type DifyKnowledgeBaseSourceRun = {
 	progress_failed?: number | null;
 	/** Always `0` for source runs. */
 	progress_skipped?: number | null;
-	/** Items the run expects to process: the pages or items an import requested, the pages a crawl preview has staged so far, or the source's items once a sync has listed them. `null` until known. While an [Import Website Pages](/en/api-reference/source-syncs-and-imports/import-website-pages) run… */
+	/** Items the run expects to process: the pages or items an import requested, the pages a crawl preview has staged so far, or the source's items once a sync has listed them. `null` until known. While an [Import Website… */
 	progress_total?: number | null;
 	/** Source the run belongs to. */
 	source_id?: string | null;
-	/** Progress of the run. Live states: - `queued`: waiting for a worker - `crawling`: a crawl preview is fetching pages - `preview_ready`: a crawl preview is waiting for [Import Selected Pages](/en/api-reference/source-syncs-and-imports/import-selected-pages) or [Cancel Source… */
+	/** Progress of the run. Live states: - `queued`: waiting for a worker - `crawling`: a crawl preview is fetching pages - `preview_ready`: a crawl preview is waiting for [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages) or [Cancel Source… */
 	state?: string | null;
 	/** Last change, ISO 8601. */
 	updated_at?: string | null;
@@ -1889,7 +1889,7 @@ export type DifyKnowledgeBaseSyncPolicy = {
 	mode?: string | null;
 	/** When the next scheduled sync is due, ISO 8601. `null` when nothing is scheduled. */
 	next_run_at?: string | null;
-	/** Schedule revision. Send it as `expectedRevision` on [Update Sync Policy](/en/api-reference/sources/update-sync-policy). It increases on every update and every time a scheduled sync starts. */
+	/** Schedule revision. Send it as `expectedRevision` on [Update Sync Policy](https://docs.dify.ai/en/api-reference/sources/update-sync-policy). It increases on every update and every time a scheduled sync starts. */
 	revision?: number | null;
 	/** Source the schedule belongs to. */
 	source_id?: string | null;
@@ -1949,7 +1949,7 @@ export type DifyRetrieverResource = {
 		name?: string | null;
 		/** File size in bytes. */
 		size?: number | null;
-		/** Signed preview URL for the image, valid for the time set by the `FILES_ACCESS_TIMEOUT` [environment variable](/en/self-host/deploy/configuration/environments#files_access_timeout) (300 seconds by default). */
+		/** Signed preview URL for the image, valid for the time set by the `FILES_ACCESS_TIMEOUT` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments#files_access_timeout) (300 seconds by default). */
 		source_url?: string | null;
 	}> | null;
 	/** Number of times this chunk was hit. */
@@ -2134,9 +2134,9 @@ export type DifyWebAppSettingsResponse = {
 
 export type DifyWorkflowBlockingResponse = {
 	data?: DifyWorkflowFinishedData | null;
-	/** Task ID for the in-progress execution. Use this with [Stop Workflow Task](/en/api-reference/workflow-runs/stop-workflow-task) to cancel a running workflow. Only valid during execution. */
+	/** Task ID for the in-progress execution. Use this with [Stop Workflow Task](https://docs.dify.ai/en/api-reference/workflow-runs/stop-workflow-task) to cancel a running workflow. Only valid during execution. */
 	task_id?: string | null;
-	/** Persistent identifier for this workflow run record. Use this with [Get Workflow Run Detail](/en/api-reference/workflow-runs/get-workflow-run-detail) to retrieve results after execution. */
+	/** Persistent identifier for this workflow run record. Use this with [Get Workflow Run Detail](https://docs.dify.ai/en/api-reference/workflow-runs/get-workflow-run-detail) to retrieve results after execution. */
 	workflow_run_id?: string | null;
 };
 
@@ -2264,13 +2264,13 @@ export type DifyOperationInputs = {
 		question: string;
 	};
 	'annotations.delete': {
-		/** ID of the annotation to delete. Get annotation IDs from [List Annotations](/en/api-reference/annotations/list-annotations). */
+		/** ID of the annotation to delete. Get annotation IDs from [List Annotations](https://docs.dify.ai/en/api-reference/annotations/list-annotations). */
 		annotation_id: string;
 	};
 	'annotations.getReplyJobStatus': {
-		/** Action type, must match the [Configure Annotation Reply](/en/api-reference/annotations/configure-annotation-reply) call. */
+		/** Action type, must match the [Configure Annotation Reply](https://docs.dify.ai/en/api-reference/annotations/configure-annotation-reply) call. */
 		action: 'enable' | 'disable';
-		/** Job ID returned by [Configure Annotation Reply](/en/api-reference/annotations/configure-annotation-reply). */
+		/** Job ID returned by [Configure Annotation Reply](https://docs.dify.ai/en/api-reference/annotations/configure-annotation-reply). */
 		job_id: string;
 	};
 	'annotations.list': {
@@ -2286,13 +2286,13 @@ export type DifyOperationInputs = {
 		action: 'enable' | 'disable';
 		/** Embedding model used to vectorize annotations for matching (for example, `text-embedding-3-small`). */
 		embedding_model_name: string;
-		/** Embedding model provider (for example, `openai`). Get available providers from [Get Available Models](/en/api-reference/models/get-available-models). */
+		/** Embedding model provider (for example, `openai`). Get available providers from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models). */
 		embedding_provider_name: string;
 		/** Minimum similarity score for an annotation to be considered a match. Higher values require closer matches. */
 		score_threshold: number;
 	};
 	'annotations.update': {
-		/** ID of the annotation to update. Get annotation IDs from [List Annotations](/en/api-reference/annotations/list-annotations). */
+		/** ID of the annotation to update. Get annotation IDs from [List Annotations](https://docs.dify.ai/en/api-reference/annotations/list-annotations). */
 		annotation_id: string;
 		/** New answer text for the annotation. */
 		answer: string;
@@ -2304,88 +2304,88 @@ export type DifyOperationInputs = {
 	'app.getParameters': Record<string, never>;
 	'app.getWebAppSettings': Record<string, never>;
 	'audio.synthesize': {
-		/** ID of the message whose answer to voice. Takes priority over `text` when both are provided. Get message IDs from [List Conversation Messages](/en/api-reference/conversations/list-conversation-messages). */
+		/** ID of the message whose answer to voice. Takes priority over `text` when both are provided. Get message IDs from [List Conversation Messages](https://docs.dify.ai/en/api-reference/conversations/list-conversation-messages). */
 		message_id?: string;
 		/** Accepted for backward compatibility but has no effect. Whether the audio is streamed is determined by the configured TTS provider's output, not by this field. */
 		streaming?: boolean;
 		/** Text to synthesize into speech. */
 		text?: string;
-		/** End-user identifier, defined by your app and unique within it. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user?: string;
-		/** Voice to use for text-to-speech. Available voices depend on the TTS provider configured for this app. Use the `voice` value from [Get App Parameters](/en/api-reference/applications/get-app-parameters) → `text_to_speech.voice` for the default. */
+		/** Voice to use for text-to-speech. Available voices depend on the TTS provider configured for this app. Use the `voice` value from [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters) → `text_to_speech.voice` for the default. */
 		voice?: string;
 	};
 	'audio.transcribe': {
 		/** Audio file to transcribe. Accepted MIME types: `audio/mp3`, `audio/m4a` (also accepted as `audio/x-m4a`), `audio/wav`, `audio/amr`, `audio/mpga`. Other types, including the common `audio/mpeg`, are rejected with `unsupported_audio_type`. Maximum size `30 MB`. */
 		file: FileInput;
-		/** End-user identifier, defined by your app and unique within it. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user?: string;
 	};
 	'chat.getSuggestedQuestions': {
-		/** ID of the message to get suggestions for. Get it from a chat response or [List Conversation Messages](/en/api-reference/conversations/list-conversation-messages). */
+		/** ID of the message to get suggestions for. Get it from a chat response or [List Conversation Messages](https://docs.dify.ai/en/api-reference/conversations/list-conversation-messages). */
 		message_id: string;
-		/** End-user identifier, defined by your app and unique within it. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 	};
 	'chat.send': {
-		/** Auto-generate conversation title. If `false`, use the [Rename Conversation](/en/api-reference/conversations/rename-conversation) API with `auto_generate: true` for async title generation. */
+		/** Auto-generate conversation title. If `false`, use the [Rename Conversation](https://docs.dify.ai/en/api-reference/conversations/rename-conversation) API with `auto_generate: true` for async title generation. */
 		auto_generate_name?: boolean;
-		/** ID of the conversation to continue. Omit it or pass an empty string to start a new conversation; the response returns a `conversation_id` to send with the next message. To resume an earlier conversation, get its ID from [List Conversations](/en/api-reference/conversations/list-conversations). */
+		/** ID of the conversation to continue. Omit it or pass an empty string to start a new conversation; the response returns a `conversation_id` to send with the next message. To resume an earlier conversation, get its ID from [List… */
 		conversation_id?: string;
-		/** Files to attach to the message. For a local file, first upload it via [Upload File](/en/api-reference/files/upload-file), then reference the returned `id` as `upload_file_id` with `transfer_method: local_file`. Agent apps accept file references but do not process their contents. */
+		/** Files to attach to the message. For a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file), then reference the returned `id` as `upload_file_id` with `transfer_method: local_file`. Agent apps accept file references but do not process their contents. */
 		files?: Array<{
 			/** Transfer method: `remote_url` for file URL, `local_file` for uploaded file. */
 			transfer_method: 'remote_url' | 'local_file';
 			/** File type. */
 			type: 'image' | 'document' | 'audio' | 'video' | 'custom';
-			/** Uploaded file ID obtained from the [Upload File](/en/api-reference/files/upload-file) API (required when `transfer_method` is `local_file`). */
+			/** Uploaded file ID obtained from the [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) API (required when `transfer_method` is `local_file`). */
 			upload_file_id?: string;
 			/** File URL (required when `transfer_method` is `remote_url`). */
 			url?: string;
 		}>;
-		/** Values for the app's input variables, keyed by variable name. The expected names and types come from the `user_input_form` field of [Get App Parameters](/en/api-reference/applications/get-app-parameters). When a file or file-list input is omitted or `null`, the app uses the default configured… */
+		/** Values for the app's input variables, keyed by variable name. The expected names and types come from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). When a file or file-list input is omitted or `null`, the app uses the… */
 		inputs: Record<string, DifyJsonValue>;
 		/** The user's message. */
 		query: string;
 		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
 		response_mode?: 'blocking';
-		/** End-user identifier, defined by your app and unique within it. Conversations, messages, and files are visible only to requests carrying the same `user`. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. Conversations, messages, and files are visible only to requests carrying the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 		/** Chatflow apps only. Specify a published workflow version ID to execute. If not provided, the latest published version is used. On Dify Cloud, pinning a version requires a paid plan. */
 		workflow_id?: string;
 	};
 	'chat.stop': {
-		/** Task ID, from the streaming events of [Send Chat Message](/en/api-reference/chat-messages/send-chat-message), or from the `blocking` response of a Chatflow run that paused. */
+		/** Task ID, from the streaming events of [Send Chat Message](https://docs.dify.ai/en/api-reference/chat-messages/send-chat-message), or from the `blocking` response of a Chatflow run that paused. */
 		task_id: string;
-		/** End-user identifier, defined by your app and unique within it. Must match the `user` sent with the original message; if it differs, the stop silently does nothing and still returns success. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. Must match the `user` sent with the original message; if it differs, the stop silently does nothing and still returns success. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 	};
 	'childChunks.create': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. Obtain it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
-		/** Parent chunk ID. Obtain it from [List Chunks](/en/api-reference/chunks/list-chunks). */
+		/** Parent chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). */
 		segment_id: string;
 		/** Child chunk text content. */
 		content: string;
 	};
 	'childChunks.delete': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. Obtain it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
-		/** Parent chunk ID. Obtain it from [List Chunks](/en/api-reference/chunks/list-chunks). */
+		/** Parent chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). */
 		segment_id: string;
 		/** Child chunk ID. */
 		child_chunk_id: string;
 	};
 	'childChunks.list': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. Obtain it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
-		/** Parent chunk ID. Obtain it from [List Chunks](/en/api-reference/chunks/list-chunks). */
+		/** Parent chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). */
 		segment_id: string;
 		/** Page number. */
 		page?: number;
@@ -2395,11 +2395,11 @@ export type DifyOperationInputs = {
 		keyword?: string;
 	};
 	'childChunks.update': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. Obtain it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
-		/** Parent chunk ID. Obtain it from [List Chunks](/en/api-reference/chunks/list-chunks). */
+		/** Parent chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). */
 		segment_id: string;
 		/** Child chunk ID. */
 		child_chunk_id: string;
@@ -2407,31 +2407,31 @@ export type DifyOperationInputs = {
 		content: string;
 	};
 	'completions.create': {
-		/** Files to attach to the request. For a local file, first upload it via [Upload File](/en/api-reference/files/upload-file), then reference the returned `id` as `upload_file_id` with `transfer_method: local_file`. */
+		/** Files to attach to the request. For a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file), then reference the returned `id` as `upload_file_id` with `transfer_method: local_file`. */
 		files?: Array<DifyInputFileObjectInput>;
-		/** Values for the app's input variables, keyed by variable name. The expected names and types come from the `user_input_form` field of [Get App Parameters](/en/api-reference/applications/get-app-parameters). When a file or file-list input is omitted or `null`, the app uses the default configured… */
+		/** Values for the app's input variables, keyed by variable name. The expected names and types come from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). When a file or file-list input is omitted or `null`, the app uses the… */
 		inputs: Record<string, DifyJsonValue>;
 		/** The text to process. Legacy field; newer apps pass this inside `inputs` instead. */
 		query?: string;
 		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
 		response_mode?: 'blocking';
-		/** End-user identifier, defined by your app and unique within it. Messages and files are visible only to requests carrying the same `user`. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. Messages and files are visible only to requests carrying the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 	};
 	'completions.stop': {
-		/** Task ID, from the streaming events of [Send Completion Message](/en/api-reference/completion-messages/send-completion-message). */
+		/** Task ID, from the streaming events of [Send Completion Message](https://docs.dify.ai/en/api-reference/completion-messages/send-completion-message). */
 		task_id: string;
-		/** End-user identifier, defined by your app and unique within it. Must match the `user` sent with the original message; if it differs, the stop silently does nothing and still returns success. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. Must match the `user` sent with the original message; if it differs, the stop silently does nothing and still returns success. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 	};
 	'conversations.delete': {
-		/** ID of the conversation to delete. Get conversation IDs from [List Conversations](/en/api-reference/conversations/list-conversations). */
+		/** ID of the conversation to delete. Get conversation IDs from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). */
 		conversation_id: string;
-		/** End-user identifier, defined by your app and unique within it. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user?: string;
 	};
 	'conversations.list': {
-		/** End-user identifier, defined by your app and unique within it. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user?: string;
 		/** Pagination cursor: the `id` of the last conversation on the current page. Omit to fetch the first page. */
 		last_id?: string;
@@ -2441,9 +2441,9 @@ export type DifyOperationInputs = {
 		sort_by?: 'created_at' | '-created_at' | 'updated_at' | '-updated_at';
 	};
 	'conversations.listVariables': {
-		/** ID of the conversation whose variables to list. Get conversation IDs from [List Conversations](/en/api-reference/conversations/list-conversations). */
+		/** ID of the conversation whose variables to list. Get conversation IDs from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). */
 		conversation_id: string;
-		/** End-user identifier, defined by your app and unique within it. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user?: string;
 		/** Pagination cursor: the `id` of the last variable on the current page. Omit to fetch the first page. */
 		last_id?: string;
@@ -2453,21 +2453,21 @@ export type DifyOperationInputs = {
 		variable_name?: string;
 	};
 	'conversations.rename': {
-		/** ID of the conversation to rename. Get conversation IDs from [List Conversations](/en/api-reference/conversations/list-conversations). */
+		/** ID of the conversation to rename. Get conversation IDs from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). */
 		conversation_id: string;
 		/** Automatically generate the conversation name. When `true`, the `name` field is ignored. */
 		auto_generate?: boolean;
 		/** New conversation name. Required unless `auto_generate` is `true`. */
 		name?: string;
-		/** End-user identifier, defined by your app and unique within it. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user?: string;
 	};
 	'conversations.updateVariable': {
-		/** ID of the conversation that owns the variable. Get conversation IDs from [List Conversations](/en/api-reference/conversations/list-conversations). */
+		/** ID of the conversation that owns the variable. Get conversation IDs from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). */
 		conversation_id: string;
-		/** ID of the variable to update. Get variable IDs from [List Conversation Variables](/en/api-reference/conversations/list-conversation-variables). */
+		/** ID of the variable to update. Get variable IDs from [List Conversation Variables](https://docs.dify.ai/en/api-reference/conversations/list-conversation-variables). */
 		variable_id: string;
-		/** End-user identifier, defined by your app and unique within it. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user?: string;
 		/** The new value for the variable. Must match the variable's expected type. */
 		value: DifyJsonValue;
@@ -2475,23 +2475,23 @@ export type DifyOperationInputs = {
 	'deletionJobs.get': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Deletion job ID: `job.id` from [Delete Document](/en/api-reference/documents-and-chunks/delete-document), [Delete Document File](/en/api-reference/documents-and-chunks/delete-document-file), or [Delete Source](/en/api-reference/sources/delete-source), or the `job.id` of an accepted file in… */
+		/** Deletion job ID: `job.id` from [Delete Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document), [Delete Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document-file), or [Delete… */
 		deletion_job_id: string;
 	};
 	'deletionJobs.getBatch': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Deletion batch ID: `batch_id` from [Delete Document Files in Batch](/en/api-reference/documents-and-chunks/delete-document-files-in-batch). Its `status_url` points here. */
+		/** Deletion batch ID: `batch_id` from [Delete Document Files in Batch](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document-files-in-batch). Its `status_url` points here. */
 		deletion_batch_id: string;
 	};
 	'documentFiles.delete': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Document file ID. From [List Document Files](/en/api-reference/documents-and-chunks/list-document-files). */
+		/** Document file ID. From [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files). */
 		document_file_id: string;
 		/** Repeating the same key and request with the same API key returns the original job with `202`. Reusing the key for a different request, or from another API key, answers `409`. Use printable ASCII characters without leading or trailing whitespace. */
 		idempotencyKey: string;
-		/** The document file's current `version`, from [List Document Files](/en/api-reference/documents-and-chunks/list-document-files) or [Get Document File](/en/api-reference/documents-and-chunks/get-document-file). A document file's `version` is always `1`. Not the revision number from [List Document… */
+		/** The document file's current `version`, from [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files) or [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). A document file's `version` is always `1`. Not… */
 		expectedRevision: number;
 	};
 	'documentFiles.deleteMany': {
@@ -2501,32 +2501,32 @@ export type DifyOperationInputs = {
 		idempotencyKey: string;
 		/** Files to delete. Each `documentId` must appear once. A larger batch answers `400`. The deployment may set a lower cap. */
 		documents: Array<{
-			/** Document file ID. From [List Document Files](/en/api-reference/documents-and-chunks/list-document-files). */
+			/** Document file ID. From [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files). */
 			documentId: string;
-			/** The document file's current `version`, from [List Document Files](/en/api-reference/documents-and-chunks/list-document-files) or [Get Document File](/en/api-reference/documents-and-chunks/get-document-file). A document file's `version` is always `1`. Not the revision number from [List Document… */
+			/** The document file's current `version`, from [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files) or [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). A document file's `version` is always `1`. Not… */
 			expectedRevision: number;
 		}>;
 	};
 	'documentFiles.get': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Document file ID. From [List Document Files](/en/api-reference/documents-and-chunks/list-document-files). */
+		/** Document file ID. From [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files). */
 		document_file_id: string;
 	};
 	'documentFiles.getChunk': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** The document ID, from [List Documents](/en/api-reference/documents-and-chunks/list-documents) or from the address bar of the open document (`/datasets/new/<knowledge base ID>/documents/<document ID>`). */
+		/** The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents) or from the address bar of the open document (`/datasets/new/<knowledge base ID>/documents/<document ID>`). */
 		document_id: string;
-		/** Revision number. From [List Document Revisions](/en/api-reference/documents-and-chunks/list-document-revisions). */
+		/** Revision number. From [List Document Revisions](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-revisions). */
 		revision: number;
-		/** Chunk ID. From [List Chunks](/en/api-reference/documents-and-chunks/list-chunks). */
+		/** Chunk ID. From [List Chunks](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-chunks). */
 		chunk_id: string;
 	};
 	'documentFiles.getOutline': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Document file ID. From [List Document Files](/en/api-reference/documents-and-chunks/list-document-files). */
+		/** Document file ID. From [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files). */
 		document_file_id: string;
 	};
 	'documentFiles.list': {
@@ -2540,9 +2540,9 @@ export type DifyOperationInputs = {
 	'documentFiles.listChunks': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** The document ID, from [List Documents](/en/api-reference/documents-and-chunks/list-documents) or from the address bar of the open document (`/datasets/new/<knowledge base ID>/documents/<document ID>`). */
+		/** The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents) or from the address bar of the open document (`/datasets/new/<knowledge base ID>/documents/<document ID>`). */
 		document_id: string;
-		/** Revision number. From [List Document Revisions](/en/api-reference/documents-and-chunks/list-document-revisions). */
+		/** Revision number. From [List Document Revisions](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-revisions). */
 		revision: number;
 		/** Cursor from the previous page's `next_cursor`. */
 		cursor?: string;
@@ -2554,7 +2554,7 @@ export type DifyOperationInputs = {
 	'documentFiles.listRevisions': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** The document ID, from [List Documents](/en/api-reference/documents-and-chunks/list-documents) or from the address bar of the open document (`/datasets/new/<knowledge base ID>/documents/<document ID>`). */
+		/** The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents) or from the address bar of the open document (`/datasets/new/<knowledge base ID>/documents/<document ID>`). */
 		document_id: string;
 		/** Cursor from the previous page's `next_cursor`. */
 		cursor?: string;
@@ -2572,7 +2572,7 @@ export type DifyOperationInputs = {
 	'documentFiles.resolve': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Document file ID: `id` from [List Document Files](/en/api-reference/documents-and-chunks/list-document-files), or `documentAssetId` in a citation. Must be a UUID. */
+		/** Document file ID: `id` from [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files), or `documentAssetId` in a citation. Must be a UUID. */
 		document_asset_id: string;
 		/** The document file's `version`, or `documentVersion` in a citation. A document file's `version` is always `1`. */
 		document_asset_version: number;
@@ -2580,37 +2580,37 @@ export type DifyOperationInputs = {
 	'documentFiles.updateMetadata': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** The document ID: `id` from [List Documents](/en/api-reference/documents-and-chunks/list-documents) or [Get Document](/en/api-reference/documents-and-chunks/get-document), or `document_id` from [Get Document by File](/en/api-reference/documents-and-chunks/get-document-by-file). Not a document… */
+		/** The document ID: `id` from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents) or [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document), or `document_id` from [Get Document by… */
 		document_file_id: string;
-		/** The document's current `row_version`, from [Get Document](/en/api-reference/documents-and-chunks/get-document) or [List Documents](/en/api-reference/documents-and-chunks/list-documents), or the `row_version` this operation last returned. A newly active revision and enabling or disabling the… */
+		/** The document's current `row_version`, from [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document) or [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents), or the `row_version` this operation last returned. A newly active… */
 		expectedRowVersion: number;
 		/** Keys to merge into `user_metadata`: - A key with a value sets that key. - A key with `null` removes it. - Keys you leave out stay as they are. Each key names a metadata field, in lowercase snake case. The field must already exist: create it in Dify first. The value must match the field's type: a… */
 		patch: Record<string, DifyJsonValue>;
 	};
 	'documents.createFromFile': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** JSON string containing configuration. Accepts the same fields as [Create Document by Text](/en/api-reference/documents/create-document-by-text) (`indexing_technique`, `doc_form`, `doc_language`, `process_rule`, `retrieval_model`, `embedding_model`, `embedding_model_provider`) except `name` and… */
+		/** JSON string containing configuration. Accepts the same fields as [Create Document by Text](https://docs.dify.ai/en/api-reference/documents/create-document-by-text) (`indexing_technique`, `doc_form`, `doc_language`, `process_rule`, `retrieval_model`, `embedding_model`, `embedding_model_provider`)… */
 		data?: string;
-		/** File to upload, capped at 15 MB by default. Self-hosted deployments adjust the limit with the `UPLOAD_FILE_SIZE_LIMIT` [environment variable](/en/self-host/deploy/configuration/environments). On Dify Cloud, Professional and Team plans raise the cap to 50 MB. */
+		/** File to upload, capped at 15 MB by default. Self-hosted deployments adjust the limit with the `UPLOAD_FILE_SIZE_LIMIT` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). On Dify Cloud, Professional and Team plans raise the cap to 50 MB. */
 		file: FileInput;
 	};
 	'documents.createFromText': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** Chunk structure: `text_model` for standard text chunking, `hierarchical_model` for parent-child chunks, `qa_model` for question-answer pairs. Must match the knowledge base's existing chunk structure. When omitted, the knowledge base's existing structure is used, or `text_model` if it doesn't… */
 		doc_form?: 'text_model' | 'hierarchical_model' | 'qa_model';
 		/** Language of the document for processing optimization. */
 		doc_language?: string;
-		/** Embedding model name. Use the `model` field from [Get Available Models](/en/api-reference/models/get-available-models) with `model_type=text-embedding`. */
+		/** Embedding model name. Use the `model` field from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. */
 		embedding_model?: string;
-		/** Embedding model provider. Use the `provider` field from [Get Available Models](/en/api-reference/models/get-available-models) with `model_type=text-embedding`. */
+		/** Embedding model provider. Use the `provider` field from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. */
 		embedding_model_provider?: string;
 		/** Required when adding the first document to a knowledge base. Subsequent documents inherit the knowledge base's indexing technique if omitted. `high_quality` uses embedding models for precise search; `economy` uses keyword-based indexing. */
 		indexing_technique?: 'high_quality' | 'economy';
 		/** Document name. */
 		name: string;
-		/** Original document ID for versioning. Get it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Original document ID for versioning. Get it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		original_document_id?: string;
 		/** Processing rules for chunking. */
 		process_rule?: {
@@ -2642,39 +2642,39 @@ export type DifyOperationInputs = {
 		text: string;
 	};
 	'documents.delete': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. From [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
 	};
 	'documents.download': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. From [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
 	};
 	'documents.downloadZip': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document IDs to include in the archive. Get them from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document IDs to include in the archive. Get them from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_ids: Array<string>;
 	};
 	'documents.get': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. From [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
 		/** `all` returns all fields including metadata. `only` returns only `id`, `doc_type`, and `doc_metadata`. `without` returns all fields except `doc_type` and `doc_metadata`. */
 		metadata?: 'all' | 'only' | 'without';
 	};
 	'documents.getIndexingStatus': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** Batch ID returned when you create or update a document. */
 		batch: string;
 	};
 	'documents.list': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** Page number. Values below `1` are treated as `1`. */
 		page?: number;
@@ -2693,19 +2693,19 @@ export type DifyOperationInputs = {
 			| 'archived';
 	};
 	'documents.update': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. From [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
-		/** JSON string containing configuration. Accepts the same fields as [Create Document by Text](/en/api-reference/documents/create-document-by-text) (`doc_form`, `doc_language`, `process_rule`, `retrieval_model`, `embedding_model`, `embedding_model_provider`) except `name` and `text`. */
+		/** JSON string containing configuration. Accepts the same fields as [Create Document by Text](https://docs.dify.ai/en/api-reference/documents/create-document-by-text) (`doc_form`, `doc_language`, `process_rule`, `retrieval_model`, `embedding_model`, `embedding_model_provider`) except `name` and `text`. */
 		data?: string;
-		/** File to upload, capped at 15 MB by default. Self-hosted deployments adjust the limit with the `UPLOAD_FILE_SIZE_LIMIT` [environment variable](/en/self-host/deploy/configuration/environments). On Dify Cloud, Professional and Team plans raise the cap to 50 MB. */
+		/** File to upload, capped at 15 MB by default. Self-hosted deployments adjust the limit with the `UPLOAD_FILE_SIZE_LIMIT` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). On Dify Cloud, Professional and Team plans raise the cap to 50 MB. */
 		file?: FileInput;
 	};
 	'documents.updateFromText': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. From [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
 		/** Chunk structure: `text_model` for standard text chunking, `hierarchical_model` for parent-child chunks, `qa_model` for question-answer pairs. Must match the knowledge base's existing chunk structure. When omitted, the knowledge base's existing structure is used, or `text_model` if it doesn't… */
 		doc_form?: 'text_model' | 'hierarchical_model' | 'qa_model';
@@ -2743,11 +2743,11 @@ export type DifyOperationInputs = {
 		text?: string;
 	};
 	'documents.updateStatus': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** `enable` activates documents for retrieval, `disable` deactivates them, `archive` moves them to the archive, `un_archive` restores them from the archive. */
 		action: 'enable' | 'disable' | 'archive' | 'un_archive';
-		/** Document IDs to update. Get them from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document IDs to update. Get them from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_ids: Array<string>;
 	};
 	'endUsers.get': {
@@ -2761,13 +2761,13 @@ export type DifyOperationInputs = {
 		limit?: number;
 	};
 	'feedback.submit': {
-		/** ID of the message to give feedback on. Get message IDs from [List Conversation Messages](/en/api-reference/conversations/list-conversation-messages). */
+		/** ID of the message to give feedback on. Get message IDs from [List Conversation Messages](https://docs.dify.ai/en/api-reference/conversations/list-conversation-messages). */
 		message_id: string;
 		/** Optional text feedback providing additional detail. */
 		content?: string;
 		/** Feedback rating. Set to `null` to revoke previously submitted feedback. */
 		rating?: 'like' | 'dislike' | null;
-		/** End-user identifier, defined by your app and unique within it. Must match the `user` that received the message, since feedback is scoped to that end user. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. Must match the `user` that received the message, since feedback is scoped to that end user. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 	};
 	'files.preview': {
@@ -2775,13 +2775,13 @@ export type DifyOperationInputs = {
 		file_id: string;
 		/** When `true`, the file downloads as an attachment instead of rendering inline in the browser. */
 		as_attachment?: boolean;
-		/** End-user identifier, defined by your app and unique within it. It has no effect on file access here, which is scoped by app and message rather than by `user`. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. It has no effect on file access here, which is scoped by app and message rather than by `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user?: string;
 	};
 	'files.upload': {
 		/** The file to upload, as one `multipart/form-data` part. The filename must not contain `/` or `\`. Any extension is accepted unless it is on the deployment's security blacklist (`UPLOAD_FILE_EXTENSION_BLACKLIST`, empty by default). Size limits per category: images 10 MB, audio 50 MB, video 100 MB,… */
 		file: FileInput;
-		/** End-user identifier this upload belongs to, defined by your app and unique within it. Omit it to attribute the upload to the shared `DEFAULT-USER`. Only later requests with the same `user` can reference the file. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier this upload belongs to, defined by your app and unique within it. Omit it to attribute the upload to the shared `DEFAULT-USER`. Only later requests with the same `user` can reference the file. See [End User… */
 		user?: string;
 	};
 	'humanInput.getForm': {
@@ -2791,37 +2791,37 @@ export type DifyOperationInputs = {
 	'humanInput.submitForm': {
 		/** Access token for the paused form, returned in the `human_input_required` event from the Run Workflow or Send Chat Message endpoint in streaming mode. */
 		form_token: string;
-		/** ID of the action button the recipient selected. Must match one of the `id` values from the form's `user_actions` list (returned by [Get Human Input Form](/en/api-reference/human-input/get-human-input-form)). */
+		/** ID of the action button the recipient selected. Must match one of the `id` values from the form's `user_actions` list (returned by [Get Human Input Form](https://docs.dify.ai/en/api-reference/human-input/get-human-input-form)). */
 		action: string;
 		/** Submitted values keyed by each input's `output_variable_name`. Paragraph and select inputs take a string; a `file` input takes one file mapping; a `file-list` input takes an array of file mappings. A file mapping is `{transfer_method: local_file, upload_file_id, type}` or `{transfer_method:… */
 		inputs: Record<string, DifyJsonValue>;
-		/** End-user identifier, defined by your app and unique within it. Service API and web app user IDs are separate, even when identical. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. Service API and web app user IDs are separate, even when identical. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 	};
 	'indexingTasks.cancel': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Indexing task ID, the same in every place it appears: `compilation_job.id` of a `queued` item in the [Re-index Documents](/en/api-reference/documents-and-chunks/re-index-documents) response, `latest_task.id` from [Get Document](/en/api-reference/documents-and-chunks/get-document), `id` from… */
+		/** Indexing task ID, the same in every place it appears: `compilation_job.id` of a `queued` item in the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) response, `latest_task.id` from [Get… */
 		task_id: string;
 	};
 	'indexingTasks.get': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Indexing task ID, the same in every place it appears: `compilation_job.id` of a `queued` item in the [Re-index Documents](/en/api-reference/documents-and-chunks/re-index-documents) response, `latest_task.id` from [Get Document](/en/api-reference/documents-and-chunks/get-document), `id` from… */
+		/** Indexing task ID, the same in every place it appears: `compilation_job.id` of a `queued` item in the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) response, `latest_task.id` from [Get… */
 		task_id: string;
 	};
 	'indexingTasks.getBulk': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Bulk task ID: `bulk_job_id` of the [Re-index Documents](/en/api-reference/documents-and-chunks/re-index-documents) response. [List Background Tasks](/en/api-reference/indexing-tasks/list-background-tasks) also returns it, as the `id` of a `document_bulk` task. The `id` of a `document_delete`… */
+		/** Bulk task ID: `bulk_job_id` of the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) response. [List Background Tasks](https://docs.dify.ai/en/api-reference/indexing-tasks/list-background-tasks) also returns it, as the `id` of a `document_bulk`… */
 		bulk_task_id: string;
 	};
 	'indexingTasks.getForDocument': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** The document ID, from [List Documents](/en/api-reference/documents-and-chunks/list-documents). */
+		/** The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents). */
 		document_id: string;
-		/** Indexing task ID: `latest_task.id` from [Get Document](/en/api-reference/documents-and-chunks/get-document) or [List Documents](/en/api-reference/documents-and-chunks/list-documents), or `id` from [List Document Indexing Tasks](/en/api-reference/indexing-tasks/list-document-indexing-tasks). The… */
+		/** Indexing task ID: `latest_task.id` from [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document) or [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents), or `id` from [List Document Indexing… */
 		task_id: string;
 	};
 	'indexingTasks.listBackground': {
@@ -2837,7 +2837,7 @@ export type DifyOperationInputs = {
 	'indexingTasks.listForDocument': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** The document ID, from [List Documents](/en/api-reference/documents-and-chunks/list-documents). */
+		/** The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents). */
 		document_id: string;
 		/** Cursor from the previous page's `next_cursor`. */
 		cursor?: string;
@@ -2847,13 +2847,13 @@ export type DifyOperationInputs = {
 	'indexingTasks.retry': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Indexing task ID, the same in every place it appears: `compilation_job.id` of a `queued` item in the [Re-index Documents](/en/api-reference/documents-and-chunks/re-index-documents) response, `latest_task.id` from [Get Document](/en/api-reference/documents-and-chunks/get-document), `id` from… */
+		/** Indexing task ID, the same in every place it appears: `compilation_job.id` of a `queued` item in the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) response, `latest_task.id` from [Get… */
 		task_id: string;
 	};
 	'knowledgeBases.create': {
-		/** Description of the knowledge base. Self-hosted deployments adjust the length limit with the `DATASET_DESCRIPTION_MAX_LENGTH` [environment variable](/en/self-host/deploy/configuration/environments). */
+		/** Description of the knowledge base. Self-hosted deployments adjust the length limit with the `DATASET_DESCRIPTION_MAX_LENGTH` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). */
 		description?: string;
-		/** Embedding model name. Use the `model` field from [Get Available Models](/en/api-reference/models/get-available-models) with `model_type=text-embedding`. */
+		/** Embedding model name. Use the `model` field from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. */
 		embedding_model?: string;
 		/** Embedding model provider identifier, formatted as `organization/plugin_name/provider_name` (e.g. `langgenius/openai/openai`). A bare name like `openai` expands to `langgenius/<name>/<name>` and works only for langgenius-published plugins. Get valid values from the `provider` field of [Get… */
 		embedding_model_provider?: string;
@@ -2884,11 +2884,11 @@ export type DifyOperationInputs = {
 		} | null;
 	};
 	'knowledgeBases.delete': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 	};
 	'knowledgeBases.get': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 	};
 	'knowledgeBases.list': {
@@ -2900,11 +2900,11 @@ export type DifyOperationInputs = {
 		keyword?: string;
 		/** Has no effect. The list isn't filtered by knowledge base permission settings. */
 		include_all?: boolean;
-		/** Tag IDs to filter by. Get tag IDs from [List Knowledge Type Tags](/en/api-reference/tags/list-knowledge-tags). */
+		/** Tag IDs to filter by. Get tag IDs from [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). */
 		tag_ids?: Array<string>;
 	};
 	'knowledgeBases.retrieve': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** IDs of uploaded image files to search with, alongside `query`. A single ID that isn't a valid UUID rejects the whole request. */
 		attachment_ids?: Array<string> | null;
@@ -2923,11 +2923,11 @@ export type DifyOperationInputs = {
 		retrieval_model?: DifyRetrievalModelInput;
 	};
 	'knowledgeBases.update': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Description of the knowledge base. Self-hosted deployments adjust the length limit with the `DATASET_DESCRIPTION_MAX_LENGTH` [environment variable](/en/self-host/deploy/configuration/environments). */
+		/** Description of the knowledge base. Self-hosted deployments adjust the length limit with the `DATASET_DESCRIPTION_MAX_LENGTH` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). */
 		description?: string;
-		/** Embedding model name. Use the `model` field from [Get Available Models](/en/api-reference/models/get-available-models) with `model_type=text-embedding`. */
+		/** Embedding model name. Use the `model` field from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. */
 		embedding_model?: string;
 		/** Embedding model provider identifier, formatted as `organization/plugin_name/provider_name` (e.g. `langgenius/openai/openai`). A bare name like `openai` expands to `langgenius/<name>/<name>` and works only for langgenius-published plugins. Get valid values from the `provider` field of [Get… */
 		embedding_model_provider?: string;
@@ -2961,17 +2961,17 @@ export type DifyOperationInputs = {
 	'logicalDocuments.delete': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Document ID. From [List Documents](/en/api-reference/documents-and-chunks/list-documents). To get it from a document file ID, use [Get Document by File](/en/api-reference/documents-and-chunks/get-document-by-file). */
+		/** Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents). To get it from a document file ID, use [Get Document by File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-by-file). */
 		document_id: string;
 		/** Repeating the same key and request with the same API key returns the original job with `202`. Reusing the key for a different request, or from another API key, answers `409`. Use printable ASCII characters without leading or trailing whitespace. */
 		idempotencyKey: string;
-		/** The document's current `row_version`, from [Get Document](/en/api-reference/documents-and-chunks/get-document) or [List Documents](/en/api-reference/documents-and-chunks/list-documents). It can be `0`. Not a revision number such as `active.revision`, and not a document file's `version`. A stale… */
+		/** The document's current `row_version`, from [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document) or [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents). It can be `0`. Not a revision number such as `active.revision`, and… */
 		expectedRevision: number;
 	};
 	'logicalDocuments.get': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** The document ID, from [List Documents](/en/api-reference/documents-and-chunks/list-documents). */
+		/** The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents). */
 		document_id: string;
 	};
 	'logicalDocuments.list': {
@@ -2983,9 +2983,9 @@ export type DifyOperationInputs = {
 		limit?: number;
 	};
 	'messages.list': {
-		/** ID of the conversation to read. Get conversation IDs from [List Conversations](/en/api-reference/conversations/list-conversations). */
+		/** ID of the conversation to read. Get conversation IDs from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). */
 		conversation_id: string;
-		/** End-user identifier, defined by your app and unique within it. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user?: string;
 		/** Pagination cursor: the `id` of the first message on the current page. Pass it to fetch the previous (older) page; omit to fetch the latest messages. */
 		first_id?: string;
@@ -2993,7 +2993,7 @@ export type DifyOperationInputs = {
 		limit?: number;
 	};
 	'metadata.create': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** Name for the metadata field. Must be unique among the knowledge base's fields and at most 255 characters. */
 		name: string;
@@ -3001,43 +3001,43 @@ export type DifyOperationInputs = {
 		type: 'string' | 'number' | 'time';
 	};
 	'metadata.delete': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** ID of the metadata field to delete. See [List Metadata Fields](/en/api-reference/metadata/list-metadata-fields). */
+		/** ID of the metadata field to delete. See [List Metadata Fields](https://docs.dify.ai/en/api-reference/metadata/list-metadata-fields). */
 		metadata_id: string;
 	};
 	'metadata.list': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 	};
 	'metadata.listBuiltIn': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 	};
 	'metadata.toggleBuiltIn': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** `enable` to activate built-in metadata fields, `disable` to deactivate them. */
 		action: 'enable' | 'disable';
 	};
 	'metadata.update': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** ID of the metadata field to rename. See [List Metadata Fields](/en/api-reference/metadata/list-metadata-fields). */
+		/** ID of the metadata field to rename. See [List Metadata Fields](https://docs.dify.ai/en/api-reference/metadata/list-metadata-fields). */
 		metadata_id: string;
 		/** New name for the field. Must be unique among the knowledge base's fields and at most 255 characters. */
 		name: string;
 	};
 	'metadata.updateDocuments': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** Document metadata update operations, one entry per document. */
 		operation_data: Array<{
-			/** ID of the document to update. See [List Documents](/en/api-reference/documents/list-documents). */
+			/** ID of the document to update. See [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 			document_id: string;
 			/** Metadata fields to set on the document. */
 			metadata_list: Array<{
-				/** Metadata field ID. See [List Metadata Fields](/en/api-reference/metadata/list-metadata-fields). */
+				/** Metadata field ID. See [List Metadata Fields](https://docs.dify.ai/en/api-reference/metadata/list-metadata-fields). */
 				id: string;
 				/** Metadata field name. */
 				name: string;
@@ -3059,20 +3059,20 @@ export type DifyOperationInputs = {
 			| 'moderation';
 	};
 	'pipeline.listDatasourcePlugins': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** Whether to read nodes from the published pipeline version rather than the draft. */
 		is_published?: boolean;
 	};
 	'pipeline.run': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 		/** List of datasource objects to process. The expected item structure depends on `datasource_type`. */
 		datasource_info_list: Array<
 			| {
 					/** Document title. Surrounding whitespace is trimmed and anything past 255 characters is cut. Defaults to `"untitled"` when omitted or blank. */
 					name?: string;
-					/** Use the `id` returned by the [Upload Pipeline File](/en/api-reference/knowledge-pipeline/upload-pipeline-file) endpoint. `related_id` is accepted as an alias. */
+					/** Use the `id` returned by the [Upload Pipeline File](https://docs.dify.ai/en/api-reference/knowledge-pipeline/upload-pipeline-file) endpoint. `related_id` is accepted as an alias. */
 					reference: string;
 			  }
 			| {
@@ -3119,17 +3119,17 @@ export type DifyOperationInputs = {
 		is_published: boolean;
 		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
 		response_mode: 'blocking';
-		/** ID of the node to start execution from, from [List Datasource Plugins](/en/api-reference/knowledge-pipeline/list-datasource-plugins). */
+		/** ID of the node to start execution from, from [List Datasource Plugins](https://docs.dify.ai/en/api-reference/knowledge-pipeline/list-datasource-plugins). */
 		start_node_id: string;
 	};
 	'pipeline.uploadFile': {
-		/** The file to upload, as one `multipart/form-data` part. Document files are capped at 15 MB by default. Self-hosted deployments adjust the limit with the `UPLOAD_FILE_SIZE_LIMIT` [environment variable](/en/self-host/deploy/configuration/environments). On Dify Cloud, Professional and Team plans… */
+		/** The file to upload, as one `multipart/form-data` part. Document files are capped at 15 MB by default. Self-hosted deployments adjust the limit with the `UPLOAD_FILE_SIZE_LIMIT` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). On Dify Cloud,… */
 		file: FileInput;
 	};
 	'queryRecords.get': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Query record ID: the `x-query-run-id` response header of [Run Query](/en/api-reference/queries/run-query), or `id` from [List Query Records](/en/api-reference/query-records/list-query-records). */
+		/** Query record ID: the `x-query-run-id` response header of [Run Query](https://docs.dify.ai/en/api-reference/queries/run-query), or `id` from [List Query Records](https://docs.dify.ai/en/api-reference/query-records/list-query-records). */
 		query_record_id: string;
 	};
 	'queryRecords.list': {
@@ -3145,7 +3145,7 @@ export type DifyOperationInputs = {
 	'queryRecords.listConflicts': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Query record ID: the `x-query-run-id` response header of [Run Query](/en/api-reference/queries/run-query), or `id` from [List Query Records](/en/api-reference/query-records/list-query-records). */
+		/** Query record ID: the `x-query-run-id` response header of [Run Query](https://docs.dify.ai/en/api-reference/queries/run-query), or `id` from [List Query Records](https://docs.dify.ai/en/api-reference/query-records/list-query-records). */
 		query_record_id: string;
 		/** Cursor from the previous page's `next_cursor`. Entries are addressed by offset, so `0` starts from the first entry. */
 		cursor?: string;
@@ -3155,7 +3155,7 @@ export type DifyOperationInputs = {
 	'queryRecords.listEvidence': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Query record ID: the `x-query-run-id` response header of [Run Query](/en/api-reference/queries/run-query), or `id` from [List Query Records](/en/api-reference/query-records/list-query-records). */
+		/** Query record ID: the `x-query-run-id` response header of [Run Query](https://docs.dify.ai/en/api-reference/queries/run-query), or `id` from [List Query Records](https://docs.dify.ai/en/api-reference/query-records/list-query-records). */
 		query_record_id: string;
 		/** Cursor from the previous page's `next_cursor`. Entries are addressed by offset, so `0` starts from the first entry. */
 		cursor?: string;
@@ -3165,7 +3165,7 @@ export type DifyOperationInputs = {
 	'queryRecords.listMissing': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Query record ID: the `x-query-run-id` response header of [Run Query](/en/api-reference/queries/run-query), or `id` from [List Query Records](/en/api-reference/query-records/list-query-records). */
+		/** Query record ID: the `x-query-run-id` response header of [Run Query](https://docs.dify.ai/en/api-reference/queries/run-query), or `id` from [List Query Records](https://docs.dify.ai/en/api-reference/query-records/list-query-records). */
 		query_record_id: string;
 		/** Cursor from the previous page's `next_cursor`. Entries are addressed by offset, so `0` starts from the first entry. */
 		cursor?: string;
@@ -3175,7 +3175,7 @@ export type DifyOperationInputs = {
 	'researchTasks.cancel': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Research task ID. From [Create Research Task](/en/api-reference/research-tasks/create-research-task). */
+		/** Research task ID. From [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). */
 		research_task_id: string;
 	};
 	'researchTasks.create': {
@@ -3183,7 +3183,7 @@ export type DifyOperationInputs = {
 		knowledge_base_id: string;
 		/** Optional key that makes creation safe to retry. Use 8 to 255 printable ASCII characters without leading or trailing whitespace; a malformed key answers `400`. Repeating the same key and body with the same API key returns the original task, in its current state, with `202` instead of creating… */
 		idempotencyKey?: string;
-		/** Spend ceiling in USD. Enforced while the task runs, not at creation. The task is accepted even when the [Plan Research Task](/en/api-reference/research-tasks/plan-research-task) estimate exceeds it. Before each model call, the task checks the call's worst-case cost against the budget, and it is… */
+		/** Spend ceiling in USD. Enforced while the task runs, not at creation. The task is accepted even when the [Plan Research Task](https://docs.dify.ai/en/api-reference/research-tasks/plan-research-task) estimate exceeds it. Before each model call, the task checks the call's worst-case cost against… */
 		budgetUsd?: number | null;
 		/** Checked once, at creation, against the plan's estimates. A task whose estimates exceed a limit is rejected with `422`. Omitting `limits` skips these checks. Use `budgetUsd` to bound spending while the task runs. An estimate equal to its limit passes. Size these against the `estimates` from [Plan… */
 		limits?: {
@@ -3198,7 +3198,7 @@ export type DifyOperationInputs = {
 		} | null;
 		/** Free-form object stored with the task and returned as `metadata`. Keys that start with `__knowledgeFs` are reserved and dropped. Include a unique value such as `client_request_id` to recognize the task if the creation response is lost. This helps you find the task. To make a retry return the… */
 		metadata?: Record<string, DifyJsonValue>;
-		/** Retrieval depth: `fast`, `deep`, or `research` (see [Retrieval Depth](/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth)). Omit it to use the knowledge base's default depth, `retrieval.default_mode` in [Get Knowledge Base… */
+		/** Retrieval depth: `fast`, `deep`, or `research` (see [Retrieval Depth](https://docs.dify.ai/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth)). Omit it to use the knowledge base's default depth, `retrieval.default_mode` in [Get Knowledge Base… */
 		mode?: 'fast' | 'deep' | 'research' | null;
 		/** The question. Use a nonblank query. Also limited to 16,384 UTF-8 bytes. */
 		query: string;
@@ -3208,7 +3208,7 @@ export type DifyOperationInputs = {
 	'researchTasks.get': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Research task ID. From [Create Research Task](/en/api-reference/research-tasks/create-research-task). */
+		/** Research task ID. From [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). */
 		research_task_id: string;
 	};
 	'researchTasks.list': {
@@ -3222,7 +3222,7 @@ export type DifyOperationInputs = {
 	'researchTasks.listPartials': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Research task ID. From [Create Research Task](/en/api-reference/research-tasks/create-research-task). */
+		/** Research task ID. From [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). */
 		research_task_id: string;
 		/** Opaque cursor: send the previous page's `next_cursor` unchanged. */
 		cursor?: string;
@@ -3234,7 +3234,7 @@ export type DifyOperationInputs = {
 		knowledge_base_id: string;
 		/** Spend ceiling in USD to compare with the cost estimate. Sets `budget.exceeds_budget` and `budget.remaining_budget_usd` in the response. */
 		budgetUsd?: number | null;
-		/** Retrieval depth: `fast`, `deep`, or `research` (see [Retrieval Depth](/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth)). Omit it to use the knowledge base's default depth, `retrieval.default_mode` in [Get Knowledge Base… */
+		/** Retrieval depth: `fast`, `deep`, or `research` (see [Retrieval Depth](https://docs.dify.ai/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth)). Omit it to use the knowledge base's default depth, `retrieval.default_mode` in [Get Knowledge Base… */
 		mode?: 'fast' | 'deep' | 'research' | null;
 		/** The question. Use a nonblank query. Also limited to 16,384 UTF-8 bytes. */
 		query: string;
@@ -3242,9 +3242,9 @@ export type DifyOperationInputs = {
 		topK?: number | null;
 	};
 	'segments.create': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. Obtain it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
 		/** Array of chunk objects to create. */
 		segments: Array<{
@@ -3259,25 +3259,25 @@ export type DifyOperationInputs = {
 		}>;
 	};
 	'segments.delete': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. Obtain it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
-		/** Chunk ID. Obtain it from [List Chunks](/en/api-reference/chunks/list-chunks). */
+		/** Chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). */
 		segment_id: string;
 	};
 	'segments.get': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. Obtain it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
-		/** Chunk ID. Obtain it from [List Chunks](/en/api-reference/chunks/list-chunks). */
+		/** Chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). */
 		segment_id: string;
 	};
 	'segments.list': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. Obtain it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
 		/** Page number. */
 		page?: number;
@@ -3289,11 +3289,11 @@ export type DifyOperationInputs = {
 		keyword?: string;
 	};
 	'segments.update': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
-		/** Document ID. Obtain it from [List Documents](/en/api-reference/documents/list-documents). */
+		/** Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). */
 		document_id: string;
-		/** Chunk ID. Obtain it from [List Chunks](/en/api-reference/chunks/list-chunks). */
+		/** Chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). */
 		segment_id: string;
 		/** Chunk data to update. */
 		segment: {
@@ -3316,7 +3316,7 @@ export type DifyOperationInputs = {
 	'sourceRuns.cancel': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Run ID: `id` from the response that started the run, or from [List Source Runs](/en/api-reference/source-syncs-and-imports/list-source-runs). */
+		/** Run ID: `id` from the response that started the run, or from [List Source Runs](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-source-runs). */
 		run_id: string;
 		/** Why you canceled the run. */
 		reason?: string;
@@ -3324,23 +3324,23 @@ export type DifyOperationInputs = {
 	'sourceRuns.get': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Run ID, from the response that started the run (`id`), from [Update Source](/en/api-reference/sources/update-source) (`sync_workflow.id`), or from [List Source Runs](/en/api-reference/source-syncs-and-imports/list-source-runs) (`id`). */
+		/** Run ID, from the response that started the run (`id`), from [Update Source](https://docs.dify.ai/en/api-reference/sources/update-source) (`sync_workflow.id`), or from [List Source Runs](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-source-runs) (`id`). */
 		run_id: string;
 	};
 	'sourceRuns.importSelected': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Run ID of a crawl preview whose `state` is `preview_ready`: `id` from [Preview Website Crawl](/en/api-reference/source-syncs-and-imports/preview-website-crawl). */
+		/** Run ID of a crawl preview whose `state` is `preview_ready`: `id` from [Preview Website Crawl](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/preview-website-crawl). */
 		run_id: string;
 		/** Repeating the same key and page set returns the run instead of importing again. Once the run has a selection, any other key or page set answers `409`. Use printable ASCII characters without leading or trailing whitespace. */
 		idempotencyKey: string;
-		/** `page_id` values from [List Crawl Preview Pages](/en/api-reference/source-syncs-and-imports/list-crawl-preview-pages). Duplicates are collapsed. */
+		/** `page_id` values from [List Crawl Preview Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-crawl-preview-pages). Duplicates are collapsed. */
 		pageIds: Array<string>;
 	};
 	'sourceRuns.list': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID from [List Sources](/en/api-reference/sources/list-sources), to list only that source's runs. Must be a UUID. */
+		/** Source ID from [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources), to list only that source's runs. Must be a UUID. */
 		sourceId?: string;
 		/** Cursor from the previous page's `next_cursor`. */
 		cursor?: string;
@@ -3350,7 +3350,7 @@ export type DifyOperationInputs = {
 	'sourceRuns.listPreviewPages': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Run ID of a crawl preview: `id` from [Preview Website Crawl](/en/api-reference/source-syncs-and-imports/preview-website-crawl), [List Source Runs](/en/api-reference/source-syncs-and-imports/list-source-runs), or [Get Source Run](/en/api-reference/source-syncs-and-imports/get-source-run). */
+		/** Run ID of a crawl preview: `id` from [Preview Website Crawl](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/preview-website-crawl), [List Source Runs](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-source-runs), or [Get Source… */
 		run_id: string;
 		/** Cursor from the previous page's `next_cursor`. */
 		cursor?: string;
@@ -3360,13 +3360,13 @@ export type DifyOperationInputs = {
 	'sourceRuns.retry': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Run ID: `id` from the response that started the run, or from [List Source Runs](/en/api-reference/source-syncs-and-imports/list-source-runs). */
+		/** Run ID: `id` from the response that started the run, or from [List Source Runs](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-source-runs). */
 		run_id: string;
 	};
 	'sources.create': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Connection that supplies the credentials the source reads with. It must belong to this knowledge base and be `active`. From `id` of [List Source Connections](/en/api-reference/sources/list-source-connections). */
+		/** Connection that supplies the credentials the source reads with. It must belong to this knowledge base and be `active`. From `id` of [List Source Connections](https://docs.dify.ai/en/api-reference/sources/list-source-connections). */
 		connectionId?: string | null;
 		/** Provider settings and your own non-sensitive metadata. Add a unique `client_request_id` to recognize this source if the creation response is lost. It is returned with the source, but the API does not enforce uniqueness or deduplicate requests. Set `providerKind` to the connection's… */
 		metadata?: Record<string, DifyJsonValue>;
@@ -3384,31 +3384,31 @@ export type DifyOperationInputs = {
 	'sources.delete': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 		/** Repeating the same key and request with the same API key returns the original job with `202`. Reusing the key for a different request, or from another API key, answers `409`. Use printable ASCII characters without leading or trailing whitespace. */
 		idempotencyKey: string;
 		/** `cascade` also deletes the documents the source produced. `keep` keeps them: they are hidden while the deletion job runs and come back when it completes, with `source_id` set to `null` and no longer refreshed. Before deleting with `keep`, save the IDs of files with this `source_id` from [List… */
 		documents?: 'cascade' | 'keep';
-		/** The source's current `version` from [List Sources](/en/api-reference/sources/list-sources) or [Get Source](/en/api-reference/sources/get-source). A stale value answers `409` and nothing changes. */
+		/** The source's current `version` from [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources) or [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source). A stale value answers `409` and nothing changes. */
 		expectedRevision: number;
 	};
 	'sources.get': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 	};
 	'sources.getSyncPolicy': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 	};
 	'sources.importItems': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 		/** Repeating the same key and request from the same API key returns the original run in its current state. Use a new key for each import you start. Reusing the key on this source and `kind` with different `items` returns `409`. Use printable ASCII characters without leading or trailing whitespace. */
 		idempotencyKey: string;
@@ -3416,11 +3416,11 @@ export type DifyOperationInputs = {
 			| Array<{
 					/** The provider's version tag for the page, when you have one. */
 					etag?: string;
-					/** `last_edited_time` of the page in [List Source Pages](/en/api-reference/sources/list-source-pages). */
+					/** `last_edited_time` of the page in [List Source Pages](https://docs.dify.ai/en/api-reference/sources/list-source-pages). */
 					lastEditedTime?: string;
 					/** `page_name` of the page. Becomes the document title. */
 					name?: string;
-					/** `page_id` of the page in [List Source Pages](/en/api-reference/sources/list-source-pages). */
+					/** `page_id` of the page in [List Source Pages](https://docs.dify.ai/en/api-reference/sources/list-source-pages). */
 					pageId: string;
 					/** The item's identity in the source. The source matches its documents by this value, so build it the way Dify does: the compact JSON array `["<workspaceId>","<pageId>"]`. */
 					providerItemId: string;
@@ -3430,11 +3430,11 @@ export type DifyOperationInputs = {
 					workspaceId: string;
 			  }>
 			| Array<{
-					/** `bucket` the file is in, from [List Source Files](/en/api-reference/sources/list-source-files). */
+					/** `bucket` the file is in, from [List Source Files](https://docs.dify.ai/en/api-reference/sources/list-source-files). */
 					bucket?: string;
 					/** The provider's version tag for the file, when you have one. */
 					etag?: string;
-					/** `id` of the file in [List Source Files](/en/api-reference/sources/list-source-files). */
+					/** `id` of the file in [List Source Files](https://docs.dify.ai/en/api-reference/sources/list-source-files). */
 					id: string;
 					/** MIME type of the file. `application/octet-stream` when omitted. */
 					mimeType?: string;
@@ -3449,7 +3449,7 @@ export type DifyOperationInputs = {
 	'sources.importWebsite': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 		/** Repeating the same key and request from the same API key returns the original run in its current state. Use a new key for each import you start. Reusing the key on this source with a different body returns `409`. Use printable ASCII characters without leading or trailing whitespace. */
 		idempotencyKey: string;
@@ -3477,7 +3477,7 @@ export type DifyOperationInputs = {
 	'sources.listFiles': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 		/** Bucket to browse, as named by the provider. Omit it to use the bucket configured on the source. */
 		bucket?: string;
@@ -3491,7 +3491,7 @@ export type DifyOperationInputs = {
 	'sources.listPages': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 		/** The `next_cursor` from the previous response. Treat it as an opaque string. In tree view, send it with the same `view`, `parentId`, and `limit`. */
 		cursor?: string;
@@ -3505,7 +3505,7 @@ export type DifyOperationInputs = {
 	'sources.previewCrawl': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 		/** Repeating the same key for the same source from the same API key returns the original run, in its current state, instead of starting another. Use a new key for each preview you mean to start. Use printable ASCII characters without leading or trailing whitespace. */
 		idempotencyKey: string;
@@ -3513,7 +3513,7 @@ export type DifyOperationInputs = {
 	'sources.sync': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 		/** Repeating the same key for the same source from the same API key returns the original run, in its current state, instead of starting another. Use a new key for each sync you mean to start. Use printable ASCII characters without leading or trailing whitespace. */
 		idempotencyKey: string;
@@ -3521,15 +3521,15 @@ export type DifyOperationInputs = {
 	'sources.testCredentials': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 	};
 	'sources.update': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
-		/** The source's current `version` from [List Sources](/en/api-reference/sources/list-sources) or [Get Source](/en/api-reference/sources/get-source). A stale value answers `409` and nothing changes. Omit it to let the last write win. */
+		/** The source's current `version` from [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources) or [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source). A stale value answers `409` and nothing changes. Omit it to let the last write win. */
 		expectedVersion?: number | null;
 		metadata?:
 			| Record<string, DifyJsonValue>
@@ -3548,15 +3548,15 @@ export type DifyOperationInputs = {
 	'sources.updateSyncPolicy': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Source ID. From [List Sources](/en/api-reference/sources/list-sources). */
+		/** Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). */
 		source_id: string;
 		/** Seconds between scheduled syncs, from 1 hour to 30 days. Required with `mode: custom` and rejected with the other modes. */
 		customIntervalSeconds?: number;
 		/** Whether scheduled syncs run. Must be `false` with `mode: manual`. */
 		enabled: boolean;
-		/** The schedule's current `revision`, from [Get Sync Policy](/en/api-reference/sources/get-sync-policy). Send `0` when the source has no schedule yet. The revision also increases every time a scheduled sync starts, so read it right before updating. A stale value answers `409` and nothing changes. */
+		/** The schedule's current `revision`, from [Get Sync Policy](https://docs.dify.ai/en/api-reference/sources/get-sync-policy). Send `0` when the source has no schedule yet. The revision also increases every time a scheduled sync starts, so read it right before updating. A stale value answers `409`… */
 		expectedRevision: number;
-		/** The source's current `version`, from [Get Source](/en/api-reference/sources/get-source) or [List Sources](/en/api-reference/sources/list-sources). It changes after every [Update Source](/en/api-reference/sources/update-source) call and every completed import, so read it right before updating. A… */
+		/** The source's current `version`, from [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source) or [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). It changes after every [Update Source](https://docs.dify.ai/en/api-reference/sources/update-source) call and… */
 		expectedSourceVersion: number;
 		/** `manual` turns scheduled syncs off, `interval` syncs every 24 hours, and `custom` syncs every `customIntervalSeconds`. */
 		mode: 'manual' | 'interval' | 'custom';
@@ -3568,7 +3568,7 @@ export type DifyOperationInputs = {
 	'spaceSettings.getMigration': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		/** Migration ID: `migration.id` from the `202` response of [Update Knowledge Base Settings](/en/api-reference/settings/update-knowledge-base-settings). No other operation returns it. */
+		/** Migration ID: `migration.id` from the `202` response of [Update Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/update-knowledge-base-settings). No other operation returns it. */
 		migration_id: string;
 	};
 	'spaceSettings.update': {
@@ -3585,13 +3585,13 @@ export type DifyOperationInputs = {
 			  }
 			| null
 			| Record<string, DifyJsonValue>;
-		/** The current `revision` from [Get Knowledge Base Settings](/en/api-reference/settings/get-knowledge-base-settings). A stale value answers `409` and nothing changes. */
+		/** The current `revision` from [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings). A stale value answers `409` and nothing changes. */
 		expectedRevision: number;
 		retrieval?:
 			| {
-					/** Retrieval depth used when a query omits `mode`. See [Retrieval Depth](/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth). */
+					/** Retrieval depth used when a query omits `mode`. See [Retrieval Depth](https://docs.dify.ai/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth). */
 					defaultMode: 'fast' | 'deep' | 'research';
-					/** System reasoning model: used during indexing and by `research` queries. Find the values with [Get Available Models](/en/api-reference/models/get-available-models). */
+					/** System reasoning model: used during indexing and by `research` queries. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models). */
 					reasoningModel: {
 						/** Model name as the provider plugin lists it. */
 						model: string;
@@ -3604,7 +3604,7 @@ export type DifyOperationInputs = {
 					rerank: {
 						/** Whether retrieved chunks are reranked. */
 						enabled: true;
-						/** Rerank model selection. Find the values with [Get Available Models](/en/api-reference/models/get-available-models). */
+						/** Rerank model selection. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models). */
 						model: {
 							/** Model name as the provider plugin lists it. */
 							model: string;
@@ -3630,9 +3630,9 @@ export type DifyOperationInputs = {
 			| Record<string, DifyJsonValue>;
 	};
 	'tags.bind': {
-		/** IDs of the tags to bind. See [List Knowledge Type Tags](/en/api-reference/tags/list-knowledge-tags). Unknown tag IDs are silently ignored. */
+		/** IDs of the tags to bind. See [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). Unknown tag IDs are silently ignored. */
 		tag_ids: Array<string>;
-		/** Knowledge base to bind the tags to. See [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). */
+		/** Knowledge base to bind the tags to. See [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). */
 		target_id: string;
 	};
 	'tags.create': {
@@ -3640,30 +3640,30 @@ export type DifyOperationInputs = {
 		name: string;
 	};
 	'tags.delete': {
-		/** ID of the tag to delete. See [List Knowledge Type Tags](/en/api-reference/tags/list-knowledge-tags). */
+		/** ID of the tag to delete. See [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). */
 		tag_id: string;
 	};
 	'tags.list': Record<string, never>;
 	'tags.listForKnowledgeBase': {
-		/** Knowledge base ID, from [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](/en/api-reference/guides/knowledge#knowledge-base-id). */
+		/** Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). */
 		dataset_id: string;
 	};
 	'tags.unbind': {
 		/** Legacy single-tag form. Normalized into `tag_ids` server-side. Use `tag_ids` for new integrations. */
 		tag_id?: string;
-		/** Tag IDs to unbind. Required unless the legacy `tag_id` is provided. See [List Knowledge Type Tags](/en/api-reference/tags/list-knowledge-tags). */
+		/** Tag IDs to unbind. Required unless the legacy `tag_id` is provided. See [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). */
 		tag_ids?: Array<string>;
-		/** Knowledge base to unbind the tags from. See [List Knowledge Bases](/en/api-reference/knowledge-bases/list-knowledge-bases). */
+		/** Knowledge base to unbind the tags from. See [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). */
 		target_id: string;
 	};
 	'tags.update': {
 		/** New name for the tag. Must be unique within the workspace. */
 		name: string;
-		/** ID of the tag to rename. See [List Knowledge Type Tags](/en/api-reference/tags/list-knowledge-tags). */
+		/** ID of the tag to rename. See [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). */
 		tag_id: string;
 	};
 	'workflows.getRun': {
-		/** Workflow run ID, from the response or streaming events of [Run Workflow](/en/api-reference/workflow-runs/run-workflow), or from message metadata in Chatflow apps. */
+		/** Workflow run ID, from the response or streaming events of [Run Workflow](https://docs.dify.ai/en/api-reference/workflow-runs/run-workflow), or from message metadata in Chatflow apps. */
 		workflow_run_id: string;
 	};
 	'workflows.listLogs': {
@@ -3685,9 +3685,9 @@ export type DifyOperationInputs = {
 		created_by_account?: string;
 	};
 	'workflows.run': {
-		/** File list. Suitable when files need to be combined with text for input, available only when the model supports Vision capability. To attach a local file, first upload it via [Upload File](/en/api-reference/files/upload-file) and use the returned `id` as `upload_file_id` with `transfer_method:… */
+		/** File list. Suitable when files need to be combined with text for input, available only when the model supports Vision capability. To attach a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) and use the returned `id` as `upload_file_id` with… */
 		files?: Array<DifyInputFileObjectInput> | null;
-		/** Key-value pairs for workflow input variables. Discover the variable names and types your app expects from the `user_input_form` field of [Get App Parameters](/en/api-reference/applications/get-app-parameters). File-type variables take an array of file objects with `type`, `transfer_method`, and… */
+		/** Key-value pairs for workflow input variables. Discover the variable names and types your app expects from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). File-type variables take an array of file objects with `type`,… */
 		inputs: Record<
 			string,
 			| string
@@ -3699,15 +3699,15 @@ export type DifyOperationInputs = {
 		>;
 		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
 		response_mode?: 'blocking';
-		/** End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 	};
 	'workflows.runVersion': {
-		/** Published workflow version to run. Returned in the `workflow_id` field of [Run Workflow](/en/api-reference/workflow-runs/run-workflow) responses and [Get Workflow Run Detail](/en/api-reference/workflow-runs/get-workflow-run-detail). Must reference a published version; a draft version ID is… */
+		/** Published workflow version to run. Returned in the `workflow_id` field of [Run Workflow](https://docs.dify.ai/en/api-reference/workflow-runs/run-workflow) responses and [Get Workflow Run Detail](https://docs.dify.ai/en/api-reference/workflow-runs/get-workflow-run-detail). Must reference a… */
 		workflow_id: string;
-		/** File list. Suitable when files need to be combined with text for input, available only when the model supports Vision capability. To attach a local file, first upload it via [Upload File](/en/api-reference/files/upload-file) and use the returned `id` as `upload_file_id` with `transfer_method:… */
+		/** File list. Suitable when files need to be combined with text for input, available only when the model supports Vision capability. To attach a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) and use the returned `id` as `upload_file_id` with… */
 		files?: Array<DifyInputFileObjectInput> | null;
-		/** Key-value pairs for workflow input variables. Discover the variable names and types your app expects from the `user_input_form` field of [Get App Parameters](/en/api-reference/applications/get-app-parameters). File-type variables take an array of file objects with `type`, `transfer_method`, and… */
+		/** Key-value pairs for workflow input variables. Discover the variable names and types your app expects from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). File-type variables take an array of file objects with `type`,… */
 		inputs: Record<
 			string,
 			| string
@@ -3719,13 +3719,13 @@ export type DifyOperationInputs = {
 		>;
 		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
 		response_mode?: 'blocking';
-		/** End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 	};
 	'workflows.stop': {
-		/** Task ID, from the streaming events of [Run Workflow](/en/api-reference/workflow-runs/run-workflow), or from the `blocking` response of a run that paused. */
+		/** Task ID, from the streaming events of [Run Workflow](https://docs.dify.ai/en/api-reference/workflow-runs/run-workflow), or from the `blocking` response of a run that paused. */
 		task_id: string;
-		/** End-user identifier, defined by your app and unique within it. Need not match the `user` that started the run; the stop applies to the task regardless of `user`. See [End User Identity](/en/api-reference/guides/end-user-identity). */
+		/** End-user identifier, defined by your app and unique within it. Need not match the `user` that started the run; the stop applies to the task regardless of `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
 	};
 };
@@ -3836,7 +3836,7 @@ export type DifyOperationOutputs = {
 		next_cursor?: string | null;
 	};
 	'documentFiles.reindex': {
-		/** Bulk task ID. Poll it with [Get Bulk Task](/en/api-reference/indexing-tasks/get-bulk-task). */
+		/** Bulk task ID. Poll it with [Get Bulk Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-bulk-task). */
 		bulk_job_id?: string | null;
 		/** One entry per distinct ID sent, in request order, followed by one entry per selected file when `all` is `true`. IDs that resolve to the same document file share one entry. */
 		items?: Array<{
@@ -3846,7 +3846,7 @@ export type DifyOperationOutputs = {
 			code?: string | null;
 			/** The indexing task. `null` unless `status` is `queued`. */
 			compilation_job?: {
-				/** Indexing task ID. Poll it with [Get Indexing Task](/en/api-reference/indexing-tasks/get-indexing-task). */
+				/** Indexing task ID. Poll it with [Get Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-indexing-task). */
 				id?: string | null;
 				/** Always `queued` at this point. */
 				stage?: string | null;
@@ -3857,16 +3857,16 @@ export type DifyOperationOutputs = {
 			error?: string | null;
 			/** - `queued`: an indexing task was started, and `asset`, `compilation_job`, and `status_url` are set. - `disabled`: the document is disabled, so nothing was queued, and the bulk task counts it as canceled. No operation in this API enables a document. - `not_found`: no readable document file… */
 			status?: string | null;
-			/** Internal path of the task. Informational. Follow the task with [Get Bulk Task](/en/api-reference/indexing-tasks/get-bulk-task) instead. `null` unless `status` is `queued`. */
+			/** Internal path of the task. Informational. Follow the task with [Get Bulk Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-bulk-task) instead. `null` unless `status` is `queued`. */
 			status_url?: string | null;
 		}> | null;
 		/** Number of entries in `items`. */
 		total?: number | null;
 	};
 	'documentFiles.resolve': {
-		/** The document ID. Pass it to [Get Document](/en/api-reference/documents-and-chunks/get-document) or [List Chunks](/en/api-reference/documents-and-chunks/list-chunks). */
+		/** The document ID. Pass it to [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document) or [List Chunks](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-chunks). */
 		document_id?: string | null;
-		/** The revision built from this file version. Pass it with `document_id` to [List Chunks](/en/api-reference/documents-and-chunks/list-chunks). */
+		/** The revision built from this file version. Pass it with `document_id` to [List Chunks](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-chunks). */
 		revision?: number | null;
 	};
 	'documentFiles.updateMetadata': DifyKnowledgeBaseDocument;
@@ -4087,7 +4087,7 @@ export type DifyOperationOutputs = {
 		user_actions?: Array<{
 			/** Visual style of the button. Available values: `primary`, `default`, `accent`, `ghost`. */
 			button_style?: string | null;
-			/** Identifier of the action button. Pass as `action` on [Submit Human Input Form](/en/api-reference/human-input/submit-human-input-form) when the recipient selects this button. */
+			/** Identifier of the action button. Pass as `action` on [Submit Human Input Form](https://docs.dify.ai/en/api-reference/human-input/submit-human-input-form) when the recipient selects this button. */
 			id?: string | null;
 			/** Button label shown to the recipient. */
 			title?: string | null;
@@ -4103,13 +4103,13 @@ export type DifyOperationOutputs = {
 		completed_items?: number | null;
 		/** When the bulk task was created, ISO 8601. */
 		created_at?: string | null;
-		/** IDs of the failed items, as submitted to [Re-index Documents](/en/api-reference/documents-and-chunks/re-index-documents). They are not indexing task IDs. Map them to tasks with the `items` entries you kept from that response. */
+		/** IDs of the failed items, as submitted to [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents). They are not indexing task IDs. Map them to tasks with the `items` entries you kept from that response. */
 		failed_item_ids?: Array<string> | null;
 		/** Items whose task failed. */
 		failed_items?: number | null;
 		/** One entry per failed item. Empty when none failed. */
 		failures?: Array<{
-			/** The item's ID, as submitted to [Re-index Documents](/en/api-reference/documents-and-chunks/re-index-documents). */
+			/** The item's ID, as submitted to [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents). */
 			document_id?: string | null;
 			/** Title of the document. `null` when unknown. */
 			document_title?: string | null;
@@ -4130,7 +4130,7 @@ export type DifyOperationOutputs = {
 		status?: string | null;
 		/** Number of items submitted. */
 		total_items?: number | null;
-		/** `document_reindex` for bulk tasks from this API. `document_upload` and `document_delete` arise only from Dify operations. A deletion over this API answers with a deletion job, which is not a bulk task: follow it with [Get Deletion Job](/en/api-reference/deletion-jobs/get-deletion-job) or [Get… */
+		/** `document_reindex` for bulk tasks from this API. `document_upload` and `document_delete` arise only from Dify operations. A deletion over this API answers with a deletion job, which is not a bulk task: follow it with [Get Deletion… */
 		type?: string | null;
 		/** Latest change across the bulk task and its indexing tasks, ISO 8601. */
 		updated_at?: string | null;
@@ -4392,7 +4392,7 @@ export type DifyOperationOutputs = {
 	'pipeline.listDatasourcePlugins': Array<{
 		/** Credentials available for authenticating with this datasource. */
 		credentials?: Array<{
-			/** Credential ID. Pass this as `credential_id` to [Run Datasource Node](/en/api-reference/knowledge-pipeline/run-datasource-node) or in per-item `credential_id` fields of [Run Pipeline](/en/api-reference/knowledge-pipeline/run-pipeline). */
+			/** Credential ID. Pass this as `credential_id` to [Run Datasource Node](https://docs.dify.ai/en/api-reference/knowledge-pipeline/run-datasource-node) or in per-item `credential_id` fields of [Run Pipeline](https://docs.dify.ai/en/api-reference/knowledge-pipeline/run-pipeline). */
 			id?: string | null;
 			/** Whether this credential is the default for the provider. */
 			is_default?: boolean | null;
@@ -4403,7 +4403,7 @@ export type DifyOperationOutputs = {
 		}> | null;
 		/** Type of datasource. One of `local_file`, `online_document`, `online_drive`, `website_crawl`. */
 		datasource_type?: string | null;
-		/** ID of the datasource node in the pipeline workflow. Pass this as `node_id` to [Run Datasource Node](/en/api-reference/knowledge-pipeline/run-datasource-node), or as `start_node_id` to [Run Pipeline](/en/api-reference/knowledge-pipeline/run-pipeline). */
+		/** ID of the datasource node in the pipeline workflow. Pass this as `node_id` to [Run Datasource Node](https://docs.dify.ai/en/api-reference/knowledge-pipeline/run-datasource-node), or as `start_node_id` to [Run Pipeline](https://docs.dify.ai/en/api-reference/knowledge-pipeline/run-pipeline). */
 		node_id?: string | null;
 		/** ID of the datasource plugin providing this node. */
 		plugin_id?: string | null;
@@ -4481,7 +4481,7 @@ export type DifyOperationOutputs = {
 					items?: Array<{
 						/** Where the chunk comes from. The first is the primary citation. */
 						citations?: Array<{
-							/** Document file ID. To find its document, pass it with `documentVersion` to [Get Document by File](/en/api-reference/documents-and-chunks/get-document-by-file). */
+							/** Document file ID. To find its document, pass it with `documentVersion` to [Get Document by File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-by-file). */
 							documentAssetId?: string | null;
 							/** Document file version. */
 							documentVersion?: number | null;
@@ -4575,7 +4575,7 @@ export type DifyOperationOutputs = {
 			evidence_state?: string | null;
 			/** Highest final relevance score across the run's retrieved chunks, from 0 to 1. `null` when nothing was scored. */
 			final_score?: number | null;
-			/** Query record ID. Equals the `x-query-run-id` response header of the [Run Query](/en/api-reference/queries/run-query) call that produced it. */
+			/** Query record ID. Equals the `x-query-run-id` response header of the [Run Query](https://docs.dify.ai/en/api-reference/queries/run-query) call that produced it. */
 			id?: string | null;
 			/** Retrieval depth of the run: `fast`, `deep`, or `research`. */
 			mode?: string | null;
@@ -4626,7 +4626,7 @@ export type DifyOperationOutputs = {
 			} | null;
 			/** Who produced the record: `service_api` (API key callers, including this API), `workflow` (a workflow node), `agent`, `mcp`, or `retrieval_test` (a Dify retrieval test). */
 			source?: string | null;
-			/** Summaries of the run's recorded steps, in execution order: each step's name, status, and candidate count when available. Call [Get Query Record](/en/api-reference/query-records/get-query-record) with this record's ID for step metadata, including the depth decision and answer summary. */
+			/** Summaries of the run's recorded steps, in execution order: each step's name, status, and candidate count when available. Call [Get Query Record](https://docs.dify.ai/en/api-reference/query-records/get-query-record) with this record's ID for step metadata, including the depth decision and answer… */
 			stages?: Array<{
 				/** Number of candidates the step recorded. Only Dify retrieval tests record it, so it is `null` on every other record. */
 				candidate_count?: number | null;
@@ -4646,7 +4646,7 @@ export type DifyOperationOutputs = {
 	'researchTasks.create': DifyKnowledgeBaseResearchTask;
 	'researchTasks.get': DifyKnowledgeBaseResearchTask;
 	'researchTasks.list': {
-		/** Research tasks, newest first. Each item is the same object as [Get Research Task](/en/api-reference/research-tasks/get-research-task). The answer is not on it. */
+		/** Research tasks, newest first. Each item is the same object as [Get Research Task](https://docs.dify.ai/en/api-reference/research-tasks/get-research-task). The answer is not on it. */
 		data?: Array<DifyKnowledgeBaseResearchTask> | null;
 		/** Cursor for the next page, or `null` on the last page. Send it back as `cursor`. */
 		next_cursor?: string | null;
@@ -4668,7 +4668,7 @@ export type DifyOperationOutputs = {
 					citations?: Array<{
 						/** SHA-256 of the document file the citation points to. Absent when not recorded. */
 						artifactHash?: string | null;
-						/** Document file ID. Read the file's name with [Get Document File](/en/api-reference/documents-and-chunks/get-document-file). To find its document, pass it with `documentVersion` to [Get Document by File](/en/api-reference/documents-and-chunks/get-document-by-file). */
+						/** Document file ID. Read the file's name with [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). To find its document, pass it with `documentVersion` to [Get Document by… */
 						documentAssetId?: string | null;
 						/** The document file's `version` at retrieval time. */
 						documentVersion?: number | null;
@@ -4736,7 +4736,7 @@ export type DifyOperationOutputs = {
 				retrievalQuery?: string | null;
 				/** How well the retrieved chunks support an answer: `partial` (the retrieval checkpoint, before analysis runs), `answerable`, `not-enough-evidence`, `conflict` (sources disagree), or `permission-limited` (permissions kept some chunks out). */
 				state?: string | null;
-				/** ID of the run that produced the bundle, when one was recorded. A research task is not recorded as a query record, so [Get Query Record](/en/api-reference/query-records/get-query-record) does not take this ID. */
+				/** ID of the run that produced the bundle, when one was recorded. A research task is not recorded as a query record, so [Get Query Record](https://docs.dify.ai/en/api-reference/query-records/get-query-record) does not take this ID. */
 				traceId?: string | null;
 			} | null;
 			/** Internal ID of the knowledge base. Not the knowledge base ID in the path. */
@@ -4754,12 +4754,12 @@ export type DifyOperationOutputs = {
 		budget?: {
 			/** The request's `budgetUsd`. `null` when none was sent. */
 			budget_usd?: number | null;
-			/** `true` when `estimates.costUsd.estimated` is above `budgetUsd`. Always `false` without a budget. Advisory only: [Create Research Task](/en/api-reference/research-tasks/create-research-task) still accepts the task and cancels it when its next model call could pass the budget. */
+			/** `true` when `estimates.costUsd.estimated` is above `budgetUsd`. Always `false` without a budget. Advisory only: [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task) still accepts the task and cancels it when its next model call could pass the budget. */
 			exceeds_budget?: boolean | null;
 			/** `budgetUsd` minus the estimated cost. Negative when over budget. `null` without a budget. */
 			remaining_budget_usd?: number | null;
 		} | null;
-		/** Work, cost, and latency estimates for the task. Compare them with the `limits` you intend to send to [Create Research Task](/en/api-reference/research-tasks/create-research-task). */
+		/** Work, cost, and latency estimates for the task. Compare them with the `limits` you intend to send to [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). */
 		estimates?: {
 			/** Estimated share of retrieval served from cache, from `0` to `1`. */
 			cacheHitProbability?: number | null;
@@ -4776,7 +4776,7 @@ export type DifyOperationOutputs = {
 			} | null;
 			/** Estimated model input tokens across all steps. */
 			inputTokens?: number | null;
-			/** Estimated end-to-end duration in milliseconds. Time the first poll of [Get Research Task](/en/api-reference/research-tasks/get-research-task) from `p50`. */
+			/** Estimated end-to-end duration in milliseconds. Time the first poll of [Get Research Task](https://docs.dify.ai/en/api-reference/research-tasks/get-research-task) from `p50`. */
 			latencyMs?: {
 				/** Median estimate. */
 				p50?: number | null;
@@ -4793,7 +4793,7 @@ export type DifyOperationOutputs = {
 			toolCalls?: number | null;
 			/** `inputTokens` plus `outputTokens`. */
 			totalTokens?: number | null;
-			/** Ranges behind the point estimates. [Create Research Task](/en/api-reference/research-tasks/create-research-task) checks the point estimates, not these ranges. */
+			/** Ranges behind the point estimates. [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task) checks the point estimates, not these ranges. */
 			workBounds?: {
 				/** Estimated, minimum, and maximum number of model calls. */
 				modelCalls?: {
@@ -4842,7 +4842,7 @@ export type DifyOperationOutputs = {
 			requested_mode?: string | null;
 			/** Candidates passed to the rerank model. */
 			rerank_candidate_limit?: number | null;
-			/** The depth that would run: `fast`, `deep`, or `research`. Send the same `mode` to [Create Research Task](/en/api-reference/research-tasks/create-research-task). A different depth there checks your `limits` against different estimates. */
+			/** The depth that would run: `fast`, `deep`, or `research`. Send the same `mode` to [Create Research Task](https://docs.dify.ai/en/api-reference/research-tasks/create-research-task). A different depth there checks your `limits` against different estimates. */
 			resolved_mode?: string | null;
 			/** Version of the retrieval strategy that built this plan. */
 			strategy_version?: string | null;
@@ -4917,7 +4917,7 @@ export type DifyOperationOutputs = {
 			description?: string | null;
 			/** Always `null` for crawl previews. */
 			etag?: string | null;
-			/** Page ID. Pass it in `pageIds` to [Import Selected Pages](/en/api-reference/source-syncs-and-imports/import-selected-pages). */
+			/** Page ID. Pass it in `pageIds` to [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages). */
 			page_id?: string | null;
 			/** URL the page was crawled from. */
 			source_url?: string | null;
@@ -5026,7 +5026,7 @@ export type DifyOperationOutputs = {
 				settings?: DifyKnowledgeBaseSettings | null;
 		  }
 		| {
-				/** The migration this change started. Follow it with [Get Settings Migration](/en/api-reference/settings/get-settings-migration). */
+				/** The migration this change started. Follow it with [Get Settings Migration](https://docs.dify.ai/en/api-reference/settings/get-settings-migration). */
 				migration?: DifyKnowledgeBaseSettingsMigration | null;
 				settings?: DifyKnowledgeBaseSettings | null;
 		  };

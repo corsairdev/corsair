@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { difyEndpointMeta } from './endpoints/catalog';
 import { difyOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { dify } from './index';
@@ -19,7 +20,7 @@ function apiError(status: number, method = 'GET', url = '/x'): ApiError {
 	return new ApiError(
 		{ method: method as 'GET', url },
 		{
-			url: `https://example.com${url}`,
+			url: `https://api.dify.ai/v1${url}`,
 			ok: false,
 			status,
 			statusText: 'x',
@@ -109,13 +110,17 @@ describe('error handlers', () => {
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = difyOperations.find((o) => o.method === 'DELETE');
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		// A route that changes data, picked by its risk level, never by its method.
+		const write = difyOperations.find(
+			(o) =>
+				difyEndpointMeta[o.id as keyof typeof difyEndpointMeta]?.riskLevel !==
+				'read',
+		);
+		if (!write) throw new Error('no write route');
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, write.method, write.path),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

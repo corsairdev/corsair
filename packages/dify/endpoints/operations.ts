@@ -3,11 +3,7 @@ import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { DifyRequest } from '../client';
-import {
-	DIFY_UPLOAD_MAX_BYTES,
-	makeDifyHeaderPagedRequest,
-	makeDifyRequest,
-} from '../client';
+import { DIFY_UPLOAD_MAX_BYTES, makeDifyRequest } from '../client';
 import type { DifyContext } from '../index';
 import type { DifyOperationDefinition } from './manifest';
 import {
@@ -171,7 +167,7 @@ const EXTENSIONS: Record<string, string> = {
 
 /**
  * What to call a downloaded file, from the operation and the content type:
- * `dify-sessions-downloads-list.zip`.
+ * `dify-audio-synthesize.pdf`.
  */
 export function fileNameFor(id: string, contentType?: string | null): string {
 	const what = id
@@ -269,29 +265,6 @@ export function encodeSlashPath(value: string): string {
 	return segments.map(encodeURIComponent).join('/');
 }
 
-/** The longest next-page token passed back; anything longer is not one. */
-const MAX_CURSOR_LENGTH = 8192;
-
-/**
- * The next-page token from a paging header: null when the header is missing
- * or blank (the last page). A value with spaces or non-ASCII characters, or
- * one too long to be a token, is an error rather than a last page, so a
- * broken header never reads as "no more events".
- */
-export function nextCursorFrom(
-	id: string,
-	header: string,
-	raw: string | null,
-): string | null {
-	if (raw === null) return null;
-	const value = raw.trim();
-	if (value.length === 0) return null;
-	if (value.length > MAX_CURSOR_LENGTH || !/^[\x21-\x7E]+$/.test(value)) {
-		throw new Error(`Dify ${id} sent a ${header} header that is not a token`);
-	}
-	return value;
-}
-
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -369,7 +342,6 @@ export function createDifyOperation<Id extends DifyOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
@@ -383,21 +355,6 @@ export function createDifyOperation<Id extends DifyOperationId>(
 			request.body = operation.bodyField ? rawBody : body;
 		} else if (operation.request === 'multipart') {
 			request.body = await buildForm(operation, valid, wire);
-		} else if (operation.request === 'form') {
-			const form = new URLSearchParams();
-			for (const [name, value] of Object.entries(body)) {
-				if (value === null) continue;
-				form.append(
-					name,
-					typeof value === 'object' ? JSON.stringify(value) : String(value),
-				);
-			}
-			request.body = form.toString();
-			request.mediaType = 'application/x-www-form-urlencoded';
-		} else if (operation.request === 'binary') {
-			const resolved = await bytesOf(rawBody, operation.maxUploadBytes);
-			request.body = resolved.file;
-			request.mediaType = operation.bodyMediaType;
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
@@ -412,25 +369,6 @@ export function createDifyOperation<Id extends DifyOperationId>(
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
 			});
-		} else if (operation.response === 'text') {
-			request.responseType = 'binary';
-			request.headers = {
-				Accept: 'text/plain, text/markdown, */*',
-				...headers,
-			};
-			const binary = await makeDifyRequest(ctx, request);
-			if (!isBinaryResponse(binary)) throw new Error('Dify returned no body');
-			// A text route answers text; an HTML page is a proxy or login page.
-			const type = (binary.contentType ?? '').toLowerCase();
-			if (!type.startsWith('text/') || type.startsWith('text/html')) {
-				throw new Error(
-					`Dify ${id} answered with ${type || 'no content type'}, not text`,
-				);
-			}
-			response = {
-				text: new TextDecoder().decode(binary.bytes),
-				contentType: binary.contentType ?? null,
-			};
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: JSON is fine, but bytes that aren't JSON point at
@@ -438,17 +376,6 @@ export function createDifyOperation<Id extends DifyOperationId>(
 			// counting as a success.
 			decodeMaybeEmpty(id, await makeDifyRequest(ctx, request));
 			response = { success: true };
-		} else if (operation.headerCursor) {
-			const paging = operation.headerCursor;
-			const page = await makeDifyHeaderPagedRequest(
-				ctx,
-				request,
-				paging.header,
-			);
-			response = {
-				[paging.items]: page.body,
-				nextCursor: nextCursorFrom(id, paging.header, page.header),
-			};
 		} else {
 			let result = await makeDifyRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a

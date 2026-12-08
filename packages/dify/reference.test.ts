@@ -1,6 +1,7 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { DIFY_API_BASE, resolveDifyBaseUrl } from './client';
+import { errorHandlers } from './error-handlers';
 import { dify } from './index';
 
 jest.mock('corsair/core', () => ({
@@ -192,6 +193,34 @@ it('keeps Dify’s error message and status', async () => {
 	expect(error).toBeInstanceOf(ApiError);
 	expect((error as ApiError).status).toBe(404);
 	expect((error as ApiError).message).toContain('Dataset not found.');
+});
+
+// Live 12-08, Sandbox plan: the knowledge base request limit came back as this
+// documented 403 ("forbidden" example on List Documents), not as a 429.
+it('reads the knowledge base request limit (403) as a rate limit, not an auth error', async () => {
+	expectCall(
+		'GET',
+		'https://api.dify.ai/v1/datasets?page=1&limit=20',
+		Response.json(
+			{
+				code: 'forbidden',
+				message:
+					'Sorry, you have reached the knowledge base request rate limit of your subscription.',
+				status: 403,
+			},
+			{ status: 403 },
+		),
+	);
+	const error = (await api.knowledgeBases
+		.list({ page: 1, limit: 20 })
+		.catch((caught: unknown) => caught)) as ApiError;
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error.status).toBe(403);
+	expect(error.message).toContain('knowledge base request rate limit');
+	expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+	await expect(errorHandlers.RATE_LIMIT_ERROR.handler()).resolves.toEqual({
+		maxRetries: 0,
+	});
 });
 
 // https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source (202 "success")

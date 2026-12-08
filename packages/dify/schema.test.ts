@@ -145,6 +145,25 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
+	it('marks every non-GET route other than the read POSTs as a change', () => {
+		// Routes that only read although they are not a GET (a search sent as POST).
+		const readPosts = [
+			'documents.downloadZip',
+			'knowledgeBases.retrieve',
+			'researchTasks.plan',
+			'sources.testCredentials',
+		];
+		const wrong = difyOperations
+			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
+			.filter(
+				(o) =>
+					difyEndpointMeta[o.id as keyof typeof difyEndpointMeta].riskLevel ===
+					'read',
+			)
+			.map((o) => o.id);
+		expect(wrong).toEqual([]);
+	});
+
 	it('marks every GET read', () => {
 		const wrong = difyOperations
 			.filter((o) => o.method === 'GET')

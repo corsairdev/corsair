@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 import { difyEndpointMeta } from './endpoints/catalog';
 import { difyOperations } from './endpoints/manifest';
 
-// Dify returns HTTP 429 when a rate limit is exceeded.
+// Dify documents 429 `too_many_requests` (too many concurrent requests for one app) and `rate_limit_error` (the Dify Cloud workflow execution quota), which core retries. Dify Cloud's plans also cap knowledge base requests per minute and answer the cap with a 403 (seen live on Sandbox), read here as a rate limit.
 // The status is the signal; the message text is a fallback for an error that
 // lost it.
 function text(error: Error): string {
@@ -36,13 +36,16 @@ export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
 			const code = status(error);
-			if (code !== undefined) return code === 429;
 			const msg = text(error);
+			// Dify Cloud answers its per-plan knowledge base request limit with a
+			// 403 ("...knowledge base request rate limit of your subscription").
+			if (code === 403 && msg.includes('rate limit')) return true;
+			if (code !== undefined) return code === 429;
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried this 429 (three times, honouring
-		// Retry-After) before it reaches a handler. Retrying the endpoint again
-		// would multiply the attempts.
+		// Core's request() has already retried a 429 (three times, honouring
+		// Retry-After) before it reaches a handler, and the 403 limit is per
+		// minute, so a retry seconds later fails the same way.
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {
@@ -87,8 +90,8 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
-		// Dify documents no idempotency keys.
+		// Only reads are retried: a write may already have happened. The
+		// knowledge-fs writes that take an idempotency key are left to the caller.
 		handler: async (error: Error) =>
 			isRead(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }

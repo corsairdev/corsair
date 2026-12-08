@@ -30,7 +30,7 @@ export type DifyPluginOptions = {
 	key?: string;
 	/**
 	 * Dify API base URL for the default tenant, such as a self-hosted server
-	 * (`https://dify.example.com/v1`) or a proxy. Other accounts use the
+	 * (`https://dify.acme-support.dev/v1`) or a proxy. Other accounts use the
 	 * `base_url` stored with their key, else Dify Cloud.
 	 */
 	baseUrl?: string;
@@ -43,7 +43,7 @@ export type DifyPluginOptions = {
  * One API key per connected account, sent in the `Authorization` header.
  * Declaring `account: ['base_url']` generates `ctx.keys.get_base_url()`: an
  * account on a self-hosted Dify stores its API base there (for example
- * `https://dify.example.com/v1`); left empty, calls go to Dify Cloud.
+ * `https://dify.acme-support.dev/v1`); left empty, calls go to Dify Cloud.
  */
 export const difyAuthConfig = {
 	api_key: {
