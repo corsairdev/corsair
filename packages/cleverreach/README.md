@@ -111,7 +111,7 @@ pnpm add @corsair-dev/cleverreach
 | `receivers.getTags` | `cleverreach.api.receivers.getTags` | `read` | Lists the tags set on a receiver (by ID or email). |
 | `receivers.insertMany` | `cleverreach.api.receivers.insertMany` | `destructive` | Adds several receivers to a group in one call and returns each one's ID and status. New receivers without `activated` or `deactivated` are active at once. |
 | `receivers.list` | `cleverreach.api.receivers.list` | `read` | Lists a group's receivers. `type` picks all, active, inactive or bounced ones; `detail` adds events (1), orders (2) or tags (4), combined bitwise; pages with `pagesize` (up to 5,000) and zero-based `page`, or `last_id` for keyset paging. |
-| `receivers.listBounced` | `cleverreach.api.receivers.listBounced` | `read` | Lists receivers whose mail bounced, across groups. On 12-08 a new account with no bounces got 500 `Internal Server Error` here; bounces.list worked. |
+| `receivers.listBounced` | `cleverreach.api.receivers.listBounced` | `read` | Lists receivers whose mail bounced, across groups. On 12-08 a new account with no bounces got 500 `Internal Server Error` here once and an empty list on later calls. |
 | `receivers.listByPost` | `cleverreach.api.receivers.listByPost` | `read` | Lists a group's receivers like receivers.list but takes the filters as JSON, for long `email_list` or `id_list` filters that don't fit a URL. |
 | `receivers.listEvents` | `cleverreach.api.receivers.listEvents` | `read` | Lists a receiver's events (log entries such as custom events you added), each with its time, type, value and mailing. |
 | `receivers.listEventsInGroup` | `cleverreach.api.receivers.listEventsInGroup` | `read` | Lists a receiver's events in one group. |

@@ -893,7 +893,7 @@ export const cleverreachEndpointMeta = {
 	'receivers.listBounced': {
 		riskLevel: 'read',
 		description:
-			'Lists receivers whose mail bounced, across groups. On 12-08 a new account with no bounces got 500 `Internal Server Error` here; bounces.list worked.',
+			'Lists receivers whose mail bounced, across groups. On 12-08 a new account with no bounces got 500 `Internal Server Error` here once and an empty list on later calls.',
 	},
 	'receivers.listByPost': {
 		riskLevel: 'read',
