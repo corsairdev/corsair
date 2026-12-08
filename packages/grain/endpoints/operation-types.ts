@@ -69,7 +69,7 @@ export type GrainOperationInputs = {
 		duration: number;
 		/** Title of the clip */
 		text?: string;
-		/** User who owns the clip. Obtained through List Users */
+		/** Owner ID. Required for workspace access tokens. */
 		user_id?: string;
 	};
 	'clips.delete': {
@@ -141,7 +141,7 @@ export type GrainOperationInputs = {
 		/** Title of the playlist */
 		title: string;
 		share_state?: 'public' | 'workspace' | 'restricted';
-		/** User who owns the playlist. Obtained through List Users */
+		/** Owner ID. Required for workspace access tokens. */
 		user_id?: string;
 	};
 	'playlists.delete': {
@@ -233,8 +233,18 @@ export type GrainOperationInputs = {
 		/** Upload Include */
 		include?: Record<string, GrainJsonValue>;
 		/** Upload Attributes Input */
-		attributes?: Record<string, GrainJsonValue>;
-	};
+	} & (
+		| {
+				media_type: 'video' | 'audio';
+				attributes?: Record<string, GrainJsonValue>;
+		  }
+		| {
+				media_type: 'transcript';
+				attributes: Record<string, GrainJsonValue> & {
+					transcript: { language?: string; segments: GrainJsonValue[] };
+				};
+		  }
+	);
 	'uploads.get': {
 		upload_id: string;
 		/** Upload Include */
@@ -326,7 +336,7 @@ export type GrainOperationOutputs = {
 			title?: string | null;
 			start_datetime?: string | null;
 		}> | null;
-		cursor?: GrainJsonValue | null;
+		cursor?: string | null;
 	};
 	'playlistRecordings.remove': {
 		success?: boolean | null;
@@ -365,7 +375,7 @@ export type GrainOperationOutputs = {
 			share_state?: string | null;
 			created_datetime?: string | null;
 		}> | null;
-		cursor?: GrainJsonValue | null;
+		cursor?: string | null;
 	};
 	'playlists.update': {
 		id?: string | null;
@@ -491,7 +501,7 @@ export type GrainOperationOutputs = {
 			last_edited_datetime?: string | null;
 			tags?: Array<string> | null;
 		}> | null;
-		cursor?: GrainJsonValue | null;
+		cursor?: string | null;
 	};
 	'teams.list': {
 		teams?: Array<{
@@ -565,6 +575,13 @@ export type GrainOperationOutputs = {
 		media?: {
 			status?: string | null;
 			expires_at?: string | null;
+			upload?: {
+				url?: string | null;
+				expires_at?: string | null;
+				headers?: { [key: string]: string } | null;
+				max_duration_sec?: number | null;
+				max_upload_bytes?: number | null;
+			} | null;
 		} | null;
 	};
 	'uploads.list': {
@@ -578,7 +595,7 @@ export type GrainOperationOutputs = {
 			created_datetime?: string | null;
 			updated_datetime?: string | null;
 		}> | null;
-		cursor?: GrainJsonValue | null;
+		cursor?: string | null;
 	};
 	'uploads.promote': {
 		id?: string | null;

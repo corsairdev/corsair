@@ -225,3 +225,21 @@ it('maps the provider’s unauthorized status to an auth error', async () => {
 		'https://api.grain.com/_/public-api/v2/token-info',
 	);
 });
+
+it('checks media types and rejects an empty recording', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { headers: { 'content-type': 'video/mp4' } }),
+		)
+		.mockResolvedValueOnce(
+			new Response('{"error":"missing"}', {
+				headers: { 'content-type': 'application/octet-stream' },
+			}),
+		);
+	const download = createGrainOperation('recordings.download');
+	const input = { recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000' };
+	await expect(download(context, input)).rejects.toThrow();
+	await expect(download(context, input)).rejects.toThrow();
+	expect(fetch).toHaveBeenCalledTimes(2);
+});

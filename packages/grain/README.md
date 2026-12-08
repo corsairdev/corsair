@@ -19,7 +19,7 @@ pnpm add @corsair-dev/grain
 | `hooks.delete` | `grain.api.hooks.delete` | `destructive` | Delete Hook through the Grain API. |
 | `hooks.list` | `grain.api.hooks.list` | `read` | List Hooks through the Grain API. |
 | `meetingTypes.list` | `grain.api.meetingTypes.list` | `read` | List Meeting Types through the Grain API. |
-| `playlistRecordings.add` | `grain.api.playlistRecordings.add` | `write` | Adding a recording to a public or workspace playlist widens the recording's link access to match the playlist.With a workspace scope token, the recording must be one the playlist's owner can access. |
+| `playlistRecordings.add` | `grain.api.playlistRecordings.add` | `destructive` | Adding a recording to a public or workspace playlist widens the recording's link access to match the playlist.With a workspace scope token, the recording must be one the playlist's owner can access. |
 | `playlistRecordings.list` | `grain.api.playlistRecordings.list` | `read` | List Playlist Recordings through the Grain API. |
 | `playlistRecordings.remove` | `grain.api.playlistRecordings.remove` | `destructive` | Remove a Recording from a Playlist through the Grain API. |
 | `playlists.create` | `grain.api.playlists.create` | `destructive` | Create Playlist through the Grain API. |

@@ -160,7 +160,7 @@ export const grainEndpointMeta = {
 		description: 'List Meeting Types through the Grain API.',
 	},
 	'playlistRecordings.add': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Adding a recording to a public or workspace playlist widens the recording's link access to match the playlist.With a workspace scope token, the recording must be one the playlist's owner can access.",
 	},

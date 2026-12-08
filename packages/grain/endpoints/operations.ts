@@ -214,29 +214,14 @@ export function isUsableFile(
 	bytes: Uint8Array,
 	contentType: string | null | undefined,
 ): boolean {
-	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
-	if (type.includes('html')) return false;
-	// A documented file type is the file, whatever its bytes look like (an
-	// HTML report downloaded as application/octet-stream). Only a body
-	// without a documented type is sniffed for a proxy or login page.
-	if (
-		bytes.byteLength > 0 &&
-		(operation.fileTypes ?? []).some((t) => t.toLowerCase() === type)
-	) {
-		return true;
-	}
-	// An empty file is a file when it comes back with a type the route
-	// documents; an empty body without one is a proxy or a dropped answer.
-	if (bytes.byteLength === 0) {
-		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
-		);
-	}
-	const head = new TextDecoder()
-		.decode(bytes.subarray(0, 1024))
-		.replace(/^[\s﻿]+/, '');
-	return !/^<(!doctype html|html)/i.test(head);
+	if (bytes.byteLength === 0) return false;
+	const type = contentType?.split(';')[0]?.trim().toLowerCase();
+	if (type === 'video/mp4') return true;
+	return (
+		(!type || type === 'application/octet-stream') &&
+		bytes.length >= 12 &&
+		new TextDecoder().decode(bytes.subarray(4, 8)) === 'ftyp'
+	);
 }
 
 // `unknown` because the value came from core's binary transport.

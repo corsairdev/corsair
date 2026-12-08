@@ -46,7 +46,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 function patternOf(value: unknown): RegExp | undefined {
 	if (typeof value !== 'string') return undefined;
 	try {
-		return new RegExp(value);
+		return new RegExp(value, 'u');
 	} catch {
 		return undefined;
 	}
@@ -486,6 +486,26 @@ export function getGrainInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		if (id === 'uploads.create') {
+			schema = schema.refine(
+				(input) => {
+					if (input.media_type !== 'transcript') return true;
+					const attributes = input.attributes;
+					const transcript = isRecord(attributes)
+						? attributes.transcript
+						: undefined;
+					return (
+						isRecord(transcript) &&
+						Array.isArray(transcript.segments) &&
+						transcript.segments.length > 0
+					);
+				},
+				{
+					path: ['attributes', 'transcript'],
+					message: 'A transcript upload requires transcript entries',
+				},
+			);
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;
