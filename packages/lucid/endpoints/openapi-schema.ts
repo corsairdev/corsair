@@ -494,6 +494,18 @@ export function getLucidInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		if (id === 'documents.create') {
+			schema = schema.refine(
+				(value) =>
+					!isRecord(value) ||
+					value.content === undefined ||
+					value.extensionBootstrapData === undefined,
+				{
+					path: ['content'],
+					message: 'Provide content or extensionBootstrapData, or omit both',
+				},
+			);
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;

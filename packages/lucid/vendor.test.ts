@@ -236,3 +236,37 @@ it('removes echoed diagram coordinates from error text and structured data', asy
 	});
 	expect(JSON.stringify(error)).not.toMatch(/123\.25|137\.125/);
 });
+
+it('rejects a continuation link with no page token', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json([], {
+			headers: {
+				Link: '<https://api.lucid.co/documents/search?pageToken=>; rel="next"',
+			},
+		}),
+	);
+	await expect(
+		createLucidOperation('documents.search')(ctx, { keywords: 'Planning' }),
+	).rejects.toThrow(/invalid next Link/);
+});
+
+it('rejects data-backed generators during document content replacement', () => {
+	const page = { id: 'network', title: 'Network' };
+	const content = {
+		version: 1,
+		pages: [{ ...page, dataBackedShapes: [{ type: 'assistedLayout' }] }],
+	};
+	const replacement = getLucidInputSchema('documents.replaceContent');
+	expect(
+		replacement.safeParse({
+			documentId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+			content,
+		}).success,
+	).toBe(false);
+	expect(
+		replacement.safeParse({
+			documentId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+			content: { version: 1, pages: [page] },
+		}).success,
+	).toBe(true);
+});

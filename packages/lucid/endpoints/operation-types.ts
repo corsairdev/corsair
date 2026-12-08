@@ -314,6 +314,38 @@ export type LucidGoogleCloudDataSourceIdInput = string;
 /** Unique identifier for an asynchronous job */
 export type LucidJobReferenceIdInput = string;
 
+/** Defines the content of a document using the Lucid Standard Import format, including pages, shapes, and lines. Mutually exclusive with `extensionBootstrapData`. */
+export type LucidLucidReplacementContentInput = {
+	/** The version of the Lucid Standard Import format. */
+	version: 1;
+	/** List of pages to create in the document. At least one page is required. */
+	pages: Array<LucidLucidReplacementPageInput>;
+	/** List of data collections to associate with the document. */
+	collections?: Array<LucidLucidStandardImportCollectionInput>;
+	documentSettings?: LucidLucidStandardImportDocumentSettingsInput;
+};
+
+/** A page definition within a Lucid Standard Import document. */
+export type LucidLucidReplacementPageInput = {
+	/** Unique identifier for the page within the import. */
+	id: string;
+	/** The title of the page. */
+	title: string;
+	/** List of shapes to place on the page. */
+	shapes?: Array<LucidLucidStandardImportShapeInput>;
+	/** List of lines to place on the page. */
+	lines?: Array<LucidLucidStandardImportLineInput>;
+	/** List of groups to create on the page. */
+	groups?: Array<LucidLucidStandardImportGroupInput>;
+	/** List of layers to create on the page. */
+	layers?: Array<LucidLucidStandardImportLayerInput>;
+	/** Custom key-value data to attach to the page. */
+	customData?: Array<LucidLucidStandardImportCustomPageDatumInput>;
+	/** Replacement accepts only static shapes. */
+	dataBackedShapes?: [];
+	settings?: LucidLucidStandardImportPageSettingsInput;
+};
+
 /** An interactive action attached to a shape. The `type` field determines the action kind. */
 export type LucidLucidStandardImportActionInput =
 	| LucidLucidStandardImportUrlActionInput
@@ -324,14 +356,13 @@ export type LucidLucidStandardImportActionInput =
 	| LucidLucidStandardImportHideLayerActionInput;
 
 /** A data collection to associate with the document. Exactly one of `dataSource` or `values` must be provided — providing both or neither is an error. */
-export type LucidLucidStandardImportCollectionInput = {
-	/** Unique identifier for the collection. */
-	id: string;
-	/** The data source this collection belongs to. */
-	dataSource?: string;
-	/** Inline JSON data for the collection. Each element is an object whose keys become the column headers and whose values become the row data. */
-	values?: Array<Record<string, LucidJsonValue>>;
-};
+export type LucidLucidStandardImportCollectionInput =
+	| { id: string; dataSource: string; values?: never }
+	| {
+			id: string;
+			dataSource?: never;
+			values: Array<Record<string, LucidJsonValue>>;
+	  };
 
 /** A solid color fill. */
 export type LucidLucidStandardImportColorFillInput = {
@@ -2108,9 +2139,13 @@ export type LucidOperationInputs = {
 		product: LucidCreatableProductInput;
 		/** Folder ID for the new document. */
 		parent?: number;
-		extensionBootstrapData?: LucidBootstrapDataInput;
-		content?: LucidLucidStandardImportContentInput;
-	};
+	} & (
+		| { extensionBootstrapData?: LucidBootstrapDataInput; content?: never }
+		| {
+				extensionBootstrapData?: never;
+				content?: LucidLucidStandardImportContentInput;
+		  }
+	);
 	'documents.describeLink': {
 		/** The URL of the Lucid document link to parse information from. */
 		url: string;
@@ -2270,7 +2305,7 @@ export type LucidOperationInputs = {
 	'documents.replaceContent': {
 		/** ID of the document whose contents will be replaced. */
 		documentId: string;
-		content: LucidLucidStandardImportContentInput;
+		content: LucidLucidReplacementContentInput;
 	};
 	'documents.requestAccess': {
 		/** ID of the document. */
