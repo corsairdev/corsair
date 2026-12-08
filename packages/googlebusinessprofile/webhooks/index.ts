@@ -38,28 +38,34 @@ const received: CorsairWebhook<
 	z.infer<typeof output>
 > = {
 	match: (request) => readPush(request.body) !== undefined,
-	handler: async (ctx, { headers, payload }) => {
+	handler: async (ctx, { headers, payload, hubVerified }) => {
 		const delivery = readPush(payload);
-		const expected =
-			delivery &&
-			(await ctx.options.pubsub?.(ctx.tenantId, delivery.subscription));
-		if (
-			!delivery ||
-			!expected ||
-			delivery.subscription !== expected.subscription
-		) {
+		if (!delivery) {
 			return {
 				success: false,
 				statusCode: 400,
 				error: 'Unconfigured Business Profile subscription',
 			};
 		}
-		if (!(await verifyPubSub(headers, expected))) {
-			return {
-				success: false,
-				statusCode: 401,
-				error: 'Invalid Pub/Sub identity',
-			};
+		if (!hubVerified) {
+			const expected = await ctx.options.pubsub?.(
+				ctx.tenantId,
+				delivery.subscription,
+			);
+			if (!expected || delivery.subscription !== expected.subscription) {
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Unconfigured Business Profile subscription',
+				};
+			}
+			if (!(await verifyPubSub(headers, expected))) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Pub/Sub identity',
+				};
+			}
 		}
 		try {
 			const data = notification.parse(
@@ -69,6 +75,7 @@ const received: CorsairWebhook<
 			);
 			return {
 				success: true,
+				statusCode: 200,
 				data: { ...delivery, message: { ...delivery.message, data } },
 			};
 		} catch {

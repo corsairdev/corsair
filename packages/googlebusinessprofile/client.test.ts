@@ -41,7 +41,7 @@ it('keeps the renewed token in the per-call context and strips provider data', a
 		body: undefined,
 		request: { method: 'GET', url: '/' },
 		message:
-			'Google API request failed with HTTP 503: UNAVAILABLE: backendError',
+			'Google API request failed with HTTP 503: UNAVAILABLE: backendError: The service is temporarily unavailable.',
 	});
 	await sendRequest(base, ctx, options);
 	expect(refresh).toHaveBeenCalledTimes(1);
@@ -86,7 +86,7 @@ it('classifies a 403 with a daily quota reason as rate-limited after redaction',
 	expect(error).toBeInstanceOf(Error);
 	if (!(error instanceof Error)) throw new Error('Expected a quota error');
 	expect(error.message).toBe(
-		'Google API request failed with HTTP 403: PERMISSION_DENIED: dailyLimitExceeded (daily or monthly quota exhausted)',
+		'Google API request failed with HTTP 403: PERMISSION_DENIED: dailyLimitExceeded: The service is temporarily unavailable. (daily or monthly quota exhausted)',
 	);
 	expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
 	expect(errorHandlers.AUTH_ERROR.match(error)).toBe(false);
@@ -125,4 +125,37 @@ it('keeps the typed OAuth client failure and discards unknown provider codes', a
 		message: 'OAuth token refresh failed (401)',
 	});
 	expect(http).toHaveBeenCalledTimes(2);
+});
+
+it('keeps the Google error message while removing echoed request values', async () => {
+	mockHttp().mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					code: 400,
+					status: 'INVALID_ARGUMENT',
+					message:
+						'Invalid response for Launch feedback, owner team@contoso.com, access redaction-test-token.',
+					errors: [{ reason: 'invalid' }],
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		sendRequest(
+			base,
+			{ key: 'redaction-test-token' },
+			{
+				method: 'POST',
+				url: '/v1/forms',
+				body: { title: 'Launch feedback' },
+			},
+		),
+	).rejects.toMatchObject({
+		status: 400,
+		message:
+			'Google API request failed with HTTP 400: INVALID_ARGUMENT: invalid: Invalid response for [redacted], owner [redacted], access [redacted].',
+		body: undefined,
+	});
 });

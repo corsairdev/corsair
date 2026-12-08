@@ -57,6 +57,12 @@ it('authenticates the registered Pub/Sub subscription and preserves its decoded 
 	const ctx = { options, tenantId: 'business-tenant' } as unknown as Parameters<
 		typeof handler.handler
 	>[0];
+	await expect(
+		handler.handler(
+			{ ...ctx, options: {} },
+			{ payload, headers: {}, hubVerified: true },
+		),
+	).resolves.toMatchObject({ success: true, statusCode: 200 });
 	const headers = { Authorization: signed(expected.audience) };
 	const match = createWebhookMatcher([expected.subscription]);
 	expect(match({ body: payload, headers })).toBe(true);
@@ -69,6 +75,7 @@ it('authenticates the registered Pub/Sub subscription and preserves its decoded 
 	});
 	expect(await handler.handler(ctx, { headers, payload })).toEqual({
 		success: true,
+		statusCode: 200,
 		data: {
 			...payload,
 			message: {
