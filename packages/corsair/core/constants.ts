@@ -355,6 +355,7 @@ export const BaseProviders = [
 	'googleaddressvalidation',
 	'googleadmin',
 	'googleads',
+	'googleadsense',
 	'googleanalytics',
 	'googlebigquery',
 	'googlecalendar',
@@ -1245,6 +1246,7 @@ export const ProviderDisplayNames = {
 	googleaddressvalidation: 'Google Address Validation',
 	googleadmin: 'Google Admin',
 	googleads: 'Google Ads',
+	googleadsense: 'Google AdSense',
 	googleanalytics: 'Google Analytics',
 	googlebigquery: 'Google BigQuery',
 	googlecalendar: 'Google Calendar',
@@ -2142,6 +2144,7 @@ export type AllProviders =
 	| 'googleaddressvalidation'
 	| 'googleadmin'
 	| 'googleads'
+	| 'googleadsense'
 	| 'googleanalytics'
 	| 'googlebigquery'
 	| 'googlecalendar'
