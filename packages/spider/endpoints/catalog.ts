@@ -109,17 +109,17 @@ export const spiderEndpointMeta = {
 	'unlimited.collectLinks': {
 		riskLevel: 'read',
 		description:
-			'Needs a key on an account with an active Unlimited plan. Billing is by purchased concurrency, not credits. AI parameters are refused with a 400. With every seat busy the route answers 429 at once and queues nothing. With no key it answers 401. Without a plan Spider answers 403 unlimited_plan_required (live 2026-12-08). Plans start at $40 a month.',
+			'Needs a key on an account with an active Unlimited plan. Billing is by purchased concurrency, not credits. AI parameters are refused with a 400. With every seat busy the route answers 429 at once and queues nothing. With no key it answers 401. Without a plan Spider answers 403 unlimited_plan_required (live 2026-12-08). "The plan starts at $40 a month for 2 requests at once in http mode" (spider.cloud/pricing).',
 	},
 	'unlimited.crawl': {
 		riskLevel: 'read',
 		description:
-			'Needs a key on an account with an active Unlimited plan. Billing is by purchased concurrency, not credits. AI parameters are refused with a 400. With every seat busy the route answers 429 at once and queues nothing. With no key it answers 401. Without a plan Spider answers 403 unlimited_plan_required (live 2026-12-08). Plans start at $40 a month. The call waits up to 5 minutes for the answer; set limit on a large site.',
+			'Needs a key on an account with an active Unlimited plan. Billing is by purchased concurrency, not credits. AI parameters are refused with a 400. With every seat busy the route answers 429 at once and queues nothing. With no key it answers 401. Without a plan Spider answers 403 unlimited_plan_required (live 2026-12-08). "The plan starts at $40 a month for 2 requests at once in http mode" (spider.cloud/pricing). The call waits up to 5 minutes for the answer; set limit on a large site.',
 	},
 	'unlimited.scrape': {
 		riskLevel: 'read',
 		description:
-			'Needs a key on an account with an active Unlimited plan. Billing is by purchased concurrency, not credits. AI parameters are refused with a 400. With every seat busy the route answers 429 at once and queues nothing. With no key it answers 401. Without a plan Spider answers 403 unlimited_plan_required (live 2026-12-08). Plans start at $40 a month.',
+			'Needs a key on an account with an active Unlimited plan. Billing is by purchased concurrency, not credits. AI parameters are refused with a 400. With every seat busy the route answers 429 at once and queues nothing. With no key it answers 401. Without a plan Spider answers 403 unlimited_plan_required (live 2026-12-08). "The plan starts at $40 a month for 2 requests at once in http mode" (spider.cloud/pricing).',
 	},
 	'web.collectLinks': {
 		riskLevel: 'read',

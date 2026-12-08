@@ -101,9 +101,10 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 /**
  * Core retries a 429 three times, honouring a numeric `Retry-After` (core
  * reads seconds only; an HTTP date falls back to the backoff), with a backoff
- * of 1, 2 and 4 seconds when the header is missing. Spider's docs name no
- * Retry-After; its answers carry RateLimit-Reset, the seconds until the window
- * resets (live 2026-12-08), which core doesn't read.
+ * of 1, 2 and 4 seconds when the header is missing. Spider says every 429
+ * carries Retry-After in seconds (spider.cloud/pricing); its other answers
+ * carry RateLimit-Reset, the seconds until the window resets (live
+ * 2026-12-08), which core doesn't read.
  */
 export const SPIDER_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
