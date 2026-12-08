@@ -1,0 +1,867 @@
+---
+title: "Wufoo API reference"
+sidebarTitle: "API"
+description: "API reference for the Wufoo plugin in Corsair: every `wufoo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Entries
+
+### count
+
+`entries.count`
+
+Counts a form's entries (`EntryCount`, a string such as `"8"`), or only those matching `filters` (the same filters as entries.list). Use it to plan entries.list pages. Name the form by its hash (`Hash`, which never changes) or its URL slug (`Url`); the slug comes from the title the form was first saved with (live: `corsairplugintest` for a form titled corsair-plugin-test).
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.entries.count({
+	identifier: 's1afea8b1vk0jf7',
+	filters: [{ field: 'EntryId', operator: 'Is_greater_than', value: 1 }, { field: 'EntryId', operator: 'Is_less_than', value: 5 }],
+	match: 'AND',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed). |
+| `filters` | `object[]` | No | Entry Manager filters, sent as `Filter1`, `Filter2`... (`{field} {operator} {value}`). |
+| `match` | `AND \| OR` | No | With several filters: `AND` (all match, the default) or `OR` (any matches). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```ts
+{
+  field: string,
+  operator: Contains | Does_not_contain | Begins_with | Ends_with | Is_less_than | Is_greater_than | Is_on | Is_before | Is_after | Is_not_equal_to | Is_equal_to | Is_not_NULL,
+  value?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntryCount` | `string \| number \| null` | No | A string such as `"8"`. |
+
+
+
+---
+
+### list
+
+`entries.list`
+
+Returns a form's entries, as the Entry Manager shows them: `EntryId`, `DateCreated`, `CreatedBy` (`public` for a form submission), `DateUpdated`, `UpdatedBy`, and one `Field##` string per form field (ids from forms.listFields). `system: true` adds the system fields (IP address, last page, complete or partial, payment status, total, currency, transaction id, processor). Live (2026-12-08), on a form without payments: `IP`, `LastPage`, `CompleteSubmission` and `Immutable`, which the docs don't list. `filters` are the Entry Manager's: each `{ field, operator, value }` (an API field id such as `Field2` or `EntryId`; `Contains`, `Begins_with`, `Is_greater_than`, `Is_on`, `Is_after`, `Is_not_NULL`...; dates as `YYYY-MM-DD HH:MM:SS` Pacific time), sent as `Filter1`, `Filter2`...; `match: 'OR'` keeps entries matching any filter instead of all. `sort` (an API field id) and `sortDirection` order them; `pageStart` (0 by default) and `pageSize` (25 by default, at most 100) page through them. Dates are in the timezone of the key's user. Name the form by its hash (`Hash`, which never changes) or its URL slug (`Url`); the slug comes from the title the form was first saved with (live: `corsairplugintest` for a form titled corsair-plugin-test).
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.entries.list({ identifier: 'wufoo-api-example', sort: 'EntryId', sortDirection: 'DESC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed). |
+| `system` | `true` | No | Pass `true` to add the system fields (IP address, last page, completion status, payment status and amount). Leave it out otherwise: Wufoo adds them for any value, even `false`. |
+| `pageStart` | `number` | No | How many to skip (0 by default): `pageStart: 5` with `pageSize: 10` gives entries 6 to 15. |
+| `pageSize` | `number` | No | How many to return, 25 by default, at most 100. |
+| `sort` | `string` | No | The API field id to sort by, such as `EntryId` or `Field2`. |
+| `sortDirection` | `ASC \| DESC` | No | `ASC` (the default) or `DESC`; applies only with `sort`. |
+| `filters` | `object[]` | No | Entry Manager filters, sent as `Filter1`, `Filter2`... (`{field} {operator} {value}`). |
+| `match` | `AND \| OR` | No | With several filters: `AND` (all match, the default) or `OR` (any matches). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```ts
+{
+  field: string,
+  operator: Contains | Does_not_contain | Begins_with | Ends_with | Is_less_than | Is_greater_than | Is_on | Is_before | Is_after | Is_not_equal_to | Is_equal_to | Is_not_NULL,
+  value?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Entries full type">
+
+```ts
+{
+  EntryId?: string | number | null,
+  DateCreated?: string | null,
+  CreatedBy?: string | null | null,
+  DateUpdated?: string | null | null,
+  UpdatedBy?: string | null | null,
+  IP?: string | null,
+  LastPage?: string | number | null,
+  CompleteSubmission?: string | number | null,
+  Status?: string | null | null,
+  PurchaseTotal?: string | number | null,
+  Currency?: string | null | null,
+  TransactionId?: string | null | null,
+  MerchantType?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### submit
+
+`entries.submit`
+
+Submits a new entry to a form, as if someone filled it in: `fields` maps each API field id (`Field1`, `Field105`..., from forms.listFields) to its value. Wufoo checks the form's field validation, required fields and activity limits (entry limit, schedule, form turned off). A saved entry answers 201 `{ Success: 1, EntryId, EntryLink }` (plus `RedirectUrl` when the form redirects). A refused one answers 200 `{ Success: 0, ErrorText, FieldErrors }`; the plugin raises it as an error that names each field and its reason (live: `Field2: Please enter a numeric value.`). Wufoo allows "50 submissions per Wufoo User in a 5 minute sliding window"; past it the call answers 429 and is not retried (Wufoo: "Try again in a few minutes"). Needs approval: the form's notification and confirmation emails and its integrations (webhooks, Zapier...) run as for any submission, and each entry counts against the plan's monthly entries (Free 100; a paid plan pays $0.05 for each entry over its limit, and a free form is turned off at its limit).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wufoo.api.entries.submit({
+	identifier: 's1afea8b1vk0jf7',
+	fields: {
+		Field1: 'Wufoo',
+		Field2: 'Test',
+		Field105: 'API-Test',
+		Field106: '42',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed). |
+| `fields` | `Record<string, string \| number \| boolean>` | Yes | One value per API field id from forms.listFields: `{ Field1: "Wufoo", Field106: 42 }`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `string \| number \| null` | No | `1` when the entry was saved. |
+| `EntryId` | `string \| number \| null` | No | — |
+| `EntryLink` | `string \| null` | No | — |
+| `RedirectUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## Forms
+
+### countComments
+
+`forms.countComments`
+
+Counts the comments on a form's entries (`Count`). Live (2026-12-08): `Count` came back as the number 0, while the docs' example shows a string; both are accepted. Name the form by its hash (`Hash`, which never changes) or its URL slug (`Url`); the slug comes from the title the form was first saved with (live: `corsairplugintest` for a form titled corsair-plugin-test).
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.forms.countComments({ identifier: 's1afea8b1vk0jf7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Count` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`forms.get`
+
+Returns one form (in a one-item `Forms` list): name, description, confirmation message, URL slug and permanent `Hash`, notification email, public or not, start and end dates, entry limit and API links. Name the form by its hash (`Hash`, which never changes) or its URL slug (`Url`); the slug comes from the title the form was first saved with (live: `corsairplugintest` for a form titled corsair-plugin-test). An unknown form answers 404 `Invalid identifier.`.
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.forms.get({ identifier: 's1afea8b1vk0jf7', includeTodayCount: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed). |
+| `includeTodayCount` | `boolean` | No | Adds `EntryCountToday`, the entries the form received today. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Forms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Forms full type">
+
+```ts
+{
+  Name?: string | null,
+  Description?: string | null,
+  RedirectMessage?: string | null,
+  Url?: string | null,
+  Email?: string | null | null,
+  IsPublic?: string | number | null,
+  Language?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  EntryLimit?: string | number | null,
+  DateCreated?: string | null,
+  DateUpdated?: string | null,
+  Hash?: string | null,
+  LinkFields?: string | null,
+  LinkEntries?: string | null,
+  LinkEntriesCount?: string | null,
+  EntryCountToday?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`forms.list`
+
+Lists the forms the key's user may open: name, description, URL slug and permanent `Hash`, public or not, language, start and end dates, entry limit, created and updated dates, and API links to the fields and entries. Pages of up to 1,000 (`limit`, `page`). `includeTodayCount` adds `EntryCountToday`. Live (2026-12-08): `EntryCountToday` is a number, not a string like the other counts, and forms also carry `"Array": null`.
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.forms.list({ limit: 3, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, 1 by default. |
+| `limit` | `number` | No | Forms per page, 1000 by default and at most. |
+| `includeTodayCount` | `boolean` | No | Adds `EntryCountToday`, the entries the form received today. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Forms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Forms full type">
+
+```ts
+{
+  Name?: string | null,
+  Description?: string | null,
+  RedirectMessage?: string | null,
+  Url?: string | null,
+  Email?: string | null | null,
+  IsPublic?: string | number | null,
+  Language?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  EntryLimit?: string | number | null,
+  DateCreated?: string | null,
+  DateUpdated?: string | null,
+  Hash?: string | null,
+  LinkFields?: string | null,
+  LinkEntries?: string | null,
+  LinkEntriesCount?: string | null,
+  EntryCountToday?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listComments
+
+`forms.listComments`
+
+Returns the comments people left on a form's entries in the Entry Manager: comment id, entry id, text, who wrote it and when. `entryId` keeps one entry's comments; `pageStart` and `pageSize` (25 by default, at most 100) page through them. Name the form by its hash (`Hash`, which never changes) or its URL slug (`Url`); the slug comes from the title the form was first saved with (live: `corsairplugintest` for a form titled corsair-plugin-test).
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.forms.listComments({ identifier: 's1afea8b1vk0jf7', entryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed). |
+| `entryId` | `number` | No | Only the comments on this entry. |
+| `pageStart` | `number` | No | How many comments to skip (0 by default). |
+| `pageSize` | `number` | No | How many comments to return, 25 by default, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Comments full type">
+
+```ts
+{
+  CommentId?: string | number | null,
+  EntryId?: string | number | null,
+  Text?: string | null,
+  CommentedBy?: string | null,
+  DateCreated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFields
+
+`forms.listFields`
+
+Returns a form's fields: the API id each value uses (`Field1`, `Field105`...), title, type, instructions, required or not, page, default value, and the `Choices` of radio, select and checkbox fields. Checkbox, name, address and likert fields have `SubFields`, one API id per part; their values in entries and entries.submit use those ids. The default fields (`EntryId`, `DateCreated`, `CreatedBy`, `LastUpdated`, `UpdatedBy`) come first. `system: true` adds the system fields (IP address, last page, complete or partial, payment status, total, currency, transaction id, processor). Live (2026-12-08), on a form without payments: `IP`, `LastPage`, `CompleteSubmission` and `Immutable`, which the docs don't list. Name the form by its hash (`Hash`, which never changes) or its URL slug (`Url`); the slug comes from the title the form was first saved with (live: `corsairplugintest` for a form titled corsair-plugin-test).
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.forms.listFields({ identifier: 's1afea8b1vk0jf7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed). |
+| `system` | `true` | No | Pass `true` to add the system fields (IP address, last page, completion status, payment status and amount). Leave it out otherwise: Wufoo adds them for any value, even `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Fields full type">
+
+```ts
+{
+  ID?: string | null,
+  Title?: string | null,
+  Type?: string | null,
+  Instructions?: string | null,
+  IsRequired?: string | number | null,
+  ClassNames?: string | null,
+  DefaultVal?: string | null,
+  Page?: string | null,
+  Choices?: {
+    Label?: string | null,
+    Score?: string | number | null
+  }[] | null,
+  SubFields?: {
+    ID?: string | null,
+    Label?: string | null,
+    DefaultVal?: string | null
+  }[] | null,
+  HasOtherField?: boolean | null,
+  IsSystem?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reports
+
+### countEntries
+
+`reports.countEntries`
+
+Counts the entries a report shows (`EntryCount`, a string such as `"9"`). Name the report by its hash or URL slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.reports.countEntries({ identifier: 'qa4d98l1ib9or7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntryCount` | `string \| number \| null` | No | A string such as `"9"`. |
+
+
+
+---
+
+### get
+
+`reports.get`
+
+Returns one report (in a one-item `Reports` list): name, description, URL slug and permanent `Hash`, public or not, and API links. Name it by its hash or its URL slug (such as `wufoo-api-example-report`). Live (2026-12-08): a report's hash can equal its form's hash, so a hash alone doesn't say which kind it is.
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.reports.get({ identifier: 'qa4d98l1ib9or7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Reports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Reports full type">
+
+```ts
+{
+  Name?: string | null,
+  Description?: string | null,
+  Url?: string | null,
+  IsPublic?: string | number | null,
+  DateCreated?: string | null,
+  DateUpdated?: string | null,
+  Hash?: string | null,
+  LinkFields?: string | null,
+  LinkEntries?: string | null,
+  LinkEntriesCount?: string | null,
+  LinkWidgets?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`reports.list`
+
+Lists the reports the key's user may open: name, description, URL slug and permanent `Hash`, public or not, created and updated dates, and API links to their fields, entries and widgets. Live (2026-12-08): `IsPublic` came back as the string `"0"` here and as the number 0 from reports.get; both are accepted.
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.reports.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Reports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Reports full type">
+
+```ts
+{
+  Name?: string | null,
+  Description?: string | null,
+  Url?: string | null,
+  IsPublic?: string | number | null,
+  DateCreated?: string | null,
+  DateUpdated?: string | null,
+  Hash?: string | null,
+  LinkFields?: string | null,
+  LinkEntries?: string | null,
+  LinkEntriesCount?: string | null,
+  LinkWidgets?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEntries
+
+`reports.listEntries`
+
+Returns the entries a report shows, with the report's own filters applied: `EntryId`, dates, who created and updated each, and one `Field##` value per field. `system: true` adds the system fields (IP address, last page, complete or partial, payment status, total, currency, transaction id, processor). Live (2026-12-08), on a form without payments: `IP`, `LastPage`, `CompleteSubmission` and `Immutable`, which the docs don't list. Name the report by its hash or URL slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.reports.listEntries({ identifier: 'qa4d98l1ib9or7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed). |
+| `system` | `true` | No | Pass `true` to add the system fields (IP address, last page, completion status, payment status and amount). Leave it out otherwise: Wufoo adds them for any value, even `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Entries full type">
+
+```ts
+{
+  EntryId?: string | number | null,
+  DateCreated?: string | null,
+  CreatedBy?: string | null | null,
+  DateUpdated?: string | null | null,
+  UpdatedBy?: string | null | null,
+  IP?: string | null,
+  LastPage?: string | number | null,
+  CompleteSubmission?: string | number | null,
+  Status?: string | null | null,
+  PurchaseTotal?: string | number | null,
+  Currency?: string | null | null,
+  TransactionId?: string | null | null,
+  MerchantType?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFields
+
+`reports.listFields`
+
+Returns the fields of the report's form, with their API ids, titles, types and choices, as forms.listFields does. `system: true` adds the system fields (IP address, last page, complete or partial, payment status, total, currency, transaction id, processor). Live (2026-12-08), on a form without payments: `IP`, `LastPage`, `CompleteSubmission` and `Immutable`, which the docs don't list. Name the report by its hash or URL slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.reports.listFields({ identifier: 'qa4d98l1ib9or7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed). |
+| `system` | `true` | No | Pass `true` to add the system fields (IP address, last page, completion status, payment status and amount). Leave it out otherwise: Wufoo adds them for any value, even `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Fields full type">
+
+```ts
+{
+  ID?: string | null,
+  Title?: string | null,
+  Type?: string | null,
+  Instructions?: string | null,
+  IsRequired?: string | number | null,
+  ClassNames?: string | null,
+  DefaultVal?: string | null,
+  Page?: string | null,
+  Choices?: {
+    Label?: string | null,
+    Score?: string | number | null
+  }[] | null,
+  SubFields?: {
+    ID?: string | null,
+    Label?: string | null,
+    DefaultVal?: string | null
+  }[] | null,
+  HasOtherField?: boolean | null,
+  IsSystem?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listWidgets
+
+`reports.listWidgets`
+
+Returns a report's widgets: name, size, `Hash` (the id its embed code uses) and type (`fieldChart`, `bigNumber`, `bar`, `line` or `pie`) with a readable `TypeDesc`. Name the report by its hash or URL slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.reports.listWidgets({ identifier: 'qa4d98l1ib9or7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Widgets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Widgets full type">
+
+```ts
+{
+  Name?: string | null,
+  Size?: string | null,
+  Hash?: string | null,
+  Type?: string | null,
+  TypeDesc?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+Lists the account's users: user name, email, time zone, company, whether each is the account creator or an admin and may create forms, reports and themes, profile image links, and API links to the forms and reports they may open. Wufoo also returns each user's API key (`ApiKey`); the plugin removes it from the answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.wufoo.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Users full type">
+
+```ts
+{
+  User?: string | null,
+  Email?: string | null,
+  TimeZone?: string | null,
+  Company?: string | null,
+  IsAccountOwner?: string | number | null,
+  CreateForms?: string | number | null,
+  CreateReports?: string | number | null,
+  CreateThemes?: string | number | null,
+  AdminAccess?: string | number | null,
+  Image?: string | null,
+  LinkForms?: string | null,
+  LinkReports?: string | null,
+  Hash?: string | null,
+  ImageUrlBig?: string | null,
+  ImageUrlSmall?: string | null,
+  HttpsEnabled?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### add
+
+`webhooks.add`
+
+Adds a webhook to a form: Wufoo then POSTs every new entry to `url` (form-encoded `Field##` values, `EntryId`, `DateCreated`, `CreatedBy`, `IP` and `HandshakeKey`; with `metadata: true` also the form and field structures as JSON text). Wufoo keeps one webhook per URL: calling it again with the same `url` updates that webhook (a new `handshakeKey`, say) instead of adding another. Answers `{ WebHookPutResult: { Hash } }`; keep the `Hash` for webhooks.delete, since no route lists a form's webhooks. A form takes at most 10 integrations (403 past that). Name the form by its hash (`Hash`, which never changes) or its URL slug (`Url`); the slug comes from the title the form was first saved with (live: `corsairplugintest` for a form titled corsair-plugin-test). Needs approval: every new entry of the form, with everything people type in it, goes to `url`. Set `handshakeKey` and store it on the account, so the plugin can tell Wufoo's deliveries from anyone else's. Webhooks need a paid plan: Wufoo's help center says "PAID FEATURE: Integrations are only available on paid plans", and on a free account (2026-12-08) this route answered 402 Payment Required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wufoo.api.webhooks.add({
+	identifier: 's1afea8b1vk0jf7',
+	url: 'https://www.wufoo.com',
+	handshakeKey: 'secret123',
+	metadata: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed). |
+| `url` | `string` | Yes | Where Wufoo posts each new entry. |
+| `handshakeKey` | `string` | No | A secret Wufoo sends back as `HandshakeKey` in every delivery. |
+| `metadata` | `boolean` | No | Also send the form and field structures (`FormStructure`, `FieldStructure`) with each entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WebHookPutResult` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="WebHookPutResult full type">
+
+```ts
+{
+  Hash?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Removes a webhook from a form by the `Hash` webhooks.add returned, and answers `{ WebHookDeleteResult: { Hash } }`. Without the hash, call webhooks.add again with the same `url` to get it. Live (2026-12-08): a hash the form doesn't have answers 404 `Invalid WebHook hash.`, on a free plan too. Name the form by its hash (`Hash`, which never changes) or its URL slug (`Url`); the slug comes from the title the form was first saved with (live: `corsairplugintest` for a form titled corsair-plugin-test). Needs approval: deliveries to that URL stop. Webhooks need a paid plan (Wufoo: "PAID FEATURE: Integrations are only available on paid plans").
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wufoo.api.webhooks.delete({ identifier: 's1afea8b1vk0jf7', webhookHash: 'h1elg2i41wauer1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed). |
+| `webhookHash` | `string` | Yes | The `Hash` webhooks.add returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WebHookDeleteResult` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="WebHookDeleteResult full type">
+
+```ts
+{
+  Hash?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

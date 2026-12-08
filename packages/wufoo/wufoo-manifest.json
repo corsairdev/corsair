@@ -1,0 +1,1093 @@
+{
+  "source": "https://wufoo.github.io/docs/",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "entries.count",
+      "method": "GET",
+      "path": "/forms/{identifier}/entries/count.json",
+      "tag": "Entries",
+      "summary": "Form entries count",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed).",
+            "x-corsair-in": "path"
+          },
+          "filters": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": ["field", "operator"],
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                  "description": "An API field id from forms.listFields, such as `Field2`, `EntryId` or `DateCreated`."
+                },
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "Contains",
+                    "Does_not_contain",
+                    "Begins_with",
+                    "Ends_with",
+                    "Is_less_than",
+                    "Is_greater_than",
+                    "Is_on",
+                    "Is_before",
+                    "Is_after",
+                    "Is_not_equal_to",
+                    "Is_equal_to",
+                    "Is_not_NULL"
+                  ]
+                },
+                "value": {
+                  "type": ["string", "number"],
+                  "description": "What to compare with; dates as `YYYY-MM-DD HH:MM:SS` in Pacific time (UTC-8/-7). Leave it out for `Is_not_NULL`."
+                }
+              }
+            },
+            "description": "Entry Manager filters, sent as `Filter1`, `Filter2`... (`{field} {operator} {value}`).",
+            "x-corsair-in": "query"
+          },
+          "match": {
+            "type": "string",
+            "enum": ["AND", "OR"],
+            "description": "With several filters: `AND` (all match, the default) or `OR` (any matches).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["EntryCount"],
+        "properties": {
+          "EntryCount": {
+            "type": ["string", "integer"],
+            "description": "A string such as `\"8\"`."
+          }
+        }
+      }
+    },
+    {
+      "id": "entries.list",
+      "method": "GET",
+      "path": "/forms/{identifier}/entries.json",
+      "tag": "Entries",
+      "summary": "Form entries",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed).",
+            "x-corsair-in": "path"
+          },
+          "system": {
+            "type": "boolean",
+            "enum": [true],
+            "description": "Pass `true` to add the system fields (IP address, last page, completion status, payment status and amount). Leave it out otherwise: Wufoo adds them for any value, even `false`.",
+            "x-corsair-in": "query"
+          },
+          "pageStart": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many to skip (0 by default): `pageStart: 5` with `pageSize: 10` gives entries 6 to 15.",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many to return, 25 by default, at most 100.",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+            "description": "The API field id to sort by, such as `EntryId` or `Field2`.",
+            "x-corsair-in": "query"
+          },
+          "sortDirection": {
+            "type": "string",
+            "enum": ["ASC", "DESC"],
+            "description": "`ASC` (the default) or `DESC`; applies only with `sort`.",
+            "x-corsair-in": "query"
+          },
+          "filters": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": ["field", "operator"],
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                  "description": "An API field id from forms.listFields, such as `Field2`, `EntryId` or `DateCreated`."
+                },
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "Contains",
+                    "Does_not_contain",
+                    "Begins_with",
+                    "Ends_with",
+                    "Is_less_than",
+                    "Is_greater_than",
+                    "Is_on",
+                    "Is_before",
+                    "Is_after",
+                    "Is_not_equal_to",
+                    "Is_equal_to",
+                    "Is_not_NULL"
+                  ]
+                },
+                "value": {
+                  "type": ["string", "number"],
+                  "description": "What to compare with; dates as `YYYY-MM-DD HH:MM:SS` in Pacific time (UTC-8/-7). Leave it out for `Is_not_NULL`."
+                }
+              }
+            },
+            "description": "Entry Manager filters, sent as `Filter1`, `Filter2`... (`{field} {operator} {value}`).",
+            "x-corsair-in": "query"
+          },
+          "match": {
+            "type": "string",
+            "enum": ["AND", "OR"],
+            "description": "With several filters: `AND` (all match, the default) or `OR` (any matches).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["Entries"],
+        "properties": {
+          "Entries": {
+            "type": "array",
+            "items": {
+              "$ref": "Entry"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "entries.submit",
+      "method": "POST",
+      "path": "/forms/{identifier}/entries.json",
+      "tag": "Entries",
+      "summary": "Submit entry",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed).",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "number", "boolean"]
+            },
+            "description": "One value per API field id from forms.listFields: `{ Field1: \"Wufoo\", Field106: 42 }`."
+          }
+        },
+        "required": ["identifier", "fields"]
+      },
+      "output": {
+        "$ref": "PostResponse"
+      }
+    },
+    {
+      "id": "forms.countComments",
+      "method": "GET",
+      "path": "/forms/{identifier}/comments/count.json",
+      "tag": "Forms",
+      "summary": "Comments count",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["Count"],
+        "properties": {
+          "Count": {
+            "type": ["string", "integer"]
+          }
+        }
+      }
+    },
+    {
+      "id": "forms.get",
+      "method": "GET",
+      "path": "/forms/{identifier}.json",
+      "tag": "Forms",
+      "summary": "Form",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed).",
+            "x-corsair-in": "path"
+          },
+          "includeTodayCount": {
+            "type": "boolean",
+            "description": "Adds `EntryCountToday`, the entries the form received today.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["Forms"],
+        "properties": {
+          "Forms": {
+            "type": "array",
+            "items": {
+              "$ref": "Form"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "forms.list",
+      "method": "GET",
+      "path": "/forms.json",
+      "tag": "Forms",
+      "summary": "All forms",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number, 1 by default.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Forms per page, 1000 by default and at most.",
+            "x-corsair-in": "query"
+          },
+          "includeTodayCount": {
+            "type": "boolean",
+            "description": "Adds `EntryCountToday`, the entries the form received today.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "required": ["Forms"],
+        "properties": {
+          "Forms": {
+            "type": "array",
+            "items": {
+              "$ref": "Form"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "forms.listComments",
+      "method": "GET",
+      "path": "/forms/{identifier}/comments.json",
+      "tag": "Forms",
+      "summary": "Form comments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed).",
+            "x-corsair-in": "path"
+          },
+          "entryId": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Only the comments on this entry.",
+            "x-corsair-in": "query"
+          },
+          "pageStart": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many comments to skip (0 by default).",
+            "x-corsair-in": "query"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many comments to return, 25 by default, at most 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["Comments"],
+        "properties": {
+          "Comments": {
+            "type": "array",
+            "items": {
+              "$ref": "Comment"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "forms.listFields",
+      "method": "GET",
+      "path": "/forms/{identifier}/fields.json",
+      "tag": "Forms",
+      "summary": "Form fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed).",
+            "x-corsair-in": "path"
+          },
+          "system": {
+            "type": "boolean",
+            "enum": [true],
+            "description": "Pass `true` to add the system fields (IP address, last page, completion status, payment status and amount). Leave it out otherwise: Wufoo adds them for any value, even `false`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["Fields"],
+        "properties": {
+          "Fields": {
+            "type": "array",
+            "items": {
+              "$ref": "Field"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.countEntries",
+      "method": "GET",
+      "path": "/reports/{identifier}/entries/count.json",
+      "tag": "Reports",
+      "summary": "Report entries count",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["EntryCount"],
+        "properties": {
+          "EntryCount": {
+            "type": ["string", "integer"],
+            "description": "A string such as `\"9\"`."
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.get",
+      "method": "GET",
+      "path": "/reports/{identifier}.json",
+      "tag": "Reports",
+      "summary": "Report",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["Reports"],
+        "properties": {
+          "Reports": {
+            "type": "array",
+            "items": {
+              "$ref": "Report"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.list",
+      "method": "GET",
+      "path": "/reports.json",
+      "tag": "Reports",
+      "summary": "All reports",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "required": ["Reports"],
+        "properties": {
+          "Reports": {
+            "type": "array",
+            "items": {
+              "$ref": "Report"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.listEntries",
+      "method": "GET",
+      "path": "/reports/{identifier}/entries.json",
+      "tag": "Reports",
+      "summary": "Report entries",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed).",
+            "x-corsair-in": "path"
+          },
+          "system": {
+            "type": "boolean",
+            "enum": [true],
+            "description": "Pass `true` to add the system fields (IP address, last page, completion status, payment status and amount). Leave it out otherwise: Wufoo adds them for any value, even `false`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["Entries"],
+        "properties": {
+          "Entries": {
+            "type": "array",
+            "items": {
+              "$ref": "Entry"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.listFields",
+      "method": "GET",
+      "path": "/reports/{identifier}/fields.json",
+      "tag": "Reports",
+      "summary": "Report fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed).",
+            "x-corsair-in": "path"
+          },
+          "system": {
+            "type": "boolean",
+            "enum": [true],
+            "description": "Pass `true` to add the system fields (IP address, last page, completion status, payment status and amount). Leave it out otherwise: Wufoo adds them for any value, even `false`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["Fields"],
+        "properties": {
+          "Fields": {
+            "type": "array",
+            "items": {
+              "$ref": "Field"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.listWidgets",
+      "method": "GET",
+      "path": "/reports/{identifier}/widgets.json",
+      "tag": "Reports",
+      "summary": "Widgets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The report's hash (which never changes) or its URL slug (such as `wufoo-api-example-report`, which changes when the report is renamed).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["Widgets"],
+        "properties": {
+          "Widgets": {
+            "type": "array",
+            "items": {
+              "$ref": "Widget"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "users.list",
+      "method": "GET",
+      "path": "/users.json",
+      "tag": "Users",
+      "summary": "Users",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "required": ["Users"],
+        "properties": {
+          "Users": {
+            "type": "array",
+            "items": {
+              "$ref": "User"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "webhooks.add",
+      "method": "PUT",
+      "path": "/forms/{identifier}/webhooks.json",
+      "tag": "Webhooks",
+      "summary": "Add webhook",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed).",
+            "x-corsair-in": "path"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://",
+            "description": "Where Wufoo posts each new entry."
+          },
+          "handshakeKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "A secret Wufoo sends back as `HandshakeKey` in every delivery."
+          },
+          "metadata": {
+            "type": "boolean",
+            "description": "Also send the form and field structures (`FormStructure`, `FieldStructure`) with each entry."
+          }
+        },
+        "required": ["identifier", "url"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["WebHookPutResult"],
+        "properties": {
+          "WebHookPutResult": {
+            "$ref": "WebHookResult"
+          }
+        }
+      }
+    },
+    {
+      "id": "webhooks.delete",
+      "method": "DELETE",
+      "path": "/forms/{identifier}/webhooks/{webhookHash}.json",
+      "tag": "Webhooks",
+      "summary": "Delete webhook",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The form's hash (such as `s1afea8b1vk0jf7`, which never changes) or its URL slug (such as `wufoo-api-example`, which changes when the form is renamed).",
+            "x-corsair-in": "path"
+          },
+          "webhookHash": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The `Hash` webhooks.add returned.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["identifier", "webhookHash"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["WebHookDeleteResult"],
+        "properties": {
+          "WebHookDeleteResult": {
+            "$ref": "WebHookResult"
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "Choice": {
+      "type": "object",
+      "properties": {
+        "Label": {
+          "type": "string"
+        },
+        "Score": {
+          "type": ["string", "integer"]
+        }
+      }
+    },
+    "Comment": {
+      "type": "object",
+      "properties": {
+        "CommentId": {
+          "type": ["string", "integer"]
+        },
+        "EntryId": {
+          "type": ["string", "integer"]
+        },
+        "Text": {
+          "type": "string"
+        },
+        "CommentedBy": {
+          "type": "string"
+        },
+        "DateCreated": {
+          "type": "string"
+        }
+      }
+    },
+    "Entry": {
+      "type": "object",
+      "description": "An entry: `EntryId`, the dates and who made it, and one `Field##` value per form field (strings).",
+      "properties": {
+        "EntryId": {
+          "type": ["string", "integer"]
+        },
+        "DateCreated": {
+          "type": "string"
+        },
+        "CreatedBy": {
+          "type": ["string", "null"]
+        },
+        "DateUpdated": {
+          "type": ["string", "null"]
+        },
+        "UpdatedBy": {
+          "type": ["string", "null"]
+        },
+        "IP": {
+          "type": "string"
+        },
+        "LastPage": {
+          "type": ["string", "integer"]
+        },
+        "CompleteSubmission": {
+          "type": ["string", "integer"]
+        },
+        "Status": {
+          "type": ["string", "null"]
+        },
+        "PurchaseTotal": {
+          "type": ["string", "integer"]
+        },
+        "Currency": {
+          "type": ["string", "null"]
+        },
+        "TransactionId": {
+          "type": ["string", "null"]
+        },
+        "MerchantType": {
+          "type": ["string", "null"]
+        }
+      },
+      "additionalProperties": {
+        "type": ["string", "number", "null"]
+      }
+    },
+    "Field": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "The API id (`Field1`, `EntryId`...): the key in entries and in entries.submit."
+        },
+        "Title": {
+          "type": "string"
+        },
+        "Type": {
+          "type": "string",
+          "description": "Such as `text`, `number`, `radio`, `checkbox`, `select`, `email`, `date`, `textarea`, `shortname`, `address`, `likert`."
+        },
+        "Instructions": {
+          "type": "string"
+        },
+        "IsRequired": {
+          "type": ["string", "integer"],
+          "description": "Required on the form: `1` (yes) or `0` (no); Wufoo sends it as a string or a number."
+        },
+        "ClassNames": {
+          "type": "string"
+        },
+        "DefaultVal": {
+          "type": "string"
+        },
+        "Page": {
+          "type": "string"
+        },
+        "Choices": {
+          "type": "array",
+          "items": {
+            "$ref": "Choice"
+          }
+        },
+        "SubFields": {
+          "type": "array",
+          "items": {
+            "$ref": "SubField"
+          },
+          "description": "Checkbox, name, address and likert fields: one API id per part."
+        },
+        "HasOtherField": {
+          "type": "boolean"
+        },
+        "IsSystem": {
+          "type": "boolean",
+          "description": "One of the system fields (with `system: true`)."
+        }
+      }
+    },
+    "Form": {
+      "type": "object",
+      "properties": {
+        "Name": {
+          "type": "string"
+        },
+        "Description": {
+          "type": "string"
+        },
+        "RedirectMessage": {
+          "type": "string",
+          "description": "The confirmation message shown after a submission."
+        },
+        "Url": {
+          "type": "string",
+          "description": "The form's URL slug; it changes with the title, so keep `Hash` for a permanent id."
+        },
+        "Email": {
+          "type": ["string", "null"],
+          "description": "The addresses that get notification emails."
+        },
+        "IsPublic": {
+          "type": ["string", "integer"],
+          "description": "Anyone with the link can open the form: `1` (yes) or `0` (no); Wufoo sends it as a string or a number."
+        },
+        "Language": {
+          "type": "string"
+        },
+        "StartDate": {
+          "type": "string"
+        },
+        "EndDate": {
+          "type": "string"
+        },
+        "EntryLimit": {
+          "type": ["string", "integer"],
+          "description": "Entries the form takes before it closes; `0` for no limit."
+        },
+        "DateCreated": {
+          "type": "string"
+        },
+        "DateUpdated": {
+          "type": "string"
+        },
+        "Hash": {
+          "type": "string",
+          "description": "The form's permanent id, usable as `identifier`."
+        },
+        "LinkFields": {
+          "type": "string"
+        },
+        "LinkEntries": {
+          "type": "string"
+        },
+        "LinkEntriesCount": {
+          "type": "string"
+        },
+        "EntryCountToday": {
+          "type": ["string", "integer"],
+          "description": "With `includeTodayCount`: entries received today (a number live)."
+        }
+      }
+    },
+    "PostResponse": {
+      "type": "object",
+      "properties": {
+        "Success": {
+          "type": ["string", "integer"],
+          "description": "`1` when the entry was saved."
+        },
+        "EntryId": {
+          "type": ["string", "integer"]
+        },
+        "EntryLink": {
+          "type": "string"
+        },
+        "RedirectUrl": {
+          "type": "string"
+        }
+      }
+    },
+    "Report": {
+      "type": "object",
+      "properties": {
+        "Name": {
+          "type": "string"
+        },
+        "Description": {
+          "type": "string"
+        },
+        "Url": {
+          "type": "string",
+          "description": "The report's URL slug; it changes with the title."
+        },
+        "IsPublic": {
+          "type": ["string", "integer"],
+          "description": "Anyone with the link can open the report: `1` (yes) or `0` (no); Wufoo sends it as a string or a number."
+        },
+        "DateCreated": {
+          "type": "string"
+        },
+        "DateUpdated": {
+          "type": "string"
+        },
+        "Hash": {
+          "type": "string",
+          "description": "The report's permanent id, usable as `identifier`."
+        },
+        "LinkFields": {
+          "type": "string"
+        },
+        "LinkEntries": {
+          "type": "string"
+        },
+        "LinkEntriesCount": {
+          "type": "string"
+        },
+        "LinkWidgets": {
+          "type": "string"
+        }
+      }
+    },
+    "SubField": {
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "string"
+        },
+        "Label": {
+          "type": "string"
+        },
+        "DefaultVal": {
+          "type": "string"
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "User": {
+          "type": "string"
+        },
+        "Email": {
+          "type": "string"
+        },
+        "TimeZone": {
+          "type": "string"
+        },
+        "Company": {
+          "type": "string"
+        },
+        "IsAccountOwner": {
+          "type": ["string", "integer"],
+          "description": "The account creator: `1` (yes) or `0` (no); Wufoo sends it as a string or a number."
+        },
+        "CreateForms": {
+          "type": ["string", "integer"],
+          "description": "May create forms: `1` (yes) or `0` (no); Wufoo sends it as a string or a number."
+        },
+        "CreateReports": {
+          "type": ["string", "integer"],
+          "description": "May create reports: `1` (yes) or `0` (no); Wufoo sends it as a string or a number."
+        },
+        "CreateThemes": {
+          "type": ["string", "integer"],
+          "description": "May create themes: `1` (yes) or `0` (no); Wufoo sends it as a string or a number."
+        },
+        "AdminAccess": {
+          "type": ["string", "integer"],
+          "description": "An administrator: `1` (yes) or `0` (no); Wufoo sends it as a string or a number."
+        },
+        "Image": {
+          "type": "string"
+        },
+        "LinkForms": {
+          "type": "string"
+        },
+        "LinkReports": {
+          "type": "string"
+        },
+        "Hash": {
+          "type": "string"
+        },
+        "ImageUrlBig": {
+          "type": "string"
+        },
+        "ImageUrlSmall": {
+          "type": "string"
+        },
+        "HttpsEnabled": {
+          "type": ["string", "integer"],
+          "description": "No longer used."
+        }
+      }
+    },
+    "WebHookResult": {
+      "type": "object",
+      "properties": {
+        "Hash": {
+          "type": "string",
+          "description": "The webhook's id, for webhooks.delete."
+        }
+      }
+    },
+    "Widget": {
+      "type": "object",
+      "properties": {
+        "Name": {
+          "type": "string"
+        },
+        "Size": {
+          "type": "string",
+          "description": "`small`, `medium` or `large` for graphs; `fill` for charts and numbers."
+        },
+        "Hash": {
+          "type": "string",
+          "description": "The widget's id, used in its embed code."
+        },
+        "Type": {
+          "type": "string",
+          "description": "`fieldChart`, `bigNumber`, `bar`, `line` or `pie`."
+        },
+        "TypeDesc": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

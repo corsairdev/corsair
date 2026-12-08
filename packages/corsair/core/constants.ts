@@ -988,6 +988,7 @@ export const BaseProviders = [
 	'worldnewsapi',
 	'wrike',
 	'writer',
+	'wufoo',
 	'xero',
 	'xquik',
 	'yandex',
@@ -2006,6 +2007,7 @@ export const ProviderDisplayNames = {
 	worldnewsapi: 'World News API',
 	wrike: 'Wrike',
 	writer: 'Writer',
+	wufoo: 'Wufoo',
 	xero: 'Xero',
 	xquik: 'XQuik',
 	yandex: 'Yandex',
@@ -3031,6 +3033,7 @@ export type AllProviders =
 	| 'worldnewsapi'
 	| 'wrike'
 	| 'writer'
+	| 'wufoo'
 	| 'xero'
 	| 'xquik'
 	| 'yandex'
