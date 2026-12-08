@@ -36,6 +36,16 @@ it('routes a signed shop notification and preserves the review envelope', async 
 			query,
 		}),
 	).resolves.toEqual({ success: true, data: payload });
+	const deliveredFromHub = await judgemeWebhooks.events.receive.handler(
+		{} as JudgeMeContext,
+		{
+			hubVerified: true,
+			headers: {},
+			payload: payload,
+		},
+	);
+	expect(deliveredFromHub).toMatchObject({ success: true, data: payload });
+	expect(deliveredFromHub?.statusCode ?? 200).toBe(200);
 	await expect(
 		judgemeWebhooks.events.receive.handler(ctx, {
 			headers,

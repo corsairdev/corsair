@@ -142,6 +142,8 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: JudgeMeKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
+			const localOptions = isDefaultTenant ? options : {};
 			if (source === 'webhook') {
 				const signingKey =
 					(!ctx.tenantId || ctx.tenantId === 'default'
@@ -152,7 +154,7 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 					throw new AuthMissingError('judgeme', 'webhook_signature');
 				return signingKey;
 			}
-			if (options.key) {
+			if (isDefaultTenant && options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveJudgeMeTarget({
 					key: options.key,
@@ -167,7 +169,7 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 			if (!storedKey) throw new AuthMissingError('judgeme', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkJudgeMeStoredPairing(options, ctx.keys);
+			await checkJudgeMeStoredPairing(localOptions, ctx.keys);
 			await resolveJudgeMeTarget({ key: storedKey, options, keys: ctx.keys });
 			return storedKey;
 		},

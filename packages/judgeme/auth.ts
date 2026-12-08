@@ -42,13 +42,16 @@ export async function checkJudgeMeStoredPairing(
 export async function resolveJudgeMeTarget(
 	ctx: {
 		key: string;
+		tenantId?: string;
 		options: JudgeMeAuthOptions;
 		keys?: JudgeMeStoredKeys;
 	},
 	host?: string,
 ) {
 	const store = checkedStore(
-		ctx.options.shopDomain ?? (await storedStore(ctx.keys)),
+		((ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.shopDomain
+			: undefined) ?? (await storedStore(ctx.keys)),
 	);
 	return {
 		store,
