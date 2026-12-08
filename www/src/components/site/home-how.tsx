@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -17,18 +16,16 @@ const URL = 'https://ada.lug.dev/work';
 const EVERY_MS = 3400;
 const W = 640;
 
-type Tone = 'light' | 'dark';
 const SCENES: readonly {
 	id: string;
 	client: string;
-	tone: Tone;
 	Art: () => ReactNode;
 }[] = [
-	{ id: 'claude', client: 'Claude', tone: 'light', Art: ClaudeWeb },
-	{ id: 'claude-code', client: 'Claude Code', tone: 'dark', Art: ClaudeCode },
-	{ id: 'chatgpt', client: 'ChatGPT', tone: 'light', Art: ChatGPTWeb },
-	{ id: 'cursor', client: 'Cursor', tone: 'dark', Art: CursorApp },
-	{ id: 'opencode', client: 'OpenCode', tone: 'dark', Art: OpenCode },
+	{ id: 'claude', client: 'Claude', Art: ClaudeWeb },
+	{ id: 'claude-code', client: 'Claude Code', Art: ClaudeCode },
+	{ id: 'chatgpt', client: 'ChatGPT', Art: ChatGPTWeb },
+	{ id: 'cursor', client: 'Cursor', Art: CursorApp },
+	{ id: 'opencode', client: 'OpenCode', Art: OpenCode },
 ];
 
 export function HomeHow() {
@@ -62,27 +59,11 @@ export function HomeHow() {
 	return (
 		<div className="ow">
 			<div className="ow-copy">
-				<span className="eyebrow eyebrow-mark">How it works</span>
 				<h2>One URL goes anywhere</h2>
 				<p className="ow-lede">
-					Connect your apps to Corsair once. Then give the same URL to any agent
-					that takes MCP: a chat app, a coding agent or your own. Corsair tells
-					each one what its tools are for, so it knows how to use them.
+					Paste it into any agent that takes MCP. It already knows how to use
+					it.
 				</p>
-				<ol className="ow-steps">
-					<li>
-						<b>01</b> Claim your URL
-					</li>
-					<li>
-						<b>02</b> Connect your apps in Corsair
-					</li>
-					<li>
-						<b>03</b> Paste it into any agent
-					</li>
-				</ol>
-				<Link href="/connect" className="btn outline">
-					Setup for each client
-				</Link>
 			</div>
 
 			<div
@@ -95,7 +76,6 @@ export function HomeHow() {
 				<div className="mk-box" ref={box}>
 					<div
 						className="mk-canvas"
-						data-tone={SCENES[at].tone}
 						style={{ transform: `scale(${scale})` }}
 						aria-hidden="true"
 					>
@@ -109,28 +89,11 @@ export function HomeHow() {
 						))}
 						{/* the one constant: the same URL, in the same place, over every window */}
 						<div className="mk-url">
+							<span className="mk-url-dot" />
 							{URL}
 							<i className="mk-caret" />
 						</div>
 					</div>
-				</div>
-				<div className="ow-tabs" role="tablist" aria-label="Clients">
-					{SCENES.map((s, i) => (
-						<button
-							key={s.id}
-							type="button"
-							role="tab"
-							aria-selected={i === at}
-							className="ow-tab"
-							onClick={() => {
-								if (i === at) return;
-								setPrev(at);
-								setAt(i);
-							}}
-						>
-							{s.client}
-						</button>
-					))}
 				</div>
 			</div>
 		</div>
