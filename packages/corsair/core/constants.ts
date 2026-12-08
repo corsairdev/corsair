@@ -484,6 +484,7 @@ export const BaseProviders = [
 	'kommo',
 	'kontentai',
 	'krakenio',
+	'kroger',
 	'labs64netlicensing',
 	'laposta',
 	'launchdarkly',
@@ -1420,6 +1421,7 @@ export const ProviderDisplayNames = {
 	kommo: 'Kommo',
 	kontentai: 'Kontent.ai',
 	krakenio: 'Kraken.io',
+	kroger: 'Kroger',
 	labs64netlicensing: 'Labs64 NetLicensing',
 	laposta: 'Laposta',
 	launchdarkly: 'LaunchDarkly',
@@ -2363,6 +2365,7 @@ export type AllProviders =
 	| 'kommo'
 	| 'kontentai'
 	| 'krakenio'
+	| 'kroger'
 	| 'labs64netlicensing'
 	| 'laposta'
 	| 'launchdarkly'
