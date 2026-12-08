@@ -119,16 +119,26 @@ export type InternalTikTokPlugin = BaseTikTokPlugin<TikTokPluginOptions>;
 export type ExternalTikTokPlugin<T extends TikTokPluginOptions> =
 	BaseTikTokPlugin<T>;
 
+/** The auth type the factory picks: the one passed, `api_key` when a `key` is passed, otherwise {@link defaultAuthType}. */
+export type TikTokAuthTypeFor<T extends TikTokPluginOptions> = T extends {
+	authType: infer Chosen extends NonNullable<TikTokPluginOptions['authType']>;
+}
+	? Chosen
+	: T extends { key: string }
+		? 'api_key'
+		: typeof defaultAuthType;
+
 export function tiktok<const T extends TikTokPluginOptions>(
 	// Safe: every TikTokPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: TikTokPluginOptions & T = {} as TikTokPluginOptions & T,
-): ExternalTikTokPlugin<T> {
+): ExternalTikTokPlugin<T & { authType: TikTokAuthTypeFor<T> }> {
+	// The runtime choice below is the one TikTokAuthTypeFor<T> names.
 	const options = {
 		...incomingOptions,
 		authType:
 			incomingOptions.authType ??
 			(incomingOptions.key ? 'api_key' : defaultAuthType),
-	};
+	} as TikTokPluginOptions & T & { authType: TikTokAuthTypeFor<T> };
 	return {
 		id: 'tiktok',
 		schema: TikTokSchema,

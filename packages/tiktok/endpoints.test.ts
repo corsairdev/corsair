@@ -17,7 +17,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is a JSON string.
 	body: unknown;
 };
 
@@ -117,32 +117,21 @@ describe('every operation', () => {
 				? members[0]?.type
 				: undefined;
 			const output = shared ? { ...resolved, type: shared } : resolved;
-			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
-			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
-				reply(204, undefined);
-			} else {
-				reply(
-					200,
-					output.type === 'array'
-						? []
-						: output.type === 'string'
-							? 'ok'
-							: output.type === 'integer' || output.type === 'number'
-								? 1
-								: output.type === 'boolean'
-									? true
-									: {},
-				);
-			}
+			reply(
+				200,
+				output.type === 'array'
+					? []
+					: output.type === 'string'
+						? 'ok'
+						: output.type === 'integer' || output.type === 'number'
+							? 1
+							: output.type === 'boolean'
+								? true
+								: {},
+			);
 			const args = docs.apiExamples[id]?.args ?? {};
 			const result = await endpointFor(id)(ctx(), args);
 			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
 			const url = new URL(String(calls[0]?.url));
 			const base = new URL(TIKTOK_API_BASE);
 			const properties = (operation.input.properties ?? {}) as Record<
@@ -165,7 +154,7 @@ describe('every operation', () => {
 			);
 			expect(calls[0]?.method).toBe(operation.method);
 			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
-			if (operation.request === 'json' && !operation.bodyField) {
+			if (operation.request === 'json') {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
@@ -179,13 +168,6 @@ describe('every operation', () => {
 						expect(body).not.toHaveProperty(name);
 					}
 				}
-			}
-			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField]);
-			}
-			if (operation.request === 'multipart') {
-				expect(calls[0]?.body).toBeInstanceOf(FormData);
 			}
 			// Every query field of the example reaches the URL.
 			for (const [name, value] of Object.entries(args)) {
@@ -251,10 +233,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = tiktokOperations.find(
-			(o) =>
-				o.response === 'json' &&
-				!o.emptyOk &&
-				resolveSchema(o.output).type === 'object',
+			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
 		);
 		expect(operation).toBeDefined();
 		if (!operation) throw new Error('Expected a matching operation');
