@@ -669,6 +669,53 @@ export type PullRequestConvertedToDraftEvent = z.infer<
 	typeof PullRequestConvertedToDraftEventSchema
 >;
 
+export const PullRequestEditedEventSchema = z.object({
+	action: z.literal('edited'),
+	number: z.number(),
+	pull_request: PullRequestSchema,
+	changes: z
+		.object({
+			title: z.object({ from: z.string() }).optional(),
+			body: z.object({ from: z.string() }).optional(),
+		})
+		.optional(),
+	repository: RepositorySchema,
+	installation: InstallationSchema.optional(),
+	organization: OrganizationSchema.optional(),
+	sender: UserSchema,
+});
+export type PullRequestEditedEvent = z.infer<
+	typeof PullRequestEditedEventSchema
+>;
+
+export const PullRequestAssignedEventSchema = z.object({
+	action: z.literal('assigned'),
+	number: z.number(),
+	pull_request: PullRequestSchema,
+	assignee: UserSchema.nullable().optional(),
+	repository: RepositorySchema,
+	installation: InstallationSchema.optional(),
+	organization: OrganizationSchema.optional(),
+	sender: UserSchema,
+});
+export type PullRequestAssignedEvent = z.infer<
+	typeof PullRequestAssignedEventSchema
+>;
+
+export const PullRequestUnassignedEventSchema = z.object({
+	action: z.literal('unassigned'),
+	number: z.number(),
+	pull_request: PullRequestSchema,
+	assignee: UserSchema.nullable().optional(),
+	repository: RepositorySchema,
+	installation: InstallationSchema.optional(),
+	organization: OrganizationSchema.optional(),
+	sender: UserSchema,
+});
+export type PullRequestUnassignedEvent = z.infer<
+	typeof PullRequestUnassignedEventSchema
+>;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Pull Request Review event schemas
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1846,6 +1893,9 @@ export type GithubWebhookEvent =
 	| PullRequestReviewRequestedEvent
 	| PullRequestReadyForReviewEvent
 	| PullRequestConvertedToDraftEvent
+	| PullRequestEditedEvent
+	| PullRequestAssignedEvent
+	| PullRequestUnassignedEvent
 	| PullRequestReviewSubmittedEvent
 	| PullRequestReviewDismissedEvent
 	| PullRequestReviewEditedEvent
@@ -1948,6 +1998,9 @@ export const GithubWebhookEventSchema: z.ZodType<GithubWebhookEvent> = z.union([
 	PullRequestReviewRequestedEventSchema,
 	PullRequestReadyForReviewEventSchema,
 	PullRequestConvertedToDraftEventSchema,
+	PullRequestEditedEventSchema,
+	PullRequestAssignedEventSchema,
+	PullRequestUnassignedEventSchema,
 	PullRequestReviewSubmittedEventSchema,
 	PullRequestReviewDismissedEventSchema,
 	PullRequestReviewEditedEventSchema,
@@ -2056,6 +2109,9 @@ export type GithubWebhookOutputs = {
 	pullRequestReviewRequested: PullRequestReviewRequestedEvent;
 	pullRequestReadyForReview: PullRequestReadyForReviewEvent;
 	pullRequestConvertedToDraft: PullRequestConvertedToDraftEvent;
+	pullRequestEdited: PullRequestEditedEvent;
+	pullRequestAssigned: PullRequestAssignedEvent;
+	pullRequestUnassigned: PullRequestUnassignedEvent;
 	// Pull Request Reviews
 	pullRequestReviewSubmitted: PullRequestReviewSubmittedEvent;
 	pullRequestReviewDismissed: PullRequestReviewDismissedEvent;

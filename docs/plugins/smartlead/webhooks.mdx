@@ -1,0 +1,563 @@
+---
+title: "Smartlead webhooks"
+sidebarTitle: "Webhooks"
+description: "Smartlead incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Smartlead plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/smartlead/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `campaignStatusChanged` (`events.campaignStatusChanged`)
+  - `emailBounced` (`events.emailBounced`)
+  - `emailLinkClicked` (`events.emailLinkClicked`)
+  - `emailOpened` (`events.emailOpened`)
+  - `emailReplied` (`events.emailReplied`)
+  - `emailSent` (`events.emailSent`)
+  - `firstEmailSent` (`events.firstEmailSent`)
+  - `leadCategoryUpdated` (`events.leadCategoryUpdated`)
+  - `leadUnsubscribed` (`events.leadUnsubscribed`)
+  - `manualReplySent` (`events.manualReplySent`)
+  - `manualStepReached` (`events.manualStepReached`)
+  - `untrackedReplyReceived` (`events.untrackedReplyReceived`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Campaign Status Changed
+
+`events.campaignStatusChanged`
+
+Smartlead webhook for CAMPAIGN_STATUS_CHANGED.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `CAMPAIGN_STATUS_CHANGED` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            campaignStatusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Bounced
+
+`events.emailBounced`
+
+Smartlead webhook for EMAIL_BOUNCE.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `EMAIL_BOUNCE` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            emailBounced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Link Clicked
+
+`events.emailLinkClicked`
+
+Smartlead webhook for EMAIL_LINK_CLICK.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `EMAIL_LINK_CLICK` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            emailLinkClicked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Opened
+
+`events.emailOpened`
+
+Smartlead webhook for EMAIL_OPEN.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `EMAIL_OPEN` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            emailOpened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Replied
+
+`events.emailReplied`
+
+Smartlead webhook for EMAIL_REPLY.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `EMAIL_REPLY` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            emailReplied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Sent
+
+`events.emailSent`
+
+Smartlead webhook for EMAIL_SENT.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `EMAIL_SENT` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            emailSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### First Email Sent
+
+`events.firstEmailSent`
+
+Smartlead webhook for FIRST_EMAIL_SENT.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `FIRST_EMAIL_SENT` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            firstEmailSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Lead Category Updated
+
+`events.leadCategoryUpdated`
+
+Smartlead webhook for LEAD_CATEGORY_UPDATED.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `LEAD_CATEGORY_UPDATED` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            leadCategoryUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Lead Unsubscribed
+
+`events.leadUnsubscribed`
+
+Smartlead webhook for LEAD_UNSUBSCRIBED.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `LEAD_UNSUBSCRIBED` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            leadUnsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Manual Reply Sent
+
+`events.manualReplySent`
+
+Smartlead webhook for MANUAL_REPLY_SENT.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `MANUAL_REPLY_SENT` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            manualReplySent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Manual Step Reached
+
+`events.manualStepReached`
+
+Smartlead webhook for MANUAL_STEP_REACHED.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `MANUAL_STEP_REACHED` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            manualStepReached: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Untracked Reply Received
+
+`events.untrackedReplyReceived`
+
+Smartlead webhook for UNTRACKED_REPLIES.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `UNTRACKED_REPLIES` | Yes | — |
+| `webhook_id` | `number \| string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `campaign_name` | `string \| null` | No | — |
+| `sequence_number` | `number \| null` | No | — |
+| `is_test` | `boolean \| null` | No | — |
+| `time_sent` | `string \| null` | No | — |
+| `message_id` | `string \| number \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartlead({
+    webhookHooks: {
+        events: {
+            untrackedReplyReceived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
