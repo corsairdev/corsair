@@ -483,11 +483,11 @@ describe('Highlights, filters, tags and import', () => {
 		answer({ status: 200, body: page });
 		await expect(
 			createRaindropOperation('import.parseUrl')(ctx(), {
-				url: 'https://example.com/missing',
+				url: 'https://help.raindrop.io/no-such-page',
 			}),
 		).resolves.toEqual(page);
 		expect(sent[0]?.url).toBe(
-			'https://api.raindrop.io/rest/v1/import/url/parse?url=https%3A%2F%2Fexample.com%2Fmissing',
+			'https://api.raindrop.io/rest/v1/import/url/parse?url=https%3A%2F%2Fhelp.raindrop.io%2Fno-such-page',
 		);
 	});
 
