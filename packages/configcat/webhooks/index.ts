@@ -135,7 +135,11 @@ const MISSING_TTL_MS = 60_000;
 const REFRESH_AFTER_MS = 30_000;
 /** Cached configs and environments; past this the oldest entry goes first. */
 const MAX_CACHED = 1_000;
-/** The most webhooks one config and environment's keys are read from. */
+/**
+ * The most webhooks one lookup reads keys from. A config and environment with
+ * more is read in batches: each lookup reads the next ten (back to the first
+ * after the last), keeping the keys the earlier batches found.
+ */
 const MAX_WEBHOOKS = 10;
 /**
  * API lookups (a config and environment not cached, or a refresh) one tenant
@@ -145,7 +149,8 @@ const MAX_WEBHOOKS = 10;
 const MAX_LOOKUPS_PER_MINUTE = 20;
 const LOOKUP_WINDOW_MS = 60_000;
 
-type CachedKeys = { keys: string[]; fetchedAt: number };
+/** `next`: where the next lookup's batch starts (0 = every webhook read). */
+type CachedKeys = { keys: string[]; fetchedAt: number; next: number };
 const keyCache = new Map<string, CachedKeys>();
 type LookupBudget = { windowStart: number; used: number };
 const lookupBudgets = new Map<string, LookupBudget>();
@@ -253,12 +258,16 @@ async function signingKeysFor(
 	const cached = keyCache.get(cacheKey);
 	const age = cached ? Date.now() - cached.fetchedAt : Number.POSITIVE_INFINITY;
 	const fresh = cached?.keys.length ? age < KEYS_TTL_MS : age < MISSING_TTL_MS;
-	if (cached && fresh && !(refresh && age >= REFRESH_AFTER_MS)) {
+	// Unread webhooks left (`next`): a failed check reads the next batch at once.
+	const refreshDue = age >= REFRESH_AFTER_MS || (cached?.next ?? 0) > 0;
+	if (cached && fresh && !(refresh && refreshDue)) {
 		return cached.keys;
 	}
 	if (!takeLookup(owner)) throw new LookupLimitError();
 	const call = { key, options: ctx.options };
-	const keys: string[] = [];
+	const start = cached?.next ?? 0;
+	const keys: string[] = start > 0 && cached ? [...cached.keys] : [];
+	let next = 0;
 	try {
 		const config = (await makeConfigCatRequest(call, {
 			method: 'GET',
@@ -280,14 +289,23 @@ async function signingKeysFor(
 							scope.environmentId,
 				)
 				.map((webhook) => webhook?.webhookId)
-				.filter((id): id is number => typeof id === 'number')
-				.slice(0, MAX_WEBHOOKS);
-			for (const webhookId of ids) {
-				const pair = (await makeConfigCatRequest(call, {
-					method: 'GET',
-					path: '/v1/webhooks/{webhookId}/keys',
-					pathParameters: { webhookId: String(webhookId) },
-				})) as Loose;
+				.filter((id): id is number => typeof id === 'number');
+			const from = start < ids.length ? start : 0;
+			if (from === 0) keys.length = 0;
+			next = from + MAX_WEBHOOKS < ids.length ? from + MAX_WEBHOOKS : 0;
+			for (const webhookId of ids.slice(from, from + MAX_WEBHOOKS)) {
+				let pair: Loose;
+				try {
+					pair = (await makeConfigCatRequest(call, {
+						method: 'GET',
+						path: '/v1/webhooks/{webhookId}/keys',
+						pathParameters: { webhookId: String(webhookId) },
+					})) as Loose;
+				} catch (error) {
+					// A webhook deleted after the list was read: the others still count.
+					if (error instanceof ApiError && error.status === 404) continue;
+					throw error;
+				}
 				for (const signingKey of [pair?.key1, pair?.key2]) {
 					if (
 						typeof signingKey === 'string' &&
@@ -309,8 +327,16 @@ async function signingKeysFor(
 		) {
 			throw error;
 		}
+		// Keys an earlier batch carried over don't count for a config that is gone.
+		keys.length = 0;
+		next = 0;
 	}
-	setNewest(keyCache, cacheKey, { keys, fetchedAt: Date.now() }, MAX_CACHED);
+	setNewest(
+		keyCache,
+		cacheKey,
+		{ keys, fetchedAt: Date.now(), next },
+		MAX_CACHED,
+	);
 	return keys;
 }
 

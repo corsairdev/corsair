@@ -167,6 +167,24 @@ it('keeps the validation message from a 400 (live body) and none of the credenti
 		expect((outcome as Error).message).not.toContain(secret);
 });
 
+it('masks what the call sent in a reason phrase when the body has no message', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response('', {
+			status: 499,
+			statusText: 'Rejected tag checkout-redesign-q4',
+		}),
+	);
+	const outcome = await createConfigCatOperation('tags.create')(ctx(), {
+		productId: PRODUCT_ID,
+		name: 'checkout-redesign-q4',
+	}).catch((error: unknown) => error);
+	expect(outcome).toBeInstanceOf(ApiError);
+	expect((outcome as Error).message).toBe(
+		'ConfigCat 499: Rejected tag [REDACTED]',
+	);
+	expect(JSON.stringify(outcome)).not.toContain('checkout-redesign-q4');
+});
+
 it('waits out a 429 with Retry-After before reading again', async () => {
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
@@ -602,6 +620,100 @@ describe('webhook signatures', () => {
 		for (const call of fetch.mock.calls.keys()) {
 			expect(sent(fetch, call).headers.get('authorization')).toBe(BASIC);
 		}
+	});
+
+	it('reads webhooks past the first ten in later lookups, and skips one deleted after the list was read', async () => {
+		clearConfigCatWebhookKeys();
+		const ids = Array.from({ length: 12 }, (_, index) => 1301 + index);
+		const keyOf = (webhookId: number) =>
+			`configcat_whsk_${Buffer.from(`checkout-hook-${webhookId}`).toString('base64')}`;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (input) => {
+				const url = String(input);
+				if (url.endsWith(`/v1/configs/${CONFIG_ID}`)) {
+					return Response.json({
+						configId: CONFIG_ID,
+						name: 'Main Config',
+						product: { productId: PRODUCT_ID, name: 'Checkout' },
+					});
+				}
+				if (url.endsWith(`/v1/products/${PRODUCT_ID}/webhooks`)) {
+					return Response.json(
+						ids.map((webhookId) => ({
+							webhookId,
+							url: `https://hooks.acme-corp.test/configcat/${webhookId}`,
+							httpMethod: 'post',
+							content: CONFIGCAT_WEBHOOK_CONTENT,
+							webHookHeaders: [],
+							config: { configId: CONFIG_ID, name: 'Main Config' },
+							environment: {
+								environmentId: ENVIRONMENT_ID,
+								name: 'Test Environment',
+							},
+						})),
+					);
+				}
+				const webhookId = Number(/\/v1\/webhooks\/(\d+)\/keys$/.exec(url)?.[1]);
+				// 1302 was deleted after the list was read.
+				if (webhookId && webhookId !== 1302)
+					return Response.json({ key1: keyOf(webhookId), key2: null });
+				return new Response('Resource not found', { status: 404 });
+			});
+		const corsair = createCorsair({ plugins: [configcat({ key: KEY })] });
+		const timestamp = String(Math.floor(Date.now() / 1000));
+		const send = (id: string, signingKey: string) => {
+			const body = JSON.stringify({
+				configId: CONFIG_ID,
+				configName: 'Main Config',
+				environmentId: ENVIRONMENT_ID,
+				environmentName: 'Test Environment',
+				changeNotes: 'Turn on the checkout redesign',
+				changedBy: 'Jordan Lee',
+				changeDetails: [],
+			});
+			const signature = createHmac('sha256', signingKey)
+				.update(id + timestamp + body)
+				.digest('base64');
+			return processWebhook(
+				corsair,
+				{
+					'content-type': 'application/json',
+					'x-configcat-webhook-id': id,
+					'x-configcat-webhook-timestamp': timestamp,
+					'x-configcat-webhook-signature-v1': signature,
+				},
+				body,
+			);
+		};
+		const keysUrl = (webhookId: number) =>
+			`https://api.configcat.com/v1/webhooks/${webhookId}/keys`;
+		const lookup = [
+			`https://api.configcat.com/v1/configs/${CONFIG_ID}`,
+			`https://api.configcat.com/v1/products/${PRODUCT_ID}/webhooks`,
+		];
+
+		// The webhook after the deleted one still verifies.
+		await expect(
+			send('9b3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f', keyOf(1303)),
+		).resolves.toMatchObject({
+			action: 'configs.changed',
+			response: { success: true },
+		});
+		// The twelfth is past the first lookup's ten: the next lookup reads it.
+		await expect(
+			send('0c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a', keyOf(1312)),
+		).resolves.toMatchObject({
+			action: 'configs.changed',
+			response: { success: true },
+		});
+		expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+			...lookup,
+			...ids.slice(0, 10).map(keysUrl),
+			...lookup,
+			keysUrl(1311),
+			keysUrl(1312),
+		]);
 	});
 
 	it('never reuses signing keys read with other credentials, and refuses on revoked ones', async () => {

@@ -189,7 +189,8 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = configcatErrorMessage(error.status, error.statusText, body);
+	const statusText = scrubbedStatusText(error.statusText, sent);
+	const message = configcatErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -203,7 +204,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -357,6 +358,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 
 function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** The reason phrase with every sent string replaced, like the body. */
+function scrubbedStatusText(statusText: unknown, sent: SentString[]): string {
+	if (typeof statusText !== 'string') return '';
+	const scrubbed = scrubSent(statusText, sent);
+	return typeof scrubbed === 'string' ? scrubbed : '';
 }
 
 /** Replaces every sent string inside an error body with [REDACTED]. */

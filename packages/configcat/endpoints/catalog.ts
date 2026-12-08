@@ -453,9 +453,9 @@ export const configcatEndpointMeta = {
 			'Deletes code reference reports of a repository and branches for a config.',
 	},
 	'codeReferences.upload': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Uploads a code reference scan report for a config (what the ConfigCat CLI scan sends).',
+			'Uploads a code reference scan report for a config (what the ConfigCat CLI scan sends). Earlier reports of active branches missing from activeBranches are deleted.',
 	},
 	'configs.create': {
 		riskLevel: 'write',
@@ -529,7 +529,7 @@ export const configcatEndpointMeta = {
 			"Links a feature flag in one environment to a Jira, Trello or monday.com item (the key, such as a Jira issue key), or updates the link's description and URL. ConfigCat shows linked items next to the flag, and the ConfigCat apps for those tools show the flag on the item.",
 	},
 	'integrations.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates an integration in a product, which reports the product\'s flag changes to Datadog, Slack, Amplitude, Mixpanel or Twilio Segment. Parameters per type: Datadog apikey (required) and site (Us, Eu, Us1Fed, Us3 or Us5; default Us); Slack incoming_webhook.url (required; it posts through that incoming webhook, not the ConfigCat Feature Flags Slack app) and includeSensitiveData ("true" includes hashed comparison values; masked by default); Amplitude apiKey and secretKey (both required); Mixpanel serviceAccountUserName, serviceAccountSecret and projectId (required) and server (StandardServer or EUResidencyServer); Twilio Segment writeKey (required) and server (Us or Eu). PubNub is work in progress. The answer returns the parameters as sent, including API keys and webhook URLs.',
 	},
@@ -550,7 +550,7 @@ export const configcatEndpointMeta = {
 			'Lists the integrations of a product (Datadog, Slack, Amplitude, Mixpanel, Segment, PubNub) with their parameters. Parameters are returned as stored, so API keys, write keys and Slack webhook URLs in them are secrets.',
 	},
 	'integrations.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Updates an integration\'s name, parameters, environments and configs. Parameters per type: Datadog apikey (required) and site (Us, Eu, Us1Fed, Us3 or Us5; default Us); Slack incoming_webhook.url (required; it posts through that incoming webhook, not the ConfigCat Feature Flags Slack app) and includeSensitiveData ("true" includes hashed comparison values; masked by default); Amplitude apiKey and secretKey (both required); Mixpanel serviceAccountUserName, serviceAccountSecret and projectId (required) and server (StandardServer or EUResidencyServer); Twilio Segment writeKey (required) and server (Us or Eu). PubNub is work in progress. The answer returns the parameters as stored, including API keys and webhook URLs.',
 	},
@@ -677,7 +677,7 @@ export const configcatEndpointMeta = {
 			'Returns the preferences of a Product identified by the `productId`.',
 	},
 	'products.preferences.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Updates the preferences of a Product identified by the `productId` parameter.',
 	},
