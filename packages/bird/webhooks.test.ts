@@ -121,3 +121,28 @@ it('removes the phone number from a preference revocation event', async () => {
 		data: { type: 'preference.revoked', data },
 	});
 });
+
+it('omits verification addresses and SMS numbers from signed events', async () => {
+	const data = { workspace_id: workspace, message_id: 'msg_fixture' };
+	const verify = delivery({
+		type: 'verify.attempt.delivered',
+		data: { ...data, address: 'user@example.com' },
+	});
+	const sms = delivery({
+		type: 'sms.received',
+		data: { ...data, from: '+14155550101', to: '24680' },
+	});
+	const result = await birdWebhooksNested.events.smsReceived.handler(ctx, sms);
+	expect(result).toEqual({
+		success: true,
+		statusCode: 200,
+		data: { type: 'sms.received', data },
+	});
+	expect(
+		await birdWebhooksNested.events.verifyAttemptDelivered.handler(ctx, verify),
+	).toEqual({
+		success: true,
+		statusCode: 200,
+		data: { type: 'verify.attempt.delivered', data },
+	});
+});

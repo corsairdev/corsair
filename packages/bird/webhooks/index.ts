@@ -117,11 +117,16 @@ function eventFor<T extends EventType>(
 			const parsed = schemaFor(type).safeParse(value);
 			if (!parsed.success || fields.safeParse(value).data?.test === true)
 				return { success: false, statusCode: 400, error: 'Invalid Bird event' };
-			return {
-				success: true,
-				statusCode: 200,
-				data: removeContactData(parsed.data),
-			};
+			const event = removeContactData(parsed.data);
+			if (event.data && type.startsWith('verify.attempt.')) {
+				const { address: _address, ...data } = event.data;
+				return { success: true, statusCode: 200, data: { ...event, data } };
+			}
+			if (event.data && type.startsWith('sms.')) {
+				const { to: _to, from: _from, ...data } = event.data;
+				return { success: true, statusCode: 200, data: { ...event, data } };
+			}
+			return { success: true, statusCode: 200, data: event };
 		},
 	};
 }
