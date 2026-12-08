@@ -222,6 +222,35 @@ const REDACTED = '[REDACTED]';
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
+/** An email address anywhere in a string (the shape core masks in its own messages). */
+const EMAIL_ADDRESS =
+	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/**
+ * Masks every email address left in an error body, keys included. A call can
+ * send several addresses in one string, and the provider may quote back just
+ * one of them, which the scrub of sent values can't match.
+ */
+// `unknown` because error bodies are untrusted provider JSON.
+function maskEmails(value: unknown, depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') return value.replace(EMAIL_ADDRESS, '[email]');
+	if (Array.isArray(value)) {
+		return value.map((item) => maskEmails(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is masked by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			const name = key.replace(EMAIL_ADDRESS, '[email]');
+			result[name === key ? key : `${name}#${Object.keys(result).length}`] =
+				maskEmails(inner, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
 /**
  * Core keeps the sent body on `ApiError.request`. A TikTok Ads request can contain customer data, so the error
  * is rebuilt without it (and without request headers, which carry the API
@@ -249,7 +278,7 @@ export function withoutRequestData(
 			query: originalQuery ?? error.request.query,
 		}),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = maskEmails(scrubSent(withoutEchoedValues(error.body), sent));
 	const message = tiktokadsErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{

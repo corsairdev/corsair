@@ -11,7 +11,7 @@ type KeyBuilder = (
 	source: 'endpoint' | 'webhook',
 ) => Promise<string>;
 
-function keyBuilderOf(plugin: ReturnType<typeof tiktokads>): KeyBuilder {
+function keyBuilderOf(plugin: { keyBuilder?: unknown }): KeyBuilder {
 	// `unknown` because the key builder's real context type is wider than what these cases build.
 	return plugin.keyBuilder as unknown as KeyBuilder;
 }
@@ -122,5 +122,21 @@ describe('error handlers', () => {
 				apiError(503, write.method, write.path),
 			),
 		).resolves.toEqual({ maxRetries: 0 });
+	});
+});
+
+describe('tiktokads auth type', () => {
+	// The annotations fail type-checking if the factory's type names another auth type.
+	it('types and picks api_key when only a key is passed', () => {
+		const withKey: 'api_key' | undefined = tiktokads({ key: 'k3y-for-tests' })
+			.options?.authType;
+		expect(withKey).toBe('api_key');
+		const byDefault: 'oauth_2' | undefined = tiktokads().options?.authType;
+		expect(byDefault).toBe('oauth_2');
+		const chosen: 'oauth_2' | undefined = tiktokads({
+			key: 'k3y-for-tests',
+			authType: 'oauth_2',
+		}).options?.authType;
+		expect(chosen).toBe('oauth_2');
 	});
 });

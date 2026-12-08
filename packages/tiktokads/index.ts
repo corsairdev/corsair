@@ -100,17 +100,29 @@ export type InternalTikTokAdsPlugin =
 export type ExternalTikTokAdsPlugin<T extends TikTokAdsPluginOptions> =
 	BaseTikTokAdsPlugin<T>;
 
+/** The auth type the factory picks: the one passed, `api_key` when a `key` is passed, otherwise {@link defaultAuthType}. */
+export type TikTokAdsAuthTypeFor<T extends TikTokAdsPluginOptions> = T extends {
+	authType: infer Chosen extends NonNullable<
+		TikTokAdsPluginOptions['authType']
+	>;
+}
+	? Chosen
+	: T extends { key: string }
+		? 'api_key'
+		: typeof defaultAuthType;
+
 export function tiktokads<const T extends TikTokAdsPluginOptions>(
 	// Safe: every TikTokAdsPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: TikTokAdsPluginOptions & T = {} as TikTokAdsPluginOptions &
 		T,
-): ExternalTikTokAdsPlugin<T> {
+): ExternalTikTokAdsPlugin<T & { authType: TikTokAdsAuthTypeFor<T> }> {
+	// The runtime choice below is the one TikTokAdsAuthTypeFor<T> names.
 	const options = {
 		...incomingOptions,
 		authType:
 			incomingOptions.authType ??
 			(incomingOptions.key ? 'api_key' : defaultAuthType),
-	};
+	} as TikTokAdsPluginOptions & T & { authType: TikTokAdsAuthTypeFor<T> };
 	return {
 		id: 'tiktokads',
 		schema: TikTokAdsSchema,

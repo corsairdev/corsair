@@ -150,6 +150,8 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	// `unknown` is necessary because merged property schemas are provider JSON Schema values.
 	const properties: Record<string, unknown> = {};
 	const required: string[] = [];
+	// A member that closes its object (`additionalProperties: false`) closes the merge.
+	let closed = false;
 	for (const member of members) {
 		let part = resolve(member);
 		if (isRecord(part) && Array.isArray(part.allOf)) {
@@ -174,8 +176,14 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 				if (typeof name === 'string') required.push(name);
 			}
 		}
+		if (part.additionalProperties === false) closed = true;
 	}
-	return { type: 'object', properties, required };
+	return {
+		type: 'object',
+		properties,
+		required,
+		...(closed ? { additionalProperties: false } : {}),
+	};
 }
 
 /** References being built right now (conversion is synchronous). */
@@ -265,6 +273,14 @@ function schemaFromOpenApi(
 							...(isRecord(merged.properties) ? merged.properties : {}),
 							...(isRecord(value.properties) ? value.properties : {}),
 						},
+						// The outer schema's own required fields and closure apply too.
+						required: [
+							...(Array.isArray(merged.required) ? merged.required : []),
+							...(Array.isArray(value.required) ? value.required : []),
+						],
+						...(value.additionalProperties === false
+							? { additionalProperties: false }
+							: {}),
 					},
 					mode,
 					cache,
@@ -381,10 +397,13 @@ function schemaFromOpenApi(
 			);
 		} else {
 			const shape: Record<string, z.ZodType> = {};
+			const readOnlyNames: string[] = [];
 			for (const [name, property] of Object.entries(properties)) {
 				// Server-set fields (an id, a sync status) are never part of a request.
-				if (strict && isRecord(property) && property.readOnly === true)
+				if (strict && isRecord(property) && property.readOnly === true) {
+					readOnlyNames.push(name);
 					continue;
+				}
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
 					strict && required.includes(name)
@@ -418,6 +437,15 @@ function schemaFromOpenApi(
 								.join(', ')}`,
 						});
 					}
+				});
+			}
+			// An open object would keep a server-set field a caller passes back
+			// (an object it read): it is dropped, unknown keys are kept.
+			if (readOnlyNames.length > 0 && value.additionalProperties !== false) {
+				objectSchema = objectSchema.overwrite((input) => {
+					const kept = { ...input };
+					for (const name of readOnlyNames) delete kept[name];
+					return kept;
 				});
 			}
 			schema = objectSchema;
@@ -625,14 +653,20 @@ export function customerMapKeys(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			for (const found of customerMapKeys(
+				declared.properties[key],
+				inner,
+				depth + 1,
+			))
+				keys.push(found);
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		for (const found of customerMapKeys(map, inner, depth + 1))
+			keys.push(found);
 	}
 	return keys;
 }
