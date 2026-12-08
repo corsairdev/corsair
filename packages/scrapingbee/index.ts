@@ -28,10 +28,6 @@ export type ScrapingbeePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Copy the API key from the ScrapingBee dashboard (app.scrapingbee.com). */
 	key?: string;
-	/**
-	 * Override the ScrapingBee API base URL, for example to use a proxy.
-	 */
-	baseUrl?: string;
 	hooks?: InternalScrapingbeePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof scrapingbeeEndpointsNested>;

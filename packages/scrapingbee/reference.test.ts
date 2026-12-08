@@ -113,10 +113,18 @@ it('classifies a concurrency 429 as a rate limit', async () => {
 			),
 		);
 	}
-	const error = await rejection(api.usage.get({}));
-	expect(error).toBeInstanceOf(ApiError);
-	expect(error.status).toBe(429);
-	expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+	// Core waits 1, 2 and 4 s between the retries: fake timers skip the waits.
+	jest.useFakeTimers();
+	try {
+		const pending = rejection(api.usage.get({}));
+		await jest.runAllTimersAsync();
+		const error = await pending;
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(429);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+	} finally {
+		jest.useRealTimers();
+	}
 });
 
 // https://www.scrapingbee.com/documentation/google-api/ (request + response example)
