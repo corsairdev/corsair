@@ -1,0 +1,1346 @@
+---
+title: "Google Chat webhooks"
+sidebarTitle: "Webhooks"
+description: "Google Chat incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Google Chat plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/googlechat/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `availability`
+  - `updated` (`availability.updated`)
+- `memberships`
+  - `created` (`memberships.created`)
+  - `deleted` (`memberships.deleted`)
+  - `updated` (`memberships.updated`)
+- `messages`
+  - `created` (`messages.created`)
+  - `deleted` (`messages.deleted`)
+  - `updated` (`messages.updated`)
+- `reactions`
+  - `created` (`reactions.created`)
+  - `deleted` (`reactions.deleted`)
+- `readState`
+  - `spaceUpdated` (`readState.spaceUpdated`)
+  - `threadUpdated` (`readState.threadUpdated`)
+- `spaces`
+  - `deleted` (`spaces.deleted`)
+  - `updated` (`spaces.updated`)
+- `subscriptions`
+  - `expirationReminder` (`subscriptions.expirationReminder`)
+  - `expired` (`subscriptions.expired`)
+  - `suspended` (`subscriptions.suspended`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Availability
+
+### Updated
+
+`availability.updated`
+
+The subscribed user's availability or custom status changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        availability: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Memberships
+
+### Created
+
+`memberships.created`
+
+A member joined or was added to a space (single or batch).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        memberships: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`memberships.deleted`
+
+A member left or was removed from a space (single or batch).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        memberships: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`memberships.updated`
+
+A member's role or state changed (single or batch).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        memberships: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Messages
+
+### Created
+
+`messages.created`
+
+A message was posted in a subscribed space (single or batch).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        messages: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`messages.deleted`
+
+A message was deleted (single or batch).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        messages: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`messages.updated`
+
+A message was edited (single or batch).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        messages: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reactions
+
+### Created
+
+`reactions.created`
+
+A reaction was added to a message (single or batch).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        reactions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`reactions.deleted`
+
+A reaction was removed from a message (single or batch).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        reactions: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Read State
+
+### Space Updated
+
+`readState.spaceUpdated`
+
+The subscribed user's space read state changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        readState: {
+            spaceUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Thread Updated
+
+`readState.threadUpdated`
+
+The subscribed user's thread read state changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        readState: {
+            threadUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Spaces
+
+### Deleted
+
+`spaces.deleted`
+
+The space was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        spaces: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`spaces.updated`
+
+The space name, description or settings changed (single or batch).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        spaces: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Expiration Reminder
+
+`subscriptions.expirationReminder`
+
+The Workspace Events subscription expires soon. Renew it with subscriptions.update.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        subscriptions: {
+            expirationReminder: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`subscriptions.expired`
+
+The subscription expired and sends no more events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        subscriptions: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Suspended
+
+`subscriptions.suspended`
+
+Google suspended the subscription, for example after lost access. Fix the cause, then call subscriptions.reactivate.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `subscription` | `string` | Yes | — |
+| `deliveryAttempt` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```ts
+{
+  attributes: {
+    ce-type: string,
+    ce-id: string,
+    ce-source?: string | null,
+    ce-subject?: string | null,
+    ce-time?: string | null,
+    ce-specversion?: string | null,
+    ce-datacontenttype?: string | null
+  },
+  data?: string | null,
+  messageId: string,
+  publishTime?: string | null,
+  orderingKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  subscription: string,
+  messageId: string,
+  publishTime?: string | null,
+  type: string,
+  id: string,
+  source?: string | null,
+  subject?: string | null,
+  time?: string | null,
+  batch: boolean,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+googlechat({
+    webhookHooks: {
+        subscriptions: {
+            suspended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

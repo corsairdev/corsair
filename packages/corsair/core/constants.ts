@@ -407,6 +407,7 @@ export const BaseProviders = [
 	'googlebigquery',
 	'googlebusinessprofile',
 	'googlecalendar',
+	'googlechat',
 	'googlecloud',
 	'googledriveactivity',
 	'googleforms',
@@ -1425,6 +1426,7 @@ export const ProviderDisplayNames = {
 	googlebigquery: 'Google BigQuery',
 	googlebusinessprofile: 'Google Business Profile',
 	googlecalendar: 'Google Calendar',
+	googlechat: 'Google Chat',
 	googlecloud: 'Google Cloud',
 	googledriveactivity: 'Google Drive Activity',
 	googleforms: 'Google Forms',
@@ -2450,6 +2452,7 @@ export type AllProviders =
 	| 'googlebigquery'
 	| 'googlebusinessprofile'
 	| 'googlecalendar'
+	| 'googlechat'
 	| 'googlecloud'
 	| 'googledriveactivity'
 	| 'googleforms'

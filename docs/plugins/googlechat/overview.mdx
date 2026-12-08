@@ -1,0 +1,160 @@
+---
+title: "Google Chat plugin"
+sidebarTitle: "Overview"
+description: "Manage Google Chat spaces, members, messages and reactions, and receive Chat events through Google Workspace Events."
+---
+
+Use **Google Chat** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Calls run as the signed-in Google Workspace user (consumer Gmail accounts cannot use the Chat API). The Google Cloud project behind the OAuth client must have the Google Chat API enabled and a Chat app configured on its Configuration page, or Google answers 404 "Google Chat app not found". Events arrive through Google Workspace Events: create a subscription with subscriptions.create for a space (//chat.googleapis.com/spaces/SPACE) and a Cloud Pub/Sub topic, then point an authenticated push subscription at the Corsair webhook URL. Store the push subscription name in the account pubsub_subscription field. Subscriptions last up to 4 hours with includeResource and up to 7 days without. Google sends a subscriptions.expirationReminder event 12 hours and 1 hour before expiry; renew with subscriptions.update.
+
+**What you get:**
+
+- 60 typed API operations
+- 16 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/googlechat better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/googlechat better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/googlechat better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/googlechat better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { googlechat } from '@corsair-dev/googlechat';
+
+export const corsair = createCorsair({
+	plugins: [
+		googlechat(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Google Chat OAuth app.
+
+```ts
+googlechat()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Google Chat** — your tenants connect through Hub when they sign in.
+
+```ts
+googlechat({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'googlechat',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`spaces.list`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.googlechat.api.spaces.list({ pageToken: 'CgwIWhCAr-3g9sjxZQ', pageSize: 20, filter: 'spaceType = "SPACE"' });
+```
+
+
+**`messages.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.googlechat.api.messages.create({
+	requestId: '123456789',
+	messageReplyOption: 'REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD',
+	'createMessageNotificationOptions.notificationType': 'NOTIFICATION_TYPE_NONE',
+	threadKey: 'threadKey',
+	messageId: '123456789',
+	parent: 'spaces/AAAAzmzk7XU',
+	body: { text: 'The release notes are ready for review.' },
+});
+```
+
+
+See the full list on the [API](/plugins/googlechat/api) page.
+
+## Webhooks
+
+This plugin registers **16** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/googlechat/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/googlechat/api">
+    Every `googlechat.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/googlechat/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
