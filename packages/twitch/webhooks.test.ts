@@ -190,6 +190,7 @@ it('rejects stale timestamps, missing bytes and duplicate signature headers', ()
 
 it('accepts Hub-verified EventSub deliveries without a signing key', async () => {
 	const { webhooks } = createCorsair({ plugins: [twitch()] }).twitch;
+	const timestamp = new Date().toISOString();
 	const subscription = {
 		id: 'f1c2a387-161a-49f9-a165-0f21d7a4e1c4',
 		type: 'stream.online',
@@ -209,7 +210,10 @@ it('accepts Hub-verified EventSub deliveries without a signing key', async () =>
 	const notification = await webhooks.eventSub.streamOnlineV1.handler({
 		hubVerified: true,
 		payload,
-		headers: { 'Twitch-Eventsub-Message-Type': 'notification' },
+		headers: {
+			'Twitch-Eventsub-Message-Type': 'notification',
+			'Twitch-Eventsub-Message-Timestamp': timestamp,
+		},
 	});
 	expect(notification).toMatchObject({ success: true, data: payload });
 	expect(notification?.statusCode ?? 200).toBe(200);
@@ -220,6 +224,7 @@ it('accepts Hub-verified EventSub deliveries without a signing key', async () =>
 		payload: { challenge, subscription },
 		headers: {
 			'Twitch-Eventsub-Message-Type': 'webhook_callback_verification',
+			'Twitch-Eventsub-Message-Timestamp': timestamp,
 		},
 	});
 	expect(verification).toMatchObject({
@@ -228,4 +233,16 @@ it('accepts Hub-verified EventSub deliveries without a signing key', async () =>
 		responseHeaders: { 'content-type': 'text/plain; charset=utf-8' },
 	});
 	expect(verification?.statusCode ?? 200).toBe(200);
+	await expect(
+		webhooks.eventSub.streamOnlineV1.handler({
+			hubVerified: true,
+			payload,
+			headers: {
+				'Twitch-Eventsub-Message-Type': 'notification',
+				'Twitch-Eventsub-Message-Timestamp': new Date(
+					Date.now() - 11 * 60_000,
+				).toISOString(),
+			},
+		}),
+	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });

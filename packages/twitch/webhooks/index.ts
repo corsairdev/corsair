@@ -66,6 +66,15 @@ export function matchTwitchTenantWebhook(
 	};
 }
 
+function isFreshTimestamp(
+	headers: RawWebhookRequest['headers'],
+	now = Date.now(),
+): boolean {
+	const timestamp = header(headers, 'message-timestamp');
+	const time = timestamp === undefined ? Number.NaN : Date.parse(timestamp);
+	return Number.isFinite(time) && Math.abs(now - time) <= maxAgeMs;
+}
+
 export function verifyTwitchWebhook(
 	secret: string,
 	request: WebhookRequest,
@@ -83,8 +92,7 @@ export function verifyTwitchWebhook(
 	)
 		return false;
 	if (!/^sha256=[0-9a-f]{64}$/i.test(signature)) return false;
-	const time = Date.parse(timestamp);
-	if (!Number.isFinite(time) || Math.abs(now - time) > maxAgeMs) return false;
+	if (!isFreshTimestamp(request.headers, now)) return false;
 
 	const expected = createHmac('sha256', secret)
 		.update(id)
@@ -92,6 +100,12 @@ export function verifyTwitchWebhook(
 		.update(request.rawBody)
 		.digest();
 	return timingSafeEqual(expected, Buffer.from(signature.slice(7), 'hex'));
+}
+
+function acceptsDelivery(ctx: TwitchContext, request: WebhookRequest): boolean {
+	return request.hubVerified === true
+		? isFreshTimestamp(request.headers)
+		: verifyTwitchWebhook(ctx.key, request);
 }
 
 function eventPayload(body: unknown): unknown {
@@ -139,10 +153,7 @@ function createEventHandler(definition: EventDefinition) {
 			);
 		},
 		handler: async (ctx, request) => {
-			if (
-				request.hubVerified !== true &&
-				!verifyTwitchWebhook(ctx.key, request)
-			) {
+			if (!acceptsDelivery(ctx, request)) {
 				return invalidSignature;
 			}
 			const parsed = schema.safeParse(
@@ -173,10 +184,7 @@ function lifecycle(type: typeof challenge | typeof revocation): EventHandler {
 	return {
 		match: ({ headers }) => header(headers, 'message-type') === type,
 		handler: async (ctx, request) => {
-			if (
-				request.hubVerified !== true &&
-				!verifyTwitchWebhook(ctx.key, request)
-			) {
+			if (!acceptsDelivery(ctx, request)) {
 				return invalidSignature;
 			}
 			if (header(request.headers, 'message-type') !== type)
