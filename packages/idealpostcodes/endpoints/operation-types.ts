@@ -25,11 +25,11 @@ export const IDEALPOSTCODES_OPERATION_IDS = [
 	'configs.list',
 	'configs.update',
 	'emails.validate',
-	'keys.availability',
-	'keys.details',
+	'keys.checkAvailability',
+	'keys.get',
 	'keys.downloadLogs',
 	'keys.update',
-	'keys.usage',
+	'keys.getUsage',
 	'phones.validate',
 	'places.resolve',
 	'places.search',
@@ -3255,8 +3255,8 @@ export type IdealPostcodesOperationInputs = {
 		/** **Tags** A comma separated list of tags to query over. Useful if you want to specify the circumstances in which the request was made. If you specify multiple tags, the response comprises only requests that satisfy all of them. Searching `"foo,bar"` queries only requests tagged both `"foo"` and… */
 		tags?: string;
 	};
-	'keys.availability': Record<string, never>;
-	'keys.details': Record<string, never>;
+	'keys.checkAvailability': Record<string, never>;
+	'keys.get': Record<string, never>;
 	'keys.downloadLogs': {
 		/** **Start Timestamp** A start date/time in the form of a UNIX Timestamp in milliseconds. E.g. `1418556452651` */
 		start?: number;
@@ -3368,7 +3368,7 @@ export type IdealPostcodesOperationInputs = {
 			uspscleanse?: boolean;
 		};
 	};
-	'keys.usage': {
+	'keys.getUsage': {
 		/** **Start Timestamp** A start date/time in the form of a UNIX Timestamp in milliseconds. E.g. `1418556452651` */
 		start?: number;
 		/** **End Timestamp** An end date/time in the form of a UNIX Timestamp in milliseconds. E.g. `1418556477882` */
@@ -3441,8 +3441,8 @@ export type IdealPostcodesOperationOutputs = {
 	'configs.list': IdealPostcodesConfigsResponse;
 	'configs.update': IdealPostcodesConfigResponse;
 	'emails.validate': IdealPostcodesEmailResponse;
-	'keys.availability': IdealPostcodesApiKeyResponse;
-	'keys.details': IdealPostcodesApiKeyDetailsResponse;
+	'keys.checkAvailability': IdealPostcodesApiKeyResponse;
+	'keys.get': IdealPostcodesApiKeyDetailsResponse;
 	'keys.downloadLogs': {
 		/** The response body as text. */
 		text: string;
@@ -3450,7 +3450,7 @@ export type IdealPostcodesOperationOutputs = {
 		contentType: string | null;
 	};
 	'keys.update': IdealPostcodesApiKeyDetailsResponse;
-	'keys.usage': IdealPostcodesApiKeyUsageResponse;
+	'keys.getUsage': IdealPostcodesApiKeyUsageResponse;
 	'phones.validate': IdealPostcodesPhoneNumberResponse;
 	'places.resolve': IdealPostcodesResolvePlaceResponse;
 	'places.search': IdealPostcodesPlaceResponse;

@@ -28,11 +28,11 @@ export const idealpostcodesEndpointsNested = {
 		validate: op('emails.validate'),
 	},
 	keys: {
-		availability: op('keys.availability'),
-		details: op('keys.details'),
+		checkAvailability: op('keys.checkAvailability'),
+		get: op('keys.get'),
 		downloadLogs: op('keys.downloadLogs'),
 		update: op('keys.update'),
-		usage: op('keys.usage'),
+		getUsage: op('keys.getUsage'),
 	},
 	phones: {
 		validate: op('phones.validate'),
@@ -59,11 +59,11 @@ export const idealpostcodesEndpointSchemas = {
 	'configs.list': idealpostcodesSchemaEntry('configs.list'),
 	'configs.update': idealpostcodesSchemaEntry('configs.update'),
 	'emails.validate': idealpostcodesSchemaEntry('emails.validate'),
-	'keys.availability': idealpostcodesSchemaEntry('keys.availability'),
-	'keys.details': idealpostcodesSchemaEntry('keys.details'),
+	'keys.checkAvailability': idealpostcodesSchemaEntry('keys.checkAvailability'),
+	'keys.get': idealpostcodesSchemaEntry('keys.get'),
 	'keys.downloadLogs': idealpostcodesSchemaEntry('keys.downloadLogs'),
 	'keys.update': idealpostcodesSchemaEntry('keys.update'),
-	'keys.usage': idealpostcodesSchemaEntry('keys.usage'),
+	'keys.getUsage': idealpostcodesSchemaEntry('keys.getUsage'),
 	'phones.validate': idealpostcodesSchemaEntry('phones.validate'),
 	'places.resolve': idealpostcodesSchemaEntry('places.resolve'),
 	'places.search': idealpostcodesSchemaEntry('places.search'),
@@ -74,7 +74,7 @@ export const idealpostcodesEndpointMeta = {
 	'addresses.autocomplete': {
 		riskLevel: 'read',
 		description:
-			'Returns address suggestions for a partial address, ordered by relevance. Use it to power real-time address autofill.',
+			'Suggests addresses for a partial query. Pass the search text as query.',
 	},
 	'addresses.cleanse': {
 		riskLevel: 'read',
@@ -99,7 +99,7 @@ export const idealpostcodesEndpointMeta = {
 	'addresses.search': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of UK addresses matching the query, ordered by relevance score. `limit` defaults to 10 and caps at 100. `page` defaults to 0.',
+			'Returns one page of matching addresses. Set page and limit to read subsequent results.',
 	},
 	'configs.create': {
 		riskLevel: 'write',
@@ -129,12 +129,12 @@ export const idealpostcodesEndpointMeta = {
 		description:
 			'Validates an email address and reports whether it is deliverable.',
 	},
-	'keys.availability': {
+	'keys.checkAvailability': {
 		riskLevel: 'read',
 		description:
 			"Returns public information on an API Key: whether it can be used right now (`available`), the search contexts the key is licensed for (`contexts`) and the context that best matches the caller's IP address (`context`).",
 	},
-	'keys.details': {
+	'keys.get': {
 		riskLevel: 'read',
 		description:
 			'Returns private data on a key: remaining lookups, licensed datasets, usage limits, notification settings and the search contexts the key can serve.',
@@ -149,7 +149,7 @@ export const idealpostcodesEndpointMeta = {
 		description:
 			"Updates a key's settings and returns its private details. Only the fields you send change. A key on an unlimited plan ignores changes to `datasets`, `daily_limit` and `monthly_limit`. Datasets set by your plan cannot be changed here: sending one with a different value returns a 400.",
 	},
-	'keys.usage': {
+	'keys.getUsage': {
 		riskLevel: 'read',
 		description:
 			'Reports the number of lookups a key consumed over a date range, as a total and a daily breakdown.',
@@ -171,7 +171,7 @@ export const idealpostcodesEndpointMeta = {
 	'postcodes.lookup': {
 		riskLevel: 'read',
 		description:
-			'Returns one page of addresses for a postcode. Increment the zero-based page to see more results. Postcode searches are space and case insensitive.',
+			'Returns one page of addresses in a postcode. Set page and limit to read subsequent results.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof idealpostcodesEndpointsNested

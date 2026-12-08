@@ -132,9 +132,13 @@ export function idealpostcodes<const T extends IdealPostcodesPluginOptions>(
 		keyBuilder: async (ctx: IdealPostcodesKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			const apiKey =
-				options.key ?? (await tryGetStoredKey(() => ctx.keys?.get_api_key()));
+				(ctx.tenantId === 'default' ? options.key : undefined) ??
+				(await tryGetStoredKey(() => ctx.keys?.get_api_key()));
 			if (!apiKey) throw new AuthMissingError('idealpostcodes', 'api_key');
-			if (options.key || options.managementKey) {
+			if (
+				ctx.tenantId === 'default' &&
+				(options.key || options.managementKey)
+			) {
 				return JSON.stringify({ apiKey, managementKey: options.managementKey });
 			}
 			const managementKey = await tryGetStoredKey(() =>

@@ -211,3 +211,48 @@ it('requires a complete reverse-geocoding coordinate and bounds key lists', () =
 		}).success,
 	).toBe(false);
 });
+
+it.each([
+	[4020, 402, 'Key balance depleted'],
+	[4021, 402, 'Lookup Limit Reached'],
+	[4011, 401, 'Requesting URL not on whitelist'],
+	[4015, 401, 'Key not licensed for this data'],
+	[4042, 404, 'Key not found'],
+])(
+	'maps provider code %i and retains the provider message',
+	async (code, status, message) => {
+		expectCall(
+			'GET',
+			'https://api.ideal-postcodes.co.uk/v1/postcodes/SW1A2AA?api_key=fixture-api',
+			{ code, message },
+			{ status },
+		);
+		await expect(
+			api.postcodes.lookup({ postcode: 'SW1A2AA' }),
+		).rejects.toMatchObject({
+			status,
+			body: { code },
+			message: `Ideal Postcodes HTTP ${status}: ${message}`,
+		});
+	},
+);
+
+it('keeps an unfamiliar provider explanation while removing an echoed query', async () => {
+	expectCall(
+		'GET',
+		'https://api.ideal-postcodes.co.uk/v1/addresses?query=10+Downing+Street&api_key=fixture-api',
+		{
+			code: 40011,
+			message: 'Search backend rejected 10 Downing Street for fixture-api',
+		},
+		{ status: 400 },
+	);
+	await expect(
+		api.addresses.search({ query: '10 Downing Street' }),
+	).rejects.toMatchObject({
+		status: 400,
+		body: { code: 40011 },
+		message:
+			'Ideal Postcodes HTTP 400: Search backend rejected [REDACTED] for [REDACTED]',
+	});
+});

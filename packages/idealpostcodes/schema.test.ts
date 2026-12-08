@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { idealpostcodesEndpointMeta } from './endpoints/catalog';
 import {
 	IdealPostcodesManifestSchema,
@@ -119,7 +120,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getIdealPostcodesInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
