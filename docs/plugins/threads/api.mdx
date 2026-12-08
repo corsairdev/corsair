@@ -14,12 +14,12 @@ description: "API reference for the Threads plugin in Corsair: every `threads.ap
 
 `containers.create`
 
-Create a Threads media container.
+Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Image and video URLs must be public. Needs threads_content_publish, plus threads_location_tagging for a location tag.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.threads.api.containers.create({ threads_user_id: 'me', media_type: 'TEXT' });
+await corsair.threads.api.containers.create({ threads_user_id: 'me', media_type: 'TEXT', text: 'Trail report: the ridge loop is open again.' });
 ```
 
 **Input**
@@ -119,7 +119,7 @@ await corsair.threads.api.containers.create({ threads_user_id: 'me', media_type:
 
 `containers.get`
 
-Get a media container's publishing status.
+Reads a media container's publishing status: IN_PROGRESS, FINISHED, PUBLISHED, ERROR (with `error_message`) or EXPIRED (not published within 24 hours). Meta recommends checking once a minute for no more than 5 minutes.
 
 **Risk:** `read`
 
@@ -152,7 +152,7 @@ await corsair.threads.api.containers.get({ threads_container_id: '17889615691921
 
 `containers.publish`
 
-Publish a Threads media container.
+Publishes a media container created with containers.create and returns the new post's id. Profiles can publish 250 posts and 1,000 replies in a rolling 24-hour window (users.getPublishingLimit reads the usage); Meta suggests waiting about 30 seconds after creating a container before publishing it. Needs threads_content_publish.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -185,7 +185,7 @@ await corsair.threads.api.containers.publish({ threads_user_id: 'me', creation_i
 
 `insights.getMedia`
 
-Get a post's insights.
+Reads a post's metrics: views, likes, replies, reposts, quotes and shares (`metric`, comma-separated).
 
 **Risk:** `read`
 
@@ -258,7 +258,7 @@ await corsair.threads.api.insights.getMedia({ threads_media_id: '180502068767071
 
 `insights.getUser`
 
-Get a user's insights.
+Reads the user's account metrics: views, likes, replies, reposts, quotes, clicks, followers_count and follower demographics, optionally between `since` and `until`.
 
 **Risk:** `read`
 
@@ -336,7 +336,7 @@ await corsair.threads.api.insights.getUser({ threads_user_id: 'me', metric: 'vie
 
 `locations.get`
 
-Get a location in Threads.
+Reads a location by id: name, address, city, country, postal code and coordinates.
 
 **Risk:** `read`
 
@@ -374,12 +374,12 @@ await corsair.threads.api.locations.get({ location_id: '110843418940484' });
 
 `locations.search`
 
-Search locations to tag.
+Searches locations to tag in a post by text (`q`), by `latitude` and `longitude` together, or both. A profile can run 500 location searches in a rolling 24-hour window. Needs threads_location_tagging; with standard access Meta answers a fixed search ("Menlo Park") instead of the query.
 
 **Risk:** `read`
 
 ```ts
-await corsair.threads.api.locations.search({});
+await corsair.threads.api.locations.search({ q: 'some place', fields: 'id,name,address,city,country,latitude,longitude,postal_code' });
 ```
 
 **Input**
@@ -427,7 +427,7 @@ await corsair.threads.api.locations.search({});
 
 `oembed.get`
 
-Get embed HTML for a post or profile.
+Returns embed HTML for a public Threads post or profile URL (`https://www.threads.com/@{username}/post/{shortcode}` or the profile link), with an optional `maxwidth` between 320 and 658 pixels.
 
 **Risk:** `read`
 
@@ -466,7 +466,7 @@ await corsair.threads.api.oembed.get({ url: 'https://www.threads.com/@meta/post/
 
 `posts.delete`
 
-Delete a Threads post.
+Deletes one of the user's posts and returns `{ success, deleted_id }`. A profile can delete 100 posts in a rolling 24-hour window. Needs threads_delete.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -497,7 +497,7 @@ await corsair.threads.api.posts.delete({ threads_media_id: '18050206876707110' }
 
 `posts.get`
 
-Get a Threads media object.
+Reads one Threads post, reply or repost by id: text, media type and URL, permalink, owner, timestamp, quote and reply flags, poll, topic tag, location and the other fields named in `fields`.
 
 **Risk:** `read`
 
@@ -654,7 +654,7 @@ await corsair.threads.api.posts.get({ threads_media_id: '18050206876707110' });
 
 `posts.repost`
 
-Repost a Threads post.
+Reposts a Threads post to the user's profile and returns the repost's id. Needs threads_content_publish; without advanced access an app can only act for its Threads testers.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -684,7 +684,7 @@ await corsair.threads.api.posts.repost({ threads_media_id: '18050206876707110' }
 
 `posts.search`
 
-Search public Threads posts by keyword or topic tag.
+Searches public Threads posts by keyword (`search_mode=KEYWORD`) or topic tag (`TAG`), ranked by `search_type` TOP or RECENT, optionally filtered by media type, author username or date range. A user can send 2,200 queries in a rolling 24-hour window. Needs threads_keyword_search; under standard access it only returns the user's own posts.
 
 **Risk:** `read`
 
@@ -818,7 +818,7 @@ await corsair.threads.api.posts.search({ q: 'trail running' });
 
 `profiles.listPosts`
 
-List a public profile's posts.
+Lists the public posts of a Threads profile by username, with cursor paging and an optional date range. Needs threads_profile_discovery.
 
 **Risk:** `read`
 
@@ -948,7 +948,7 @@ await corsair.threads.api.profiles.listPosts({ username: 'meta' });
 
 `profiles.lookup`
 
-Look up a public Threads profile.
+Looks up a public Threads profile by username: name, biography, verification, follower count and engagement totals. A user can send 1,000 profile discovery requests in a rolling 24-hour window. Needs threads_profile_discovery.
 
 **Risk:** `read`
 
@@ -990,7 +990,7 @@ await corsair.threads.api.profiles.lookup({ username: 'meta' });
 
 `replies.list`
 
-List top-level replies to a post.
+Lists the top-level replies to a post, newest first (`reverse=false` for oldest first), with cursor paging.
 
 **Risk:** `read`
 
@@ -1118,7 +1118,7 @@ await corsair.threads.api.replies.list({ threads_media_id: '18050206876707110' }
 
 `replies.listConversation`
 
-List all replies to a post, flattened.
+Lists every reply in a post's conversation, nested replies included, as one flattened list with cursor paging.
 
 **Risk:** `read`
 
@@ -1246,7 +1246,7 @@ await corsair.threads.api.replies.listConversation({ threads_media_id: '18050206
 
 `replies.listPending`
 
-List pending replies to a post.
+Lists the replies waiting for approval on a post created with `enable_reply_approvals`, each with its `reply_approval_status`, with cursor paging.
 
 **Risk:** `read`
 
@@ -1374,7 +1374,7 @@ await corsair.threads.api.replies.listPending({ threads_media_id: '1805020687670
 
 `replies.reviewPending`
 
-Approve or ignore a pending reply.
+Approves (`approve: true`) a pending reply, which makes it public, or ignores it (`approve: false`).
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1405,7 +1405,7 @@ await corsair.threads.api.replies.reviewPending({ threads_reply_id: '18063314782
 
 `replies.setHidden`
 
-Hide or unhide a reply.
+Hides (`hide: true`) or unhides (`hide: false`) a reply to one of the user's posts.
 
 **Risk:** `write`
 
@@ -1438,7 +1438,7 @@ await corsair.threads.api.replies.setHidden({ threads_reply_id: '180633147821019
 
 `tokens.debug`
 
-Inspect an access token.
+Inspects an access token issued by the same app: whether it is an app or user token, the app, validity, scopes, user id, and when the token and the app's data access expire.
 
 **Risk:** `read`
 
@@ -1488,7 +1488,7 @@ await corsair.threads.api.tokens.debug({ input_token: 'THQVJ2ZAZAdGVzdC10b2tlbi1
 
 `users.get`
 
-Get a Threads user's profile.
+Reads the connected user's Threads profile: id, username, name, profile picture, biography and verification. Only the app-scoped user (the token's owner, or `me`) can be read; use profiles.lookup for other public profiles.
 
 **Risk:** `read`
 
@@ -1525,7 +1525,7 @@ await corsair.threads.api.users.get({ threads_user_id: 'me' });
 
 `users.getPublishingLimit`
 
-Get a user's publishing quota usage.
+Reads the user's usage against Threads' rolling 24-hour quotas: posts (`quota_usage`/`config`), replies, deletes and location searches, each with its total and window.
 
 **Risk:** `read`
 
@@ -1586,7 +1586,7 @@ await corsair.threads.api.users.getPublishingLimit({ threads_user_id: 'me' });
 
 `users.listGhostPosts`
 
-List a user's ghost posts.
+Lists the user's ghost posts (text posts archived automatically after 24 hours) with their `ghost_post_status`, ACTIVE or ARCHIVED.
 
 **Risk:** `read`
 
@@ -1716,7 +1716,7 @@ await corsair.threads.api.users.listGhostPosts({ threads_user_id: 'me' });
 
 `users.listMentions`
 
-List posts that mention a user.
+Lists public posts that mention the user, with cursor paging and an optional date range.
 
 **Risk:** `read`
 
@@ -1846,7 +1846,7 @@ await corsair.threads.api.users.listMentions({ threads_user_id: 'me' });
 
 `users.listReplies`
 
-List a user's replies.
+Lists the replies the user wrote, newest first, with cursor paging and an optional date range.
 
 **Risk:** `read`
 
@@ -1976,7 +1976,7 @@ await corsair.threads.api.users.listReplies({ threads_user_id: 'me' });
 
 `users.listThreads`
 
-List a user's Threads posts.
+Lists the posts the user created, newest first, with cursor paging (`before`/`after`), an optional `since`/`until` date range and `limit` (default 25, max 100). `fields` picks the media fields returned.
 
 **Risk:** `read`
 

@@ -88,110 +88,136 @@ export const threadsEndpointMeta = {
 	'containers.create': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Create a Threads media container.',
+		description:
+			'Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Image and video URLs must be public. Needs threads_content_publish, plus threads_location_tagging for a location tag.',
 	},
 	'containers.get': {
 		riskLevel: 'read',
-		description: "Get a media container's publishing status.",
+		description:
+			"Reads a media container's publishing status: IN_PROGRESS, FINISHED, PUBLISHED, ERROR (with `error_message`) or EXPIRED (not published within 24 hours). Meta recommends checking once a minute for no more than 5 minutes.",
 	},
 	'containers.publish': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Publish a Threads media container.',
+		description:
+			"Publishes a media container created with containers.create and returns the new post's id. Profiles can publish 250 posts and 1,000 replies in a rolling 24-hour window (users.getPublishingLimit reads the usage); Meta suggests waiting about 30 seconds after creating a container before publishing it. Needs threads_content_publish.",
 	},
 	'insights.getMedia': {
 		riskLevel: 'read',
-		description: "Get a post's insights.",
+		description:
+			"Reads a post's metrics: views, likes, replies, reposts, quotes and shares (`metric`, comma-separated).",
 	},
 	'insights.getUser': {
 		riskLevel: 'read',
-		description: "Get a user's insights.",
+		description:
+			"Reads the user's account metrics: views, likes, replies, reposts, quotes, clicks, followers_count and follower demographics, optionally between `since` and `until`.",
 	},
 	'locations.get': {
 		riskLevel: 'read',
-		description: 'Get a location in Threads.',
+		description:
+			'Reads a location by id: name, address, city, country, postal code and coordinates.',
 	},
 	'locations.search': {
 		riskLevel: 'read',
-		description: 'Search locations to tag.',
+		description:
+			'Searches locations to tag in a post by text (`q`), by `latitude` and `longitude` together, or both. A profile can run 500 location searches in a rolling 24-hour window. Needs threads_location_tagging; with standard access Meta answers a fixed search ("Menlo Park") instead of the query.',
 	},
 	'oembed.get': {
 		riskLevel: 'read',
-		description: 'Get embed HTML for a post or profile.',
+		description:
+			'Returns embed HTML for a public Threads post or profile URL (`https://www.threads.com/@{username}/post/{shortcode}` or the profile link), with an optional `maxwidth` between 320 and 658 pixels.',
 	},
 	'posts.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a Threads post.',
+		description:
+			"Deletes one of the user's posts and returns `{ success, deleted_id }`. A profile can delete 100 posts in a rolling 24-hour window. Needs threads_delete.",
 	},
 	'posts.get': {
 		riskLevel: 'read',
-		description: 'Get a Threads media object.',
+		description:
+			'Reads one Threads post, reply or repost by id: text, media type and URL, permalink, owner, timestamp, quote and reply flags, poll, topic tag, location and the other fields named in `fields`.',
 	},
 	'posts.repost': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Repost a Threads post.',
+		description:
+			"Reposts a Threads post to the user's profile and returns the repost's id. Needs threads_content_publish; without advanced access an app can only act for its Threads testers.",
 	},
 	'posts.search': {
 		riskLevel: 'read',
-		description: 'Search public Threads posts by keyword or topic tag.',
+		description:
+			"Searches public Threads posts by keyword (`search_mode=KEYWORD`) or topic tag (`TAG`), ranked by `search_type` TOP or RECENT, optionally filtered by media type, author username or date range. A user can send 2,200 queries in a rolling 24-hour window. Needs threads_keyword_search; under standard access it only returns the user's own posts.",
 	},
 	'profiles.listPosts': {
 		riskLevel: 'read',
-		description: "List a public profile's posts.",
+		description:
+			'Lists the public posts of a Threads profile by username, with cursor paging and an optional date range. Needs threads_profile_discovery.',
 	},
 	'profiles.lookup': {
 		riskLevel: 'read',
-		description: 'Look up a public Threads profile.',
+		description:
+			'Looks up a public Threads profile by username: name, biography, verification, follower count and engagement totals. A user can send 1,000 profile discovery requests in a rolling 24-hour window. Needs threads_profile_discovery.',
 	},
 	'replies.list': {
 		riskLevel: 'read',
-		description: 'List top-level replies to a post.',
+		description:
+			'Lists the top-level replies to a post, newest first (`reverse=false` for oldest first), with cursor paging.',
 	},
 	'replies.listConversation': {
 		riskLevel: 'read',
-		description: 'List all replies to a post, flattened.',
+		description:
+			"Lists every reply in a post's conversation, nested replies included, as one flattened list with cursor paging.",
 	},
 	'replies.listPending': {
 		riskLevel: 'read',
-		description: 'List pending replies to a post.',
+		description:
+			'Lists the replies waiting for approval on a post created with `enable_reply_approvals`, each with its `reply_approval_status`, with cursor paging.',
 	},
 	'replies.reviewPending': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Approve or ignore a pending reply.',
+		description:
+			'Approves (`approve: true`) a pending reply, which makes it public, or ignores it (`approve: false`).',
 	},
 	'replies.setHidden': {
 		riskLevel: 'write',
-		description: 'Hide or unhide a reply.',
+		description:
+			"Hides (`hide: true`) or unhides (`hide: false`) a reply to one of the user's posts.",
 	},
 	'tokens.debug': {
 		riskLevel: 'read',
-		description: 'Inspect an access token.',
+		description:
+			"Inspects an access token issued by the same app: whether it is an app or user token, the app, validity, scopes, user id, and when the token and the app's data access expire.",
 	},
 	'users.get': {
 		riskLevel: 'read',
-		description: "Get a Threads user's profile.",
+		description:
+			"Reads the connected user's Threads profile: id, username, name, profile picture, biography and verification. Only the app-scoped user (the token's owner, or `me`) can be read; use profiles.lookup for other public profiles.",
 	},
 	'users.getPublishingLimit': {
 		riskLevel: 'read',
-		description: "Get a user's publishing quota usage.",
+		description:
+			"Reads the user's usage against Threads' rolling 24-hour quotas: posts (`quota_usage`/`config`), replies, deletes and location searches, each with its total and window.",
 	},
 	'users.listGhostPosts': {
 		riskLevel: 'read',
-		description: "List a user's ghost posts.",
+		description:
+			"Lists the user's ghost posts (text posts archived automatically after 24 hours) with their `ghost_post_status`, ACTIVE or ARCHIVED.",
 	},
 	'users.listMentions': {
 		riskLevel: 'read',
-		description: 'List posts that mention a user.',
+		description:
+			'Lists public posts that mention the user, with cursor paging and an optional date range.',
 	},
 	'users.listReplies': {
 		riskLevel: 'read',
-		description: "List a user's replies.",
+		description:
+			'Lists the replies the user wrote, newest first, with cursor paging and an optional date range.',
 	},
 	'users.listThreads': {
 		riskLevel: 'read',
-		description: "List a user's Threads posts.",
+		description:
+			'Lists the posts the user created, newest first, with cursor paging (`before`/`after`), an optional `since`/`until` date range and `limit` (default 25, max 100). `fields` picks the media fields returned.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof threadsEndpointsNested>;
