@@ -1,0 +1,2351 @@
+{
+  "source": "https://github.com/PinataCloud/docs/tree/9614bf197c0953fb842d97d54bc1451cdad8d8d5",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "files.createDownloadUrl",
+      "method": "POST",
+      "path": "/files/private/download_link",
+      "tag": "Private Files",
+      "summary": "Create Download Link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The full URL of your file in the format of `https://{yourgatewaydomain}.mypinata.cloud/files/{cid}`"
+          },
+          "date": {
+            "type": "number",
+            "description": "The unix timestamp that the URL is signed, ie time of request"
+          },
+          "expires": {
+            "type": "number",
+            "description": "How long the URL is valid for in sconds after signing based on the date parameter"
+          },
+          "method": {
+            "type": "string",
+            "description": "The URL method, ie `GET`"
+          }
+        },
+        "required": ["url", "date", "expires", "method"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "The signed URL"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.createUploadUrl",
+      "method": "POST",
+      "path": "/files/sign",
+      "tag": "default",
+      "summary": "Create Signed Upload URL",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "number",
+            "description": "The unix timestamp that the URL is signed, ie time of request"
+          },
+          "expires": {
+            "type": "number",
+            "description": "How long the URL is valid for in sconds after signing based on the date parameter"
+          },
+          "max_file_size": {
+            "type": "number",
+            "description": "Restrict the max size of a file upload in `bytes`"
+          },
+          "allow_mime_types": {
+            "type": "array",
+            "description": "Array of allowed mime types for a file upload, includes wildcards `\"image/*\"`",
+            "items": {
+              "type": "string"
+            }
+          },
+          "group_id": {
+            "type": "string",
+            "description": "ID of the group that the file will be uploaded to"
+          },
+          "keyvalues": {
+            "type": "object",
+            "description": "Add additional key value metadata to files upon upload",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "filename": {
+            "type": "string",
+            "description": "Name of the file that will be uploaded"
+          },
+          "cid_version": {
+            "type": "string",
+            "enum": ["v0", "v1", "unixfs-v1-2025"],
+            "default": "v1",
+            "description": "UnixFS import profile used to hash the upload made with this URL. See the `cid_version` option on `POST /files`."
+          }
+        },
+        "required": ["date", "expires"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.delete",
+      "method": "DELETE",
+      "path": "/files/{network}/{id}",
+      "tag": "Other",
+      "summary": "Delete File by ID",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target a file on either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "id"]
+      }
+    },
+    {
+      "id": "files.get",
+      "method": "GET",
+      "path": "/files/{network}/{id}",
+      "tag": "Other",
+      "summary": "Get File by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "cid": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "number_of_files": {
+                "type": "number"
+              },
+              "mime_type": {
+                "type": "string"
+              },
+              "group_id": {
+                "type": "string"
+              },
+              "keyvalues": {
+                "type": "object"
+              },
+              "created_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "files.list",
+      "method": "GET",
+      "path": "/files/{network}",
+      "tag": "Other",
+      "summary": "List Files",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Filter files by name",
+            "x-corsair-in": "query"
+          },
+          "group": {
+            "type": "string",
+            "description": "Filter fils by group_id. Pass `null` to show files that are not part of a group",
+            "x-corsair-in": "query"
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "Filter files by mime_type",
+            "x-corsair-in": "query"
+          },
+          "cid": {
+            "type": "string",
+            "description": "Filter files by CID",
+            "x-corsair-in": "query"
+          },
+          "cidPending": {
+            "type": "boolean",
+            "description": "Return only files that are still waiting for a CID",
+            "x-corsair-in": "query"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Filter by key values in file metadata",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Limit the number of results",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "type": "string",
+            "enum": ["ASC", "DESC"],
+            "description": "Sort results by creation date with with ASC or DESC",
+            "x-corsair-in": "query"
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Paginate using the nextPageToken",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["network"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "cid": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "number"
+                    },
+                    "number_of_files": {
+                      "type": "number"
+                    },
+                    "mime_type": {
+                      "type": "string"
+                    },
+                    "group_id": {
+                      "type": "string"
+                    },
+                    "keyvalues": {
+                      "type": "object"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "next_page_token": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "files.update",
+      "method": "PUT",
+      "path": "/files/{network}/{id}",
+      "tag": "Other",
+      "summary": "Update File",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target a file on either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The updated name for a file"
+          },
+          "keyvalues": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Stringified key/values metadata"
+          }
+        },
+        "required": ["network", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "cid": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "number_of_files": {
+                "type": "number"
+              },
+              "mime_type": {
+                "type": "string"
+              },
+              "group_id": {
+                "type": "string"
+              },
+              "keyvalues": {
+                "type": "object"
+              },
+              "created_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "files.upload",
+      "method": "POST",
+      "path": "/files",
+      "tag": "default",
+      "summary": "Upload a File",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Determine if the file should be uploaded to either the public or private IPFS network. If not designated it will default to private.",
+            "default": "private"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "File object you want to upload"
+          },
+          "name": {
+            "type": "string",
+            "description": "Add a custom name for the file"
+          },
+          "group_id": {
+            "type": "string",
+            "description": "ID of the group you would like to upload"
+          },
+          "keyvalues": {
+            "type": "object",
+            "description": "Add additional key value metadata to files upon upload",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "car": {
+            "type": "boolean",
+            "description": "Upload a file as a raw CAR file (only supported for public network)"
+          },
+          "cid_version": {
+            "type": "string",
+            "enum": ["v0", "v1", "unixfs-v1-2025"],
+            "default": "v1",
+            "description": "UnixFS import profile used to hash the upload. `v1` (default) produces a CIDv1 (`bafy…`) with raw leaves, 256 KiB chunks and up to 174 links per node, matching `ipfs add --cid-version=1`. `v0` produces a legacy CIDv0 (`Qm…`) with dag-pb leaves, matching `ipfs add --cid-version=0`. `unixfs-v1-2025` produces a CIDv1 using the [IPIP-499](https://github.com/ipfs/specs/pull/499) profile — 1 MiB chunks and up to 1024 links per node — matching kubo's `test-cid-v1-wide` config profile. The profile is fixed when the upload is created and cannot be changed while resuming it."
+          }
+        },
+        "required": ["file", "network"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "cid": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "number_of_files": {
+                "type": "number"
+              },
+              "mime_type": {
+                "type": "string"
+              },
+              "user_id": {
+                "type": "string"
+              },
+              "group_id": {
+                "type": "string"
+              },
+              "is_duplicate": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "files.uploadLimits",
+      "method": "GET",
+      "path": "/files/limits",
+      "tag": "default",
+      "summary": "Get Upload Limits",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "folder_max_files": {
+                "type": "integer",
+                "description": "The most files one folder can hold"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gatewayAnalytics.timeSeries",
+      "method": "GET",
+      "path": "/analytics/gateways/time_series",
+      "tag": "Gateway Analytics",
+      "summary": "Time Interval Gateway Analytics",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "gateway_domain": {
+            "type": "string",
+            "description": "Gateway domain to filter by",
+            "x-corsair-in": "query"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start date of aggregation in the format `YYYY-MM-DD`",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "End date of aggregation in the format `YYYY-MM-DD`",
+            "x-corsair-in": "query"
+          },
+          "date_interval": {
+            "type": "string",
+            "enum": ["day", "week"],
+            "description": "Date interval to view gateway usage by. Must be either `day` or `week.`",
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": ["requests", "bandwidth"],
+            "description": "Sort data by either `requests` or `bandwidth`",
+            "x-corsair-in": "query"
+          },
+          "cid": {
+            "type": "string",
+            "description": "Filter by CID",
+            "x-corsair-in": "query"
+          },
+          "file_name": {
+            "type": "string",
+            "description": "Filter by file name",
+            "x-corsair-in": "query"
+          },
+          "user_agent": {
+            "type": "string",
+            "description": "Filter by user agent",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Filter by country",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "description": "Filter by region",
+            "x-corsair-in": "query"
+          },
+          "referer": {
+            "type": "string",
+            "description": "Filter by referer",
+            "x-corsair-in": "query"
+          },
+          "http_status_code": {
+            "type": "string",
+            "enum": [
+              "200",
+              "206",
+              "301",
+              "302",
+              "304",
+              "307",
+              "308",
+              "404",
+              "499"
+            ],
+            "description": "Filter results by HTTP status code",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Limit the number of results returned, default is 100",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "description": "Sort results by either `asc` or `desc`",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": [
+          "gateway_domain",
+          "start_date",
+          "end_date",
+          "date_interval"
+        ]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayAnalytics.top",
+      "method": "GET",
+      "path": "/analytics/gateways/top",
+      "tag": "Gateway Analytics",
+      "summary": "Top Gateway Analytics",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "gateway_domain": {
+            "type": "string",
+            "description": "Gateway domain to filter by",
+            "x-corsair-in": "query"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start date of aggregation in the format `YYYY-MM-DD`",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "End date of aggregation in the format `YYYY-MM-DD`",
+            "x-corsair-in": "query"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "cid",
+              "country",
+              "region",
+              "user_agent",
+              "referrer",
+              "file_name"
+            ],
+            "description": "Attribute to aggregaate results by, must be `cid`, `country`, `region`, `user_agent`, `referer`, or `file_name`.",
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": ["requests", "bandwidth"],
+            "description": "Sort data by either `requests` or `bandwidth`",
+            "x-corsair-in": "query"
+          },
+          "cid": {
+            "type": "string",
+            "description": "Filter by CID",
+            "x-corsair-in": "query"
+          },
+          "file_name": {
+            "type": "string",
+            "description": "Filter by file name",
+            "x-corsair-in": "query"
+          },
+          "user_agent": {
+            "type": "string",
+            "description": "Filter by user agent",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Filter by country",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "description": "Filter by region",
+            "x-corsair-in": "query"
+          },
+          "referer": {
+            "type": "string",
+            "description": "Filter by referer",
+            "x-corsair-in": "query"
+          },
+          "http_status_code": {
+            "type": "string",
+            "enum": [
+              "200",
+              "206",
+              "301",
+              "302",
+              "304",
+              "307",
+              "308",
+              "404",
+              "499"
+            ],
+            "description": "Filter results by HTTP status code",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Limit the number of results returned, default is 100",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sort results by either `asc` or `desc`",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": [
+          "gateway_domain",
+          "start_date",
+          "end_date",
+          "by",
+          "sort_by"
+        ]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayDomains.checkAvailability",
+      "method": "GET",
+      "path": "/gateways/exists/{domain}",
+      "tag": "default",
+      "summary": "Gateway Domain Available",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["domain"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayDomains.create",
+      "method": "POST",
+      "path": "/gateways/{id}/custom_domain",
+      "tag": "default",
+      "summary": "Create Custom Domain for Gateway",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Custom domain for the target Gateway"
+          }
+        },
+        "required": ["id", "domain"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayDomains.delete",
+      "method": "DELETE",
+      "path": "/gateways/{id}/custom_domain/{custom_domain_id}",
+      "tag": "default",
+      "summary": "Delete Gateway Custom Domain",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          },
+          "custom_domain_id": {
+            "type": "string",
+            "description": "ID of the target Custom Domain",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "custom_domain_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayDomains.get",
+      "method": "GET",
+      "path": "/gateways/{id}/custom_domain/{custom_domain_id}",
+      "tag": "default",
+      "summary": "Gateway Custom Domain Details",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          },
+          "custom_domain_id": {
+            "type": "string",
+            "description": "Custom domain ID of the target Gateway",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "custom_domain_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayKeys.create",
+      "method": "POST",
+      "path": "/gateways/{id}/access_tokens",
+      "tag": "default",
+      "summary": "Create Gateway Key Restriction",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayKeys.revoke",
+      "method": "DELETE",
+      "path": "/gateways/{id}/access_tokens/{access_token_id}",
+      "tag": "default",
+      "summary": "Revoke Gateway Key",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          },
+          "access_token_id": {
+            "type": "string",
+            "description": "ID of the target Gateway Key",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "access_token_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayPlugins.getMarketplace",
+      "method": "GET",
+      "path": "/gateways/plugins/marketplace/{id}",
+      "tag": "default",
+      "summary": "Get Marketplace Plugin Details",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gatewayPlugins.install",
+      "method": "POST",
+      "path": "/gateways/plugins/{gateway_id}",
+      "tag": "default",
+      "summary": "Install Gateway Plugin",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "gateway_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "plugin_id": {
+            "type": "number",
+            "description": "ID of the plugin to install to target gateway"
+          }
+        },
+        "required": ["gateway_id", "plugin_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "gateway_id": {
+                "type": "string"
+              },
+              "plugin_id": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gatewayPlugins.list",
+      "method": "GET",
+      "path": "/gateways/plugins",
+      "tag": "default",
+      "summary": "List Gateway Plugins",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gateway_id": {
+                  "type": "string"
+                },
+                "plugin_id": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gatewayPlugins.listInstalled",
+      "method": "GET",
+      "path": "/ipfs/gateway_plugins/{gateway_id}",
+      "tag": "default",
+      "summary": "List Installed Plugins for Gateway",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "gateway_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["gateway_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gateway_id": {
+                  "type": "string"
+                },
+                "plugin_id": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gatewayPlugins.listMarketplace",
+      "method": "GET",
+      "path": "/gateways/plugins/marketplace",
+      "tag": "default",
+      "summary": "List Marketplace Plugins",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gatewayPlugins.uninstall",
+      "method": "DELETE",
+      "path": "/gateways/plugins/{gateway_id}/plugin/{plugin_id}",
+      "tag": "default",
+      "summary": "Uninstall Gateway Plugin",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "gateway_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "plugin_id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["gateway_id", "plugin_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayRestrictions.addHost",
+      "method": "POST",
+      "path": "/gateways/{id}/hosts",
+      "tag": "default",
+      "summary": "Create Gateway Host Origin Restriction",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          },
+          "host": {
+            "type": "string",
+            "description": "Host for target Gateway"
+          }
+        },
+        "required": ["id", "host"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayRestrictions.addIp",
+      "method": "POST",
+      "path": "/gateways/{id}/ips",
+      "tag": "default",
+      "summary": "Create Gateway IP Address Restriction",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          },
+          "ip": {
+            "type": "string",
+            "description": "IP for the target Gateway"
+          }
+        },
+        "required": ["id", "ip"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayRestrictions.removeHost",
+      "method": "DELETE",
+      "path": "/gateways/{id}/hosts/{host_id}",
+      "tag": "default",
+      "summary": "Revoke Host Origin Restriction",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          },
+          "host_id": {
+            "type": "string",
+            "description": "ID of the target host restriction",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "host_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gatewayRestrictions.removeIp",
+      "method": "DELETE",
+      "path": "/gateways/{id}/ips/{ip_id}",
+      "tag": "default",
+      "summary": "Revoke IP Address Restricton",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          },
+          "ip_id": {
+            "type": "string",
+            "description": "ID of the IP address entry",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "ip_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gateways.create",
+      "method": "POST",
+      "path": "/gateways",
+      "tag": "default",
+      "summary": "Create Gateway",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Desired name for Gateway subdomain"
+          }
+        },
+        "required": ["domain"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gateways.delete",
+      "method": "DELETE",
+      "path": "/gateways/{id}",
+      "tag": "default",
+      "summary": "Delete Gateway",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gateways.get",
+      "method": "GET",
+      "path": "/gateways/{id}",
+      "tag": "default",
+      "summary": "Gateway Details",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the target Gateway",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gateways.list",
+      "method": "GET",
+      "path": "/gateways",
+      "tag": "default",
+      "summary": "List Gateways",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageSize": {
+            "type": "integer",
+            "description": "Limits the number of results",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Paginates through results by offsetting the results",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "groups.addFile",
+      "method": "PUT",
+      "path": "/groups/{network}/{id}/ids/{file_id}",
+      "tag": "Groups",
+      "summary": "Add File To Group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID of the target group",
+            "x-corsair-in": "path"
+          },
+          "file_id": {
+            "type": "string",
+            "description": "The ID of the tart file to add to the group",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "id", "file_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "groups.create",
+      "method": "POST",
+      "path": "/groups/{network}",
+      "tag": "Groups",
+      "summary": "Create Group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the group you want to create"
+          },
+          "is_public": {
+            "type": "boolean",
+            "description": "Flag if group is public or not"
+          }
+        },
+        "required": ["network", "name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "is_public": {
+                "type": "boolean"
+              },
+              "created_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "groups.delete",
+      "method": "DELETE",
+      "path": "/groups/{network}/{id}",
+      "tag": "Groups",
+      "summary": "Delete Group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "groups.get",
+      "method": "GET",
+      "path": "/groups/{network}/{id}",
+      "tag": "Groups",
+      "summary": "Get Group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "is_public": {
+                "type": "boolean"
+              },
+              "created_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "groups.list",
+      "method": "GET",
+      "path": "/groups/{network}",
+      "tag": "Groups",
+      "summary": "List Groups",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Filter groups by name",
+            "x-corsair-in": "query"
+          },
+          "isPublic": {
+            "type": "boolean",
+            "description": "Filters groups by is_public set to true or false",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Limit the number of results",
+            "x-corsair-in": "query"
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Paginate using the nextPageToken",
+            "x-corsair-in": "query"
+          },
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "is_public": {
+                      "type": "boolean"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "next_page_token": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "groups.removeFile",
+      "method": "DELETE",
+      "path": "/groups/{network}/{id}/ids/{file_id}",
+      "tag": "Groups",
+      "summary": "Remove File From Group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID of the target group",
+            "x-corsair-in": "path"
+          },
+          "file_id": {
+            "type": "string",
+            "description": "The ID of the tart file to remove from the group",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "id", "file_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "groups.update",
+      "method": "PUT",
+      "path": "/groups/{network}/{id}",
+      "tag": "Groups",
+      "summary": "Update Group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID of the target group",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Updated name for target group"
+          },
+          "is_public": {
+            "type": "boolean",
+            "description": "Toggle if group is public or not"
+          }
+        },
+        "required": ["network", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "is_public": {
+                "type": "boolean"
+              },
+              "created_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "keys.create",
+      "method": "POST",
+      "path": "/api_keys",
+      "tag": "default",
+      "summary": "Create API Key",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "keyName": {
+            "type": "string",
+            "description": "Name of the API key"
+          },
+          "permissions": {
+            "type": "object",
+            "properties": {
+              "admin": {
+                "type": "boolean",
+                "description": "Provides full access to permissions"
+              },
+              "resources": {
+                "type": "array",
+                "description": "Provide an array of scopes in the form `org:<RESOURCE>:<PERMISSION>`. Resources include `files`, `groups`, `gateways`, and `analytics`. Permissions are either `read` or `write` (`write` includes `read` permissions)",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "endpoints": {
+                "type": "object",
+                "description": "### Legacy endpoints These properties are to be used with [legacy endpoints](/api-reference/endpoint/ipfs/pin-file-to-ipfs), any V3 endpoints should use `resources` instead",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "pinList": {
+                        "type": "boolean"
+                      },
+                      "userPinnedDataTotal": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "pinning": {
+                    "type": "object",
+                    "properties": {
+                      "hashMetadata": {
+                        "type": "boolean"
+                      },
+                      "hashPinPolicy": {
+                        "type": "boolean"
+                      },
+                      "pinByHash": {
+                        "type": "boolean"
+                      },
+                      "pinFileToIPFS": {
+                        "type": "boolean"
+                      },
+                      "pinJSONToIPFS": {
+                        "type": "boolean"
+                      },
+                      "pinJobs": {
+                        "type": "boolean"
+                      },
+                      "unpin": {
+                        "type": "boolean"
+                      },
+                      "userPinPolicy": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": ["keyName"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "keys.list",
+      "method": "GET",
+      "path": "/api_keys",
+      "tag": "default",
+      "summary": "List API Keys",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean",
+            "description": "Returns only API keys that have been revoked",
+            "x-corsair-in": "query"
+          },
+          "limitedUse": {
+            "type": "boolean",
+            "description": "Returns only API keys with a max_uses value set",
+            "x-corsair-in": "query"
+          },
+          "exhausted": {
+            "type": "boolean",
+            "description": "Can only be used in conjunction with limitedUse query set to true. Returns only API keys with max_uses that have hit their use limit.",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "description": "Returns API keys that match ilike on the API keys name column",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "number",
+            "description": "Paginate through list of keys by offsetting number of results",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "keys.revoke",
+      "method": "DELETE",
+      "path": "/api_keys/{key}",
+      "tag": "default",
+      "summary": "Revoke API Key",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["key"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "pins.cancel",
+      "method": "DELETE",
+      "path": "/files/public/pin_by_cid/{id}",
+      "tag": "Other",
+      "summary": "Cancel Request",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the pin_by_cid request",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "pins.create",
+      "method": "POST",
+      "path": "/files/public/pin_by_cid",
+      "tag": "Other",
+      "summary": "Pin by CID",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cid": {
+            "type": "string",
+            "description": "CID of the file you want to pin"
+          },
+          "name": {
+            "type": "string",
+            "description": "Add a custom name for the file"
+          },
+          "group_id": {
+            "type": "string",
+            "description": "ID of the group you would like to upload"
+          },
+          "keyvalues": {
+            "type": "object",
+            "description": "Add additional key value metadata to files upon upload",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "host_nodes": {
+            "type": "array",
+            "description": "An optional array of host node IDs, use `ipfs id` in Kubo to get these",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["cid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "cid": {
+                "type": "string"
+              },
+              "keyvalues": {
+                "type": "object"
+              },
+              "group_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "date_queued": {
+                "type": "string"
+              },
+              "hose_nodes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "pins.list",
+      "method": "GET",
+      "path": "/files/public/pin_by_cid",
+      "tag": "Other",
+      "summary": "Query Pin Requests",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string",
+            "enum": ["ASC", "DESC"],
+            "description": "Change the order of the results by date_queued",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "prechecking",
+              "backfilled",
+              "retreiving",
+              "expired",
+              "searching",
+              "over_free_limit",
+              "over_max_size",
+              "invalid_object",
+              "bad_host_node"
+            ],
+            "description": "Filter pin by CID status",
+            "x-corsair-in": "query"
+          },
+          "cid": {
+            "type": "string",
+            "description": "Filter queue by CID",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "string",
+            "description": "Limit the number of results returned when querying the queue",
+            "x-corsair-in": "query"
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Paginate through pin by cid request results",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "jobs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "cid": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "keyvalues": {
+                      "type": "object"
+                    },
+                    "host_nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "group_id": {
+                      "type": "string"
+                    },
+                    "date_queued": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "next_page_token": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "signatures.create",
+      "method": "POST",
+      "path": "/files/{network}/signature/{cid}",
+      "tag": "default",
+      "summary": "Add Signature to CId",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cid": {
+            "type": "string",
+            "description": "Target CID to add a signature to",
+            "x-corsair-in": "path"
+          },
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "signature": {
+            "type": "string",
+            "description": "Signature for the target CID"
+          },
+          "address": {
+            "type": "string",
+            "description": "Wallet address that made the signature"
+          }
+        },
+        "required": ["cid", "network", "signature", "address"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "cid": {
+                "type": "string"
+              },
+              "signature": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "signatures.delete",
+      "method": "DELETE",
+      "path": "/files/{network}/signature/{cid}",
+      "tag": "default",
+      "summary": "Remove Signature from CID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "cid": {
+            "type": "string",
+            "description": "Target CID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "cid"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "signatures.get",
+      "method": "GET",
+      "path": "/files/{network}/signature/{cid}",
+      "tag": "default",
+      "summary": "Get Signature for a CID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "cid": {
+            "type": "string",
+            "description": "Target CID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "cid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "cid": {
+                "type": "string"
+              },
+              "signature": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "swaps.create",
+      "method": "PUT",
+      "path": "/files/{network}/swap/{cid}",
+      "tag": "Swaps",
+      "summary": "Add Swap",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "cid": {
+            "type": "string",
+            "description": "The target original CID",
+            "x-corsair-in": "path"
+          },
+          "swapCid": {
+            "type": "string",
+            "description": "The CID you want to redirect to"
+          }
+        },
+        "required": ["network", "cid", "swapCid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "mapped_cid": {
+                "type": "string",
+                "description": "The current CID that is being pointed to from the original"
+              },
+              "created_at": {
+                "type": "string",
+                "description": "The date this CID was updated"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "swaps.delete",
+      "method": "DELETE",
+      "path": "/files/{network}/swap/{cid}",
+      "tag": "Swaps",
+      "summary": "Remove Swap",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "cid": {
+            "type": "string",
+            "description": "Target CID to remove swap",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "cid"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "swaps.history",
+      "method": "GET",
+      "path": "/files/{network}/swap/{cid}",
+      "tag": "Swaps",
+      "summary": "Get Swap History",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": ["public", "private"],
+            "description": "Target either the public or private IPFS network",
+            "x-corsair-in": "path"
+          },
+          "domain": {
+            "type": "string",
+            "description": "The domain of the gateway that has the Hot Swaps plugin installed",
+            "x-corsair-in": "query"
+          },
+          "cid": {
+            "type": "string",
+            "description": "The original CID that is in the Gateway path",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["network", "domain", "cid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mapped_cid": {
+                  "type": "string",
+                  "description": "The current CID that is being pointed to from the original"
+                },
+                "created_at": {
+                  "type": "string",
+                  "description": "The date this CID was updated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "vectors.create",
+      "method": "POST",
+      "path": "/vectorize/files/{file_id}",
+      "tag": "Private Files",
+      "summary": "Vectorize a File",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["success"]
+      }
+    },
+    {
+      "id": "vectors.delete",
+      "method": "DELETE",
+      "path": "/vectorize/files/{file_id}",
+      "tag": "Private Files",
+      "summary": "Delete File Vectors",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["success"]
+      }
+    },
+    {
+      "id": "vectors.search",
+      "method": "POST",
+      "path": "/vectorize/groups/{group_id}/query",
+      "tag": "Private Files",
+      "summary": "Query File Vectors",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "description": "ID of the target group",
+            "x-corsair-in": "path"
+          },
+          "text": {
+            "type": "string",
+            "description": "Query string"
+          }
+        },
+        "required": ["group_id", "text"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "number"
+              },
+              "matches": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file_id": {
+                      "type": "string"
+                    },
+                    "cid": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}
