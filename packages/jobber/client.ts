@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { z } from 'zod';
 import type { JobberAuthOptions, JobberStoredKeys } from './auth';
 import { resolveJobberTarget } from './auth';
 import { jobberGraphqlOperations } from './graphql-operations';
@@ -124,7 +125,49 @@ function configFor(
  * Core retries a 429 three times, honouring `Retry-After` (seconds or an
  * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
  */
+function graphThrottle(body: unknown) {
+	if (
+		typeof body !== 'object' ||
+		body === null ||
+		!('errors' in body) ||
+		!Array.isArray(body.errors) ||
+		('data' in body && body.data != null)
+	) {
+		return false;
+	}
+	const error = body.errors[0] as
+		| { extensions?: { code?: unknown } }
+		| undefined;
+	return error?.extensions?.code === 'THROTTLED';
+}
+
+const costSchema = z.object({
+	requestedQueryCost: z.number(),
+	actualQueryCost: z.number().optional(),
+	throttleStatus: z.object({
+		maximumAvailable: z.number(),
+		currentlyAvailable: z.number(),
+		restoreRate: z.number(),
+	}),
+});
+
+function graphCost(body: unknown) {
+	if (typeof body !== 'object' || body === null || !('extensions' in body))
+		return undefined;
+	const ext = body.extensions;
+	if (typeof ext !== 'object' || ext === null || !('cost' in ext))
+		return undefined;
+	return costSchema.safeParse(ext.cost).data;
+}
+
 export const JOBBER_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	isRateLimitError: (status, body) => {
+		if (status !== 200 || !graphThrottle(body)) return false;
+		const cost = graphCost(body);
+		return (
+			!cost || cost.requestedQueryCost <= cost.throttleStatus.maximumAvailable
+		);
+	},
 	enabled: true,
 	maxRetries: 3,
 	initialRetryDelay: 1000,
@@ -226,7 +269,12 @@ export async function makeJobberRequest(
 					status,
 					ok: false,
 					statusText: '',
-					body: { code, message: first?.message, path: first?.path },
+					body: {
+						code,
+						message: first?.message,
+						path: first?.path,
+						...(code === 'THROTTLED' ? { cost: graphCost(graphResponse) } : {}),
+					},
 				},
 				'Jobber GraphQL error',
 			);
@@ -236,10 +284,13 @@ export async function makeJobberRequest(
 		return value;
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, [
-				...(options.sensitive ?? []),
-				...target.secrets,
-			]);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				[...(options.sensitive ?? []), ...target.secrets],
+				options.path,
+			);
 		}
 		throw error;
 	}
@@ -265,6 +316,7 @@ export function withoutRequestData(
 	key: string | undefined,
 	base: string,
 	sensitive: readonly string[] = [],
+	operationPath?: string,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
@@ -278,6 +330,7 @@ export function withoutRequestData(
 	return new ApiError(
 		{
 			...error.request,
+			url: operationPath ?? error.request.url,
 			body: error.request.body === undefined ? undefined : REDACTED,
 			formData: undefined,
 			headers: undefined,

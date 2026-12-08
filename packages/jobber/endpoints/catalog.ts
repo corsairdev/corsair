@@ -182,8 +182,7 @@ export const jobberEndpointMeta = {
 	},
 	'productsAndServices.get': {
 		riskLevel: 'read',
-		description:
-			'List of 100 products or services, belonging to the account of the authenticated Service Provider.',
+		description: 'Retrieve one product or service by its Jobber ID.',
 	},
 	'properties.create': {
 		riskLevel: 'write',

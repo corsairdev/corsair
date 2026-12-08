@@ -91,6 +91,17 @@ it('maps documented GraphQL throttling errors and keeps the provider reason', as
 	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 		Response.json({
 			errors: [{ message: 'Throttled', extensions: { code: 'THROTTLED' } }],
+			extensions: {
+				cost: {
+					requestedQueryCost: 10001,
+					actualQueryCost: 0,
+					throttleStatus: {
+						maximumAvailable: 10000,
+						currentlyAvailable: 10000,
+						restoreRate: 500,
+					},
+				},
+			},
 		}),
 	);
 	const error = await createJobberOperation('accounts.get')(ctx, {}).catch(
@@ -99,6 +110,12 @@ it('maps documented GraphQL throttling errors and keeps the provider reason', as
 	expect(error).toMatchObject({
 		status: 429,
 		message: 'Jobber 429: THROTTLED: Throttled',
+		body: {
+			cost: {
+				requestedQueryCost: 10001,
+				throttleStatus: { maximumAvailable: 10000 },
+			},
+		},
 	});
 	expect(errorHandlers.RATE_LIMIT_ERROR.match(error as Error)).toBe(true);
 });
@@ -194,3 +211,72 @@ it.each(Object.entries(jobberTopics))(
 		).resolves.toEqual({ success: true, data: payload });
 	},
 );
+
+it('retries a temporary GraphQL throttle and returns the next response', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					errors: [{ message: 'Throttled', extensions: { code: 'THROTTLED' } }],
+					extensions: {
+						cost: {
+							requestedQueryCost: 10,
+							throttleStatus: {
+								maximumAvailable: 10000,
+								currentlyAvailable: 5,
+								restoreRate: 500,
+							},
+						},
+					},
+				},
+				{ headers: { 'retry-after': '0' } },
+			),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ data: { account: { name: 'Northwind' } } }),
+		);
+	await expect(createJobberOperation('accounts.get')(ctx, {})).resolves.toEqual(
+		{ name: 'Northwind' },
+	);
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('only retries a 5xx for a read document', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({}, { status: 503 }));
+	for (const [id, args, maxRetries] of [
+		['accounts.get', {}, 2],
+		[
+			'invoices.delete',
+			{ invoiceId: 'Z2lkOi8vSm9iYmVyL0ludm9pY2UvMTE5MTk1MzQw' },
+			0,
+		],
+	] as const) {
+		const error = await createJobberOperation(id)(ctx, args).catch(
+			(failure: unknown) => failure,
+		);
+		expect(error).toMatchObject({ status: 503 });
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(error as Error),
+		).resolves.toMatchObject({ maxRetries });
+	}
+});
+
+it('selects the full name from the GraphQL user name object', async () => {
+	const user = {
+		id: 'Z2lkOi8vSm9iYmVyL1VzZXIvMTE5MTk1MzQw',
+		name: { full: 'Sarah Smith' },
+		status: 'ACTIVE',
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ data: { user } }));
+	await expect(createJobberOperation('users.get')(ctx, {})).resolves.toEqual(
+		user,
+	);
+	expect(fetch.mock.calls[0]?.[1]?.body).toBe(
+		'{"query":"query User($id: EncodedId) { user(id: $id) { id name { full } status } }","variables":{}}',
+	);
+});

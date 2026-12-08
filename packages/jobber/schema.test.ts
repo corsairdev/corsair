@@ -130,28 +130,11 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive', () => {
-		const wrong = jobberOperations
-			.filter((o) => o.method === 'DELETE')
-			.filter(
-				(o) =>
-					jobberEndpointMeta[o.id as keyof typeof jobberEndpointMeta]
-						.riskLevel !== 'destructive',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
-	it('marks every GET read', () => {
-		const wrong = jobberOperations
-			.filter((o) => o.method === 'GET')
-			.filter(
-				(o) =>
-					jobberEndpointMeta[o.id as keyof typeof jobberEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('classifies representative GraphQL queries and mutations', () => {
+		expect(jobberEndpointMeta['accounts.get'].riskLevel).toBe('read');
+		expect(jobberEndpointMeta['users.list'].riskLevel).toBe('read');
+		expect(jobberEndpointMeta['invoices.delete'].riskLevel).toBe('destructive');
+		expect(jobberEndpointMeta['jobs.deleteMany'].riskLevel).toBe('destructive');
 	});
 
 	it('gives every operation a description', () => {

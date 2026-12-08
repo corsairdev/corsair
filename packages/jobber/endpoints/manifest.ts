@@ -2,8 +2,9 @@ import { z } from 'zod';
 import jobberManifestJson from '../jobber-manifest.json';
 
 /**
- * jobber-manifest.json is Jobber's published OpenAPI spec (https://developer.getjobber.com/docs/)
- * cut down to what this plugin uses: one entry per operation with a flat
+ * jobber-manifest.json records this plugin's contract for Jobber's 2025-04-16
+ * GraphQL schema (https://developer.getjobber.com/docs/). Paths such as
+ * /account select the GraphQL document sent to /api/graphql. Each operation has a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the
  * response schema, plus the component schemas they reference in

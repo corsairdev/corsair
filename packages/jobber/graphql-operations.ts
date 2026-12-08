@@ -91,14 +91,15 @@ export const jobberGraphqlOperations = {
 	},
 	'/user': {
 		field: 'user',
-		query: 'query User($id: EncodedId) { user(id: $id) { id name status } }',
+		query:
+			'query User($id: EncodedId) { user(id: $id) { id name { full } status } }',
 		collection: false,
 		mutation: false,
 	},
 	'/users': {
 		field: 'users',
 		query:
-			'query Users($after: String, $before: String, $first: Int, $last: Int) { users(after: $after, before: $before, first: $first, last: $last) { nodes { id name status } pageInfo { endCursor startCursor hasNextPage hasPreviousPage } totalCount } }',
+			'query Users($after: String, $before: String, $first: Int, $last: Int) { users(after: $after, before: $before, first: $first, last: $last) { nodes { id name { full } status } pageInfo { endCursor startCursor hasNextPage hasPreviousPage } totalCount } }',
 		collection: true,
 		mutation: false,
 	},

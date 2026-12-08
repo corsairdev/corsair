@@ -1,8 +1,7 @@
-// Generated from Jobber's OpenAPI spec (https://developer.getjobber.com/docs/,
-// fetched 2026-12-08); jobber-manifest.json is the same contract as JSON.
-// Inputs are the published parameters and request bodies in one object. Outputs
-// make every field optional and nullable and keep unknown fields, matching how
-// the zod output schemas parse. Regenerate rather than edit.
+// These types describe the Jobber GraphQL documents in graphql-operations.ts.
+// When updating a document for Jobber's 2025-04-16 schema, update the matching
+// inputs and outputs here and in jobber-manifest.json, then run the package tests.
+// Output fields remain optional and nullable to match the runtime schemas.
 
 export type JobberJsonValue =
 	| null
@@ -1040,7 +1039,7 @@ export type JobberOperationOutputs = {
 		}> | null;
 	};
 	'productsAndServices.get': {
-		id?: number | null;
+		id?: string | null;
 		name?: string | null;
 		description?: string | null;
 	};
@@ -1245,13 +1244,13 @@ export type JobberOperationOutputs = {
 	};
 	'users.get': {
 		id?: string | null;
-		name?: string | null;
+		name?: { full?: string | null } | null;
 		status?: string | null;
 	};
 	'users.list': {
 		nodes?: Array<{
 			id?: string | null;
-			name?: string | null;
+			name?: { full?: string | null } | null;
 			status?: string | null;
 		}> | null;
 		pageInfo?: {

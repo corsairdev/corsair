@@ -28,7 +28,7 @@ pnpm add @corsair-dev/jobber
 | `jobs.get` | `jobber.api.jobs.get` | `read` | Single job by unique identifier belonging to the account of the authenticated in Service Provider. |
 | `jobs.list` | `jobber.api.jobs.list` | `read` | 100 recently updated jobs of the logged in account. |
 | `jobs.update` | `jobber.api.jobs.update` | `destructive` | Update a job based on the provided ID. |
-| `productsAndServices.get` | `jobber.api.productsAndServices.get` | `read` | List of 100 products or services, belonging to the account of the authenticated Service Provider. |
+| `productsAndServices.get` | `jobber.api.productsAndServices.get` | `read` | Retrieve one product or service by its Jobber ID. |
 | `properties.create` | `jobber.api.properties.create` | `write` | Creates a new Property for an existing client. |
 | `properties.delete` | `jobber.api.properties.delete` | `destructive` | Delete a property in the Jobber GraphQL API. |
 | `properties.get` | `jobber.api.properties.get` | `read` | Single property by unique identifier belonging to the account of the authenticated Service Provider. |
