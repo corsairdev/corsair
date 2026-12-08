@@ -1,0 +1,3666 @@
+{
+  "id": "wise",
+  "displayName": "Wise",
+  "description": "Read Wise profiles, exchange rates, balances and transfers. Manage balance accounts and send transfers with explicit approval.",
+  "npmPackageName": "@corsair-dev/wise",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 48,
+    "webhooks": 1,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "subscription_id",
+        "api_domain"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "wise.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "List Activities for a Profile. Wise GET /profiles/{profileId}/activities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The unique identifier of the profile."
+          },
+          {
+            "key": "monetaryResourceType",
+            "optional": true,
+            "type": "ACCRUAL_CHARGE | ACQUIRING_PAYMENT | ASSETS_WITHDRAWAL | BALANCE_CASHBACK | BALANCE_INTEREST | BALANCE_TRANSACTION | BANK_DETAILS_ORDER | BATCH_TRANSFER | CARD_CASHBACK | CARD_ORDER | CARD_TRANSACTION | DIRECT_DEBIT_INSTRUCTION | DIRECT_DEBIT_TRANSACTION | FEE_REFUND | INCIDENT_REFUND | INCORPORATION_ORDER | OPERATIONAL_TRANSACTION | PAYMENT_REQUEST | REWARD | REWARDS_REDEMPTION | SEND_ORDER | SEND_ORDER_EXECUTION | TRANSFER",
+            "description": "Type of Activity Monetary Resource."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "REQUIRES_ATTENTION | IN_PROGRESS | UPCOMING | COMPLETED | CANCELLED",
+            "description": "Status of the Activity. - `REQUIRES_ATTENTION` - Requires an end user attention. - `IN_PROGRESS` - Indicates that this activity has yet to be completed. (Example: In progress Top Up) - `UPCOMING` - Indicates that this activity is scheduled to happen in the future. By default these activities will only be shown 2 days before the date. (Example: A scheduled transfer) - `COMPLETED` - Indicates that this activity is at its end state. (Example: A completed Top Up) - `CANCELLED` - Indicates that this activity is cancelled. (Example: A Top Up is cancelled)"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Filter activity list after a certain timestamp. Use ISO 8601 format."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Filter activity list until a certain timestamp. Use ISO 8601 format."
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor returned from a previous response. Use the `cursor` value from the response to fetch the next page of activities."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Desired size of query. Min 1, max 100, and default value is 10 if not specified."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pagination cursor. Pass this value as the `nextCursor` query parameter to fetch the next page of results. Returns `null` when there are no more pages."
+          },
+          {
+            "key": "activities",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, resource?: { type?: string | null, id?: string | null } | null, title?: string | null, description?: string | null, primaryAmount?: string | null, secondaryAmount?: string | null, status?: string | null, createdOn?: string | null, updatedOn?: string | null }[] | null",
+            "description": "Array of activity objects."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.addresses.get",
+      "shortPath": "addresses.get",
+      "description": "Retrieve an Address by ID. Wise GET /addresses/{addressId}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "addressId",
+            "optional": false,
+            "type": "number",
+            "description": "The unique identifier of the address."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Address ID."
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "number | null",
+            "description": "User profile ID."
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ country?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, state?: string | null, occupations?: { code?: string | null, format?: string | null }[] | null } | null",
+            "description": "Address details."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.addresses.getRequirements",
+      "shortPath": "addresses.getRequirements",
+      "description": "Get Address Requirements. Wise GET /address-requirements.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type?: string | null, fields?: { name?: string | null, group?: { key?: string | null, type?: string | null, refreshRequirementsOnChange?: boolean | null, required?: boolean | null, displayFormat?: string | null | null, example?: string | null, minLength?: number | null | null, maxLength?: number | null | null, validationRegexp?: string | null | null, validationAsync?: { url?: string | null, params?: { key?: string | null, parameterName?: string | null, required?: boolean | null }[] | null } | null | null, valuesAllowed?: { key?: string | null, name?: string | null }[] | null }[] | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.addresses.list",
+      "shortPath": "addresses.list",
+      "description": "List Addresses for a Profile. Wise GET /addresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "number",
+            "description": "The profile ID to list addresses for."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, profile?: number | null, details?: { country?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, state?: string | null, occupations?: { code?: string | null, format?: string | null }[] | null } | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.addresses.upsert",
+      "shortPath": "addresses.upsert",
+      "description": "Create or Update an Address. Wise POST /addresses.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "profile",
+            "optional": false,
+            "type": "number",
+            "description": "User profile ID."
+          },
+          {
+            "key": "details",
+            "optional": false,
+            "type": "{ country: string, firstLine: string, postCode: string, city: string, state?: string, occupations?: { code?: string, format?: FREE_FORM }[] }",
+            "description": "Address details."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Address ID."
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "number | null",
+            "description": "User profile ID."
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ country?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, state?: string | null, occupations?: { code?: string | null, format?: string | null }[] | null } | null",
+            "description": "Address details."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.addresses.validateRequirements",
+      "shortPath": "addresses.validateRequirements",
+      "description": "Get Address Requirements (with context). Wise POST /address-requirements.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "number",
+            "description": "User profile ID."
+          },
+          {
+            "key": "details",
+            "optional": false,
+            "type": "{ country: string, state?: string }",
+            "description": "Address details to provide context for requirements lookup. Additional fields beyond those listed are accepted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type?: string | null, fields?: { name?: string | null, group?: { key?: string | null, type?: string | null, refreshRequirementsOnChange?: boolean | null, required?: boolean | null, displayFormat?: string | null | null, example?: string | null, minLength?: number | null | null, maxLength?: number | null | null, validationRegexp?: string | null | null, validationAsync?: { url?: string | null, params?: { key?: string | null, parameterName?: string | null, required?: boolean | null }[] | null } | null | null, valuesAllowed?: { key?: string | null, name?: string | null }[] | null }[] | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.balances.addExcessMoneyAccount",
+      "shortPath": "balances.addExcessMoneyAccount",
+      "description": "Add an Excess Money Account. Wise POST /profiles/{profileId}/excess-money-account.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "recipientId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the recipient for excess money transfers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userProfileId",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the profile."
+          },
+          {
+            "key": "recipientId",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the recipient for excess money transfers."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.balances.closeHoldLimitBreach",
+      "shortPath": "balances.closeHoldLimitBreach",
+      "description": "Close a hold limit breach. Wise POST /profiles/{profileId}/balances/hold-limit-breach/{holdLimitBreachId}.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "holdLimitBreachId",
+            "optional": false,
+            "type": "number",
+            "description": "The hold limit breach ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "targetRecipientId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the recipient to receive the refund of the excess funds."
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string",
+            "description": "Must be `CLOSED`. This is the only supported value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Wise accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.balances.create",
+      "shortPath": "balances.create",
+      "description": "Create a Balance Account. Wise POST /profiles/{profileId}/balances.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier assigned by you. Used for idempotency check purposes. Should your call fail for technical reasons then you can use the same value again for making a retry call."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Currency code (ISO 4217 Alphabetic Code)."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "STANDARD | SAVINGS",
+            "description": "Type of balance account. - `STANDARD` - Standard balance account. Only one per currency per profile. - `SAVINGS` - Savings balance (Jar). Multiple allowed per currency."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the balance. Required for SAVINGS type balances."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Balance ID."
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Currency code (ISO 4217 Alphabetic Code)."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of balance account. - `STANDARD` - Standard balance account. Only one per currency per profile. - `SAVINGS` - Savings balance (Jar). Multiple allowed per currency."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the balance. Required for SAVINGS balances."
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ type?: string | null, value?: string | null } | null | null",
+            "description": "Icon for the balance."
+          },
+          {
+            "key": "investmentState",
+            "optional": true,
+            "type": "string | null",
+            "description": "Investment state of the balance. - `NOT_INVESTED` - Balance is not invested. - `INVESTED` - Balance is invested in assets. - `INVESTING` - Balance is being invested into assets. - `DIVESTING` - Balance is being divested from assets. - `UNKNOWN` - Investment state is unknown."
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Available balance that can be used to fund transfers."
+          },
+          {
+            "key": "reservedAmount",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Amount reserved for transactions."
+          },
+          {
+            "key": "cashAmount",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Cash amount in the account."
+          },
+          {
+            "key": "totalWorth",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Current total worth."
+          },
+          {
+            "key": "creationTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date when the balance was created."
+          },
+          {
+            "key": "modificationTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date when the balance was last modified."
+          },
+          {
+            "key": "visible",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the balance is visible to the user."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.balances.delete",
+      "shortPath": "balances.delete",
+      "description": "Remove a Balance Account. Wise DELETE /profiles/{profileId}/balances/{balanceId}.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "balanceId",
+            "optional": false,
+            "type": "number",
+            "description": "The balance ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Wise accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.balances.get",
+      "shortPath": "balances.get",
+      "description": "Retrieve a Balance by ID. Wise GET /profiles/{profileId}/balances/{balanceId}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "balanceId",
+            "optional": false,
+            "type": "number",
+            "description": "The balance ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Balance ID."
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Currency code (ISO 4217 Alphabetic Code)."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of balance account. - `STANDARD` - Standard balance account. Only one per currency per profile. - `SAVINGS` - Savings balance (Jar). Multiple allowed per currency."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the balance. Required for SAVINGS balances."
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ type?: string | null, value?: string | null } | null | null",
+            "description": "Icon for the balance."
+          },
+          {
+            "key": "investmentState",
+            "optional": true,
+            "type": "string | null",
+            "description": "Investment state of the balance. - `NOT_INVESTED` - Balance is not invested. - `INVESTED` - Balance is invested in assets. - `INVESTING` - Balance is being invested into assets. - `DIVESTING` - Balance is being divested from assets. - `UNKNOWN` - Investment state is unknown."
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Available balance that can be used to fund transfers."
+          },
+          {
+            "key": "reservedAmount",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Amount reserved for transactions."
+          },
+          {
+            "key": "cashAmount",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Cash amount in the account."
+          },
+          {
+            "key": "totalWorth",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Current total worth."
+          },
+          {
+            "key": "creationTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date when the balance was created."
+          },
+          {
+            "key": "modificationTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date when the balance was last modified."
+          },
+          {
+            "key": "visible",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the balance is visible to the user."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.balances.getDepositLimits",
+      "shortPath": "balances.getDepositLimits",
+      "description": "Retrieve Deposit Limits. Wise GET /profiles/{profileId}/balance-capacity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Currency code (ISO 4217 Alphabetic Code). The deposit limit will be returned in this currency."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hasLimit",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True if there is a regulatory hold limit for the profile's country."
+          },
+          {
+            "key": "depositLimit",
+            "optional": true,
+            "type": "{ amount?: number | null, currency?: string | null } | null",
+            "description": "Amount of money that can be added to the account."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.balances.getStatement",
+      "shortPath": "balances.getStatement",
+      "description": "Get Balance Statement. Wise GET /profiles/{profileId}/balance-statements/{balanceId}/statement.json.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "balanceId",
+            "optional": false,
+            "type": "number",
+            "description": "The balance ID to get the statement for."
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Currency of the balance statement requested (ISO 4217 Alphabetic Code)."
+          },
+          {
+            "key": "intervalStart",
+            "optional": false,
+            "type": "string",
+            "description": "Statement start time in UTC."
+          },
+          {
+            "key": "intervalEnd",
+            "optional": false,
+            "type": "string",
+            "description": "Statement end time in UTC."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "COMPACT | FLAT",
+            "description": "Statement type: - `COMPACT` - Single statement line per transaction - `FLAT` - Accounting statements where transaction fees are on a separate line"
+          },
+          {
+            "key": "statementLocale",
+            "optional": true,
+            "type": "string",
+            "description": "Language for the statement. Supports 2 character language codes."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountHolder",
+            "optional": true,
+            "type": "{ type?: string | null, address?: { addressFirstLine?: string | null, city?: string | null, postCode?: string | null, stateCode?: string | null, countryName?: string | null } | null, firstName?: string | null, lastName?: string | null } | null",
+            "description": "Account holder information."
+          },
+          {
+            "key": "issuer",
+            "optional": true,
+            "type": "{ name?: string | null, firstLine?: string | null, city?: string | null, postCode?: string | null, stateCode?: string | null, country?: string | null } | null",
+            "description": "Account issuer information."
+          },
+          {
+            "key": "bankDetails",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Local bank details for the account."
+          },
+          {
+            "key": "transactions",
+            "optional": true,
+            "type": "{ type?: string | null, date?: string | null, amount?: { value?: number | null, currency?: string | null } | null, totalFees?: { value?: number | null, currency?: string | null } | null, details?: { type?: string | null, description?: string | null, amount?: { value?: number | null, currency?: string | null } | null, senderName?: string | null, senderAccount?: string | null, paymentReference?: string | null, category?: string | null, merchant?: { name?: string | null, firstLine?: string | null | null, postCode?: string | null, city?: string | null, state?: string | null, country?: string | null, category?: string | null } | null, sourceAmount?: { value?: number | null, currency?: string | null } | null, targetAmount?: { value?: number | null, currency?: string | null } | null, fee?: { value?: number | null, currency?: string | null } | null, rate?: number | null } | null, exchangeDetails?: { forAmount?: { value?: number | null, currency?: string | null } | null, rate?: number | null | null } | null | null, runningBalance?: { value?: number | null, currency?: string | null } | null, referenceNumber?: string | null }[] | null",
+            "description": "List of transactions in the statement period."
+          },
+          {
+            "key": "endOfStatementBalance",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Closing balance for the specified time period."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ intervalStart?: string | null, intervalEnd?: string | null, currency?: string | null, accountId?: number | null } | null",
+            "description": "Query parameters used for the request."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.balances.getTotalFunds",
+      "shortPath": "balances.getTotalFunds",
+      "description": "Get Total Funds. Wise GET /profiles/{profileId}/total-funds/{currency}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Currency code (ISO 4217 Alphabetic Code). All values will be converted to this currency."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalWorth",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Total worth of the account, including cash ledger balance and valuation of any asset portfolio if invested."
+          },
+          {
+            "key": "totalAvailable",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Total available balance, which is the sum of cash ledger balance and any approved overdraft limit."
+          },
+          {
+            "key": "totalCash",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Total cash balance across all balances, including group balances but excluding asset portfolios."
+          },
+          {
+            "key": "overdraft",
+            "optional": true,
+            "type": "{ limit?: { value?: number | null, currency?: string | null } | null, used?: { value?: number | null, currency?: string | null } | null, available?: { value?: number | null, currency?: string | null } | null, availableByCurrency?: { value?: number | null, currency?: string | null }[] | null } | null",
+            "description": "Overdraft details for the account."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.balances.list",
+      "shortPath": "balances.list",
+      "description": "List Balances for a Profile. Wise GET /profiles/{profileId}/balances.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "types",
+            "optional": false,
+            "type": "string",
+            "description": "Comma-separated list of balance types to return. Acceptable values are `STANDARD` and `SAVINGS`."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, currency?: string | null, type?: string | null, name?: string | null | null, icon?: { type?: string | null, value?: string | null } | null | null, investmentState?: string | null, amount?: { value?: number | null, currency?: string | null } | null, reservedAmount?: { value?: number | null, currency?: string | null } | null, cashAmount?: { value?: number | null, currency?: string | null } | null, totalWorth?: { value?: number | null, currency?: string | null } | null, creationTime?: string | null, modificationTime?: string | null, visible?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.balances.listHoldLimitBreaches",
+      "shortPath": "balances.listHoldLimitBreaches",
+      "description": "List hold limit breaches. Wise GET /profiles/{profileId}/balances/hold-limit-breach.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by breach state. One of `OPEN`, `CLOSED`"
+          },
+          {
+            "key": "closingReason",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by closing reason. One of `AUTOMATICALLY_RESOLVED`, `MANUALLY_RESOLVED`"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, profileId?: number | null, amount?: number | null, currency?: string | null, state?: string | null, closingReason?: string | null, createdAt?: string | null, updatedAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.balances.move",
+      "shortPath": "balances.move",
+      "description": "Convert or Move Money Between Balances. Wise POST /profiles/{profileId}/balance-movements.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The profile ID."
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier assigned by you. Used for idempotency check purposes. Should your call fail for technical reasons then you can use the same value again for making a retry call."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "quoteId",
+            "optional": true,
+            "type": "string",
+            "description": "Quote ID. Required for cross-currency movements. Quote must be created with `payOut: BALANCE`."
+          },
+          {
+            "key": "sourceBalanceId",
+            "optional": true,
+            "type": "number",
+            "description": "Source balance ID. Required when moving between balances (with targetBalanceId)."
+          },
+          {
+            "key": "targetBalanceId",
+            "optional": true,
+            "type": "number",
+            "description": "Target balance ID. Required when moving between balances (with sourceBalanceId)."
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "{ value?: number, currency?: string }",
+            "description": "Amount to move. Required for same-currency movements. Either `amount` or `quoteId` must be provided."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Movement transaction ID."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of movement."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null",
+            "description": "State of the movement."
+          },
+          {
+            "key": "balancesAfter",
+            "optional": true,
+            "type": "{ id?: number | null, value?: number | null, currency?: string | null }[] | null",
+            "description": "Balance states after the movement."
+          },
+          {
+            "key": "creationTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the movement was created."
+          },
+          {
+            "key": "sourceAmount",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Source amount of the movement."
+          },
+          {
+            "key": "targetAmount",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null } | null",
+            "description": "Target amount of the movement."
+          },
+          {
+            "key": "rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Exchange rate applied to the conversion."
+          },
+          {
+            "key": "feeAmounts",
+            "optional": true,
+            "type": "{ value?: number | null, currency?: string | null }[] | null",
+            "description": "Fee amounts charged for the movement."
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ id?: number | null, type?: string | null, creationTime?: string | null, balancesAfter?: { value?: number | null, currency?: string | null }[] | null, sourceAmount?: { value?: number | null, currency?: string | null } | null, targetAmount?: { value?: number | null, currency?: string | null } | null, fee?: { value?: number | null, currency?: string | null } | null, rate?: number | null }[] | null",
+            "description": "Steps involved in the movement."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.bankAccountDetails.createOrder",
+      "shortPath": "bankAccountDetails.createOrder",
+      "description": "Create bank account details order. Wise POST /profiles/{profileId}/account-details-orders.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the profile to create the bank account details order for."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Balance currency (ISO 4217 Alphabetic Code) for the requested bank account details."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Order status."
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Currency code (ISO 4217 Alphabetic Code)."
+          },
+          {
+            "key": "requirements",
+            "optional": true,
+            "type": "{ type?: string | null, status?: string | null }[] | null",
+            "description": "List of requirements to fulfill the order."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.bankAccountDetails.listOrders",
+      "shortPath": "bankAccountDetails.listOrders",
+      "description": "List bank account detail orders. Wise GET /profiles/{profileId}/account-details-orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the profile to list bank account detail orders for."
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Currency code (ISO 4217 Alphabetic Code)."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null, currency?: string | null, balanceId?: number | null | null, requirements?: { type?: string | null, status?: string | null }[] | null, accountDetailsId?: number | null, modificationTime?: string | null, creationTime?: string | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.batchGroups.create",
+      "shortPath": "batchGroups.create",
+      "description": "Create a batch group. Wise POST /profiles/{profileId}/batch-groups.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the profile to create the batch group for."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": false,
+            "type": "string",
+            "description": "Source currency code (ISO 4217 Alphabetic Code). This currency is expected to be used for funding the batch group."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Descriptive name for display purposes. Recommended to use a name that uniquely represents this batch. Maximum length of 100 characters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch group ID."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "Batch version, used for concurrency control. This number is updated whenever there is a change to the batch group state (its status, the identity of the transfers in the batch, etc). Some API operations require this version in requests, and operations may be rejected when the requested version does not match the server's version. The version is a signed integer and is not ordered with respect to any previous version."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Descriptive name for the batch group."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Source currency code (ISO 4217 Alphabetic Code). This currency is expected to be used for funding the batch group."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current batch group status: - `NEW` — New batch group with zero or more transfers. Able to have more transfers added to it. Transfers in a `NEW` group cannot yet be funded and paid out. - `COMPLETED` — The batch group has had all desired transfers added and is now closed to further changes. Transfers in the group can now be funded and paid out. Note: `COMPLETED` does not imply payouts have been successfully completed. - `MARKED_FOR_CANCELLATION` — Cancellation of the transfers in the batch group was requested. - `PROCESSING_CANCEL` — Transfers in the group are being cancelled. - `CANCELLED` — Transfers in the group have been cancelled."
+          },
+          {
+            "key": "transferIds",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "The IDs of all transfers successfully added to the group."
+          },
+          {
+            "key": "payInDetails",
+            "optional": true,
+            "type": "{ type?: string | null, reference?: string | null, amount?: number | null, currency?: string | null, name?: string | null, branchName?: string | null | null, accountNumber?: string | null | null, accountType?: string | null | null, bankCode?: string | null | null, bankAddress?: { name?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, stateCode?: string | null | null, country?: string | null } | null | null, transferWiseAddress?: { name?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, stateCode?: string | null | null, country?: string | null } | null | null, iban?: string | null | null, bban?: string | null | null, institutionNumber?: string | null | null, transitNumber?: string | null | null, beneficiaryBankBIC?: string | null | null, intermediaryBankBIC?: string | null | null, fpsIdentifier?: string | null | null, clearingNumber?: string | null | null }[] | null",
+            "description": "List of pay-in details describing how the batch group can be funded. Provided only when the batch group is in the `COMPLETED` state. Currently supported types: `bank_transfer`."
+          },
+          {
+            "key": "payinSessionId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Optional ID of the payin session. Required if batch group funding is done using [Payin Funding API](https://docs.wise.com/guides/product/send-money/funding/direct-debit/create-payin#create-payin)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.batchGroups.createTransfer",
+      "shortPath": "batchGroups.createTransfer",
+      "description": "Create a batch group transfer. Wise POST /profiles/{profileId}/batch-groups/{batchGroupId}/transfers.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the profile that the batch group is associated with."
+          },
+          {
+            "key": "batchGroupId",
+            "optional": false,
+            "type": "string",
+            "description": "The batch group ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "targetAccount",
+            "optional": false,
+            "type": "number",
+            "description": "Recipient account ID."
+          },
+          {
+            "key": "sourceAccount",
+            "optional": true,
+            "type": "number",
+            "description": "Refund recipient account ID."
+          },
+          {
+            "key": "quoteUuid",
+            "optional": false,
+            "type": "string",
+            "description": "Quote ID."
+          },
+          {
+            "key": "customerTransactionId",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier you generate for this transfer attempt."
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ reference?: string, transferPurpose?: string, transferPurposeSubTransferPurpose?: string, sourceOfFunds?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "wise.api.batchGroups.fund",
+      "shortPath": "batchGroups.fund",
+      "description": "Fund a batch group via balance. Wise POST /profiles/{profileId}/batch-payments/{batchGroupId}/payments.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the profile that the batch group is associated with."
+          },
+          {
+            "key": "batchGroupId",
+            "optional": false,
+            "type": "string",
+            "description": "The batch group ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "BALANCE",
+            "description": "The method of payment to use."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique batch group ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Descriptive name."
+          },
+          {
+            "key": "fileName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "If this batch was submitted as a file, this is the given file name."
+          },
+          {
+            "key": "alreadyPaid",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Not applicable to this use case."
+          },
+          {
+            "key": "shortId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Not applicable to this use case."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | null",
+            "description": "The ID of the user who initiated this payment."
+          },
+          {
+            "key": "profileId",
+            "optional": true,
+            "type": "number | null",
+            "description": "The ID of the profile this payment belongs to."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "The source currency of the batch. Note that if there are insufficient funds, an automatic conversion from another currency can occur."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current batch group status."
+          },
+          {
+            "key": "groupType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Whether this batch was submitted over the API or as a file."
+          },
+          {
+            "key": "transferIds",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "The IDs of all transfers in the group."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.batchGroups.get",
+      "shortPath": "batchGroups.get",
+      "description": "Retrieve a batch group. Wise GET /profiles/{profileId}/batch-groups/{batchGroupId}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the profile that the batch group is associated with."
+          },
+          {
+            "key": "batchGroupId",
+            "optional": false,
+            "type": "string",
+            "description": "The batch group ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch group ID."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "Batch version, used for concurrency control. This number is updated whenever there is a change to the batch group state (its status, the identity of the transfers in the batch, etc). Some API operations require this version in requests, and operations may be rejected when the requested version does not match the server's version. The version is a signed integer and is not ordered with respect to any previous version."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Descriptive name for the batch group."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Source currency code (ISO 4217 Alphabetic Code). This currency is expected to be used for funding the batch group."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current batch group status: - `NEW` — New batch group with zero or more transfers. Able to have more transfers added to it. Transfers in a `NEW` group cannot yet be funded and paid out. - `COMPLETED` — The batch group has had all desired transfers added and is now closed to further changes. Transfers in the group can now be funded and paid out. Note: `COMPLETED` does not imply payouts have been successfully completed. - `MARKED_FOR_CANCELLATION` — Cancellation of the transfers in the batch group was requested. - `PROCESSING_CANCEL` — Transfers in the group are being cancelled. - `CANCELLED` — Transfers in the group have been cancelled."
+          },
+          {
+            "key": "transferIds",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "The IDs of all transfers successfully added to the group."
+          },
+          {
+            "key": "payInDetails",
+            "optional": true,
+            "type": "{ type?: string | null, reference?: string | null, amount?: number | null, currency?: string | null, name?: string | null, branchName?: string | null | null, accountNumber?: string | null | null, accountType?: string | null | null, bankCode?: string | null | null, bankAddress?: { name?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, stateCode?: string | null | null, country?: string | null } | null | null, transferWiseAddress?: { name?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, stateCode?: string | null | null, country?: string | null } | null | null, iban?: string | null | null, bban?: string | null | null, institutionNumber?: string | null | null, transitNumber?: string | null | null, beneficiaryBankBIC?: string | null | null, intermediaryBankBIC?: string | null | null, fpsIdentifier?: string | null | null, clearingNumber?: string | null | null }[] | null",
+            "description": "List of pay-in details describing how the batch group can be funded. Provided only when the batch group is in the `COMPLETED` state. Currently supported types: `bank_transfer`."
+          },
+          {
+            "key": "payinSessionId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Optional ID of the payin session. Required if batch group funding is done using [Payin Funding API](https://docs.wise.com/guides/product/send-money/funding/direct-debit/create-payin#create-payin)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.batchGroups.getPaymentInitiation",
+      "shortPath": "batchGroups.getPaymentInitiation",
+      "description": "Retrieve a payment initiation. Wise GET /profiles/{profileId}/batch-groups/{batchGroupId}/payment-initiations/{paymentInitiationId}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the profile that the batch group is associated with."
+          },
+          {
+            "key": "batchGroupId",
+            "optional": false,
+            "type": "string",
+            "description": "The batch group ID."
+          },
+          {
+            "key": "paymentInitiationId",
+            "optional": false,
+            "type": "number",
+            "description": "The payment initiation ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, batchGroupId?: string | null, reference?: string | null, userId?: number | null, profileId?: number | null, type?: string | null, status?: string | null, accountId?: number | null, transferId?: number | null | null, createdTime?: string | null } | { id?: number | null, batchGroupId?: string | null, reference?: string | null, userId?: number | null, profileId?: number | null, type?: string | null, status?: string | null, payinSessionId?: string | null, createdTime?: string | null }"
+      }
+    },
+    {
+      "path": "wise.api.batchGroups.update",
+      "shortPath": "batchGroups.update",
+      "description": "Update batch group status. Wise PATCH /profiles/{profileId}/batch-groups/{batchGroupId}.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the profile that the batch group is associated with."
+          },
+          {
+            "key": "batchGroupId",
+            "optional": false,
+            "type": "string",
+            "description": "The batch group ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "COMPLETED | CANCELLED",
+            "description": "Status to update to: - `COMPLETED` — Close the group and allow funding - `CANCELLED` — Cancel the group and all transfers"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number",
+            "description": "The expected batch group version for concurrency control. Must match the server's current version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch group ID."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "Batch version, used for concurrency control. This number is updated whenever there is a change to the batch group state (its status, the identity of the transfers in the batch, etc). Some API operations require this version in requests, and operations may be rejected when the requested version does not match the server's version. The version is a signed integer and is not ordered with respect to any previous version."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Descriptive name for the batch group."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Source currency code (ISO 4217 Alphabetic Code). This currency is expected to be used for funding the batch group."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current batch group status: - `NEW` — New batch group with zero or more transfers. Able to have more transfers added to it. Transfers in a `NEW` group cannot yet be funded and paid out. - `COMPLETED` — The batch group has had all desired transfers added and is now closed to further changes. Transfers in the group can now be funded and paid out. Note: `COMPLETED` does not imply payouts have been successfully completed. - `MARKED_FOR_CANCELLATION` — Cancellation of the transfers in the batch group was requested. - `PROCESSING_CANCEL` — Transfers in the group are being cancelled. - `CANCELLED` — Transfers in the group have been cancelled."
+          },
+          {
+            "key": "transferIds",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "The IDs of all transfers successfully added to the group."
+          },
+          {
+            "key": "payInDetails",
+            "optional": true,
+            "type": "{ type?: string | null, reference?: string | null, amount?: number | null, currency?: string | null, name?: string | null, branchName?: string | null | null, accountNumber?: string | null | null, accountType?: string | null | null, bankCode?: string | null | null, bankAddress?: { name?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, stateCode?: string | null | null, country?: string | null } | null | null, transferWiseAddress?: { name?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, stateCode?: string | null | null, country?: string | null } | null | null, iban?: string | null | null, bban?: string | null | null, institutionNumber?: string | null | null, transitNumber?: string | null | null, beneficiaryBankBIC?: string | null | null, intermediaryBankBIC?: string | null | null, fpsIdentifier?: string | null | null, clearingNumber?: string | null | null }[] | null",
+            "description": "List of pay-in details describing how the batch group can be funded. Provided only when the batch group is in the `COMPLETED` state. Currently supported types: `bank_transfer`."
+          },
+          {
+            "key": "payinSessionId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Optional ID of the payin session. Required if batch group funding is done using [Payin Funding API](https://docs.wise.com/guides/product/send-money/funding/direct-debit/create-payin#create-payin)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.currencies.list",
+      "shortPath": "currencies.list",
+      "description": "Get all currencies allowed for transfers. Wise GET /currencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code for localizing currency names (e.g. `de`, `fr`, `ja`). Defaults to `en` (British English) if omitted or unsupported. See [Language Support](https://docs.wise.com/guides/developer/language-support) for the full list of supported languages."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code?: string | null, symbol?: string | null, name?: string | null, countryKeywords?: string[] | null, supportsDecimals?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.profiles.createPersonal",
+      "shortPath": "profiles.createPersonal",
+      "description": "Create a personal profile. Wise POST /profiles/personal-profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Unique idempotency key for the request."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "firstName",
+            "optional": false,
+            "type": "string",
+            "description": "First name (including middle names)."
+          },
+          {
+            "key": "lastName",
+            "optional": false,
+            "type": "string",
+            "description": "Last name."
+          },
+          {
+            "key": "preferredName",
+            "optional": true,
+            "type": "string",
+            "description": "Preferred first name, if different to the legal first name."
+          },
+          {
+            "key": "firstNameInKana",
+            "optional": true,
+            "type": "string | null",
+            "description": "First name in Katakana. Required for from-JPY personal transfers."
+          },
+          {
+            "key": "lastNameInKana",
+            "optional": true,
+            "type": "string | null",
+            "description": "Last name in Katakana. Required for from-JPY personal transfers."
+          },
+          {
+            "key": "address",
+            "optional": false,
+            "type": "{ addressFirstLine: string, city: string, countryIso3Code: string, postCode?: string, stateCode?: string }"
+          },
+          {
+            "key": "nationality",
+            "optional": true,
+            "type": "string",
+            "description": "3 letter country code (lower case)."
+          },
+          {
+            "key": "dateOfBirth",
+            "optional": false,
+            "type": "string",
+            "description": "Date of birth."
+          },
+          {
+            "key": "externalCustomerId",
+            "optional": true,
+            "type": "string",
+            "description": "An external reference identifier mapping the customer of this profile to your system."
+          },
+          {
+            "key": "contactDetails",
+            "optional": false,
+            "type": "{ email: string, phoneNumber: string }"
+          },
+          {
+            "key": "occupations",
+            "optional": true,
+            "type": "{ code?: string, format?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique profile ID."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Profile type."
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ firstName?: string | null, lastName?: string | null, preferredName?: string | null, firstNameInKana?: string | null | null, lastNameInKana?: string | null | null, address?: { addressFirstLine?: string | null, city?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null } | null, nationality?: string | null, dateOfBirth?: string | null, externalCustomerId?: string | null, contactDetails?: { email?: string | null, phoneNumber?: string | null } | null, occupations?: { code?: string | null, format?: string | null }[] | null, localizedInformation?: {}[] | null } | null",
+            "description": "Profile details."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.profiles.get",
+      "shortPath": "profiles.get",
+      "description": "Retrieve a profile by ID. Wise GET /profiles/{profileId}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "Profile ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type?: string | null, id?: number | null, publicId?: string | null, userId?: number | null, address?: { id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null } | null, email?: string | null, createdAt?: string | null, updatedAt?: string | null, avatar?: string | null | null, currentState?: string | null, contactDetails?: { email?: string | null, phoneNumber?: string | null } | null, firstName?: string | null, lastName?: string | null, preferredName?: string | null, dateOfBirth?: string | null, phoneNumber?: string | null, secondaryAddresses?: { id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null }[] | null, fullName?: string | null } | { type?: string | null, id?: number | null, publicId?: string | null, userId?: number | null, address?: { id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null } | null, email?: string | null, createdAt?: string | null, updatedAt?: string | null, currentState?: string | null, contactDetails?: { email?: string | null, phoneNumber?: string | null } | null, businessName?: string | null, registrationNumber?: string | null, descriptionOfBusiness?: string | null, webpage?: string | null, companyType?: string | null, companyRole?: string | null, businessFreeFormDescription?: string | null, firstLevelCategory?: string | null, secondLevelCategory?: string | null, industryCategories?: string[] | null, operationalAddresses?: { id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null }[] | null, fullName?: string | null }"
+      }
+    },
+    {
+      "path": "wise.api.profiles.list",
+      "shortPath": "profiles.list",
+      "description": "List profiles for a user account. Wise GET /profiles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "({ type?: string | null, id?: number | null, publicId?: string | null, userId?: number | null, address?: { id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null } | null, email?: string | null, createdAt?: string | null, updatedAt?: string | null, avatar?: string | null | null, currentState?: string | null, contactDetails?: { email?: string | null, phoneNumber?: string | null } | null, firstName?: string | null, lastName?: string | null, preferredName?: string | null, dateOfBirth?: string | null, phoneNumber?: string | null, secondaryAddresses?: { id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null }[] | null, fullName?: string | null } | { type?: string | null, id?: number | null, publicId?: string | null, userId?: number | null, address?: { id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null } | null, email?: string | null, createdAt?: string | null, updatedAt?: string | null, currentState?: string | null, contactDetails?: { email?: string | null, phoneNumber?: string | null } | null, businessName?: string | null, registrationNumber?: string | null, descriptionOfBusiness?: string | null, webpage?: string | null, companyType?: string | null, companyRole?: string | null, businessFreeFormDescription?: string | null, firstLevelCategory?: string | null, secondLevelCategory?: string | null, industryCategories?: string[] | null, operationalAddresses?: { id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null }[] | null, fullName?: string | null })[]"
+      }
+    },
+    {
+      "path": "wise.api.profiles.updateBusiness",
+      "shortPath": "profiles.updateBusiness",
+      "description": "Update a business profile. Wise PUT /profiles/{profileId}/business-profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "Business profile ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number",
+            "description": "Business profile ID. This must match the business profile ID supplied in the URL."
+          },
+          {
+            "key": "businessName",
+            "optional": true,
+            "type": "string",
+            "description": "Business name."
+          },
+          {
+            "key": "businessNameInKatakana",
+            "optional": true,
+            "type": "string | null",
+            "description": "Business name in Katakana (only for Japanese businesses)."
+          },
+          {
+            "key": "businessFreeFormDescription",
+            "optional": true,
+            "type": "string",
+            "description": "Business free form description."
+          },
+          {
+            "key": "registrationNumber",
+            "optional": true,
+            "type": "string",
+            "description": "Business registration number."
+          },
+          {
+            "key": "acn",
+            "optional": true,
+            "type": "string | null",
+            "description": "Australian Company Number (only for Australian businesses)."
+          },
+          {
+            "key": "abn",
+            "optional": true,
+            "type": "string | null",
+            "description": "Australian Business Number (only for Australian businesses)."
+          },
+          {
+            "key": "arbn",
+            "optional": true,
+            "type": "string | null",
+            "description": "Australian Registered Body Number (only for Australian businesses)."
+          },
+          {
+            "key": "companyType",
+            "optional": true,
+            "type": "LIMITED | PARTNERSHIP | SOLE_TRADER | LIMITED_BY_GUARANTEE | LIMITED_LIABILITY_COMPANY | FOR_PROFIT_CORPORATION | NON_PROFIT_CORPORATION | LIMITED_PARTNERSHIP | LIMITED_LIABILITY_PARTNERSHIP | GENERAL_PARTNERSHIP | SOLE_PROPRIETORSHIP | PRIVATE_LIMITED_COMPANY | PUBLIC_LIMITED_COMPANY | TRUST | OTHER",
+            "description": "Company legal form."
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ addressFirstLine?: string, city?: string, countryIso2Code?: string, countryIso3Code?: string, postCode?: string, stateCode?: string }"
+          },
+          {
+            "key": "companyRole",
+            "optional": true,
+            "type": "OWNER | DIRECTOR | OTHER",
+            "description": "Role of person."
+          },
+          {
+            "key": "contactDetails",
+            "optional": true,
+            "type": "{ email: string, phoneNumber: string }",
+            "description": "Optional contact details for the business, separate from the representative's contact details."
+          },
+          {
+            "key": "externalCustomerId",
+            "optional": true,
+            "type": "string",
+            "description": "An external reference identifier mapping the customer of this profile to your system."
+          },
+          {
+            "key": "industryCategories",
+            "optional": true,
+            "type": "string[]",
+            "description": "One or more industry categories classifying the business. See [Business Categories](https://docs.wise.com/guides/product/kyc/business-categories) for the full list of valid values."
+          },
+          {
+            "key": "firstLevelCategory",
+            "optional": true,
+            "type": "string",
+            "description": "Legacy primary [business category](https://docs.wise.com/guides/product/kyc/business-categories). Use `industryCategories` instead. Cannot be combined with `industryCategories`."
+          },
+          {
+            "key": "secondLevelCategory",
+            "optional": true,
+            "type": "string",
+            "description": "Legacy secondary [business category](https://docs.wise.com/guides/product/kyc/business-categories). Use `industryCategories` instead. Cannot be combined with `industryCategories`."
+          },
+          {
+            "key": "operationalAddresses",
+            "optional": true,
+            "type": "{ addressFirstLine?: string, city?: string, countryIso2Code?: string, countryIso3Code?: string, postCode?: string, stateCode?: string }[]",
+            "description": "List of operational addresses."
+          },
+          {
+            "key": "webpage",
+            "optional": true,
+            "type": "string",
+            "description": "Business webpage. Required if `companyType` is `OTHER`. If this is not provided for an `OTHER` companyType, the profile should not be allowed to create a transfer. For the rest of the companyTypes, it is highly recommended to always provide the business' website, to avoid payment issues such as suspensions. Wise will send a request for information (RFI) if this detail is not provided."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of profile."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier for the profile."
+          },
+          {
+            "key": "publicId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Publicly accessible identifier for the profile."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | null",
+            "description": "The ID of the user associated with this profile."
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null } | null",
+            "description": "Address associated with a profile."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Primary email address for the business."
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the profile was created (ISO 8601 format)."
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the profile was last updated (ISO 8601 format)."
+          },
+          {
+            "key": "currentState",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current status of this profile."
+          },
+          {
+            "key": "contactDetails",
+            "optional": true,
+            "type": "{ email?: string | null, phoneNumber?: string | null } | null",
+            "description": "Contact information for the business."
+          },
+          {
+            "key": "businessName",
+            "optional": true,
+            "type": "string | null",
+            "description": "Registered business name."
+          },
+          {
+            "key": "registrationNumber",
+            "optional": true,
+            "type": "string | null",
+            "description": "Business registration number."
+          },
+          {
+            "key": "descriptionOfBusiness",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated. New integrations should use `industryCategories`. See [Migrating to industry categories](https://docs.wise.com/guides/product/kyc/migrate-business-profile-industry-categories)."
+          },
+          {
+            "key": "webpage",
+            "optional": true,
+            "type": "string | null",
+            "description": "Business website URL."
+          },
+          {
+            "key": "companyType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of company."
+          },
+          {
+            "key": "companyRole",
+            "optional": true,
+            "type": "string | null",
+            "description": "Role of the person managing the business profile."
+          },
+          {
+            "key": "businessFreeFormDescription",
+            "optional": true,
+            "type": "string | null",
+            "description": "Free-form description of the business activities."
+          },
+          {
+            "key": "firstLevelCategory",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated. New integrations should use `industryCategories`. See [Migrating to industry categories](https://docs.wise.com/guides/product/kyc/migrate-business-profile-industry-categories). Populated only when the profile was classified with the legacy fields, otherwise `null`. Create and update responses return the format you did not send as `null`, only [retrieve a profile](https://docs.wise.com/api-reference/profile/profileget) derives both formats."
+          },
+          {
+            "key": "secondLevelCategory",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated. New integrations should use `industryCategories`. See [Migrating to industry categories](https://docs.wise.com/guides/product/kyc/migrate-business-profile-industry-categories). Populated only when the profile was classified with the legacy fields, otherwise `null`. Create and update responses return the format you did not send as `null`, only [retrieve a profile](https://docs.wise.com/api-reference/profile/profileget) derives both formats, where it may return `UNMAPPED` if the `industryCategories` combination has no legacy equivalent."
+          },
+          {
+            "key": "industryCategories",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "One or more industry categories classifying the business. See [Business Categories](https://docs.wise.com/guides/product/kyc/business-categories) for the full list of valid values. Populated only when the profile was classified with `industryCategories`, otherwise `null`. Create and update responses return the format you did not send as `null`, only [retrieve a profile](https://docs.wise.com/api-reference/profile/profileget) derives both formats."
+          },
+          {
+            "key": "operationalAddresses",
+            "optional": true,
+            "type": "{ id?: number | null, addressFirstLine?: string | null, city?: string | null, countryIso2Code?: string | null, countryIso3Code?: string | null, postCode?: string | null, stateCode?: string | null | null }[] | null",
+            "description": "An array of operational addresses for the business."
+          },
+          {
+            "key": "fullName",
+            "optional": true,
+            "type": "string | null",
+            "description": "Full legal name of the business."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.profiles.updatePersonal",
+      "shortPath": "profiles.updatePersonal",
+      "description": "Update a personal profile. Wise PUT /profiles/{profileId}/personal-profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "Personal profile ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string",
+            "description": "First name (including middle names)."
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string",
+            "description": "Last name."
+          },
+          {
+            "key": "preferredName",
+            "optional": true,
+            "type": "string",
+            "description": "Preferred first name, if different to the legal first name."
+          },
+          {
+            "key": "firstNameInKana",
+            "optional": true,
+            "type": "string | null",
+            "description": "First name in Katakana. Required for from-JPY personal transfers."
+          },
+          {
+            "key": "lastNameInKana",
+            "optional": true,
+            "type": "string | null",
+            "description": "Last name in Katakana. Required for from-JPY personal transfers."
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ addressFirstLine?: string, city?: string, countryIso3Code?: string, postCode?: string, stateCode?: string }"
+          },
+          {
+            "key": "nationality",
+            "optional": true,
+            "type": "string",
+            "description": "3 letter country code (ISO3, lower case)."
+          },
+          {
+            "key": "dateOfBirth",
+            "optional": true,
+            "type": "string",
+            "description": "Date of birth."
+          },
+          {
+            "key": "contactDetails",
+            "optional": true,
+            "type": "{ email?: string, phoneNumber?: string }"
+          },
+          {
+            "key": "externalCustomerId",
+            "optional": true,
+            "type": "string",
+            "description": "An external reference identifier mapping the customer of this profile to your system."
+          },
+          {
+            "key": "occupations",
+            "optional": true,
+            "type": "{ code?: string, format?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Wise accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.quotes.compare",
+      "shortPath": "quotes.compare",
+      "description": "Request a comparison quote. Wise GET /comparisons.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceCurrency",
+            "optional": false,
+            "type": "string",
+            "description": "ISO 4217 source currency code"
+          },
+          {
+            "key": "targetCurrency",
+            "optional": false,
+            "type": "string",
+            "description": "ISO 4217 target currency code"
+          },
+          {
+            "key": "sendAmount",
+            "optional": true,
+            "type": "number",
+            "description": "Amount to send in source currency. Must provide either `sendAmount` or `recipientGetsAmount`."
+          },
+          {
+            "key": "recipientGetsAmount",
+            "optional": true,
+            "type": "number",
+            "description": "Amount to be received in target currency. Must provide either `sendAmount` or `recipientGetsAmount`."
+          },
+          {
+            "key": "midMarketRate",
+            "optional": true,
+            "type": "number",
+            "description": "Current mid-market rate between the source and target currency"
+          },
+          {
+            "key": "wiseFee",
+            "optional": true,
+            "type": "number",
+            "description": "Wise's fee, if the Wise quote is known"
+          },
+          {
+            "key": "wiseEstimatedDelivery",
+            "optional": true,
+            "type": "string",
+            "description": "Wise's estimated delivery timestamp, if the Wise quote is known"
+          },
+          {
+            "key": "wiseQuoteCreatedTime",
+            "optional": true,
+            "type": "string",
+            "description": "Timestamp when the Wise quote was created"
+          },
+          {
+            "key": "payInMethod",
+            "optional": true,
+            "type": "string",
+            "description": "Change the pay-in method of the Wise quote only (all other quotes will remain as bank transfer)"
+          },
+          {
+            "key": "sourceCountry",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by source country (ISO 3166-1 Alpha-2 code)"
+          },
+          {
+            "key": "targetCountry",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by target country (ISO 3166-1 Alpha-2 code)"
+          },
+          {
+            "key": "providerCountry",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by provider country (ISO 3166-1 Alpha-2 code)"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "POPULAR",
+            "description": "Filter by most popular competitors"
+          },
+          {
+            "key": "numberOfProviders",
+            "optional": true,
+            "type": "number",
+            "description": "Number of popular competitors to return if `filter` is set to `POPULAR` - default value is 4"
+          },
+          {
+            "key": "providerTypes",
+            "optional": true,
+            "type": "(bank | moneytransferprovider | travelMoney)[]",
+            "description": "Filter by provider type"
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by specific provider aliases"
+          },
+          {
+            "key": "excludePartners",
+            "optional": true,
+            "type": "boolean",
+            "description": "Exclude Wise's partner banks - default true"
+          },
+          {
+            "key": "includeWise",
+            "optional": true,
+            "type": "boolean",
+            "description": "Overrides filters to ensure Wise data is returned, even if exclusionary filters are applied"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceCurrency",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO 4217 source currency code"
+          },
+          {
+            "key": "targetCurrency",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO 4217 target currency code"
+          },
+          {
+            "key": "sourceCountry",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Source country (ISO 3166-1 Alpha-2 code)"
+          },
+          {
+            "key": "targetCountry",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Target country (ISO 3166-1 Alpha-2 code)"
+          },
+          {
+            "key": "providerCountry",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Provider country (ISO 3166-1 Alpha-2 code)"
+          },
+          {
+            "key": "providerTypes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of provider types included in the response"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The comparison amount"
+          },
+          {
+            "key": "amountType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Whether the amount represents a send amount or recipient gets amount"
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "{ id?: number | null, alias?: string | null, name?: string | null, logos?: { normal?: { svgUrl?: string | null | null, pngUrl?: string | null | null } | null, inverse?: { svgUrl?: string | null | null, pngUrl?: string | null | null } | null, white?: { svgUrl?: string | null | null, pngUrl?: string | null | null } | null, circle?: { svgUrl?: string | null | null, pngUrl?: string | null | null } | null, altText?: string | null } | null, type?: string | null, partner?: boolean | null, quotes?: { rate?: number | null, fee?: number | null, dateCollected?: string | null, sourceCountry?: string | null | null, targetCountry?: string | null | null, markup?: number | null, receivedAmount?: number | null | null, sendAmount?: number | null | null, isConsideredMidMarketRate?: boolean | null, deliveryEstimation?: { duration?: { min?: string | null | null, max?: string | null | null } | null, providerGivesEstimate?: boolean | null } | null }[] | null }[] | null",
+            "description": "List of providers with their estimated quotes"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.quotes.create",
+      "shortPath": "quotes.create",
+      "description": "Create a quote (unauthenticated). Wise POST /quotes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": false,
+            "type": "string",
+            "description": "Source (sending) currency code."
+          },
+          {
+            "key": "targetCurrency",
+            "optional": false,
+            "type": "string",
+            "description": "Target (receiving) currency code."
+          },
+          {
+            "key": "sourceAmount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Amount in source currency. Either `sourceAmount` or `targetAmount` is required, never both."
+          },
+          {
+            "key": "targetAmount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Amount in target currency."
+          },
+          {
+            "key": "pricingConfiguration",
+            "optional": true,
+            "type": "{ fee?: { type?: string, variable?: number, fixed?: number } }",
+            "description": "Required when configured for your client ID. Includes a `pricingConfiguration` to be used for pricing calculations with the quote."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of this quote (GUID format)."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Source (sending) currency code."
+          },
+          {
+            "key": "targetCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Target (receive) currency code."
+          },
+          {
+            "key": "sourceAmount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Amount in source currency to send."
+          },
+          {
+            "key": "targetAmount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Amount in target currency to be received by the recipient."
+          },
+          {
+            "key": "payOut",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mechanism Wise uses to deliver the transfer. Provided for information purposes."
+          },
+          {
+            "key": "preferredPayIn",
+            "optional": true,
+            "type": "string | null",
+            "description": "Preferred pay-in method."
+          },
+          {
+            "key": "rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Exchange rate value used for the conversion."
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Quote created timestamp."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "number | null",
+            "description": "User ID that created the quote."
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "number | null",
+            "description": "Personal or business profile ID."
+          },
+          {
+            "key": "rateType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Whether the rate is fixed or floating."
+          },
+          {
+            "key": "rateExpirationTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time the locked rate expires."
+          },
+          {
+            "key": "guaranteedTargetAmountAllowed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether guaranteed target amount is allowed."
+          },
+          {
+            "key": "targetAmountAllowed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether target amount is allowed."
+          },
+          {
+            "key": "guaranteedTargetAmount",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether the target amount is guaranteed."
+          },
+          {
+            "key": "providedAmountType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Indicates whether the quote was created as source or target."
+          },
+          {
+            "key": "pricingConfiguration",
+            "optional": true,
+            "type": "{ fee?: { type?: string | null, variable?: number | null, fixed?: number | null } | null } | null",
+            "description": "Allows partners to override pricing configurations on a transfer level."
+          },
+          {
+            "key": "paymentOptions",
+            "optional": true,
+            "type": "{ disabled?: boolean | null, estimatedDelivery?: string | null, formattedEstimatedDelivery?: string | null, estimatedDeliveryDelays?: { reason?: string | null }[] | null, fee?: { transferwise?: number | null, payIn?: number | null, discount?: number | null, partner?: number | null, total?: number | null } | null, price?: { priceSetId?: number | null, total?: { type?: string | null, label?: string | null, value?: { amount?: number | null, currency?: string | null, label?: string | null } | null, explanation?: {} | null } | null, items?: { id?: string | null, type?: string | null, label?: string | null, value?: { amount?: number | null, currency?: string | null, label?: string | null } | null, explanation?: { plainText?: string | null, markdown?: string | null } | null }[] | null, deferredFee?: { amount?: number | null, currency?: string | null } | null, calculatedOn?: { unroundedAmountToConvert?: { amount?: number | null, currency?: string | null } | null } | null } | null, sourceAmount?: number | null, targetAmount?: number | null, sourceCurrency?: string | null, targetCurrency?: string | null, payIn?: string | null, payOut?: string | null, allowedProfileTypes?: string[] | null, payInProduct?: string | null, feePercentage?: number | null, disabledReason?: { code?: string | null, message?: string | null } | null }[] | null",
+            "description": "List of the methods available to pay for the transfer."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current status of the quote."
+          },
+          {
+            "key": "expirationTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time the quote expires."
+          },
+          {
+            "key": "notices",
+            "optional": true,
+            "type": "{ text?: string | null, link?: string | null | null, type?: string | null }[] | null",
+            "description": "Messages to display to the user. May be empty (`[]`) if there are no messages."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.quotes.createForProfile",
+      "shortPath": "quotes.createForProfile",
+      "description": "Create a profile quote for a transfer. Wise POST /profiles/{profileId}/quotes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "Personal or business profile ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": false,
+            "type": "string",
+            "description": "Source (sending) currency code."
+          },
+          {
+            "key": "targetCurrency",
+            "optional": false,
+            "type": "string",
+            "description": "Target (receiving) currency code."
+          },
+          {
+            "key": "sourceAmount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Amount in source currency. Either `sourceAmount` or `targetAmount` is required, never both."
+          },
+          {
+            "key": "targetAmount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Amount in target currency."
+          },
+          {
+            "key": "targetAccount",
+            "optional": true,
+            "type": "number",
+            "description": "_Optional_. This is the ID of transfer recipient, found in the create recipient response. If provided, can be used as an alternative to [updating the quote](https://docs.wise.com/api-reference/quote/quoteupdate)."
+          },
+          {
+            "key": "payOut",
+            "optional": true,
+            "type": "string | null",
+            "description": "_Optional_. Preferred payout method. \n\nDefault value is `BANK_TRANSFER`. \n\nExamples of other accepted values include `BALANCE`, `SWIFT`, `SWIFT_OUR`, `ALIPAY`, and `INTERAC`.\n"
+          },
+          {
+            "key": "preferredPayIn",
+            "optional": true,
+            "type": "string | null",
+            "description": "_Optional_. Preferred payin method. Use `BANK_TRANSFER` to return this method at the top of the response's results."
+          },
+          {
+            "key": "creationContext",
+            "optional": true,
+            "type": "{ flow?: string }",
+            "description": "Used to pass additional metadata about the intended transfer."
+          },
+          {
+            "key": "paymentMetadata",
+            "optional": true,
+            "type": "{ transferNature?: string }",
+            "description": "_Optional_. Used to pass additional metadata about the intended transfer."
+          },
+          {
+            "key": "pricingConfiguration",
+            "optional": true,
+            "type": "{ fee?: { type?: string, variable?: number, fixed?: number } }",
+            "description": "Required when configured for your client ID. Includes a `pricingConfiguration` to be used for pricing calculations with the quote."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of this quote (GUID format)."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Source (sending) currency code."
+          },
+          {
+            "key": "targetCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Target (receive) currency code."
+          },
+          {
+            "key": "sourceAmount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Amount in source currency to send."
+          },
+          {
+            "key": "targetAmount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Amount in target currency to be received by the recipient."
+          },
+          {
+            "key": "payOut",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mechanism Wise uses to deliver the transfer. Provided for information purposes."
+          },
+          {
+            "key": "preferredPayIn",
+            "optional": true,
+            "type": "string | null",
+            "description": "Preferred pay-in method."
+          },
+          {
+            "key": "rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Exchange rate value used for the conversion."
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Quote created timestamp."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "number | null",
+            "description": "User ID that created the quote."
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "number | null",
+            "description": "Personal or business profile ID."
+          },
+          {
+            "key": "rateType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Whether the rate is fixed or floating."
+          },
+          {
+            "key": "rateExpirationTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time the locked rate expires."
+          },
+          {
+            "key": "guaranteedTargetAmountAllowed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether guaranteed target amount is allowed."
+          },
+          {
+            "key": "targetAmountAllowed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether target amount is allowed."
+          },
+          {
+            "key": "guaranteedTargetAmount",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether the target amount is guaranteed."
+          },
+          {
+            "key": "providedAmountType",
+            "optional": true,
+            "type": "string | null",
+            "description": "Indicates whether the quote was created as source or target."
+          },
+          {
+            "key": "pricingConfiguration",
+            "optional": true,
+            "type": "{ fee?: { type?: string | null, variable?: number | null, fixed?: number | null } | null } | null",
+            "description": "Allows partners to override pricing configurations on a transfer level."
+          },
+          {
+            "key": "paymentOptions",
+            "optional": true,
+            "type": "{ disabled?: boolean | null, estimatedDelivery?: string | null, formattedEstimatedDelivery?: string | null, estimatedDeliveryDelays?: { reason?: string | null }[] | null, fee?: { transferwise?: number | null, payIn?: number | null, discount?: number | null, partner?: number | null, total?: number | null } | null, price?: { priceSetId?: number | null, total?: { type?: string | null, label?: string | null, value?: { amount?: number | null, currency?: string | null, label?: string | null } | null, explanation?: {} | null } | null, items?: { id?: string | null, type?: string | null, label?: string | null, value?: { amount?: number | null, currency?: string | null, label?: string | null } | null, explanation?: { plainText?: string | null, markdown?: string | null } | null }[] | null, deferredFee?: { amount?: number | null, currency?: string | null } | null, calculatedOn?: { unroundedAmountToConvert?: { amount?: number | null, currency?: string | null } | null } | null } | null, sourceAmount?: number | null, targetAmount?: number | null, sourceCurrency?: string | null, targetCurrency?: string | null, payIn?: string | null, payOut?: string | null, allowedProfileTypes?: string[] | null, payInProduct?: string | null, feePercentage?: number | null, disabledReason?: { code?: string | null, message?: string | null } | null }[] | null",
+            "description": "List of the methods available to pay for the transfer."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current status of the quote."
+          },
+          {
+            "key": "expirationTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time the quote expires."
+          },
+          {
+            "key": "notices",
+            "optional": true,
+            "type": "{ text?: string | null, link?: string | null | null, type?: string | null }[] | null",
+            "description": "Messages to display to the user. May be empty (`[]`) if there are no messages."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.rates.list",
+      "shortPath": "rates.list",
+      "description": "Retrieve current rates. Wise GET /rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Source (send) currency code."
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string",
+            "description": "Target (receive) currency code."
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string",
+            "description": "Timestamp to get historic exchange rate. <br>Supports only Timestamp (combined date and time). Timezone offset is supported but optional. <br>Supported examples: `2019-03-13T14:53:01` or `2019-03-13T14:53:01+0100`."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Period start date/time to get exchange rate history. <br>Supports Timestamp (combined date and time) or Date (date only). <br>Supported examples: `2019-03-13T14:53:01` or `2019-03-13`."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Period end date/time to get exchange rate history. <br>Supports Timestamp (combined date and time) or Date (date only). <br>Timezone offset is supported but optional. <br>Supported examples: `2019-03-13T14:53:01+0100` or `2019-03-13+0100`."
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "day | hour | minute",
+            "description": "Interval for history grouping."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rate?: number | null, source?: string | null, target?: string | null, time?: string | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.transfers.cancel",
+      "shortPath": "transfers.cancel",
+      "description": "Cancel a transfer. Wise PUT /transfers/{transferId}/cancel.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transferId",
+            "optional": false,
+            "type": "number",
+            "description": "The transfer ID"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, user?: number | null, targetAccount?: number | null, sourceAccount?: number | null | null, quote?: number | null | null, quoteUuid?: string | null, status?: string | null, reference?: string | null, rate?: number | null, created?: string | null, business?: number | null | null, transferRequest?: number | null | null, details?: { reference?: string | null } | null, hasActiveIssues?: boolean | null, sourceCurrency?: string | null, sourceValue?: number | null, targetCurrency?: string | null, targetValue?: number | null, customerTransactionId?: string | null, payinSessionId?: string | null, type?: string | null } | { id?: number | null, user?: number | null, targetAccount?: number | null, sourceAccount?: number | null | null, quote?: string | null, status?: string | null, reference?: string | null, rate?: number | null, created?: string | null, business?: number | null | null, transferRequest?: number | null | null, details?: { reference?: string | null } | null, originator?: { legalEntityType?: string | null, reference?: string | null, name?: { givenName?: string | null, middleNames?: string[] | null, familyName?: string | null, patronymicName?: string | null | null, fullName?: string | null } | null, dateOfBirth?: string | null, businessRegistrationCode?: string | null | null, address?: { firstLine?: string | null, city?: string | null, stateCode?: string | null | null, countryCode?: string | null, postCode?: string | null } | null, accountDetails?: string | null } | null, hasActiveIssues?: boolean | null, sourceCurrency?: string | null, sourceValue?: number | null, targetCurrency?: string | null, targetValue?: number | null, originalTransferId?: string | null, payinSessionId?: string | null, type?: string | null }"
+      }
+    },
+    {
+      "path": "wise.api.transfers.create",
+      "shortPath": "transfers.create",
+      "description": "Create a transfer. Wise POST /transfers.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "sourceAccount",
+            "optional": true,
+            "type": "number",
+            "description": "Refund recipient account ID"
+          },
+          {
+            "key": "targetAccount",
+            "optional": false,
+            "type": "number",
+            "description": "Recipient account ID. You can create multiple transfers to same recipient account"
+          },
+          {
+            "key": "quoteUuid",
+            "optional": false,
+            "type": "string",
+            "description": "V2 quote ID. You can only create one transfer per one quote. You cannot use same quote ID to create multiple transfers"
+          },
+          {
+            "key": "customerTransactionId",
+            "optional": false,
+            "type": "string",
+            "description": "Required to perform idempotency check to avoid duplicate transfers in case of network failures or timeouts"
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ reference?: string, transferPurpose?: string, transferPurposeSubTransferPurpose?: string, transferPurposeInvoiceNumber?: string, sourceOfFunds?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Transfer ID"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "number | null",
+            "description": "Your user ID"
+          },
+          {
+            "key": "targetAccount",
+            "optional": true,
+            "type": "number | null",
+            "description": "Recipient account ID"
+          },
+          {
+            "key": "sourceAccount",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Refund recipient account ID"
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "V1 quote ID"
+          },
+          {
+            "key": "quoteUuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "V2 quote ID"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Transfer current status. See [Transfer statuses](https://docs.wise.com/guides/product/send-money/tracking/transfer-statuses) for all possible statuses."
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated, use `details.reference` instead"
+          },
+          {
+            "key": "rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Exchange rate value"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when transfer was created"
+          },
+          {
+            "key": "business",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Your business profile ID"
+          },
+          {
+            "key": "transferRequest",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Deprecated"
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ reference?: string | null } | null"
+          },
+          {
+            "key": "hasActiveIssues",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Are there any pending issues which stop executing the transfer?"
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Source currency code"
+          },
+          {
+            "key": "sourceValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Transfer amount in source currency"
+          },
+          {
+            "key": "targetCurrency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Target currency code"
+          },
+          {
+            "key": "targetValue",
+            "optional": true,
+            "type": "number | null",
+            "description": "Transfer amount in target currency"
+          },
+          {
+            "key": "customerTransactionId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier randomly generated per transfer request by the calling client"
+          },
+          {
+            "key": "payinSessionId",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the Payin Session generated for the transfer, which can be used for certain payin methods when funding the transfer"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of transfer. - `standard`: A [standard transfer](https://docs.wise.com/guides/product/send-money/transfers/standard-api-transfers). - `third_party`: A [third party transfer](https://docs.wise.com/guides/product/send-money/transfers/correspondent-create-transfer), also called an originator transfer. - `charge`: A Charge, which moves funds from your customer's balance to your Enterprise Account for fees such as subscriptions."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.transfers.fund",
+      "shortPath": "transfers.fund",
+      "description": "Fund a Transfer. Wise POST /profiles/{profileId}/transfers/{transferId}/payments.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profileId",
+            "optional": false,
+            "type": "number",
+            "description": "Profile Id"
+          },
+          {
+            "key": "transferId",
+            "optional": false,
+            "type": "number",
+            "description": "Transfer Id"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "balanceId",
+            "optional": true,
+            "type": "number",
+            "description": "ID of the balance to debit."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "partnerReference",
+            "optional": true,
+            "type": "string",
+            "description": "The transaction/payment identifier in your system. Required for the Cross Currency Bulk Settlement model."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Internal status field."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, errorCode?: string | null, errorMessage?: string | null, balanceTransactionId?: number | null, type?: string | null } | { status?: string | null, errorCode?: string | null, errorMessage?: string | null, partnerReference?: string | null, type?: string | null } | { status?: string | null, errorCode?: string | null, errorMessage?: string | null, partnerReference?: string | null, type?: string | null }"
+      }
+    },
+    {
+      "path": "wise.api.transfers.get",
+      "shortPath": "transfers.get",
+      "description": "Get a transfer by ID. Wise GET /transfers/{transferId}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transferId",
+            "optional": false,
+            "type": "number",
+            "description": "The transfer ID"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, user?: number | null, targetAccount?: number | null, sourceAccount?: number | null | null, quote?: number | null | null, quoteUuid?: string | null, status?: string | null, reference?: string | null, rate?: number | null, created?: string | null, business?: number | null | null, transferRequest?: number | null | null, details?: { reference?: string | null } | null, hasActiveIssues?: boolean | null, sourceCurrency?: string | null, sourceValue?: number | null, targetCurrency?: string | null, targetValue?: number | null, customerTransactionId?: string | null, payinSessionId?: string | null, type?: string | null } | { id?: number | null, user?: number | null, targetAccount?: number | null, sourceAccount?: number | null | null, quote?: string | null, status?: string | null, reference?: string | null, rate?: number | null, created?: string | null, business?: number | null | null, transferRequest?: number | null | null, details?: { reference?: string | null } | null, originator?: { legalEntityType?: string | null, reference?: string | null, name?: { givenName?: string | null, middleNames?: string[] | null, familyName?: string | null, patronymicName?: string | null | null, fullName?: string | null } | null, dateOfBirth?: string | null, businessRegistrationCode?: string | null | null, address?: { firstLine?: string | null, city?: string | null, stateCode?: string | null | null, countryCode?: string | null, postCode?: string | null } | null, accountDetails?: string | null } | null, hasActiveIssues?: boolean | null, sourceCurrency?: string | null, sourceValue?: number | null, targetCurrency?: string | null, targetValue?: number | null, originalTransferId?: string | null, payinSessionId?: string | null, type?: string | null }"
+      }
+    },
+    {
+      "path": "wise.api.transfers.getNoObjectionCertificate",
+      "shortPath": "transfers.getNoObjectionCertificate",
+      "description": "Get a non objection certificate (INR). Wise GET /transfers/{transferId}/documents/noc.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transferId",
+            "optional": false,
+            "type": "number",
+            "description": "The transfer ID"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.transfers.getPayoutInfo",
+      "shortPath": "transfers.getPayoutInfo",
+      "description": "Get payout information. Wise GET /transfers/{transferId}/invoices/bankingpartner.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transferId",
+            "optional": false,
+            "type": "number",
+            "description": "The transfer ID"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processorName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The legal entity that processed the transfer on behalf of the customer"
+          },
+          {
+            "key": "deliveryMode",
+            "optional": true,
+            "type": "string | null",
+            "description": "The delivery mode for the payment (e.g. SWIFT)"
+          },
+          {
+            "key": "bankingPartnerReference",
+            "optional": true,
+            "type": "string | null",
+            "description": "The reference used by the partner bank to identify and track the transfer"
+          },
+          {
+            "key": "bankingPartnerName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the sending bank to the recipient's bank"
+          },
+          {
+            "key": "mt103",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The MT103 of the transfer, if available"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.transfers.getReceipt",
+      "shortPath": "transfers.getReceipt",
+      "description": "Get a transfer receipt. Wise GET /transfers/{transferId}/receipt.pdf.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transferId",
+            "optional": false,
+            "type": "number",
+            "description": "The transfer ID"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.transfers.getUsReceipt",
+      "shortPath": "transfers.getUsReceipt",
+      "description": "Get a US combined disclosure receipt. Wise GET /transfers/{transferId}/us-combined-receipt.pdf.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transferId",
+            "optional": false,
+            "type": "number",
+            "description": "The transfer ID"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.transfers.list",
+      "shortPath": "transfers.list",
+      "description": "List transfers. Wise GET /transfers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "number",
+            "description": "User profile ID. If parameter is omitted, defaults to user's personal profile"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Comma separated list of one or more status codes to filter transfers. See [Transfer statuses](https://docs.wise.com/guides/product/send-money/tracking/transfer-statuses) for complete list of statuses."
+          },
+          {
+            "key": "sourceCurrency",
+            "optional": true,
+            "type": "string",
+            "description": "Source currency code"
+          },
+          {
+            "key": "targetCurrency",
+            "optional": true,
+            "type": "string",
+            "description": "Target currency code"
+          },
+          {
+            "key": "createdDateStart",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date to filter transfers, inclusive of the provided date"
+          },
+          {
+            "key": "createdDateEnd",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date to filter transfers, inclusive of the provided date"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to be returned in response"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting record number"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "({ id?: number | null, user?: number | null, targetAccount?: number | null, sourceAccount?: number | null | null, quote?: number | null | null, quoteUuid?: string | null, status?: string | null, reference?: string | null, rate?: number | null, created?: string | null, business?: number | null | null, transferRequest?: number | null | null, details?: { reference?: string | null } | null, hasActiveIssues?: boolean | null, sourceCurrency?: string | null, sourceValue?: number | null, targetCurrency?: string | null, targetValue?: number | null, customerTransactionId?: string | null, payinSessionId?: string | null, type?: string | null } | { id?: number | null, user?: number | null, targetAccount?: number | null, sourceAccount?: number | null | null, quote?: string | null, status?: string | null, reference?: string | null, rate?: number | null, created?: string | null, business?: number | null | null, transferRequest?: number | null | null, details?: { reference?: string | null } | null, originator?: { legalEntityType?: string | null, reference?: string | null, name?: { givenName?: string | null, middleNames?: string[] | null, familyName?: string | null, patronymicName?: string | null | null, fullName?: string | null } | null, dateOfBirth?: string | null, businessRegistrationCode?: string | null | null, address?: { firstLine?: string | null, city?: string | null, stateCode?: string | null | null, countryCode?: string | null, postCode?: string | null } | null, accountDetails?: string | null } | null, hasActiveIssues?: boolean | null, sourceCurrency?: string | null, sourceValue?: number | null, targetCurrency?: string | null, targetValue?: number | null, originalTransferId?: string | null, payinSessionId?: string | null, type?: string | null })[]"
+      }
+    },
+    {
+      "path": "wise.api.transfers.listPayments",
+      "shortPath": "transfers.listPayments",
+      "description": "List completed payments. Wise GET /transfers/{transferId}/payments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transferId",
+            "optional": false,
+            "type": "number",
+            "description": "The transfer ID"
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, method?: string | null, pricingVariant?: string | null | null, amount?: number | null, currency?: string | null, timeCreated?: string | null, timeUpdated?: string | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.transfers.validateRequirements",
+      "shortPath": "transfers.validateRequirements",
+      "description": "Validate transfer requirements. Wise POST /transfer-requirements.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          },
+          {
+            "key": "targetAccount",
+            "optional": false,
+            "type": "number",
+            "description": "Recipient account ID"
+          },
+          {
+            "key": "quoteUuid",
+            "optional": false,
+            "type": "string",
+            "description": "V2 quote ID"
+          },
+          {
+            "key": "customerTransactionId",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier for the transfer request"
+          },
+          {
+            "key": "originatorLegalEntityType",
+            "optional": true,
+            "type": "PRIVATE | BUSINESS",
+            "description": "Type of sender. Required from March 2026 for Correspondent Send integrations"
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ reference?: string, sourceOfFunds?: string, sourceOfFundsOther?: string, transferPurpose?: string, transferPurposeSubTransferPurpose?: string, transferPurposeInvoiceNumber?: string, transferNature?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type?: string | null, fields?: { name?: string | null, group?: { key?: string | null, name?: string | null, type?: string | null, refreshRequirementsOnChange?: boolean | null, required?: boolean | null, displayFormat?: string | null | null, example?: string | null | null, minLength?: number | null | null, maxLength?: number | null | null, validationRegexp?: string | null | null, validationAsync?: string | null | null, valuesAllowed?: { key?: string | null, name?: string | null }[] | null | null }[] | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "wise.api.users.get",
+      "shortPath": "users.get",
+      "description": "Retrieve a user by ID. Wise GET /users/{userId}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "The user ID."
+          },
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "User ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "User's full name."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "User's email."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If user is active or not."
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ firstName?: string | null, lastName?: string | null, phoneNumber?: string | null, dateOfBirth?: string | null, occupation?: string | null, avatar?: string | null, primaryAddress?: number | null, address?: { countryCode?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, state?: string | null, occupation?: string | null } | null } | null | null",
+            "description": "User details."
+          }
+        ]
+      }
+    },
+    {
+      "path": "wise.api.users.getCurrent",
+      "shortPath": "users.getCurrent",
+      "description": "Retrieve current user by token. Wise GET /me.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "correlationId",
+            "optional": true,
+            "type": "string",
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "User ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "User's full name."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "User's email."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If user is active or not."
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{ firstName?: string | null, lastName?: string | null, phoneNumber?: string | null, dateOfBirth?: string | null, occupation?: string | null, avatar?: string | null, primaryAddress?: number | null, address?: { countryCode?: string | null, firstLine?: string | null, postCode?: string | null, city?: string | null, state?: string | null, occupation?: string | null } | null } | null | null",
+            "description": "User details."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "wise.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "description": "Wise profile and application webhook notifications.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "transfers#active-cases | transfers#refund | transfers#payout-failure | transfers#state-change | account-details-order#order-state-change | account-details-payment#state-change | allocations#state-changed | cards#card-status-change | cards#card-production-status-change | cards#3ds-challenge | cards#card-order-status-change | cards#transaction-state-change | cards#manual-provisioning-verification | hold-limit-breach#update | profiles#cdd-check-state-change | profiles#overdraft-limit-threshold | profiles#state-change | profiles#verification-state-change | kyc-reviews#state-change | users#state-change | balances#update | balances#account-state-change | batch-payment-initiations#state-change | partner-support#case-changed | settlement#funds-received | swift-in#credit | swift#message-received | transaction-disputes#update | bulk-settlement#payment-received | incoming-transfer#credited | recipients#state-change"
+          },
+          {
+            "key": "subscription_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: transfers#active-cases | transfers#refund | transfers#payout-failure | transfers#state-change | account-details-order#order-state-change | account-details-payment#state-change | allocations#state-changed | cards#card-status-change | cards#card-production-status-change | cards#3ds-challenge | cards#card-order-status-change | cards#transaction-state-change | cards#manual-provisioning-verification | hold-limit-breach#update | profiles#cdd-check-state-change | profiles#overdraft-limit-threshold | profiles#state-change | profiles#verification-state-change | kyc-reviews#state-change | users#state-change | balances#update | balances#account-state-change | batch-payment-initiations#state-change | partner-support#case-changed | settlement#funds-received | swift-in#credit | swift#message-received | transaction-disputes#update | bulk-settlement#payment-received | incoming-transfer#credited | recipients#state-change, subscription_id: string, schema_version?: string, sent_at?: string, data: {} }",
+      "usageExample": "wise({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

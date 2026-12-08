@@ -1,0 +1,2629 @@
+{
+  "id": "deepgram",
+  "displayName": "Deepgram",
+  "description": "Transcribe audio, synthesize speech, analyze text, and manage Deepgram projects across 45 operations.",
+  "npmPackageName": "@corsair-dev/deepgram",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 45,
+    "webhooks": 1,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "deepgram.api.audio.generate",
+      "shortPath": "audio.generate",
+      "description": "Flux Text to Speech (batch).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mip_opt_out",
+            "optional": true,
+            "type": "boolean",
+            "description": "Opts out requests from the Deepgram Model Improvement Program. Refer to our Docs for pricing impacts before setting this to true. https://dpgr.am/deepgram-mip"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "bit_rate",
+            "optional": true,
+            "type": "8000 | 16000 | 24000 | 32000 | 40000 | 48000 | number | number"
+          },
+          {
+            "key": "container",
+            "optional": true,
+            "type": "none | wav | wav | wav | ogg"
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "linear16 | flac | mulaw | alaw | mp3 | opus | aac"
+          },
+          {
+            "key": "expressivity",
+            "optional": true,
+            "type": "0 | 1 | 2 | -2 | -1"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "Flux TTS model used to synthesize the submitted text, in the form `flux-{voice}-{language}` (for example, `flux-alexis-en`). Required; unlike the v1 (Aura) endpoint there is no default and only flux models are accepted."
+          },
+          {
+            "key": "normalize_volume",
+            "optional": true,
+            "type": "boolean",
+            "description": "Normalizes the loudness of the generated speech to a consistent level across voices and requests. On by default; set to `false` to opt out. Peak limiting is applied either way."
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "8000 | 16000 | 24000 | 32000 | 44100 | 48000 | 8000 | 16000 | 8000 | 16000 | 8000 | 16000 | 22050 | 32000 | 48000"
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "number",
+            "description": "Speaking rate multiplier that adjusts the pace of generated speech while preserving natural prosody and voice quality. Accepted values run `0.5` to `1.5` in `0.05` increments. Not yet supported in all languages. When the text contains an inline pause marker, speed is capped at `1.15` (`PAUSE_SPEED_CAP_EXCEEDED` above that). A value other than `1.0` cannot be combined with inline pronunciation controls (`CONTROL_COMBINATION_INVALID`)."
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "low"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The text content to be converted to speech. For English, German, Dutch, French, Hindi, Italian, Japanese, Portuguese, Russian and Spanish, the server normalizes the text (numbers, dates, abbreviations) before synthesis; the other languages are in Early Access without text normalization, so write numbers and dates out in words. May contain inline pause controls (`\\{pause:500ms\\}`, 500-3000 ms in 100 ms steps, at most 8 per request) and inline pronunciation controls (`\\{\"word\": \"...\", \"pronounce\": \"<IPA>\"\\}`, Early Access). Pronunciation cannot be combined with pause or with a `speed` other than `1.0`, and `speed` is capped at `1.15` when a pause is present. See [Speed, Pause, Pronunciation](https://developers.deepgram.com/docs/tts-voice-controls)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.audio.generateLegacy",
+      "shortPath": "audio.generateLegacy",
+      "description": "Text to Speech transformation.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mip_opt_out",
+            "optional": true,
+            "type": "boolean",
+            "description": "Opts out requests from the Deepgram Model Improvement Program. Refer to our Docs for pricing impacts before setting this to true. https://dpgr.am/deepgram-mip"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "bit_rate",
+            "optional": true,
+            "type": "32000 | 48000 | number | number"
+          },
+          {
+            "key": "container",
+            "optional": true,
+            "type": "none | wav | wav | wav | ogg"
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "linear16 | flac | mulaw | alaw | mp3 | opus | aac"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "aura-angus-en | aura-arcas-en | aura-asteria-en | aura-athena-en | aura-helios-en | aura-hera-en | aura-luna-en | aura-orion-en | aura-orpheus-en | aura-perseus-en | aura-stella-en | aura-zeus-en | aura-2-amalthea-en | aura-2-andromeda-en | aura-2-apollo-en | aura-2-arcas-en | aura-2-aries-en | aura-2-asteria-en | aura-2-athena-en | aura-2-atlas-en | aura-2-aurora-en | aura-2-callista-en | aura-2-cora-en | aura-2-cordelia-en | aura-2-delia-en | aura-2-draco-en | aura-2-electra-en | aura-2-harmonia-en | aura-2-helena-en | aura-2-hera-en | aura-2-hermes-en | aura-2-hyperion-en | aura-2-iris-en | aura-2-janus-en | aura-2-juno-en | aura-2-jupiter-en | aura-2-luna-en | aura-2-mars-en | aura-2-minerva-en | aura-2-neptune-en | aura-2-odysseus-en | aura-2-ophelia-en | aura-2-orion-en | aura-2-orpheus-en | aura-2-pandora-en | aura-2-phoebe-en | aura-2-pluto-en | aura-2-saturn-en | aura-2-selene-en | aura-2-thalia-en | aura-2-theia-en | aura-2-vesta-en | aura-2-zeus-en | aura-2-agustina-es | aura-2-alvaro-es | aura-2-antonia-es | aura-2-aquila-es | aura-2-carina-es | aura-2-celeste-es | aura-2-diana-es | aura-2-estrella-es | aura-2-gloria-es | aura-2-javier-es | aura-2-luciano-es | aura-2-nestor-es | aura-2-olivia-es | aura-2-selena-es | aura-2-silvia-es | aura-2-sirio-es | aura-2-valerio-es | aura-2-aurelia-de | aura-2-elara-de | aura-2-fabian-de | aura-2-julius-de | aura-2-kara-de | aura-2-lara-de | aura-2-viktoria-de | aura-2-beatrix-nl | aura-2-cornelia-nl | aura-2-daphne-nl | aura-2-hestia-nl | aura-2-lars-nl | aura-2-leda-nl | aura-2-rhea-nl | aura-2-roman-nl | aura-2-sander-nl | aura-2-agathe-fr | aura-2-hector-fr | aura-2-cesare-it | aura-2-cinzia-it | aura-2-demetra-it | aura-2-dionisio-it | aura-2-elio-it | aura-2-flavio-it | aura-2-livia-it | aura-2-maia-it | aura-2-melia-it | aura-2-ama-ja | aura-2-ebisu-ja | aura-2-fujin-ja | aura-2-izanami-ja | aura-2-uzume-ja"
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "8000 | 16000 | 24000 | 32000 | 48000 | 8000 | 16000 | 8000 | 16000 | 22050 | 48000"
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "number",
+            "description": "Speaking rate multiplier that adjusts the pace of generated speech while preserving natural prosody and voice quality. Not yet supported in all languages."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The text content to be converted to speech"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.balances.get",
+      "shortPath": "balances.get",
+      "description": "Get a Project Balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "balance_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the balance"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balance_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the balance"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The amount of the balance"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "string | null",
+            "description": "The units of the balance, such as \"USD\""
+          },
+          {
+            "key": "purchase_order_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description or reference of the purchase"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.balances.list",
+      "shortPath": "balances.list",
+      "description": "Get Project Balances.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balances",
+            "optional": true,
+            "type": "{ balance_id?: string | null, amount?: number | null, units?: string | null, purchase_order_id?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.billing.listBreakdowns",
+      "shortPath": "billing.listBreakdowns",
+      "description": "Get Project Billing Breakdown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Start date of the requested date range. Format accepted is YYYY-MM-DD"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "End date of the requested date range. Format accepted is YYYY-MM-DD"
+          },
+          {
+            "key": "accessor",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for requests where a specific accessor was used"
+          },
+          {
+            "key": "deployment",
+            "optional": true,
+            "type": "hosted | beta | self-hosted",
+            "description": "Deployment type for the requests"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for requests where a specific tag was used"
+          },
+          {
+            "key": "line_item",
+            "optional": true,
+            "type": "string",
+            "description": "Filter requests by line item (e.g. streaming::nova-3)"
+          },
+          {
+            "key": "grouping",
+            "optional": true,
+            "type": "(accessor | deployment | line_item | tags)[]",
+            "description": "Group billing breakdown by one or more dimensions (accessor, deployment, line_item, tags)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start date of the billing summmary period"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | null",
+            "description": "End date of the billing summary period"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "{ units?: string | null, amount?: number | null } | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ dollars?: string | null, grouping?: { start?: string | null, end?: string | null, accessor?: string | null | null, deployment?: string | null | null, line_item?: string | null | null, tags?: string[] | null | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.configurations.create",
+      "shortPath": "configurations.create",
+      "description": "Create an Agent Configuration.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "string",
+            "description": "A valid JSON string representing the agent block of a Settings message"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "A map of arbitrary key-value pairs for labeling or organizing the agent configuration"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "number",
+            "description": "API version. Defaults to 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the newly created agent configuration"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The parsed agent configuration object"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string> | null",
+            "description": "Metadata associated with the agent configuration"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.configurations.delete",
+      "shortPath": "configurations.delete",
+      "description": "Delete an Agent Configuration.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the agent configuration"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "deepgram.api.configurations.get",
+      "shortPath": "configurations.get",
+      "description": "Get an Agent Configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the agent configuration"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the agent configuration"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The agent configuration object"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string> | null",
+            "description": "A map of arbitrary key-value pairs for labeling or organizing the agent configuration"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the configuration was created"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the configuration was last updated"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.configurations.list",
+      "shortPath": "configurations.list",
+      "description": "List Agent Configurations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agents",
+            "optional": true,
+            "type": "{ agent_id?: string | null, config?: {} | null, metadata?: Record<string, string> | null, created_at?: string | null, updated_at?: string | null }[] | null",
+            "description": "A list of agent configurations for the project"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.configurations.update",
+      "shortPath": "configurations.update",
+      "description": "Update Agent Metadata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the agent configuration"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string>",
+            "description": "A map of string key-value pairs to associate with this agent configuration"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the agent configuration"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The agent configuration object"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string> | null",
+            "description": "A map of arbitrary key-value pairs for labeling or organizing the agent configuration"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the configuration was created"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the configuration was last updated"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.fields.listForBilling",
+      "shortPath": "fields.listForBilling",
+      "description": "List Project Billing Fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Start date of the requested date range. Format accepted is YYYY-MM-DD"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "End date of the requested date range. Format accepted is YYYY-MM-DD"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessors",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of accessor UUIDs for the time period"
+          },
+          {
+            "key": "deployments",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of deployment types for the time period"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of tags for the time period"
+          },
+          {
+            "key": "line_items",
+            "optional": true,
+            "type": "Record<string, string> | null",
+            "description": "Map of line item names to human-readable descriptions for the time period"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.fields.listForUsage",
+      "shortPath": "fields.listForUsage",
+      "description": "List Project Usage Fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Start date of the requested date range. Format accepted is YYYY-MM-DD"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "End date of the requested date range. Format accepted is YYYY-MM-DD"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of tags associated with the project"
+          },
+          {
+            "key": "models",
+            "optional": true,
+            "type": "{ name?: string | null, language?: string | null, version?: string | null, model_id?: string | null }[] | null",
+            "description": "List of models available for the project."
+          },
+          {
+            "key": "processing_methods",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Processing methods supported by the API"
+          },
+          {
+            "key": "features",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "API features available to the project"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.invites.create",
+      "shortPath": "invites.create",
+      "description": "Create a Project Invite.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email address of the invitee"
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "string",
+            "description": "The scope of the invitee"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "confirmation message"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.invites.delete",
+      "shortPath": "invites.delete",
+      "description": "Delete a Project Invite.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email address of the member"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "confirmation message"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.invites.list",
+      "shortPath": "invites.list",
+      "description": "List Project Invites.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invites",
+            "optional": true,
+            "type": "{ email?: string | null, scope?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.keys.create",
+      "shortPath": "keys.create",
+      "description": "Create a Project Key.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scopes",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "expiration_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "time_to_live_in_seconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "api_key_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the API key"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null",
+            "description": "The API key"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null",
+            "description": "A comment for the API key"
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The scopes for the API key"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The tags for the API key"
+          },
+          {
+            "key": "expiration_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "The expiration date of the API key"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.keys.delete",
+      "shortPath": "keys.delete",
+      "description": "Delete a Project Key.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "key_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the API key"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.keys.get",
+      "shortPath": "keys.get",
+      "description": "Retrieves information about a specified API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "key_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the API key"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ member?: { member_id?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, api_key?: { api_key_id?: string | null, comment?: string | null, scopes?: string[] | null, tags?: string[] | null, expiration_date?: string | null, created?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.keys.list",
+      "shortPath": "keys.list",
+      "description": "Retrieves all API keys associated with the specified project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | expired"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "api_keys",
+            "optional": true,
+            "type": "{ member?: { member_id?: string | null, email?: string | null } | null, api_key?: { api_key_id?: string | null, comment?: string | null, scopes?: string[] | null, created?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.media.transcribe",
+      "shortPath": "media.transcribe",
+      "description": "Transcribe and analyze pre-recorded audio and video.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callback",
+            "optional": true,
+            "type": "string",
+            "description": "URL to which we'll make the callback request"
+          },
+          {
+            "key": "callback_method",
+            "optional": true,
+            "type": "POST | PUT"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "sentiment",
+            "optional": true,
+            "type": "boolean",
+            "description": "Recognizes the sentiment throughout a transcript or text"
+          },
+          {
+            "key": "summarize",
+            "optional": true,
+            "type": "v2 | boolean"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "boolean",
+            "description": "Detect topics throughout a transcript or text"
+          },
+          {
+            "key": "custom_topic",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "custom_topic_mode",
+            "optional": true,
+            "type": "extended | strict"
+          },
+          {
+            "key": "intents",
+            "optional": true,
+            "type": "boolean",
+            "description": "Recognizes speaker intent throughout a transcript or text"
+          },
+          {
+            "key": "custom_intent",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "custom_intent_mode",
+            "optional": true,
+            "type": "extended | strict"
+          },
+          {
+            "key": "detect_entities",
+            "optional": true,
+            "type": "boolean",
+            "description": "Identifies and extracts key entities from content in submitted audio"
+          },
+          {
+            "key": "detect_language",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "diarize",
+            "optional": true,
+            "type": "boolean",
+            "description": "Deprecated: use `diarize_model` instead. Recognize speaker changes. Each word in the transcript will be assigned a speaker number starting at 0."
+          },
+          {
+            "key": "diarize_model",
+            "optional": true,
+            "type": "latest | v1 | v2"
+          },
+          {
+            "key": "dictation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Dictation mode for controlling formatting with dictated speech"
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "linear16 | flac | mulaw | amr-nb | amr-wb | opus | speex | g729"
+          },
+          {
+            "key": "filler_words",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filler Words can help transcribe interruptions in your audio, like \"uh\" and \"um\""
+          },
+          {
+            "key": "keyterm",
+            "optional": true,
+            "type": "string[]",
+            "description": "Key term prompting improves recognition of specialized terminology and brands. Only compatible with Nova-3. `keyterm` accepts plain terms only. Unlike the legacy `keywords` feature, it does not support weights or intensifiers. Appending one (for example, `keyterm=term:0.15`) is not rejected—the weight is silently ignored and the entire value is treated as a literal keyterm. To boost multiple separate keyterms, repeat the `keyterm` parameter (for example, `keyterm=term1&keyterm=term2`). To boost one multi-word phrase as a single keyterm, join the words with `%20` or `+` (for example, `keyterm=customer%20service`). Do not separate keyterms with commas, semicolons, or line breaks."
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "The [BCP-47 language tag](https://tools.ietf.org/html/bcp47) that hints at the primary spoken language. Depending on the Model and API endpoint you choose only certain languages are available"
+          },
+          {
+            "key": "language_hint",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "measurements",
+            "optional": true,
+            "type": "boolean",
+            "description": "Spoken measurements will be converted to their corresponding abbreviations"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "nova-3 | nova-3-general | nova-3-medical | nova-2 | nova-2-general | nova-2-meeting | nova-2-finance | nova-2-conversationalai | nova-2-voicemail | nova-2-video | nova-2-medical | nova-2-drivethru | nova-2-automotive | nova | nova-general | nova-phonecall | nova-medical | enhanced | enhanced-general | enhanced-meeting | enhanced-phonecall | enhanced-finance | base | meeting | phonecall | finance | conversationalai | voicemail | video | string"
+          },
+          {
+            "key": "multichannel",
+            "optional": true,
+            "type": "boolean",
+            "description": "Transcribe each audio channel independently"
+          },
+          {
+            "key": "numerals",
+            "optional": true,
+            "type": "boolean",
+            "description": "Numerals converts numbers from written format to numerical format"
+          },
+          {
+            "key": "paragraphs",
+            "optional": true,
+            "type": "boolean",
+            "description": "Splits audio into paragraphs to improve transcript readability"
+          },
+          {
+            "key": "profanity_filter",
+            "optional": true,
+            "type": "boolean",
+            "description": "Profanity Filter looks for recognized profanity and converts it to the nearest recognized non-profane word or removes it from the transcript completely"
+          },
+          {
+            "key": "punctuate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add punctuation and capitalization to the transcript"
+          },
+          {
+            "key": "redact",
+            "optional": true,
+            "type": "string | (pci | pii | numbers)[]"
+          },
+          {
+            "key": "redact_usage",
+            "optional": true,
+            "type": "boolean",
+            "description": "Replaces the values of user-supplied text parameters (`keyterm`, `keywords`, `replace`, `search`, `extra`, `custom_topic`, and `custom_intent`) with `[REDACTED]` in this request's usage records. Does not affect transcription, the response, `tag`, or `callback`. Independent of `mip_opt_out`. https://developers.deepgram.com/docs/redact-usage"
+          },
+          {
+            "key": "replace",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "smart_format",
+            "optional": true,
+            "type": "boolean",
+            "description": "Apply formatting to transcript output. When set to true, additional formatting will be applied to transcripts to improve readability"
+          },
+          {
+            "key": "utterances",
+            "optional": true,
+            "type": "boolean",
+            "description": "Segments speech into meaningful semantic units"
+          },
+          {
+            "key": "utt_split",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds to wait before detecting a pause between words in submitted audio"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "latest | string"
+          },
+          {
+            "key": "mip_opt_out",
+            "optional": true,
+            "type": "boolean",
+            "description": "Opts out requests from the Deepgram Model Improvement Program. Refer to our Docs for pricing impacts before setting this to true. https://dpgr.am/deepgram-mip"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ metadata?: { transaction_key?: string | null, request_id?: string | null, sha256?: string | null, created?: string | null, duration?: number | null, channels?: number | null, models?: string[] | null, model_info?: {} | null, diarize_info?: { model_uuid?: string | null, arch?: string | null } | null, summary_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, sentiment_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, topics_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, intents_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, tags?: string[] | null } | null, results?: { channels?: { search?: { query?: string | null, hits?: { confidence?: string | null, start?: string | null, end?: string | null, snippet?: string | null }[] | null }[] | null, alternatives?: { transcript?: string | null, confidence?: number | null, languages?: string[] | null, languages_hinted?: string[] | null, words?: { word?: string | null, start?: string | null, end?: string | null, confidence?: string | null, language?: string | null, speaker?: number | null, speaker_confidence?: string | null }[] | null, paragraphs?: { transcript?: string | null, paragraphs?: { sentences?: { text?: string | null, start?: string | null, end?: string | null }[] | null, speaker?: number | null, num_words?: number | null, start?: string | null, end?: string | null }[] | null } | null, entities?: { label?: string | null, value?: string | null, raw_value?: string | null, confidence?: string | null, start_word?: string | null, end_word?: string | null }[] | null, summaries?: { summary?: string | null, start_word?: string | null, end_word?: string | null }[] | null, topics?: { text?: string | null, start_word?: string | null, end_word?: string | null, topics?: string[] | null }[] | null }[] | null, detected_language?: string | null }[] | null, utterances?: { start?: string | null, end?: string | null, confidence?: string | null, channel?: number | null, transcript?: string | null, languages?: string[] | null, words?: { word?: string | null, start?: string | null, end?: string | null, confidence?: string | null, language?: string | null, speaker?: number | null, speaker_confidence?: string | null, punctuated_word?: string | null }[] | null, speaker?: number | null, id?: string | null }[] | null, summary?: { result?: string | null, short?: string | null } | null, topics?: { segments?: { text?: string | null, start_word?: number | null, end_word?: number | null, topics?: { topic?: string | null, confidence_score?: number | null }[] | null }[] | null } | null, intents?: { segments?: { text?: string | null, start_word?: number | null, end_word?: number | null, intents?: { intent?: string | null, confidence_score?: number | null }[] | null }[] | null } | null, sentiments?: { segments?: { text?: string | null, start_word?: number | null, end_word?: number | null, sentiment?: string | null, sentiment_score?: number | null }[] | null, average?: { sentiment?: string | null, sentiment_score?: number | null } | null } | null } | null } | { request_id?: string | null }"
+      }
+    },
+    {
+      "path": "deepgram.api.members.delete",
+      "shortPath": "members.delete",
+      "description": "Delete a Project Member.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the Member"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "confirmation message"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.members.list",
+      "shortPath": "members.list",
+      "description": "List Project Members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{ member_id?: string | null, scopes?: string[] | null, email?: string | null, first_name?: string | null, last_name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.models.get",
+      "shortPath": "models.get",
+      "description": "Get a specific Model.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string",
+            "description": "The specific UUID of the model"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, canonical_name?: string | null, architecture?: string | null, languages?: string[] | null, version?: string | null, uuid?: string | null, batch?: boolean | null, streaming?: boolean | null, formatted_output?: boolean | null } | { name?: string | null, canonical_name?: string | null, architecture?: string | null, languages?: string[] | null, version?: string | null, uuid?: string | null, metadata?: { accent?: string | null, age?: string | null, color?: string | null, image?: string | null, sample?: string | null, tags?: string[] | null, use_cases?: string[] | null } | null }"
+      }
+    },
+    {
+      "path": "deepgram.api.models.getForProject",
+      "shortPath": "models.getForProject",
+      "description": "Returns metadata for a specific model.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string",
+            "description": "The specific UUID of the model"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, canonical_name?: string | null, architecture?: string | null, languages?: string[] | null, version?: string | null, uuid?: string | null, batch?: boolean | null, streaming?: boolean | null, formatted_output?: boolean | null } | { name?: string | null, canonical_name?: string | null, architecture?: string | null, languages?: string[] | null, version?: string | null, uuid?: string | null, metadata?: { accent?: string | null, age?: string | null, color?: string | null, image?: string | null, sample?: string | null, tags?: string[] | null, use_cases?: string[] | null } | null }"
+      }
+    },
+    {
+      "path": "deepgram.api.models.list",
+      "shortPath": "models.list",
+      "description": "Returns metadata on all the latest public models.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_outdated",
+            "optional": true,
+            "type": "boolean",
+            "description": "returns non-latest versions of models"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stt",
+            "optional": true,
+            "type": "{ name?: string | null, canonical_name?: string | null, architecture?: string | null, languages?: string[] | null, version?: string | null, uuid?: string | null, batch?: boolean | null, streaming?: boolean | null, formatted_output?: boolean | null }[] | null"
+          },
+          {
+            "key": "tts",
+            "optional": true,
+            "type": "{ name?: string | null, canonical_name?: string | null, architecture?: string | null, languages?: string[] | null, version?: string | null, uuid?: string | null, metadata?: { accent?: string | null, age?: string | null, color?: string | null, image?: string | null, sample?: string | null, tags?: string[] | null, use_cases?: string[] | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.models.listForAgents",
+      "shortPath": "models.listForAgents",
+      "description": "List Agent Think Models.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": true,
+            "type": "({ id?: string | null, name?: string | null, provider?: any | null } | { id?: string | null, name?: string | null, provider?: any | null } | { id?: string | null, name?: string | null, provider?: any | null } | { id?: string | null, name?: string | null, provider?: any | null } | { id?: string | null, name?: string | null, provider?: any | null } | { id?: string | null, name?: string | null, provider?: any | null } | { id?: string | null, name?: string | null, provider?: any | null })[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.models.listForProject",
+      "shortPath": "models.listForProject",
+      "description": "Returns metadata on all the latest models that a specific project has access to, including non-public models.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "include_outdated",
+            "optional": true,
+            "type": "boolean",
+            "description": "returns non-latest versions of models"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stt",
+            "optional": true,
+            "type": "{ name?: string | null, canonical_name?: string | null, architecture?: string | null, languages?: string[] | null, version?: string | null, uuid?: string | null, batch?: boolean | null, streaming?: boolean | null, formatted_output?: boolean | null }[] | null"
+          },
+          {
+            "key": "tts",
+            "optional": true,
+            "type": "{ name?: string | null, canonical_name?: string | null, architecture?: string | null, languages?: string[] | null, version?: string | null, uuid?: string | null, metadata?: { accent?: string | null, age?: string | null, color?: string | null, image?: string | null, sample?: string | null, tags?: string[] | null, use_cases?: string[] | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Deletes the specified project.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Confirmation message"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Retrieves information about the specified project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Default 10. Range [1,1000]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Navigate and return the results to retrieve specific portions of information of the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "mip_opt_out",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Model Improvement Program opt-out"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the project"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.projects.leave",
+      "shortPath": "projects.leave",
+      "description": "Removes the authenticated account from the specific project.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "confirmation message"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Retrieves basic information about the projects associated with the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projects",
+            "optional": true,
+            "type": "{ project_id?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Updates the name or other properties of an existing project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "confirmation message"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.purchases.list",
+      "shortPath": "purchases.list",
+      "description": "List Project Purchases.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Default 10. Range [1,1000]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orders",
+            "optional": true,
+            "type": "{ order_id?: string | null, expiration?: string | null, created?: string | null, amount?: string | null, units?: string | null, order_type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.requests.get",
+      "shortPath": "requests.get",
+      "description": "Get a Project Request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ request_id?: string | null, project_uuid?: string | null, created?: string | null, path?: string | null, api_key_id?: string | null, response?: {} | null, code?: number | null, deployment?: string | null, callback?: string | null } | null",
+            "description": "A single request"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.requests.list",
+      "shortPath": "requests.list",
+      "description": "List Project Requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Start date of the requested date range. Formats accepted are YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, or YYYY-MM-DDTHH:MM:SS+HH:MM"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "End date of the requested date range. Formats accepted are YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, or YYYY-MM-DDTHH:MM:SS+HH:MM"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page. Default 10. Range [1,1000]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Navigate and return the results to retrieve specific portions of information of the response"
+          },
+          {
+            "key": "accessor",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for requests where a specific accessor was used"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for a specific request id"
+          },
+          {
+            "key": "deployment",
+            "optional": true,
+            "type": "hosted | beta | self-hosted",
+            "description": "Deployment type for the requests"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "listen | read | speak | agent"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "sync | async | streaming",
+            "description": "Method type for the request"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "succeeded | failed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null",
+            "description": "The page number of the paginated response"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of results per page"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{ request_id?: string | null, project_uuid?: string | null, created?: string | null, path?: string | null, api_key_id?: string | null, response?: {} | null, code?: number | null, deployment?: string | null, callback?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.scopes.list",
+      "shortPath": "scopes.list",
+      "description": "List Project Member Scopes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the Member"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The API scopes of the member"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.scopes.update",
+      "shortPath": "scopes.update",
+      "description": "Update Project Member Scopes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the Member"
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "string",
+            "description": "A scope to update"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "confirmation message"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.text.analyze",
+      "shortPath": "text.analyze",
+      "description": "Analyze text content.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callback",
+            "optional": true,
+            "type": "string",
+            "description": "URL to which we'll make the callback request"
+          },
+          {
+            "key": "callback_method",
+            "optional": true,
+            "type": "POST | PUT"
+          },
+          {
+            "key": "sentiment",
+            "optional": true,
+            "type": "boolean",
+            "description": "Recognizes the sentiment throughout a transcript or text"
+          },
+          {
+            "key": "summarize",
+            "optional": true,
+            "type": "v2 | boolean"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "boolean",
+            "description": "Detect topics throughout a transcript or text"
+          },
+          {
+            "key": "custom_topic",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "custom_topic_mode",
+            "optional": true,
+            "type": "extended | strict"
+          },
+          {
+            "key": "intents",
+            "optional": true,
+            "type": "boolean",
+            "description": "Recognizes speaker intent throughout a transcript or text"
+          },
+          {
+            "key": "custom_intent",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "custom_intent_mode",
+            "optional": true,
+            "type": "extended | strict"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "The [BCP-47 language tag](https://tools.ietf.org/html/bcp47) that hints at the primary spoken language. Depending on the Model and API endpoint you choose only certain languages are available"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A URL pointing to the text source"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The plain text to analyze"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ metadata?: { request_id?: string | null, created?: string | null, language?: string | null, summary_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, sentiment_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, topics_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, intents_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null } | null, request_id?: string | null, created?: string | null, language?: string | null, summary_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, sentiment_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, topics_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null, intents_info?: { model_uuid?: string | null, input_tokens?: number | null, output_tokens?: number | null } | null } | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ summary?: { results?: { summary?: { text?: string | null } | null } | null, text?: string | null } | null, topics?: { segments?: { text?: string | null, start_word?: number | null, end_word?: number | null, topics?: { topic?: string | null, confidence_score?: number | null }[] | null }[] | null } | null, intents?: { segments?: { text?: string | null, start_word?: number | null, end_word?: number | null, intents?: { intent?: string | null, confidence_score?: number | null }[] | null }[] | null } | null, sentiments?: { segments?: { text?: string | null, start_word?: number | null, end_word?: number | null, sentiment?: string | null, sentiment_score?: number | null }[] | null, average?: { sentiment?: string | null, sentiment_score?: number | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.tokens.grant",
+      "shortPath": "tokens.grant",
+      "description": "Token-based Authentication.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ttl_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Time to live in seconds for the token. Defaults to 30 seconds."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "access_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "JSON Web Token (JWT)"
+          },
+          {
+            "key": "expires_in",
+            "optional": true,
+            "type": "number | null",
+            "description": "Time in seconds until the JWT expires"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.usage.getBreakdown",
+      "shortPath": "usage.getBreakdown",
+      "description": "Get Project Usage Breakdown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Start date of the requested date range. Format accepted is YYYY-MM-DD"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "End date of the requested date range. Format accepted is YYYY-MM-DD"
+          },
+          {
+            "key": "grouping",
+            "optional": true,
+            "type": "accessor | endpoint | feature_set | models | method | tags | deployment"
+          },
+          {
+            "key": "accessor",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for requests where a specific accessor was used"
+          },
+          {
+            "key": "alternatives",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where alternatives were used"
+          },
+          {
+            "key": "callback_method",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where callback method was used"
+          },
+          {
+            "key": "callback",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where callback was used"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where channels were used"
+          },
+          {
+            "key": "custom_intent_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where custom intent mode was used"
+          },
+          {
+            "key": "custom_intent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where custom intent was used"
+          },
+          {
+            "key": "custom_topic_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where custom topic mode was used"
+          },
+          {
+            "key": "custom_topic",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where custom topic was used"
+          },
+          {
+            "key": "deployment",
+            "optional": true,
+            "type": "hosted | beta | self-hosted",
+            "description": "Deployment type for the requests"
+          },
+          {
+            "key": "detect_entities",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where detect entities was used"
+          },
+          {
+            "key": "detect_language",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where detect language was used"
+          },
+          {
+            "key": "diarize",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where diarize was used"
+          },
+          {
+            "key": "dictation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where dictation was used"
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where encoding was used"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "listen | read | speak | agent"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where extra was used"
+          },
+          {
+            "key": "filler_words",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where filler words was used"
+          },
+          {
+            "key": "intents",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where intents was used"
+          },
+          {
+            "key": "keyterm",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where keyterm was used"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where keywords was used"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where language was used"
+          },
+          {
+            "key": "measurements",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where measurements were used"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "sync | async | streaming",
+            "description": "Method type for the request"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for requests where a specific model uuid was used"
+          },
+          {
+            "key": "multichannel",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where multichannel was used"
+          },
+          {
+            "key": "numerals",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where numerals were used"
+          },
+          {
+            "key": "paragraphs",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where paragraphs were used"
+          },
+          {
+            "key": "profanity_filter",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where profanity filter was used"
+          },
+          {
+            "key": "punctuate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where punctuate was used"
+          },
+          {
+            "key": "redact",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where redact was used"
+          },
+          {
+            "key": "replace",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where replace was used"
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where sample rate was used"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where search was used"
+          },
+          {
+            "key": "sentiment",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where sentiment was used"
+          },
+          {
+            "key": "smart_format",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where smart format was used"
+          },
+          {
+            "key": "summarize",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where summarize was used"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for requests where a specific tag was used"
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where topics was used"
+          },
+          {
+            "key": "utt_split",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where utt split was used"
+          },
+          {
+            "key": "utterances",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where utterances was used"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter for requests where version was used"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start date of the usage period"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | null",
+            "description": "End date of the usage period"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "{ units?: string | null, amount?: number | null } | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ hours?: string | null, total_hours?: string | null, agent_hours?: string | null, tokens_in?: number | null, tokens_out?: number | null, tts_characters?: number | null, requests?: number | null, grouping?: { start?: string | null, end?: string | null, accessor?: string | null | null, endpoint?: string | null | null, feature_set?: string | null | null, models?: string[] | null, method?: string | null | null, tags?: string[] | null | null, deployment?: string | null | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.variables.create",
+      "shortPath": "variables.create",
+      "description": "Create an Agent Variable.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "The variable name, following the DG_<VARIABLE_NAME> format"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "JsonValue"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "number",
+            "description": "API version. Defaults to 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "variable_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the variable"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null",
+            "description": "The variable name, following the DG_<VARIABLE_NAME> format"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "any | null",
+            "description": "The value to substitute. Can be any valid JSON type"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the variable was created"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the variable was last updated"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.variables.delete",
+      "shortPath": "variables.delete",
+      "description": "Delete an Agent Variable.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "variable_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the agent variable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "deepgram.api.variables.get",
+      "shortPath": "variables.get",
+      "description": "Get an Agent Variable.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "variable_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the agent variable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "variable_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the variable"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null",
+            "description": "The variable name, following the DG_<VARIABLE_NAME> format"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "any | null",
+            "description": "The value to substitute. Can be any valid JSON type"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the variable was created"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the variable was last updated"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.variables.list",
+      "shortPath": "variables.list",
+      "description": "List Agent Variables.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ variable_id?: string | null, key?: string | null, value?: any | null, created_at?: string | null, updated_at?: string | null }[] | null",
+            "description": "A list of agent variables for the project"
+          }
+        ]
+      }
+    },
+    {
+      "path": "deepgram.api.variables.update",
+      "shortPath": "variables.update",
+      "description": "Update an Agent Variable.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the project"
+          },
+          {
+            "key": "variable_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the agent variable"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "variable_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the variable"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null",
+            "description": "The variable name, following the DG_<VARIABLE_NAME> format"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "any | null",
+            "description": "The value to substitute. Can be any valid JSON type"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the variable was created"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timestamp when the variable was last updated"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "deepgram.webhooks.events.transcription",
+      "shortPath": "events.transcription",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ request_id: string } | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "err_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "err_msg",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "deepgram({\n    webhookHooks: {\n        events: {\n            transcription: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
