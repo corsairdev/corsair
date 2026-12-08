@@ -72,6 +72,8 @@ export type TikTokAdsRequest = {
 	/** A JSON value, a multipart or URL-encoded form, or raw bytes. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
+	/** `binary`: the success comes back as `{ bytes, contentType }`. */
+	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
@@ -102,7 +104,14 @@ export function baseUrlOf(ctx: TikTokAdsCallContext): string {
 			'TikTokAds baseUrl must be an https URL (plain http only for localhost)',
 		);
 	}
-	return configured.replace(/\/+$/, '');
+	return withoutTrailingSlashes(configured);
+}
+
+/** `url` without its trailing slashes (a loop: CodeQL flags `/\/+$/` on input as slow). */
+function withoutTrailingSlashes(url: string): string {
+	let end = url.length;
+	while (end > 0 && url[end - 1] === '/') end--;
+	return url.slice(0, end);
 }
 
 function configFor(base: string, key: string, timeoutMs?: number) {
@@ -155,6 +164,42 @@ export function tiktokAdsReturnCode(body: unknown): number | undefined {
 	return typeof code === 'number' && Number.isInteger(code) ? code : undefined;
 }
 
+/** A JSON answer read out of a binary one only up to this size. */
+const MAX_JSON_IN_FILE_BYTES = 1_048_576;
+
+/**
+ * The JSON inside a binary answer. A file route (an invoice PDF) still answers
+ * a failure with TikTok's `{ code, message, request_id }` on HTTP 200 ("If
+ * the API call fails, the below parameters will be returned"), so that body
+ * is read like any other answer. A file (`%PDF-…`) gives undefined.
+ */
+// `unknown` because the value came from core's transport: JSON or `{ bytes, contentType }`.
+function jsonInBinary(value: unknown): unknown {
+	if (typeof value !== 'object' || value === null || !('bytes' in value)) {
+		return undefined;
+	}
+	const { bytes, contentType } = value as {
+		bytes: unknown;
+		contentType?: unknown;
+	};
+	if (
+		!(bytes instanceof Uint8Array) ||
+		bytes.byteLength > MAX_JSON_IN_FILE_BYTES
+	) {
+		return undefined;
+	}
+	const text = new TextDecoder().decode(bytes).trim();
+	const declared =
+		typeof contentType === 'string' &&
+		contentType.toLowerCase().includes('json');
+	if (!declared && !text.startsWith('{')) return undefined;
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
+}
+
 function mediaTypeFor(options: TikTokAdsRequest): string | undefined {
 	const body = options.body;
 	if (body === undefined) return undefined;
@@ -181,14 +226,19 @@ export async function makeTikTokAdsRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
+		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
 		const result = await request<unknown>(config, requestOptions, {
 			rateLimitConfig: TIKTOKADS_RATE_LIMIT_CONFIG,
 		});
 		// TikTok answers HTTP 200 for a failed call and puts the outcome in `code`
-		// ("These return codes take precedence over HTTP status codes").
-		const code = tiktokAdsReturnCode(result);
+		// ("These return codes take precedence over HTTP status codes"), on file
+		// routes too: their JSON answer is read out of the bytes. A file route
+		// that answers JSON with a success code returns no file (the operation
+		// says so).
+		const answer = jsonInBinary(result) ?? result;
+		const code = tiktokAdsReturnCode(answer);
 		if (code !== undefined && !TIKTOKADS_SUCCESS_CODES.has(code)) {
 			throw new ApiError(
 				requestOptions,
@@ -197,12 +247,12 @@ export async function makeTikTokAdsRequest(
 					ok: false,
 					status: 200,
 					statusText: `code ${code}`,
-					body: result,
+					body: answer,
 				},
 				`TikTok Ads code ${code}`,
 			);
 		}
-		return result;
+		return answer;
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(

@@ -120,18 +120,22 @@ describe('every operation', () => {
 				? members[0]?.type
 				: undefined;
 			const output = shared ? { ...resolved, type: shared } : resolved;
-			reply(
-				200,
-				output.type === 'array'
-					? []
-					: output.type === 'string'
-						? 'ok'
-						: output.type === 'integer' || output.type === 'number'
-							? 1
-							: output.type === 'boolean'
-								? true
-								: {},
-			);
+			if (operation.response === 'file') {
+				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+			} else {
+				reply(
+					200,
+					output.type === 'array'
+						? []
+						: output.type === 'string'
+							? 'ok'
+							: output.type === 'integer' || output.type === 'number'
+								? 1
+								: output.type === 'boolean'
+									? true
+									: {},
+				);
+			}
 			const args = docs.apiExamples[id]?.args ?? {};
 			const result = await endpointFor(id)(ctx(), args);
 			expect(calls).toHaveLength(1);

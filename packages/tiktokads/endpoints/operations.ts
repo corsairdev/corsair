@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
-import type { FileInput } from 'corsair/http';
-import { resolveFileInput } from 'corsair/http';
+import type { BinaryResponse, FileInput } from 'corsair/http';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { TikTokAdsRequest } from '../client';
 import { makeTikTokAdsRequest, TIKTOKADS_UPLOAD_MAX_BYTES } from '../client';
 import type { TikTokAdsContext } from '../index';
@@ -155,6 +155,67 @@ async function buildForm(
 	return form;
 }
 
+/** File extensions for the content types downloads come back as. */
+const EXTENSIONS: Record<string, string> = {
+	'application/pdf': 'pdf',
+	'application/zip': 'zip',
+	'application/json': 'json',
+	'text/csv': 'csv',
+	'text/plain': 'txt',
+	'image/png': 'png',
+	'image/jpeg': 'jpg',
+	'image/webp': 'webp',
+	'video/mp4': 'mp4',
+};
+
+/**
+ * What to call a downloaded file, from the operation and the content type:
+ * `tiktokads-sessions-downloads-list.zip`.
+ */
+export function fileNameFor(id: string, contentType?: string | null): string {
+	const what = id
+		.replace(/\./g, '-')
+		.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+	const extension = EXTENSIONS[type];
+	return `tiktokads-${what}${extension ? `.${extension}` : ''}`;
+}
+
+/**
+ * A download's body is usable when it isn't empty or an HTML page (a login
+ * page, a proxy error), unless the route documents HTML.
+ */
+export function isUsableFile(
+	operation: TikTokAdsOperationDefinition,
+	bytes: Uint8Array,
+	contentType: string | null | undefined,
+): boolean {
+	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
+	if (type.includes('html')) return false;
+	// An empty file is a file when it comes back with a type the route
+	// documents; an empty body without one is a proxy or a dropped answer.
+	if (bytes.byteLength === 0) {
+		return (operation.fileTypes ?? []).some(
+			(t) => t.toLowerCase() === type && type !== '',
+		);
+	}
+	const head = new TextDecoder()
+		.decode(bytes.subarray(0, 1024))
+		.replace(/^[\s﻿]+/, '');
+	return !/^<(!doctype html|html)/i.test(head);
+}
+
+// `unknown` because the value came from core's binary transport.
+function isBinaryResponse(value: unknown): value is BinaryResponse {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'bytes' in value &&
+		value.bytes instanceof Uint8Array
+	);
+}
+
 /**
  * Query values: TikTok reads a list or an object in the query string as JSON
  * text (`fields=["campaign_id","campaign_name"]`,
@@ -238,17 +299,29 @@ export function createTikTokAdsOperation<Id extends TikTokAdsOperationId>(
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
-		const response = await makeTikTokAdsRequest(ctx, request);
-		// Core hands back a non-JSON body as a string; an HTML page there is a
-		// proxy or login page, never a TikTokAds answer.
-		if (
-			typeof response === 'string' &&
-			/^\s*<(!doctype|html)/i.test(response)
-		) {
-			throw new Error(`TikTokAds ${id} answered with an HTML page, not JSON`);
-		}
-		if (response === undefined) {
-			throw new Error(`TikTokAds ${id} answered without a valid JSON body`);
+		let response: unknown;
+		if (operation.response === 'file') {
+			request.responseType = 'binary';
+			const binary = await makeTikTokAdsRequest(ctx, request);
+			if (!isBinaryResponse(binary))
+				throw new Error('TikTokAds returned no file');
+			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
+				throw new Error(`TikTokAds ${id} answered without a file`);
+			}
+			response = toFileOutput(binary.bytes, binary.contentType, {
+				filename: fileNameFor(id, binary.contentType),
+			});
+		} else {
+			const result = await makeTikTokAdsRequest(ctx, request);
+			// Core hands back a non-JSON body as a string; an HTML page there is a
+			// proxy or login page, never a TikTokAds answer.
+			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
+				throw new Error(`TikTokAds ${id} answered with an HTML page, not JSON`);
+			}
+			if (result === undefined) {
+				throw new Error(`TikTokAds ${id} answered without a valid JSON body`);
+			}
+			response = result;
 		}
 
 		// The output schema is built from the documented response; a body that

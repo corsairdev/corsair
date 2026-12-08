@@ -4,7 +4,7 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
-import type { FileInput } from 'corsair/http';
+import type { FileInput, FileOutput } from 'corsair/http';
 
 export type TikTokAdsJsonValue =
 	| null
@@ -11347,12 +11347,7 @@ export type TikTokAdsOperationOutputs = {
 		} | null;
 		request_id?: TikTokAdsJsonValue | null;
 	};
-	'businessCenters.downloadInvoice': {
-		code?: number | null;
-		message?: TikTokAdsJsonValue | null;
-		request_id?: TikTokAdsJsonValue | null;
-		data?: Record<string, TikTokAdsJsonValue> | null;
-	};
+	'businessCenters.downloadInvoice': FileOutput;
 	'businessCenters.getAccountAuthorizationUrl': {
 		code?: number | null;
 		message?: TikTokAdsJsonValue | null;

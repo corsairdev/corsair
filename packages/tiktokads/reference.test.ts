@@ -196,6 +196,59 @@ it('sends report dimensions and metrics as JSON lists', async () => {
 	expect(url.searchParams.get('report_type')).toBe('BASIC');
 });
 
+describe('invoice download (/bc/invoice/download/)', () => {
+	// "Return pdf file stream. If the API call fails, the below parameters will
+	// be returned": a PDF on success, TikTok's envelope on HTTP 200 otherwise.
+	const pdf = new TextEncoder().encode(
+		'%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n',
+	);
+	const download = () =>
+		api().businessCenters.downloadInvoice({
+			bc_id: '7012345678901234567',
+			invoice_id: 'BillingInvoice_7398765432109876543',
+		});
+
+	it('returns the invoice PDF as a file', async () => {
+		const calls = record(
+			() =>
+				new Response(pdf, {
+					status: 200,
+					headers: { 'content-type': 'application/pdf' },
+				}),
+		);
+		const file = (await download()) as unknown as {
+			contentType: string;
+			byteLength: number;
+			contentBase64?: string;
+		};
+		expect(calls[0]?.url).toContain('/bc/invoice/download/');
+		expect(file.contentType).toBe('application/pdf');
+		expect(file.byteLength).toBe(pdf.byteLength);
+		expect(Buffer.from(file.contentBase64 ?? '', 'base64')).toEqual(
+			Buffer.from(pdf),
+		);
+	});
+
+	it("raises the docs' failure that arrives as JSON with HTTP 200", async () => {
+		record(() =>
+			Response.json({
+				code: 40104,
+				message: 'The access_token is empty.',
+				request_id: '202512081530120102151570401A3E1C55',
+			}),
+		);
+		const error = await download().then(
+			() => {
+				throw new Error('the call succeeded');
+			},
+			(caught: unknown) => caught as ApiError,
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(200);
+		expect(error.message).toContain('40104');
+	});
+});
+
 describe('return codes', () => {
 	const failWith = (code: number, message: string) =>
 		record(() => Response.json(envelope({}, code, message)));
