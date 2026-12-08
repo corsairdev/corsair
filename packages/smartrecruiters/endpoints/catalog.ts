@@ -924,8 +924,9 @@ export const smartrecruitersEndpointMeta = {
 		description: 'List access groups. Lists access groups using pagination.',
 	},
 	'accessGroups.update': {
-		riskLevel: 'write',
-		description: 'Update access group. Updates access group by id.',
+		riskLevel: 'destructive',
+		description:
+			'Update access group. Updates access group by id. The criteria set which jobs and candidates every member of the group can see.',
 	},
 	'approvals.addComment': {
 		riskLevel: 'write',
@@ -1288,8 +1289,9 @@ export const smartrecruitersEndpointMeta = {
 		description: 'Get list of hiring process.',
 	},
 	'hiringTeam.add': {
-		riskLevel: 'write',
-		description: 'Add hiring team member of a job with a given id.',
+		riskLevel: 'destructive',
+		description:
+			'Add hiring team member of a job with a given id. The user gets access to the job and its candidates.',
 	},
 	'hiringTeam.list': {
 		riskLevel: 'read',
@@ -2100,8 +2102,9 @@ export const smartrecruitersEndpointMeta = {
 			'Shorten URL. Shorten provided long url and returns new url as json. Allows to shorten only URLs with smartrecruiters.com domain.',
 	},
 	'userAccessGroups.addUsers': {
-		riskLevel: 'write',
-		description: 'Assign users to access group.',
+		riskLevel: 'destructive',
+		description:
+			'Assign users to access group. The users get the access the group grants.',
 	},
 	'userAccessGroups.list': {
 		riskLevel: 'read',
@@ -2148,9 +2151,9 @@ export const smartrecruitersEndpointMeta = {
 			'Send an activation email to a user with given id. Users created via an API are not active. This method is an alternative to activating a user directly and allows sending an activation email in which a user will have to open a link and follow instructions on a screen to activate his/her account. SmartRecruiters emails the user an activation link.',
 	},
 	'users.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a user with JSON Patch operations (for example their name, email or system role).',
+			"Update a user with JSON Patch operations (for example their name, email or system role). The patch can change the user's email (their sign-in) and system role, which sets what they can see and do.",
 	},
 	'users.updateAvatar': {
 		riskLevel: 'write',

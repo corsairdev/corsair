@@ -16,7 +16,7 @@ pnpm add @corsair-dev/smartrecruiters
 | `accessGroups.delete` | `smartrecruiters.api.accessGroups.delete` | `destructive` | Delete access group. Deletes access group by id. |
 | `accessGroups.get` | `smartrecruiters.api.accessGroups.get` | `read` | Get access group. Gets access group with given id. |
 | `accessGroups.list` | `smartrecruiters.api.accessGroups.list` | `read` | List access groups. Lists access groups using pagination. |
-| `accessGroups.update` | `smartrecruiters.api.accessGroups.update` | `write` | Update access group. Updates access group by id. |
+| `accessGroups.update` | `smartrecruiters.api.accessGroups.update` | `destructive` | Update access group. Updates access group by id. The criteria set which jobs and candidates every member of the group can see. |
 | `approvals.addComment` | `smartrecruiters.api.approvals.addComment` | `write` | Add comment to given approval request. |
 | `approvals.approve` | `smartrecruiters.api.approvals.approve` | `destructive` | Approve the approval request by id. The decision is recorded for the approver and moves the request on. |
 | `approvals.create` | `smartrecruiters.api.approvals.create` | `destructive` | Create approval request. The new approval request will be created based on approval request with provided baseId. If base approval request is pending, it will be abandoned. The newly created request will contain new id, type, decision mode and steps, as well as PENDING statuses and decisions. It abandons the pending request it is based on and asks the approvers for a decision. |
@@ -93,7 +93,7 @@ pnpm add @corsair-dev/smartrecruiters
 | `events.update` | `smartrecruiters.api.events.update` | `destructive` | Update event. Use this endpoint to update event. Applicants and interviewers already in the event can be sent the update. |
 | `hiringProcesses.get` | `smartrecruiters.api.hiringProcesses.get` | `read` | Get a hiring process (its name, active flag and the sub-statuses of each stage) by its id. |
 | `hiringProcesses.list` | `smartrecruiters.api.hiringProcesses.list` | `read` | Get list of hiring process. |
-| `hiringTeam.add` | `smartrecruiters.api.hiringTeam.add` | `write` | Add hiring team member of a job with a given id. |
+| `hiringTeam.add` | `smartrecruiters.api.hiringTeam.add` | `destructive` | Add hiring team member of a job with a given id. The user gets access to the job and its candidates. |
 | `hiringTeam.list` | `smartrecruiters.api.hiringTeam.list` | `read` | Get hiring team of a job with a given id. |
 | `hiringTeam.remove` | `smartrecruiters.api.hiringTeam.remove` | `destructive` | Removes hiring team member of a job with a given id. |
 | `interviews.create` | `smartrecruiters.api.interviews.create` | `destructive` | Creates an interview. It schedules the candidate and interviewers, who can be sent the interview invitation. |
@@ -266,7 +266,7 @@ pnpm add @corsair-dev/smartrecruiters
 | `subscriptions.listCallbackLog` | `smartrecruiters.api.subscriptions.listCallbackLog` | `read` | Retrieve callback request details starting from the newest. |
 | `systemRoles.list` | `smartrecruiters.api.systemRoles.list` | `read` | List the system roles that can be given to users. |
 | `urls.shorten` | `smartrecruiters.api.urls.shorten` | `write` | Shorten URL. Shorten provided long url and returns new url as json. Allows to shorten only URLs with smartrecruiters.com domain. |
-| `userAccessGroups.addUsers` | `smartrecruiters.api.userAccessGroups.addUsers` | `write` | Assign users to access group. |
+| `userAccessGroups.addUsers` | `smartrecruiters.api.userAccessGroups.addUsers` | `destructive` | Assign users to access group. The users get the access the group grants. |
 | `userAccessGroups.list` | `smartrecruiters.api.userAccessGroups.list` | `read` | List access groups configured in your company. |
 | `userAccessGroups.removeUser` | `smartrecruiters.api.userAccessGroups.removeUser` | `destructive` | Remove user from access group. |
 | `users.activate` | `smartrecruiters.api.users.activate` | `destructive` | Activate a user with given id. Users created via an API are not active. This method allows activating a user so he/she can sign in straight away. The user can sign in to the company's SmartRecruiters account. |
@@ -277,7 +277,7 @@ pnpm add @corsair-dev/smartrecruiters
 | `users.list` | `smartrecruiters.api.users.list` | `read` | List users of your company. |
 | `users.resetPassword` | `smartrecruiters.api.users.resetPassword` | `destructive` | Send a password reset email to a user. Send password recovery instruction to the email address associated with a user with a given id. The password will not be reset until the user with a given id creates a new password. SmartRecruiters emails the user password recovery instructions. |
 | `users.sendActivationEmail` | `smartrecruiters.api.users.sendActivationEmail` | `destructive` | Send an activation email to a user with given id. Users created via an API are not active. This method is an alternative to activating a user directly and allows sending an activation email in which a user will have to open a link and follow instructions on a screen to activate his/her account. SmartRecruiters emails the user an activation link. |
-| `users.update` | `smartrecruiters.api.users.update` | `write` | Update a user with JSON Patch operations (for example their name, email or system role). |
+| `users.update` | `smartrecruiters.api.users.update` | `destructive` | Update a user with JSON Patch operations (for example their name, email or system role). The patch can change the user's email (their sign-in) and system role, which sets what they can see and do. |
 | `users.updateAvatar` | `smartrecruiters.api.users.updateAvatar` | `write` | Update a user's avatar image (multipart file). |
 | `withdrawalReasons.list` | `smartrecruiters.api.withdrawalReasons.list` | `read` | Get withdrawal reasons. |
 

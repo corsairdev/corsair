@@ -153,7 +153,8 @@ function event<T extends z.ZodRawShape>(
 			}
 			return {
 				success: true,
-				// SmartRecruiters counts a delivery as received only on a 202.
+				// SmartRecruiters counts a delivery as received only on a 202. Core's
+				// processWebhook drops a success statusCode today (core follow-up).
 				statusCode: 202,
 				data: parsed.data,
 			};
