@@ -2,8 +2,9 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { getHeader } from 'corsair/core';
 import { z } from 'zod';
-import type { StatsigContext } from '..';
+import type { InternalStatsigPlugin, StatsigContext } from '..';
 
+const eventSignatureMaxAgeMs = 5 * 60_000;
 const timestampHeader = 'X-Statsig-Request-Timestamp';
 const signatureHeader = 'X-Statsig-Signature';
 const validationHeader = 'X-Statsig-Webhook-Key';
@@ -32,6 +33,7 @@ function verifyEvent(
 		raw === undefined ||
 		!timestamp ||
 		!/^\d{13}$/.test(timestamp) ||
+		Math.abs(Date.now() - Number(timestamp)) > eventSignatureMaxAgeMs ||
 		!signature ||
 		!/^v0=[0-9a-f]{64}$/i.test(signature)
 	)
@@ -90,6 +92,31 @@ function webhook<S extends z.ZodType>(
 						statusCode: 400,
 						error: 'Invalid Statsig webhook payload',
 					};
+		},
+	};
+}
+
+type Hooks = InternalStatsigPlugin['webhookHooks'];
+
+export function protectStatsigEventHooks(hooks: Hooks): Hooks {
+	const hook = hooks?.events?.received;
+	const before = hook?.before;
+	if (!hook || !before) return hooks;
+	return {
+		...hooks,
+		events: {
+			received: {
+				before(ctx, request) {
+					const raw =
+						request.rawBody ??
+						(typeof request.payload === 'string' ? request.payload : undefined);
+					return request.hubVerified ||
+						verifyEvent(request.headers, raw, ctx.key)
+						? before.call(hook, ctx, request)
+						: { ctx, args: request, continue: true };
+				},
+				after: hook.after?.bind(hook),
+			},
 		},
 	};
 }

@@ -31,6 +31,7 @@ import { errorHandlers } from './error-handlers';
 import { StatsigSchema } from './schema';
 import {
 	matchStatsigWebhook,
+	protectStatsigEventHooks,
 	statsigWebhookSchemas,
 	statsigWebhooks,
 } from './webhooks';
@@ -125,7 +126,7 @@ export function statsig<const T extends StatsigPluginOptions>(
 		endpoints: statsigEndpointsNested,
 		webhooks: statsigWebhooks,
 		webhookSchemas: statsigWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectStatsigEventHooks(options.webhookHooks),
 		authConfig: statsigAuthConfig,
 		endpointMeta: statsigEndpointMeta,
 		endpointSchemas: statsigEndpointSchemas,

@@ -1,13 +1,17 @@
 import { createHmac } from 'node:crypto';
 import type { StatsigContext } from './index';
-import { matchStatsigWebhook, statsigWebhooks } from './webhooks';
+import {
+	matchStatsigWebhook,
+	protectStatsigEventHooks,
+	statsigWebhooks,
+} from './webhooks';
 
 const ctx = { key: 'statsig-webhook-fixture' } as StatsigContext;
 const rawBody =
 	'{"data":[{"timestamp":1709658507446,"eventName":"statsig::config_change","metadata":{"type":"Experiment","name":"heading_test","action":"updated"}}]}';
 
 it('verifies the documented v0 timestamp/body signing format', async () => {
-	const timestamp = '1671672194836';
+	const timestamp = String(Date.now());
 	const signed = createHmac('sha256', ctx.key)
 		.update(`v0:${timestamp}:${rawBody}`)
 		.digest('hex');
@@ -51,7 +55,7 @@ it('accepts a signed top-level runtime-event batch', async () => {
 		{ eventName: 'statsig::gate_exposure', timestamp: 1644520566967 },
 	];
 	const raw = JSON.stringify(payload);
-	const timestamp = '1671672194836';
+	const timestamp = String(Date.now());
 	const signed = createHmac('sha256', ctx.key)
 		.update(`v0:${timestamp}:${raw}`)
 		.digest('hex');
@@ -67,4 +71,20 @@ it('accepts a signed top-level runtime-event batch', async () => {
 			payload,
 		}),
 	).resolves.toEqual({ success: true, data: payload });
+});
+
+it('rejects an older Statsig signature before the event hook runs', async () => {
+	const timestamp = String(Date.now() - 6 * 60_000);
+	const headers = {
+		'x-statsig-request-timestamp': timestamp,
+		'x-statsig-signature': `v0=${createHmac('sha256', ctx.key).update(`v0:${timestamp}:${rawBody}`).digest('hex')}`,
+	};
+	const request = { headers, rawBody, payload: JSON.parse(rawBody) };
+	const before = jest.fn();
+	const hooks = protectStatsigEventHooks({ events: { received: { before } } });
+	await hooks?.events?.received?.before?.(ctx, request);
+	expect(before).not.toHaveBeenCalled();
+	await expect(
+		statsigWebhooks.events.received.handler(ctx, request),
+	).resolves.toMatchObject({ statusCode: 401 });
 });
