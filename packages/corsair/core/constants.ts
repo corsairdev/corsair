@@ -125,6 +125,7 @@ export const BaseProviders = [
 	'bravesearch',
 	'braze',
 	'breathehr',
+	'breezyhr',
 	'brevo',
 	'brex',
 	'brightdata',
@@ -1034,6 +1035,7 @@ export const ProviderDisplayNames = {
 	bravesearch: 'Brave Search',
 	braze: 'Braze',
 	breathehr: 'Breathe HR',
+	breezyhr: 'Breezy HR',
 	brevo: 'Brevo',
 	brex: 'Brex',
 	brightdata: 'Bright Data',
@@ -1950,6 +1952,7 @@ export type AllProviders =
 	| 'bravesearch'
 	| 'braze'
 	| 'breathehr'
+	| 'breezyhr'
 	| 'brevo'
 	| 'brex'
 	| 'brightdata'
