@@ -155,6 +155,11 @@ describe('risk levels (R8)', () => {
 						'models.getDownloadUrl',
 						'secrets.get',
 						'dpoJobs.getMetricsUrl',
+						'dpoJobs.get',
+						'dpoJobs.list',
+						'fineTuningJobs.get',
+						'fineTuningJobs.list',
+						'models.validateUpload',
 					].includes(o.id),
 			)
 			.filter(
@@ -166,14 +171,43 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
+	it('guards signed job URLs and treats model validation as a write', () => {
+		expect(fireworksEndpointMeta['dpoJobs.get'].riskLevel).toBe('destructive');
+		expect(fireworksEndpointMeta['dpoJobs.list'].riskLevel).toBe('destructive');
+		expect(fireworksEndpointMeta['fineTuningJobs.get'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(fireworksEndpointMeta['fineTuningJobs.list'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(fireworksEndpointMeta['models.validateUpload'].riskLevel).toBe(
+			'write',
+		);
+	});
+
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>
 				(
 					fireworksEndpointMeta[id as keyof typeof fireworksEndpointMeta]
 						.description ?? ''
-				).length < 20,
+				)
+					.replace(/through the Fireworks API\.$/, '')
+					.trim().length === 0,
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('strips nested output-only fields from a model create request', () => {
+	const input = getFireworksInputSchema('models.create').parse({
+		modelId: 'support-classifier',
+		account_id: 'fireworks',
+		model: {
+			displayName: 'Support classifier',
+			createTime: '2026-01-01T00:00:00Z',
+		},
+	});
+	expect(input).toMatchObject({ model: { displayName: 'Support classifier' } });
+	expect(input).not.toHaveProperty('model.createTime');
 });

@@ -212,8 +212,14 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = fireworksErrorMessage(error.status, error.statusText, body);
+	const cleanBody = withoutEchoedValues(error.body);
+	const message = fireworksErrorMessage(
+		error.status,
+		error.statusText,
+		cleanBody,
+		sent,
+	);
+	const body = scrubSent(cleanBody, sent);
 	return new ApiError(
 		{
 			...error.request,
@@ -282,6 +288,7 @@ export function fireworksErrorMessage(
 	status: number,
 	statusText: string,
 	body: unknown,
+	sent: SentString[] = [],
 ): string {
 	const fields =
 		typeof body === 'object' && body !== null && !Array.isArray(body)
@@ -301,7 +308,11 @@ export function fireworksErrorMessage(
 	const code = fields.code;
 	const suffix =
 		typeof code === 'string' || typeof code === 'number' ? ` (${code})` : '';
-	const text = `Fireworks ${status}${suffix}: ${reason || statusText || 'request failed'}`;
+	const detail = scrubSent(
+		`${suffix}: ${reason || statusText || 'request failed'}`,
+		sent,
+	);
+	const text = `Fireworks ${status}${detail}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 

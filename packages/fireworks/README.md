@@ -37,17 +37,17 @@ pnpm add @corsair-dev/fireworks
 | `deploymentShapes.versions.get` | `fireworks.api.deploymentShapes.versions.get` | `read` | Get Deployment Shape Version. |
 | `deploymentShapes.versions.list` | `fireworks.api.deploymentShapes.versions.list` | `read` | List Deployment Shapes Versions. |
 | `deploymentShapes.versions.match` | `fireworks.api.deploymentShapes.versions.match` | `read` | Match Deployment Shape Versions. |
-| `dpoJobs.create` | `fireworks.api.dpoJobs.create` | `destructive` |  through the Fireworks API. |
-| `dpoJobs.delete` | `fireworks.api.dpoJobs.delete` | `destructive` |  through the Fireworks API. |
-| `dpoJobs.get` | `fireworks.api.dpoJobs.get` | `read` |  through the Fireworks API. |
-| `dpoJobs.getMetricsUrl` | `fireworks.api.dpoJobs.getMetricsUrl` | `destructive` |  through the Fireworks API. |
-| `dpoJobs.list` | `fireworks.api.dpoJobs.list` | `read` |  through the Fireworks API. |
+| `dpoJobs.create` | `fireworks.api.dpoJobs.create` | `destructive` | Start a direct preference optimization job. |
+| `dpoJobs.delete` | `fireworks.api.dpoJobs.delete` | `destructive` | Delete a direct preference optimization job. |
+| `dpoJobs.get` | `fireworks.api.dpoJobs.get` | `destructive` | Get a direct preference optimization job and its available signed log URL. |
+| `dpoJobs.getMetricsUrl` | `fireworks.api.dpoJobs.getMetricsUrl` | `destructive` | Get the signed metrics URL for a direct preference optimization job. |
+| `dpoJobs.list` | `fireworks.api.dpoJobs.list` | `destructive` | List direct preference optimization jobs and their available signed log URLs. |
 | `dpoJobs.resume` | `fireworks.api.dpoJobs.resume` | `destructive` | Resume Dpo Job through the Fireworks API. |
 | `embeddings.create` | `fireworks.api.embeddings.create` | `destructive` | Create embeddings through the Fireworks API. |
 | `fineTuningJobs.create` | `fireworks.api.fineTuningJobs.create` | `destructive` | Create Supervised Fine-tuning Job. |
 | `fineTuningJobs.delete` | `fireworks.api.fineTuningJobs.delete` | `destructive` | Delete Supervised Fine-tuning Job. |
-| `fineTuningJobs.get` | `fireworks.api.fineTuningJobs.get` | `read` | Get Supervised Fine-tuning Job. |
-| `fineTuningJobs.list` | `fireworks.api.fineTuningJobs.list` | `read` | List Supervised Fine-tuning Jobs. |
+| `fineTuningJobs.get` | `fireworks.api.fineTuningJobs.get` | `destructive` | Get Supervised Fine-tuning Job. |
+| `fineTuningJobs.list` | `fireworks.api.fineTuningJobs.list` | `destructive` | List Supervised Fine-tuning Jobs. |
 | `fineTuningJobs.resume` | `fireworks.api.fineTuningJobs.resume` | `destructive` | Resume Supervised Fine-tuning Job. |
 | `inference.generateChat` | `fireworks.api.inference.generateChat` | `destructive` | Create Chat Completion. |
 | `inference.generateMessage` | `fireworks.api.inference.generateMessage` | `destructive` | Create a Message through the Fireworks API. |
@@ -65,7 +65,7 @@ pnpm add @corsair-dev/fireworks
 | `models.list` | `fireworks.api.models.list` | `read` | List Models through the Fireworks API. |
 | `models.prepare` | `fireworks.api.models.prepare` | `destructive` | Prepare Model for different precisions. |
 | `models.update` | `fireworks.api.models.update` | `write` | Update Model through the Fireworks API. |
-| `models.validateUpload` | `fireworks.api.models.validateUpload` | `read` | Validate Model Upload. |
+| `models.validateUpload` | `fireworks.api.models.validateUpload` | `write` | Start server-side validation of an uploaded model. |
 | `policy.get` | `fireworks.api.policy.get` | `read` | Returns the singleton PolicySettings for the given account. |
 | `policy.update` | `fireworks.api.policy.update` | `destructive` | Updates the per-account PolicySettings singleton. |
 | `quotas.get` | `fireworks.api.quotas.get` | `read` | Get Quota through the Fireworks API. |
@@ -88,11 +88,11 @@ pnpm add @corsair-dev/fireworks
 | `routers.get` | `fireworks.api.routers.get` | `read` | CRUD APIs for routers. Get Router. |
 | `routers.list` | `fireworks.api.routers.list` | `read` | List Routers through the Fireworks API. |
 | `routers.update` | `fireworks.api.routers.update` | `destructive` | Update Router through the Fireworks API. |
-| `secrets.create` | `fireworks.api.secrets.create` | `destructive` |  through the Fireworks API. |
-| `secrets.delete` | `fireworks.api.secrets.delete` | `destructive` |  through the Fireworks API. |
+| `secrets.create` | `fireworks.api.secrets.create` | `destructive` | Create a Fireworks account secret. |
+| `secrets.delete` | `fireworks.api.secrets.delete` | `destructive` | Delete a Fireworks account secret. |
 | `secrets.get` | `fireworks.api.secrets.get` | `destructive` | Get Secret through the Fireworks API. |
 | `secrets.list` | `fireworks.api.secrets.list` | `read` | List Secrets through the Fireworks API. |
-| `secrets.update` | `fireworks.api.secrets.update` | `destructive` |  through the Fireworks API. |
+| `secrets.update` | `fireworks.api.secrets.update` | `destructive` | Update a Fireworks account secret. |
 | `users.apiKeys.create` | `fireworks.api.users.apiKeys.create` | `destructive` | Create API Key through the Fireworks API. |
 | `users.apiKeys.delete` | `fireworks.api.users.apiKeys.delete` | `destructive` | Delete API Key through the Fireworks API. |
 | `users.apiKeys.list` | `fireworks.api.users.apiKeys.list` | `read` | List API Keys through the Fireworks API. |

@@ -128,3 +128,16 @@ it('reads model metadata without starting or enqueueing inference', async () => 
 	expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('GET');
 	expect(fetchMock.mock.calls[0]?.[1]?.body).toBeUndefined();
 });
+
+it('preserves a provider reason when a prompt matches its key', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ message: 'Model not found' }, { status: 404 }),
+	);
+	await expect(
+		api.inference.generateChat({
+			model: 'accounts/fireworks/models/llama-v3p1-8b-instruct',
+			messages: [{ role: 'user', content: 'message' }],
+		}),
+	).rejects.toMatchObject({ message: 'Fireworks 404: Model not found' });
+});

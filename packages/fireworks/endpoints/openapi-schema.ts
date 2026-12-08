@@ -381,10 +381,13 @@ function schemaFromOpenApi(
 			);
 		} else {
 			const shape: Record<string, z.ZodType> = {};
+			const readOnlyFields: string[] = [];
 			for (const [name, property] of Object.entries(properties)) {
 				// Server-set fields (an id, a sync status) are never part of a request.
-				if (strict && isRecord(property) && property.readOnly === true)
+				if (strict && isRecord(property) && property.readOnly === true) {
+					readOnlyFields.push(name);
 					continue;
+				}
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
 					strict && required.includes(name)
@@ -420,7 +423,14 @@ function schemaFromOpenApi(
 					}
 				});
 			}
-			schema = objectSchema;
+			schema =
+				readOnlyFields.length > 0 && value.additionalProperties !== false
+					? objectSchema.overwrite((input) => {
+							const writable = { ...input };
+							for (const name of readOnlyFields) delete writable[name];
+							return writable;
+						})
+					: objectSchema;
 		}
 	} else {
 		// `unknown` is necessary because the spec leaves this JSON value untyped.

@@ -356,23 +356,26 @@ export const fireworksEndpointMeta = {
 	},
 	'dpoJobs.create': {
 		riskLevel: 'destructive',
-		description: ' through the Fireworks API.',
+		description: 'Start a direct preference optimization job.',
 	},
 	'dpoJobs.delete': {
 		riskLevel: 'destructive',
-		description: ' through the Fireworks API.',
+		description: 'Delete a direct preference optimization job.',
 	},
 	'dpoJobs.get': {
-		riskLevel: 'read',
-		description: ' through the Fireworks API.',
+		riskLevel: 'destructive',
+		description:
+			'Get a direct preference optimization job and its available signed log URL.',
 	},
 	'dpoJobs.getMetricsUrl': {
 		riskLevel: 'destructive',
-		description: ' through the Fireworks API.',
+		description:
+			'Get the signed metrics URL for a direct preference optimization job.',
 	},
 	'dpoJobs.list': {
-		riskLevel: 'read',
-		description: ' through the Fireworks API.',
+		riskLevel: 'destructive',
+		description:
+			'List direct preference optimization jobs and their available signed log URLs.',
 	},
 	'dpoJobs.resume': {
 		riskLevel: 'destructive',
@@ -391,11 +394,11 @@ export const fireworksEndpointMeta = {
 		description: 'Delete Supervised Fine-tuning Job.',
 	},
 	'fineTuningJobs.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get Supervised Fine-tuning Job.',
 	},
 	'fineTuningJobs.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List Supervised Fine-tuning Jobs.',
 	},
 	'fineTuningJobs.resume': {
@@ -467,8 +470,8 @@ export const fireworksEndpointMeta = {
 		description: 'Update Model through the Fireworks API.',
 	},
 	'models.validateUpload': {
-		riskLevel: 'read',
-		description: 'Validate Model Upload.',
+		riskLevel: 'write',
+		description: 'Start server-side validation of an uploaded model.',
 	},
 	'policy.get': {
 		riskLevel: 'read',
@@ -560,11 +563,11 @@ export const fireworksEndpointMeta = {
 	},
 	'secrets.create': {
 		riskLevel: 'destructive',
-		description: ' through the Fireworks API.',
+		description: 'Create a Fireworks account secret.',
 	},
 	'secrets.delete': {
 		riskLevel: 'destructive',
-		description: ' through the Fireworks API.',
+		description: 'Delete a Fireworks account secret.',
 	},
 	'secrets.get': {
 		riskLevel: 'destructive',
@@ -576,7 +579,7 @@ export const fireworksEndpointMeta = {
 	},
 	'secrets.update': {
 		riskLevel: 'destructive',
-		description: ' through the Fireworks API.',
+		description: 'Update a Fireworks account secret.',
 	},
 	'users.apiKeys.create': {
 		riskLevel: 'destructive',
