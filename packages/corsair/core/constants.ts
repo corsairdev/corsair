@@ -79,6 +79,7 @@ export const BaseProviders = [
 	'attio',
 	'auth0',
 	'autom',
+	'aviationstack',
 	'avoma',
 	'aws',
 	'ayrshare',
@@ -1071,6 +1072,7 @@ export const ProviderDisplayNames = {
 	attio: 'Attio',
 	auth0: 'Auth0',
 	autom: 'Autom',
+	aviationstack: 'Aviationstack',
 	avoma: 'Avoma',
 	aws: 'AWS',
 	ayrshare: 'Ayrshare',
@@ -2070,6 +2072,7 @@ export type AllProviders =
 	| 'attio'
 	| 'auth0'
 	| 'autom'
+	| 'aviationstack'
 	| 'avoma'
 	| 'aws'
 	| 'ayrshare'
