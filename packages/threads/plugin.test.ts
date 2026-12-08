@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { threadsEndpointMeta } from './endpoints/catalog';
 import { threadsOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { threads } from './index';
@@ -19,7 +20,7 @@ function apiError(status: number, method = 'GET', url = '/x'): ApiError {
 	return new ApiError(
 		{ method: method as 'GET', url },
 		{
-			url: `https://example.com${url}`,
+			url: `https://graph.threads.com/v1.0${url}`,
 			ok: false,
 			status,
 			statusText: 'x',
@@ -90,7 +91,7 @@ describe('threads plugin', () => {
 });
 
 describe('error handlers', () => {
-	it('does not retry a 429 again (core already did)', async () => {
+	it('does not retry a rate-limit error (24-hour windows)', async () => {
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(apiError(429))).toBe(true);
 		await expect(errorHandlers.RATE_LIMIT_ERROR.handler()).resolves.toEqual({
 			maxRetries: 0,
@@ -109,13 +110,17 @@ describe('error handlers', () => {
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = threadsOperations.find((o) => o.method === 'DELETE');
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		const write = threadsOperations.find(
+			(o) =>
+				threadsEndpointMeta[o.id as keyof typeof threadsEndpointMeta]
+					.riskLevel !== 'read',
+		);
+		expect(write).toBeDefined();
+		if (!write) throw new Error('No operation writes');
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, write.method, write.path),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

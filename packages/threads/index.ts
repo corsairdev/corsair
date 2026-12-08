@@ -178,7 +178,10 @@ export function threads<const T extends ThreadsPluginOptions>(
 		keyBuilder: async (ctx: ThreadsKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				// The option is the default tenant's; a named tenant uses its own app's secret.
+				if (isDefaultTenant && options.webhookSecret) {
+					return options.webhookSecret;
+				}
 				const stored = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);

@@ -63,9 +63,10 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried this 429 (three times, honouring
-		// Retry-After) before it reaches a handler. Retrying the endpoint again
-		// would multiply the attempts.
+		// Threads' limits are rolling 24-hour windows (Meta's Threads API
+		// overview: calls = 4800 x impressions, 250 posts, 1,000 replies, 100
+		// deletes a day) and the error names no reset, so a retry minutes later
+		// fails the same way: neither core nor this handler retries.
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {

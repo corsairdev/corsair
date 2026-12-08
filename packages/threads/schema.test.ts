@@ -158,6 +158,18 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
+	it('marks every other method write or destructive, except reads sent as POST', () => {
+		const postReads = new Set<string>([]);
+		const risk = (id: string) =>
+			threadsEndpointMeta[id as keyof typeof threadsEndpointMeta].riskLevel;
+		const wrong = threadsOperations
+			.filter((o) => o.method !== 'GET' && !postReads.has(o.id))
+			.filter((o) => risk(o.id) === 'read')
+			.map((o) => o.id);
+		expect(wrong).toEqual([]);
+		for (const id of postReads) expect(risk(id)).toBe('read');
+	});
+
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>

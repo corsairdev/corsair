@@ -29,7 +29,7 @@ pnpm add @corsair-dev/threads
 | `replies.list` | `threads.api.replies.list` | `read` | List top-level replies to a post. |
 | `replies.listConversation` | `threads.api.replies.listConversation` | `read` | List all replies to a post, flattened. |
 | `replies.listPending` | `threads.api.replies.listPending` | `read` | List pending replies to a post. |
-| `replies.reviewPending` | `threads.api.replies.reviewPending` | `write` | Approve or ignore a pending reply. |
+| `replies.reviewPending` | `threads.api.replies.reviewPending` | `destructive` | Approve or ignore a pending reply. |
 | `replies.setHidden` | `threads.api.replies.setHidden` | `write` | Hide or unhide a reply. |
 | `tokens.debug` | `threads.api.tokens.debug` | `read` | Inspect an access token. |
 | `users.get` | `threads.api.users.get` | `read` | Get a Threads user's profile. |

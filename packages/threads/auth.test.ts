@@ -280,8 +280,18 @@ describe('Threads keyBuilder', () => {
 		await expect(keyBuilderOf(threads())(ctx, 'webhook')).resolves.toBe(
 			'a1b2C3D4e5f6a7b8',
 		);
+	});
+
+	it("gives a named tenant its own app's secret over the factory option", async () => {
+		const { ctx } = account({ clientSecret: 'a1b2C3D4e5f6a7b8' });
+		const plugin = threads({ webhookSecret: 'f6e5d4c3b2a1' });
+		// `northwind` is a named tenant: its stored app beats the option.
+		await expect(keyBuilderOf(plugin)(ctx, 'webhook')).resolves.toBe(
+			'a1b2C3D4e5f6a7b8',
+		);
+		// The default tenant is the one the option configures.
 		await expect(
-			keyBuilderOf(threads({ webhookSecret: 'f6e5d4c3b2a1' }))(ctx, 'webhook'),
+			keyBuilderOf(plugin)({ ...ctx, tenantId: 'default' }, 'webhook'),
 		).resolves.toBe('f6e5d4c3b2a1');
 	});
 

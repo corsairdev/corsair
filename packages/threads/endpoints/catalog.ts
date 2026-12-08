@@ -158,7 +158,8 @@ export const threadsEndpointMeta = {
 		description: 'List pending replies to a post.',
 	},
 	'replies.reviewPending': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Approve or ignore a pending reply.',
 	},
 	'replies.setHidden': {

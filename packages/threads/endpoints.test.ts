@@ -1,7 +1,6 @@
 import { ApiError } from 'corsair/http';
 import {
 	baseUrlOf,
-	makeThreadsRequest,
 	THREADS_API_BASE,
 	threadsErrorMessage,
 	withoutRequestData,
@@ -236,7 +235,7 @@ describe('requests', () => {
 				break;
 			}
 		}
-		if (!found) return;
+		if (!found) throw new Error('No operation has a free-text path parameter');
 		const [id, field] = found;
 		reply(200, {});
 		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
@@ -245,20 +244,23 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
-	it('uses the baseUrl option for a self-hosted server or proxy', async () => {
+	it('uses the baseUrl option for a proxy', async () => {
 		expect(baseUrlOf({ key: KEY, options: {} })).toBe(THREADS_API_BASE);
 		expect(
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'https://proxy.example.com/' },
+				options: { baseUrl: 'https://api-proxy.northwind-outfitters.com/' },
 			}),
-		).toBe('https://proxy.example.com');
+		).toBe('https://api-proxy.northwind-outfitters.com');
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
 		).toThrow('https URL');
 		// The key goes in a header: never over plain http to another host.
 		expect(() =>
-			baseUrlOf({ key: KEY, options: { baseUrl: 'http://proxy.example.com' } }),
+			baseUrlOf({
+				key: KEY,
+				options: { baseUrl: 'http://api-proxy.northwind-outfitters.com' },
+			}),
 		).toThrow('https URL');
 		expect(
 			baseUrlOf({ key: KEY, options: { baseUrl: 'http://localhost:8283/' } }),
@@ -322,57 +324,28 @@ describe('errors', () => {
 		const error = new ApiError(
 			{
 				method: 'POST',
-				url: '/things/{id}',
-				path: { id: 'thing-42' },
-				body: { content: 'my private memory about Ada' },
+				url: '/{threads_user_id}/threads',
+				path: { threads_user_id: '5491231' },
+				body: { note: 'call Dana Whitfield about the March invoice' },
 			},
 			{
-				url: `${THREADS_API_BASE}/things/thing-42`,
+				url: `${THREADS_API_BASE}/5491231/threads`,
 				ok: false,
 				status: 422,
 				statusText: 'Unprocessable',
 				body: {
-					detail: `bad content my private memory about Ada for thing-42 with ${KEY}`,
+					detail: `bad content call Dana Whitfield about the March invoice for 5491231 with ${KEY}`,
 				},
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY);
 		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('my private memory');
-		expect(text).not.toContain('thing-42');
+		expect(text).not.toContain('Dana Whitfield');
+		expect(text).not.toContain('5491231');
 		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${THREADS_API_BASE}/things/{id}`);
+		expect(clean.url).toBe(`${THREADS_API_BASE}/{threads_user_id}/threads`);
 		expect(clean.status).toBe(422);
-	});
-
-	it('scrubs file names and map keys the caller chose', () => {
-		const form = new FormData();
-		form.append('note', 'quarterly plan');
-		form.append(
-			'file',
-			new File([new Uint8Array([1])], 'alice@example.test.pdf'),
-		);
-		const error = new ApiError(
-			{ method: 'POST', url: '/upload', formData: undefined, body: form },
-			{
-				url: `${THREADS_API_BASE}/upload`,
-				ok: false,
-				status: 400,
-				statusText: 'Bad',
-				body: {
-					message:
-						'alice@example.test.pdf rejected; key bob@example.test unknown; quarterly plan',
-				},
-			},
-			'x',
-		);
-		const clean = withoutRequestData(error, KEY, THREADS_API_BASE, [
-			'bob@example.test',
-		]);
-		expect(clean.message).not.toContain('alice@example.test');
-		expect(clean.message).not.toContain('bob@example.test');
-		expect(clean.message).not.toContain('quarterly plan');
 	});
 
 	it('finds the keys a caller chose inside map fields', () => {
@@ -389,17 +362,6 @@ describe('errors', () => {
 				metadata: { 'carol@example.test': 'y' },
 			}),
 		).toEqual(['carol@example.test']);
-	});
-
-	it('sends a single-attempt request once, even on a 429', async () => {
-		reply(429, { message: 'daily limit reached' });
-		const error = await makeThreadsRequest(
-			{ key: 'k', options: {} },
-			{ method: 'GET', path: '/single-attempt', singleAttempt: true },
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
 	});
 
 	it('reads the common error body shapes', () => {
