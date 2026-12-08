@@ -1102,7 +1102,7 @@
           },
           "model": {
             "type": "string",
-            "description": "provider/model, e.g. 'openai/whisper-1'"
+            "description": "provider/model, e.g. 'mistral/voxtral-mini-transcribe-latest'"
           },
           "language": {
             "anyOf": [
@@ -5296,7 +5296,7 @@
           },
           "model": {
             "type": "string",
-            "description": "Model identifier in 'provider/model' format, e.g. 'cohere/rerank-v3.5'."
+            "description": "Model identifier in 'provider/model' format, e.g. 'vertex/semantic-ranker-default-004'."
           },
           "query": {
             "type": "string",
@@ -7426,7 +7426,7 @@
         "type": "object",
         "properties": {
           "model": {
-            "description": "Video model as `provider/model`, e.g. `pruna/p-video` or `openai/sora-2`. List the available ids with GET /v3/videos/models.",
+            "description": "Video model as `provider/model`, e.g. `pruna/p-video` or `minimax/MiniMax-Hailuo-2.3`. List the available ids with GET /v3/videos/models.",
             "minLength": 1,
             "type": "string"
           },
@@ -11426,32 +11426,68 @@
           "type": "boolean"
         },
         "role": {
-          "type": "string",
-          "readOnly": true
+          "readOnly": true,
+          "nullable": true,
+          "description": "The member's role, or null when none is set."
         },
         "guardrail": {
-          "type": "string",
-          "readOnly": true
+          "readOnly": true,
+          "nullable": true,
+          "description": "The member's guardrail, or null when none is set."
         },
         "own_limits": {
-          "type": "string",
-          "readOnly": true
+          "readOnly": true,
+          "nullable": true,
+          "description": "The member's own limits, or null when none is set."
         },
         "effective_rate_limit": {
           "type": "string",
           "readOnly": true
         },
         "tokens": {
-          "type": "string",
-          "readOnly": true
+          "type": "array",
+          "readOnly": true,
+          "description": "The member's API keys (names and budgets; never the secret).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "token_type": {
+                "type": "string",
+                "description": "`api_token`, or `sandbox_api_token` for a Sandbox key."
+              },
+              "balance": {
+                "type": "string",
+                "nullable": true
+              },
+              "active_balance": {
+                "type": "boolean"
+              },
+              "expire_time": {
+                "type": "string",
+                "nullable": true
+              },
+              "balance_reset_amount": {
+                "type": "string",
+                "nullable": true
+              },
+              "balance_reset_period": {
+                "type": "string"
+              }
+            }
+          }
         },
         "is_org_owner": {
           "type": "boolean",
           "readOnly": true
         },
         "directory_groups": {
-          "type": "string",
-          "readOnly": true
+          "type": "array",
+          "readOnly": true,
+          "items": {},
+          "description": "The directory (SCIM) groups the member belongs to."
         }
       },
       "required": [
@@ -12139,8 +12175,10 @@
           "readOnly": true
         },
         "lines": {
-          "type": "string",
-          "readOnly": true
+          "type": "array",
+          "readOnly": true,
+          "items": {},
+          "description": "The invoice lines: usage, credit applied and fees."
         }
       },
       "required": [

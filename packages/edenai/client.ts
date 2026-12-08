@@ -322,6 +322,17 @@ export function edenaiErrorMessage(
 		(detail && fieldErrors ? `${detail}: ${fieldErrors}` : detail) ??
 		textOf(fields.errors) ??
 		textOf(fields.details);
+	if (!reason) {
+		// Management 400s name each field: `{ "budget_alert_percent": ["..."] }` (live 12-08).
+		const parts = Object.entries(fields)
+			.map(([name, value]) => {
+				const text = Array.isArray(value) ? textOf(value) : undefined;
+				return text ? `${name}: ${text}` : undefined;
+			})
+			.filter((part): part is string => typeof part === 'string')
+			.slice(0, 5);
+		if (parts.length > 0) reason = parts.join('; ');
+	}
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;

@@ -323,7 +323,7 @@ export const edenaiEndpointMeta = {
 	'apiKeys.create': {
 		riskLevel: 'write',
 		description:
-			"Creates a new API key for the organization, optionally attributed to a member, with spending controls and a guardrail. The response includes the key's `secret` exactly once; it cannot be retrieved afterwards. Returns 409 if the name is already used by one of the owner's active keys and 403 if the plan's key limit is reached. Requires the `manage:write` scope.",
+			"Creates a new API key for the organization, optionally attributed to a member, with spending controls and a guardrail. The response includes the key's `secret` exactly once; it cannot be retrieved afterwards. Returns 409 if the name is already used by one of the owner's active keys and 403 if the plan's key limit is reached. Requires the `manage:write` scope. `budget_alert_percent` needs `balance_reset_period` and `balance_reset_amount` (400 otherwise). The response carries the new secret once.",
 	},
 	'apiKeys.get': {
 		riskLevel: 'read',
@@ -348,12 +348,12 @@ export const edenaiEndpointMeta = {
 	'apiKeys.rotate': {
 		riskLevel: 'destructive',
 		description:
-			'Replaces the secret of an API key while keeping its identity, name, budget and settings. The previous secret stops working immediately and the new one is returned exactly once in this response. A revoked key cannot be rotated and returns 404. Requires the `manage:write` scope.',
+			'Replaces the secret of an API key while keeping its identity, name, budget and settings. The previous secret stops working immediately and the new one is returned exactly once in this response. A revoked key cannot be rotated and returns 404. Requires the `manage:write` scope. The response carries the new secret once; the old one stops working immediately.',
 	},
 	'apiKeys.update': {
 		riskLevel: 'write',
 		description:
-			"Updates the display name, spending controls, expiry, default tags and guardrail of an API key. Only the fields you send are changed. The environment (`token_type`) cannot be changed. Returns 409 if the new name is already used by one of the owner's active keys. Requires the `manage:write` scope.",
+			"Updates the display name, spending controls, expiry, default tags and guardrail of an API key. Only the fields you send are changed. The environment (`token_type`) cannot be changed. Returns 409 if the new name is already used by one of the owner's active keys. Requires the `manage:write` scope. `budget_alert_percent` needs `balance_reset_period` and `balance_reset_amount` (400 otherwise). `guardrail_id: null` removes the guardrail.",
 	},
 	'asyncJobs.create': {
 		riskLevel: 'destructive',
@@ -467,7 +467,8 @@ export const edenaiEndpointMeta = {
 	},
 	'chat.complete': {
 		riskLevel: 'destructive',
-		description: 'OpenAI-compatible chat completions endpoint (v3).',
+		description:
+			'OpenAI-compatible chat completions endpoint (v3). A call the balance cannot cover answers 402 `insufficient_quota` and is not retried.',
 	},
 	'collections.addItem': {
 		riskLevel: 'destructive',
@@ -637,17 +638,17 @@ export const edenaiEndpointMeta = {
 	'managementKeys.create': {
 		riskLevel: 'write',
 		description:
-			"Creates a management key with the `manage:read` and/or `manage:write` scopes, so an automated system can manage the organization without a person in the loop. The `manage:mint` scope cannot be granted here; keys with that scope are created from the dashboard. The response includes the key's `secret` exactly once. Returns 409 if the name is already used by an active management key and 403 if the organization's management-key limit is reached. Requires the `manage:mint` scope.",
+			"Creates a management key with the `manage:read` and/or `manage:write` scopes, so an automated system can manage the organization without a person in the loop. The `manage:mint` scope cannot be granted here; keys with that scope are created from the dashboard. The response includes the key's `secret` exactly once. Returns 409 if the name is already used by an active management key and 403 if the organization's management-key limit is reached. Requires the `manage:mint` scope. Needs an issuer management key (`manage:mint`); a worker key gets 403.",
 	},
 	'managementKeys.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the organization's management keys, newest first, including revoked ones. Secrets are never returned. Requires the `manage:mint` scope.",
+			"Lists the organization's management keys, newest first, including revoked ones. Secrets are never returned. Requires the `manage:mint` scope. Needs an issuer management key (`manage:mint`, created in the dashboard under Management Keys); a worker key (`manage:read`/`manage:write`) gets 403.",
 	},
 	'managementKeys.revoke': {
 		riskLevel: 'destructive',
 		description:
-			'Permanently revokes a `manage:read`/`manage:write` management key of the organization. Keys with the `manage:mint` scope cannot be revoked here and return 403; revoke them from the dashboard. Revoking an already revoked key is a no-op. Returns the revoked key. Requires the `manage:mint` scope.',
+			'Permanently revokes a `manage:read`/`manage:write` management key of the organization. Keys with the `manage:mint` scope cannot be revoked here and return 403; revoke them from the dashboard. Revoking an already revoked key is a no-op. Returns the revoked key. Requires the `manage:mint` scope. Needs an issuer management key (`manage:mint`); a worker key gets 403.',
 	},
 	'members.get': {
 		riskLevel: 'read',
@@ -734,16 +735,18 @@ export const edenaiEndpointMeta = {
 	},
 	'responses.delete': {
 		riskLevel: 'destructive',
-		description: 'Delete a stored model response by ID.',
+		description:
+			'Delete a stored model response by ID. Takes the full `resp_...` id `responses.create` returned.',
 	},
 	'responses.get': {
 		riskLevel: 'read',
-		description: 'Retrieve a stored model response by ID.',
+		description:
+			'Retrieve a stored model response by ID. Takes the full `resp_...` id `responses.create` returned (a short or made-up id answers 400 "Unsupported response ID version"). Responses made with a Sandbox key are not stored: reading one answers 404.',
 	},
 	'roles.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a custom role. A management key can only grant member management: a role with `org:manage`, `billing:manage` or `api_keys:manage` is refused (403). Requires the `manage:write` scope.',
+			'Creates a custom role. A management key can only grant member management: a role with `org:manage`, `billing:manage` or `api_keys:manage` is refused (403). Requires the `manage:write` scope. A management key can grant only `org:read` and `members:manage`: other permissions answer 403 (set them in the dashboard).',
 	},
 	'roles.delete': {
 		riskLevel: 'destructive',
@@ -762,7 +765,7 @@ export const edenaiEndpointMeta = {
 	'roles.update': {
 		riskLevel: 'write',
 		description:
-			'Replaces a custom role as a whole: its name, description and permissions. The change applies at once to every member holding the role. System roles cannot be changed (403). A management key can only grant member management: a role with `org:manage`, `billing:manage` or `api_keys:manage` is refused (403). Requires the `manage:write` scope.',
+			'Replaces a custom role as a whole: its name, description and permissions. The change applies at once to every member holding the role. System roles cannot be changed (403). A management key can only grant member management: a role with `org:manage`, `billing:manage` or `api_keys:manage` is refused (403). Requires the `manage:write` scope. A management key can grant only `org:read` and `members:manage`: other permissions answer 403 (set them in the dashboard).',
 	},
 	'routingPolicies.delete': {
 		riskLevel: 'destructive',
@@ -857,12 +860,12 @@ export const edenaiEndpointMeta = {
 	'videos.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete a finished video job. Jobs still in progress cannot be deleted.',
+			'Delete a finished video job. Jobs still in progress cannot be deleted. Answers 409 while the video is still being generated: wait until `videos.get` reports it finished.',
 	},
 	'videos.download': {
 		riskLevel: 'read',
 		description:
-			'Download the finished mp4. Responds with a redirect to the video file while its link is valid, and with the file bytes afterwards. Available once `status` is `completed`.',
+			'Download the finished mp4. Responds with a redirect to the video file while its link is valid, and with the file bytes afterwards. Available once `status` is `completed`. Answers 400 "The video is still being generated" until the job finishes: poll `videos.get` until `status` is `completed`.',
 	},
 	'videos.get': {
 		riskLevel: 'read',

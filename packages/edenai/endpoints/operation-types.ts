@@ -1397,13 +1397,27 @@ export type EdenAIOrganisationUsers = {
 	email?: string | null;
 	fullname?: string | null;
 	is_confirmed?: boolean | null;
-	role?: string | null;
-	guardrail?: string | null;
-	own_limits?: string | null;
+	/** The member's role, or null when none is set. */
+	role?: EdenAIJsonValue | null;
+	/** The member's guardrail, or null when none is set. */
+	guardrail?: EdenAIJsonValue | null;
+	/** The member's own limits, or null when none is set. */
+	own_limits?: EdenAIJsonValue | null;
 	effective_rate_limit?: string | null;
-	tokens?: string | null;
+	/** The member's API keys (names and budgets; never the secret). */
+	tokens?: Array<{
+		name?: string | null;
+		/** `api_token`, or `sandbox_api_token` for a Sandbox key. */
+		token_type?: string | null;
+		balance?: string | null;
+		active_balance?: boolean | null;
+		expire_time?: string | null;
+		balance_reset_amount?: string | null;
+		balance_reset_period?: string | null;
+	}> | null;
 	is_org_owner?: boolean | null;
-	directory_groups?: string | null;
+	/** The directory (SCIM) groups the member belongs to. */
+	directory_groups?: Array<EdenAIJsonValue> | null;
 };
 
 export type EdenAIPaginatedGuardrailList = {
@@ -1589,7 +1603,8 @@ export type EdenAIPostpaidInvoiceDetail = {
 	paid_at?: string | null;
 	hosted_invoice_url?: string | null;
 	pdf_url?: string | null;
-	lines?: string | null;
+	/** The invoice lines: usage, credit applied and fees. */
+	lines?: Array<EdenAIJsonValue> | null;
 };
 
 /** * `bf16` - bf16 * `fp16` - fp16 * `fp32` - fp32 * `fp4` - fp4 * `fp6` - fp6 * `fp8` - fp8 * `int4` - int4 * `int8` - int8 * `unknown` - unknown */
@@ -2302,7 +2317,7 @@ export type EdenAIOperationInputs = {
 		tags?: EdenAIJsonValue;
 		/** How to pick between the providers that serve the requested model. Applies when `model` is a model name with no provider prefix (e.g. 'gpt-5.5'); ignored for a concrete 'provider/model' id, which already names its provider, except `zero_data_retention`, which holds every model in the request to… */
 		routing?: EdenAIProviderRoutingPreferencesInput | null;
-		/** provider/model, e.g. 'openai/whisper-1' */
+		/** provider/model, e.g. 'mistral/voxtral-mini-transcribe-latest' */
 		model: string;
 		/** ISO-639-1 language code of the input audio (e.g. 'en'). Omit to let the provider auto-detect where supported. */
 		language?: string | null;
@@ -2977,7 +2992,7 @@ export type EdenAIOperationInputs = {
 		tags?: EdenAIJsonValue;
 		/** How to pick between the providers that serve the requested model. Applies when `model` is a model name with no provider prefix (e.g. 'gpt-5.5'); ignored for a concrete 'provider/model' id, which already names its provider, except `zero_data_retention`, which holds every model in the request to… */
 		routing?: EdenAIProviderRoutingPreferencesInput | null;
-		/** Model identifier in 'provider/model' format, e.g. 'cohere/rerank-v3.5'. */
+		/** Model identifier in 'provider/model' format, e.g. 'vertex/semantic-ranker-default-004'. */
 		model: string;
 		/** The search query to rank the documents against. */
 		query: string;
@@ -3421,7 +3436,7 @@ export type EdenAIOperationInputs = {
 		user?: string;
 	};
 	'videos.create': {
-		/** Video model as `provider/model`, e.g. `pruna/p-video` or `openai/sora-2`. List the available ids with GET /v3/videos/models. */
+		/** Video model as `provider/model`, e.g. `pruna/p-video` or `minimax/MiniMax-Hailuo-2.3`. List the available ids with GET /v3/videos/models. */
 		model: string;
 		/** Text describing the video to generate. */
 		prompt: string;

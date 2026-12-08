@@ -62,6 +62,51 @@ it('reads the management key it was called with', async () => {
 	await expect(api.account.whoami({})).resolves.toEqual(body);
 });
 
+// Live response 12-08: `tokens` and `directory_groups` are lists, where the spec
+// types them (and `role`, `guardrail`, `own_limits`) as strings.
+it('reads a member with their API keys and directory groups', async () => {
+	const body = {
+		id: '9089289d-0cd4-4292-973a-fbd101d56a74',
+		email: 'maria.lopez@acme-support.dev',
+		fullname: 'Maria Lopez',
+		is_confirmed: true,
+		role: null,
+		guardrail: null,
+		own_limits: null,
+		effective_rate_limit: '20/sec',
+		tokens: [
+			{
+				name: 'base_token',
+				token_type: 'api_token',
+				balance: null,
+				active_balance: false,
+				expire_time: null,
+				balance_reset_amount: null,
+				balance_reset_period: 'none',
+			},
+			{
+				name: 'support-bot-sandbox',
+				token_type: 'sandbox_api_token',
+				balance: null,
+				active_balance: false,
+				expire_time: null,
+				balance_reset_amount: null,
+				balance_reset_period: 'none',
+			},
+		],
+		is_org_owner: true,
+		directory_groups: [],
+	};
+	expectCall(
+		'GET',
+		'https://api.edenai.run/v3/manage/members/maria.lopez%40acme-support.dev/',
+		Response.json(body),
+	);
+	await expect(
+		api.members.get({ email: 'maria.lopez@acme-support.dev' }),
+	).resolves.toEqual(body);
+});
+
 // Live response 12-08: management lists page with limit and offset.
 it('pages guardrails with limit and offset', async () => {
 	const body = {
@@ -230,6 +275,32 @@ describe('Eden AI error bodies (live 12-08)', () => {
 		expect(error.status).toBe(422);
 		expect(error.message).toBe(
 			'Eden AI 422: Validation error: prompt: Field required',
+		);
+	});
+
+	it('names the fields of a management API 400', async () => {
+		expectCall(
+			'PATCH',
+			'https://api.edenai.run/v3/manage/keys/f183f175-92ee-4666-80ce-c3b6fc662272/',
+			Response.json(
+				{
+					budget_alert_percent: [
+						'A budget_alert_percent requires a balance_reset_period and balance_reset_amount.',
+					],
+				},
+				{ status: 400 },
+			),
+			{ budget_alert_percent: 80 },
+		);
+		const error = await failure(
+			api.apiKeys.update({
+				key_id: 'f183f175-92ee-4666-80ce-c3b6fc662272',
+				budget_alert_percent: 80,
+			}),
+		);
+		expect(error.status).toBe(400);
+		expect(error.message).toBe(
+			'Eden AI 400: budget_alert_percent: A budget_alert_percent requires a balance_reset_period and balance_reset_amount.',
 		);
 	});
 

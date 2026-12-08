@@ -6,7 +6,7 @@ domain: edenai.co
 description: "Call ~1,000 AI models through Eden AI: chat (OpenAI and Anthropic formats), embeddings, rerank, moderation, images, speech, video, web search, OCR and other expert models, batches and files, plus the organization API for API keys, guardrails, routing policies, members, usage and billing."
 recommendedAuth: api_key
 overviewNote: |
-  Every call uses one Eden AI key. An API key (`sk-eden...`) reaches the model and file endpoints; a management key (`mgmt-eden...`) reaches the organization endpoints; connect one account per key when an agent needs both. The model catalog and feature info endpoints need no key. Calls go to the global endpoint `https://api.edenai.run`; an account that must keep data in Europe stores the EU endpoint `https://api.eu.edenai.run` in `base_url` (the default tenant sets the `baseUrl` option instead). The same key works on both, and the EU endpoint only routes to models cleared for EU data residency. Streaming is off: chat, responses and messages return the whole answer. Every model, search, OCR, speech, image and video call spends prepaid credits, and deletes, key revokes and rotations are permanent: those operations are marked destructive.
+  Every call uses one Eden AI key. An API key (`sk-eden...`) reaches the model and file endpoints; a management key (`mgmt-eden...`) reaches the organization endpoints; connect one account per key when an agent needs both. The model catalog and feature info endpoints need no key. Calls go to the global endpoint `https://api.edenai.run`; an account that must keep data in Europe stores the EU endpoint `https://api.eu.edenai.run` in `base_url` (the default tenant sets the `baseUrl` option instead). The same key works on both, and the EU endpoint only routes to models cleared for EU data residency. A Sandbox API key (created as Sandbox under API Keys) makes no real provider calls and costs nothing: model calls return canned answers, for testing. A call the balance cannot cover answers 402 `insufficient_quota`. Streaming is off: chat, responses and messages return the whole answer. Every model, search, OCR, speech, image and video call spends prepaid credits, and deletes, key revokes and rotations are permanent: those operations are marked destructive.
 examples:
   read:
     path: models.list
@@ -32,7 +32,7 @@ apiExamples:
   apiKeys.rotate:
     args: {"key_id": "f183f175-92ee-4666-80ce-c3b6fc662272"}
   apiKeys.update:
-    args: {"key_id": "f183f175-92ee-4666-80ce-c3b6fc662272", "name": "support-bot-production", "budget_alert_percent": 80}
+    args: {"key_id": "f183f175-92ee-4666-80ce-c3b6fc662272", "name": "support-bot-production", "guardrail_id": 4182}
   asyncJobs.create:
     args: {"model": "ocr/ocr_async/amazon", "input": {"file": "file-eden-rjmmhk6ay5gvff3o53ozjhr5bm"}}
   asyncJobs.delete:
@@ -50,7 +50,7 @@ apiExamples:
   audio.speak:
     args: {"model": "openai/tts-1", "input": "Your order shipped this morning and should arrive on Thursday.", "voice": "alloy"}
   audio.transcribe:
-    args: {"model": "openai/whisper-1", "file_url": "https://cdn.acme-support.dev/voicemail/2026-11-30-1042.mp3", "language": "en"}
+    args: {"model": "mistral/voxtral-mini-transcribe-latest", "file_url": "https://cdn.acme-support.dev/voicemail/2026-11-30-1042.mp3", "language": "en"}
   batches.cancel:
     args: {"batch_id": "6f1c2d3e-8a4b-4c5d-9e6f-7a8b9c0d1e2f"}
   batches.create:
@@ -186,17 +186,17 @@ apiExamples:
   permissions.list:
     args: {}
   rerank.create:
-    args: {"model": "cohere/rerank-v3.5", "query": "How long do refunds take?", "top_n": 2, "documents": ["Refunds are issued within 5 business days.", "Orders ship from our Lyon warehouse.", "Support is open Monday to Friday."]}
+    args: {"model": "vertex/semantic-ranker-default-004", "query": "How long do refunds take?", "top_n": 2, "documents": ["Refunds are issued within 5 business days.", "Orders ship from our Lyon warehouse.", "Support is open Monday to Friday."]}
   rerank.listModels:
     args: {}
   responses.create:
     args: {"model": "openai/gpt-4o-mini", "input": "Summarize this ticket in one sentence: the customer was charged twice for order 10482 and wants a refund."}
   responses.delete:
-    args: {"response_id": "resp_68f2c1a9b3e4d5f6a7b8c9d0e1f2a3b4c5d6e7f8"}
+    args: {"response_id": "resp_e345c53e7a22b68310916a1cb2c822b262c1d4a2a3185372dc67daf022c8f2e4326dc8b073f2ce77b033fec62aec5adf406058aa0e7fb7845d7d9bad5c21eda689bfd1c5df22d09f41711be13f7e02470e22499a3c6da4326aca9ad4bf4628c7b614381bad0b0aa2391464c9acb90162b38d9799222914a3d62e8f5e2340100fa7ad1c2b7d2b810eb3eca7964efc5dd5c15a0fcb1350e9ea3748"}
   responses.get:
-    args: {"response_id": "resp_68f2c1a9b3e4d5f6a7b8c9d0e1f2a3b4c5d6e7f8"}
+    args: {"response_id": "resp_e345c53e7a22b68310916a1cb2c822b262c1d4a2a3185372dc67daf022c8f2e4326dc8b073f2ce77b033fec62aec5adf406058aa0e7fb7845d7d9bad5c21eda689bfd1c5df22d09f41711be13f7e02470e22499a3c6da4326aca9ad4bf4628c7b614381bad0b0aa2391464c9acb90162b38d9799222914a3d62e8f5e2340100fa7ad1c2b7d2b810eb3eca7964efc5dd5c15a0fcb1350e9ea3748"}
   roles.create:
-    args: {"name": "Support lead", "description": "Reads usage and manages API keys", "permissions": ["org:read", "api_keys:manage"]}
+    args: {"name": "Support lead", "description": "Reads the organization and manages members", "permissions": ["org:read", "members:manage"]}
   roles.delete:
     args: {"role_id": 7}
   roles.get:
@@ -204,7 +204,7 @@ apiExamples:
   roles.list:
     args: {}
   roles.update:
-    args: {"role_id": 7, "name": "Support lead", "permissions": ["org:read", "api_keys:manage", "members:manage"]}
+    args: {"role_id": 7, "name": "Support lead", "permissions": ["org:read", "members:manage"]}
   routingPolicies.delete:
     args: {"name": "support-chat"}
   routingPolicies.get:
