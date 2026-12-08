@@ -44,7 +44,9 @@ export type ReadaiPluginOptions = {
 	 * sign-in server for every tenant: each region registers its own OAuth
 	 * client, and core builds the sign-in link and the code exchange from the
 	 * plugin's oauthConfig and one client per integration, so a per-tenant
-	 * region could not sign in. One plugin instance serves one region.
+	 * region could not sign in. One plugin instance serves one region; run one
+	 * Corsair instance per region, each with its own database (the integration
+	 * row holds the region's OAuth client).
 	 */
 	region?: ReadaiRegion;
 	/**
