@@ -13,7 +13,7 @@ pnpm add @corsair-dev/zohocampaigns
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `campaigns.clone` | `zohocampaigns.api.campaigns.clone` | `write` | Create a new draft from an existing campaign. |
-| `campaigns.create` | `zohocampaigns.api.campaigns.create` | `write` | Create a campaign draft with a sender and target audience. |
+| `campaigns.create` | `zohocampaigns.api.campaigns.create` | `write` | Create a campaign draft with a sender and target audience. Supply at least one mailing list in list_details or one segment in segments. |
 | `campaigns.delete` | `zohocampaigns.api.campaigns.delete` | `destructive` | Delete an existing campaign. |
 | `campaigns.get` | `zohocampaigns.api.campaigns.get` | `read` | Get the details and status of a campaign. |
 | `campaigns.list` | `zohocampaigns.api.campaigns.list` | `read` | List recent campaigns, optionally filtered by status. |

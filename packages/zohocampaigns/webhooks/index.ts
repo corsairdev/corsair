@@ -76,7 +76,7 @@ function event(kind: Kind): CorsairWebhook<ZohoCampaignsContext, Event, Event> {
 			getHeader(request.headers, eventHeader) === kind,
 		handler: async (ctx, request) => {
 			if (
-				!request.hubVerified &&
+				request.hubVerified !== true &&
 				!verifySecret(ctx.key, getHeader(request.headers, secretHeader))
 			) {
 				return {

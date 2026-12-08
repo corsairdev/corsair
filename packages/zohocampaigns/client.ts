@@ -43,6 +43,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type ZohoCampaignsCallContext = {
+	tenantId?: string;
 	key: string;
 	options: { region?: ZohoCampaignsRegion; authType?: 'oauth_2' | 'managed' };
 	keys?: ZohoCampaignsApiDomainKeys;
