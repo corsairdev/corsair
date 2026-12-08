@@ -296,7 +296,7 @@ describe('self-hosted Dify', () => {
 			resolveDifyBaseUrl({
 				key: KEY,
 				tenantId: 'tenant-acme',
-				options: { baseUrl: 'https://proxy.default-tenant.dev/v1' },
+				options: { baseUrl: 'https://dify.default-tenant.dev/v1' },
 				keys: stored('https://dify.acme-support.dev/v1/'),
 			}),
 		).resolves.toBe('https://dify.acme-support.dev/v1');
@@ -304,7 +304,7 @@ describe('self-hosted Dify', () => {
 			resolveDifyBaseUrl({
 				key: KEY,
 				tenantId: 'tenant-acme',
-				options: { baseUrl: 'https://proxy.default-tenant.dev/v1' },
+				options: { baseUrl: 'https://dify.default-tenant.dev/v1' },
 				keys: stored(null),
 			}),
 		).resolves.toBe(DIFY_API_BASE);

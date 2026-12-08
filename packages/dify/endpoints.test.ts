@@ -18,7 +18,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is a JSON string or a FormData.
 	body: unknown;
 };
 
@@ -113,8 +113,6 @@ describe('every operation', () => {
 			const output = resolveSchema(operation.output);
 			if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
-			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {
@@ -238,7 +236,7 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
-	it('uses the baseUrl option for a self-hosted Dify server or a proxy', async () => {
+	it('uses the baseUrl option for a self-hosted Dify server', async () => {
 		expect(baseUrlOf({ key: KEY, options: {} })).toBe(DIFY_API_BASE);
 		expect(
 			baseUrlOf({
@@ -277,10 +275,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = difyOperations.find(
-			(o) =>
-				o.response === 'json' &&
-				!o.emptyOk &&
-				resolveSchema(o.output).type === 'object',
+			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);
@@ -347,9 +342,14 @@ describe('errors', () => {
 			new File([new Uint8Array([1])], 'alice@example.test.pdf'),
 		);
 		const error = new ApiError(
-			{ method: 'POST', url: '/upload', formData: undefined, body: form },
 			{
-				url: `${DIFY_API_BASE}/upload`,
+				method: 'POST',
+				url: '/audio-to-text',
+				formData: undefined,
+				body: form,
+			},
+			{
+				url: `${DIFY_API_BASE}/audio-to-text`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad',

@@ -69,17 +69,9 @@ export type DifyRequest = {
 	// `unknown` because query values are validated scalars or lists.
 	query?: Record<string, unknown>;
 	headers?: Record<string, string>;
-	/** A JSON value, a multipart or URL-encoded form, or raw bytes. */
+	/** A JSON value or a multipart form. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/** The content type of a raw body. */
-	mediaType?: string;
-	/**
-	 * Path values the operation already encoded itself (a file path whose
-	 * slashes stay): sent as they are, while the route keeps its placeholder,
-	 * so error URLs never show them.
-	 */
-	rawPathValues?: Set<string>;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
@@ -91,7 +83,7 @@ export type DifyRequest = {
 	sensitive?: string[];
 };
 
-/** The API base: the plugin's `baseUrl` option (a self-hosted Dify server or a proxy), else Dify's own. */
+/** The API base: the plugin's `baseUrl` option (a self-hosted Dify server), else Dify's own. */
 export function baseUrlOf(ctx: DifyCallContext): string {
 	const configured =
 		(ctx.tenantId ?? 'default') === 'default'
@@ -109,7 +101,7 @@ export function baseUrlOf(ctx: DifyCallContext): string {
 			'Dify baseUrl cannot include credentials, a query or a fragment',
 		);
 	}
-	// The key travels in a header: plain http only to this machine (a local proxy).
+	// The key travels in a header: plain http only to this machine (a local Dify server).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
 		throw new Error(
@@ -142,19 +134,13 @@ export async function resolveDifyBaseUrl(
 	return baseUrlOf({ key: ctx.key, options: { baseUrl: stored } });
 }
 
-function configFor(
-	base: string,
-	key: string,
-	timeoutMs?: number,
-	rawPathValues?: Set<string>,
-) {
+function configFor(base: string, key: string, timeoutMs?: number) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		ENCODE_PATH: (value: string) =>
-			rawPathValues?.has(value) ? value : encodeDifyPathValue(value),
+		ENCODE_PATH: encodeDifyPathValue,
 		TIMEOUT: Math.ceil(timeoutMs ?? DIFY_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
@@ -175,17 +161,10 @@ export const DIFY_RATE_LIMIT_CONFIG: RateLimitConfig = {
 };
 
 function mediaTypeFor(options: DifyRequest): string | undefined {
-	if (options.mediaType) return options.mediaType;
 	const body = options.body;
 	if (body === undefined) return undefined;
 	if (typeof FormData !== 'undefined' && body instanceof FormData) {
 		return undefined;
-	}
-	if (
-		typeof URLSearchParams !== 'undefined' &&
-		body instanceof URLSearchParams
-	) {
-		return 'application/x-www-form-urlencoded';
 	}
 	return 'application/json';
 }
@@ -202,12 +181,7 @@ export async function makeDifyRequest(
 		throw new AuthMissingError('dify', 'api_key');
 	}
 	const base = await resolveDifyBaseUrl(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
+	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -363,7 +337,7 @@ type SentString = { text: string; wholeWord: boolean };
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * Any of them can be user data (a note, a name), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */

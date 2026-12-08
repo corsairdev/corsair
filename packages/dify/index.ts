@@ -29,9 +29,9 @@ export type DifyPluginOptions = {
 	/** A Dify API key, sent as a Bearer token. App endpoints take that app's API key (the app's API Access page); knowledge endpoints take a knowledge base API key (Knowledge > Service API). Connect one account per key when you need both. */
 	key?: string;
 	/**
-	 * Dify API base URL for the default tenant, such as a self-hosted server
-	 * (`https://dify.acme-support.dev/v1`) or a proxy. Other accounts use the
-	 * `base_url` stored with their key, else Dify Cloud.
+	 * Dify API base URL for the default tenant: a self-hosted Dify server
+	 * (`https://dify.acme-support.dev/v1`). Other accounts use the `base_url`
+	 * stored with their key, else Dify Cloud.
 	 */
 	baseUrl?: string;
 	hooks?: InternalDifyPlugin['hooks'];

@@ -178,21 +178,18 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 	return `dify-${what}${extension ? `.${extension}` : ''}`;
 }
 
-/** Marks a 2xx that came back without a body. */
-const EMPTY = Symbol('empty');
-
 /**
- * The body of a route the spec documents as JSON or no body at all, read as
- * bytes: nothing (or whitespace) is a bodiless success, anything else must
- * be JSON. A body that isn't is an error, never a made-up success.
+ * The body of a route the spec documents without one, read as bytes:
+ * nothing (or whitespace) and JSON both pass; anything else (a proxy page)
+ * is an error, never a made-up success.
  */
-// `unknown` because the value came from core's binary transport and is parsed by the output schema next.
-export function decodeMaybeEmpty(id: string, value: unknown): unknown {
-	if (!isBinaryResponse(value)) return value;
+// `unknown` because the value came from core's binary transport.
+export function checkEmptyBody(id: string, value: unknown): void {
+	if (!isBinaryResponse(value)) return;
 	const text = new TextDecoder().decode(value.bytes);
-	if (text.trim().length === 0) return EMPTY;
+	if (text.trim().length === 0) return;
 	try {
-		return JSON.parse(text);
+		JSON.parse(text);
 	} catch {
 		// The body itself stays out of the message: it can hold user data.
 		throw new Error(`Dify ${id} answered with a body that is not JSON`);
@@ -253,19 +250,6 @@ export function queryValue(value: unknown, join?: string): unknown {
 }
 
 /**
- * A path value that may hold slashes (`downloads/report.pdf`): each segment is
- * encoded on its own, so the slashes stay and nothing else can change the
- * route. Empty, `.` and `..` segments are refused.
- */
-export function encodeSlashPath(value: string): string {
-	const segments = value.replace(/^\/+/, '').split('/');
-	if (segments.some((part) => part === '' || part === '.' || part === '..')) {
-		throw new Error('Invalid Dify file path');
-	}
-	return segments.map(encodeURIComponent).join('/');
-}
-
-/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
@@ -318,27 +302,16 @@ export function createDifyOperation<Id extends DifyOperationId>(
 			}
 		}
 
-		// Slash-keeping values are encoded here, segment by segment, and sent
-		// as they are; the route keeps its placeholder for error URLs.
-		const rawPathValues = new Set<string>();
-		for (const field of fields) {
-			const value = pathParameters[field.wire];
-			if (!field.slashes || value === undefined) continue;
-			pathParameters[field.wire] = encodeSlashPath(value);
-			rawPathValues.add(pathParameters[field.wire] as string);
-		}
-
 		const request: DifyRequest = {
 			method: operation.method,
 			path: operation.path,
-			...(rawPathValues.size > 0 ? { rawPathValues } : {}),
 			pathParameters,
 			query,
 			headers,
-			// A route that may answer with no body is read as bytes: core turns
-			// both an empty body and JSON it can't decode into `undefined`, and
-			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
+			// A route documented without a body is read as bytes: core turns both
+			// an empty body and JSON it can't decode into `undefined`, and only
+			// the second is an error.
+			...(operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
@@ -370,26 +343,21 @@ export function createDifyOperation<Id extends DifyOperationId>(
 				filename: fileNameFor(id, binary.contentType),
 			});
 		} else if (operation.response === 'empty') {
-			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: JSON is fine, but bytes that aren't JSON point at
-			// something other than Dify (a proxy page) and throw instead of
-			// counting as a success.
-			decodeMaybeEmpty(id, await makeDifyRequest(ctx, request));
+			// The spec documents no body, so the 2xx status is the answer; a body
+			// that is neither empty nor JSON throws instead of counting as one.
+			checkEmptyBody(id, await makeDifyRequest(ctx, request));
 			response = { success: true };
 		} else {
-			let result = await makeDifyRequest(ctx, request);
+			const result = await makeDifyRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Dify answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
 				throw new Error(`Dify ${id} answered with an HTML page, not JSON`);
 			}
-			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
-			}
 			if (result === undefined) {
 				throw new Error(`Dify ${id} answered without a valid JSON body`);
 			}
-			response = result === EMPTY ? { success: true } : result;
+			response = result;
 		}
 
 		// The output schema is built from the documented response; a body that
