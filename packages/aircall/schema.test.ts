@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { aircallEndpointMeta } from './endpoints/catalog';
 import {
 	AircallManifestSchema,
@@ -115,7 +116,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getAircallInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [

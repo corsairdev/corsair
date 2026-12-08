@@ -346,7 +346,7 @@ export const aircallEndpointMeta = {
 		description: 'Company information can be retrieved with this GET request.',
 	},
 	'configuration.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create or update the number configuration to allow a number to use the Send Message Skipping Aircall Inbox or Send WhatsApp Message Skipping Aircall Inbox endpoints.',
 	},
@@ -357,7 +357,7 @@ export const aircallEndpointMeta = {
 			'Delete configuration associated to a number Numbers for Aircall Messaging public api.',
 	},
 	'configuration.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Fetch settings associated to a number Numbers and their information for Aircall Messaging public api.',
 	},
@@ -625,7 +625,7 @@ export const aircallEndpointMeta = {
 			'Delete the voicemail of a specific Call . It can take up to 1 minute to delete a call voicemail from our servers.',
 	},
 	'webhooks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Webhook creation can be done either from the Aircall Dashboard or via the Public API. Webhook have a list of events attached to it, linked to Calls , Users , Contacts and/or Numbers .',
 	},
@@ -636,16 +636,16 @@ export const aircallEndpointMeta = {
 			'Webhook objects can be deleted either from the Aircall Dashboard or via the Public API. Aircall will stop sending events and configuration of the Webhook will be lost.',
 	},
 	'webhooks.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Retrieve details of a specific Webhook.',
 	},
 	'webhooks.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Fetch all Webhooks associated to a company and their information.',
 	},
 	'webhooks.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Webhook objects can be updated either from the Aircall Dashboard or via the Public API.',
 	},

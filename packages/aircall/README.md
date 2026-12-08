@@ -36,9 +36,9 @@ pnpm add @corsair-dev/aircall
 | `calls.transfer` | `aircall.api.calls.transfer` | `destructive` | Calls can be transferred to another User , Team or phone number. |
 | `calls.unarchive` | `aircall.api.calls.unarchive` | `write` | Sets the archived attribute of a Call to false . |
 | `company.get` | `aircall.api.company.get` | `read` | Company information can be retrieved with this GET request. |
-| `configuration.create` | `aircall.api.configuration.create` | `write` | Create or update the number configuration to allow a number to use the Send Message Skipping Aircall Inbox or Send WhatsApp Message Skipping Aircall Inbox endpoints. |
+| `configuration.create` | `aircall.api.configuration.create` | `destructive` | Create or update the number configuration to allow a number to use the Send Message Skipping Aircall Inbox or Send WhatsApp Message Skipping Aircall Inbox endpoints. |
 | `configuration.deleteMany` | `aircall.api.configuration.deleteMany` | `destructive` | Delete configuration associated to a number Numbers for Aircall Messaging public api. |
-| `configuration.list` | `aircall.api.configuration.list` | `read` | Fetch settings associated to a number Numbers and their information for Aircall Messaging public api. |
+| `configuration.list` | `aircall.api.configuration.list` | `destructive` | Fetch settings associated to a number Numbers and their information for Aircall Messaging public api. |
 | `connection.ping` | `aircall.api.connection.ping` | `read` | Verify the Aircall API credential |
 | `contacts.create` | `aircall.api.contacts.create` | `write` | Contacts created via Aircall Public API will be automatically shared across the company. |
 | `contacts.delete` | `aircall.api.contacts.delete` | `destructive` | Delete a contact from the Company. |
@@ -93,11 +93,11 @@ pnpm add @corsair-dev/aircall
 | `users.listNumbers` | `aircall.api.users.listNumbers` | `read` | Fetch all Numbers associated to a specific User V2 . |
 | `users.update` | `aircall.api.users.update` | `write` | Some fields can be updated via the Public API. For instance, a User V2's availability status could be automatically updated based on information from their calendar or a workforce management tool. |
 | `voicemail.deleteMany` | `aircall.api.voicemail.deleteMany` | `destructive` | Delete the voicemail of a specific Call . It can take up to 1 minute to delete a call voicemail from our servers. |
-| `webhooks.create` | `aircall.api.webhooks.create` | `write` | Webhook creation can be done either from the Aircall Dashboard or via the Public API. Webhook have a list of events attached to it, linked to Calls , Users , Contacts and/or Numbers . |
+| `webhooks.create` | `aircall.api.webhooks.create` | `destructive` | Webhook creation can be done either from the Aircall Dashboard or via the Public API. Webhook have a list of events attached to it, linked to Calls , Users , Contacts and/or Numbers . |
 | `webhooks.delete` | `aircall.api.webhooks.delete` | `destructive` | Webhook objects can be deleted either from the Aircall Dashboard or via the Public API. Aircall will stop sending events and configuration of the Webhook will be lost. |
-| `webhooks.get` | `aircall.api.webhooks.get` | `read` | Retrieve details of a specific Webhook. |
-| `webhooks.list` | `aircall.api.webhooks.list` | `read` | Fetch all Webhooks associated to a company and their information. |
-| `webhooks.update` | `aircall.api.webhooks.update` | `write` | Webhook objects can be updated either from the Aircall Dashboard or via the Public API. |
+| `webhooks.get` | `aircall.api.webhooks.get` | `destructive` | Retrieve details of a specific Webhook. |
+| `webhooks.list` | `aircall.api.webhooks.list` | `destructive` | Fetch all Webhooks associated to a company and their information. |
+| `webhooks.update` | `aircall.api.webhooks.update` | `destructive` | Webhook objects can be updated either from the Aircall Dashboard or via the Public API. |
 
 ## Auth
 
