@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
+import { createSmartsheetOperation } from './endpoints';
 import type { SmartsheetContext } from './index';
 import { smartsheet } from './index';
 import {
@@ -235,23 +236,50 @@ describe('matching', () => {
 describe('several webhooks per tenant', () => {
 	// Two sheets, two webhooks, two secrets. The secrets come from
 	// GET /webhooks/{webhookId} (the Webhook object carries `sharedSecret`).
-	const secrets: Record<string, string> = {
+	const SECRETS: Record<string, string> = {
 		'8444254503626628': '216ejjzdnq17mq1q8xs7d4hu8b',
 		'1234567890123456': 'a7c1d2b49f3e8d6c5b4a3f2e1d',
 	};
+	// The secret Smartsheet holds now; a test may rotate it.
+	let secrets: Record<string, string> = {};
 	let calls: Array<{ url: string; auth: string | null }> = [];
+	// A status every GET answers with, for lookups that fail.
+	let failWith: number | undefined;
 
 	beforeEach(() => {
 		clearSmartsheetWebhookSecrets();
+		secrets = { ...SECRETS };
 		calls = [];
+		failWith = undefined;
 		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 			const url = String(input);
-			calls.push({
-				url,
-				auth: new Headers(init?.headers).get('authorization'),
-			});
+			const auth = new Headers(init?.headers).get('authorization');
+			calls.push({ url, auth });
+			const reset = /\/webhooks\/(\d+)\/resetSharedSecret$/.exec(url)?.[1];
+			if (reset && init?.method === 'POST') {
+				secrets[reset] = 'rotated0secret0value0000001';
+				return new Response(
+					JSON.stringify({
+						message: 'SUCCESS',
+						resultCode: 0,
+						result: { sharedSecret: secrets[reset] },
+					}),
+					{ status: 200, headers: { 'content-type': 'application/json' } },
+				);
+			}
+			if (failWith) {
+				return new Response(
+					JSON.stringify({ errorCode: 4001, message: 'Service unavailable' }),
+					{
+						status: failWith,
+						headers: { 'content-type': 'application/json' },
+					},
+				);
+			}
 			const id = /\/webhooks\/(\d+)$/.exec(url)?.[1] ?? '';
-			const secret = secrets[id];
+			// Another account's token can't read these webhooks.
+			const secret =
+				auth === 'Bearer other-account-token' ? undefined : secrets[id];
 			return secret
 				? new Response(
 						JSON.stringify({
@@ -286,9 +314,13 @@ describe('several webhooks per tenant', () => {
 		);
 	}
 
-	function deliverWithToken(body: string, secret: string) {
+	function deliverWithToken(
+		body: string,
+		secret: string,
+		key = 'ss-token-123',
+	) {
 		return processWebhook(
-			createCorsair({ plugins: [smartsheet({ key: 'ss-token-123' })] }),
+			createCorsair({ plugins: [smartsheet({ key })] }),
 			{
 				'content-type': 'application/json',
 				'smartsheet-hmac-sha256': sign(body, secret),
@@ -347,13 +379,15 @@ describe('several webhooks per tenant', () => {
 	});
 
 	it('looks up at most 10 unknown webhook ids a minute per tenant', async () => {
-		// Forged callbacks naming random webhook ids, each a different id.
+		// Forged callbacks naming random webhook ids, each a different id. Past
+		// the cap a delivery is answered 503, which Smartsheet retries, so a
+		// genuine callback for a new webhook is delayed, not lost.
 		for (let i = 0; i < 12; i++) {
 			const forged = callbackFor(String(5000000000000000 + i));
 			const result = await deliverWithToken(forged, 'anything');
 			expect(result.response).toMatchObject({
 				success: false,
-				statusCode: 401,
+				statusCode: i < 10 ? 401 : 503,
 			});
 		}
 		expect(calls).toHaveLength(10);
@@ -397,5 +431,147 @@ describe('several webhooks per tenant', () => {
 				auth: 'Bearer acme-token',
 			},
 		]);
+	});
+
+	it('reads the secret again at once when the cached one fails (a reset elsewhere)', async () => {
+		const first = callbackFor('8444254503626628');
+		await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b');
+		// Reset in Smartsheet itself: the next callback is signed with the new secret.
+		secrets['8444254503626628'] = 'new0secret0from0the0app0000';
+		expect(
+			(await deliverWithToken(first, 'new0secret0from0the0app0000')).response,
+		).toMatchObject({ success: true });
+		expect(calls).toHaveLength(2);
+	});
+
+	it('stops accepting the old secret once webhooks.resetSharedSecret succeeds', async () => {
+		const first = callbackFor('8444254503626628');
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toMatchObject({ success: true });
+		const reset = createSmartsheetOperation('webhooks.resetSharedSecret');
+		const result = await reset(
+			{
+				key: 'ss-token-123',
+				options: {},
+				keys: { get_region: () => Promise.resolve(null) },
+				db: {},
+				endpoints: {},
+				$getAccountId: () => Promise.resolve('test-account'),
+				// `unknown` because a test context fills only the fields endpoints read.
+			} as unknown as SmartsheetContext,
+			{ webhookId: 8444254503626628 },
+		);
+		expect(result).toMatchObject({
+			result: { sharedSecret: 'rotated0secret0value0000001' },
+		});
+		// The old secret no longer verifies (the new one is read, and refuses it).
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toMatchObject({ success: false, statusCode: 401 });
+		expect(
+			(await deliverWithToken(first, 'rotated0secret0value0000001')).response,
+		).toMatchObject({ success: true });
+		expect(calls.map((call) => call.url)).toEqual([
+			'https://api.smartsheet.com/2.0/webhooks/8444254503626628',
+			'https://api.smartsheet.com/2.0/webhooks/8444254503626628/resetSharedSecret',
+			'https://api.smartsheet.com/2.0/webhooks/8444254503626628',
+		]);
+	});
+
+	it("keeps each account's secrets apart in one process", async () => {
+		const first = callbackFor('8444254503626628');
+		// The account that owns the webhook reads and caches its secret.
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toMatchObject({ success: true });
+		// Another plugin instance on the default tenant, another token: its own
+		// lookup is refused, so the same signed callback is refused there.
+		expect(
+			(
+				await deliverWithToken(
+					first,
+					'216ejjzdnq17mq1q8xs7d4hu8b',
+					'other-account-token',
+				)
+			).response,
+		).toMatchObject({ success: false, statusCode: 401 });
+		// That refusal is not cached for the owning account.
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toMatchObject({ success: true });
+		expect(calls.map((call) => call.auth)).toEqual([
+			'Bearer ss-token-123',
+			'Bearer other-account-token',
+		]);
+	});
+
+	it('never verifies with an expired secret once the lookups are used up', async () => {
+		const start = Date.now();
+		const now = jest.spyOn(Date, 'now').mockReturnValue(start);
+		const first = callbackFor('8444254503626628');
+		await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b');
+		// Six minutes later (the secret is cached for five), with the tenant's
+		// lookups used up by other webhook ids.
+		now.mockReturnValue(start + 6 * 60_000);
+		for (let i = 0; i < 10; i++) {
+			await deliverWithToken(callbackFor(String(7000000000000000 + i)), 'x');
+		}
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toEqual({
+			success: false,
+			statusCode: 503,
+			error: 'Could not read the webhook secret; retry later',
+		});
+		// A minute on, the secret is read again and the retried callback verifies.
+		now.mockReturnValue(start + 7 * 60_000 + 1);
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toMatchObject({ success: true });
+		expect(calls).toHaveLength(12);
+	});
+
+	it('answers 503 (retried by Smartsheet) when the secret lookup fails', async () => {
+		for (const status of [429, 500, 503]) {
+			clearSmartsheetWebhookSecrets();
+			failWith = status;
+			const result = await deliverWithToken(
+				callbackFor('8444254503626628'),
+				'216ejjzdnq17mq1q8xs7d4hu8b',
+			);
+			expect(result.response).toEqual({
+				success: false,
+				statusCode: 503,
+				error: 'Could not read the webhook secret; retry later',
+			});
+		}
+	});
+
+	it('keeps every digit of an id past 2^53', async () => {
+		const body = callbackFor('8444254503626628').replace(
+			'"id":7670198317672324',
+			'"id":9007199254740993',
+		);
+		const ctx = {
+			key: '',
+			options: { key: 'ss-token-123' },
+			// `unknown` because a test context fills only the fields the handler reads.
+		} as unknown as SmartsheetContext;
+		const result = await smartsheetWebhooksNested.sheet.events.handler(ctx, {
+			payload: JSON.parse(body),
+			rawBody: body,
+			headers: {
+				'smartsheet-hmac-sha256': sign(body, '216ejjzdnq17mq1q8xs7d4hu8b'),
+			},
+		});
+		// The handler's data (what `after` hooks get) has the id as a digit
+		// string, which the id schemas take, not rounded to ...992.
+		expect(result).toMatchObject({ success: true });
+		const text = JSON.stringify(result);
+		expect(text).toContain('"id":"9007199254740993"');
+		expect(text).not.toContain('9007199254740992');
+		// Ids that fit in a number stay numbers.
+		expect(text).toContain('"id":4583173393803140');
 	});
 });

@@ -6,15 +6,15 @@ description: "Read and update Smartsheet sheets, rows, columns, reports, dashboa
 
 Use **Smartsheet** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Create an API access token in Smartsheet under **Account &gt; Personal settings &gt; API Access** (or use an OAuth access token from your own Smartsheet app) and set it as `key`, or store it as the account's `api_key`. The token has the permissions of the Smartsheet user who made it.
+Create an API access token in Smartsheet under **Account &gt; Personal settings &gt; API Access** (or use an OAuth access token from your own Smartsheet app). The token has the permissions of the Smartsheet user who made it. Set it as the factory `key` for the default tenant. A tenant made with `withTenant` never uses the factory `key`: store its token on its account as `api_key`.
 
-Smartsheet runs separate regions. Accounts on smartsheet.eu or smartsheet.au set `region` to `eu` or `au` (stored on the account as `region`); the default is `us` (api.smartsheet.com).
+Smartsheet runs separate regions. Accounts on smartsheet.eu or smartsheet.au use `eu` or `au`: the factory `region` option for the default tenant, the account's stored `region` for any other tenant. The default is `us` (api.smartsheet.com).
 
 Most lists take `page` and `pageSize` (or `includeAll: true`). Dashboards, workspaces, folder and workspace children, shares, report scope and columns, and user plans take `maxItems` and pass the returned `lastKey` back for the next page. `events.list` pages with `streamPosition` and `moreAvailable`.
 
 Smartsheet allows 300 requests per minute per API token; posting a file attachment or reading cell history counts as 10 (30 per minute). A 429 (errorCode 4003) is returned at once rather than retried, because Smartsheet asks callers to wait at least 60 seconds before retrying.
 
-Webhooks: create one per sheet with `webhooks.create`, then enable it with `webhooks.update` (`enabled: true`). Each webhook has its own `sharedSecret`: the plugin looks it up by the callback's `webhookId` with the tenant's own token and caches it for five minutes (`webhookSecret` or a stored `webhook_signature` is tried first). A delivery whose URL names no tenant goes to the account whose `webhook_id` matches; a tenant with several webhooks adds `?tenantId=<tenant>` to each callbackUrl. Smartsheet sends a verification challenge, which the plugin answers, and signs each callback with HMAC-SHA256 of the body. Callbacks are "skinny": they name the changed objects; read the sheet for the data.
+Webhooks: create one per sheet with `webhooks.create`, then enable it with `webhooks.update` (`enabled: true`). Each webhook has its own `sharedSecret`: the plugin looks it up by the callback's `webhookId` with the tenant's own token and caches it for five minutes per token (`webhookSecret` or a stored `webhook_signature` is tried first). A secret that fails is read again at once, and `webhooks.resetSharedSecret` drops the cached one. For a tenant other than the default, add `?tenantId=<tenant>` to each webhook's callbackUrl: creating a webhook doesn't store its id on the account, so a delivery whose URL names no tenant is handled by the default tenant (or by the account whose stored `webhook_id` is that webhook's id, for an account with one webhook). When the secret can't be read (a Smartsheet error, or more than 10 lookups a minute for one tenant), the callback is answered 503, which Smartsheet retries. Smartsheet sends a verification challenge, which the plugin answers, and signs each callback with HMAC-SHA256 of the body. Callbacks are "skinny": they name the changed objects; read the sheet for the data.
 
 **What you get:**
 

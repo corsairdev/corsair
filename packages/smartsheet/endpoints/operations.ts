@@ -5,6 +5,7 @@ import { resolveFileInput } from 'corsair/http';
 import type { SmartsheetRequest } from '../client';
 import { makeSmartsheetRequest, SMARTSHEET_UPLOAD_MAX_BYTES } from '../client';
 import type { SmartsheetContext } from '../index';
+import { forgetSmartsheetWebhookSecret } from '../webhooks';
 import type { SmartsheetOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -230,6 +231,10 @@ export function createSmartsheetOperation<Id extends SmartsheetOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		const response: unknown = await makeSmartsheetRequest(ctx, request);
+		// The old secret stops verifying callbacks as soon as the reset succeeds.
+		if (id === 'webhooks.resetSharedSecret' && pathParameters.webhookId) {
+			forgetSmartsheetWebhookSecret(pathParameters.webhookId);
+		}
 		// Core hands back a non-JSON body as a string; an HTML page there is a
 		// proxy or login page, never a Smartsheet answer.
 		if (

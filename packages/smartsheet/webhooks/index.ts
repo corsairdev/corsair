@@ -89,11 +89,23 @@ const VerificationAnswerSchema = z.object({
 	smartsheetHookResponse: z.string(),
 });
 
+/**
+ * Parses a callback body. Smartsheet ids are 64-bit integers sent as JSON
+ * numbers, so one past 2^53 is read as its decimal string (the id schemas take
+ * digit strings) rather than a rounded number. Callbacks hold ids, types,
+ * timestamps and emails, no free text, so such a number only ever follows a
+ * key's colon.
+ */
 // `unknown` because a webhook body is untrusted text or JSON until parsed.
 function parseBody(value: unknown): unknown {
 	if (typeof value !== 'string') return value;
+	const exact = value.replace(
+		/("\s*:\s*)(-?\d{16,})(?=\s*[,}\]])/g,
+		(whole, lead: string, digits: string) =>
+			Number.isSafeInteger(Number(digits)) ? whole : `${lead}"${digits}"`,
+	);
 	try {
-		return JSON.parse(value);
+		return JSON.parse(exact);
 	} catch {
 		return undefined;
 	}
@@ -141,8 +153,6 @@ function webhookIdOf(raw: unknown): string | undefined {
 const SECRET_TTL_MS = 5 * 60_000;
 /** A webhook id the account can't read is not asked for again this long. */
 const MISSING_TTL_MS = 60_000;
-/** A cached secret that fails is read again at most this often. */
-const REFRESH_AFTER_MS = 30_000;
 const MAX_CACHED = 1_000;
 /**
  * Secret lookups (API calls) per tenant per minute. A callback names any
@@ -153,14 +163,39 @@ const MAX_CACHED = 1_000;
 const MAX_LOOKUPS_PER_MINUTE = 10;
 const LOOKUP_WINDOW_MS = 60_000;
 
-type CachedSecret = { secret?: string; fetchedAt: number };
+type CachedSecret = { secret?: string; fetchedAt: number; webhookId: string };
+/**
+ * Keyed by the account's API token and the webhook id, so two accounts in one
+ * process (two plugin instances on the default tenant) never share a secret.
+ */
 const secretCache = new Map<string, CachedSecret>();
 const lookupTimes = new Map<string, number[]>();
+
+/** Sets a value, dropping the oldest entries past MAX_CACHED (never all of them). */
+function remember<V>(map: Map<string, V>, key: string, value: V): void {
+	map.delete(key);
+	while (map.size >= MAX_CACHED) {
+		const oldest = map.keys().next();
+		if (oldest.done) break;
+		map.delete(oldest.value);
+	}
+	map.set(key, value);
+}
 
 /** Drops every looked-up webhook secret and lookup count (tests). */
 export function clearSmartsheetWebhookSecrets(): void {
 	secretCache.clear();
 	lookupTimes.clear();
+}
+
+/**
+ * Forgets the cached secret of a webhook, for every account: after
+ * `webhooks.resetSharedSecret` the old secret must stop verifying at once.
+ */
+export function forgetSmartsheetWebhookSecret(webhookId: string): void {
+	for (const [key, entry] of secretCache) {
+		if (entry.webhookId === webhookId) secretCache.delete(key);
+	}
 }
 
 /** Counts one lookup for the tenant; false when it has used its minute's lookups. */
@@ -171,8 +206,7 @@ function takeLookup(tenant: string): boolean {
 	);
 	const allowed = recent.length < MAX_LOOKUPS_PER_MINUTE;
 	if (allowed) recent.push(now);
-	if (lookupTimes.size >= MAX_CACHED) lookupTimes.clear();
-	lookupTimes.set(tenant, recent);
+	remember(lookupTimes, tenant, recent);
 	return allowed;
 }
 
@@ -193,26 +227,30 @@ async function apiTokenOf(ctx: SmartsheetContext): Promise<string | undefined> {
 /**
  * The `sharedSecret` of the webhook a callback names, from
  * `GET /webhooks/{webhookId}` with the tenant's own token (so a tenant only
- * ever reads its own webhooks), cached per tenant and webhook. `refresh` reads
- * it again (after `webhooks.resetSharedSecret`), at most every 30 seconds.
+ * ever reads its own webhooks), cached per token and webhook. `refresh` reads
+ * it again (the cached one failed: the secret may have been reset). Reads
+ * count against the tenant's lookups; past them only an unexpired cached
+ * secret is used, and a callback that needs a read is answered 503 (thrown
+ * here), which Smartsheet retries. `fetched` says whether this call read it
+ * from Smartsheet. A 429 or 5xx from the lookup is thrown as well.
  */
 async function secretFor(
 	ctx: SmartsheetContext,
 	webhookId: string,
 	refresh: boolean,
-): Promise<string | undefined> {
-	const tenant = ctx.tenantId ?? 'default';
-	const cacheKey = `${tenant}:${webhookId}`;
+): Promise<{ secret?: string; fetched: boolean }> {
+	const token = await apiTokenOf(ctx);
+	if (!token) return { fetched: false };
+	const cacheKey = JSON.stringify([token, webhookId]);
 	const cached = secretCache.get(cacheKey);
 	const age = cached ? Date.now() - cached.fetchedAt : Number.POSITIVE_INFINITY;
-	const fresh = cached?.secret ? age < SECRET_TTL_MS : age < MISSING_TTL_MS;
-	if (cached && fresh && !(refresh && age >= REFRESH_AFTER_MS)) {
-		return cached.secret;
+	const fresh =
+		cached !== undefined &&
+		(cached.secret ? age < SECRET_TTL_MS : age < MISSING_TTL_MS);
+	if (fresh && !refresh) return { secret: cached.secret, fetched: false };
+	if (!takeLookup(ctx.tenantId ?? 'default')) {
+		throw new Error('Smartsheet webhook secret lookups are used up for now');
 	}
-	const token = await apiTokenOf(ctx);
-	if (!token) return undefined;
-	// Over the tenant's lookups for this minute: answer from the cache only.
-	if (!takeLookup(tenant)) return cached?.secret;
 	let secret: string | undefined;
 	try {
 		// `unknown` fields because the body is untrusted provider JSON, narrowed below.
@@ -230,14 +268,12 @@ async function secretFor(
 				: undefined;
 	} catch (error) {
 		// Not this account's webhook (or gone): refuse, and remember for a minute.
-		// Anything else (a 429, a 5xx) fails the delivery so Smartsheet retries it.
 		if (!(error instanceof ApiError) || ![403, 404].includes(error.status)) {
 			throw error;
 		}
 	}
-	if (secretCache.size >= MAX_CACHED) secretCache.clear();
-	secretCache.set(cacheKey, { secret, fetchedAt: Date.now() });
-	return secret;
+	remember(secretCache, cacheKey, { secret, fetchedAt: Date.now(), webhookId });
+	return { secret, fetched: true };
 }
 
 /**
@@ -254,13 +290,18 @@ async function verifiedFor(
 	if (!signature || !/^[0-9a-f]{64}$/i.test(signature)) return false;
 	const webhookId = webhookIdOf(request.rawBody ?? request.payload);
 	if (!webhookId) return false;
-	const secret = await secretFor(ctx, webhookId, false);
-	if (secret && verifySmartsheetSignature(request, secret)) return true;
+	const first = await secretFor(ctx, webhookId, false);
+	if (first.secret && verifySmartsheetSignature(request, first.secret)) {
+		return true;
+	}
+	// A secret read just now is current, and a webhook the account can't read
+	// stays refused for a minute; only a cached secret may predate a reset.
+	if (first.fetched || first.secret === undefined) return false;
 	const again = await secretFor(ctx, webhookId, true);
 	return (
-		again !== undefined &&
-		again !== secret &&
-		verifySmartsheetSignature(request, again)
+		again.secret !== undefined &&
+		again.secret !== first.secret &&
+		verifySmartsheetSignature(request, again.secret)
 	);
 }
 
@@ -271,12 +312,28 @@ function signedCallback<T extends z.ZodType>(
 		match: (request) => schema.safeParse(parseBody(request.body)).success,
 		handler: async (ctx, request) => {
 			// Hub checked the signature before delivering (rule: hubVerified).
-			if (request.hubVerified !== true && !(await verifiedFor(ctx, request))) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid Smartsheet-Hmac-SHA256 signature',
-				};
+			if (request.hubVerified !== true) {
+				let verified: boolean;
+				try {
+					verified = await verifiedFor(ctx, request);
+				} catch {
+					// A 429 or 5xx reading the webhook's secret, or the tenant's
+					// lookups used up. Smartsheet retries a 503 for sheet and plan
+					// webhooks; a plan webhook answered 500 or 401 is disabled
+					// (guides/webhooks/webhook-callbacks), so the delivery gets 503.
+					return {
+						success: false,
+						statusCode: 503,
+						error: 'Could not read the webhook secret; retry later',
+					};
+				}
+				if (!verified) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid Smartsheet-Hmac-SHA256 signature',
+					};
+				}
 			}
 			const parsed = schema.safeParse(
 				parseBody(request.rawBody ?? request.payload),
