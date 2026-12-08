@@ -439,6 +439,7 @@ export const BaseProviders = [
 	'gumroad',
 	'habitica',
 	'hackernews',
+	'halopsa',
 	'handwrytten',
 	'happyscribe',
 	'harvest',
@@ -1457,6 +1458,7 @@ export const ProviderDisplayNames = {
 	gumroad: 'Gumroad',
 	habitica: 'Habitica',
 	hackernews: 'Hacker News',
+	halopsa: 'HaloPSA',
 	handwrytten: 'Handwrytten',
 	happyscribe: 'Happy Scribe',
 	harvest: 'Harvest',
@@ -2482,6 +2484,7 @@ export type AllProviders =
 	| 'gumroad'
 	| 'habitica'
 	| 'hackernews'
+	| 'halopsa'
 	| 'handwrytten'
 	| 'happyscribe'
 	| 'harvest'
