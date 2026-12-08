@@ -468,6 +468,9 @@ export function createTheirstackOperation<Id extends TheirstackOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			if (result === undefined) {
+				throw new Error(`Theirstack ${id} answered without a valid JSON body`);
+			}
 			response = result === EMPTY ? { success: true } : result;
 		}
 

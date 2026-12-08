@@ -123,31 +123,37 @@ Build a deep link into the TheirStack app for a given resource and return it as 
 **Risk:** `read`
 
 ```ts
-await corsair.theirstack.api.appUrls.generate({ type: 'company_list' });
+await corsair.theirstack.api.appUrls.generate({ type: 'company_list', list_id: 1 });
 ```
 
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `type` | `company_list \| job_search \| company_search \| saved_search \| webhook` | Yes | — |
-| `list_id` | `number` | No | ID of the company list to open |
-| `filters` | `object` | No | — |
-| `saved_search_id` | `number` | No | ID of the saved search to open |
-| `search_type` | `jobs \| companies` | No | Whether the saved search is a jobs or a companies search |
-| `webhook_id` | `number` | No | ID of the webhook to open |
+**Input:** `object`
 
 <AccordionGroup>
-<Accordion title="filters full type">
+<Accordion title="Input full type">
 
 ```ts
 {
+  type: company_list,
+  list_id: number
 } | {
+  type: job_search,
+  filters?: {
+  }
+} | {
+  type: company_search,
+  filters?: {
+  }
+} | {
+  type: saved_search,
+  saved_search_id: number,
+  search_type: jobs | companies
+} | {
+  type: webhook,
+  webhook_id: number
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 **Output**
@@ -393,12 +399,12 @@ await corsair.theirstack.api.companies.count({});
   job_keyword_slug_not?: string[],
   job_location_pattern_or?: string[],
   job_location_pattern_not?: string[],
-  job_location_or?: {
+  job_location_or?: (number | {
     id?: number | null
-  }[],
-  job_location_not?: {
+  })[],
+  job_location_not?: (number | {
     id?: number | null
-  }[],
+  })[],
   url_domain_or?: string[],
   url_domain_not?: string[],
   scraper_name_pattern_or?: string[],
@@ -819,12 +825,12 @@ await corsair.theirstack.api.companies.search({});
   job_keyword_slug_not?: string[],
   job_location_pattern_or?: string[],
   job_location_pattern_not?: string[],
-  job_location_or?: {
+  job_location_or?: (number | {
     id?: number | null
-  }[],
-  job_location_not?: {
+  })[],
+  job_location_not?: (number | {
     id?: number | null
-  }[],
+  })[],
   url_domain_or?: string[],
   url_domain_not?: string[],
   scraper_name_pattern_or?: string[],
@@ -1799,7 +1805,7 @@ Count the jobs that match a search, and the companies they belong to, without re
 **Risk:** `read`
 
 ```ts
-await corsair.theirstack.api.jobs.count({});
+await corsair.theirstack.api.jobs.count({ posted_at_max_age_days: 7 });
 ```
 
 **Input**
@@ -1959,18 +1965,18 @@ await corsair.theirstack.api.jobs.count({});
 <Accordion title="job_location_or full type">
 
 ```ts
-{
+(number | {
   id?: number | null
-}[]
+})[]
 ```
 </Accordion>
 
 <Accordion title="job_location_not full type">
 
 ```ts
-{
+(number | {
   id?: number | null
-}[]
+})[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -1999,6 +2005,7 @@ Search and filter job postings collected from company career sites and job board
 ```ts
 await corsair.theirstack.api.jobs.search({
 	job_title_or: ['Software Engineer'],
+	posted_at_max_age_days: 7,
 	page: 0,
 	limit: 2,
 });
@@ -2161,18 +2168,18 @@ await corsair.theirstack.api.jobs.search({
 <Accordion title="job_location_or full type">
 
 ```ts
-{
+(number | {
   id?: number | null
-}[]
+})[]
 ```
 </Accordion>
 
 <Accordion title="job_location_not full type">
 
 ```ts
-{
+(number | {
   id?: number | null
-}[]
+})[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -2879,12 +2886,12 @@ await corsair.theirstack.api.savedSearches.create({
     job_keyword_slug_not?: string[],
     job_location_pattern_or?: string[],
     job_location_pattern_not?: string[],
-    job_location_or?: {
+    job_location_or?: (number | {
       id?: number | null
-    }[],
-    job_location_not?: {
+    })[],
+    job_location_not?: (number | {
       id?: number | null
-    }[],
+    })[],
     url_domain_or?: string[],
     url_domain_not?: string[],
     scraper_name_pattern_or?: string[],
@@ -2972,12 +2979,12 @@ await corsair.theirstack.api.savedSearches.create({
   job_keyword_slug_not?: string[],
   job_location_pattern_or?: string[],
   job_location_pattern_not?: string[],
-  job_location_or?: {
+  job_location_or?: (number | {
     id?: number | null
-  }[],
-  job_location_not?: {
+  })[],
+  job_location_not?: (number | {
     id?: number | null
-  }[],
+  })[],
   url_domain_or?: string[],
   url_domain_not?: string[],
   scraper_name_pattern_or?: string[],
@@ -4119,7 +4126,7 @@ Change a saved search's name, filters, type or email alert. Only the fields you 
 **Risk:** `write`
 
 ```ts
-await corsair.theirstack.api.savedSearches.update({ search_id: 1 });
+await corsair.theirstack.api.savedSearches.update({ search_id: 1, name: 'Engineering hiring' });
 ```
 
 **Input**
@@ -4258,12 +4265,12 @@ await corsair.theirstack.api.savedSearches.update({ search_id: 1 });
     job_keyword_slug_not?: string[],
     job_location_pattern_or?: string[],
     job_location_pattern_not?: string[],
-    job_location_or?: {
+    job_location_or?: (number | {
       id?: number | null
-    }[],
-    job_location_not?: {
+    })[],
+    job_location_not?: (number | {
       id?: number | null
-    }[],
+    })[],
     url_domain_or?: string[],
     url_domain_not?: string[],
     scraper_name_pattern_or?: string[],
@@ -4351,12 +4358,12 @@ await corsair.theirstack.api.savedSearches.update({ search_id: 1 });
   job_keyword_slug_not?: string[],
   job_location_pattern_or?: string[],
   job_location_pattern_not?: string[],
-  job_location_or?: {
+  job_location_or?: (number | {
     id?: number | null
-  }[],
-  job_location_not?: {
+  })[],
+  job_location_not?: (number | {
     id?: number | null
-  }[],
+  })[],
   url_domain_or?: string[],
   url_domain_not?: string[],
   scraper_name_pattern_or?: string[],
@@ -4789,7 +4796,7 @@ await corsair.theirstack.api.savedSearches.update({ search_id: 1 });
 
 Archive a webhook by its ID to permanently stop event delivery and remove it from the active webhook list. Archived webhooks and their event history are retained for reference but will no longer trigger notifications.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.theirstack.api.webhookSubscriptions.archive({ webhook_id: 1 });
@@ -5431,7 +5438,7 @@ Send a test event to verify connectivity and payload handling. Either provide a 
 **Risk:** `destructive`
 
 ```ts
-await corsair.theirstack.api.webhookSubscriptions.sendTest({});
+await corsair.theirstack.api.webhookSubscriptions.sendTest({ webhook_id: 1 });
 ```
 
 **Input**

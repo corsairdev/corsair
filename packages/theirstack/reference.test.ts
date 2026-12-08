@@ -132,7 +132,11 @@ it.each([
 	'decodes a signed $type delivery for its configured webhook',
 	async (details) => {
 		const { type } = details;
-		const payload = { id: 1, version: '2026-12-03', ...details };
+		const payload = {
+			id: 1,
+			...(type === 'job.new' ? {} : { version: '2026-12-03' }),
+			...details,
+		};
 		const rawBody = JSON.stringify(payload);
 		const key = 'theirstack-fixture-secret';
 		const signature = createHmac('sha256', key).update(rawBody).digest('hex');

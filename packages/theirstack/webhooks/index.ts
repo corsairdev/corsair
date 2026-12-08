@@ -7,7 +7,10 @@ import type {
 import { z } from 'zod';
 import type { TheirstackContext } from '../index';
 
-const base = z.looseObject({ id: z.number().int(), version: z.string() });
+const base = z.looseObject({
+	id: z.number().int(),
+	version: z.string().optional(),
+});
 const schemas = {
 	'job.new': base.extend({
 		type: z.literal('job.new'),

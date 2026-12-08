@@ -99,6 +99,9 @@ export function baseUrlOf(ctx: TheirstackCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return THEIRSTACK_API_BASE;
 	const url = new URL(configured);
+	if (url.href.includes('?') || url.href.includes('#')) {
+		throw new Error('Theirstack baseUrl cannot include a query or fragment');
+	}
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -162,10 +165,19 @@ function mediaTypeFor(options: TheirstackRequest): string | undefined {
  * Sends one Theirstack call through core's transport, which retries a 429 three
  * times (honouring Retry-After) and raises `ApiError` with the status.
  */
+const TIERED_SEARCH_ROUTES = new Set([
+	'/v1/jobs/search',
+	'/v1/companies/search',
+	'/v1/companies/technologies',
+]);
+
 export async function makeTheirstackRequest(
 	ctx: TheirstackCallContext,
 	options: TheirstackRequest,
 ): Promise<unknown> {
+	if (options.method === 'POST' && TIERED_SEARCH_ROUTES.has(options.path)) {
+		return (await requestWithHeaders(ctx, options)).body;
+	}
 	if (!ctx.key) {
 		throw new AuthMissingError('theirstack', 'api_key');
 	}
@@ -326,9 +338,19 @@ export function theirstackRequestUrl(
 
 function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
+	const date = Date.parse(value);
+	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
+}
+
+function dailyQuotaIsExhausted(headers: Headers): boolean {
+	return (headers.get('RateLimit') ?? '')
+		.split(',')
+		.some(
+			(policy) =>
+				/^\s*"per-(?:day|month)"(?:\s*;|$)/i.test(policy) &&
+				/;\s*r=0\s*(?:;|$)/i.test(policy),
+		);
 }
 
 /**
@@ -344,11 +366,19 @@ export async function makeTheirstackHeaderPagedRequest(
 	options: TheirstackRequest,
 	header: string,
 ): Promise<TheirstackHeaderPage> {
-	if (!ctx.key) {
-		throw new AuthMissingError('theirstack', 'api_key');
-	}
 	if (options.method !== 'GET' || options.body !== undefined) {
 		throw new Error('Theirstack header paging is for GET routes only');
+	}
+	return requestWithHeaders(ctx, options, header);
+}
+
+async function requestWithHeaders(
+	ctx: TheirstackCallContext,
+	options: TheirstackRequest,
+	header?: string,
+): Promise<TheirstackHeaderPage> {
+	if (!ctx.key) {
+		throw new AuthMissingError('theirstack', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
 	const config = configFor(
@@ -359,7 +389,7 @@ export async function makeTheirstackHeaderPagedRequest(
 	);
 	const url = theirstackRequestUrl(base, options);
 	const requestOptions: ApiRequestOptions = {
-		method: 'GET',
+		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
@@ -368,14 +398,28 @@ export async function makeTheirstackHeaderPagedRequest(
 	const maxRetries = options.singleAttempt
 		? 0
 		: THEIRSTACK_RATE_LIMIT_CONFIG.maxRetries;
+	const requestBody =
+		options.body === undefined ? undefined : JSON.stringify(options.body);
+	const headers = {
+		...config.HEADERS,
+		...(requestBody === undefined
+			? {}
+			: { 'Content-Type': 'application/json' }),
+		...options.headers,
+	};
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
-			method: 'GET',
-			headers: { ...config.HEADERS, ...options.headers },
+			method: options.method,
+			headers,
+			body: requestBody,
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
 		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
-		if (response.status === 429 && attempt <= maxRetries) {
+		if (
+			response.status === 429 &&
+			attempt <= maxRetries &&
+			!dailyQuotaIsExhausted(response.headers)
+		) {
 			await response.body?.cancel().catch(() => undefined);
 			await new Promise((done) =>
 				setTimeout(
@@ -425,6 +469,6 @@ export async function makeTheirstackHeaderPagedRequest(
 				throw new Error('Theirstack answered with a body that is not JSON');
 			}
 		}
-		return { body, header: response.headers.get(header) };
+		return { body, header: header ? response.headers.get(header) : null };
 	}
 }

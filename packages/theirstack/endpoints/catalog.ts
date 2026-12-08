@@ -348,7 +348,7 @@ export const theirstackEndpointMeta = {
 			"Change a saved search's name, filters, type or email alert. Only the fields you send change. New filters also change what any webhook on this saved search delivers from then on. The saved search of a sales signal is refused; change its filters from the signal.",
 	},
 	'webhookSubscriptions.archive': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Archive a webhook by its ID to permanently stop event delivery and remove it from the active webhook list. Archived webhooks and their event history are retained for reference but will no longer trigger notifications.',
 	},

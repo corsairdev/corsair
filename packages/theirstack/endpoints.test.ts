@@ -208,36 +208,26 @@ describe('every operation', () => {
 
 describe('requests', () => {
 	it('encodes path values so they stay one segment', async () => {
-		// A GET whose path field takes free text (no pattern or format).
-		let found: [string, string] | undefined;
-		for (const o of theirstackOperations) {
-			if (o.method !== 'GET') continue;
-			const free = Object.entries(
-				(o.input.properties ?? {}) as Record<
-					string,
-					// `unknown` because property schemas are raw JSON Schema documents.
-					Record<string, unknown>
-				>,
-			).find(
-				([, schema]) =>
-					schema['x-corsair-in'] === 'path' &&
-					schema.type === 'string' &&
-					!schema.pattern &&
-					!schema.format &&
-					!schema.enum,
-			);
-			if (free) {
-				found = [o.id, free[0]];
-				break;
-			}
-		}
-		if (!found) return;
-		const [id, field] = found;
 		reply(200, {});
-		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
-		args[field] = 'a/../b c';
-		await endpointFor(id)(ctx(), args).catch(() => undefined);
-		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
+		await makeTheirstackRequest(ctx(), {
+			method: 'GET',
+			path: '/v0/resources/{id}',
+			pathParameters: { id: 'a/../b c' },
+		});
+		expect(calls[0]?.url).toBe(
+			`${THEIRSTACK_API_BASE}/v0/resources/a%2F..%2Fb%20c`,
+		);
+	});
+
+	it('sends a literal location search without double encoding', async () => {
+		reply(200, []);
+		await theirstackEndpointsNested.catalog.listLocations(ctx(), {
+			name: 'New York / Queens',
+		});
+		expect(calls[0]?.method).toBe('GET');
+		expect(new URL(calls[0]?.url ?? '').searchParams.get('name')).toBe(
+			'New York / Queens',
+		);
 	});
 
 	it('uses the baseUrl option for a self-hosted server or proxy', async () => {
@@ -251,6 +241,15 @@ describe('requests', () => {
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
 		).toThrow('https URL');
+		expect(() =>
+			baseUrlOf(ctx({ baseUrl: 'https://proxy.example.com/api?mode=vendor' })),
+		).toThrow('query or fragment');
+		expect(() =>
+			baseUrlOf(ctx({ baseUrl: 'https://proxy.example.com/api#foo' })),
+		).toThrow('query or fragment');
+		expect(baseUrlOf(ctx({ baseUrl: 'https://proxy.example.com/api/' }))).toBe(
+			'https://proxy.example.com/api',
+		);
 		// The key goes in a header: never over plain http to another host.
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { baseUrl: 'http://proxy.example.com' } }),
@@ -275,17 +274,11 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = theirstackOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
-		reply(200, '<html>proxy</html>', 'text/html');
+		reply(200, new TextEncoder().encode('{malformed'));
 		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not JSON/);
+			theirstackEndpointsNested.companyLists.delete(ctx(), { list_id: 12 }),
+		).rejects.toThrow('valid JSON body');
+		expect(calls).toHaveLength(1);
 	});
 
 	it('refuses an object route that answers a list', async () => {
@@ -389,4 +382,44 @@ describe('errors', () => {
 			),
 		).rejects.toThrow(/not text/);
 	});
+});
+
+it('surfaces a spent daily job quota immediately', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(JSON.stringify({ detail: 'Too Many Requests' }), {
+			status: 429,
+			headers: {
+				'Content-Type': 'application/json',
+				'Retry-After': '3600',
+				RateLimit: '"per-minute";r=7;t=60, "per-day";r=0;t=3600',
+			},
+		}),
+	);
+	await expect(
+		theirstackEndpointsNested.jobs.search(ctx(), {
+			posted_at_max_age_days: 7,
+		}),
+	).rejects.toMatchObject({ status: 429, retryAfter: 3_600_000 });
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('retries a short job search throttle', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 429,
+				headers: {
+					'Retry-After': '0',
+					RateLimit: '"per-minute";r=0;t=1, "per-day";r=300;t=3600',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(new Response(JSON.stringify({ data: [] })));
+	await expect(
+		theirstackEndpointsNested.jobs.search(ctx(), {
+			posted_at_max_age_days: 7,
+		}),
+	).resolves.toEqual({ data: [] });
+	expect(fetchMock).toHaveBeenCalledTimes(2);
 });

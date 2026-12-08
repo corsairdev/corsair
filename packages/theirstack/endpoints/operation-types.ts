@@ -376,9 +376,9 @@ export type TheirstackJobFiltersInputInput = {
 	/** Regex patterns to exclude job locations. Case-insensitive. Searches both the location field and the enhanced locations array (using normalized city and state name fields within each location element). Jobs matching ANY of the provided patterns will be EXCLUDED from results. WARNING: Deprecated… */
 	job_location_pattern_not?: Array<string>;
 	/** Filter jobs by location. Returns jobs whose locations match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{"id": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations… */
-	job_location_or?: Array<TheirstackJobLocationFilterInput>;
+	job_location_or?: Array<number | TheirstackJobLocationFilterInput>;
 	/** Filter jobs by location. Returns jobs whose locations DO NOT match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{"id": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the… */
-	job_location_not?: Array<TheirstackJobLocationFilterInput>;
+	job_location_not?: Array<number | TheirstackJobLocationFilterInput>;
 	/** Include jobs only if their URL domain (from `url` or `source_url`) is in the provided case-insensitive list. For example, ['greenhouse.io', 'workable.com'] will match URLs containing 'greenhouse.io' or 'workable.com'. Refer to our list of sources at https://theirstack.com/en/docs/data/job/sources. */
 	url_domain_or?: Array<string>;
 	/** Exclude jobs if their URL domain (from `url` or `source_url`) is in the provided case-insensitive list. For example, ['greenhouse.io', 'workable.com'] will exclude URLs containing 'greenhouse.io' or 'workable.com'. Refer to our list of sources at https://theirstack.com/en/docs/data/job/sources. */
@@ -514,9 +514,9 @@ export type TheirstackJobSearchFiltersInputInput = {
 	/** Regex patterns to exclude job locations. Case-insensitive. Searches both the location field and the enhanced locations array (using normalized city and state name fields within each location element). Jobs matching ANY of the provided patterns will be EXCLUDED from results. WARNING: Deprecated… */
 	job_location_pattern_not?: Array<string>;
 	/** Filter jobs by location. Returns jobs whose locations match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{"id": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations… */
-	job_location_or?: Array<TheirstackJobLocationFilterInput>;
+	job_location_or?: Array<number | TheirstackJobLocationFilterInput>;
 	/** Filter jobs by location. Returns jobs whose locations DO NOT match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{"id": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the… */
-	job_location_not?: Array<TheirstackJobLocationFilterInput>;
+	job_location_not?: Array<number | TheirstackJobLocationFilterInput>;
 	/** Include jobs only if their URL domain (from `url` or `source_url`) is in the provided case-insensitive list. For example, ['greenhouse.io', 'workable.com'] will match URLs containing 'greenhouse.io' or 'workable.com'. Refer to our list of sources at https://theirstack.com/en/docs/data/job/sources. */
 	url_domain_or?: Array<string>;
 	/** Exclude jobs if their URL domain (from `url` or `source_url`) is in the provided case-insensitive list. For example, ['greenhouse.io', 'workable.com'] will exclude URLs containing 'greenhouse.io' or 'workable.com'. Refer to our list of sources at https://theirstack.com/en/docs/data/job/sources. */
@@ -2445,23 +2445,18 @@ export type TheirstackOperationInputs = {
 	'apiKeys.listUsage': {
 		window_days?: number;
 	};
-	'appUrls.generate': {
-		type:
-			| 'company_list'
-			| 'job_search'
-			| 'company_search'
-			| 'saved_search'
-			| 'webhook';
-		/** ID of the company list to open */
-		list_id?: number;
-		filters?: Record<string, TheirstackJsonValue>;
-		/** ID of the saved search to open */
-		saved_search_id?: number;
-		/** Whether the saved search is a jobs or a companies search */
-		search_type?: 'jobs' | 'companies';
-		/** ID of the webhook to open */
-		webhook_id?: number;
-	};
+	'appUrls.generate':
+		| { type: 'company_list'; list_id: number }
+		| {
+				type: 'job_search' | 'company_search';
+				filters?: Record<string, TheirstackJsonValue>;
+		  }
+		| {
+				type: 'saved_search';
+				saved_search_id: number;
+				search_type: 'jobs' | 'companies';
+		  }
+		| { type: 'webhook'; webhook_id: number };
 	'billing.getBalance': Record<string, never>;
 	'catalog.listLocations': {
 		/** The ids of the locations */
@@ -3073,9 +3068,9 @@ export type TheirstackOperationInputs = {
 		/** Regex patterns to exclude job locations. Case-insensitive. Searches both the location field and the enhanced locations array (using normalized city and state name fields within each location element). Jobs matching ANY of the provided patterns will be EXCLUDED from results. WARNING: Deprecated… */
 		job_location_pattern_not?: Array<string>;
 		/** Filter jobs by location. Returns jobs whose locations match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{"id": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations… */
-		job_location_or?: Array<TheirstackJobLocationFilterInput>;
+		job_location_or?: Array<number | TheirstackJobLocationFilterInput>;
 		/** Filter jobs by location. Returns jobs whose locations DO NOT match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{"id": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the… */
-		job_location_not?: Array<TheirstackJobLocationFilterInput>;
+		job_location_not?: Array<number | TheirstackJobLocationFilterInput>;
 		/** Include jobs only if their URL domain (from `url` or `source_url`) is in the provided case-insensitive list. For example, ['greenhouse.io', 'workable.com'] will match URLs containing 'greenhouse.io' or 'workable.com'. Refer to our list of sources at https://theirstack.com/en/docs/data/job/sources. */
 		url_domain_or?: Array<string>;
 		/** Exclude jobs if their URL domain (from `url` or `source_url`) is in the provided case-insensitive list. For example, ['greenhouse.io', 'workable.com'] will exclude URLs containing 'greenhouse.io' or 'workable.com'. Refer to our list of sources at https://theirstack.com/en/docs/data/job/sources. */
@@ -3345,9 +3340,9 @@ export type TheirstackOperationInputs = {
 		/** Regex patterns to exclude job locations. Case-insensitive. Searches both the location field and the enhanced locations array (using normalized city and state name fields within each location element). Jobs matching ANY of the provided patterns will be EXCLUDED from results. WARNING: Deprecated… */
 		job_location_pattern_not?: Array<string>;
 		/** Filter jobs by location. Returns jobs whose locations match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{"id": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations… */
-		job_location_or?: Array<TheirstackJobLocationFilterInput>;
+		job_location_or?: Array<number | TheirstackJobLocationFilterInput>;
 		/** Filter jobs by location. Returns jobs whose locations DO NOT match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{"id": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the… */
-		job_location_not?: Array<TheirstackJobLocationFilterInput>;
+		job_location_not?: Array<number | TheirstackJobLocationFilterInput>;
 		/** Include jobs only if their URL domain (from `url` or `source_url`) is in the provided case-insensitive list. For example, ['greenhouse.io', 'workable.com'] will match URLs containing 'greenhouse.io' or 'workable.com'. Refer to our list of sources at https://theirstack.com/en/docs/data/job/sources. */
 		url_domain_or?: Array<string>;
 		/** Exclude jobs if their URL domain (from `url` or `source_url`) is in the provided case-insensitive list. For example, ['greenhouse.io', 'workable.com'] will exclude URLs containing 'greenhouse.io' or 'workable.com'. Refer to our list of sources at https://theirstack.com/en/docs/data/job/sources. */

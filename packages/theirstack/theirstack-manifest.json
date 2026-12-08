@@ -111,7 +111,91 @@
             "description": "ID of the webhook to open"
           }
         },
-        "required": ["type"]
+        "required": ["type"],
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "company_list"
+              },
+              "list_id": {
+                "type": "integer",
+                "description": "ID of the company list to open"
+              }
+            },
+            "required": ["type", "list_id"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "job_search"
+              },
+              "filters": {
+                "additionalProperties": true,
+                "type": "object",
+                "description": "The same filters a job search takes (`search_jobs`, `POST /v1/jobs/search`). The URL opens the jobs search with these filters applied and runs the search automatically."
+              }
+            },
+            "required": ["type"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "company_search"
+              },
+              "filters": {
+                "additionalProperties": true,
+                "type": "object",
+                "description": "The same filters a company search takes (`search_companies`, `POST /v1/companies/search`). The URL opens the companies search with these filters applied and runs the search automatically."
+              }
+            },
+            "required": ["type"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "saved_search"
+              },
+              "saved_search_id": {
+                "type": "integer",
+                "description": "ID of the saved search to open"
+              },
+              "search_type": {
+                "type": "string",
+                "enum": ["jobs", "companies"],
+                "description": "Whether the saved search is a jobs or a companies search"
+              }
+            },
+            "required": ["type", "saved_search_id", "search_type"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "webhook"
+              },
+              "webhook_id": {
+                "type": "integer",
+                "description": "ID of the webhook to open"
+              }
+            },
+            "required": ["type", "webhook_id"],
+            "additionalProperties": false
+          }
+        ]
       },
       "output": {
         "$ref": "AppUrlResponseV0"
@@ -3106,14 +3190,28 @@
           },
           "job_location_or": {
             "items": {
-              "$ref": "JobLocationFilter"
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "JobLocationFilter"
+                }
+              ]
             },
             "type": "array",
             "description": "Filter jobs by location. Returns jobs whose locations match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{\"id\": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations catalog endpoint](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_locations_v0)."
           },
           "job_location_not": {
             "items": {
-              "$ref": "JobLocationFilter"
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "JobLocationFilter"
+                }
+              ]
             },
             "type": "array",
             "description": "Filter jobs by location. Returns jobs whose locations DO NOT match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{\"id\": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations catalog endpoint](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_locations_v0)."
@@ -4272,14 +4370,28 @@
           },
           "job_location_or": {
             "items": {
-              "$ref": "JobLocationFilter"
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "JobLocationFilter"
+                }
+              ]
             },
             "type": "array",
             "description": "Filter jobs by location. Returns jobs whose locations match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{\"id\": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations catalog endpoint](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_locations_v0)."
           },
           "job_location_not": {
             "items": {
-              "$ref": "JobLocationFilter"
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "JobLocationFilter"
+                }
+              ]
             },
             "type": "array",
             "description": "Filter jobs by location. Returns jobs whose locations DO NOT match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{\"id\": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations catalog endpoint](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_locations_v0)."
@@ -6762,7 +6874,15 @@
             "description": "Payload version to send the test event in, to try a version before moving the webhook to it. Defaults to the webhook's version, or the latest when webhook_id is not provided."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["webhook_id"]
+          },
+          {
+            "required": ["url", "event_type"]
+          }
+        ]
       },
       "output": {
         "$ref": "WebhookTestResponse"
@@ -10543,14 +10663,28 @@
         },
         "job_location_or": {
           "items": {
-            "$ref": "JobLocationFilter"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "$ref": "JobLocationFilter"
+              }
+            ]
           },
           "type": "array",
           "description": "Filter jobs by location. Returns jobs whose locations match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{\"id\": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations catalog endpoint](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_locations_v0)."
         },
         "job_location_not": {
           "items": {
-            "$ref": "JobLocationFilter"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "$ref": "JobLocationFilter"
+              }
+            ]
           },
           "type": "array",
           "description": "Filter jobs by location. Returns jobs whose locations DO NOT match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{\"id\": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations catalog endpoint](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_locations_v0)."
@@ -11855,14 +11989,28 @@
         },
         "job_location_or": {
           "items": {
-            "$ref": "JobLocationFilter"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "$ref": "JobLocationFilter"
+              }
+            ]
           },
           "type": "array",
           "description": "Filter jobs by location. Returns jobs whose locations match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{\"id\": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations catalog endpoint](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_locations_v0)."
         },
         "job_location_not": {
           "items": {
-            "$ref": "JobLocationFilter"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "$ref": "JobLocationFilter"
+              }
+            ]
           },
           "type": "array",
           "description": "Filter jobs by location. Returns jobs whose locations DO NOT match ANY of the specified location criteria. Each location criteria is specified using a JobLocationFilter object such as `{\"id\": 5128581}`; a bare id (`5128581`) is accepted too. Location names are not: find the ids with the [locations catalog endpoint](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_locations_v0)."

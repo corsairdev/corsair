@@ -406,7 +406,9 @@ function schemaFromOpenApi(
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
 					const met = alternatives.some((names) =>
-						names.every((name) => given[name] !== undefined),
+						names.every(
+							(name) => given[name] !== undefined && given[name] !== null,
+						),
 					);
 					if (!met) {
 						ctx.addIssue({
@@ -467,6 +469,35 @@ export function theirstackOperationFor(
 
 function buildInputSchema(operation: TheirstackOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (
+		operation.id === 'savedSearches.create' ||
+		operation.id === 'savedSearches.update'
+	) {
+		const cache = new Map();
+		const filters = {
+			companies: schemaFromOpenApi(
+				{ $ref: 'CompanySearchFilters-Input' },
+				'request',
+				cache,
+			),
+			jobs: schemaFromOpenApi(
+				{ $ref: 'JobSearchFilters-Input' },
+				'request',
+				cache,
+			),
+		};
+		return schema.superRefine((input, ctx) => {
+			if (!isRecord(input) || input.body == null) return;
+			const { type, body } = input;
+			if (type !== 'companies' && type !== 'jobs') return;
+			const parsed = filters[type].safeParse(body);
+			if (!parsed.success) {
+				for (const issue of parsed.error.issues) {
+					ctx.addIssue({ ...issue, path: ['body', ...issue.path] });
+				}
+			}
+		});
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

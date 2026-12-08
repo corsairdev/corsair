@@ -98,32 +98,8 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		// A route whose only required fields are plain-string path values.
-		const operation = theirstackOperations.find((o) => {
-			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		});
-		if (!operation) return;
-		const schema = getTheirstackInputSchema(operation.id);
-		const valid = Object.fromEntries(
-			((operation.input.required ?? []) as string[]).map((name) => [
-				name,
-				'value-1',
-			]),
-		);
+		const schema = getTheirstackInputSchema('companyLists.get');
+		const valid = { list_id: 12 };
 		expect(schema.safeParse({}).success).toBe(false);
 		expect(schema.safeParse(valid).success).toBe(true);
 		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
@@ -191,4 +167,44 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('validates TheirStack conditional inputs', () => {
+	const links = getTheirstackInputSchema('appUrls.generate');
+	expect(links.safeParse({ type: 'company_list' }).success).toBe(false);
+	expect(links.safeParse({ type: 'company_list', list_id: 12 }).success).toBe(
+		true,
+	);
+	const tests = getTheirstackInputSchema('webhookSubscriptions.sendTest');
+	expect(
+		tests.safeParse({ url: 'https://example.com/hook', event_type: null })
+			.success,
+	).toBe(false);
+	expect(tests.safeParse({ webhook_id: 32 }).success).toBe(true);
+	expect(
+		tests.safeParse({ url: 'https://example.com/hook', event_type: 'job_new' })
+			.success,
+	).toBe(true);
+	const saved = getTheirstackInputSchema('savedSearches.update');
+	expect(
+		saved.safeParse({
+			search_id: 1,
+			type: 'companies',
+			body: { job_title_or: ['Engineer'] },
+		}).success,
+	).toBe(false);
+	expect(
+		saved.safeParse({
+			search_id: 1,
+			type: 'jobs',
+			body: { job_title_or: ['Engineer'] },
+		}).success,
+	).toBe(true);
+	expect(
+		saved.safeParse({ search_id: 1, name: 'Engineering hiring' }).success,
+	).toBe(true);
+	const jobs = getTheirstackInputSchema('jobs.search');
+	expect(
+		jobs.safeParse({ job_location_or: [5128581, { id: 5128581 }] }).success,
+	).toBe(true);
 });

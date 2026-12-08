@@ -6,7 +6,9 @@ domain: theirstack.com
 description: "TheirStack jobs, company searches, technographics, lists and notifications (50 operations)."
 recommendedAuth: api_key
 overviewNote: |
-  Authenticate with your workspace API key. Webhooks use a separate signing secret and the webhook_id link on the connected account.
+  Authenticate with your workspace API key.
+  For a direct webhook delivery in a multi-tenant app, configure a callback such as `https://example.com/api/webhook?tenantId=acme&webhook_id=123`. Use the tenant ID in Corsair and the numeric TheirStack subscription ID, then store that same subscription ID as the `webhook_id` link on the connected account.
+  Set the vendor signing secret through `webhookSecret` or the account's stored `webhook_signature` key. This is separate from the Hub signing secret. Replace the example `webhook_id` in the test call with your subscription ID.
 examples:
   read:
     path: billing.getBalance
@@ -22,7 +24,7 @@ apiExamples:
   apiKeys.listUsage:
     args: {}
   appUrls.generate:
-    args: {"type": "company_list"}
+    args: {"type": "company_list", "list_id": 1}
   billing.getBalance:
     args: {}
   catalog.listLocations:
@@ -70,9 +72,9 @@ apiExamples:
   emailPreferences.update:
     args: {}
   jobs.count:
-    args: {}
+    args: {"posted_at_max_age_days": 7}
   jobs.search:
-    args: {"job_title_or": ["Software Engineer"], "page": 0, "limit": 2}
+    args: {"job_title_or": ["Software Engineer"], "posted_at_max_age_days": 7, "page": 0, "limit": 2}
   requests.count:
     args: {}
   requests.getAnalytics:
@@ -92,7 +94,7 @@ apiExamples:
   savedSearches.list:
     args: {}
   savedSearches.update:
-    args: {"search_id": 1}
+    args: {"search_id": 1, "name": "Engineering hiring"}
   webhookSubscriptions.archive:
     args: {"webhook_id": 1}
   webhookSubscriptions.create:
@@ -112,7 +114,7 @@ apiExamples:
   webhookSubscriptions.retryEvents:
     args: {"webhook_event_ids": [1]}
   webhookSubscriptions.sendTest:
-    args: {}
+    args: {"webhook_id": 1}
   webhookSubscriptions.setStatus:
     args: {"webhook_id": 1, "is_active": true}
   webhookSubscriptions.update:
