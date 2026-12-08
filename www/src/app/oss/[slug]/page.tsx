@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { ossIntegrationSeoText } from '@/lib/page-seo';
 import { socialMetadata } from '@/lib/social-metadata';
+import { nullIfNotFound } from '@/server/api/null-if-not-found';
 import {
 	getIntegrationCapabilitiesForPage,
 	getIntegrationSummaryForPage,
@@ -45,8 +47,12 @@ export async function generateMetadata({
 
 export default async function OssIntegrationPage({ params }: PageProps) {
 	const { slug } = await params;
-	void getIntegrationSummaryForPage(slug);
 	void getIntegrationCapabilitiesForPage(slug);
+	// Checked before streaming starts: once the shell is sent the status is
+	// 200, so an unknown slug would be a soft 404.
+	if (!(await nullIfNotFound(getIntegrationSummaryForPage(slug)))) {
+		notFound();
+	}
 
 	return (
 		<main className="pb-16">
