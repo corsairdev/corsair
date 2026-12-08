@@ -6,6 +6,7 @@ import type {
 } from 'corsair/core';
 import { z } from 'zod';
 import { getEbayApplicationToken, resolveEbayTarget } from '../auth';
+import { tryGetStoredKey } from '../client';
 import type { EbayContext } from '../index';
 
 const bodySchema = z.looseObject({
@@ -89,7 +90,7 @@ async function fetchVerificationKey(
 	ctx: EbayContext,
 	keyId: string,
 ): Promise<string> {
-	const { base } = resolveEbayTarget({ key: '', options: ctx.options });
+	const { base } = await resolveEbayTarget(ctx);
 	const cacheKey = `${base}/${keyId}`;
 	const cached = publicKeys.get(cacheKey);
 	if (cached && cached.expires > Date.now()) return cached.value;
@@ -174,7 +175,12 @@ const verifyEndpoint: CorsairWebhook<
 	handler: async (ctx, request) => {
 		const value = challenge(request.query)?.challenge_code;
 		const endpoint = ctx.options.notificationEndpoint;
-		if (!value || !endpoint || !ctx.key) {
+		const verificationToken =
+			ctx.key ||
+			(request.hubVerified === true
+				? await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())
+				: undefined);
+		if (!value || !endpoint || !verificationToken) {
 			return {
 				success: false,
 				statusCode: 400,
@@ -183,7 +189,7 @@ const verifyEndpoint: CorsairWebhook<
 		}
 		const challengeResponse = createHash('sha256')
 			.update(value)
-			.update(ctx.key)
+			.update(verificationToken)
 			.update(endpoint)
 			.digest('hex');
 		return {

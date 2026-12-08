@@ -16,6 +16,7 @@ import {
 	ebayAccountFields,
 	ebayOAuth,
 	getEbayApplicationToken,
+	resolveEbayConnection,
 	resolveEbaySellerLink,
 } from './auth';
 import { tryGetStoredKey } from './client';
@@ -145,28 +146,33 @@ export function ebay<const T extends EbayPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: EbayKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				return (
-					options.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ??
+					(isDefaultTenant ? options.webhookSecret?.trim() : undefined) ||
+					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ||
 					''
 				);
 			}
 			if (
 				ctx.meteredOperationId === 'destination.create' &&
 				(ctx.authType === 'oauth_2' ||
-					(options.notificationClientId && options.notificationClientSecret))
+					(isDefaultTenant &&
+						options.notificationClientId &&
+						options.notificationClientSecret))
 			) {
 				return getEbayApplicationToken({
+					tenantId: ctx.tenantId,
 					options,
-					keys: ctx.authType === 'oauth_2' ? ctx.keys : undefined,
+					keys: ctx.keys,
 				});
 			}
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 			if (ctx.authType === 'oauth_2')
 				return getOAuthAccessToken(ctx, {
 					plugin: 'ebay',
-					tokenUrl: ebayOAuth(options).tokenUrl,
+					tokenUrl: ebayOAuth(await resolveEbayConnection({ ...ctx, options }))
+						.tokenUrl,
 					tokenAuthMethod: 'basic',
 				});
 			const key = await tryGetStoredKey(() => ctx.keys?.get_api_key());

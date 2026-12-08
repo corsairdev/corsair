@@ -47,6 +47,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type EbayCallContext = {
+	tenantId?: string;
 	key: string;
 	options: EbayAuthOptions;
 	keys?: EbayStoredKeys;

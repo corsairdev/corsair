@@ -4,9 +4,7 @@ import { ebay } from './index';
 const key = process.env.EBAY_ACCESS_TOKEN;
 const live = key ? describe : describe.skip;
 if (!key) {
-	it('reports missing live credentials', () => {
-		console.warn('Skipping eBay live tests. Set EBAY_ACCESS_TOKEN.');
-	});
+	process.stderr.write('Skipping eBay live tests. Set EBAY_ACCESS_TOKEN.\n');
 }
 live('eBay sandbox seller', () => {
 	it('lists sandbox seller orders', async () => {

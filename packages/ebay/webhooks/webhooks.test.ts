@@ -39,6 +39,24 @@ it('answers the endpoint challenge using the exact destination URL', async () =>
 		success: true,
 		returnToSender: { challengeResponse: expected },
 	});
+	const hubContext = {
+		options,
+		keys: { get_webhook_signature: async () => ctx.key },
+	} as unknown as EbayContext;
+	const verified = await ebayWebhooks.notifications.verifyEndpoint.handler(
+		hubContext,
+		{
+			hubVerified: true,
+			payload: query,
+			headers: {},
+			query,
+		},
+	);
+	expect(verified).toMatchObject({
+		success: true,
+		returnToSender: { challengeResponse: expected },
+	});
+	expect(verified?.statusCode ?? 200).toBe(200);
 });
 
 it('looks up the eBay verification key and rejects any altered notification bytes', async () => {
@@ -93,6 +111,13 @@ it('looks up the eBay verification key and rejects any altered notification byte
 			rawBody,
 		}),
 	).resolves.toEqual({ success: true, statusCode: 204, data: payload });
+	await expect(
+		ebayWebhooks.notifications.receive.handler({} as EbayContext, {
+			hubVerified: true,
+			headers: {},
+			payload,
+		}),
+	).resolves.toEqual({ success: true, statusCode: 204, data: payload });
 	expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
 		'https://api.sandbox.ebay.com/identity/v1/oauth2/token',
 		'https://api.sandbox.ebay.com/commerce/notification/v1/public_key/key-fixture-1',
@@ -108,7 +133,7 @@ it('looks up the eBay verification key and rejects any altered notification byte
 
 it('uses the application grant for destination creation on a seller connection', async () => {
 	const plugin = ebay<EbayPluginOptions>({
-		sandbox: true,
+		sandbox: false,
 		notificationClientId: 'fixture-app',
 		notificationClientSecret: 'fixture-app-secret',
 	});
@@ -124,10 +149,13 @@ it('uses the application grant for destination creation on a seller connection',
 				options: plugin.options ?? {},
 				tenantId: 'seller',
 				meteredOperationId: 'destination.create',
-				keys: {} as Extract<
-					EbayKeyBuilderContext,
-					{ authType: 'oauth_2' }
-				>['keys'],
+				keys: {
+					get_api_domain: async () => 'https://api.sandbox.ebay.com',
+					get_integration_credentials: async () => ({
+						client_id: 'seller-app',
+						client_secret: 'seller-app-verification-fixture',
+					}),
+				} as Extract<EbayKeyBuilderContext, { authType: 'oauth_2' }>['keys'],
 			},
 			'endpoint',
 		),

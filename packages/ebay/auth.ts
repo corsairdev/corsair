@@ -24,6 +24,7 @@ const scopes = [
 export const ebayAccountFields = [
 	'ebay_user_id',
 	'ebay_destination_id',
+	'api_domain',
 ] as const;
 export type EbayRefundSigning = {
 	/** Private PEM returned by the eBay Key Management API. */
@@ -41,7 +42,38 @@ export type EbayAuthOptions = {
 	notificationClientId?: string;
 	notificationClientSecret?: string;
 };
-export type EbayStoredKeys = object;
+
+const tenantOrigins: Readonly<Partial<Record<string, EbayAuthOptions>>> = {
+	'https://api.ebay.com': { sandbox: false },
+	'https://api.sandbox.ebay.com': { sandbox: true },
+};
+
+export type EbayStoredKeys = {
+	get_api_domain?: () => Promise<string | null | undefined>;
+};
+
+type EbayConnection = {
+	tenantId?: string;
+	options: EbayAuthOptions;
+	keys?: EbayStoredKeys;
+};
+
+export async function resolveEbayConnection(
+	ctx: EbayConnection,
+): Promise<EbayAuthOptions> {
+	if ((ctx.tenantId ?? 'default') === 'default') return ctx.options;
+	const stored = await ctx.keys?.get_api_domain?.().catch((error: unknown) => {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	});
+	const origin = stored?.trim().replace(/\/+$/, '');
+	if (!origin) return {};
+	const connection = tenantOrigins[origin];
+	if (!Object.hasOwn(tenantOrigins, origin) || !connection)
+		throw new Error('Use a documented eBay API origin');
+	return connection;
+}
 
 export function ebayOAuth(options: EbayAuthOptions): OAuthConfig {
 	const environment = options.sandbox ? '.sandbox' : '';
@@ -55,12 +87,13 @@ export function ebayOAuth(options: EbayAuthOptions): OAuthConfig {
 	};
 }
 
-export function resolveEbayTarget(
-	ctx: { key: string; options: EbayAuthOptions },
+export async function resolveEbayTarget(
+	ctx: EbayConnection & { key: string },
 	host?: string,
 ) {
 	const gateway = host === 'apiz.ebay.com' ? 'apiz' : 'api';
-	const environment = ctx.options.sandbox ? '.sandbox' : '';
+	const connection = await resolveEbayConnection(ctx);
+	const environment = connection.sandbox ? '.sandbox' : '';
 	return {
 		base: `https://${gateway}${environment}.ebay.com`,
 		headers: { Authorization: `Bearer ${ctx.key}` },
@@ -69,16 +102,16 @@ export function resolveEbayTarget(
 	};
 }
 
-export async function getEbayApplicationToken(ctx: {
-	options: EbayAuthOptions;
-	keys?: object;
-}): Promise<string> {
+export async function getEbayApplicationToken(
+	ctx: EbayConnection & { keys?: EbayStoredKeys & object },
+): Promise<string> {
+	const connection = await resolveEbayConnection(ctx);
 	const provided =
-		ctx.options.notificationClientId && ctx.options.notificationClientSecret;
+		connection.notificationClientId && connection.notificationClientSecret;
 	const credentials = provided
 		? {
-				client_id: ctx.options.notificationClientId,
-				client_secret: ctx.options.notificationClientSecret,
+				client_id: connection.notificationClientId,
+				client_secret: connection.notificationClientSecret,
 			}
 		: ctx.keys && 'get_integration_credentials' in ctx.keys
 			? await (
@@ -95,7 +128,7 @@ export async function getEbayApplicationToken(ctx: {
 		redirect: 'error',
 		signal: AbortSignal.timeout(10_000),
 	} as const;
-	const oauth = await fetch(ebayOAuth(ctx.options).tokenUrl, {
+	const oauth = await fetch(ebayOAuth(connection).tokenUrl, {
 		...options,
 		method: 'POST',
 		headers: {
