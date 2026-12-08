@@ -142,7 +142,8 @@ export function okta<const T extends OktaPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: OktaKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if ((ctx.tenantId ?? 'default') === 'default' && options.webhookSecret)
+					return options.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);

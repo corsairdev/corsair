@@ -251,6 +251,7 @@ export function createOktaTokenResolver() {
 		keys?: OktaStoredKeys & { get_api_key?: StoredGetter },
 		defaultScopes: readonly string[] = ['okta.users.read'],
 	) => {
+		if (tenant !== undefined && tenant !== 'default') options = {};
 		const useAppOptions = Boolean(
 			options.clientId || options.privateKey || options.keyId || options.scopes,
 		);

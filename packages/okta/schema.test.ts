@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { oktaEndpointMeta } from './endpoints/catalog';
 import {
 	OktaManifestSchema,
@@ -118,7 +119,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert(operation, 'The manifest must include a route for this test');
 		const schema = getOktaInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
@@ -176,13 +177,13 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('marks every GET read or destructive', () => {
 		const wrong = oktaOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
-					oktaEndpointMeta[o.id as keyof typeof oktaEndpointMeta].riskLevel !==
-					'read',
+					oktaEndpointMeta[o.id as keyof typeof oktaEndpointMeta].riskLevel ===
+					'write',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

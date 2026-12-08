@@ -15,291 +15,304 @@ export type OktaJsonValue =
 	| { [key: string]: OktaJsonValue | undefined };
 
 export const OKTA_OPERATION_IDS = [
-	'agentPools.activate',
-	'agentPools.create',
-	'agentPools.deactivate',
-	'agentPools.delete',
-	'agentPools.getAgentPoolsUpdateInstance',
-	'agentPools.getAgentPoolsUpdateSettings',
-	'agentPools.listAgentPools',
-	'agentPools.listAgentPoolsUpdates',
-	'agentPools.pause',
-	'agentPools.resume',
-	'agentPools.retry',
-	'agentPools.stop',
-	'agentPools.updateAgentPoolsUpdate',
-	'agentPools.updateAgentPoolsUpdateSettings',
-	'apiServiceIntegrations.activate',
-	'apiServiceIntegrations.createApiServiceIntegrationInstance',
-	'apiServiceIntegrations.createApiServiceIntegrationInstanceSecret',
-	'apiServiceIntegrations.deactivate',
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstance',
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstanceSecret',
+	'agentPools.list',
+	'agentPools.updates.activate',
+	'agentPools.updates.create',
+	'agentPools.updates.deactivate',
+	'agentPools.updates.delete',
+	'agentPools.updates.get',
+	'agentPools.updates.list',
+	'agentPools.updates.pause',
+	'agentPools.updates.resume',
+	'agentPools.updates.retry',
+	'agentPools.updates.stop',
+	'agentPools.updates.update',
+	'agentPools.updatesSettings.get',
+	'agentPools.updatesSettings.update',
+	'apiServiceIntegrations.create',
+	'apiServiceIntegrations.credentialsSecrets.activate',
+	'apiServiceIntegrations.credentialsSecrets.create',
+	'apiServiceIntegrations.credentialsSecrets.deactivate',
+	'apiServiceIntegrations.credentialsSecrets.delete',
+	'apiServiceIntegrations.credentialsSecrets.list',
+	'apiServiceIntegrations.delete',
 	'apiServiceIntegrations.get',
-	'apiServiceIntegrations.listApiServiceIntegrationInstanceSecrets',
-	'apiServiceIntegrations.listApiServiceIntegrationInstances',
+	'apiServiceIntegrations.list',
+	'apiTokens.current.revoke',
 	'apiTokens.get',
 	'apiTokens.list',
-	'apiTokens.revokeApiToken',
-	'apiTokens.revokeCurrentApiToken',
+	'apiTokens.revoke',
 	'apiTokens.upsert',
-	'applicationConnections.activate',
-	'applicationConnections.deactivate',
-	'applicationConnections.getDefaultProvisioningConnectionForApplication',
-	'applicationConnections.getUserProvisioningConnectionJWKS',
-	'applicationConnections.update',
-	'applicationConnections.verify',
-	'applicationFeatures.get',
-	'applicationFeatures.list',
-	'applicationFeatures.update',
-	'applicationGrants.get',
-	'applicationGrants.grant',
-	'applicationGrants.list',
-	'applicationGrants.revoke',
-	'applicationGroups.assign',
-	'applicationGroups.get',
-	'applicationGroups.list',
-	'applicationGroups.unassign',
-	'applicationGroups.update',
-	'applicationInterclientTrustMappings.create',
-	'applicationInterclientTrustMappings.delete',
-	'applicationInterclientTrustMappings.listInterclientAllowedApplications',
-	'applicationInterclientTrustMappings.listInterclientTargetApplications',
-	'applicationLogos.upload',
-	'applicationPolicies.assign',
-	'applicationSSO.preview',
-	'applicationSSOCredentialKey.clone',
-	'applicationSSOCredentialKey.generateApplicationKey',
-	'applicationSSOCredentialKey.generateCsrForApplication',
-	'applicationSSOCredentialKey.getApplicationKey',
-	'applicationSSOCredentialKey.getCsrForApplication',
-	'applicationSSOCredentialKey.listApplicationKeys',
-	'applicationSSOCredentialKey.listCsrsForApplication',
-	'applicationSSOCredentialKey.publish',
-	'applicationSSOCredentialKey.revoke',
-	'applicationSSOFederatedClaims.create',
-	'applicationSSOFederatedClaims.delete',
-	'applicationSSOFederatedClaims.get',
-	'applicationSSOFederatedClaims.list',
-	'applicationSSOFederatedClaims.replace',
-	'applicationSSOPublicKeys.activateOAuth2ClientJsonWebKey',
-	'applicationSSOPublicKeys.activateOAuth2ClientSecret',
-	'applicationSSOPublicKeys.add',
-	'applicationSSOPublicKeys.create',
-	'applicationSSOPublicKeys.deactivateOAuth2ClientJsonWebKey',
-	'applicationSSOPublicKeys.deactivateOAuth2ClientSecret',
-	'applicationSSOPublicKeys.delete',
-	'applicationSSOPublicKeys.deletejwk',
-	'applicationSSOPublicKeys.getJwk',
-	'applicationSSOPublicKeys.getOAuth2ClientSecret',
-	'applicationSSOPublicKeys.listJwk',
-	'applicationSSOPublicKeys.listOAuth2ClientSecrets',
-	'applicationTokens.deleteAll',
-	'applicationTokens.get',
-	'applicationTokens.list',
-	'applicationTokens.revoke',
-	'applicationUsers.assign',
-	'applicationUsers.get',
-	'applicationUsers.list',
-	'applicationUsers.unassign',
-	'applicationUsers.update',
 	'applications.activate',
+	'applications.connectionsDefault.activate',
+	'applications.connectionsDefault.deactivate',
+	'applications.connectionsDefault.get',
+	'applications.connectionsDefault.update',
+	'applications.connectionsDefaultJwks.get',
 	'applications.create',
+	'applications.credentialsCsrs.generate',
+	'applications.credentialsCsrs.get',
+	'applications.credentialsCsrs.list',
+	'applications.credentialsCsrs.publish',
+	'applications.credentialsCsrs.revoke',
+	'applications.credentialsJwks.activate',
+	'applications.credentialsJwks.create',
+	'applications.credentialsJwks.deactivate',
+	'applications.credentialsJwks.delete',
+	'applications.credentialsJwks.get',
+	'applications.credentialsJwks.list',
+	'applications.credentialsKeys.clone',
+	'applications.credentialsKeys.generate',
+	'applications.credentialsKeys.get',
+	'applications.credentialsKeys.list',
+	'applications.credentialsSecrets.activate',
+	'applications.credentialsSecrets.create',
+	'applications.credentialsSecrets.deactivate',
+	'applications.credentialsSecrets.delete',
+	'applications.credentialsSecrets.reveal',
+	'applications.credentialsSecrets.revealAll',
 	'applications.deactivate',
 	'applications.delete',
+	'applications.features.get',
+	'applications.features.list',
+	'applications.features.update',
+	'applications.federatedClaims.create',
+	'applications.federatedClaims.delete',
+	'applications.federatedClaims.get',
+	'applications.federatedClaims.list',
+	'applications.federatedClaims.replace',
 	'applications.get',
+	'applications.grants.get',
+	'applications.grants.grant',
+	'applications.grants.list',
+	'applications.grants.revoke',
+	'applications.groupPushMappings.create',
+	'applications.groupPushMappings.delete',
+	'applications.groupPushMappings.get',
+	'applications.groupPushMappings.list',
+	'applications.groupPushMappings.update',
+	'applications.groups.assign',
+	'applications.groups.get',
+	'applications.groups.list',
+	'applications.groups.unassign',
+	'applications.groups.update',
+	'applications.interclientAllowedApps.create',
+	'applications.interclientAllowedApps.delete',
+	'applications.interclientAllowedApps.list',
+	'applications.interclientTargetApps.list',
 	'applications.list',
+	'applications.logo.upload',
+	'applications.oauth2Callback.verify',
+	'applications.policies.assign',
 	'applications.replace',
-	'associatedDomainCustomizations.getAllWellKnownURIs',
-	'associatedDomainCustomizations.getAppleAppSiteAssociationWellKnownURI',
-	'associatedDomainCustomizations.getAssetLinksWellKnownURI',
-	'associatedDomainCustomizations.getBrandWellKnownURI',
-	'associatedDomainCustomizations.getRootBrandWellKnownURI',
-	'associatedDomainCustomizations.getWebAuthnWellKnownURI',
-	'associatedDomainCustomizations.replace',
-	'attackProtection.getAuthenticatorSettings',
-	'attackProtection.getUserLockoutSettings',
-	'attackProtection.replaceAuthenticatorSettings',
-	'attackProtection.replaceUserLockoutSettings',
-	'authenticator.activateAuthenticator',
-	'authenticator.activateAuthenticatorMethod',
-	'authenticator.createAuthenticator',
-	'authenticator.createCustomAAGUID',
-	'authenticator.deactivateAuthenticator',
-	'authenticator.deactivateAuthenticatorMethod',
-	'authenticator.delete',
-	'authenticator.getAuthenticator',
-	'authenticator.getAuthenticatorMethod',
-	'authenticator.getCustomAAGUID',
-	'authenticator.getWellKnownAppAuthenticatorConfiguration',
-	'authenticator.listAllCustomAAGUIDs',
-	'authenticator.listAuthenticatorMethods',
-	'authenticator.listAuthenticators',
-	'authenticator.replaceAuthenticator',
-	'authenticator.replaceAuthenticatorMethod',
-	'authenticator.replaceCustomAAGUID',
-	'authenticator.update',
-	'authenticator.verify',
-	'authorizationServer.activate',
-	'authorizationServer.create',
-	'authorizationServer.deactivate',
-	'authorizationServer.delete',
-	'authorizationServer.get',
-	'authorizationServer.list',
-	'authorizationServer.replace',
-	'authorizationServerAssoc.create',
-	'authorizationServerAssoc.delete',
-	'authorizationServerAssoc.list',
-	'authorizationServerClaims.create',
-	'authorizationServerClaims.delete',
-	'authorizationServerClaims.get',
-	'authorizationServerClaims.list',
-	'authorizationServerClaims.replace',
-	'authorizationServerClients.deleteAll',
-	'authorizationServerClients.get',
-	'authorizationServerClients.listOAuth2ClientsForAuthorizationServer',
-	'authorizationServerClients.listRefreshTokensForAuthorizationServerAndClient',
-	'authorizationServerClients.revoke',
-	'authorizationServerKeys.get',
-	'authorizationServerKeys.list',
-	'authorizationServerKeys.rotate',
-	'authorizationServerPolicies.activate',
-	'authorizationServerPolicies.create',
-	'authorizationServerPolicies.deactivate',
-	'authorizationServerPolicies.delete',
-	'authorizationServerPolicies.get',
-	'authorizationServerPolicies.list',
-	'authorizationServerPolicies.replace',
-	'authorizationServerRules.activate',
-	'authorizationServerRules.create',
-	'authorizationServerRules.deactivate',
-	'authorizationServerRules.delete',
-	'authorizationServerRules.get',
-	'authorizationServerRules.list',
-	'authorizationServerRules.replace',
-	'authorizationServerScopes.create',
-	'authorizationServerScopes.delete',
-	'authorizationServerScopes.get',
-	'authorizationServerScopes.list',
-	'authorizationServerScopes.replace',
-	'behavior.activate',
-	'behavior.create',
-	'behavior.deactivate',
-	'behavior.delete',
-	'behavior.get',
-	'behavior.list',
-	'behavior.replace',
-	'botProtection.get',
-	'botProtection.update',
+	'applications.ssoSamlMetadata.get',
+	'applications.tokens.deleteAll',
+	'applications.tokens.get',
+	'applications.tokens.list',
+	'applications.tokens.revoke',
+	'applications.users.assign',
+	'applications.users.get',
+	'applications.users.list',
+	'applications.users.unassign',
+	'applications.users.update',
+	'authenticatorSettings.get',
+	'authenticatorSettings.replace',
+	'authenticators.aaguids.create',
+	'authenticators.aaguids.delete',
+	'authenticators.aaguids.get',
+	'authenticators.aaguids.list',
+	'authenticators.aaguids.replace',
+	'authenticators.aaguids.update',
+	'authenticators.activate',
+	'authenticators.create',
+	'authenticators.deactivate',
+	'authenticators.get',
+	'authenticators.list',
+	'authenticators.methods.activate',
+	'authenticators.methods.deactivate',
+	'authenticators.methods.get',
+	'authenticators.methods.list',
+	'authenticators.methods.replace',
+	'authenticators.methods.verifyRpIdDomain',
+	'authenticators.replace',
+	'authorizationServers.activate',
+	'authorizationServers.associatedServers.create',
+	'authorizationServers.associatedServers.delete',
+	'authorizationServers.associatedServers.list',
+	'authorizationServers.claims.create',
+	'authorizationServers.claims.delete',
+	'authorizationServers.claims.get',
+	'authorizationServers.claims.list',
+	'authorizationServers.claims.replace',
+	'authorizationServers.clients.list',
+	'authorizationServers.clientsTokens.deleteAll',
+	'authorizationServers.clientsTokens.get',
+	'authorizationServers.clientsTokens.list',
+	'authorizationServers.clientsTokens.revoke',
+	'authorizationServers.create',
+	'authorizationServers.credentialsKeyRotate.rotate',
+	'authorizationServers.credentialsKeys.get',
+	'authorizationServers.credentialsKeys.list',
+	'authorizationServers.deactivate',
+	'authorizationServers.delete',
+	'authorizationServers.get',
+	'authorizationServers.list',
+	'authorizationServers.policies.activate',
+	'authorizationServers.policies.create',
+	'authorizationServers.policies.deactivate',
+	'authorizationServers.policies.delete',
+	'authorizationServers.policies.get',
+	'authorizationServers.policies.list',
+	'authorizationServers.policies.replace',
+	'authorizationServers.policiesRules.activate',
+	'authorizationServers.policiesRules.create',
+	'authorizationServers.policiesRules.deactivate',
+	'authorizationServers.policiesRules.delete',
+	'authorizationServers.policiesRules.get',
+	'authorizationServers.policiesRules.list',
+	'authorizationServers.policiesRules.replace',
+	'authorizationServers.replace',
+	'authorizationServers.resourceservercredentialsKeys.activate',
+	'authorizationServers.resourceservercredentialsKeys.create',
+	'authorizationServers.resourceservercredentialsKeys.deactivate',
+	'authorizationServers.resourceservercredentialsKeys.delete',
+	'authorizationServers.resourceservercredentialsKeys.get',
+	'authorizationServers.resourceservercredentialsKeys.list',
+	'authorizationServers.scopes.create',
+	'authorizationServers.scopes.delete',
+	'authorizationServers.scopes.get',
+	'authorizationServers.scopes.list',
+	'authorizationServers.scopes.replace',
+	'behaviors.activate',
+	'behaviors.create',
+	'behaviors.deactivate',
+	'behaviors.delete',
+	'behaviors.get',
+	'behaviors.list',
+	'behaviors.replace',
+	'botProtection.configuration.get',
+	'botProtection.configuration.update',
 	'brands.create',
 	'brands.delete',
+	'brands.domains.list',
 	'brands.get',
-	'brands.listBrandDomains',
-	'brands.listBrands',
+	'brands.list',
+	'brands.pagesError.get',
+	'brands.pagesErrorCustomized.delete',
+	'brands.pagesErrorCustomized.get',
+	'brands.pagesErrorCustomized.replace',
+	'brands.pagesErrorDefault.get',
+	'brands.pagesErrorPreview.delete',
+	'brands.pagesErrorPreview.get',
+	'brands.pagesErrorPreview.replace',
+	'brands.pagesSignIn.get',
+	'brands.pagesSignInCustomized.delete',
+	'brands.pagesSignInCustomized.get',
+	'brands.pagesSignInCustomized.replace',
+	'brands.pagesSignInDefault.get',
+	'brands.pagesSignInPreview.delete',
+	'brands.pagesSignInPreview.get',
+	'brands.pagesSignInPreview.replace',
+	'brands.pagesSignInWidgetVersions.list',
+	'brands.pagesSignOutCustomized.get',
+	'brands.pagesSignOutCustomized.replace',
 	'brands.replace',
-	'captcha.create',
-	'captcha.deleteCaptchaInstance',
-	'captcha.deleteOrgCaptchaSettings',
-	'captcha.getCaptchaInstance',
-	'captcha.getOrgCaptchaSettings',
-	'captcha.list',
-	'captcha.replace',
-	'captcha.replaces',
-	'captcha.update',
-	'customDomain.create',
-	'customDomain.delete',
-	'customDomain.get',
-	'customDomain.list',
-	'customDomain.replace',
-	'customDomain.upsert',
-	'customDomain.verify',
-	'customPages.deleteCustomizedErrorPage',
-	'customPages.deleteCustomizedSignInPage',
-	'customPages.deletePreviewErrorPage',
-	'customPages.deletePreviewSignInPage',
-	'customPages.getCustomizedErrorPage',
-	'customPages.getCustomizedSignInPage',
-	'customPages.getDefaultErrorPage',
-	'customPages.getDefaultSignInPage',
-	'customPages.getErrorPage',
-	'customPages.getPreviewErrorPage',
-	'customPages.getPreviewSignInPage',
-	'customPages.getSignInPage',
-	'customPages.getSignOutPageSettings',
-	'customPages.list',
-	'customPages.replaceCustomizedErrorPage',
-	'customPages.replaceCustomizedSignInPage',
-	'customPages.replacePreviewErrorPage',
-	'customPages.replacePreviewSignInPage',
-	'customPages.replaceSignOutPageSettings',
-	'customTelephonyProvider.activate',
-	'customTelephonyProvider.create',
-	'customTelephonyProvider.deactivate',
-	'customTelephonyProvider.delete',
-	'customTelephonyProvider.get',
-	'customTelephonyProvider.list',
-	'customTelephonyProvider.send',
-	'customTelephonyProvider.set',
-	'customTelephonyProvider.update',
-	'customTemplates.create',
-	'customTemplates.delete',
-	'customTemplates.deleteAll',
-	'customTemplates.getCustomizationPreview',
-	'customTemplates.getEmailCustomization',
-	'customTemplates.getEmailDefaultContent',
-	'customTemplates.getEmailDefaultPreview',
-	'customTemplates.getEmailSettings',
-	'customTemplates.getEmailTemplate',
-	'customTemplates.listEmailCustomizations',
-	'customTemplates.listEmailTemplates',
-	'customTemplates.replaceEmailCustomization',
-	'customTemplates.replaceEmailSettings',
-	'customTemplates.send',
-	'device.activate',
-	'device.deactivate',
-	'device.delete',
-	'device.getDevice',
-	'device.getDeviceOSAccount',
-	'device.listDeviceOSAccounts',
-	'device.listDeviceUsers',
-	'device.listDevices',
-	'device.suspend',
-	'device.unsuspend',
-	'deviceAssurance.create',
-	'deviceAssurance.delete',
-	'deviceAssurance.get',
-	'deviceAssurance.list',
-	'deviceAssurance.replace',
+	'brands.templatesEmail.get',
+	'brands.templatesEmail.list',
+	'brands.templatesEmailCustomizations.create',
+	'brands.templatesEmailCustomizations.delete',
+	'brands.templatesEmailCustomizations.deleteAll',
+	'brands.templatesEmailCustomizations.get',
+	'brands.templatesEmailCustomizations.list',
+	'brands.templatesEmailCustomizations.replace',
+	'brands.templatesEmailCustomizationsPreview.get',
+	'brands.templatesEmailDefaultContent.get',
+	'brands.templatesEmailDefaultContentPreview.get',
+	'brands.templatesEmailSettings.get',
+	'brands.templatesEmailSettings.replace',
+	'brands.templatesEmailTest.send',
+	'brands.themes.get',
+	'brands.themes.list',
+	'brands.themes.replace',
+	'brands.themesBackgroundImage.delete',
+	'brands.themesBackgroundImage.upload',
+	'brands.themesFavicon.delete',
+	'brands.themesFavicon.upload',
+	'brands.themesLogo.delete',
+	'brands.themesLogo.upload',
+	'brands.wellKnownUris.get',
+	'brands.wellKnownUris.list',
+	'brands.wellKnownUrisCustomized.get',
+	'brands.wellKnownUrisCustomized.replace',
+	'captchas.create',
+	'captchas.delete',
+	'captchas.get',
+	'captchas.list',
+	'captchas.replace',
+	'captchas.update',
+	'clients.roles.assign',
+	'clients.roles.delete',
+	'clients.roles.get',
+	'clients.roles.list',
+	'clients.rolesTargetsCatalogApps.assign',
+	'clients.rolesTargetsCatalogApps.assignInstance',
+	'clients.rolesTargetsCatalogApps.list',
+	'clients.rolesTargetsCatalogApps.remove',
+	'clients.rolesTargetsCatalogApps.removeInstance',
+	'clients.rolesTargetsGroups.assign',
+	'clients.rolesTargetsGroups.list',
+	'clients.rolesTargetsGroups.remove',
+	'deviceAssurances.create',
+	'deviceAssurances.delete',
+	'deviceAssurances.get',
+	'deviceAssurances.list',
+	'deviceAssurances.replace',
 	'deviceIntegrations.activate',
 	'deviceIntegrations.deactivate',
 	'deviceIntegrations.get',
 	'deviceIntegrations.list',
-	'devicePostureCheck.create',
-	'devicePostureCheck.delete',
-	'devicePostureCheck.get',
-	'devicePostureCheck.listDefaultDevicePostureChecks',
-	'devicePostureCheck.listDevicePostureChecks',
-	'devicePostureCheck.replace',
-	'directoriesIntegration.get',
-	'directoriesIntegration.submit',
-	'directoriesIntegration.update',
-	'disasterRecovery.getDRStatus',
-	'disasterRecovery.getDRStatusForDomain',
-	'disasterRecovery.startOrgFailback',
-	'disasterRecovery.startOrgFailover',
-	'emailCustomization.bulk',
-	'emailDomain.create',
-	'emailDomain.delete',
-	'emailDomain.get',
-	'emailDomain.list',
-	'emailDomain.replace',
-	'emailDomain.verify',
-	'emailServer.create',
-	'emailServer.delete',
-	'emailServer.get',
-	'emailServer.list',
-	'emailServer.test',
-	'emailServer.update',
+	'devicePostureChecks.create',
+	'devicePostureChecks.default.list',
+	'devicePostureChecks.delete',
+	'devicePostureChecks.get',
+	'devicePostureChecks.list',
+	'devicePostureChecks.replace',
+	'devices.activate',
+	'devices.deactivate',
+	'devices.delete',
+	'devices.get',
+	'devices.list',
+	'devices.osAccounts.get',
+	'devices.osAccounts.list',
+	'devices.suspend',
+	'devices.unsuspend',
+	'devices.users.list',
+	'directories.groupsModify.update',
+	'directories.groupsQuery.get',
+	'directories.groupsQuery.submit',
+	'disasterRecovery.startFailback',
+	'disasterRecovery.startFailover',
+	'disasterRecovery.status.get',
+	'disasterRecovery.status.getByDomain',
+	'domains.certificate.upsert',
+	'domains.create',
+	'domains.delete',
+	'domains.get',
+	'domains.list',
+	'domains.replace',
+	'domains.verify',
+	'emailDomains.create',
+	'emailDomains.delete',
+	'emailDomains.get',
+	'emailDomains.list',
+	'emailDomains.replace',
+	'emailDomains.verify',
+	'emailServers.create',
+	'emailServers.delete',
+	'emailServers.get',
+	'emailServers.list',
+	'emailServers.test',
+	'emailServers.update',
 	'eventHooks.activate',
 	'eventHooks.create',
 	'eventHooks.deactivate',
@@ -308,100 +321,138 @@ export const OKTA_OPERATION_IDS = [
 	'eventHooks.list',
 	'eventHooks.replace',
 	'eventHooks.verify',
-	'feature.get',
-	'feature.listFeatureDependencies',
-	'feature.listFeatureDependents',
-	'feature.listFeatures',
-	'feature.update',
-	'governanceBundle.create',
-	'governanceBundle.delete',
-	'governanceBundle.getGovernanceBundle',
-	'governanceBundle.getOptInStatus',
-	'governanceBundle.listBundleEntitlementValues',
-	'governanceBundle.listBundleEntitlements',
-	'governanceBundle.listGovernanceBundles',
-	'governanceBundle.optIn',
-	'governanceBundle.optOut',
-	'governanceBundle.replace',
-	'groupOwner.assign',
-	'groupOwner.delete',
-	'groupOwner.list',
-	'groupPushMapping.create',
-	'groupPushMapping.delete',
-	'groupPushMapping.get',
-	'groupPushMapping.list',
-	'groupPushMapping.update',
-	'groupRule.activate',
-	'groupRule.create',
-	'groupRule.deactivate',
-	'groupRule.delete',
-	'groupRule.get',
-	'groupRule.list',
-	'groupRule.replace',
-	'groups.add',
-	'groups.assign',
+	'features.dependencies.list',
+	'features.dependents.list',
+	'features.get',
+	'features.list',
+	'features.update',
+	'firstPartyAppSettings.get',
+	'firstPartyAppSettings.replace',
+	'groups.apps.list',
+	'groups.create',
 	'groups.delete',
 	'groups.get',
 	'groups.list',
-	'groups.listAssignedApplicationsForGroup',
-	'groups.listGroupUsers',
+	'groups.owners.assign',
+	'groups.owners.delete',
+	'groups.owners.list',
 	'groups.replace',
-	'groups.unassign',
-	'hookKey.create',
-	'hookKey.delete',
-	'hookKey.getHookKey',
-	'hookKey.getPublicKey',
-	'hookKey.list',
-	'hookKey.replace',
-	'identityProvider.activate',
-	'identityProvider.create',
-	'identityProvider.deactivate',
-	'identityProvider.delete',
-	'identityProvider.get',
-	'identityProvider.list',
-	'identityProvider.replace',
-	'identityProviderKeys.create',
-	'identityProviderKeys.delete',
-	'identityProviderKeys.get',
-	'identityProviderKeys.list',
-	'identityProviderKeys.replace',
-	'identityProviderSigningKeys.clone',
-	'identityProviderSigningKeys.generateCsrForIdentityProvider',
-	'identityProviderSigningKeys.generateIdentityProviderSigningKey',
-	'identityProviderSigningKeys.getCsrForIdentityProvider',
-	'identityProviderSigningKeys.getIdentityProviderSigningKey',
-	'identityProviderSigningKeys.listActiveIdentityProviderSigningKey',
-	'identityProviderSigningKeys.listCsrsForIdentityProvider',
-	'identityProviderSigningKeys.listIdentityProviderSigningKeys',
-	'identityProviderSigningKeys.publish',
-	'identityProviderSigningKeys.revoke',
-	'identityProviderUsers.get',
-	'identityProviderUsers.link',
-	'identityProviderUsers.listIdentityProviderApplicationUsers',
-	'identityProviderUsers.listSocialAuthTokens',
-	'identityProviderUsers.listUserIdentityProviders',
-	'identityProviderUsers.unlink',
-	'identitySource.createIdentitySourceGroups',
-	'identitySource.createIdentitySourceGroupsMemberships',
-	'identitySource.createIdentitySourceSession',
-	'identitySource.createIdentitySourceUser',
-	'identitySource.deleteIdentitySourceGroup',
-	'identitySource.deleteIdentitySourceGroupMemberships',
-	'identitySource.deleteIdentitySourceUser',
-	'identitySource.getIdentitySourceGroup',
-	'identitySource.getIdentitySourceGroupMemberships',
-	'identitySource.getIdentitySourceSession',
-	'identitySource.getIdentitySourceUser',
-	'identitySource.replace',
-	'identitySource.start',
-	'identitySource.updateIdentitySourceGroups',
-	'identitySource.updateIdentitySourceUsers',
-	'identitySource.uploadIdentitySourceDataForDelete',
-	'identitySource.uploadIdentitySourceDataForUpsert',
-	'identitySource.uploadIdentitySourceGroupMembershipsForDelete',
-	'identitySource.uploadIdentitySourceGroupMembershipsForUpsert',
-	'identitySource.uploadIdentitySourceGroupsDataForDelete',
-	'identitySource.uploadIdentitySourceGroupsForUpsert',
+	'groups.roles.assign',
+	'groups.roles.get',
+	'groups.roles.list',
+	'groups.roles.unassign',
+	'groups.rolesTargetsCatalogApps.assign',
+	'groups.rolesTargetsCatalogApps.assignInstance',
+	'groups.rolesTargetsCatalogApps.list',
+	'groups.rolesTargetsCatalogApps.unassign',
+	'groups.rolesTargetsCatalogApps.unassignInstance',
+	'groups.rolesTargetsGroups.assign',
+	'groups.rolesTargetsGroups.list',
+	'groups.rolesTargetsGroups.unassign',
+	'groups.rules.activate',
+	'groups.rules.create',
+	'groups.rules.deactivate',
+	'groups.rules.delete',
+	'groups.rules.get',
+	'groups.rules.list',
+	'groups.rules.replace',
+	'groups.users.assign',
+	'groups.users.list',
+	'groups.users.unassign',
+	'hookKeys.create',
+	'hookKeys.delete',
+	'hookKeys.get',
+	'hookKeys.list',
+	'hookKeys.public.get',
+	'hookKeys.replace',
+	'iam.assigneesUsers.list',
+	'iam.governance.optIn',
+	'iam.governance.optOut',
+	'iam.governanceBundles.create',
+	'iam.governanceBundles.delete',
+	'iam.governanceBundles.get',
+	'iam.governanceBundles.list',
+	'iam.governanceBundles.replace',
+	'iam.governanceBundlesEntitlements.list',
+	'iam.governanceBundlesEntitlementsValues.list',
+	'iam.governanceOptIn.get',
+	'iam.resourceSets.create',
+	'iam.resourceSets.delete',
+	'iam.resourceSets.get',
+	'iam.resourceSets.list',
+	'iam.resourceSets.replace',
+	'iam.resourceSetsBindings.create',
+	'iam.resourceSetsBindings.delete',
+	'iam.resourceSetsBindings.get',
+	'iam.resourceSetsBindings.list',
+	'iam.resourceSetsBindingsMembers.create',
+	'iam.resourceSetsBindingsMembers.get',
+	'iam.resourceSetsBindingsMembers.list',
+	'iam.resourceSetsBindingsMembers.unassign',
+	'iam.resourceSetsResources.addMany',
+	'iam.resourceSetsResources.create',
+	'iam.resourceSetsResources.delete',
+	'iam.resourceSetsResources.get',
+	'iam.resourceSetsResources.list',
+	'iam.resourceSetsResources.replace',
+	'iam.roles.create',
+	'iam.roles.delete',
+	'iam.roles.get',
+	'iam.roles.list',
+	'iam.roles.replace',
+	'iam.rolesPermissions.create',
+	'iam.rolesPermissions.delete',
+	'iam.rolesPermissions.get',
+	'iam.rolesPermissions.list',
+	'iam.rolesPermissions.replace',
+	'identityProviders.activate',
+	'identityProviders.create',
+	'identityProviders.credentialsCsrs.generate',
+	'identityProviders.credentialsCsrs.get',
+	'identityProviders.credentialsCsrs.list',
+	'identityProviders.credentialsCsrs.publish',
+	'identityProviders.credentialsCsrs.revoke',
+	'identityProviders.credentialsKeys.clone',
+	'identityProviders.credentialsKeys.create',
+	'identityProviders.credentialsKeys.delete',
+	'identityProviders.credentialsKeys.generate',
+	'identityProviders.credentialsKeys.get',
+	'identityProviders.credentialsKeys.list',
+	'identityProviders.credentialsKeys.replace',
+	'identityProviders.credentialsKeysActive.list',
+	'identityProviders.deactivate',
+	'identityProviders.delete',
+	'identityProviders.get',
+	'identityProviders.list',
+	'identityProviders.orgCredentialKeys.get',
+	'identityProviders.orgCredentialKeys.list',
+	'identityProviders.replace',
+	'identityProviders.users.get',
+	'identityProviders.users.link',
+	'identityProviders.users.list',
+	'identityProviders.users.unlink',
+	'identityProviders.usersCredentialsTokens.revealAll',
+	'identitySources.groups.create',
+	'identitySources.groups.delete',
+	'identitySources.groups.get',
+	'identitySources.groups.update',
+	'identitySources.groupsMembership.create',
+	'identitySources.groupsMembership.delete',
+	'identitySources.groupsMembership.get',
+	'identitySources.sessions.create',
+	'identitySources.sessions.get',
+	'identitySources.sessions.startImport',
+	'identitySources.sessionsBulkDelete.upload',
+	'identitySources.sessionsBulkGroupMembershipsDelete.upload',
+	'identitySources.sessionsBulkGroupMembershipsUpsert.upload',
+	'identitySources.sessionsBulkGroupsDelete.upload',
+	'identitySources.sessionsBulkGroupsUpsert.upload',
+	'identitySources.sessionsBulkUpsert.upload',
+	'identitySources.users.create',
+	'identitySources.users.delete',
+	'identitySources.users.get',
+	'identitySources.users.replace',
+	'identitySources.users.update',
 	'inlineHooks.activate',
 	'inlineHooks.create',
 	'inlineHooks.deactivate',
@@ -411,330 +462,279 @@ export const OKTA_OPERATION_IDS = [
 	'inlineHooks.list',
 	'inlineHooks.replace',
 	'inlineHooks.update',
-	'linkedObject.create',
-	'linkedObject.delete',
-	'linkedObject.get',
-	'linkedObject.list',
-	'logStream.activate',
-	'logStream.create',
-	'logStream.deactivate',
-	'logStream.delete',
-	'logStream.get',
-	'logStream.list',
-	'logStream.replace',
-	'networkZone.activate',
-	'networkZone.create',
-	'networkZone.deactivate',
-	'networkZone.delete',
-	'networkZone.get',
-	'networkZone.list',
-	'networkZone.replace',
-	'oAuth2ResourceServerCredentialsKeys.activate',
-	'oAuth2ResourceServerCredentialsKeys.add',
-	'oAuth2ResourceServerCredentialsKeys.deactivate',
-	'oAuth2ResourceServerCredentialsKeys.delete',
-	'oAuth2ResourceServerCredentialsKeys.get',
-	'oAuth2ResourceServerCredentialsKeys.list',
-	'oktaApplicationSettings.get',
-	'oktaApplicationSettings.replace',
-	'oktaManagedUserAccount.create',
-	'oktaManagedUserAccount.delete',
-	'oktaManagedUserAccount.get',
-	'oktaManagedUserAccount.list',
-	'oktaManagedUserAccount.update',
-	'orgCreator.create',
-	'orgSettingAdmin.assign',
-	'orgSettingAdmin.getAutoAssignAdminAppSetting',
-	'orgSettingAdmin.getClientPrivilegesSetting',
-	'orgSettingAdmin.getThirdPartyAdminSetting',
-	'orgSettingAdmin.updateAutoAssignAdminAppSetting',
-	'orgSettingAdmin.updateThirdPartyAdminSetting',
-	'orgSettingCommunication.get',
-	'orgSettingCommunication.optInUsersToOktaCommunicationEmails',
-	'orgSettingCommunication.optOutUsersFromOktaCommunicationEmails',
-	'orgSettingContact.get',
-	'orgSettingContact.list',
-	'orgSettingContact.replace',
-	'orgSettingCustomization.get',
-	'orgSettingCustomization.setOrgHideOktaUIFooter',
-	'orgSettingCustomization.setOrgShowOktaUIFooter',
-	'orgSettingGeneral.get',
-	'orgSettingGeneral.replace',
-	'orgSettingGeneral.update',
-	'orgSettingMetadata.get',
-	'orgSettingSupport.getAerialConsent',
-	'orgSettingSupport.getOrgOktaSupportSettings',
-	'orgSettingSupport.grant',
-	'orgSettingSupport.list',
-	'orgSettingSupport.revoke',
-	'orgSettingSupport.update',
-	'policies.activatePolicy',
-	'policies.activatePolicyRule',
+	'logStreams.activate',
+	'logStreams.create',
+	'logStreams.deactivate',
+	'logStreams.delete',
+	'logStreams.get',
+	'logStreams.list',
+	'logStreams.replace',
+	'mappings.get',
+	'mappings.list',
+	'mappings.update',
+	'meta.schemasAppsDefault.get',
+	'meta.schemasAppsDefault.update',
+	'meta.schemasGroupDefault.get',
+	'meta.schemasGroupDefault.update',
+	'meta.schemasLogStream.get',
+	'meta.schemasLogStream.list',
+	'meta.schemasUser.get',
+	'meta.schemasUser.update',
+	'meta.schemasUserLinkedObjects.create',
+	'meta.schemasUserLinkedObjects.delete',
+	'meta.schemasUserLinkedObjects.get',
+	'meta.schemasUserLinkedObjects.list',
+	'meta.typesUser.create',
+	'meta.typesUser.delete',
+	'meta.typesUser.get',
+	'meta.typesUser.list',
+	'meta.typesUser.replace',
+	'meta.typesUser.update',
+	'meta.uischemas.create',
+	'meta.uischemas.delete',
+	'meta.uischemas.get',
+	'meta.uischemas.list',
+	'meta.uischemas.replace',
+	'networkZones.activate',
+	'networkZones.create',
+	'networkZones.deactivate',
+	'networkZones.delete',
+	'networkZones.get',
+	'networkZones.list',
+	'networkZones.replace',
+	'oktaServiceAccounts.create',
+	'oktaServiceAccounts.delete',
+	'oktaServiceAccounts.get',
+	'oktaServiceAccounts.list',
+	'oktaServiceAccounts.update',
+	'org.captcha.delete',
+	'org.captcha.get',
+	'org.captcha.replace',
+	'org.contacts.get',
+	'org.contacts.list',
+	'org.contacts.replace',
+	'org.emailBouncesRemoveList.createMany',
+	'org.factorsYubikeyTokenTokens.get',
+	'org.factorsYubikeyTokenTokens.list',
+	'org.factorsYubikeyTokenTokens.upload',
+	'org.get',
+	'org.orgSettingsThirdPartyAdminSetting.get',
+	'org.orgSettingsThirdPartyAdminSetting.update',
+	'org.preferences.get',
+	'org.preferencesHideEndUserFooter.set',
+	'org.preferencesShowEndUserFooter.set',
+	'org.privacyAerial.get',
+	'org.privacyAerial.grant',
+	'org.privacyAerial.revoke',
+	'org.privacyOktaCommunication.get',
+	'org.privacyOktaCommunication.optIn',
+	'org.privacyOktaCommunication.optOut',
+	'org.privacyOktaSupport.get',
+	'org.privacyOktaSupportCases.list',
+	'org.privacyOktaSupportCases.update',
+	'org.replace',
+	'org.settingsAutoAssignAdminAppSetting.get',
+	'org.settingsAutoAssignAdminAppSetting.update',
+	'org.settingsClientPrivilegesSetting.assign',
+	'org.settingsClientPrivilegesSetting.get',
+	'org.update',
+	'orgs.create',
+	'policies.activate',
 	'policies.clone',
-	'policies.createPolicy',
-	'policies.createPolicyRule',
-	'policies.createPolicySimulation',
-	'policies.deactivatePolicy',
-	'policies.deactivatePolicyRule',
-	'policies.deletePolicy',
-	'policies.deletePolicyResourceMapping',
-	'policies.deletePolicyRule',
-	'policies.getPolicy',
-	'policies.getPolicyMapping',
-	'policies.getPolicyRule',
-	'policies.listPolicies',
-	'policies.listPolicyMappings',
-	'policies.listPolicyRules',
-	'policies.map',
-	'policies.replacePolicy',
-	'policies.replacePolicyRule',
-	'principalRateLimit.create',
-	'principalRateLimit.get',
-	'principalRateLimit.list',
-	'principalRateLimit.replace',
-	'profileMapping.get',
-	'profileMapping.list',
-	'profileMapping.update',
-	'pushProvider.create',
-	'pushProvider.delete',
-	'pushProvider.get',
-	'pushProvider.list',
-	'pushProvider.replace',
-	'rateLimitSettings.getRateLimitSettingsAdminNotifications',
-	'rateLimitSettings.getRateLimitSettingsPerClient',
-	'rateLimitSettings.getRateLimitSettingsWarningThreshold',
-	'rateLimitSettings.replaceRateLimitSettingsAdminNotifications',
-	'rateLimitSettings.replaceRateLimitSettingsPerClient',
-	'rateLimitSettings.replaceRateLimitSettingsWarningThreshold',
-	'realm.create',
-	'realm.delete',
-	'realm.get',
-	'realm.list',
-	'realm.replace',
-	'realmAssignment.activate',
-	'realmAssignment.create',
-	'realmAssignment.deactivate',
-	'realmAssignment.delete',
-	'realmAssignment.execute',
-	'realmAssignment.get',
-	'realmAssignment.listRealmAssignmentOperations',
-	'realmAssignment.listRealmAssignments',
-	'realmAssignment.replace',
-	'roleAssignmentAUser.assign',
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrant',
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrantResources',
-	'roleAssignmentAUser.getUserAssignedRole',
-	'roleAssignmentAUser.getUserAssignedRoleGovernance',
-	'roleAssignmentAUser.listAssignedRolesForUser',
-	'roleAssignmentAUser.listUsersWithRoleAssignments',
-	'roleAssignmentAUser.unassign',
-	'roleAssignmentBGroup.assign',
-	'roleAssignmentBGroup.get',
-	'roleAssignmentBGroup.list',
-	'roleAssignmentBGroup.unassign',
-	'roleAssignmentClient.assign',
-	'roleAssignmentClient.delete',
-	'roleAssignmentClient.get',
-	'roleAssignmentClient.list',
-	'roleBTargetAdmin.assignAllAppsAsTargetToRoleForUser',
-	'roleBTargetAdmin.assignAppInstanceTargetToAppAdminRoleForUser',
-	'roleBTargetAdmin.assignAppTargetToAdminRoleForUser',
-	'roleBTargetAdmin.assignGroupTargetToUserRole',
-	'roleBTargetAdmin.get',
-	'roleBTargetAdmin.listApplicationTargetsForApplicationAdministratorRoleForUser',
-	'roleBTargetAdmin.listGroupTargetsForRole',
-	'roleBTargetAdmin.unassignAppInstanceTargetFromAdminRoleForUser',
-	'roleBTargetAdmin.unassignAppTargetFromAppAdminRoleForUser',
-	'roleBTargetAdmin.unassignGroupTargetFromUserAdminRole',
-	'roleBTargetBGroup.assignAppInstanceTargetToAppAdminRoleForGroup',
-	'roleBTargetBGroup.assignAppTargetToAdminRoleForGroup',
-	'roleBTargetBGroup.assignGroupTargetToGroupAdminRole',
-	'roleBTargetBGroup.listApplicationTargetsForApplicationAdministratorRoleForGroup',
-	'roleBTargetBGroup.listGroupTargetsForGroupRole',
-	'roleBTargetBGroup.unassignAppInstanceTargetToAppAdminRoleForGroup',
-	'roleBTargetBGroup.unassignAppTargetToAdminRoleForGroup',
-	'roleBTargetBGroup.unassignGroupTargetFromGroupAdminRole',
-	'roleBTargetClient.assignAppTargetInstanceRoleForClient',
-	'roleBTargetClient.assignAppTargetRoleToClient',
-	'roleBTargetClient.assignGroupTargetRoleForClient',
-	'roleBTargetClient.listAppTargetRoleToClient',
-	'roleBTargetClient.listGroupTargetRoleForClient',
-	'roleBTargetClient.removeAppTargetInstanceRoleForClient',
-	'roleBTargetClient.removeAppTargetRoleFromClient',
-	'roleBTargetClient.removeGroupTargetRoleFromClient',
-	'roleCResourceSet.create',
-	'roleCResourceSet.delete',
-	'roleCResourceSet.get',
-	'roleCResourceSet.list',
-	'roleCResourceSet.replace',
-	'roleCResourceSetResource.addResourceSetResource',
-	'roleCResourceSetResource.addResourceSetResources',
-	'roleCResourceSetResource.delete',
-	'roleCResourceSetResource.get',
-	'roleCResourceSetResource.list',
-	'roleCResourceSetResource.replace',
-	'roleDResourceSetBinding.create',
-	'roleDResourceSetBinding.delete',
-	'roleDResourceSetBinding.get',
-	'roleDResourceSetBinding.list',
-	'roleDResourceSetBindingMember.add',
-	'roleDResourceSetBindingMember.get',
-	'roleDResourceSetBindingMember.list',
-	'roleDResourceSetBindingMember.unassign',
-	'roleECustom.create',
-	'roleECustom.delete',
-	'roleECustom.get',
-	'roleECustom.list',
-	'roleECustom.replace',
-	'roleECustomPermission.create',
-	'roleECustomPermission.delete',
-	'roleECustomPermission.get',
-	'roleECustomPermission.list',
-	'roleECustomPermission.replace',
-	'sSFReceiver.activate',
-	'sSFReceiver.create',
-	'sSFReceiver.deactivate',
-	'sSFReceiver.delete',
-	'sSFReceiver.get',
-	'sSFReceiver.list',
-	'sSFReceiver.replace',
-	'sSFSecurityEventToken.publish',
-	'sSFTransmitter.create',
-	'sSFTransmitter.delete',
-	'sSFTransmitter.getSsfStreamStatus',
-	'sSFTransmitter.getSsfStreams',
-	'sSFTransmitter.getWellknownSsfMetadata',
-	'sSFTransmitter.replace',
-	'sSFTransmitter.update',
-	'sSFTransmitter.verify',
-	'schema.getApplicationUserSchema',
-	'schema.getGroupSchema',
-	'schema.getLogStreamSchema',
-	'schema.getUserSchema',
-	'schema.list',
-	'schema.updateApplicationUserProfile',
-	'schema.updateGroupSchema',
-	'schema.updateUserProfile',
-	'serviceAccount.create',
-	'serviceAccount.delete',
-	'serviceAccount.get',
-	'serviceAccount.list',
-	'serviceAccount.update',
-	'session.get',
-	'session.refresh',
-	'session.revoke',
-	'subscription.getSubscriptionsNotificationTypeRole',
-	'subscription.getSubscriptionsNotificationTypeUser',
-	'subscription.listSubscriptionsRole',
-	'subscription.listSubscriptionsUser',
-	'subscription.subscribeByNotificationTypeRole',
-	'subscription.subscribeByNotificationTypeUser',
-	'subscription.unsubscribeByNotificationTypeRole',
-	'subscription.unsubscribeByNotificationTypeUser',
+	'policies.create',
+	'policies.deactivate',
+	'policies.delete',
+	'policies.get',
+	'policies.list',
+	'policies.mappings.delete',
+	'policies.mappings.get',
+	'policies.mappings.list',
+	'policies.mappings.map',
+	'policies.replace',
+	'policies.rules.activate',
+	'policies.rules.create',
+	'policies.rules.deactivate',
+	'policies.rules.delete',
+	'policies.rules.get',
+	'policies.rules.list',
+	'policies.rules.replace',
+	'policies.simulate.create',
+	'principalRateLimits.create',
+	'principalRateLimits.get',
+	'principalRateLimits.list',
+	'principalRateLimits.replace',
+	'pushProviders.create',
+	'pushProviders.delete',
+	'pushProviders.get',
+	'pushProviders.list',
+	'pushProviders.replace',
+	'rateLimitSettings.adminNotifications.get',
+	'rateLimitSettings.adminNotifications.replace',
+	'rateLimitSettings.perClient.get',
+	'rateLimitSettings.perClient.replace',
+	'rateLimitSettings.warningThreshold.get',
+	'rateLimitSettings.warningThreshold.replace',
+	'realmAssignments.activate',
+	'realmAssignments.create',
+	'realmAssignments.deactivate',
+	'realmAssignments.delete',
+	'realmAssignments.get',
+	'realmAssignments.list',
+	'realmAssignments.operations.execute',
+	'realmAssignments.operations.list',
+	'realmAssignments.replace',
+	'realms.create',
+	'realms.delete',
+	'realms.get',
+	'realms.list',
+	'realms.replace',
+	'roles.subscriptions.get',
+	'roles.subscriptions.list',
+	'roles.subscriptions.subscribe',
+	'roles.subscriptions.unsubscribe',
+	'securityEvents.publish',
+	'securityEventsProviders.activate',
+	'securityEventsProviders.create',
+	'securityEventsProviders.deactivate',
+	'securityEventsProviders.delete',
+	'securityEventsProviders.get',
+	'securityEventsProviders.list',
+	'securityEventsProviders.replace',
+	'serviceAccounts.create',
+	'serviceAccounts.delete',
+	'serviceAccounts.get',
+	'serviceAccounts.list',
+	'serviceAccounts.update',
+	'sessions.get',
+	'sessions.refresh',
+	'sessions.revoke',
+	'ssf.stream.create',
+	'ssf.stream.delete',
+	'ssf.stream.list',
+	'ssf.stream.replace',
+	'ssf.stream.update',
+	'ssf.streamStatus.get',
+	'ssf.streamVerification.verify',
 	'systemLog.list',
-	'template.create',
-	'template.delete',
-	'template.get',
-	'template.list',
-	'template.replace',
-	'template.update',
-	'themes.deleteBrandThemeBackgroundImage',
-	'themes.deleteBrandThemeFavicon',
-	'themes.deleteBrandThemeLogo',
-	'themes.get',
-	'themes.list',
-	'themes.replace',
-	'themes.uploadBrandThemeBackgroundImage',
-	'themes.uploadBrandThemeFavicon',
-	'themes.uploadBrandThemeLogo',
-	'threatInsight.get',
-	'threatInsight.update',
-	'trustedOrigin.activate',
-	'trustedOrigin.create',
-	'trustedOrigin.deactivate',
-	'trustedOrigin.delete',
-	'trustedOrigin.get',
-	'trustedOrigin.list',
-	'trustedOrigin.replace',
-	'uISchema.create',
-	'uISchema.delete',
-	'uISchema.get',
-	'uISchema.list',
-	'uISchema.replace',
-	'userAuthenticatorEnrollments.createAuthenticatorEnrollment',
-	'userAuthenticatorEnrollments.createTacAuthenticatorEnrollment',
-	'userAuthenticatorEnrollments.delete',
-	'userAuthenticatorEnrollments.get',
-	'userAuthenticatorEnrollments.list',
-	'userClassification.get',
-	'userClassification.replace',
-	'userCred.changePassword',
-	'userCred.changeRecoveryQuestion',
-	'userCred.expirePassword',
-	'userCred.expirePasswordWithTempPassword',
-	'userCred.forgotPassword',
-	'userCred.forgotPasswordSetNewPassword',
-	'userCred.reset',
-	'userFactor.activate',
-	'userFactor.enroll',
-	'userFactor.getFactor',
-	'userFactor.getFactorTransactionStatus',
-	'userFactor.getYubikeyOtpTokenById',
-	'userFactor.listFactors',
-	'userFactor.listSupportedFactors',
-	'userFactor.listSupportedSecurityQuestions',
-	'userFactor.listYubikeyOtpTokens',
-	'userFactor.resend',
-	'userFactor.unenroll',
-	'userFactor.upload',
-	'userFactor.verify',
-	'userGrant.deleteAllGrantsForUserAndClient',
-	'userGrant.deleteAllUserGrants',
-	'userGrant.get',
-	'userGrant.listGrantsForUserAndClient',
-	'userGrant.listUserGrants',
-	'userGrant.revoke',
-	'userLifecycle.activate',
-	'userLifecycle.deactivate',
-	'userLifecycle.reactivate',
-	'userLifecycle.reset',
-	'userLifecycle.suspend',
-	'userLifecycle.unlock',
-	'userLifecycle.unsuspend',
-	'userLinkedObject.assign',
-	'userLinkedObject.delete',
-	'userLinkedObject.list',
-	'userOAuth.deleteAll',
-	'userOAuth.get',
-	'userOAuth.list',
-	'userOAuth.revoke',
-	'userResources.listAppLinks',
-	'userResources.listUserClients',
-	'userResources.listUserDevices',
-	'userResources.listUserGroups',
-	'userRisk.get',
-	'userRisk.upsert',
-	'userSessions.deleteAll',
-	'userType.create',
-	'userType.delete',
-	'userType.get',
-	'userType.list',
-	'userType.replace',
-	'userType.update',
+	'telephonyProviders.activate',
+	'telephonyProviders.create',
+	'telephonyProviders.deactivate',
+	'telephonyProviders.delete',
+	'telephonyProviders.get',
+	'telephonyProviders.list',
+	'telephonyProviders.setAsPrimary',
+	'telephonyProviders.test.send',
+	'telephonyProviders.update',
+	'templates.sms.create',
+	'templates.sms.delete',
+	'templates.sms.get',
+	'templates.sms.list',
+	'templates.sms.replace',
+	'templates.sms.update',
+	'threats.configuration.get',
+	'threats.configuration.update',
+	'trustedOrigins.activate',
+	'trustedOrigins.create',
+	'trustedOrigins.deactivate',
+	'trustedOrigins.delete',
+	'trustedOrigins.get',
+	'trustedOrigins.list',
+	'trustedOrigins.replace',
+	'userLockoutSettings.get',
+	'userLockoutSettings.replace',
+	'users.activate',
+	'users.appLinks.list',
+	'users.authenticatorEnrollments.delete',
+	'users.authenticatorEnrollments.get',
+	'users.authenticatorEnrollments.list',
+	'users.authenticatorEnrollmentsPhone.create',
+	'users.authenticatorEnrollmentsTac.create',
+	'users.blocks.list',
+	'users.classification.get',
+	'users.classification.replace',
+	'users.clients.list',
+	'users.clientsGrants.deleteAll',
+	'users.clientsGrants.list',
+	'users.clientsTokens.deleteAll',
+	'users.clientsTokens.get',
+	'users.clientsTokens.list',
+	'users.clientsTokens.revoke',
 	'users.create',
+	'users.credentials.changePassword',
+	'users.credentials.changeRecoveryQuestion',
+	'users.credentialsForgotPassword.recover',
+	'users.credentialsForgotPasswordRecoveryQuestion.recover',
+	'users.deactivate',
 	'users.delete',
+	'users.devices.list',
+	'users.expirePassword',
+	'users.expirePasswordWithTempPassword',
+	'users.factors.activate',
+	'users.factors.enroll',
+	'users.factors.get',
+	'users.factors.list',
+	'users.factors.resend',
+	'users.factors.unenroll',
+	'users.factors.verify',
+	'users.factorsCatalog.list',
+	'users.factorsQuestions.list',
+	'users.factorsTransactions.get',
 	'users.get',
+	'users.grants.deleteAll',
+	'users.grants.get',
+	'users.grants.list',
+	'users.grants.revoke',
+	'users.groups.list',
+	'users.idps.list',
+	'users.linkedObjects.assign',
+	'users.linkedObjects.delete',
+	'users.linkedObjects.list',
 	'users.list',
-	'users.listUserBlocks',
+	'users.reactivate',
 	'users.replace',
+	'users.resetFactors',
+	'users.resetPassword',
+	'users.risk.get',
+	'users.risk.upsert',
+	'users.roleGovernanceGrants.get',
+	'users.roleGovernanceGrants.list',
+	'users.roles.assign',
+	'users.roles.get',
+	'users.roles.list',
+	'users.roles.unassign',
+	'users.rolesGovernanceResources.get',
+	'users.rolesTargets.get',
+	'users.rolesTargetsCatalogApps.assign',
+	'users.rolesTargetsCatalogApps.assignAll',
+	'users.rolesTargetsCatalogApps.assignInstance',
+	'users.rolesTargetsCatalogApps.list',
+	'users.rolesTargetsCatalogApps.unassign',
+	'users.rolesTargetsCatalogApps.unassignInstance',
+	'users.rolesTargetsGroups.assign',
+	'users.rolesTargetsGroups.list',
+	'users.rolesTargetsGroups.unassign',
+	'users.sessions.deleteAll',
+	'users.subscriptions.get',
+	'users.subscriptions.list',
+	'users.subscriptions.subscribe',
+	'users.subscriptions.unsubscribe',
+	'users.suspend',
+	'users.unlock',
+	'users.unsuspend',
 	'users.update',
-	'webAuthnPreregistration.activate',
-	'webAuthnPreregistration.assign',
-	'webAuthnPreregistration.delete',
-	'webAuthnPreregistration.enroll',
-	'webAuthnPreregistration.generate',
-	'webAuthnPreregistration.list',
-	'webAuthnPreregistration.send',
+	'webauthnPreregistrations.activate',
+	'webauthnPreregistrations.delete',
+	'webauthnPreregistrations.enroll',
+	'webauthnPreregistrations.list',
+	'webauthnPreregistrations.markError',
+	'webauthnPreregistrations.sendPin',
+	'webauthnPreregistrations.startFulfillment',
+	'wellKnown.appAuthenticatorConfiguration.get',
+	'wellKnown.appleAppSiteAssociation.get',
+	'wellKnown.assetlinksJson.get',
+	'wellKnown.oktaOrganization.get',
+	'wellKnown.ssfConfiguration.get',
+	'wellKnown.webauthn.get',
 ] as const;
 
 export type OktaOperationId = (typeof OKTA_OPERATION_IDS)[number];
@@ -15089,56 +15089,7 @@ export type OktaTempPassword = {
 };
 
 export type OktaOperationInputs = {
-	'agentPools.activate': {
-		/** ID of the agent pool for which the settings apply to */
-		poolId: string;
-		/** ID of the update */
-		updateId: string;
-	};
-	'agentPools.create': {
-		/** ID of the agent pool for which the settings apply to */
-		poolId: string;
-		agents?: Array<OktaAgentInput>;
-		agentType?: OktaAgentTypeInput;
-		/** Indicates if auto-update is enabled for the agent pool */
-		enabled?: boolean;
-		/** Name of the agent pool update */
-		name?: string;
-		/** Indicates if the admin is notified about the update */
-		notifyAdmin?: boolean;
-		/** Reason for the update */
-		reason?: string;
-		schedule?: OktaAutoUpdateScheduleInput;
-		/** Specifies the sort order */
-		sortOrder?: number;
-		status?: OktaAgentUpdateJobStatusInput;
-		/** The agent version to update to */
-		targetVersion?: string;
-		_links?: OktaLinksSelfInput;
-	};
-	'agentPools.deactivate': {
-		/** ID of the agent pool for which the settings apply to */
-		poolId: string;
-		/** ID of the update */
-		updateId: string;
-	};
-	'agentPools.delete': {
-		/** ID of the agent pool for which the settings apply to */
-		poolId: string;
-		/** ID of the update */
-		updateId: string;
-	};
-	'agentPools.getAgentPoolsUpdateInstance': {
-		/** ID of the agent pool for which the settings apply to */
-		poolId: string;
-		/** ID of the update */
-		updateId: string;
-	};
-	'agentPools.getAgentPoolsUpdateSettings': {
-		/** ID of the agent pool for which the settings apply to */
-		poolId: string;
-	};
-	'agentPools.listAgentPools': {
+	'agentPools.list': {
 		/** Maximum number of agent pools returned */
 		limitPerPoolType?: number;
 		/** Agent type to search for */
@@ -15146,37 +15097,82 @@ export type OktaOperationInputs = {
 		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
 		after?: string;
 	};
-	'agentPools.listAgentPoolsUpdates': {
+	'agentPools.updates.activate': {
+		/** ID of the agent pool for which the settings apply to */
+		poolId: string;
+		/** ID of the update */
+		updateId: string;
+	};
+	'agentPools.updates.create': {
+		/** ID of the agent pool for which the settings apply to */
+		poolId: string;
+		agents?: Array<OktaAgentInput>;
+		agentType?: OktaAgentTypeInput;
+		/** Indicates if auto-update is enabled for the agent pool */
+		enabled?: boolean;
+		/** Name of the agent pool update */
+		name?: string;
+		/** Indicates if the admin is notified about the update */
+		notifyAdmin?: boolean;
+		/** Reason for the update */
+		reason?: string;
+		schedule?: OktaAutoUpdateScheduleInput;
+		/** Specifies the sort order */
+		sortOrder?: number;
+		status?: OktaAgentUpdateJobStatusInput;
+		/** The agent version to update to */
+		targetVersion?: string;
+		_links?: OktaLinksSelfInput;
+	};
+	'agentPools.updates.deactivate': {
+		/** ID of the agent pool for which the settings apply to */
+		poolId: string;
+		/** ID of the update */
+		updateId: string;
+	};
+	'agentPools.updates.delete': {
+		/** ID of the agent pool for which the settings apply to */
+		poolId: string;
+		/** ID of the update */
+		updateId: string;
+	};
+	'agentPools.updates.get': {
+		/** ID of the agent pool for which the settings apply to */
+		poolId: string;
+		/** ID of the update */
+		updateId: string;
+	};
+	'agentPools.updates.list': {
 		/** ID of the agent pool for which the settings apply to */
 		poolId: string;
 		/** Return only scheduled or ad-hoc updates. If this parameter isn't provided, Okta returns the entire list of updates. */
 		scheduled?: boolean;
 	};
-	'agentPools.pause': {
+	'agentPools.updates.pause': {
 		/** ID of the agent pool for which the settings apply to */
 		poolId: string;
 		/** ID of the update */
 		updateId: string;
 	};
-	'agentPools.resume': {
+	'agentPools.updates.resume': {
 		/** ID of the agent pool for which the settings apply to */
 		poolId: string;
 		/** ID of the update */
 		updateId: string;
 	};
-	'agentPools.retry': {
+	'agentPools.updates.retry': {
 		/** ID of the agent pool for which the settings apply to */
 		poolId: string;
 		/** ID of the update */
 		updateId: string;
 	};
-	'agentPools.stop': {
+	'agentPools.updates.stop': {
 		/** ID of the agent pool for which the settings apply to */
 		poolId: string;
 		/** ID of the update */
 		updateId: string;
 	};
-	'agentPools.updateAgentPoolsUpdate': {
+	'agentPools.updates.update': {
 		/** ID of the agent pool for which the settings apply to */
 		poolId: string;
 		/** ID of the update */
@@ -15199,7 +15195,11 @@ export type OktaOperationInputs = {
 		targetVersion?: string;
 		_links?: OktaLinksSelfInput;
 	};
-	'agentPools.updateAgentPoolsUpdateSettings': {
+	'agentPools.updatesSettings.get': {
+		/** ID of the agent pool for which the settings apply to */
+		poolId: string;
+	};
+	'agentPools.updatesSettings.update': {
 		/** ID of the agent pool for which the settings apply to */
 		poolId: string;
 		agentType: OktaAgentTypeInput;
@@ -15213,61 +15213,61 @@ export type OktaOperationInputs = {
 		poolName?: string;
 		releaseChannel?: OktaReleaseChannelInput;
 	};
-	'apiServiceIntegrations.activate': {
-		/** `id` of the API Service Integration instance */
-		apiServiceId: string;
-		/** `id` of the API Service Integration instance Secret */
-		secretId: string;
-	};
-	'apiServiceIntegrations.createApiServiceIntegrationInstance': {
+	'apiServiceIntegrations.create': {
 		/** The list of Okta management scopes granted to the API Service Integration instance. See [Okta management OAuth 2.0 scopes](/oauth2/#okta-admin-management). */
 		grantedScopes: Array<string>;
 		properties?: OktaAppPropertiesInput;
 		/** The type of the API service integration. This string is an underscore-concatenated, lowercased API service integration name. For example, `my_api_log_integration`. */
 		type: string;
 	};
-	'apiServiceIntegrations.createApiServiceIntegrationInstanceSecret': {
-		/** `id` of the API Service Integration instance */
-		apiServiceId: string;
-	};
-	'apiServiceIntegrations.deactivate': {
+	'apiServiceIntegrations.credentialsSecrets.activate': {
 		/** `id` of the API Service Integration instance */
 		apiServiceId: string;
 		/** `id` of the API Service Integration instance Secret */
 		secretId: string;
 	};
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstance': {
+	'apiServiceIntegrations.credentialsSecrets.create': {
 		/** `id` of the API Service Integration instance */
 		apiServiceId: string;
 	};
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstanceSecret': {
+	'apiServiceIntegrations.credentialsSecrets.deactivate': {
 		/** `id` of the API Service Integration instance */
 		apiServiceId: string;
 		/** `id` of the API Service Integration instance Secret */
 		secretId: string;
+	};
+	'apiServiceIntegrations.credentialsSecrets.delete': {
+		/** `id` of the API Service Integration instance */
+		apiServiceId: string;
+		/** `id` of the API Service Integration instance Secret */
+		secretId: string;
+	};
+	'apiServiceIntegrations.credentialsSecrets.list': {
+		/** `id` of the API Service Integration instance */
+		apiServiceId: string;
+	};
+	'apiServiceIntegrations.delete': {
+		/** `id` of the API Service Integration instance */
+		apiServiceId: string;
 	};
 	'apiServiceIntegrations.get': {
 		/** `id` of the API Service Integration instance */
 		apiServiceId: string;
 	};
-	'apiServiceIntegrations.listApiServiceIntegrationInstanceSecrets': {
-		/** `id` of the API Service Integration instance */
-		apiServiceId: string;
-	};
-	'apiServiceIntegrations.listApiServiceIntegrationInstances': {
+	'apiServiceIntegrations.list': {
 		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
 		after?: string;
 	};
+	'apiTokens.current.revoke': Record<string, never>;
 	'apiTokens.get': {
 		/** id of the API Token */
 		apiTokenId: string;
 	};
 	'apiTokens.list': Record<string, never>;
-	'apiTokens.revokeApiToken': {
+	'apiTokens.revoke': {
 		/** id of the API Token */
 		apiTokenId: string;
 	};
-	'apiTokens.revokeCurrentApiToken': Record<string, never>;
 	'apiTokens.upsert': {
 		/** id of the API Token */
 		apiTokenId: string;
@@ -15285,23 +15285,23 @@ export type OktaOperationInputs = {
 		/** The userId of the user who created the API Token */
 		userId?: string;
 	};
-	'applicationConnections.activate': {
+	'applications.activate': {
 		/** Application ID */
 		appId: string;
 	};
-	'applicationConnections.deactivate': {
+	'applications.connectionsDefault.activate': {
 		/** Application ID */
 		appId: string;
 	};
-	'applicationConnections.getDefaultProvisioningConnectionForApplication': {
+	'applications.connectionsDefault.deactivate': {
 		/** Application ID */
 		appId: string;
 	};
-	'applicationConnections.getUserProvisioningConnectionJWKS': {
+	'applications.connectionsDefault.get': {
 		/** Application ID */
 		appId: string;
 	};
-	'applicationConnections.update': {
+	'applications.connectionsDefault.update': {
 		/** Application ID */
 		appId: string;
 		/** Activates the provisioning connection */
@@ -15312,417 +15312,7 @@ export type OktaOperationInputs = {
 			| OktaProvisioningConnectionTokenRequestProfileInput
 			| OktaProvisioningConnectionOauthRequestProfileInput;
 	};
-	'applicationConnections.verify': {
-		appName: OktaOAuthProvisioningEnabledAppInput;
-		/** Application ID */
-		appId: string;
-		/** Unique string associated with each authentication request */
-		code?: string;
-		/** A temporary code string that the client exchanges for an access token */
-		state?: string;
-	};
-	'applicationFeatures.get': {
-		/** Application ID */
-		appId: string;
-		/** Name of the Feature */
-		featureName: OktaApplicationFeatureTypeInput;
-	};
-	'applicationFeatures.list': {
-		/** Application ID */
-		appId: string;
-	};
-	'applicationFeatures.update': {
-		/** Application ID */
-		appId: string;
-		/** Name of the Feature */
-		featureName: OktaApplicationFeatureTypeInput;
-		create?: OktaCapabilitiesCreateObjectInput;
-		update?: OktaCapabilitiesUpdateObjectInput;
-		importRules?: OktaCapabilitiesImportRulesObjectInput;
-		importSettings?: OktaCapabilitiesImportSettingsObjectInput;
-	};
-	'applicationGrants.get': {
-		/** Application ID */
-		appId: string;
-		/** Grant ID */
-		grantId: string;
-		/** An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` */
-		expand?: string;
-	};
-	'applicationGrants.grant': {
-		/** Application ID */
-		appId: string;
-		created?: OktaCreatedPropertyInput;
-		createdBy?: OktaOAuth2ActorInput;
-		/** The issuer of your org authorization server. This is typically your Okta domain. */
-		issuer: string;
-		lastUpdated?: OktaLastUpdatedPropertyInput;
-		/** The name of the [Okta scope](https://developer.okta.com/docs/api/oauth2/#oauth-20-scopes) for which consent is granted */
-		scopeId: string;
-		source?: OktaOAuth2ScopeConsentGrantSourceInput;
-		status?: OktaGrantOrTokenStatusInput;
-		_links?: OktaLinksSelfInput & {
-			/** Link to the app resource */
-			app?: OktaAppResourceHrefObjectInput;
-			/** Link to the client resource */
-			client?: OktaAppResourceHrefObjectInput;
-			/** Link to the scope resource */
-			scope?: OktaScopeResourceHrefObjectInput;
-			/** Link to the user resource */
-			user?: OktaUserResourceHrefObjectInput;
-			/** Link to the authorization server resource */
-			authorizationServer?: OktaAuthorizationServerResourceHrefObjectInput;
-		} & OktaJsonValue;
-	};
-	'applicationGrants.list': {
-		/** Application ID */
-		appId: string;
-		/** An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` */
-		expand?: string;
-	};
-	'applicationGrants.revoke': {
-		/** Application ID */
-		appId: string;
-		/** Grant ID */
-		grantId: string;
-	};
-	'applicationGroups.assign': {
-		/** Application ID */
-		appId: string;
-		/** The `id` of the group */
-		groupId: string;
-		lastUpdated?: OktaLastUpdatedPropertyInput & OktaJsonValue;
-		/** Priority assigned to the group. If an app has more than one group assigned to the same user, then the group with the higher priority has its profile applied to the [application user](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/applicationusers). If a priority… */
-		priority?: number;
-		profile?: OktaGroupAssignmentProfileInput;
-		_links?: OktaLinksSelfInput & {
-			app?: OktaHrefObjectAppLinkInput;
-			group?: OktaHrefObjectGroupLinkInput;
-		};
-	};
-	'applicationGroups.get': {
-		/** Application ID */
-		appId: string;
-		/** The `id` of the group */
-		groupId: string;
-		/** An optional query parameter to return the corresponding assigned [group](openapi/okta-management/management/group) or the group assignment metadata details in the `_embedded` property. */
-		expand?: string;
-	};
-	'applicationGroups.list': {
-		/** Application ID */
-		appId: string;
-		/** Specifies a filter for a list of assigned groups returned based on their names. The value of `q` is matched against the group `name`. This filter only supports the `startsWith` operation that matches the `q` string against the beginning of the [group… */
-		q?: string;
-		/** Specifies the pagination cursor for the `next` page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](https://developer.okta.com/docs/api/#pagination). */
-		after?: string;
-		/** Specifies the number of objects to return per page. If there are multiple pages of results, the Link header contains a `next` link that you need to use as an opaque value (follow it, don't parse it). See [Pagination](/#pagination). */
-		limit?: number;
-		/** An optional query parameter to return the corresponding assigned [group](openapi/okta-management/management/group) or the group assignment metadata details in the `_embedded` property. */
-		expand?: string;
-	};
-	'applicationGroups.unassign': {
-		/** Application ID */
-		appId: string;
-		/** The `id` of the group */
-		groupId: string;
-	};
-	'applicationGroups.update': {
-		/** Application ID */
-		appId: string;
-		/** The `id` of the group */
-		groupId: string;
-		body?: Array<OktaJsonPatchOperationInput>;
-	};
-	'applicationInterclientTrustMappings.create': {
-		/** Application ID */
-		appId: string;
-		/** App ID of the allowed app */
-		id?: string;
-	};
-	'applicationInterclientTrustMappings.delete': {
-		/** Application ID */
-		appId: string;
-		/** App ID of the allowed app instance to delete mapping from the target app. */
-		allowedAppId: string;
-	};
-	'applicationInterclientTrustMappings.listInterclientAllowedApplications': {
-		/** Application ID */
-		appId: string;
-	};
-	'applicationInterclientTrustMappings.listInterclientTargetApplications': {
-		/** Application ID */
-		appId: string;
-	};
-	'applicationLogos.upload': {
-		/** Application ID */
-		appId: string;
-		/** The image file containing the logo. The file must be in PNG, JPG, SVG, or GIF format, and less than one MB in size. For best results, use an image with a transparent background and a square dimension of 200 x 200 pixels to prevent upscaling. > **Notes:** > * Only SVG files encoded in UTF-8 are… */
-		file: FileInput;
-	};
-	'applicationPolicies.assign': {
-		/** Application ID */
-		appId: string;
-		/** `id` of the policy */
-		policyId: string;
-	};
-	'applicationSSO.preview': {
-		/** Application ID */
-		appId: string;
-		kid: string;
-	};
-	'applicationSSOCredentialKey.clone': {
-		/** Application ID */
-		appId: string;
-		/** ID of the Key Credential for the application */
-		keyId: string;
-		/** Unique key of the target app */
-		targetAid: string;
-	};
-	'applicationSSOCredentialKey.generateApplicationKey': {
-		/** Application ID */
-		appId: string;
-		/** Expiry years of the application key credential */
-		validityYears: number;
-	};
-	'applicationSSOCredentialKey.generateCsrForApplication': {
-		/** Application ID */
-		appId: string;
-		subject?: OktaCsrMetadataSubjectInput;
-		subjectAltNames?: OktaCsrMetadataSubjectAltNamesInput;
-	};
-	'applicationSSOCredentialKey.getApplicationKey': {
-		/** Application ID */
-		appId: string;
-		/** ID of the Key Credential for the application */
-		keyId: string;
-	};
-	'applicationSSOCredentialKey.getCsrForApplication': {
-		/** Application ID */
-		appId: string;
-		/** `id` of the CSR */
-		csrId: string;
-	};
-	'applicationSSOCredentialKey.listApplicationKeys': {
-		/** Application ID */
-		appId: string;
-	};
-	'applicationSSOCredentialKey.listCsrsForApplication': {
-		/** Application ID */
-		appId: string;
-	};
-	'applicationSSOCredentialKey.publish': {
-		/** Application ID */
-		appId: string;
-		/** `id` of the CSR */
-		csrId: string;
-		/** The file to upload. */
-		file: FileInput;
-	};
-	'applicationSSOCredentialKey.revoke': {
-		/** Application ID */
-		appId: string;
-		/** `id` of the CSR */
-		csrId: string;
-	};
-	'applicationSSOFederatedClaims.create': {
-		/** Application ID */
-		appId: string;
-		/** The Okta Expression Language expression to be evaluated at runtime */
-		expression?: string;
-		/** The name of the claim to be used in the produced token */
-		name?: string;
-	};
-	'applicationSSOFederatedClaims.delete': {
-		/** Application ID */
-		appId: string;
-		/** The unique `id` of the federated claim */
-		claimId: string;
-	};
-	'applicationSSOFederatedClaims.get': {
-		/** Application ID */
-		appId: string;
-		/** The unique `id` of the federated claim */
-		claimId: string;
-	};
-	'applicationSSOFederatedClaims.list': {
-		/** Application ID */
-		appId: string;
-	};
-	'applicationSSOFederatedClaims.replace': {
-		/** Application ID */
-		appId: string;
-		/** The unique `id` of the federated claim */
-		claimId: string;
-		/** The Okta Expression Language expression to be evaluated at runtime */
-		expression?: string;
-		/** The name of the claim to be used in the produced token */
-		name?: string;
-	};
-	'applicationSSOPublicKeys.activateOAuth2ClientJsonWebKey': {
-		/** Application ID */
-		appId: string;
-		/** Unique `id` of the OAuth 2.0 client JSON Web Key */
-		keyId: string;
-	};
-	'applicationSSOPublicKeys.activateOAuth2ClientSecret': {
-		/** Application ID */
-		appId: string;
-		/** Unique `id` of the OAuth 2.0 client secret */
-		secretId: string;
-	};
-	'applicationSSOPublicKeys.add': {
-		/** Application ID */
-		appId: string;
-		alg?: string;
-		/** Acceptable use of the JSON Web Key */
-		use?: 'sig' | 'enc';
-		/** Unique identifier of the JSON Web Key in the OAUth 2.0 client's JWKS */
-		kid?: string | null;
-		/** Status of the OAuth 2.0 client JSON Web Key */
-		status?: 'ACTIVE' | 'INACTIVE';
-		/** RSA key value (exponent) for key binding */
-		e?: string;
-		/** Cryptographic algorithm family for the certificate's key pair */
-		kty?: 'RSA' | 'EC';
-		/** RSA key value (modulus) for key binding */
-		n?: string;
-		/** The public x coordinate for the elliptic curve point */
-		x?: string;
-		/** The public y coordinate for the elliptic curve point */
-		y?: string;
-	};
-	'applicationSSOPublicKeys.create': {
-		/** Application ID */
-		appId: string;
-		/** The OAuth 2.0 client secret string */
-		client_secret?: string;
-		/** Status of the OAuth 2.0 client secret */
-		status?: 'ACTIVE' | 'INACTIVE';
-	};
-	'applicationSSOPublicKeys.deactivateOAuth2ClientJsonWebKey': {
-		/** Application ID */
-		appId: string;
-		/** Unique `id` of the OAuth 2.0 client JSON Web Key */
-		keyId: string;
-	};
-	'applicationSSOPublicKeys.deactivateOAuth2ClientSecret': {
-		/** Application ID */
-		appId: string;
-		/** Unique `id` of the OAuth 2.0 client secret */
-		secretId: string;
-	};
-	'applicationSSOPublicKeys.delete': {
-		/** Application ID */
-		appId: string;
-		/** Unique `id` of the OAuth 2.0 client secret */
-		secretId: string;
-	};
-	'applicationSSOPublicKeys.deletejwk': {
-		/** Application ID */
-		appId: string;
-		/** Unique `id` of the OAuth 2.0 client JSON Web Key */
-		keyId: string;
-	};
-	'applicationSSOPublicKeys.getJwk': {
-		/** Application ID */
-		appId: string;
-		/** Unique `id` of the OAuth 2.0 client JSON Web Key */
-		keyId: string;
-	};
-	'applicationSSOPublicKeys.getOAuth2ClientSecret': {
-		/** Application ID */
-		appId: string;
-		/** Unique `id` of the OAuth 2.0 client secret */
-		secretId: string;
-	};
-	'applicationSSOPublicKeys.listJwk': {
-		/** Application ID */
-		appId: string;
-	};
-	'applicationSSOPublicKeys.listOAuth2ClientSecrets': {
-		/** Application ID */
-		appId: string;
-	};
-	'applicationTokens.deleteAll': {
-		/** Application ID */
-		appId: string;
-	};
-	'applicationTokens.get': {
-		/** Application ID */
-		appId: string;
-		/** `id` of Token */
-		tokenId: string;
-		/** An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` */
-		expand?: string;
-	};
-	'applicationTokens.list': {
-		/** Application ID */
-		appId: string;
-		/** An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` */
-		expand?: string;
-		/** Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](/#pagination). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'applicationTokens.revoke': {
-		/** Application ID */
-		appId: string;
-		/** `id` of Token */
-		tokenId: string;
-	};
-	'applicationUsers.assign': {
-		/** Application ID */
-		appId: string;
-		created?: OktaCreatedPropertyInput & OktaJsonValue;
-		credentials?: OktaAppUserCredentialsInput;
-		/** Unique identifier for the Okta user */
-		id: string;
-		lastUpdated?: OktaLastUpdatedPropertyInput & OktaJsonValue;
-		profile?: OktaAppUserProfileInput;
-		/** Indicates if the assignment is direct (`USER`) or by group membership (`GROUP`). If not specified, Okta tries to determine the scope based on the assignment type. */
-		scope?: 'USER' | 'GROUP';
-		status?: OktaAppUserStatusInput;
-		syncState?: OktaAppUserSyncStateInput;
-		_links?: OktaLinksAppAndUserInput;
-	};
-	'applicationUsers.get': {
-		/** Application ID */
-		appId: string;
-		/** ID of an existing Okta user */
-		userId: string;
-		/** An optional query parameter to return the corresponding [User](/openapi/okta-management/management/tags/user) object in the `_embedded` property. Valid value: `user` */
-		expand?: string;
-	};
-	'applicationUsers.list': {
-		/** Application ID */
-		appId: string;
-		/** Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](/#pagination). */
-		after?: string;
-		/** Specifies the number of objects to return per page. If there are multiple pages of results, the Link header contains a `next` link that you need to use as an opaque value (follow it, don't parse it). See [Pagination](/#pagination). */
-		limit?: number;
-		/** Specifies a filter for the list of application users returned based on their profile attributes. The value of `q` is matched against the beginning of the following profile attributes: `userName`, `firstName`, `lastName`, and `email`. This filter only supports the `startsWith` operation that… */
-		q?: string;
-		/** An optional query parameter to return the corresponding [User](/openapi/okta-management/management/tags/user) object in the `_embedded` property. Valid value: `user` */
-		expand?: string;
-	};
-	'applicationUsers.unassign': {
-		/** Application ID */
-		appId: string;
-		/** ID of an existing Okta user */
-		userId: string;
-		/** Sends a deactivation email to the administrator if `true` */
-		sendEmail?: boolean;
-	};
-	'applicationUsers.update': {
-		/** Application ID */
-		appId: string;
-		/** ID of an existing Okta user */
-		userId: string;
-		credentials?: OktaAppUserCredentialsInput;
-		profile?: OktaAppUserProfileInput;
-	};
-	'applications.activate': {
+	'applications.connectionsDefaultJwks.get': {
 		/** Application ID */
 		appId: string;
 	};
@@ -15765,6 +15355,145 @@ export type OktaOperationInputs = {
 			| OktaSecurePasswordStoreApplicationSettingsInput
 			| OktaWsFederationApplicationSettingsInput;
 	};
+	'applications.credentialsCsrs.generate': {
+		/** Application ID */
+		appId: string;
+		subject?: OktaCsrMetadataSubjectInput;
+		subjectAltNames?: OktaCsrMetadataSubjectAltNamesInput;
+	};
+	'applications.credentialsCsrs.get': {
+		/** Application ID */
+		appId: string;
+		/** `id` of the CSR */
+		csrId: string;
+	};
+	'applications.credentialsCsrs.list': {
+		/** Application ID */
+		appId: string;
+	};
+	'applications.credentialsCsrs.publish': {
+		/** Application ID */
+		appId: string;
+		/** `id` of the CSR */
+		csrId: string;
+		/** The file to upload. */
+		file: FileInput;
+	};
+	'applications.credentialsCsrs.revoke': {
+		/** Application ID */
+		appId: string;
+		/** `id` of the CSR */
+		csrId: string;
+	};
+	'applications.credentialsJwks.activate': {
+		/** Application ID */
+		appId: string;
+		/** Unique `id` of the OAuth 2.0 client JSON Web Key */
+		keyId: string;
+	};
+	'applications.credentialsJwks.create': {
+		/** Application ID */
+		appId: string;
+		alg?: string;
+		/** Acceptable use of the JSON Web Key */
+		use?: 'sig' | 'enc';
+		/** Unique identifier of the JSON Web Key in the OAUth 2.0 client's JWKS */
+		kid?: string | null;
+		/** Status of the OAuth 2.0 client JSON Web Key */
+		status?: 'ACTIVE' | 'INACTIVE';
+		/** RSA key value (exponent) for key binding */
+		e?: string;
+		/** Cryptographic algorithm family for the certificate's key pair */
+		kty?: 'RSA' | 'EC';
+		/** RSA key value (modulus) for key binding */
+		n?: string;
+		/** The public x coordinate for the elliptic curve point */
+		x?: string;
+		/** The public y coordinate for the elliptic curve point */
+		y?: string;
+	};
+	'applications.credentialsJwks.deactivate': {
+		/** Application ID */
+		appId: string;
+		/** Unique `id` of the OAuth 2.0 client JSON Web Key */
+		keyId: string;
+	};
+	'applications.credentialsJwks.delete': {
+		/** Application ID */
+		appId: string;
+		/** Unique `id` of the OAuth 2.0 client JSON Web Key */
+		keyId: string;
+	};
+	'applications.credentialsJwks.get': {
+		/** Application ID */
+		appId: string;
+		/** Unique `id` of the OAuth 2.0 client JSON Web Key */
+		keyId: string;
+	};
+	'applications.credentialsJwks.list': {
+		/** Application ID */
+		appId: string;
+	};
+	'applications.credentialsKeys.clone': {
+		/** Application ID */
+		appId: string;
+		/** ID of the Key Credential for the application */
+		keyId: string;
+		/** Unique key of the target app */
+		targetAid: string;
+	};
+	'applications.credentialsKeys.generate': {
+		/** Application ID */
+		appId: string;
+		/** Expiry years of the application key credential */
+		validityYears: number;
+	};
+	'applications.credentialsKeys.get': {
+		/** Application ID */
+		appId: string;
+		/** ID of the Key Credential for the application */
+		keyId: string;
+	};
+	'applications.credentialsKeys.list': {
+		/** Application ID */
+		appId: string;
+	};
+	'applications.credentialsSecrets.activate': {
+		/** Application ID */
+		appId: string;
+		/** Unique `id` of the OAuth 2.0 client secret */
+		secretId: string;
+	};
+	'applications.credentialsSecrets.create': {
+		/** Application ID */
+		appId: string;
+		/** The OAuth 2.0 client secret string */
+		client_secret?: string;
+		/** Status of the OAuth 2.0 client secret */
+		status?: 'ACTIVE' | 'INACTIVE';
+	};
+	'applications.credentialsSecrets.deactivate': {
+		/** Application ID */
+		appId: string;
+		/** Unique `id` of the OAuth 2.0 client secret */
+		secretId: string;
+	};
+	'applications.credentialsSecrets.delete': {
+		/** Application ID */
+		appId: string;
+		/** Unique `id` of the OAuth 2.0 client secret */
+		secretId: string;
+	};
+	'applications.credentialsSecrets.reveal': {
+		/** Application ID */
+		appId: string;
+		/** Unique `id` of the OAuth 2.0 client secret */
+		secretId: string;
+	};
+	'applications.credentialsSecrets.revealAll': {
+		/** Application ID */
+		appId: string;
+	};
 	'applications.deactivate': {
 		/** Application ID */
 		appId: string;
@@ -15773,11 +15502,225 @@ export type OktaOperationInputs = {
 		/** Application ID */
 		appId: string;
 	};
+	'applications.features.get': {
+		/** Application ID */
+		appId: string;
+		/** Name of the Feature */
+		featureName: OktaApplicationFeatureTypeInput;
+	};
+	'applications.features.list': {
+		/** Application ID */
+		appId: string;
+	};
+	'applications.features.update': {
+		/** Application ID */
+		appId: string;
+		/** Name of the Feature */
+		featureName: OktaApplicationFeatureTypeInput;
+		create?: OktaCapabilitiesCreateObjectInput;
+		update?: OktaCapabilitiesUpdateObjectInput;
+		importRules?: OktaCapabilitiesImportRulesObjectInput;
+		importSettings?: OktaCapabilitiesImportSettingsObjectInput;
+	};
+	'applications.federatedClaims.create': {
+		/** Application ID */
+		appId: string;
+		/** The Okta Expression Language expression to be evaluated at runtime */
+		expression?: string;
+		/** The name of the claim to be used in the produced token */
+		name?: string;
+	};
+	'applications.federatedClaims.delete': {
+		/** Application ID */
+		appId: string;
+		/** The unique `id` of the federated claim */
+		claimId: string;
+	};
+	'applications.federatedClaims.get': {
+		/** Application ID */
+		appId: string;
+		/** The unique `id` of the federated claim */
+		claimId: string;
+	};
+	'applications.federatedClaims.list': {
+		/** Application ID */
+		appId: string;
+	};
+	'applications.federatedClaims.replace': {
+		/** Application ID */
+		appId: string;
+		/** The unique `id` of the federated claim */
+		claimId: string;
+		/** The Okta Expression Language expression to be evaluated at runtime */
+		expression?: string;
+		/** The name of the claim to be used in the produced token */
+		name?: string;
+	};
 	'applications.get': {
 		/** Application ID */
 		appId: string;
 		/** An optional query parameter to return the specified [Application User](/openapi/okta-management/management/tags/applicationusers) in the `_embedded` property. Valid value: `expand=user/{userId}` */
 		expand?: string;
+	};
+	'applications.grants.get': {
+		/** Application ID */
+		appId: string;
+		/** Grant ID */
+		grantId: string;
+		/** An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` */
+		expand?: string;
+	};
+	'applications.grants.grant': {
+		/** Application ID */
+		appId: string;
+		created?: OktaCreatedPropertyInput;
+		createdBy?: OktaOAuth2ActorInput;
+		/** The issuer of your org authorization server. This is typically your Okta domain. */
+		issuer: string;
+		lastUpdated?: OktaLastUpdatedPropertyInput;
+		/** The name of the [Okta scope](https://developer.okta.com/docs/api/oauth2/#oauth-20-scopes) for which consent is granted */
+		scopeId: string;
+		source?: OktaOAuth2ScopeConsentGrantSourceInput;
+		status?: OktaGrantOrTokenStatusInput;
+		_links?: OktaLinksSelfInput & {
+			/** Link to the app resource */
+			app?: OktaAppResourceHrefObjectInput;
+			/** Link to the client resource */
+			client?: OktaAppResourceHrefObjectInput;
+			/** Link to the scope resource */
+			scope?: OktaScopeResourceHrefObjectInput;
+			/** Link to the user resource */
+			user?: OktaUserResourceHrefObjectInput;
+			/** Link to the authorization server resource */
+			authorizationServer?: OktaAuthorizationServerResourceHrefObjectInput;
+		} & OktaJsonValue;
+	};
+	'applications.grants.list': {
+		/** Application ID */
+		appId: string;
+		/** An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` */
+		expand?: string;
+	};
+	'applications.grants.revoke': {
+		/** Application ID */
+		appId: string;
+		/** Grant ID */
+		grantId: string;
+	};
+	'applications.groupPushMappings.create': {
+		/** Application ID */
+		appId: string;
+		appConfig?: OktaAppConfigInput;
+		/** The ID of the source group for the group push mapping */
+		sourceGroupId: string;
+		status?: OktaGroupPushMappingStatusUpsertInput;
+		/** The ID of the existing target group for the group push mapping. This is used to link to an existing group. Required if `targetGroupName` is not provided. */
+		targetGroupId?: string;
+		/** The name of the target group for the group push mapping. This is used when creating a new downstream group. If the group already exists, it links to the existing group. Required if `targetGroupId` is not provided. */
+		targetGroupName?: string;
+	};
+	'applications.groupPushMappings.delete': {
+		/** Application ID */
+		appId: string;
+		/** Group push mapping ID */
+		mappingId: string;
+		/** If set to `true`, the target group is also deleted. If set to `false`, the target group isn't deleted. */
+		deleteTargetGroup: boolean;
+	};
+	'applications.groupPushMappings.get': {
+		/** Application ID */
+		appId: string;
+		/** Group push mapping ID */
+		mappingId: string;
+	};
+	'applications.groupPushMappings.list': {
+		/** Application ID */
+		appId: string;
+		/** Specifies the pagination cursor for the next page of mappings */
+		after?: string;
+		/** Specifies the number of results returned */
+		limit?: number;
+		/** Filters group push mappings by last updated date. The `lastUpdated` parameter supports the following format: `YYYY-MM-DDTHH:mm:ssZ`. This filters mappings updated on or after the specified date and time in UTC. If you don't specify a value, all group push mappings are returned. */
+		lastUpdated?: string;
+		/** Filters group push mappings by source group ID. If you don't specify a value, all group push mappings are returned. */
+		sourceGroupId?: string;
+		/** Filters group push mappings by status. If you don't specify a value, all group push mappings are returned. */
+		status?: OktaGroupPushMappingStatusInput;
+	};
+	'applications.groupPushMappings.update': {
+		/** Application ID */
+		appId: string;
+		/** Group push mapping ID */
+		mappingId: string;
+		/** The status of the group push mapping. If changing the group push mapping status to `ACTIVE`, Okta performs an initial push to the target group, and then begins pushing membership changes. If changing the group push mapping status to `INACTIVE`, Okta stops pushing membership changes to the target… */
+		status: OktaGroupPushMappingStatusUpsertInput;
+	};
+	'applications.groups.assign': {
+		/** Application ID */
+		appId: string;
+		/** The `id` of the group */
+		groupId: string;
+		lastUpdated?: OktaLastUpdatedPropertyInput & OktaJsonValue;
+		/** Priority assigned to the group. If an app has more than one group assigned to the same user, then the group with the higher priority has its profile applied to the [application user](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/applicationusers). If a priority… */
+		priority?: number;
+		profile?: OktaGroupAssignmentProfileInput;
+		_links?: OktaLinksSelfInput & {
+			app?: OktaHrefObjectAppLinkInput;
+			group?: OktaHrefObjectGroupLinkInput;
+		};
+	};
+	'applications.groups.get': {
+		/** Application ID */
+		appId: string;
+		/** The `id` of the group */
+		groupId: string;
+		/** An optional query parameter to return the corresponding assigned [group](openapi/okta-management/management/group) or the group assignment metadata details in the `_embedded` property. */
+		expand?: string;
+	};
+	'applications.groups.list': {
+		/** Application ID */
+		appId: string;
+		/** Specifies a filter for a list of assigned groups returned based on their names. The value of `q` is matched against the group `name`. This filter only supports the `startsWith` operation that matches the `q` string against the beginning of the [group… */
+		q?: string;
+		/** Specifies the pagination cursor for the `next` page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](https://developer.okta.com/docs/api/#pagination). */
+		after?: string;
+		/** Specifies the number of objects to return per page. If there are multiple pages of results, the Link header contains a `next` link that you need to use as an opaque value (follow it, don't parse it). See [Pagination](/#pagination). */
+		limit?: number;
+		/** An optional query parameter to return the corresponding assigned [group](openapi/okta-management/management/group) or the group assignment metadata details in the `_embedded` property. */
+		expand?: string;
+	};
+	'applications.groups.unassign': {
+		/** Application ID */
+		appId: string;
+		/** The `id` of the group */
+		groupId: string;
+	};
+	'applications.groups.update': {
+		/** Application ID */
+		appId: string;
+		/** The `id` of the group */
+		groupId: string;
+		body?: Array<OktaJsonPatchOperationInput>;
+	};
+	'applications.interclientAllowedApps.create': {
+		/** Application ID */
+		appId: string;
+		/** App ID of the allowed app */
+		id?: string;
+	};
+	'applications.interclientAllowedApps.delete': {
+		/** Application ID */
+		appId: string;
+		/** App ID of the allowed app instance to delete mapping from the target app. */
+		allowedAppId: string;
+	};
+	'applications.interclientAllowedApps.list': {
+		/** Application ID */
+		appId: string;
+	};
+	'applications.interclientTargetApps.list': {
+		/** Application ID */
+		appId: string;
 	};
 	'applications.list': {
 		/** Searches for apps with `name` or `label` properties that starts with the `q` value using the `startsWith` operation */
@@ -15796,6 +15739,27 @@ export type OktaOperationInputs = {
 		expand?: string;
 		/** Specifies whether to include non-active, but not deleted apps in the results */
 		includeNonDeleted?: boolean;
+	};
+	'applications.logo.upload': {
+		/** Application ID */
+		appId: string;
+		/** The image file containing the logo. The file must be in PNG, JPG, SVG, or GIF format, and less than one MB in size. For best results, use an image with a transparent background and a square dimension of 200 x 200 pixels to prevent upscaling. > **Notes:** > * Only SVG files encoded in UTF-8 are… */
+		file: FileInput;
+	};
+	'applications.oauth2Callback.verify': {
+		appName: OktaOAuthProvisioningEnabledAppInput;
+		/** Application ID */
+		appId: string;
+		/** Unique string associated with each authentication request */
+		code?: string;
+		/** A temporary code string that the client exchanges for an access token */
+		state?: string;
+	};
+	'applications.policies.assign': {
+		/** Application ID */
+		appId: string;
+		/** `id` of the policy */
+		policyId: string;
 	};
 	'applications.replace': {
 		/** Application ID */
@@ -15835,69 +15799,144 @@ export type OktaOperationInputs = {
 			| OktaSecurePasswordStoreApplicationSettingsInput
 			| OktaWsFederationApplicationSettingsInput;
 	};
-	'associatedDomainCustomizations.getAllWellKnownURIs': {
-		/** The ID of the brand */
-		brandId: string;
-		/** Specifies additional metadata to include in the response */
-		expand?: Array<
-			'all' | 'apple-app-site-association' | 'assetlinks.json' | 'webauthn'
-		>;
+	'applications.ssoSamlMetadata.get': {
+		/** Application ID */
+		appId: string;
+		kid: string;
 	};
-	'associatedDomainCustomizations.getAppleAppSiteAssociationWellKnownURI': Record<
-		string,
-		never
-	>;
-	'associatedDomainCustomizations.getAssetLinksWellKnownURI': Record<
-		string,
-		never
-	>;
-	'associatedDomainCustomizations.getBrandWellKnownURI': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The path of the well-known URI */
-		path: 'apple-app-site-association' | 'assetlinks.json' | 'webauthn';
+	'applications.tokens.deleteAll': {
+		/** Application ID */
+		appId: string;
 	};
-	'associatedDomainCustomizations.getRootBrandWellKnownURI': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The path of the well-known URI */
-		path: 'apple-app-site-association' | 'assetlinks.json' | 'webauthn';
-		/** Specifies additional metadata to include in the response */
-		expand?: Array<'customized'>;
+	'applications.tokens.get': {
+		/** Application ID */
+		appId: string;
+		/** `id` of Token */
+		tokenId: string;
+		/** An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` */
+		expand?: string;
 	};
-	'associatedDomainCustomizations.getWebAuthnWellKnownURI': Record<
-		string,
-		never
-	>;
-	'associatedDomainCustomizations.replace': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The path of the well-known URI */
-		path: 'apple-app-site-association' | 'assetlinks.json' | 'webauthn';
-		/** The well-known URI content in JSON object format */
-		representation: Record<string, OktaJsonValue>;
+	'applications.tokens.list': {
+		/** Application ID */
+		appId: string;
+		/** An optional parameter to return scope details in the `_embedded` property. Valid value: `scope` */
+		expand?: string;
+		/** Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](/#pagination). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
 	};
-	'attackProtection.getAuthenticatorSettings': Record<string, never>;
-	'attackProtection.getUserLockoutSettings': Record<string, never>;
-	'attackProtection.replaceAuthenticatorSettings': {
+	'applications.tokens.revoke': {
+		/** Application ID */
+		appId: string;
+		/** `id` of Token */
+		tokenId: string;
+	};
+	'applications.users.assign': {
+		/** Application ID */
+		appId: string;
+		created?: OktaCreatedPropertyInput & OktaJsonValue;
+		credentials?: OktaAppUserCredentialsInput;
+		/** Unique identifier for the Okta user */
+		id: string;
+		lastUpdated?: OktaLastUpdatedPropertyInput & OktaJsonValue;
+		profile?: OktaAppUserProfileInput;
+		/** Indicates if the assignment is direct (`USER`) or by group membership (`GROUP`). If not specified, Okta tries to determine the scope based on the assignment type. */
+		scope?: 'USER' | 'GROUP';
+		status?: OktaAppUserStatusInput;
+		syncState?: OktaAppUserSyncStateInput;
+		_links?: OktaLinksAppAndUserInput;
+	};
+	'applications.users.get': {
+		/** Application ID */
+		appId: string;
+		/** ID of an existing Okta user */
+		userId: string;
+		/** An optional query parameter to return the corresponding [User](/openapi/okta-management/management/tags/user) object in the `_embedded` property. Valid value: `user` */
+		expand?: string;
+	};
+	'applications.users.list': {
+		/** Application ID */
+		appId: string;
+		/** Specifies the pagination cursor for the next page of results. Treat this as an opaque value obtained through the next link relationship. See [Pagination](/#pagination). */
+		after?: string;
+		/** Specifies the number of objects to return per page. If there are multiple pages of results, the Link header contains a `next` link that you need to use as an opaque value (follow it, don't parse it). See [Pagination](/#pagination). */
+		limit?: number;
+		/** Specifies a filter for the list of application users returned based on their profile attributes. The value of `q` is matched against the beginning of the following profile attributes: `userName`, `firstName`, `lastName`, and `email`. This filter only supports the `startsWith` operation that… */
+		q?: string;
+		/** An optional query parameter to return the corresponding [User](/openapi/okta-management/management/tags/user) object in the `_embedded` property. Valid value: `user` */
+		expand?: string;
+	};
+	'applications.users.unassign': {
+		/** Application ID */
+		appId: string;
+		/** ID of an existing Okta user */
+		userId: string;
+		/** Sends a deactivation email to the administrator if `true` */
+		sendEmail?: boolean;
+	};
+	'applications.users.update': {
+		/** Application ID */
+		appId: string;
+		/** ID of an existing Okta user */
+		userId: string;
+		credentials?: OktaAppUserCredentialsInput;
+		profile?: OktaAppUserProfileInput;
+	};
+	'authenticatorSettings.get': Record<string, never>;
+	'authenticatorSettings.replace': {
 		/** If true, requires users to verify a possession factor before verifying a knowledge factor when the assurance requires two-factor authentication (2FA). */
 		verifyKnowledgeSecondWhen2faRequired?: boolean;
 	};
-	'attackProtection.replaceUserLockoutSettings': {
-		/** Prevents brute-force lockout from unknown devices for the password authenticator. */
-		preventBruteForceLockoutFromUnknownDevices?: boolean;
+	'authenticators.aaguids.create': {
+		/** `id` of the authenticator */
+		authenticatorId: string;
+		/** An Authenticator Attestation Global Unique Identifier (AAGUID) is a 128-bit identifier indicating the model. */
+		aaguid?: string;
+		attestationRootCertificates?: OktaAttestationRootCertificatesRequestInput;
+		authenticatorCharacteristics?: OktaAAGUIDAuthenticatorCharacteristicsInput;
 	};
-	'authenticator.activateAuthenticator': {
+	'authenticators.aaguids.delete': {
+		/** `id` of the authenticator */
+		authenticatorId: string;
+		/** Unique ID of a custom AAGUID */
+		aaguid: string;
+	};
+	'authenticators.aaguids.get': {
+		/** `id` of the authenticator */
+		authenticatorId: string;
+		/** Unique ID of a custom AAGUID */
+		aaguid: string;
+	};
+	'authenticators.aaguids.list': {
 		/** `id` of the authenticator */
 		authenticatorId: string;
 	};
-	'authenticator.activateAuthenticatorMethod': {
+	'authenticators.aaguids.replace': {
 		/** `id` of the authenticator */
 		authenticatorId: string;
-		/** Type of authenticator method */
-		methodType: OktaAuthenticatorMethodTypeInput;
+		/** Unique ID of a custom AAGUID */
+		aaguid: string;
+		attestationRootCertificates?: OktaAttestationRootCertificatesRequestInput;
+		authenticatorCharacteristics?: OktaAAGUIDAuthenticatorCharacteristicsInput;
+		/** The product name associated with this AAGUID. */
+		name?: string;
 	};
-	'authenticator.createAuthenticator': {
+	'authenticators.aaguids.update': {
+		/** `id` of the authenticator */
+		authenticatorId: string;
+		/** Unique ID of a custom AAGUID */
+		aaguid: string;
+		attestationRootCertificates?: OktaAttestationRootCertificatesRequestInput;
+		authenticatorCharacteristics?: OktaAAGUIDAuthenticatorCharacteristicsInput;
+		/** The product name associated with this AAGUID. */
+		name?: string;
+	};
+	'authenticators.activate': {
+		/** `id` of the authenticator */
+		authenticatorId: string;
+	};
+	'authenticators.create': {
 		/** Whether to execute the activation lifecycle operation when Okta creates the authenticator */
 		activate?: boolean;
 		/** The description of the authenticator. This setting is only available for the `webauthn` authenticator type (Passkeys). */
@@ -15910,73 +15949,38 @@ export type OktaOperationInputs = {
 		/** Link relations for this object */
 		_links?: OktaAuthenticatorLinksInput;
 	};
-	'authenticator.createCustomAAGUID': {
-		/** `id` of the authenticator */
-		authenticatorId: string;
-		/** An Authenticator Attestation Global Unique Identifier (AAGUID) is a 128-bit identifier indicating the model. */
-		aaguid?: string;
-		attestationRootCertificates?: OktaAttestationRootCertificatesRequestInput;
-		authenticatorCharacteristics?: OktaAAGUIDAuthenticatorCharacteristicsInput;
-	};
-	'authenticator.deactivateAuthenticator': {
+	'authenticators.deactivate': {
 		/** `id` of the authenticator */
 		authenticatorId: string;
 	};
-	'authenticator.deactivateAuthenticatorMethod': {
+	'authenticators.get': {
+		/** `id` of the authenticator */
+		authenticatorId: string;
+	};
+	'authenticators.list': Record<string, never>;
+	'authenticators.methods.activate': {
 		/** `id` of the authenticator */
 		authenticatorId: string;
 		/** Type of authenticator method */
 		methodType: OktaAuthenticatorMethodTypeInput;
 	};
-	'authenticator.delete': {
-		/** `id` of the authenticator */
-		authenticatorId: string;
-		/** Unique ID of a custom AAGUID */
-		aaguid: string;
-	};
-	'authenticator.getAuthenticator': {
-		/** `id` of the authenticator */
-		authenticatorId: string;
-	};
-	'authenticator.getAuthenticatorMethod': {
+	'authenticators.methods.deactivate': {
 		/** `id` of the authenticator */
 		authenticatorId: string;
 		/** Type of authenticator method */
 		methodType: OktaAuthenticatorMethodTypeInput;
 	};
-	'authenticator.getCustomAAGUID': {
+	'authenticators.methods.get': {
 		/** `id` of the authenticator */
 		authenticatorId: string;
-		/** Unique ID of a custom AAGUID */
-		aaguid: string;
+		/** Type of authenticator method */
+		methodType: OktaAuthenticatorMethodTypeInput;
 	};
-	'authenticator.getWellKnownAppAuthenticatorConfiguration': {
-		/** Filters app authenticator configurations by `oauthClientId` */
-		oauthClientId: string;
-	};
-	'authenticator.listAllCustomAAGUIDs': {
+	'authenticators.methods.list': {
 		/** `id` of the authenticator */
 		authenticatorId: string;
 	};
-	'authenticator.listAuthenticatorMethods': {
-		/** `id` of the authenticator */
-		authenticatorId: string;
-	};
-	'authenticator.listAuthenticators': Record<string, never>;
-	'authenticator.replaceAuthenticator': {
-		/** `id` of the authenticator */
-		authenticatorId: string;
-		/** The description of the authenticator. This setting is only available for the `webauthn` authenticator type (Passkeys). */
-		description?: string;
-		key?: OktaAuthenticatorKeyEnumInput;
-		/** Display name of the authenticator */
-		name?: string;
-		status?: OktaLifecycleStatusInput & OktaJsonValue;
-		type?: OktaAuthenticatorTypeInput;
-		/** Link relations for this object */
-		_links?: OktaAuthenticatorLinksInput;
-	};
-	'authenticator.replaceAuthenticatorMethod': {
+	'authenticators.methods.replace': {
 		/** `id` of the authenticator */
 		authenticatorId: string;
 		/** Type of authenticator method */
@@ -16027,109 +16031,42 @@ export type OktaOperationInputs = {
 		protocol?: OktaOtpProtocolInput;
 		timeIntervalInSeconds?: OktaOtpTotpTimeIntervalInSecondsInput;
 	};
-	'authenticator.replaceCustomAAGUID': {
-		/** `id` of the authenticator */
-		authenticatorId: string;
-		/** Unique ID of a custom AAGUID */
-		aaguid: string;
-		attestationRootCertificates?: OktaAttestationRootCertificatesRequestInput;
-		authenticatorCharacteristics?: OktaAAGUIDAuthenticatorCharacteristicsInput;
-		/** The product name associated with this AAGUID. */
-		name?: string;
-	};
-	'authenticator.update': {
-		/** `id` of the authenticator */
-		authenticatorId: string;
-		/** Unique ID of a custom AAGUID */
-		aaguid: string;
-		attestationRootCertificates?: OktaAttestationRootCertificatesRequestInput;
-		authenticatorCharacteristics?: OktaAAGUIDAuthenticatorCharacteristicsInput;
-		/** The product name associated with this AAGUID. */
-		name?: string;
-	};
-	'authenticator.verify': {
+	'authenticators.methods.verifyRpIdDomain': {
 		/** `id` of the authenticator */
 		authenticatorId: string;
 		/** Type of authenticator method */
 		webAuthnMethodType: OktaAuthenticatorMethodTypeWebAuthnInput;
 	};
-	'authorizationServer.activate': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-	};
-	'authorizationServer.create': {
-		accessTokenEncryptedResponseAlgorithm?: OktaAccessTokenKeyEncryptionAlgorithmInput;
-		/** The recipients that the tokens are intended for. This becomes the `aud` claim in an access token. Okta currently supports only one audience. */
-		audiences?: Array<string>;
-		credentials?: OktaAuthorizationServerCredentialsInput;
-		/** The description of the custom authorization server */
+	'authenticators.replace': {
+		/** `id` of the authenticator */
+		authenticatorId: string;
+		/** The description of the authenticator. This setting is only available for the `webauthn` authenticator type (Passkeys). */
 		description?: string;
-		/** The complete URL for the custom authorization server. This becomes the `iss` claim in an access token. */
-		issuer?: string;
-		/** Indicates which value is specified in the issuer of the tokens that a custom authorization server returns: the Okta org domain URL or a custom domain URL. `issuerMode` is visible if you have a custom URL domain configured or the Dynamic Issuer Mode feature enabled. If you have a custom URL… */
-		issuerMode?: string;
-		jwks?: OktaResourceServerJsonWebKeysInput;
-		/** URL string that references a JSON Web Key Set for encrypting JWTs minted by the custom authorization server */
-		jwks_uri?: string;
-		/** The name of the custom authorization server */
+		key?: OktaAuthenticatorKeyEnumInput;
+		/** Display name of the authenticator */
 		name?: string;
-		status?: OktaLifecycleStatusInput;
-		_links?: OktaAuthServerLinksInput;
+		status?: OktaLifecycleStatusInput & OktaJsonValue;
+		type?: OktaAuthenticatorTypeInput;
+		/** Link relations for this object */
+		_links?: OktaAuthenticatorLinksInput;
 	};
-	'authorizationServer.deactivate': {
+	'authorizationServers.activate': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 	};
-	'authorizationServer.delete': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-	};
-	'authorizationServer.get': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-	};
-	'authorizationServer.list': {
-		/** Searches the `name` and `audiences` of authorization servers for matching values */
-		q?: string;
-		/** Specifies the number of authorization server results on a page. Maximum value: 200 */
-		limit?: number;
-		/** Specifies the pagination cursor for the next page of authorization servers. Treat as an opaque value and obtain through the next link relationship. */
-		after?: string;
-	};
-	'authorizationServer.replace': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-		accessTokenEncryptedResponseAlgorithm?: OktaAccessTokenKeyEncryptionAlgorithmInput;
-		/** The recipients that the tokens are intended for. This becomes the `aud` claim in an access token. Okta currently supports only one audience. */
-		audiences?: Array<string>;
-		credentials?: OktaAuthorizationServerCredentialsInput;
-		/** The description of the custom authorization server */
-		description?: string;
-		/** The complete URL for the custom authorization server. This becomes the `iss` claim in an access token. */
-		issuer?: string;
-		/** Indicates which value is specified in the issuer of the tokens that a custom authorization server returns: the Okta org domain URL or a custom domain URL. `issuerMode` is visible if you have a custom URL domain configured or the Dynamic Issuer Mode feature enabled. If you have a custom URL… */
-		issuerMode?: string;
-		jwks?: OktaResourceServerJsonWebKeysInput;
-		/** URL string that references a JSON Web Key Set for encrypting JWTs minted by the custom authorization server */
-		jwks_uri?: string;
-		/** The name of the custom authorization server */
-		name?: string;
-		status?: OktaLifecycleStatusInput;
-		_links?: OktaAuthServerLinksInput;
-	};
-	'authorizationServerAssoc.create': {
+	'authorizationServers.associatedServers.create': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** A list of the authorization server IDs */
 		trusted?: Array<string>;
 	};
-	'authorizationServerAssoc.delete': {
+	'authorizationServers.associatedServers.delete': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the associated Authorization Server */
 		associatedServerId: string;
 	};
-	'authorizationServerAssoc.list': {
+	'authorizationServers.associatedServers.list': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** Searches trusted authorization servers when `true` or searches untrusted authorization servers when `false` */
@@ -16141,7 +16078,7 @@ export type OktaOperationInputs = {
 		/** Specifies the pagination cursor for the next page of the associated authorization servers */
 		after?: string;
 	};
-	'authorizationServerClaims.create': {
+	'authorizationServers.claims.create': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** Specifies whether to include Claims in the token. The value is always `TRUE` for access token Claims. If the value is set to `FALSE` for an ID token claim, the Claim isn't included in the ID token when the token is requested with the access token or with the `authorization_code`. The client… */
@@ -16159,23 +16096,23 @@ export type OktaOperationInputs = {
 		valueType?: OktaOAuth2ClaimValueTypeInput;
 		_links?: OktaLinksSelfInput;
 	};
-	'authorizationServerClaims.delete': {
+	'authorizationServers.claims.delete': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of Claim */
 		claimId: string;
 	};
-	'authorizationServerClaims.get': {
+	'authorizationServers.claims.get': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of Claim */
 		claimId: string;
 	};
-	'authorizationServerClaims.list': {
+	'authorizationServers.claims.list': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 	};
-	'authorizationServerClaims.replace': {
+	'authorizationServers.claims.replace': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of Claim */
@@ -16195,13 +16132,17 @@ export type OktaOperationInputs = {
 		valueType?: OktaOAuth2ClaimValueTypeInput;
 		_links?: OktaLinksSelfInput;
 	};
-	'authorizationServerClients.deleteAll': {
+	'authorizationServers.clients.list': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+	};
+	'authorizationServers.clientsTokens.deleteAll': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `client_id` of the app */
 		clientId: string;
 	};
-	'authorizationServerClients.get': {
+	'authorizationServers.clientsTokens.get': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `client_id` of the app */
@@ -16211,11 +16152,7 @@ export type OktaOperationInputs = {
 		/** Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. */
 		expand?: string;
 	};
-	'authorizationServerClients.listOAuth2ClientsForAuthorizationServer': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-	};
-	'authorizationServerClients.listRefreshTokensForAuthorizationServerAndClient': {
+	'authorizationServers.clientsTokens.list': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `client_id` of the app */
@@ -16227,7 +16164,7 @@ export type OktaOperationInputs = {
 		/** The maximum number of tokens to return (maximum 200) */
 		limit?: number;
 	};
-	'authorizationServerClients.revoke': {
+	'authorizationServers.clientsTokens.revoke': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `client_id` of the app */
@@ -16235,28 +16172,67 @@ export type OktaOperationInputs = {
 		/** `id` of Token */
 		tokenId: string;
 	};
-	'authorizationServerKeys.get': {
+	'authorizationServers.create': {
+		accessTokenEncryptedResponseAlgorithm?: OktaAccessTokenKeyEncryptionAlgorithmInput;
+		/** The recipients that the tokens are intended for. This becomes the `aud` claim in an access token. Okta currently supports only one audience. */
+		audiences?: Array<string>;
+		credentials?: OktaAuthorizationServerCredentialsInput;
+		/** The description of the custom authorization server */
+		description?: string;
+		/** The complete URL for the custom authorization server. This becomes the `iss` claim in an access token. */
+		issuer?: string;
+		/** Indicates which value is specified in the issuer of the tokens that a custom authorization server returns: the Okta org domain URL or a custom domain URL. `issuerMode` is visible if you have a custom URL domain configured or the Dynamic Issuer Mode feature enabled. If you have a custom URL… */
+		issuerMode?: string;
+		jwks?: OktaResourceServerJsonWebKeysInput;
+		/** URL string that references a JSON Web Key Set for encrypting JWTs minted by the custom authorization server */
+		jwks_uri?: string;
+		/** The name of the custom authorization server */
+		name?: string;
+		status?: OktaLifecycleStatusInput;
+		_links?: OktaAuthServerLinksInput;
+	};
+	'authorizationServers.credentialsKeyRotate.rotate': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+		use?: OktaJwkUseTypeInput;
+	};
+	'authorizationServers.credentialsKeys.get': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the certificate key */
 		keyId: string;
 	};
-	'authorizationServerKeys.list': {
+	'authorizationServers.credentialsKeys.list': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 	};
-	'authorizationServerKeys.rotate': {
+	'authorizationServers.deactivate': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
-		use?: OktaJwkUseTypeInput;
 	};
-	'authorizationServerPolicies.activate': {
+	'authorizationServers.delete': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+	};
+	'authorizationServers.get': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+	};
+	'authorizationServers.list': {
+		/** Searches the `name` and `audiences` of authorization servers for matching values */
+		q?: string;
+		/** Specifies the number of authorization server results on a page. Maximum value: 200 */
+		limit?: number;
+		/** Specifies the pagination cursor for the next page of authorization servers. Treat as an opaque value and obtain through the next link relationship. */
+		after?: string;
+	};
+	'authorizationServers.policies.activate': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
 		policyId: string;
 	};
-	'authorizationServerPolicies.create': {
+	'authorizationServers.policies.create': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** ID of the Policy */
@@ -16278,29 +16254,29 @@ export type OktaOperationInputs = {
 			rules?: OktaJsonValue & OktaHrefObjectInput;
 		};
 	};
-	'authorizationServerPolicies.deactivate': {
+	'authorizationServers.policies.deactivate': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
 		policyId: string;
 	};
-	'authorizationServerPolicies.delete': {
+	'authorizationServers.policies.delete': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
 		policyId: string;
 	};
-	'authorizationServerPolicies.get': {
+	'authorizationServers.policies.get': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
 		policyId: string;
 	};
-	'authorizationServerPolicies.list': {
+	'authorizationServers.policies.list': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 	};
-	'authorizationServerPolicies.replace': {
+	'authorizationServers.policies.replace': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
@@ -16324,7 +16300,7 @@ export type OktaOperationInputs = {
 			rules?: OktaJsonValue & OktaHrefObjectInput;
 		};
 	};
-	'authorizationServerRules.activate': {
+	'authorizationServers.policiesRules.activate': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
@@ -16332,7 +16308,7 @@ export type OktaOperationInputs = {
 		/** `id` of the policy rule */
 		ruleId: string;
 	};
-	'authorizationServerRules.create': {
+	'authorizationServers.policiesRules.create': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
@@ -16351,7 +16327,7 @@ export type OktaOperationInputs = {
 		type: 'RESOURCE_ACCESS';
 		_links?: OktaLinksSelfAndLifecycleInput;
 	};
-	'authorizationServerRules.deactivate': {
+	'authorizationServers.policiesRules.deactivate': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
@@ -16359,7 +16335,7 @@ export type OktaOperationInputs = {
 		/** `id` of the policy rule */
 		ruleId: string;
 	};
-	'authorizationServerRules.delete': {
+	'authorizationServers.policiesRules.delete': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
@@ -16367,7 +16343,7 @@ export type OktaOperationInputs = {
 		/** `id` of the policy rule */
 		ruleId: string;
 	};
-	'authorizationServerRules.get': {
+	'authorizationServers.policiesRules.get': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
@@ -16375,13 +16351,13 @@ export type OktaOperationInputs = {
 		/** `id` of the policy rule */
 		ruleId: string;
 	};
-	'authorizationServerRules.list': {
+	'authorizationServers.policiesRules.list': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
 		policyId: string;
 	};
-	'authorizationServerRules.replace': {
+	'authorizationServers.policiesRules.replace': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of the policy */
@@ -16402,7 +16378,72 @@ export type OktaOperationInputs = {
 		type: 'RESOURCE_ACCESS';
 		_links?: OktaLinksSelfAndLifecycleInput;
 	};
-	'authorizationServerScopes.create': {
+	'authorizationServers.replace': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+		accessTokenEncryptedResponseAlgorithm?: OktaAccessTokenKeyEncryptionAlgorithmInput;
+		/** The recipients that the tokens are intended for. This becomes the `aud` claim in an access token. Okta currently supports only one audience. */
+		audiences?: Array<string>;
+		credentials?: OktaAuthorizationServerCredentialsInput;
+		/** The description of the custom authorization server */
+		description?: string;
+		/** The complete URL for the custom authorization server. This becomes the `iss` claim in an access token. */
+		issuer?: string;
+		/** Indicates which value is specified in the issuer of the tokens that a custom authorization server returns: the Okta org domain URL or a custom domain URL. `issuerMode` is visible if you have a custom URL domain configured or the Dynamic Issuer Mode feature enabled. If you have a custom URL… */
+		issuerMode?: string;
+		jwks?: OktaResourceServerJsonWebKeysInput;
+		/** URL string that references a JSON Web Key Set for encrypting JWTs minted by the custom authorization server */
+		jwks_uri?: string;
+		/** The name of the custom authorization server */
+		name?: string;
+		status?: OktaLifecycleStatusInput;
+		_links?: OktaAuthServerLinksInput;
+	};
+	'authorizationServers.resourceservercredentialsKeys.activate': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+		/** Unique `id` of the Custom Authorization Server JSON Web Key */
+		keyId: string;
+	};
+	'authorizationServers.resourceservercredentialsKeys.create': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+		/** RSA key value (exponent) for key binding */
+		e?: string;
+		/** Unique identifier of the JSON web key in the custom authorization server's public JWKS */
+		kid?: string | null;
+		/** Cryptographic algorithm family for the certificate's key pair */
+		kty?: string;
+		/** RSA key value (modulus) for key binding */
+		n?: string;
+		/** Status of the JSON Web Key */
+		status?: 'ACTIVE' | 'INACTIVE';
+		/** Acceptable use of the JSON Web Key */
+		use?: string;
+	};
+	'authorizationServers.resourceservercredentialsKeys.deactivate': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+		/** Unique `id` of the Custom Authorization Server JSON Web Key */
+		keyId: string;
+	};
+	'authorizationServers.resourceservercredentialsKeys.delete': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+		/** Unique `id` of the Custom Authorization Server JSON Web Key */
+		keyId: string;
+	};
+	'authorizationServers.resourceservercredentialsKeys.get': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+		/** Unique `id` of the Custom Authorization Server JSON Web Key */
+		keyId: string;
+	};
+	'authorizationServers.resourceservercredentialsKeys.list': {
+		/** `id` of the Authorization Server */
+		authServerId: string;
+	};
+	'authorizationServers.scopes.create': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		consent?: OktaOAuth2ScopeConsentTypeInput;
@@ -16421,19 +16462,19 @@ export type OktaOperationInputs = {
 		system?: boolean;
 		_links?: OktaLinksSelfInput;
 	};
-	'authorizationServerScopes.delete': {
+	'authorizationServers.scopes.delete': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of Scope */
 		scopeId: string;
 	};
-	'authorizationServerScopes.get': {
+	'authorizationServers.scopes.get': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of Scope */
 		scopeId: string;
 	};
-	'authorizationServerScopes.list': {
+	'authorizationServers.scopes.list': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** Searches the `name` of Custom Token Scopes for matching values */
@@ -16445,7 +16486,7 @@ export type OktaOperationInputs = {
 		/** Specifies the number of objects to return per page. If there are multiple pages of results, the Link header contains a `next` link that you need to use as an opaque value (follow it, don't parse it). See [Pagination](https://developer.okta.com/docs/api/#pagination). */
 		limit?: number;
 	};
-	'authorizationServerScopes.replace': {
+	'authorizationServers.scopes.replace': {
 		/** `id` of the Authorization Server */
 		authServerId: string;
 		/** `id` of Scope */
@@ -16466,11 +16507,11 @@ export type OktaOperationInputs = {
 		system?: boolean;
 		_links?: OktaLinksSelfInput;
 	};
-	'behavior.activate': {
+	'behaviors.activate': {
 		/** ID of the Behavior Detection Rule */
 		behaviorId: string;
 	};
-	'behavior.create': {
+	'behaviors.create': {
 		/** Name of the Behavior Detection Rule */
 		name: string;
 		status?: OktaLifecycleStatusInput;
@@ -16483,20 +16524,20 @@ export type OktaOperationInputs = {
 			| OktaBehaviorRuleSettingsVelocityInput
 			| OktaBehaviorRuleSettingsAnomalousASNInput;
 	};
-	'behavior.deactivate': {
+	'behaviors.deactivate': {
 		/** ID of the Behavior Detection Rule */
 		behaviorId: string;
 	};
-	'behavior.delete': {
+	'behaviors.delete': {
 		/** ID of the Behavior Detection Rule */
 		behaviorId: string;
 	};
-	'behavior.get': {
+	'behaviors.get': {
 		/** ID of the Behavior Detection Rule */
 		behaviorId: string;
 	};
-	'behavior.list': Record<string, never>;
-	'behavior.replace': {
+	'behaviors.list': Record<string, never>;
+	'behaviors.replace': {
 		/** ID of the Behavior Detection Rule */
 		behaviorId: string;
 		/** Name of the Behavior Detection Rule */
@@ -16511,8 +16552,8 @@ export type OktaOperationInputs = {
 			| OktaBehaviorRuleSettingsVelocityInput
 			| OktaBehaviorRuleSettingsAnomalousASNInput;
 	};
-	'botProtection.get': Record<string, never>;
-	'botProtection.update': {
+	'botProtection.configuration.get': Record<string, never>;
+	'botProtection.configuration.update': {
 		enforcementType?: OktaBotProtectionEnforcementTypeInput;
 		level: OktaBotProtectionLevelInput;
 		mode: OktaBotProtectionModeInput;
@@ -16528,17 +16569,17 @@ export type OktaOperationInputs = {
 		/** The ID of the brand */
 		brandId: string;
 	};
+	'brands.domains.list': {
+		/** The ID of the brand */
+		brandId: string;
+	};
 	'brands.get': {
 		/** The ID of the brand */
 		brandId: string;
 		/** Specifies additional metadata to be included in the response */
 		expand?: Array<'themes' | 'domains' | 'emailDomain'>;
 	};
-	'brands.listBrandDomains': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'brands.listBrands': {
+	'brands.list': {
 		/** Specifies additional metadata to be included in the response */
 		expand?: Array<'themes' | 'domains' | 'emailDomain'>;
 		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
@@ -16547,6 +16588,202 @@ export type OktaOperationInputs = {
 		limit?: number;
 		/** Searches the records for matching value */
 		q?: string;
+	};
+	'brands.pagesError.get': {
+		/** The ID of the brand */
+		brandId: string;
+		/** Specifies additional metadata to be included in the response */
+		expand?: Array<
+			'default' | 'customized' | 'customizedUrl' | 'preview' | 'previewUrl'
+		>;
+	};
+	'brands.pagesErrorCustomized.delete': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesErrorCustomized.get': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesErrorCustomized.replace': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The HTML for the page */
+		pageContent?: string;
+		contentSecurityPolicySetting?: OktaContentSecurityPolicySettingInput;
+	};
+	'brands.pagesErrorDefault.get': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesErrorPreview.delete': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesErrorPreview.get': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesErrorPreview.replace': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The HTML for the page */
+		pageContent?: string;
+		contentSecurityPolicySetting?: OktaContentSecurityPolicySettingInput;
+	};
+	'brands.pagesSignIn.get': {
+		/** The ID of the brand */
+		brandId: string;
+		/** Specifies additional metadata to be included in the response */
+		expand?: Array<
+			'default' | 'customized' | 'customizedUrl' | 'preview' | 'previewUrl'
+		>;
+	};
+	'brands.pagesSignInCustomized.delete': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesSignInCustomized.get': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesSignInCustomized.replace': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The HTML for the page */
+		pageContent?: string;
+		contentSecurityPolicySetting?: OktaContentSecurityPolicySettingInput;
+		widgetConfiguration?: OktaWidgetConfigurationInput;
+		widgetCustomizations?: {
+			/** The label for the sign in widget */
+			signInLabel?: string;
+			/** The label for the username field */
+			usernameLabel?: string;
+			/** The label for the username information tip */
+			usernameInfoTip?: string;
+			/** The label for the password field */
+			passwordLabel?: string;
+			/** The label for the password information tip */
+			passwordInfoTip?: string;
+			/** Allows users to see their passwords as they type */
+			showPasswordVisibilityToggle?: boolean;
+			/** Allows the user's identifier to appear on authentication and enrollment pages */
+			showUserIdentifier?: boolean;
+			/** The label for the forgot password page */
+			forgotPasswordLabel?: string;
+			/** The forgot password URL */
+			forgotPasswordUrl?: string;
+			/** The label for the unlock account link */
+			unlockAccountLabel?: string;
+			/** The unlock account URL */
+			unlockAccountUrl?: string;
+			/** The label for the help link */
+			helpLabel?: string;
+			/** The help link URL */
+			helpUrl?: string;
+			/** The label for the first custom link */
+			customLink1Label?: string;
+			/** The URL for the first custom link */
+			customLink1Url?: string;
+			/** The label for the second custom link */
+			customLink2Label?: string;
+			/** The URL for the second custom link */
+			customLink2Url?: string;
+			/** The label for the authenticator page custom link */
+			authenticatorPageCustomLinkLabel?: string;
+			/** The URL for the authenticator page custom link */
+			authenticatorPageCustomLinkUrl?: string;
+			/** The label for the username field in the classic recovery flow */
+			classicRecoveryFlowEmailOrUsernameLabel?: string;
+			widgetGeneration?: OktaWidgetGenerationInput;
+			postAuthKeepMeSignedInPrompt?: OktaPostAuthKeepMeSignedInPromptInput;
+			/** The title of the footer link on the sign-in page. Only applicable for Classic Engine orgs. */
+			classicFooterHelpTitle?: string;
+			gracePeriodRequiredSoon?: OktaGracePeriodRequiredSoonInput;
+		};
+		widgetVersion?: OktaVersionInput;
+	};
+	'brands.pagesSignInDefault.get': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesSignInPreview.delete': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesSignInPreview.get': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesSignInPreview.replace': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The HTML for the page */
+		pageContent?: string;
+		contentSecurityPolicySetting?: OktaContentSecurityPolicySettingInput;
+		widgetConfiguration?: OktaWidgetConfigurationInput;
+		widgetCustomizations?: {
+			/** The label for the sign in widget */
+			signInLabel?: string;
+			/** The label for the username field */
+			usernameLabel?: string;
+			/** The label for the username information tip */
+			usernameInfoTip?: string;
+			/** The label for the password field */
+			passwordLabel?: string;
+			/** The label for the password information tip */
+			passwordInfoTip?: string;
+			/** Allows users to see their passwords as they type */
+			showPasswordVisibilityToggle?: boolean;
+			/** Allows the user's identifier to appear on authentication and enrollment pages */
+			showUserIdentifier?: boolean;
+			/** The label for the forgot password page */
+			forgotPasswordLabel?: string;
+			/** The forgot password URL */
+			forgotPasswordUrl?: string;
+			/** The label for the unlock account link */
+			unlockAccountLabel?: string;
+			/** The unlock account URL */
+			unlockAccountUrl?: string;
+			/** The label for the help link */
+			helpLabel?: string;
+			/** The help link URL */
+			helpUrl?: string;
+			/** The label for the first custom link */
+			customLink1Label?: string;
+			/** The URL for the first custom link */
+			customLink1Url?: string;
+			/** The label for the second custom link */
+			customLink2Label?: string;
+			/** The URL for the second custom link */
+			customLink2Url?: string;
+			/** The label for the authenticator page custom link */
+			authenticatorPageCustomLinkLabel?: string;
+			/** The URL for the authenticator page custom link */
+			authenticatorPageCustomLinkUrl?: string;
+			/** The label for the username field in the classic recovery flow */
+			classicRecoveryFlowEmailOrUsernameLabel?: string;
+			widgetGeneration?: OktaWidgetGenerationInput;
+			postAuthKeepMeSignedInPrompt?: OktaPostAuthKeepMeSignedInPromptInput;
+			/** The title of the footer link on the sign-in page. Only applicable for Classic Engine orgs. */
+			classicFooterHelpTitle?: string;
+			gracePeriodRequiredSoon?: OktaGracePeriodRequiredSoonInput;
+		};
+		widgetVersion?: OktaVersionInput;
+	};
+	'brands.pagesSignInWidgetVersions.list': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesSignOutCustomized.get': {
+		/** The ID of the brand */
+		brandId: string;
+	};
+	'brands.pagesSignOutCustomized.replace': {
+		/** The ID of the brand */
+		brandId: string;
+		type: OktaHostedPageTypeInput;
+		url?: string;
 	};
 	'brands.replace': {
 		/** The ID of the brand */
@@ -16564,342 +16801,25 @@ export type OktaOperationInputs = {
 		/** Removes "Powered by Okta" from the sign-in page in redirect authentication deployments, and "© [current year] Okta, Inc." from the Okta End-User Dashboard */
 		removePoweredByOkta?: boolean;
 	};
-	'captcha.create': {
-		/** The name of the CAPTCHA instance */
-		name?: string;
-		/** The secret key issued from the CAPTCHA provider to perform server-side validation for a CAPTCHA token */
-		secretKey?: string;
-		/** The site key issued from the CAPTCHA provider to render a CAPTCHA on a page */
-		siteKey?: string;
-		type?: OktaCAPTCHATypeInput;
-		_links?: OktaLinksSelfInput;
-	};
-	'captcha.deleteCaptchaInstance': {
-		/** The unique key used to identify your CAPTCHA instance */
-		captchaId: string;
-	};
-	'captcha.deleteOrgCaptchaSettings': Record<string, never>;
-	'captcha.getCaptchaInstance': {
-		/** The unique key used to identify your CAPTCHA instance */
-		captchaId: string;
-	};
-	'captcha.getOrgCaptchaSettings': Record<string, never>;
-	'captcha.list': Record<string, never>;
-	'captcha.replace': {
-		/** The unique key used to identify your CAPTCHA instance */
-		captchaId: string;
-		/** The name of the CAPTCHA instance */
-		name?: string;
-		/** The secret key issued from the CAPTCHA provider to perform server-side validation for a CAPTCHA token */
-		secretKey?: string;
-		/** The site key issued from the CAPTCHA provider to render a CAPTCHA on a page */
-		siteKey?: string;
-		type?: OktaCAPTCHATypeInput;
-		_links?: OktaLinksSelfInput;
-	};
-	'captcha.replaces': {
-		/** The unique key of the associated CAPTCHA instance */
-		captchaId?: string;
-		/** An array of pages that have CAPTCHA enabled */
-		enabledPages?: Array<OktaEnabledPagesTypeInput>;
-	};
-	'captcha.update': {
-		/** The unique key used to identify your CAPTCHA instance */
-		captchaId: string;
-		/** The name of the CAPTCHA instance */
-		name?: string;
-		/** The secret key issued from the CAPTCHA provider to perform server-side validation for a CAPTCHA token */
-		secretKey?: string;
-		/** The site key issued from the CAPTCHA provider to render a CAPTCHA on a page */
-		siteKey?: string;
-		type?: OktaCAPTCHATypeInput;
-		_links?: OktaLinksSelfInput;
-	};
-	'customDomain.create': {
-		certificateSourceType: OktaDomainCertificateSourceTypeInput;
-		/** Custom domain name > **Note:** You can't use the reserved `drapp.{yourOrgSubDomain}.okta.com` domain. */
-		domain: string;
-	};
-	'customDomain.delete': {
-		/** `id` of the Domain */
-		domainId: string;
-	};
-	'customDomain.get': {
-		/** `id` of the Domain */
-		domainId: string;
-	};
-	'customDomain.list': Record<string, never>;
-	'customDomain.replace': {
-		/** `id` of the Domain */
-		domainId: string;
-		/** The `id` of the brand used to replace the existing brand. */
-		brandId: string;
-	};
-	'customDomain.upsert': {
-		/** `id` of the Domain */
-		domainId: string;
-		/** Certificate content */
-		certificate: string;
-		/** Certificate chain */
-		certificateChain: string;
-		/** Certificate private key */
-		privateKey: string;
-		type: OktaDomainCertificateTypeInput;
-	};
-	'customDomain.verify': {
-		/** `id` of the Domain */
-		domainId: string;
-	};
-	'customPages.deleteCustomizedErrorPage': {
+	'brands.templatesEmail.get': {
 		/** The ID of the brand */
 		brandId: string;
-	};
-	'customPages.deleteCustomizedSignInPage': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.deletePreviewErrorPage': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.deletePreviewSignInPage': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.getCustomizedErrorPage': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.getCustomizedSignInPage': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.getDefaultErrorPage': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.getDefaultSignInPage': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.getErrorPage': {
-		/** The ID of the brand */
-		brandId: string;
+		/** The name of the email template */
+		templateName: string;
 		/** Specifies additional metadata to be included in the response */
-		expand?: Array<
-			'default' | 'customized' | 'customizedUrl' | 'preview' | 'previewUrl'
-		>;
+		expand?: Array<'settings' | 'customizationCount'>;
 	};
-	'customPages.getPreviewErrorPage': {
+	'brands.templatesEmail.list': {
 		/** The ID of the brand */
 		brandId: string;
-	};
-	'customPages.getPreviewSignInPage': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.getSignInPage': {
-		/** The ID of the brand */
-		brandId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
 		/** Specifies additional metadata to be included in the response */
-		expand?: Array<
-			'default' | 'customized' | 'customizedUrl' | 'preview' | 'previewUrl'
-		>;
+		expand?: Array<'settings' | 'customizationCount'>;
 	};
-	'customPages.getSignOutPageSettings': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.list': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'customPages.replaceCustomizedErrorPage': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The HTML for the page */
-		pageContent?: string;
-		contentSecurityPolicySetting?: OktaContentSecurityPolicySettingInput;
-	};
-	'customPages.replaceCustomizedSignInPage': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The HTML for the page */
-		pageContent?: string;
-		contentSecurityPolicySetting?: OktaContentSecurityPolicySettingInput;
-		widgetConfiguration?: OktaWidgetConfigurationInput;
-		widgetCustomizations?: {
-			/** The label for the sign in widget */
-			signInLabel?: string;
-			/** The label for the username field */
-			usernameLabel?: string;
-			/** The label for the username information tip */
-			usernameInfoTip?: string;
-			/** The label for the password field */
-			passwordLabel?: string;
-			/** The label for the password information tip */
-			passwordInfoTip?: string;
-			/** Allows users to see their passwords as they type */
-			showPasswordVisibilityToggle?: boolean;
-			/** Allows the user's identifier to appear on authentication and enrollment pages */
-			showUserIdentifier?: boolean;
-			/** The label for the forgot password page */
-			forgotPasswordLabel?: string;
-			/** The forgot password URL */
-			forgotPasswordUrl?: string;
-			/** The label for the unlock account link */
-			unlockAccountLabel?: string;
-			/** The unlock account URL */
-			unlockAccountUrl?: string;
-			/** The label for the help link */
-			helpLabel?: string;
-			/** The help link URL */
-			helpUrl?: string;
-			/** The label for the first custom link */
-			customLink1Label?: string;
-			/** The URL for the first custom link */
-			customLink1Url?: string;
-			/** The label for the second custom link */
-			customLink2Label?: string;
-			/** The URL for the second custom link */
-			customLink2Url?: string;
-			/** The label for the authenticator page custom link */
-			authenticatorPageCustomLinkLabel?: string;
-			/** The URL for the authenticator page custom link */
-			authenticatorPageCustomLinkUrl?: string;
-			/** The label for the username field in the classic recovery flow */
-			classicRecoveryFlowEmailOrUsernameLabel?: string;
-			widgetGeneration?: OktaWidgetGenerationInput;
-			postAuthKeepMeSignedInPrompt?: OktaPostAuthKeepMeSignedInPromptInput;
-			/** The title of the footer link on the sign-in page. Only applicable for Classic Engine orgs. */
-			classicFooterHelpTitle?: string;
-			gracePeriodRequiredSoon?: OktaGracePeriodRequiredSoonInput;
-		};
-		widgetVersion?: OktaVersionInput;
-	};
-	'customPages.replacePreviewErrorPage': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The HTML for the page */
-		pageContent?: string;
-		contentSecurityPolicySetting?: OktaContentSecurityPolicySettingInput;
-	};
-	'customPages.replacePreviewSignInPage': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The HTML for the page */
-		pageContent?: string;
-		contentSecurityPolicySetting?: OktaContentSecurityPolicySettingInput;
-		widgetConfiguration?: OktaWidgetConfigurationInput;
-		widgetCustomizations?: {
-			/** The label for the sign in widget */
-			signInLabel?: string;
-			/** The label for the username field */
-			usernameLabel?: string;
-			/** The label for the username information tip */
-			usernameInfoTip?: string;
-			/** The label for the password field */
-			passwordLabel?: string;
-			/** The label for the password information tip */
-			passwordInfoTip?: string;
-			/** Allows users to see their passwords as they type */
-			showPasswordVisibilityToggle?: boolean;
-			/** Allows the user's identifier to appear on authentication and enrollment pages */
-			showUserIdentifier?: boolean;
-			/** The label for the forgot password page */
-			forgotPasswordLabel?: string;
-			/** The forgot password URL */
-			forgotPasswordUrl?: string;
-			/** The label for the unlock account link */
-			unlockAccountLabel?: string;
-			/** The unlock account URL */
-			unlockAccountUrl?: string;
-			/** The label for the help link */
-			helpLabel?: string;
-			/** The help link URL */
-			helpUrl?: string;
-			/** The label for the first custom link */
-			customLink1Label?: string;
-			/** The URL for the first custom link */
-			customLink1Url?: string;
-			/** The label for the second custom link */
-			customLink2Label?: string;
-			/** The URL for the second custom link */
-			customLink2Url?: string;
-			/** The label for the authenticator page custom link */
-			authenticatorPageCustomLinkLabel?: string;
-			/** The URL for the authenticator page custom link */
-			authenticatorPageCustomLinkUrl?: string;
-			/** The label for the username field in the classic recovery flow */
-			classicRecoveryFlowEmailOrUsernameLabel?: string;
-			widgetGeneration?: OktaWidgetGenerationInput;
-			postAuthKeepMeSignedInPrompt?: OktaPostAuthKeepMeSignedInPromptInput;
-			/** The title of the footer link on the sign-in page. Only applicable for Classic Engine orgs. */
-			classicFooterHelpTitle?: string;
-			gracePeriodRequiredSoon?: OktaGracePeriodRequiredSoonInput;
-		};
-		widgetVersion?: OktaVersionInput;
-	};
-	'customPages.replaceSignOutPageSettings': {
-		/** The ID of the brand */
-		brandId: string;
-		type: OktaHostedPageTypeInput;
-		url?: string;
-	};
-	'customTelephonyProvider.activate': {
-		/** The ID of the custom telephony provider */
-		customTelephonyProviderId: string;
-	};
-	'customTelephonyProvider.create': {
-		/** The authentication token that's used to authenticate requests to the telephony provider. Your telephony provider gives you this token. */
-		providerAuthToken?: string;
-		/** The types of telephony operations (SMS or Voice) that you use with your telephony provider. `ALL` is the only valid value. It indicates that your provider can handle both SMS messages and voice calls. You're not required to use both types of telephony operations, but your provider can support both. */
-		providerCapability?: 'ALL';
-		/** The name of the telephony provider */
-		providerName?: 'TWILIO' | 'TELESIGN';
-		providerSettings?: OktaCustomTelephonyProviderSettingsInput;
-		/** The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. */
-		providerSid?: string;
-	};
-	'customTelephonyProvider.deactivate': {
-		/** The ID of the custom telephony provider */
-		customTelephonyProviderId: string;
-	};
-	'customTelephonyProvider.delete': {
-		/** The ID of the custom telephony provider */
-		customTelephonyProviderId: string;
-	};
-	'customTelephonyProvider.get': {
-		/** The ID of the custom telephony provider */
-		customTelephonyProviderId: string;
-	};
-	'customTelephonyProvider.list': Record<string, never>;
-	'customTelephonyProvider.send': {
-		/** The ID of the custom telephony provider */
-		customTelephonyProviderId: string;
-		/** The country code for the phone number. Use the [Alpha-2 code from ISO 3166-1](https://www.iso.org/obp/ui/#search) for country codes. */
-		countryCodeIso2?: string;
-		/** The type of test message to send */
-		factor?: 'SMS' | 'CALL';
-		/** The phone number to which the test message or call is sent */
-		phoneNumber?: string;
-	};
-	'customTelephonyProvider.set': {
-		/** The ID of the custom telephony provider */
-		customTelephonyProviderId: string;
-	};
-	'customTelephonyProvider.update': {
-		/** The ID of the custom telephony provider */
-		customTelephonyProviderId: string;
-		/** ID of the custom telephony provider */
-		id?: string;
-		/** The authentication token that's used to authenticate requests to the telephony provider. Your telephony provider gives you this token. */
-		providerAuthToken?: string;
-		providerSettings?: OktaCustomTelephonyProviderSettingsInput;
-		/** The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. */
-		providerSid?: string;
-	};
-	'customTemplates.create': {
+	'brands.templatesEmailCustomizations.create': {
 		/** The ID of the brand */
 		brandId: string;
 		/** The name of the email template */
@@ -16918,7 +16838,7 @@ export type OktaOperationInputs = {
 			test?: OktaHrefObjectInput;
 		};
 	};
-	'customTemplates.delete': {
+	'brands.templatesEmailCustomizations.delete': {
 		/** The ID of the brand */
 		brandId: string;
 		/** The name of the email template */
@@ -16926,21 +16846,13 @@ export type OktaOperationInputs = {
 		/** The ID of the email customization */
 		customizationId: string;
 	};
-	'customTemplates.deleteAll': {
+	'brands.templatesEmailCustomizations.deleteAll': {
 		/** The ID of the brand */
 		brandId: string;
 		/** The name of the email template */
 		templateName: string;
 	};
-	'customTemplates.getCustomizationPreview': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The name of the email template */
-		templateName: string;
-		/** The ID of the email customization */
-		customizationId: string;
-	};
-	'customTemplates.getEmailCustomization': {
+	'brands.templatesEmailCustomizations.get': {
 		/** The ID of the brand */
 		brandId: string;
 		/** The name of the email template */
@@ -16948,37 +16860,7 @@ export type OktaOperationInputs = {
 		/** The ID of the email customization */
 		customizationId: string;
 	};
-	'customTemplates.getEmailDefaultContent': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The name of the email template */
-		templateName: string;
-		/** The language to use for the email. Defaults to the current user's language if unspecified. */
-		language?: OktaLanguageInput;
-	};
-	'customTemplates.getEmailDefaultPreview': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The name of the email template */
-		templateName: string;
-		/** The language to use for the email. Defaults to the current user's language if unspecified. */
-		language?: OktaLanguageInput;
-	};
-	'customTemplates.getEmailSettings': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The name of the email template */
-		templateName: string;
-	};
-	'customTemplates.getEmailTemplate': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The name of the email template */
-		templateName: string;
-		/** Specifies additional metadata to be included in the response */
-		expand?: Array<'settings' | 'customizationCount'>;
-	};
-	'customTemplates.listEmailCustomizations': {
+	'brands.templatesEmailCustomizations.list': {
 		/** The ID of the brand */
 		brandId: string;
 		/** The name of the email template */
@@ -16988,17 +16870,7 @@ export type OktaOperationInputs = {
 		/** A limit on the number of objects to return */
 		limit?: number;
 	};
-	'customTemplates.listEmailTemplates': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-		/** Specifies additional metadata to be included in the response */
-		expand?: Array<'settings' | 'customizationCount'>;
-	};
-	'customTemplates.replaceEmailCustomization': {
+	'brands.templatesEmailCustomizations.replace': {
 		/** The ID of the brand */
 		brandId: string;
 		/** The name of the email template */
@@ -17019,14 +16891,44 @@ export type OktaOperationInputs = {
 			test?: OktaHrefObjectInput;
 		};
 	};
-	'customTemplates.replaceEmailSettings': {
+	'brands.templatesEmailCustomizationsPreview.get': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The name of the email template */
+		templateName: string;
+		/** The ID of the email customization */
+		customizationId: string;
+	};
+	'brands.templatesEmailDefaultContent.get': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The name of the email template */
+		templateName: string;
+		/** The language to use for the email. Defaults to the current user's language if unspecified. */
+		language?: OktaLanguageInput;
+	};
+	'brands.templatesEmailDefaultContentPreview.get': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The name of the email template */
+		templateName: string;
+		/** The language to use for the email. Defaults to the current user's language if unspecified. */
+		language?: OktaLanguageInput;
+	};
+	'brands.templatesEmailSettings.get': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The name of the email template */
+		templateName: string;
+	};
+	'brands.templatesEmailSettings.replace': {
 		/** The ID of the brand */
 		brandId: string;
 		/** The name of the email template */
 		templateName: string;
 		recipients: 'ALL_USERS' | 'ADMINS_ONLY' | 'NO_USERS';
 	};
-	'customTemplates.send': {
+	'brands.templatesEmailTest.send': {
 		/** The ID of the brand */
 		brandId: string;
 		/** The name of the email template */
@@ -17034,59 +16936,260 @@ export type OktaOperationInputs = {
 		/** The language to use for the email. Defaults to the current user's language if unspecified. */
 		language?: OktaLanguageInput;
 	};
-	'device.activate': {
-		/** `id` of the device */
-		deviceId: string;
+	'brands.themes.get': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The ID of the theme */
+		themeId: string;
 	};
-	'device.deactivate': {
-		/** `id` of the device */
-		deviceId: string;
+	'brands.themes.list': {
+		/** The ID of the brand */
+		brandId: string;
 	};
-	'device.delete': {
-		/** `id` of the device */
-		deviceId: string;
+	'brands.themes.replace': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The ID of the theme */
+		themeId: string;
+		emailTemplateTouchPointVariant: OktaEmailTemplateTouchPointVariantInput;
+		endUserDashboardTouchPointVariant: OktaEndUserDashboardTouchPointVariantInput;
+		errorPageTouchPointVariant: OktaErrorPageTouchPointVariantInput;
+		loadingPageTouchPointVariant?: OktaLoadingPageTouchPointVariantInput;
+		/** Primary color contrast hex code */
+		primaryColorContrastHex?: string;
+		/** Primary color hex code */
+		primaryColorHex: string;
+		/** Secondary color contrast hex code */
+		secondaryColorContrastHex?: string;
+		/** Secondary color hex code */
+		secondaryColorHex: string;
+		signInPageTouchPointVariant: OktaSignInPageTouchPointVariantInput;
+		_links?: OktaLinksSelfInput;
 	};
-	'device.getDevice': {
-		/** `id` of the device */
-		deviceId: string;
+	'brands.themesBackgroundImage.delete': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The ID of the theme */
+		themeId: string;
 	};
-	'device.getDeviceOSAccount': {
-		/** `id` of the device */
-		deviceId: string;
-		/** The unique identifier for the OS account */
-		osAccountId: string;
-		/** Comma-separated list of related resources to include in the `_embedded` attribute. Supported values are `users` and `account_linked_enrollments`. */
-		expand?: Array<'users' | 'account_linked_enrollments'>;
+	'brands.themesBackgroundImage.upload': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The ID of the theme */
+		themeId: string;
+		file: FileInput;
 	};
-	'device.listDeviceOSAccounts': {
-		/** `id` of the device */
-		deviceId: string;
-		/** Comma-separated list of related resources to include in the `_embedded` attribute. Supported values are `users` and `account_linked_enrollments`. */
-		expand?: Array<'users' | 'account_linked_enrollments'>;
+	'brands.themesFavicon.delete': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The ID of the theme */
+		themeId: string;
 	};
-	'device.listDeviceUsers': {
-		/** `id` of the device */
-		deviceId: string;
+	'brands.themesFavicon.upload': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The ID of the theme */
+		themeId: string;
+		file: FileInput;
 	};
-	'device.listDevices': {
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](/#pagination) for more information. */
+	'brands.themesLogo.delete': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The ID of the theme */
+		themeId: string;
+	};
+	'brands.themesLogo.upload': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The ID of the theme */
+		themeId: string;
+		file: FileInput;
+	};
+	'brands.wellKnownUris.get': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The path of the well-known URI */
+		path: 'apple-app-site-association' | 'assetlinks.json' | 'webauthn';
+		/** Specifies additional metadata to include in the response */
+		expand?: Array<'customized'>;
+	};
+	'brands.wellKnownUris.list': {
+		/** The ID of the brand */
+		brandId: string;
+		/** Specifies additional metadata to include in the response */
+		expand?: Array<
+			'all' | 'apple-app-site-association' | 'assetlinks.json' | 'webauthn'
+		>;
+	};
+	'brands.wellKnownUrisCustomized.get': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The path of the well-known URI */
+		path: 'apple-app-site-association' | 'assetlinks.json' | 'webauthn';
+	};
+	'brands.wellKnownUrisCustomized.replace': {
+		/** The ID of the brand */
+		brandId: string;
+		/** The path of the well-known URI */
+		path: 'apple-app-site-association' | 'assetlinks.json' | 'webauthn';
+		/** The well-known URI content in JSON object format */
+		representation: Record<string, OktaJsonValue>;
+	};
+	'captchas.create': {
+		/** The name of the CAPTCHA instance */
+		name?: string;
+		/** The secret key issued from the CAPTCHA provider to perform server-side validation for a CAPTCHA token */
+		secretKey?: string;
+		/** The site key issued from the CAPTCHA provider to render a CAPTCHA on a page */
+		siteKey?: string;
+		type?: OktaCAPTCHATypeInput;
+		_links?: OktaLinksSelfInput;
+	};
+	'captchas.delete': {
+		/** The unique key used to identify your CAPTCHA instance */
+		captchaId: string;
+	};
+	'captchas.get': {
+		/** The unique key used to identify your CAPTCHA instance */
+		captchaId: string;
+	};
+	'captchas.list': Record<string, never>;
+	'captchas.replace': {
+		/** The unique key used to identify your CAPTCHA instance */
+		captchaId: string;
+		/** The name of the CAPTCHA instance */
+		name?: string;
+		/** The secret key issued from the CAPTCHA provider to perform server-side validation for a CAPTCHA token */
+		secretKey?: string;
+		/** The site key issued from the CAPTCHA provider to render a CAPTCHA on a page */
+		siteKey?: string;
+		type?: OktaCAPTCHATypeInput;
+		_links?: OktaLinksSelfInput;
+	};
+	'captchas.update': {
+		/** The unique key used to identify your CAPTCHA instance */
+		captchaId: string;
+		/** The name of the CAPTCHA instance */
+		name?: string;
+		/** The secret key issued from the CAPTCHA provider to perform server-side validation for a CAPTCHA token */
+		secretKey?: string;
+		/** The site key issued from the CAPTCHA provider to render a CAPTCHA on a page */
+		siteKey?: string;
+		type?: OktaCAPTCHATypeInput;
+		_links?: OktaLinksSelfInput;
+	};
+	'clients.roles.assign': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** Specify a [standard admin role](/openapi/okta-management/guides/roles/#standard-roles), an [IAM-based standard role](/openapi/okta-management/guides/roles/#iam-based-standard-roles), or `CUSTOM` for a custom role type: */
+		type:
+			| 'ACCESS_CERTIFICATIONS_ADMIN'
+			| 'ACCESS_REQUESTS_ADMIN'
+			| 'API_ACCESS_MANAGEMENT_ADMIN'
+			| 'APP_ADMIN'
+			| 'GROUP_MEMBERSHIP_ADMIN'
+			| 'HELP_DESK_ADMIN'
+			| 'ORG_ADMIN'
+			| 'READ_ONLY_ADMIN'
+			| 'REPORT_ADMIN'
+			| 'SUPER_ADMIN'
+			| 'USER_ADMIN'
+			| 'WORKFLOWS_ADMIN'
+			| 'CUSTOM';
+		/** Resource set ID */
+		'resource-set'?: string;
+		/** Custom role ID */
+		role?: string;
+	};
+	'clients.roles.delete': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+	};
+	'clients.roles.get': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+	};
+	'clients.roles.list': {
+		/** `client_id` of the app */
+		clientId: string;
+	};
+	'clients.rolesTargetsCatalogApps.assign': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+	};
+	'clients.rolesTargetsCatalogApps.assignInstance': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+		/** Application ID */
+		appId: string;
+	};
+	'clients.rolesTargetsCatalogApps.list': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
 		after?: string;
-		/** A limit on the number of objects to return (recommend `20`) */
+		/** A limit on the number of objects to return */
 		limit?: number;
-		/** A SCIM filter expression that filters the results. Searches include all device `profile` properties and the device `id`, `status`, and `lastUpdated` properties. Searches for devices can be filtered by the contains (`co`) operator. You can only use `co` with these select device profile… */
-		search?: string;
-		/** Includes associated user details and management status for the device in the `_embedded` attribute */
-		expand?: 'user' | 'userSummary';
 	};
-	'device.suspend': {
-		/** `id` of the device */
-		deviceId: string;
+	'clients.rolesTargetsCatalogApps.remove': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
 	};
-	'device.unsuspend': {
-		/** `id` of the device */
-		deviceId: string;
+	'clients.rolesTargetsCatalogApps.removeInstance': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+		/** Application ID */
+		appId: string;
 	};
-	'deviceAssurance.create': {
+	'clients.rolesTargetsGroups.assign': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The `id` of the group */
+		groupId: string;
+	};
+	'clients.rolesTargetsGroups.list': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+	};
+	'clients.rolesTargetsGroups.remove': {
+		/** `client_id` of the app */
+		clientId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The `id` of the group */
+		groupId: string;
+	};
+	'deviceAssurances.create': {
 		/** Represents the remediation mode of this device assurance policy when users are denied access due to device noncompliance */
 		displayRemediationMode?: 'HIDE' | 'SHOW';
 		gracePeriod?: OktaGracePeriodInput;
@@ -17131,16 +17234,16 @@ export type OktaOperationInputs = {
 		jailbreak?: boolean;
 		callerContext?: OktaCallerContextInput;
 	};
-	'deviceAssurance.delete': {
+	'deviceAssurances.delete': {
 		/** Id of the device assurance policy */
 		deviceAssuranceId: string;
 	};
-	'deviceAssurance.get': {
+	'deviceAssurances.get': {
 		/** Id of the device assurance policy */
 		deviceAssuranceId: string;
 	};
-	'deviceAssurance.list': Record<string, never>;
-	'deviceAssurance.replace': {
+	'deviceAssurances.list': Record<string, never>;
+	'deviceAssurances.replace': {
 		/** Id of the device assurance policy */
 		deviceAssuranceId: string;
 		/** Represents the remediation mode of this device assurance policy when users are denied access due to device noncompliance */
@@ -17200,7 +17303,7 @@ export type OktaOperationInputs = {
 		deviceIntegrationId: string;
 	};
 	'deviceIntegrations.list': Record<string, never>;
-	'devicePostureCheck.create': {
+	'devicePostureChecks.create': {
 		/** Description of the device posture check */
 		description?: string;
 		mappingType?: OktaDevicePostureChecksMappingTypeInput;
@@ -17215,17 +17318,17 @@ export type OktaOperationInputs = {
 		variableName?: string;
 		_links?: OktaLinksSelfInput;
 	};
-	'devicePostureCheck.delete': {
+	'devicePostureChecks.default.list': Record<string, never>;
+	'devicePostureChecks.delete': {
 		/** ID of the device posture check */
 		postureCheckId: string;
 	};
-	'devicePostureCheck.get': {
+	'devicePostureChecks.get': {
 		/** ID of the device posture check */
 		postureCheckId: string;
 	};
-	'devicePostureCheck.listDefaultDevicePostureChecks': Record<string, never>;
-	'devicePostureCheck.listDevicePostureChecks': Record<string, never>;
-	'devicePostureCheck.replace': {
+	'devicePostureChecks.list': Record<string, never>;
+	'devicePostureChecks.replace': {
 		/** ID of the device posture check */
 		postureCheckId: string;
 		/** Description of the device posture check */
@@ -17242,7 +17345,66 @@ export type OktaOperationInputs = {
 		variableName?: string;
 		_links?: OktaLinksSelfInput;
 	};
-	'directoriesIntegration.get': {
+	'devices.activate': {
+		/** `id` of the device */
+		deviceId: string;
+	};
+	'devices.deactivate': {
+		/** `id` of the device */
+		deviceId: string;
+	};
+	'devices.delete': {
+		/** `id` of the device */
+		deviceId: string;
+	};
+	'devices.get': {
+		/** `id` of the device */
+		deviceId: string;
+	};
+	'devices.list': {
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](/#pagination) for more information. */
+		after?: string;
+		/** A limit on the number of objects to return (recommend `20`) */
+		limit?: number;
+		/** A SCIM filter expression that filters the results. Searches include all device `profile` properties and the device `id`, `status`, and `lastUpdated` properties. Searches for devices can be filtered by the contains (`co`) operator. You can only use `co` with these select device profile… */
+		search?: string;
+		/** Includes associated user details and management status for the device in the `_embedded` attribute */
+		expand?: 'user' | 'userSummary';
+	};
+	'devices.osAccounts.get': {
+		/** `id` of the device */
+		deviceId: string;
+		/** The unique identifier for the OS account */
+		osAccountId: string;
+		/** Comma-separated list of related resources to include in the `_embedded` attribute. Supported values are `users` and `account_linked_enrollments`. */
+		expand?: Array<'users' | 'account_linked_enrollments'>;
+	};
+	'devices.osAccounts.list': {
+		/** `id` of the device */
+		deviceId: string;
+		/** Comma-separated list of related resources to include in the `_embedded` attribute. Supported values are `users` and `account_linked_enrollments`. */
+		expand?: Array<'users' | 'account_linked_enrollments'>;
+	};
+	'devices.suspend': {
+		/** `id` of the device */
+		deviceId: string;
+	};
+	'devices.unsuspend': {
+		/** `id` of the device */
+		deviceId: string;
+	};
+	'devices.users.list': {
+		/** `id` of the device */
+		deviceId: string;
+	};
+	'directories.groupsModify.update': {
+		/** ID of the Active Directory or LDAP app instance in Okta */
+		appInstanceId: string;
+		/** ID of the Active Directory or LDAP group to update */
+		id: string;
+		parameters: OktaParametersInput;
+	};
+	'directories.groupsQuery.get': {
 		/** ID of the AD instance in Okta */
 		appInstanceId: string;
 		/** ID of the Okta group */
@@ -17250,7 +17412,7 @@ export type OktaOperationInputs = {
 		/** The unique identifier returned by the initial POST request (`POST /api/v1/directories/{appInstanceId}/groups/{groupId}/query`) */
 		resultId: string;
 	};
-	'directoriesIntegration.submit': {
+	'directories.groupsQuery.submit': {
 		/** ID of the AD instance in Okta */
 		appInstanceId: string;
 		/** ID of the Okta group */
@@ -17258,31 +17420,55 @@ export type OktaOperationInputs = {
 		/** An array of LDAP group attribute names to retrieve. Restricted attributes: member, memberOf, * */
 		attributes: Array<string>;
 	};
-	'directoriesIntegration.update': {
-		/** ID of the Active Directory or LDAP app instance in Okta */
-		appInstanceId: string;
-		/** ID of the Active Directory or LDAP group to update */
-		id: string;
-		parameters: OktaParametersInput;
-	};
-	'disasterRecovery.getDRStatus': Record<string, never>;
-	'disasterRecovery.getDRStatusForDomain': {
-		/** The Okta domain name of your org or one of your custom domains */
-		domain: string;
-	};
-	'disasterRecovery.startOrgFailback': {
+	'disasterRecovery.startFailback': {
 		/** The Okta domain to failback */
 		domains?: Array<string>;
 	};
-	'disasterRecovery.startOrgFailover': {
+	'disasterRecovery.startFailover': {
 		/** The Okta domain to failover */
 		domains?: Array<string>;
 	};
-	'emailCustomization.bulk': {
-		/** A list of email addresses to remove from the email-service bounce list */
-		emailAddresses?: Array<string>;
+	'disasterRecovery.status.get': Record<string, never>;
+	'disasterRecovery.status.getByDomain': {
+		/** The Okta domain name of your org or one of your custom domains */
+		domain: string;
 	};
-	'emailDomain.create': {
+	'domains.certificate.upsert': {
+		/** `id` of the Domain */
+		domainId: string;
+		/** Certificate content */
+		certificate: string;
+		/** Certificate chain */
+		certificateChain: string;
+		/** Certificate private key */
+		privateKey: string;
+		type: OktaDomainCertificateTypeInput;
+	};
+	'domains.create': {
+		certificateSourceType: OktaDomainCertificateSourceTypeInput;
+		/** Custom domain name > **Note:** You can't use the reserved `drapp.{yourOrgSubDomain}.okta.com` domain. */
+		domain: string;
+	};
+	'domains.delete': {
+		/** `id` of the Domain */
+		domainId: string;
+	};
+	'domains.get': {
+		/** `id` of the Domain */
+		domainId: string;
+	};
+	'domains.list': Record<string, never>;
+	'domains.replace': {
+		/** `id` of the Domain */
+		domainId: string;
+		/** The `id` of the brand used to replace the existing brand. */
+		brandId: string;
+	};
+	'domains.verify': {
+		/** `id` of the Domain */
+		domainId: string;
+	};
+	'emailDomains.create': {
 		/** Specifies additional metadata to be included in the response */
 		expand?: Array<'brands'>;
 		displayName: string;
@@ -17292,23 +17478,23 @@ export type OktaOperationInputs = {
 		/** Subdomain for the email sender's custom mail domain. Specify your subdomain when you configure a custom mail domain. */
 		validationSubdomain?: string;
 	};
-	'emailDomain.delete': {
+	'emailDomains.delete': {
 		/** The ID of the email domain. */
 		emailDomainId: string;
 		/** Specifies additional metadata to be included in the response */
 		expand?: Array<'brands'>;
 	};
-	'emailDomain.get': {
+	'emailDomains.get': {
 		/** The ID of the email domain. */
 		emailDomainId: string;
 		/** Specifies additional metadata to be included in the response */
 		expand?: Array<'brands'>;
 	};
-	'emailDomain.list': {
+	'emailDomains.list': {
 		/** Specifies additional metadata to be included in the response */
 		expand?: Array<'brands'>;
 	};
-	'emailDomain.replace': {
+	'emailDomains.replace': {
 		/** The ID of the email domain. */
 		emailDomainId: string;
 		/** Specifies additional metadata to be included in the response */
@@ -17316,11 +17502,11 @@ export type OktaOperationInputs = {
 		displayName: string;
 		userName: string;
 	};
-	'emailDomain.verify': {
+	'emailDomains.verify': {
 		/** The ID of the email domain. */
 		emailDomainId: string;
 	};
-	'emailServer.create': {
+	'emailServers.create': {
 		/** Human-readable name for your SMTP server */
 		alias: string;
 		authType: OktaSmtpAuthTypeInput;
@@ -17357,16 +17543,16 @@ export type OktaOperationInputs = {
 		/** The email address of the user account that the OAuth 2.0 app impersonates to send emails */
 		subject?: string;
 	};
-	'emailServer.delete': {
+	'emailServers.delete': {
 		/** ID of your SMTP server configuration */
 		emailServerId: string;
 	};
-	'emailServer.get': {
+	'emailServers.get': {
 		/** ID of your SMTP server configuration */
 		emailServerId: string;
 	};
-	'emailServer.list': Record<string, never>;
-	'emailServer.test': {
+	'emailServers.list': Record<string, never>;
+	'emailServers.test': {
 		/** ID of your SMTP server configuration */
 		emailServerId: string;
 		/** Email address that sends test emails */
@@ -17374,7 +17560,7 @@ export type OktaOperationInputs = {
 		/** Email address that receives test emails */
 		toAddress: string;
 	};
-	'emailServer.update': {
+	'emailServers.update': {
 		/** ID of your SMTP server configuration */
 		emailServerId: string;
 		/** Human-readable name for your SMTP server */
@@ -17462,20 +17648,20 @@ export type OktaOperationInputs = {
 		/** `id` of the Event Hook */
 		eventHookId: string;
 	};
-	'feature.get': {
+	'features.dependencies.list': {
 		/** `id` of the feature */
 		featureId: string;
 	};
-	'feature.listFeatureDependencies': {
+	'features.dependents.list': {
 		/** `id` of the feature */
 		featureId: string;
 	};
-	'feature.listFeatureDependents': {
+	'features.get': {
 		/** `id` of the feature */
 		featureId: string;
 	};
-	'feature.listFeatures': Record<string, never>;
-	'feature.update': {
+	'features.list': Record<string, never>;
+	'features.update': {
 		/** `id` of the feature */
 		featureId: string;
 		/** Whether to `ENABLE` or `DISABLE` the feature */
@@ -17483,186 +17669,28 @@ export type OktaOperationInputs = {
 		/** Indicates if you want to force enable or disable a feature. Supported value is `force`. */
 		mode?: string;
 	};
-	'governanceBundle.create': {
-		/** Description of the governance bundle */
-		description?: string;
-		/** List of entitlements to include in the governance bundle */
-		entitlements?: Array<OktaIAMBundleEntitlementInput>;
-		/** Name of the governance bundle */
-		name?: string;
+	'firstPartyAppSettings.get': {
+		/** The key name for the Okta app.<br> Supported apps: * Okta Admin Console (`admin-console`) */
+		appName: string;
 	};
-	'governanceBundle.delete': {
-		/** The `id` of a bundle */
-		bundleId: string;
+	'firstPartyAppSettings.replace': {
+		/** The key name for the Okta app.<br> Supported apps: * Okta Admin Console (`admin-console`) */
+		appName: string;
+		/** The maximum idle time before the Okta Admin Console session expires. Must be no more than 12 hours. */
+		sessionIdleTimeoutMinutes?: number;
+		/** The absolute maximum session lifetime of the Okta Admin Console. Must be no more than 7 days. */
+		sessionMaxLifetimeMinutes?: number;
 	};
-	'governanceBundle.getGovernanceBundle': {
-		/** The `id` of a bundle */
-		bundleId: string;
-	};
-	'governanceBundle.getOptInStatus': Record<string, never>;
-	'governanceBundle.listBundleEntitlementValues': {
-		/** The `id` of a bundle */
-		bundleId: string;
-		/** The `id` of a bundle entitlement */
-		entitlementId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'governanceBundle.listBundleEntitlements': {
-		/** The `id` of a bundle */
-		bundleId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'governanceBundle.listGovernanceBundles': {
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'governanceBundle.optIn': Record<string, never>;
-	'governanceBundle.optOut': Record<string, never>;
-	'governanceBundle.replace': {
-		/** The `id` of a bundle */
-		bundleId: string;
-		/** Description of the governance bundle */
-		description?: string;
-		/** List of entitlements to include in the governance bundle */
-		entitlements?: Array<OktaIAMBundleEntitlementInput>;
-		/** Name of the governance bundle */
-		name?: string;
-	};
-	'groupOwner.assign': {
+	'groups.apps.list': {
 		/** The `id` of the group */
 		groupId: string;
-		/** The `id` of the group owner */
-		id?: string;
-		type?: OktaGroupOwnerTypeInput;
-	};
-	'groupOwner.delete': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the group owner */
-		ownerId: string;
-	};
-	'groupOwner.list': {
-		/** The `id` of the group */
-		groupId: string;
-		/** SCIM filter expression for group owners. Allows you to filter owners by type. */
-		search?: string;
-		/** Specifies the pagination cursor for the next page of owners */
+		/** Specifies the pagination cursor for the next page of apps */
 		after?: string;
-		/** Specifies the number of owner results in a page */
+		/** Specifies the number of app results for a page */
 		limit?: number;
 	};
-	'groupPushMapping.create': {
-		/** Application ID */
-		appId: string;
-		appConfig?: OktaAppConfigInput;
-		/** The ID of the source group for the group push mapping */
-		sourceGroupId: string;
-		status?: OktaGroupPushMappingStatusUpsertInput;
-		/** The ID of the existing target group for the group push mapping. This is used to link to an existing group. Required if `targetGroupName` is not provided. */
-		targetGroupId?: string;
-		/** The name of the target group for the group push mapping. This is used when creating a new downstream group. If the group already exists, it links to the existing group. Required if `targetGroupId` is not provided. */
-		targetGroupName?: string;
-	};
-	'groupPushMapping.delete': {
-		/** Application ID */
-		appId: string;
-		/** Group push mapping ID */
-		mappingId: string;
-		/** If set to `true`, the target group is also deleted. If set to `false`, the target group isn't deleted. */
-		deleteTargetGroup: boolean;
-	};
-	'groupPushMapping.get': {
-		/** Application ID */
-		appId: string;
-		/** Group push mapping ID */
-		mappingId: string;
-	};
-	'groupPushMapping.list': {
-		/** Application ID */
-		appId: string;
-		/** Specifies the pagination cursor for the next page of mappings */
-		after?: string;
-		/** Specifies the number of results returned */
-		limit?: number;
-		/** Filters group push mappings by last updated date. The `lastUpdated` parameter supports the following format: `YYYY-MM-DDTHH:mm:ssZ`. This filters mappings updated on or after the specified date and time in UTC. If you don't specify a value, all group push mappings are returned. */
-		lastUpdated?: string;
-		/** Filters group push mappings by source group ID. If you don't specify a value, all group push mappings are returned. */
-		sourceGroupId?: string;
-		/** Filters group push mappings by status. If you don't specify a value, all group push mappings are returned. */
-		status?: OktaGroupPushMappingStatusInput;
-	};
-	'groupPushMapping.update': {
-		/** Application ID */
-		appId: string;
-		/** Group push mapping ID */
-		mappingId: string;
-		/** The status of the group push mapping. If changing the group push mapping status to `ACTIVE`, Okta performs an initial push to the target group, and then begins pushing membership changes. If changing the group push mapping status to `INACTIVE`, Okta stops pushing membership changes to the target… */
-		status: OktaGroupPushMappingStatusUpsertInput;
-	};
-	'groupRule.activate': {
-		/** The `id` of the group rule */
-		groupRuleId: string;
-	};
-	'groupRule.create': {
-		actions?: OktaGroupRuleActionInput;
-		conditions?: OktaGroupRuleConditionsInput;
-		/** Name of the group rule */
-		name?: string;
-		type?: 'group_rule';
-	};
-	'groupRule.deactivate': {
-		/** The `id` of the group rule */
-		groupRuleId: string;
-	};
-	'groupRule.delete': {
-		/** The `id` of the group rule */
-		groupRuleId: string;
-		/** If set to `true`, removes users from groups assigned by this rule */
-		removeUsers?: boolean;
-	};
-	'groupRule.get': {
-		/** The `id` of the group rule */
-		groupRuleId: string;
-		/** If specified, returns the mapping of group IDs to group names in the `_embedded` object. */
-		expand?: 'groupIdToGroupNameMap';
-	};
-	'groupRule.list': {
-		/** Specifies the number of rule results in a page */
-		limit?: number;
-		/** Specifies the pagination cursor for the next page of rules */
-		after?: string;
-		/** Specifies the keyword to search rules for */
-		search?: string;
-		/** If specified, returns the mapping of group IDs to group names in the `_embedded` object. */
-		expand?: 'groupIdToGroupNameMap';
-	};
-	'groupRule.replace': {
-		/** The `id` of the group rule */
-		groupRuleId: string;
-		actions?: OktaGroupRuleActionInput;
-		conditions?: OktaGroupRuleConditionsInput;
-		/** Name of the group rule */
-		name?: string;
-		status?: OktaGroupRuleStatusInput;
-		/** Type to indicate a group rule operation. Only `group_rule` is allowed. */
-		type?: string;
-	};
-	'groups.add': {
+	'groups.create': {
 		profile?: OktaOktaUserGroupProfileInput;
-	};
-	'groups.assign': {
-		/** The `id` of the group */
-		groupId: string;
-		/** ID of an existing Okta user */
-		userId: string;
 	};
 	'groups.delete': {
 		/** The `id` of the group */
@@ -17690,20 +17718,27 @@ export type OktaOperationInputs = {
 		/** Specifies sort order: `asc` or `desc` (for search queries only). This parameter is ignored if `sortBy` isn't present. */
 		sortOrder?: string;
 	};
-	'groups.listAssignedApplicationsForGroup': {
+	'groups.owners.assign': {
 		/** The `id` of the group */
 		groupId: string;
-		/** Specifies the pagination cursor for the next page of apps */
-		after?: string;
-		/** Specifies the number of app results for a page */
-		limit?: number;
+		/** The `id` of the group owner */
+		id?: string;
+		type?: OktaGroupOwnerTypeInput;
 	};
-	'groups.listGroupUsers': {
+	'groups.owners.delete': {
 		/** The `id` of the group */
 		groupId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		/** The `id` of the group owner */
+		ownerId: string;
+	};
+	'groups.owners.list': {
+		/** The `id` of the group */
+		groupId: string;
+		/** SCIM filter expression for group owners. Allows you to filter owners by type. */
+		search?: string;
+		/** Specifies the pagination cursor for the next page of owners */
 		after?: string;
-		/** Specifies the number of user results in a page */
+		/** Specifies the number of owner results in a page */
 		limit?: number;
 	};
 	'groups.replace': {
@@ -17711,100 +17746,462 @@ export type OktaOperationInputs = {
 		groupId: string;
 		profile?: OktaOktaUserGroupProfileInput;
 	};
-	'groups.unassign': {
+	'groups.roles.assign': {
+		/** The `id` of the group */
+		groupId: string;
+		/** Grants the group third-party admin status when set to `true` */
+		disableNotifications?: boolean;
+		/** Specify a [standard admin role](/openapi/okta-management/guides/roles/#standard-roles), an [IAM-based standard role](/openapi/okta-management/guides/roles/#iam-based-standard-roles), or `CUSTOM` for a custom role type: */
+		type:
+			| 'ACCESS_CERTIFICATIONS_ADMIN'
+			| 'ACCESS_REQUESTS_ADMIN'
+			| 'API_ACCESS_MANAGEMENT_ADMIN'
+			| 'APP_ADMIN'
+			| 'GROUP_MEMBERSHIP_ADMIN'
+			| 'HELP_DESK_ADMIN'
+			| 'ORG_ADMIN'
+			| 'READ_ONLY_ADMIN'
+			| 'REPORT_ADMIN'
+			| 'SUPER_ADMIN'
+			| 'USER_ADMIN'
+			| 'WORKFLOWS_ADMIN'
+			| 'CUSTOM';
+		/** Resource set ID */
+		'resource-set'?: string;
+		/** Custom role ID */
+		role?: string;
+	};
+	'groups.roles.get': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+	};
+	'groups.roles.list': {
+		/** The `id` of the group */
+		groupId: string;
+		/** An optional parameter used to return targets configured for the standard role assignment in the `embedded` property. Supported values: `targets/groups` or `targets/catalog/apps` */
+		expand?: string;
+	};
+	'groups.roles.unassign': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+	};
+	'groups.rolesTargetsCatalogApps.assign': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+	};
+	'groups.rolesTargetsCatalogApps.assignInstance': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+		/** Application ID */
+		appId: string;
+	};
+	'groups.rolesTargetsCatalogApps.list': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+	};
+	'groups.rolesTargetsCatalogApps.unassign': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+	};
+	'groups.rolesTargetsCatalogApps.unassignInstance': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+		/** Application ID */
+		appId: string;
+	};
+	'groups.rolesTargetsGroups.assign': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		targetGroupId: string;
+	};
+	'groups.rolesTargetsGroups.list': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+	};
+	'groups.rolesTargetsGroups.unassign': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		targetGroupId: string;
+	};
+	'groups.rules.activate': {
+		/** The `id` of the group rule */
+		groupRuleId: string;
+	};
+	'groups.rules.create': {
+		actions?: OktaGroupRuleActionInput;
+		conditions?: OktaGroupRuleConditionsInput;
+		/** Name of the group rule */
+		name?: string;
+		type?: 'group_rule';
+	};
+	'groups.rules.deactivate': {
+		/** The `id` of the group rule */
+		groupRuleId: string;
+	};
+	'groups.rules.delete': {
+		/** The `id` of the group rule */
+		groupRuleId: string;
+		/** If set to `true`, removes users from groups assigned by this rule */
+		removeUsers?: boolean;
+	};
+	'groups.rules.get': {
+		/** The `id` of the group rule */
+		groupRuleId: string;
+		/** If specified, returns the mapping of group IDs to group names in the `_embedded` object. */
+		expand?: 'groupIdToGroupNameMap';
+	};
+	'groups.rules.list': {
+		/** Specifies the number of rule results in a page */
+		limit?: number;
+		/** Specifies the pagination cursor for the next page of rules */
+		after?: string;
+		/** Specifies the keyword to search rules for */
+		search?: string;
+		/** If specified, returns the mapping of group IDs to group names in the `_embedded` object. */
+		expand?: 'groupIdToGroupNameMap';
+	};
+	'groups.rules.replace': {
+		/** The `id` of the group rule */
+		groupRuleId: string;
+		actions?: OktaGroupRuleActionInput;
+		conditions?: OktaGroupRuleConditionsInput;
+		/** Name of the group rule */
+		name?: string;
+		status?: OktaGroupRuleStatusInput;
+		/** Type to indicate a group rule operation. Only `group_rule` is allowed. */
+		type?: string;
+	};
+	'groups.users.assign': {
 		/** The `id` of the group */
 		groupId: string;
 		/** ID of an existing Okta user */
 		userId: string;
 	};
-	'hookKey.create': {
+	'groups.users.list': {
+		/** The `id` of the group */
+		groupId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** Specifies the number of user results in a page */
+		limit?: number;
+	};
+	'groups.users.unassign': {
+		/** The `id` of the group */
+		groupId: string;
+		/** ID of an existing Okta user */
+		userId: string;
+	};
+	'hookKeys.create': {
 		/** Display name for the key */
 		name?: string;
 	};
-	'hookKey.delete': {
+	'hookKeys.delete': {
 		/** ID of the Hook Key */
 		id: string;
 	};
-	'hookKey.getHookKey': {
+	'hookKeys.get': {
 		/** A valid key ID */
 		id: string;
 	};
-	'hookKey.getPublicKey': {
+	'hookKeys.list': Record<string, never>;
+	'hookKeys.public.get': {
 		/** id" of the Public Key */
 		keyId: string;
 	};
-	'hookKey.list': Record<string, never>;
-	'hookKey.replace': {
+	'hookKeys.replace': {
 		/** ID of the Hook Key */
 		id: string;
 		/** Display name for the key */
 		name?: string;
 	};
-	'identityProvider.activate': {
-		/** `id` of IdP */
-		idpId: string;
+	'iam.assigneesUsers.list': {
+		/** Specifies the pagination cursor for the next page of targets */
+		after?: string;
+		/** Specifies the number of results returned. Defaults to `100`. */
+		limit?: number;
 	};
-	'identityProvider.create': {
-		created?: OktaCreatedInput;
-		issuerMode?: OktaIdentityProviderIssuerModeInput;
-		lastUpdated?: OktaLastUpdatedInput;
-		/** Unique name for the IdP */
+	'iam.governance.optIn': Record<string, never>;
+	'iam.governance.optOut': Record<string, never>;
+	'iam.governanceBundles.create': {
+		/** Description of the governance bundle */
+		description?: string;
+		/** List of entitlements to include in the governance bundle */
+		entitlements?: Array<OktaIAMBundleEntitlementInput>;
+		/** Name of the governance bundle */
 		name?: string;
-		policy?: OktaIdentityProviderPolicyInput;
-		properties?: OktaIdentityProviderPropertiesInput;
-		/** IdP-specific protocol settings for endpoints, bindings, and algorithms used to connect with the IdP and validate messages */
-		protocol?:
-			| OktaProtocolSamlInput
-			| OktaProtocolOAuthInput
-			| OktaProtocolOidcInput
-			| OktaProtocolMtlsInput
-			| OktaProtocolIdVerificationInput;
-		status?: OktaLifecycleStatusInput;
-		type?: OktaIdentityProviderTypeInput;
-		_links?: OktaLinksSelfInput & {
-			/** SAML 2.0 Assertion Consumer Service URL for the Okta SP */
-			acs?: OktaHrefObjectInput;
-			/** OAuth 2.0 authorization endpoint for the IdP OAuth 2.0 Authorization Code flow */
-			authorize?: OktaHrefObjectInput;
-			/** Redirect URI for the OAuth 2.0 Authorization Code flow */
-			clientRedirectUri?: OktaHrefObjectInput;
-			/** Federation metadata document for the IdP (for example: SAML 2.0 Metadata) */
-			metadata?: OktaHrefObjectInput;
-			/** IdP users */
-			users?: OktaHrefObjectInput;
-			/** Deactivate IdP */
-			deactivate?: OktaHrefObjectInput;
-			/** Activate IdP */
-			activate?: OktaHrefObjectInput;
-			/** IdP keys */
-			keys?: OktaHrefObjectInput;
-		};
 	};
-	'identityProvider.deactivate': {
-		/** `id` of IdP */
-		idpId: string;
+	'iam.governanceBundles.delete': {
+		/** The `id` of a bundle */
+		bundleId: string;
 	};
-	'identityProvider.delete': {
-		/** `id` of IdP */
-		idpId: string;
+	'iam.governanceBundles.get': {
+		/** The `id` of a bundle */
+		bundleId: string;
 	};
-	'identityProvider.get': {
-		/** `id` of IdP */
-		idpId: string;
-	};
-	'identityProvider.list': {
-		/** Searches the `name` property of IdPs for matching value */
-		q?: string;
+	'iam.governanceBundles.list': {
 		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
 		after?: string;
 		/** A limit on the number of objects to return */
 		limit?: number;
-		/** Filters IdPs by `type` */
-		type?: OktaIdentityProviderTypeInput;
 	};
-	'identityProvider.replace': {
+	'iam.governanceBundles.replace': {
+		/** The `id` of a bundle */
+		bundleId: string;
+		/** Description of the governance bundle */
+		description?: string;
+		/** List of entitlements to include in the governance bundle */
+		entitlements?: Array<OktaIAMBundleEntitlementInput>;
+		/** Name of the governance bundle */
+		name?: string;
+	};
+	'iam.governanceBundlesEntitlements.list': {
+		/** The `id` of a bundle */
+		bundleId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+	};
+	'iam.governanceBundlesEntitlementsValues.list': {
+		/** The `id` of a bundle */
+		bundleId: string;
+		/** The `id` of a bundle entitlement */
+		entitlementId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+	};
+	'iam.governanceOptIn.get': Record<string, never>;
+	'iam.resourceSets.create': {
+		/** Description of the resource set */
+		description: string;
+		/** Unique name for the resource set */
+		label: string;
+		/** The endpoint (URL) that references all resource objects included in the resource set. Resources are identified by either an Okta Resource Name (ORN) or by a REST URL format. See [Okta Resource Name](/openapi/okta-management/guides/roles/#okta-resource-name-orn). */
+		resources: Array<string>;
+	};
+	'iam.resourceSets.delete': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+	};
+	'iam.resourceSets.get': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+	};
+	'iam.resourceSets.list': {
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+	};
+	'iam.resourceSets.replace': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** Description of the resource set */
+		description?: string;
+		/** Unique label for the resource set */
+		label?: string;
+		_links?: OktaLinksSelfInput & {
+			resources?: OktaHrefObjectResourceSetResourcesLinkInput;
+			bindings?: OktaHrefObjectBindingsLinkInput;
+		};
+	};
+	'iam.resourceSetsBindings.create': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** URLs to user and/or group instances that are assigned to the role */
+		members?: Array<string>;
+		/** Unique key for the role */
+		role?: string;
+	};
+	'iam.resourceSetsBindings.delete': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+	};
+	'iam.resourceSetsBindings.get': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+	};
+	'iam.resourceSetsBindings.list': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+	};
+	'iam.resourceSetsBindingsMembers.create': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+		/** A list of member resources to add to the role resource set binding */
+		additions?: Array<string>;
+	};
+	'iam.resourceSetsBindingsMembers.get': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+		/** `id` of the member */
+		memberId: string;
+	};
+	'iam.resourceSetsBindingsMembers.list': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+	};
+	'iam.resourceSetsBindingsMembers.unassign': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+		/** `id` of the member */
+		memberId: string;
+	};
+	'iam.resourceSetsResources.addMany': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** A list of resources to add to the resource set */
+		additions?: Array<string>;
+	};
+	'iam.resourceSetsResources.create': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		conditions: OktaResourceConditionsInput;
+		/** Resource in ORN or REST API URL format */
+		resourceOrnOrUrl: string;
+	};
+	'iam.resourceSetsResources.delete': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** `id` of the resource */
+		resourceId: string;
+	};
+	'iam.resourceSetsResources.get': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** `id` of the resource */
+		resourceId: string;
+	};
+	'iam.resourceSetsResources.list': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** Specifies the pagination cursor for the next page of targets */
+		after?: string;
+		/** Specifies the number of results returned. Defaults to `100`. */
+		limit?: number;
+	};
+	'iam.resourceSetsResources.replace': {
+		/** `id` or `label` of the resource set */
+		resourceSetIdOrLabel: string;
+		/** `id` of the resource */
+		resourceId: string;
+		conditions?: OktaResourceConditionsInput;
+	};
+	'iam.roles.create': {
+		/** Description of the role */
+		description: string;
+		/** Unique label for the role */
+		label: string;
+		/** Array of permissions that the role grants. See [Permissions](/openapi/okta-management/guides/permissions). */
+		permissions: Array<string>;
+	};
+	'iam.roles.delete': {
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+	};
+	'iam.roles.get': {
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+	};
+	'iam.roles.list': {
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+	};
+	'iam.roles.replace': {
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+		/** Description of the role */
+		description: string;
+		/** Unique label for the role */
+		label: string;
+	};
+	'iam.rolesPermissions.create': {
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+		/** An Okta [permission](/openapi/okta-management/guides/permissions) */
+		permissionType: string;
+		conditions?: OktaPermissionConditionsInput;
+	};
+	'iam.rolesPermissions.delete': {
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+		/** An Okta [permission](/openapi/okta-management/guides/permissions) */
+		permissionType: string;
+	};
+	'iam.rolesPermissions.get': {
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+		/** An Okta [permission](/openapi/okta-management/guides/permissions) */
+		permissionType: string;
+	};
+	'iam.rolesPermissions.list': {
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+	};
+	'iam.rolesPermissions.replace': {
+		/** `id` or `label` of the role */
+		roleIdOrLabel: string;
+		/** An Okta [permission](/openapi/okta-management/guides/permissions) */
+		permissionType: string;
+		conditions?: OktaPermissionConditionsInput;
+	};
+	'identityProviders.activate': {
 		/** `id` of IdP */
 		idpId: string;
+	};
+	'identityProviders.create': {
 		created?: OktaCreatedInput;
 		issuerMode?: OktaIdentityProviderIssuerModeInput;
 		lastUpdated?: OktaLastUpdatedInput;
@@ -17840,24 +18237,68 @@ export type OktaOperationInputs = {
 			keys?: OktaHrefObjectInput;
 		};
 	};
-	'identityProviderKeys.create': {
+	'identityProviders.credentialsCsrs.generate': {
+		/** `id` of IdP */
+		idpId: string;
+		subject?: OktaCsrMetadataSubjectInput;
+		subjectAltNames?: OktaCsrMetadataSubjectAltNamesInput;
+	};
+	'identityProviders.credentialsCsrs.get': {
+		/** `id` of IdP */
+		idpId: string;
+		/** `id` of the IdP CSR */
+		idpCsrId: string;
+	};
+	'identityProviders.credentialsCsrs.list': {
+		/** `id` of IdP */
+		idpId: string;
+	};
+	'identityProviders.credentialsCsrs.publish': {
+		/** `id` of IdP */
+		idpId: string;
+		/** `id` of the IdP CSR */
+		idpCsrId: string;
+		/** The file to upload. */
+		file: FileInput;
+	};
+	'identityProviders.credentialsCsrs.revoke': {
+		/** `id` of IdP */
+		idpId: string;
+		/** `id` of the IdP CSR */
+		idpCsrId: string;
+	};
+	'identityProviders.credentialsKeys.clone': {
+		/** `id` of IdP */
+		idpId: string;
+		/** Unique `id` of the IdP key credential */
+		kid: string;
+		/** `id` of the target IdP */
+		targetIdpId: string;
+	};
+	'identityProviders.credentialsKeys.create': {
 		x5c: OktaX5cInput;
 	};
-	'identityProviderKeys.delete': {
+	'identityProviders.credentialsKeys.delete': {
 		/** Unique `id` of the IdP key credential */
 		kid: string;
 	};
-	'identityProviderKeys.get': {
+	'identityProviders.credentialsKeys.generate': {
+		/** `id` of IdP */
+		idpId: string;
+		/** expiry of the IdP key credential */
+		validityYears: number;
+	};
+	'identityProviders.credentialsKeys.get': {
+		/** `id` of IdP */
+		idpId: string;
 		/** Unique `id` of the IdP key credential */
 		kid: string;
 	};
-	'identityProviderKeys.list': {
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
+	'identityProviders.credentialsKeys.list': {
+		/** `id` of IdP */
+		idpId: string;
 	};
-	'identityProviderKeys.replace': {
+	'identityProviders.credentialsKeys.replace': {
 		/** Unique `id` of the IdP key credential */
 		kid: string;
 		created?: OktaCreatedInput;
@@ -17875,71 +18316,87 @@ export type OktaOperationInputs = {
 		/** Base64url-encoded SHA-256 thumbprint of the DER encoding of an X.509 certificate */
 		'x5t#S256'?: string;
 	};
-	'identityProviderSigningKeys.clone': {
+	'identityProviders.credentialsKeysActive.list': {
 		/** `id` of IdP */
 		idpId: string;
+	};
+	'identityProviders.deactivate': {
+		/** `id` of IdP */
+		idpId: string;
+	};
+	'identityProviders.delete': {
+		/** `id` of IdP */
+		idpId: string;
+	};
+	'identityProviders.get': {
+		/** `id` of IdP */
+		idpId: string;
+	};
+	'identityProviders.list': {
+		/** Searches the `name` property of IdPs for matching value */
+		q?: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+		/** Filters IdPs by `type` */
+		type?: OktaIdentityProviderTypeInput;
+	};
+	'identityProviders.orgCredentialKeys.get': {
 		/** Unique `id` of the IdP key credential */
 		kid: string;
-		/** `id` of the target IdP */
-		targetIdpId: string;
 	};
-	'identityProviderSigningKeys.generateCsrForIdentityProvider': {
+	'identityProviders.orgCredentialKeys.list': {
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+	};
+	'identityProviders.replace': {
 		/** `id` of IdP */
 		idpId: string;
-		subject?: OktaCsrMetadataSubjectInput;
-		subjectAltNames?: OktaCsrMetadataSubjectAltNamesInput;
+		created?: OktaCreatedInput;
+		issuerMode?: OktaIdentityProviderIssuerModeInput;
+		lastUpdated?: OktaLastUpdatedInput;
+		/** Unique name for the IdP */
+		name?: string;
+		policy?: OktaIdentityProviderPolicyInput;
+		properties?: OktaIdentityProviderPropertiesInput;
+		/** IdP-specific protocol settings for endpoints, bindings, and algorithms used to connect with the IdP and validate messages */
+		protocol?:
+			| OktaProtocolSamlInput
+			| OktaProtocolOAuthInput
+			| OktaProtocolOidcInput
+			| OktaProtocolMtlsInput
+			| OktaProtocolIdVerificationInput;
+		status?: OktaLifecycleStatusInput;
+		type?: OktaIdentityProviderTypeInput;
+		_links?: OktaLinksSelfInput & {
+			/** SAML 2.0 Assertion Consumer Service URL for the Okta SP */
+			acs?: OktaHrefObjectInput;
+			/** OAuth 2.0 authorization endpoint for the IdP OAuth 2.0 Authorization Code flow */
+			authorize?: OktaHrefObjectInput;
+			/** Redirect URI for the OAuth 2.0 Authorization Code flow */
+			clientRedirectUri?: OktaHrefObjectInput;
+			/** Federation metadata document for the IdP (for example: SAML 2.0 Metadata) */
+			metadata?: OktaHrefObjectInput;
+			/** IdP users */
+			users?: OktaHrefObjectInput;
+			/** Deactivate IdP */
+			deactivate?: OktaHrefObjectInput;
+			/** Activate IdP */
+			activate?: OktaHrefObjectInput;
+			/** IdP keys */
+			keys?: OktaHrefObjectInput;
+		};
 	};
-	'identityProviderSigningKeys.generateIdentityProviderSigningKey': {
-		/** `id` of IdP */
-		idpId: string;
-		/** expiry of the IdP key credential */
-		validityYears: number;
-	};
-	'identityProviderSigningKeys.getCsrForIdentityProvider': {
-		/** `id` of IdP */
-		idpId: string;
-		/** `id` of the IdP CSR */
-		idpCsrId: string;
-	};
-	'identityProviderSigningKeys.getIdentityProviderSigningKey': {
-		/** `id` of IdP */
-		idpId: string;
-		/** Unique `id` of the IdP key credential */
-		kid: string;
-	};
-	'identityProviderSigningKeys.listActiveIdentityProviderSigningKey': {
-		/** `id` of IdP */
-		idpId: string;
-	};
-	'identityProviderSigningKeys.listCsrsForIdentityProvider': {
-		/** `id` of IdP */
-		idpId: string;
-	};
-	'identityProviderSigningKeys.listIdentityProviderSigningKeys': {
-		/** `id` of IdP */
-		idpId: string;
-	};
-	'identityProviderSigningKeys.publish': {
-		/** `id` of IdP */
-		idpId: string;
-		/** `id` of the IdP CSR */
-		idpCsrId: string;
-		/** The file to upload. */
-		file: FileInput;
-	};
-	'identityProviderSigningKeys.revoke': {
-		/** `id` of IdP */
-		idpId: string;
-		/** `id` of the IdP CSR */
-		idpCsrId: string;
-	};
-	'identityProviderUsers.get': {
+	'identityProviders.users.get': {
 		/** `id` of IdP */
 		idpId: string;
 		/** ID of an existing Okta user */
 		userId: string;
 	};
-	'identityProviderUsers.link': {
+	'identityProviders.users.link': {
 		/** `id` of IdP */
 		idpId: string;
 		/** ID of an existing Okta user */
@@ -17947,7 +18404,7 @@ export type OktaOperationInputs = {
 		/** Unique IdP-specific identifier for a user */
 		externalId?: string;
 	};
-	'identityProviderUsers.listIdentityProviderApplicationUsers': {
+	'identityProviders.users.list': {
 		/** `id` of IdP */
 		idpId: string;
 		/** Searches the records for matching value */
@@ -17959,30 +18416,47 @@ export type OktaOperationInputs = {
 		/** Expand user data */
 		expand?: string;
 	};
-	'identityProviderUsers.listSocialAuthTokens': {
+	'identityProviders.users.unlink': {
 		/** `id` of IdP */
 		idpId: string;
 		/** ID of an existing Okta user */
 		userId: string;
 	};
-	'identityProviderUsers.listUserIdentityProviders': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-	};
-	'identityProviderUsers.unlink': {
+	'identityProviders.usersCredentialsTokens.revealAll': {
 		/** `id` of IdP */
 		idpId: string;
 		/** ID of an existing Okta user */
 		userId: string;
 	};
-	'identitySource.createIdentitySourceGroups': {
+	'identitySources.groups.create': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
 		/** The external ID of the identity source group to be created */
 		externalId?: string;
 		profile?: OktaIdentitySourceGroupProfileForUpsertInput;
 	};
-	'identitySource.createIdentitySourceGroupsMemberships': {
+	'identitySources.groups.delete': {
+		/** The ID of the identity source for which the session is created */
+		identitySourceId: string;
+		/** The Okta group ID or external ID of the identity source group */
+		groupOrExternalId: string;
+	};
+	'identitySources.groups.get': {
+		/** The ID of the identity source for which the session is created */
+		identitySourceId: string;
+		/** The Okta group ID or external ID of the identity source group */
+		groupOrExternalId: string;
+	};
+	'identitySources.groups.update': {
+		/** The ID of the identity source for which the session is created */
+		identitySourceId: string;
+		/** The Okta group ID or external ID of the identity source group */
+		groupOrExternalId: string;
+		/** The external ID of the identity source group to be created */
+		externalId?: string;
+		profile?: OktaIdentitySourceGroupProfileForUpsertInput;
+	};
+	'identitySources.groupsMembership.create': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
 		/** The Okta group ID or external ID of the identity source group */
@@ -17990,24 +18464,7 @@ export type OktaOperationInputs = {
 		/** The external ID of the user to be added as a member of the group in Okta */
 		memberExternalId?: string;
 	};
-	'identitySource.createIdentitySourceSession': {
-		/** The ID of the identity source for which the session is created */
-		identitySourceId: string;
-	};
-	'identitySource.createIdentitySourceUser': {
-		/** The ID of the identity source for which the session is created */
-		identitySourceId: string;
-		/** The external ID of the user in the identity source */
-		externalId?: string;
-		profile?: OktaIdentitySourceUserProfileForUpsertRequiredInput;
-	};
-	'identitySource.deleteIdentitySourceGroup': {
-		/** The ID of the identity source for which the session is created */
-		identitySourceId: string;
-		/** The Okta group ID or external ID of the identity source group */
-		groupOrExternalId: string;
-	};
-	'identitySource.deleteIdentitySourceGroupMemberships': {
+	'identitySources.groupsMembership.delete': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
 		/** The Okta group ID or external ID of the identity source group */
@@ -18015,19 +18472,7 @@ export type OktaOperationInputs = {
 		/** The external ID of the identity source user */
 		memberExternalId: string;
 	};
-	'identitySource.deleteIdentitySourceUser': {
-		/** The ID of the identity source for which the session is created */
-		identitySourceId: string;
-		/** The external ID of the user */
-		externalId: string;
-	};
-	'identitySource.getIdentitySourceGroup': {
-		/** The ID of the identity source for which the session is created */
-		identitySourceId: string;
-		/** The Okta group ID or external ID of the identity source group */
-		groupOrExternalId: string;
-	};
-	'identitySource.getIdentitySourceGroupMemberships': {
+	'identitySources.groupsMembership.get': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
 		/** The Okta group ID or external ID of the identity source group */
@@ -18037,48 +18482,23 @@ export type OktaOperationInputs = {
 		/** Specifies the number of group membership results in a page. Okta recommends using a specific value other than the default or maximum. If your request times out, retry your request with a smaller `limit` and [page the results](https://developer.okta.com/docs/api/#pagination). */
 		limit?: number;
 	};
-	'identitySource.getIdentitySourceSession': {
+	'identitySources.sessions.create': {
+		/** The ID of the identity source for which the session is created */
+		identitySourceId: string;
+	};
+	'identitySources.sessions.get': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
 		/** The ID of the identity source session */
 		sessionId: string;
 	};
-	'identitySource.getIdentitySourceUser': {
-		/** The ID of the identity source for which the session is created */
-		identitySourceId: string;
-		/** The external ID of the user */
-		externalId: string;
-	};
-	'identitySource.replace': {
-		/** The ID of the identity source for which the session is created */
-		identitySourceId: string;
-		/** The external ID of the user */
-		externalId: string;
-		profile?: OktaIdentitySourceUserProfileForUpsertRequiredInput;
-	};
-	'identitySource.start': {
+	'identitySources.sessions.startImport': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
 		/** The ID of the identity source session */
 		sessionId: string;
 	};
-	'identitySource.updateIdentitySourceGroups': {
-		/** The ID of the identity source for which the session is created */
-		identitySourceId: string;
-		/** The Okta group ID or external ID of the identity source group */
-		groupOrExternalId: string;
-		/** The external ID of the identity source group to be created */
-		externalId?: string;
-		profile?: OktaIdentitySourceGroupProfileForUpsertInput;
-	};
-	'identitySource.updateIdentitySourceUsers': {
-		/** The ID of the identity source for which the session is created */
-		identitySourceId: string;
-		/** The external ID of the user */
-		externalId: string;
-		profile?: OktaIdentitySourceUserProfileForUpsertRequiredInput;
-	};
-	'identitySource.uploadIdentitySourceDataForDelete': {
+	'identitySources.sessionsBulkDelete.upload': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
 		/** The ID of the identity source session */
@@ -18088,7 +18508,41 @@ export type OktaOperationInputs = {
 		/** Array of profiles to be deleted */
 		profiles?: Array<OktaIdentitySourceUserProfileForDeleteInput>;
 	};
-	'identitySource.uploadIdentitySourceDataForUpsert': {
+	'identitySources.sessionsBulkGroupMembershipsDelete.upload': {
+		/** The ID of the identity source for which the session is created */
+		identitySourceId: string;
+		/** The ID of the identity source session */
+		sessionId: string;
+		memberships?: OktaIdentitySourceGroupMembershipsDeleteProfileInput;
+	};
+	'identitySources.sessionsBulkGroupMembershipsUpsert.upload': {
+		/** The ID of the identity source for which the session is created */
+		identitySourceId: string;
+		/** The ID of the identity source session */
+		sessionId: string;
+		memberships?: OktaIdentitySourceGroupMembershipsUpsertProfileInput;
+	};
+	'identitySources.sessionsBulkGroupsDelete.upload': {
+		/** The ID of the identity source for which the session is created */
+		identitySourceId: string;
+		/** The ID of the identity source session */
+		sessionId: string;
+		/** Array of external IDs of groups that need to be deleted in Okta */
+		externalIds?: Array<string>;
+	};
+	'identitySources.sessionsBulkGroupsUpsert.upload': {
+		/** The ID of the identity source for which the session is created */
+		identitySourceId: string;
+		/** The ID of the identity source session */
+		sessionId: string;
+		/** Array of group profiles that needs to be inserted or updated in Okta */
+		profiles?: Array<{
+			/** The external ID of the group that needs to be created or updated in Okta */
+			externalId?: string;
+			profile?: OktaIdentitySourceGroupProfileForUpsertInput;
+		}>;
+	};
+	'identitySources.sessionsBulkUpsert.upload': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
 		/** The ID of the identity source session */
@@ -18102,39 +18556,38 @@ export type OktaOperationInputs = {
 			profile?: OktaIdentitySourceUserProfileForUpsertInput;
 		}>;
 	};
-	'identitySource.uploadIdentitySourceGroupMembershipsForDelete': {
+	'identitySources.users.create': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
-		/** The ID of the identity source session */
-		sessionId: string;
-		memberships?: OktaIdentitySourceGroupMembershipsDeleteProfileInput;
+		/** The external ID of the user in the identity source */
+		externalId?: string;
+		profile?: OktaIdentitySourceUserProfileForUpsertRequiredInput;
 	};
-	'identitySource.uploadIdentitySourceGroupMembershipsForUpsert': {
+	'identitySources.users.delete': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
-		/** The ID of the identity source session */
-		sessionId: string;
-		memberships?: OktaIdentitySourceGroupMembershipsUpsertProfileInput;
+		/** The external ID of the user */
+		externalId: string;
 	};
-	'identitySource.uploadIdentitySourceGroupsDataForDelete': {
+	'identitySources.users.get': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
-		/** The ID of the identity source session */
-		sessionId: string;
-		/** Array of external IDs of groups that need to be deleted in Okta */
-		externalIds?: Array<string>;
+		/** The external ID of the user */
+		externalId: string;
 	};
-	'identitySource.uploadIdentitySourceGroupsForUpsert': {
+	'identitySources.users.replace': {
 		/** The ID of the identity source for which the session is created */
 		identitySourceId: string;
-		/** The ID of the identity source session */
-		sessionId: string;
-		/** Array of group profiles that needs to be inserted or updated in Okta */
-		profiles?: Array<{
-			/** The external ID of the group that needs to be created or updated in Okta */
-			externalId?: string;
-			profile?: OktaIdentitySourceGroupProfileForUpsertInput;
-		}>;
+		/** The external ID of the user */
+		externalId: string;
+		profile?: OktaIdentitySourceUserProfileForUpsertRequiredInput;
+	};
+	'identitySources.users.update': {
+		/** The ID of the identity source for which the session is created */
+		identitySourceId: string;
+		/** The external ID of the user */
+		externalId: string;
+		profile?: OktaIdentitySourceUserProfileForUpsertRequiredInput;
 	};
 	'inlineHooks.activate': {
 		/** `id` of the inline hook */
@@ -18327,43 +18780,29 @@ export type OktaOperationInputs = {
 		/** Version of the inline hook type. The currently supported version is `1.0.0`. */
 		version?: string;
 	};
-	'linkedObject.create': {
-		associated?: OktaLinkedObjectDetailsInput;
-		primary?: OktaLinkedObjectDetailsInput;
-		_links?: OktaLinkedObjectLinksSelfInput;
-	};
-	'linkedObject.delete': {
-		/** Primary or Associated name */
-		linkedObjectName: string;
-	};
-	'linkedObject.get': {
-		/** Primary or Associated name */
-		linkedObjectName: string;
-	};
-	'linkedObject.list': Record<string, never>;
-	'logStream.activate': {
+	'logStreams.activate': {
 		/** Unique identifier for the log stream */
 		logStreamId: string;
 	};
-	'logStream.create': {
+	'logStreams.create': {
 		name: OktaLogStreamNameInput;
 		type: OktaLogStreamTypeInput;
 		_links: OktaLogStreamLinksSelfAndLifecycleInput;
 		settings: OktaLogStreamSettingsAwsInput | OktaLogStreamSettingsSplunkInput;
 	};
-	'logStream.deactivate': {
+	'logStreams.deactivate': {
 		/** Unique identifier for the log stream */
 		logStreamId: string;
 	};
-	'logStream.delete': {
+	'logStreams.delete': {
 		/** Unique identifier for the log stream */
 		logStreamId: string;
 	};
-	'logStream.get': {
+	'logStreams.get': {
 		/** Unique identifier for the log stream */
 		logStreamId: string;
 	};
-	'logStream.list': {
+	'logStreams.list': {
 		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
 		after?: string;
 		/** A limit on the number of objects to return */
@@ -18371,7 +18810,7 @@ export type OktaOperationInputs = {
 		/** An expression that [filters](/#filter) the returned objects. You can only use the `eq` operator on either the `status` or `type` properties in the filter expression. */
 		filter?: string;
 	};
-	'logStream.replace': {
+	'logStreams.replace': {
 		/** Unique identifier for the log stream */
 		logStreamId: string;
 		name: OktaLogStreamNameInput;
@@ -18380,11 +18819,142 @@ export type OktaOperationInputs = {
 			| OktaLogStreamSettingsAwsInput
 			| OktaLogStreamSettingsSplunkPutInput;
 	};
-	'networkZone.activate': {
+	'mappings.get': {
+		/** `id` of the Mapping */
+		mappingId: string;
+	};
+	'mappings.list': {
+		/** Mapping `id` that specifies the pagination cursor for the next page of mappings */
+		after?: string;
+		/** Specifies the number of results per page > **Note:** If you encounter timeout errors with larger values, reduce the limit (for example, `50`) and use pagination with the `after` parameter to retrieve the results. */
+		limit?: number;
+		/** The user type or app instance ID that acts as the source of expressions in a mapping. If this parameter is included, all returned mappings have this as their `source.id`. */
+		sourceId?: string;
+		/** The user type or app instance ID that acts as the target of expressions in a mapping. If this parameter is included, all returned mappings have this as their `target.id`. */
+		targetId?: string;
+	};
+	'mappings.update': {
+		/** `id` of the Mapping */
+		mappingId: string;
+		properties: OktaProfileMappingPropertyInput;
+	};
+	'meta.schemasAppsDefault.get': {
+		/** Application ID */
+		appId: string;
+	};
+	'meta.schemasAppsDefault.update': {
+		/** Application ID */
+		appId: string;
+		/** User profile subschemas The profile object for a user is defined by a composite schema of base and custom properties using a JSON path to reference subschemas. The `#base` properties are defined and versioned by Okta, while `#custom` properties are extensible. Custom property names for the… */
+		definitions?: OktaUserSchemaDefinitionsInput;
+		/** User Object Properties */
+		properties?: OktaUserSchemaPropertiesInput;
+		/** User-defined display name for the schema */
+		title?: string;
+		_links?: OktaLinksSelfInput;
+	};
+	'meta.schemasGroupDefault.get': Record<string, never>;
+	'meta.schemasGroupDefault.update': {
+		definitions?: OktaGroupSchemaDefinitionsInput;
+		/** Description for the schema */
+		description?: string;
+		/** Group object properties */
+		properties?: OktaUserSchemaPropertiesInput;
+		/** User-defined display name for the schema */
+		title?: string;
+		_links?: OktaLinksSelfInput;
+	};
+	'meta.schemasLogStream.get': {
+		logStreamType: OktaLogStreamTypeInput;
+	};
+	'meta.schemasLogStream.list': Record<string, never>;
+	'meta.schemasUser.get': {
+		/** Schema ID. You can also use `default` to refer to the default user type schema. */
+		schemaId: string;
+	};
+	'meta.schemasUser.update': {
+		/** Schema ID. You can also use `default` to refer to the default user type schema. */
+		schemaId: string;
+		/** User profile subschemas The profile object for a user is defined by a composite schema of base and custom properties using a JSON path to reference subschemas. The `#base` properties are defined and versioned by Okta, while `#custom` properties are extensible. Custom property names for the… */
+		definitions?: OktaUserSchemaDefinitionsInput;
+		/** User Object Properties */
+		properties?: OktaUserSchemaPropertiesInput;
+		/** User-defined display name for the schema */
+		title?: string;
+		_links?: OktaLinksSelfInput;
+	};
+	'meta.schemasUserLinkedObjects.create': {
+		associated?: OktaLinkedObjectDetailsInput;
+		primary?: OktaLinkedObjectDetailsInput;
+		_links?: OktaLinkedObjectLinksSelfInput;
+	};
+	'meta.schemasUserLinkedObjects.delete': {
+		/** Primary or Associated name */
+		linkedObjectName: string;
+	};
+	'meta.schemasUserLinkedObjects.get': {
+		/** Primary or Associated name */
+		linkedObjectName: string;
+	};
+	'meta.schemasUserLinkedObjects.list': Record<string, never>;
+	'meta.typesUser.create': {
+		/** The human-readable description of the user type */
+		description?: string;
+		/** The human-readable name of the user type */
+		displayName: string;
+		/** The name of the user type. The name must start with A-Z or a-z and contain only A-Z, a-z, 0-9, or underscore (_) characters. This value becomes read-only after creation and can't be updated. */
+		name: string;
+		_links?: OktaUserTypeLinksInput;
+	};
+	'meta.typesUser.delete': {
+		/** The unique key for the user type */
+		typeId: string;
+	};
+	'meta.typesUser.get': {
+		/** The unique key for the user type */
+		typeId: string;
+	};
+	'meta.typesUser.list': Record<string, never>;
+	'meta.typesUser.replace': {
+		/** The unique key for the user type */
+		typeId: string;
+		/** The human-readable description of the user type */
+		description: string;
+		/** The human-readable name of the user type */
+		displayName: string;
+		/** The name of the existing type */
+		name: string;
+	};
+	'meta.typesUser.update': {
+		/** The unique key for the user type */
+		typeId: string;
+		/** The updated human-readable description of the user type */
+		description?: string;
+		/** The updated human-readable display name for the user type */
+		displayName?: string;
+	};
+	'meta.uischemas.create': {
+		uiSchema?: OktaUISchemaObjectInput;
+	};
+	'meta.uischemas.delete': {
+		/** The unique ID of the UI Schema */
+		id: string;
+	};
+	'meta.uischemas.get': {
+		/** The unique ID of the UI Schema */
+		id: string;
+	};
+	'meta.uischemas.list': Record<string, never>;
+	'meta.uischemas.replace': {
+		/** The unique ID of the UI Schema */
+		id: string;
+		uiSchema?: OktaUISchemaObjectInput;
+	};
+	'networkZones.activate': {
 		/** `id` of the Network Zone */
 		zoneId: string;
 	};
-	'networkZone.create': {
+	'networkZones.create': {
 		/** Unique name for this Network Zone */
 		name: string;
 		status?: OktaNetworkZoneStatusInput;
@@ -18419,19 +18989,19 @@ export type OktaOperationInputs = {
 			exclude?: Array<OktaIPServiceCategoryInput>;
 		};
 	};
-	'networkZone.deactivate': {
+	'networkZones.deactivate': {
 		/** `id` of the Network Zone */
 		zoneId: string;
 	};
-	'networkZone.delete': {
+	'networkZones.delete': {
 		/** `id` of the Network Zone */
 		zoneId: string;
 	};
-	'networkZone.get': {
+	'networkZones.get': {
 		/** `id` of the Network Zone */
 		zoneId: string;
 	};
-	'networkZone.list': {
+	'networkZones.list': {
 		/** Specifies the pagination cursor for the next page of Network Zones */
 		after?: string;
 		/** Specifies the number of results for a page */
@@ -18439,7 +19009,7 @@ export type OktaOperationInputs = {
 		/** Filters zones by usage, ID, or system expression */
 		filter?: string;
 	};
-	'networkZone.replace': {
+	'networkZones.replace': {
 		/** `id` of the Network Zone */
 		zoneId: string;
 		/** Unique name for this Network Zone */
@@ -18476,63 +19046,7 @@ export type OktaOperationInputs = {
 			exclude?: Array<OktaIPServiceCategoryInput>;
 		};
 	};
-	'oAuth2ResourceServerCredentialsKeys.activate': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-		/** Unique `id` of the Custom Authorization Server JSON Web Key */
-		keyId: string;
-	};
-	'oAuth2ResourceServerCredentialsKeys.add': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-		/** RSA key value (exponent) for key binding */
-		e?: string;
-		/** Unique identifier of the JSON web key in the custom authorization server's public JWKS */
-		kid?: string | null;
-		/** Cryptographic algorithm family for the certificate's key pair */
-		kty?: string;
-		/** RSA key value (modulus) for key binding */
-		n?: string;
-		/** Status of the JSON Web Key */
-		status?: 'ACTIVE' | 'INACTIVE';
-		/** Acceptable use of the JSON Web Key */
-		use?: string;
-	};
-	'oAuth2ResourceServerCredentialsKeys.deactivate': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-		/** Unique `id` of the Custom Authorization Server JSON Web Key */
-		keyId: string;
-	};
-	'oAuth2ResourceServerCredentialsKeys.delete': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-		/** Unique `id` of the Custom Authorization Server JSON Web Key */
-		keyId: string;
-	};
-	'oAuth2ResourceServerCredentialsKeys.get': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-		/** Unique `id` of the Custom Authorization Server JSON Web Key */
-		keyId: string;
-	};
-	'oAuth2ResourceServerCredentialsKeys.list': {
-		/** `id` of the Authorization Server */
-		authServerId: string;
-	};
-	'oktaApplicationSettings.get': {
-		/** The key name for the Okta app.<br> Supported apps: * Okta Admin Console (`admin-console`) */
-		appName: string;
-	};
-	'oktaApplicationSettings.replace': {
-		/** The key name for the Okta app.<br> Supported apps: * Okta Admin Console (`admin-console`) */
-		appName: string;
-		/** The maximum idle time before the Okta Admin Console session expires. Must be no more than 12 hours. */
-		sessionIdleTimeoutMinutes?: number;
-		/** The absolute maximum session lifetime of the Okta Admin Console. Must be no more than 7 days. */
-		sessionMaxLifetimeMinutes?: number;
-	};
-	'oktaManagedUserAccount.create': {
+	'oktaServiceAccounts.create': {
 		/** The description of the Okta managed user account */
 		description?: string;
 		/** The user-defined name for the Okta managed user account */
@@ -18544,15 +19058,15 @@ export type OktaOperationInputs = {
 		/** A list of IDs of the Okta users who own the Okta managed user account */
 		ownerUserIds?: Array<string>;
 	};
-	'oktaManagedUserAccount.delete': {
+	'oktaServiceAccounts.delete': {
 		/** ID of an existing Okta managed user account */
 		id: string;
 	};
-	'oktaManagedUserAccount.get': {
+	'oktaServiceAccounts.get': {
 		/** ID of an existing Okta managed user account */
 		id: string;
 	};
-	'oktaManagedUserAccount.list': {
+	'oktaServiceAccounts.list': {
 		/** A limit on the number of objects to return */
 		limit?: number;
 		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
@@ -18560,7 +19074,7 @@ export type OktaOperationInputs = {
 		/** Searches for Okta managed user accounts where the account name (`name`) or username (`username`) contains the given value */
 		match?: string;
 	};
-	'oktaManagedUserAccount.update': {
+	'oktaServiceAccounts.update': {
 		/** ID of an existing Okta managed user account */
 		id: string;
 		/** The description of the Okta managed user account */
@@ -18572,119 +19086,125 @@ export type OktaOperationInputs = {
 		/** A list of IDs of the Okta users who own the Okta managed user account */
 		ownerUserIds?: Array<string>;
 	};
-	'orgCreator.create': {
-		admin: OktaOrgCreationAdminInput;
-		/** Edition for the org. `SKU` is the only supported value. */
-		edition: 'SKU';
-		/** Unique name of the org. This name appears in the HTML `<title>` tag of the new org sign-in page. Only less than 4-width UTF-8 encoded characters are allowed. */
-		name: string;
-		/** Subdomain of the org. Must be unique and include no spaces. */
-		subdomain: string;
-		/** Default website for the org */
-		website?: string;
+	'org.captcha.delete': Record<string, never>;
+	'org.captcha.get': Record<string, never>;
+	'org.captcha.replace': {
+		/** The unique key of the associated CAPTCHA instance */
+		captchaId?: string;
+		/** An array of pages that have CAPTCHA enabled */
+		enabledPages?: Array<OktaEnabledPagesTypeInput>;
 	};
-	'orgSettingAdmin.assign': {
-		/** If true, assigns the super admin role by default to new public client apps */
-		clientPrivilegesSetting?: boolean;
-	};
-	'orgSettingAdmin.getAutoAssignAdminAppSetting': Record<string, never>;
-	'orgSettingAdmin.getClientPrivilegesSetting': Record<string, never>;
-	'orgSettingAdmin.getThirdPartyAdminSetting': Record<string, never>;
-	'orgSettingAdmin.updateAutoAssignAdminAppSetting': {
-		/** Automatically assigns the Okta Admin Console to the user when an admin role is assigned */
-		autoAssignAdminAppSetting?: boolean;
-	};
-	'orgSettingAdmin.updateThirdPartyAdminSetting': {
-		/** Indicates if the third-party admin functionality is enabled */
-		thirdPartyAdmin?: boolean;
-	};
-	'orgSettingCommunication.get': Record<string, never>;
-	'orgSettingCommunication.optInUsersToOktaCommunicationEmails': Record<
-		string,
-		never
-	>;
-	'orgSettingCommunication.optOutUsersFromOktaCommunicationEmails': Record<
-		string,
-		never
-	>;
-	'orgSettingContact.get': {
+	'org.contacts.get': {
 		/** Type of contact */
 		contactType: 'BILLING' | 'TECHNICAL';
 	};
-	'orgSettingContact.list': Record<string, never>;
-	'orgSettingContact.replace': {
+	'org.contacts.list': Record<string, never>;
+	'org.contacts.replace': {
 		/** Type of contact */
 		contactType: 'BILLING' | 'TECHNICAL';
 		/** Contact user ID */
 		userId?: string;
 	};
-	'orgSettingCustomization.get': Record<string, never>;
-	'orgSettingCustomization.setOrgHideOktaUIFooter': Record<string, never>;
-	'orgSettingCustomization.setOrgShowOktaUIFooter': Record<string, never>;
-	'orgSettingGeneral.get': Record<string, never>;
-	'orgSettingGeneral.replace': {
-		/** Primary address of the organization associated with the org */
-		address1?: string;
-		/** Secondary address of the organization associated with the org */
-		address2?: string;
-		/** City of the organization associated with the org */
-		city?: string;
-		/** Name of org */
-		companyName?: string;
-		/** County of the organization associated with the org */
-		country?: string;
-		/** Support link of org */
-		endUserSupportHelpURL?: string;
-		/** Phone number of the organization associated with the org */
-		phoneNumber?: string;
-		/** Postal code of the organization associated with the org */
-		postalCode?: string;
-		/** State of the organization associated with the org */
-		state?: string;
-		/** Support help phone of the organization associated with the org */
-		supportPhoneNumber?: string;
-		/** Website of the organization associated with the org */
-		website?: string;
-		_links?: OktaOrgGeneralSettingLinksInput;
+	'org.emailBouncesRemoveList.createMany': {
+		/** A list of email addresses to remove from the email-service bounce list */
+		emailAddresses?: Array<string>;
 	};
-	'orgSettingGeneral.update': {
-		/** Primary address of the organization associated with the org */
-		address1?: string;
-		/** Secondary address of the organization associated with the org */
-		address2?: string;
-		/** City of the organization associated with the org */
-		city?: string;
-		/** Name of org */
-		companyName?: string;
-		/** County of the organization associated with the org */
-		country?: string;
-		/** Support link of org */
-		endUserSupportHelpURL?: string;
-		/** Phone number of the organization associated with the org */
-		phoneNumber?: string;
-		/** Postal code of the organization associated with the org */
-		postalCode?: string;
-		/** State of the organization associated with the org */
-		state?: string;
-		/** Support help phone of the organization associated with the org */
-		supportPhoneNumber?: string;
-		/** Website of the organization associated with the org */
-		website?: string;
-		_links?: OktaOrgGeneralSettingLinksInput;
+	'org.factorsYubikeyTokenTokens.get': {
+		/** The YubiKey OTP token ID */
+		tokenId: string;
 	};
-	'orgSettingMetadata.get': Record<string, never>;
-	'orgSettingSupport.getAerialConsent': Record<string, never>;
-	'orgSettingSupport.getOrgOktaSupportSettings': Record<string, never>;
-	'orgSettingSupport.grant': {
+	'org.factorsYubikeyTokenTokens.list': {
+		/** Specifies the pagination cursor for the next page of tokens */
+		after?: string;
+		/** Embeds the [user](/openapi/okta-management/management/tags/user) resource if the YubiKey token is assigned to a user and `expand` is set to `user` */
+		expand?: string;
+		/** The expression used to filter tokens */
+		filter?:
+			| 'profile.email'
+			| 'profile.serial'
+			| 'activated'
+			| 'user.id'
+			| 'created'
+			| 'status'
+			| 'lastVerified';
+		/** Returns tokens in a CSV to download instead of in the response. When you use this query parameter, the `limit` default changes to 1000. */
+		forDownload?: boolean;
+		/** Specifies the number of results per page */
+		limit?: number;
+		/** The value of how the tokens are sorted */
+		sortBy?:
+			| 'profile.email'
+			| 'profile.serial'
+			| 'activated'
+			| 'user.id'
+			| 'created'
+			| 'status'
+			| 'lastVerified';
+		/** Specifies the sort order, either `ASC` or `DESC` */
+		sortOrder?: 'ASC' | 'DESC';
+	};
+	'org.factorsYubikeyTokenTokens.upload': {
+		/** Specifies the pagination cursor for the next page of tokens */
+		after?: string;
+		/** Embeds the [user](/openapi/okta-management/management/tags/user) resource if the YubiKey token is assigned to a user and `expand` is set to `user` */
+		expand?: string;
+		/** The expression used to filter tokens */
+		filter?:
+			| 'profile.email'
+			| 'profile.serial'
+			| 'activated'
+			| 'user.id'
+			| 'created'
+			| 'status'
+			| 'lastVerified';
+		/** Returns tokens in a CSV to download instead of in the response. When you use this query parameter, the `limit` default changes to 1000. */
+		forDownload?: boolean;
+		/** Specifies the number of results per page */
+		limit?: number;
+		/** The value of how the tokens are sorted */
+		sortBy?:
+			| 'profile.email'
+			| 'profile.serial'
+			| 'activated'
+			| 'user.id'
+			| 'created'
+			| 'status'
+			| 'lastVerified';
+		/** Specifies the sort order, either `ASC` or `DESC` */
+		sortOrder?: 'ASC' | 'DESC';
+		/** The unique identifier assigned to each YubiKey device */
+		serialNumber?: string;
+		/** The YubiKey's public ID */
+		publicId?: string;
+		/** The YubiKey's private ID */
+		privateId?: string;
+		/** The cryptographic key used in the AES (Advanced Encryption Standard) algorithm to encrypt and decrypt the YubiKey OTP */
+		aesKey?: string;
+	};
+	'org.get': Record<string, never>;
+	'org.orgSettingsThirdPartyAdminSetting.get': Record<string, never>;
+	'org.orgSettingsThirdPartyAdminSetting.update': {
+		/** Indicates if the third-party admin functionality is enabled */
+		thirdPartyAdmin?: boolean;
+	};
+	'org.preferences.get': Record<string, never>;
+	'org.preferencesHideEndUserFooter.set': Record<string, never>;
+	'org.preferencesShowEndUserFooter.set': Record<string, never>;
+	'org.privacyAerial.get': Record<string, never>;
+	'org.privacyAerial.grant': {
 		/** The unique ID of the Aerial account */
 		accountId: string;
 	};
-	'orgSettingSupport.list': Record<string, never>;
-	'orgSettingSupport.revoke': {
+	'org.privacyAerial.revoke': {
 		/** The unique ID of the Aerial account */
 		accountId: string;
 	};
-	'orgSettingSupport.update': {
+	'org.privacyOktaCommunication.get': Record<string, never>;
+	'org.privacyOktaCommunication.optIn': Record<string, never>;
+	'org.privacyOktaCommunication.optOut': Record<string, never>;
+	'org.privacyOktaSupport.get': Record<string, never>;
+	'org.privacyOktaSupportCases.list': Record<string, never>;
+	'org.privacyOktaSupportCases.update': {
 		/** Okta Support case number */
 		caseNumber: string;
 		/** Allows the Okta Support team to sign in to your org as an admin and troubleshoot issues */
@@ -18698,21 +19218,86 @@ export type OktaOperationInputs = {
 			status?: OktaSelfAssignedStatusInput;
 		};
 	};
-	'policies.activatePolicy': {
-		/** `id` of the policy */
-		policyId: string;
+	'org.replace': {
+		/** Primary address of the organization associated with the org */
+		address1?: string;
+		/** Secondary address of the organization associated with the org */
+		address2?: string;
+		/** City of the organization associated with the org */
+		city?: string;
+		/** Name of org */
+		companyName?: string;
+		/** County of the organization associated with the org */
+		country?: string;
+		/** Support link of org */
+		endUserSupportHelpURL?: string;
+		/** Phone number of the organization associated with the org */
+		phoneNumber?: string;
+		/** Postal code of the organization associated with the org */
+		postalCode?: string;
+		/** State of the organization associated with the org */
+		state?: string;
+		/** Support help phone of the organization associated with the org */
+		supportPhoneNumber?: string;
+		/** Website of the organization associated with the org */
+		website?: string;
+		_links?: OktaOrgGeneralSettingLinksInput;
 	};
-	'policies.activatePolicyRule': {
+	'org.settingsAutoAssignAdminAppSetting.get': Record<string, never>;
+	'org.settingsAutoAssignAdminAppSetting.update': {
+		/** Automatically assigns the Okta Admin Console to the user when an admin role is assigned */
+		autoAssignAdminAppSetting?: boolean;
+	};
+	'org.settingsClientPrivilegesSetting.assign': {
+		/** If true, assigns the super admin role by default to new public client apps */
+		clientPrivilegesSetting?: boolean;
+	};
+	'org.settingsClientPrivilegesSetting.get': Record<string, never>;
+	'org.update': {
+		/** Primary address of the organization associated with the org */
+		address1?: string;
+		/** Secondary address of the organization associated with the org */
+		address2?: string;
+		/** City of the organization associated with the org */
+		city?: string;
+		/** Name of org */
+		companyName?: string;
+		/** County of the organization associated with the org */
+		country?: string;
+		/** Support link of org */
+		endUserSupportHelpURL?: string;
+		/** Phone number of the organization associated with the org */
+		phoneNumber?: string;
+		/** Postal code of the organization associated with the org */
+		postalCode?: string;
+		/** State of the organization associated with the org */
+		state?: string;
+		/** Support help phone of the organization associated with the org */
+		supportPhoneNumber?: string;
+		/** Website of the organization associated with the org */
+		website?: string;
+		_links?: OktaOrgGeneralSettingLinksInput;
+	};
+	'orgs.create': {
+		admin: OktaOrgCreationAdminInput;
+		/** Edition for the org. `SKU` is the only supported value. */
+		edition: 'SKU';
+		/** Unique name of the org. This name appears in the HTML `<title>` tag of the new org sign-in page. Only less than 4-width UTF-8 encoded characters are allowed. */
+		name: string;
+		/** Subdomain of the org. Must be unique and include no spaces. */
+		subdomain: string;
+		/** Default website for the org */
+		website?: string;
+	};
+	'policies.activate': {
 		/** `id` of the policy */
 		policyId: string;
-		/** `id` of the policy rule */
-		ruleId: string;
 	};
 	'policies.clone': {
 		/** `id` of the policy */
 		policyId: string;
 	};
-	'policies.createPolicy': {
+	'policies.create': {
 		/** This query parameter is only valid for Classic Engine orgs. */
 		activate?: boolean;
 		/** Description of the policy */
@@ -18742,7 +19327,96 @@ export type OktaOperationInputs = {
 			| OktaAuthenticatorEnrollmentPolicySettingsInput
 			| OktaPasswordPolicySettingsInput;
 	};
-	'policies.createPolicyRule': {
+	'policies.deactivate': {
+		/** `id` of the policy */
+		policyId: string;
+	};
+	'policies.delete': {
+		/** `id` of the policy */
+		policyId: string;
+	};
+	'policies.get': {
+		/** `id` of the policy */
+		policyId: string;
+		expand?: string;
+	};
+	'policies.list': {
+		/** Specifies the type of policy to return */
+		type: OktaPolicyTypeInput;
+		/** Refines the query by the `status` of the policy - `ACTIVE` or `INACTIVE` */
+		status?: string;
+		/** Refines the query by policy name prefix (startWith method) passed in as `q=string` */
+		q?: string;
+		expand?: string;
+		/** Refines the query by sorting on the policy `name` in ascending order */
+		sortBy?: string;
+		/** Defines the number of policies returned, see [Pagination](https://developer.okta.com/docs/api/#pagination) */
+		limit?: string;
+		/** Reference to the associated authorization server */
+		resourceId?: string;
+		/** End page cursor for pagination, see [Pagination](https://developer.okta.com/docs/api/#pagination) */
+		after?: string;
+	};
+	'policies.mappings.delete': {
+		/** `id` of the policy */
+		policyId: string;
+		/** `id` of the policy resource Mapping */
+		mappingId: string;
+	};
+	'policies.mappings.get': {
+		/** `id` of the policy */
+		policyId: string;
+		/** `id` of the policy resource Mapping */
+		mappingId: string;
+	};
+	'policies.mappings.list': {
+		/** `id` of the policy */
+		policyId: string;
+	};
+	'policies.mappings.map': {
+		/** `id` of the policy */
+		policyId: string;
+		/** [Policy ID](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy/#tag/Policy/operation/listPolicies!c=200&path=0/id&t=response) of the app sign-in policy that you want to map */
+		resourceId?: string;
+		resourceType?: OktaPolicyMappingResourceTypeInput;
+	};
+	'policies.replace': {
+		/** `id` of the policy */
+		policyId: string;
+		/** Description of the policy */
+		description?: string;
+		/** Name of the policy */
+		name: string;
+		/** Specifies the order in which this policy is evaluated in relation to the other policies */
+		priority?: number;
+		status?: OktaLifecycleStatusInput & OktaJsonValue;
+		/** Specifies whether Okta created the policy */
+		system?: boolean;
+		type: OktaPolicyTypeInput;
+		_embedded?:
+			| {
+					/** The resource that this policy controls. For the [Okta account management policy](https://developer.okta.com/docs/guides/okta-account-management-policy/main/#example-response), `END_USER_ACCOUNT_MANAGEMENT` is returned. For other policies, `APP` is returned. */
+					resourceType?: string;
+			  }
+			| { [key: string]: Record<string, OktaJsonValue> };
+		_links?: OktaPolicyLinksInput;
+		conditions?:
+			| string
+			| null
+			| OktaAuthenticatorEnrollmentPolicyConditionsInput
+			| OktaOktaSignOnPolicyConditionsInput
+			| OktaPasswordPolicyConditionsInput;
+		settings?:
+			| OktaAuthenticatorEnrollmentPolicySettingsInput
+			| OktaPasswordPolicySettingsInput;
+	};
+	'policies.rules.activate': {
+		/** `id` of the policy */
+		policyId: string;
+		/** `id` of the policy rule */
+		ruleId: string;
+	};
+	'policies.rules.create': {
 		/** `id` of the policy */
 		policyId: string;
 		/** Defines the number of policy rules returned. See [Pagination](https://developer.okta.com/docs/api/#pagination). */
@@ -18812,119 +19486,31 @@ export type OktaOperationInputs = {
 			  }
 			| OktaDeviceSignalCollectionPolicyRuleConditionsInput;
 	};
-	'policies.createPolicySimulation': {
-		/** Use `expand=EVALUATED` to include a list of evaluated but not matched policies and policy rules. Use `expand=RULE` to include details about why a rule condition wasn't matched. */
-		expand?: string;
-		body: Array<OktaSimulatePolicyBodyInput>;
-	};
-	'policies.deactivatePolicy': {
-		/** `id` of the policy */
-		policyId: string;
-	};
-	'policies.deactivatePolicyRule': {
+	'policies.rules.deactivate': {
 		/** `id` of the policy */
 		policyId: string;
 		/** `id` of the policy rule */
 		ruleId: string;
 	};
-	'policies.deletePolicy': {
-		/** `id` of the policy */
-		policyId: string;
-	};
-	'policies.deletePolicyResourceMapping': {
-		/** `id` of the policy */
-		policyId: string;
-		/** `id` of the policy resource Mapping */
-		mappingId: string;
-	};
-	'policies.deletePolicyRule': {
+	'policies.rules.delete': {
 		/** `id` of the policy */
 		policyId: string;
 		/** `id` of the policy rule */
 		ruleId: string;
 	};
-	'policies.getPolicy': {
-		/** `id` of the policy */
-		policyId: string;
-		expand?: string;
-	};
-	'policies.getPolicyMapping': {
-		/** `id` of the policy */
-		policyId: string;
-		/** `id` of the policy resource Mapping */
-		mappingId: string;
-	};
-	'policies.getPolicyRule': {
+	'policies.rules.get': {
 		/** `id` of the policy */
 		policyId: string;
 		/** `id` of the policy rule */
 		ruleId: string;
 	};
-	'policies.listPolicies': {
-		/** Specifies the type of policy to return */
-		type: OktaPolicyTypeInput;
-		/** Refines the query by the `status` of the policy - `ACTIVE` or `INACTIVE` */
-		status?: string;
-		/** Refines the query by policy name prefix (startWith method) passed in as `q=string` */
-		q?: string;
-		expand?: string;
-		/** Refines the query by sorting on the policy `name` in ascending order */
-		sortBy?: string;
-		/** Defines the number of policies returned, see [Pagination](https://developer.okta.com/docs/api/#pagination) */
-		limit?: string;
-		/** Reference to the associated authorization server */
-		resourceId?: string;
-		/** End page cursor for pagination, see [Pagination](https://developer.okta.com/docs/api/#pagination) */
-		after?: string;
-	};
-	'policies.listPolicyMappings': {
-		/** `id` of the policy */
-		policyId: string;
-	};
-	'policies.listPolicyRules': {
+	'policies.rules.list': {
 		/** `id` of the policy */
 		policyId: string;
 		/** Defines the number of policy rules returned. See [Pagination](https://developer.okta.com/docs/api/#pagination). */
 		limit?: string;
 	};
-	'policies.map': {
-		/** `id` of the policy */
-		policyId: string;
-		/** [Policy ID](https://developer.okta.com/docs/api/openapi/okta-management/management/tags/policy/#tag/Policy/operation/listPolicies!c=200&path=0/id&t=response) of the app sign-in policy that you want to map */
-		resourceId?: string;
-		resourceType?: OktaPolicyMappingResourceTypeInput;
-	};
-	'policies.replacePolicy': {
-		/** `id` of the policy */
-		policyId: string;
-		/** Description of the policy */
-		description?: string;
-		/** Name of the policy */
-		name: string;
-		/** Specifies the order in which this policy is evaluated in relation to the other policies */
-		priority?: number;
-		status?: OktaLifecycleStatusInput & OktaJsonValue;
-		/** Specifies whether Okta created the policy */
-		system?: boolean;
-		type: OktaPolicyTypeInput;
-		_embedded?:
-			| {
-					/** The resource that this policy controls. For the [Okta account management policy](https://developer.okta.com/docs/guides/okta-account-management-policy/main/#example-response), `END_USER_ACCOUNT_MANAGEMENT` is returned. For other policies, `APP` is returned. */
-					resourceType?: string;
-			  }
-			| { [key: string]: Record<string, OktaJsonValue> };
-		_links?: OktaPolicyLinksInput;
-		conditions?:
-			| string
-			| null
-			| OktaAuthenticatorEnrollmentPolicyConditionsInput
-			| OktaOktaSignOnPolicyConditionsInput
-			| OktaPasswordPolicyConditionsInput;
-		settings?:
-			| OktaAuthenticatorEnrollmentPolicySettingsInput
-			| OktaPasswordPolicySettingsInput;
-	};
-	'policies.replacePolicyRule': {
+	'policies.rules.replace': {
 		/** `id` of the policy */
 		policyId: string;
 		/** `id` of the policy rule */
@@ -18992,7 +19578,12 @@ export type OktaOperationInputs = {
 			  }
 			| OktaDeviceSignalCollectionPolicyRuleConditionsInput;
 	};
-	'principalRateLimit.create': {
+	'policies.simulate.create': {
+		/** Use `expand=EVALUATED` to include a list of evaluated but not matched policies and policy rules. Use `expand=RULE` to include details about why a rule condition wasn't matched. */
+		expand?: string;
+		body: Array<OktaSimulatePolicyBodyInput>;
+	};
+	'principalRateLimits.create': {
 		/** The default percentage of a given concurrency limit threshold that the owning principal can consume */
 		defaultConcurrencyPercentage?: number;
 		/** The default percentage of a given rate limit threshold that the owning principal can consume */
@@ -19001,11 +19592,11 @@ export type OktaOperationInputs = {
 		principalId: string;
 		principalType: OktaPrincipalTypeInput;
 	};
-	'principalRateLimit.get': {
+	'principalRateLimits.get': {
 		/** ID of the principal rate limit */
 		principalRateLimitId: string;
 	};
-	'principalRateLimit.list': {
+	'principalRateLimits.list': {
 		/** Filters the list of principal rate limit entities by the provided principal type (`principalType`). For example, `filter=principalType eq "SSWS_TOKEN"` or `filter=principalType eq "OAUTH_CLIENT"`. */
 		filter: string;
 		/** The cursor to use for pagination. It's an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination). */
@@ -19013,7 +19604,7 @@ export type OktaOperationInputs = {
 		/** Specifies the number of items to return in a single response page. */
 		limit?: number;
 	};
-	'principalRateLimit.replace': {
+	'principalRateLimits.replace': {
 		/** ID of the principal rate limit */
 		principalRateLimitId: string;
 		/** The default percentage of a given concurrency limit threshold that the owning principal can consume */
@@ -19024,45 +19615,26 @@ export type OktaOperationInputs = {
 		principalId: string;
 		principalType: OktaPrincipalTypeInput;
 	};
-	'profileMapping.get': {
-		/** `id` of the Mapping */
-		mappingId: string;
-	};
-	'profileMapping.list': {
-		/** Mapping `id` that specifies the pagination cursor for the next page of mappings */
-		after?: string;
-		/** Specifies the number of results per page > **Note:** If you encounter timeout errors with larger values, reduce the limit (for example, `50`) and use pagination with the `after` parameter to retrieve the results. */
-		limit?: number;
-		/** The user type or app instance ID that acts as the source of expressions in a mapping. If this parameter is included, all returned mappings have this as their `source.id`. */
-		sourceId?: string;
-		/** The user type or app instance ID that acts as the target of expressions in a mapping. If this parameter is included, all returned mappings have this as their `target.id`. */
-		targetId?: string;
-	};
-	'profileMapping.update': {
-		/** `id` of the Mapping */
-		mappingId: string;
-		properties: OktaProfileMappingPropertyInput;
-	};
-	'pushProvider.create': {
+	'pushProviders.create': {
 		/** Display name of the push provider */
 		name?: string;
 		providerType?: OktaProviderTypeInput;
 		_links?: OktaLinksSelfInput;
 		configuration?: OktaAPNSConfigurationInput | OktaFCMConfigurationInput;
 	};
-	'pushProvider.delete': {
+	'pushProviders.delete': {
 		/** Id of the push provider */
 		pushProviderId: string;
 	};
-	'pushProvider.get': {
+	'pushProviders.get': {
 		/** Id of the push provider */
 		pushProviderId: string;
 	};
-	'pushProvider.list': {
+	'pushProviders.list': {
 		/** Filters push providers by `providerType` */
 		type?: OktaProviderTypeInput;
 	};
-	'pushProvider.replace': {
+	'pushProviders.replace': {
 		/** Id of the push provider */
 		pushProviderId: string;
 		/** Display name of the push provider */
@@ -19071,19 +19643,12 @@ export type OktaOperationInputs = {
 		_links?: OktaLinksSelfInput;
 		configuration?: OktaAPNSConfigurationInput | OktaFCMConfigurationInput;
 	};
-	'rateLimitSettings.getRateLimitSettingsAdminNotifications': Record<
-		string,
-		never
-	>;
-	'rateLimitSettings.getRateLimitSettingsPerClient': Record<string, never>;
-	'rateLimitSettings.getRateLimitSettingsWarningThreshold': Record<
-		string,
-		never
-	>;
-	'rateLimitSettings.replaceRateLimitSettingsAdminNotifications': {
+	'rateLimitSettings.adminNotifications.get': Record<string, never>;
+	'rateLimitSettings.adminNotifications.replace': {
 		notificationsEnabled: boolean;
 	};
-	'rateLimitSettings.replaceRateLimitSettingsPerClient': {
+	'rateLimitSettings.perClient.get': Record<string, never>;
+	'rateLimitSettings.perClient.replace': {
 		/** The default PerClientRateLimitMode that applies to any use case in the absence of a more specific override */
 		defaultMode: OktaPerClientRateLimitModeInput;
 		/** A map of Per-Client Rate Limit Use Case to the applicable PerClientRateLimitMode. Overrides the `defaultMode` property for the specified use cases. */
@@ -19093,22 +19658,72 @@ export type OktaOperationInputs = {
 			OIE_APP_INTENT?: OktaPerClientRateLimitModeInput;
 		};
 	};
-	'rateLimitSettings.replaceRateLimitSettingsWarningThreshold': {
+	'rateLimitSettings.warningThreshold.get': Record<string, never>;
+	'rateLimitSettings.warningThreshold.replace': {
 		/** The threshold value (percentage) of a rate limit that, when exceeded, triggers a warning notification. By default, this value is 90 for Workforce orgs and 60 for CIAM orgs. */
 		warningThreshold: number;
 	};
-	'realm.create': {
+	'realmAssignments.activate': {
+		/** ID of the realm assignment */
+		assignmentId: string;
+	};
+	'realmAssignments.create': {
+		actions?: OktaActionsInput;
+		conditions?: OktaConditionsInput;
+		/** Name of the realm */
+		name?: string;
+		/** The priority of the realm assignment. The lower the number, the higher the priority. This helps resolve conflicts between realm assignments. > **Note:** When you create realm assignments in bulk, realm assignment priorities must be unique. */
+		priority?: number;
+	};
+	'realmAssignments.deactivate': {
+		/** ID of the realm assignment */
+		assignmentId: string;
+	};
+	'realmAssignments.delete': {
+		/** ID of the realm assignment */
+		assignmentId: string;
+	};
+	'realmAssignments.get': {
+		/** ID of the realm assignment */
+		assignmentId: string;
+	};
+	'realmAssignments.list': {
+		/** A limit on the number of objects to return */
+		limit?: number;
+		/** The cursor used for pagination. It represents the priority of the last realm assignment returned in the previous fetch operation. */
+		after?: string;
+	};
+	'realmAssignments.operations.execute': {
+		/** ID of the realm */
+		assignmentId?: string;
+	};
+	'realmAssignments.operations.list': {
+		/** A limit on the number of objects to return */
+		limit?: number;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+	};
+	'realmAssignments.replace': {
+		/** ID of the realm assignment */
+		assignmentId: string;
+		actions?: OktaActionsInput;
+		conditions?: OktaConditionsInput;
+		name?: string;
+		/** The priority of the realm assignment. The lower the number, the higher the priority. This helps resolve conflicts between realm assignments. > **Note:** When you create realm assignments in bulk, realm assignment priorities must be unique. */
+		priority?: number;
+	};
+	'realms.create': {
 		profile?: OktaRealmProfileInput;
 	};
-	'realm.delete': {
+	'realms.delete': {
 		/** ID of the realm */
 		realmId: string;
 	};
-	'realm.get': {
+	'realms.get': {
 		/** ID of the realm */
 		realmId: string;
 	};
-	'realm.list': {
+	'realms.list': {
 		/** Specifies the number of results returned. Defaults to 10 if `search` is provided. */
 		limit?: number;
 		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
@@ -19120,786 +19735,74 @@ export type OktaOperationInputs = {
 		/** Specifies sort order: `asc` or `desc` (for search queries only). This parameter is ignored if `sortBy` isn't present. */
 		sortOrder?: string;
 	};
-	'realm.replace': {
+	'realms.replace': {
 		/** ID of the realm */
 		realmId: string;
 		profile?: OktaRealmProfileInput;
 	};
-	'realmAssignment.activate': {
-		/** ID of the realm assignment */
-		assignmentId: string;
-	};
-	'realmAssignment.create': {
-		actions?: OktaActionsInput;
-		conditions?: OktaConditionsInput;
-		/** Name of the realm */
-		name?: string;
-		/** The priority of the realm assignment. The lower the number, the higher the priority. This helps resolve conflicts between realm assignments. > **Note:** When you create realm assignments in bulk, realm assignment priorities must be unique. */
-		priority?: number;
-	};
-	'realmAssignment.deactivate': {
-		/** ID of the realm assignment */
-		assignmentId: string;
-	};
-	'realmAssignment.delete': {
-		/** ID of the realm assignment */
-		assignmentId: string;
-	};
-	'realmAssignment.execute': {
-		/** ID of the realm */
-		assignmentId?: string;
-	};
-	'realmAssignment.get': {
-		/** ID of the realm assignment */
-		assignmentId: string;
-	};
-	'realmAssignment.listRealmAssignmentOperations': {
-		/** A limit on the number of objects to return */
-		limit?: number;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-	};
-	'realmAssignment.listRealmAssignments': {
-		/** A limit on the number of objects to return */
-		limit?: number;
-		/** The cursor used for pagination. It represents the priority of the last realm assignment returned in the previous fetch operation. */
-		after?: string;
-	};
-	'realmAssignment.replace': {
-		/** ID of the realm assignment */
-		assignmentId: string;
-		actions?: OktaActionsInput;
-		conditions?: OktaConditionsInput;
-		name?: string;
-		/** The priority of the realm assignment. The lower the number, the higher the priority. This helps resolve conflicts between realm assignments. > **Note:** When you create realm assignments in bulk, realm assignment priorities must be unique. */
-		priority?: number;
-	};
-	'roleAssignmentAUser.assign': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** Setting this to `true` grants the user third-party admin status */
-		disableNotifications?: boolean;
-		/** Specify a [standard admin role](/openapi/okta-management/guides/roles/#standard-roles), an [IAM-based standard role](/openapi/okta-management/guides/roles/#iam-based-standard-roles), or `CUSTOM` for a custom role type: */
-		type:
-			| 'ACCESS_CERTIFICATIONS_ADMIN'
-			| 'ACCESS_REQUESTS_ADMIN'
-			| 'API_ACCESS_MANAGEMENT_ADMIN'
-			| 'APP_ADMIN'
-			| 'GROUP_MEMBERSHIP_ADMIN'
-			| 'HELP_DESK_ADMIN'
-			| 'ORG_ADMIN'
-			| 'READ_ONLY_ADMIN'
-			| 'REPORT_ADMIN'
-			| 'SUPER_ADMIN'
-			| 'USER_ADMIN'
-			| 'WORKFLOWS_ADMIN'
-			| 'CUSTOM';
-		/** Resource set ID */
-		'resource-set'?: string;
-		/** Custom role ID */
-		role?: string;
-	};
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrant': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Grant ID */
-		grantId: string;
-	};
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrantResources': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Grant ID */
-		grantId: string;
-	};
-	'roleAssignmentAUser.getUserAssignedRole': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-	};
-	'roleAssignmentAUser.getUserAssignedRoleGovernance': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-	};
-	'roleAssignmentAUser.listAssignedRolesForUser': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** An optional parameter used to return targets configured for the standard role assignment in the `embedded` property. Supported values: `targets/groups` or `targets/catalog/apps` */
-		expand?: string;
-	};
-	'roleAssignmentAUser.listUsersWithRoleAssignments': {
-		/** Specifies the pagination cursor for the next page of targets */
-		after?: string;
-		/** Specifies the number of results returned. Defaults to `100`. */
-		limit?: number;
-	};
-	'roleAssignmentAUser.unassign': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-	};
-	'roleAssignmentBGroup.assign': {
-		/** The `id` of the group */
-		groupId: string;
-		/** Grants the group third-party admin status when set to `true` */
-		disableNotifications?: boolean;
-		/** Specify a [standard admin role](/openapi/okta-management/guides/roles/#standard-roles), an [IAM-based standard role](/openapi/okta-management/guides/roles/#iam-based-standard-roles), or `CUSTOM` for a custom role type: */
-		type:
-			| 'ACCESS_CERTIFICATIONS_ADMIN'
-			| 'ACCESS_REQUESTS_ADMIN'
-			| 'API_ACCESS_MANAGEMENT_ADMIN'
-			| 'APP_ADMIN'
-			| 'GROUP_MEMBERSHIP_ADMIN'
-			| 'HELP_DESK_ADMIN'
-			| 'ORG_ADMIN'
-			| 'READ_ONLY_ADMIN'
-			| 'REPORT_ADMIN'
-			| 'SUPER_ADMIN'
-			| 'USER_ADMIN'
-			| 'WORKFLOWS_ADMIN'
-			| 'CUSTOM';
-		/** Resource set ID */
-		'resource-set'?: string;
-		/** Custom role ID */
-		role?: string;
-	};
-	'roleAssignmentBGroup.get': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-	};
-	'roleAssignmentBGroup.list': {
-		/** The `id` of the group */
-		groupId: string;
-		/** An optional parameter used to return targets configured for the standard role assignment in the `embedded` property. Supported values: `targets/groups` or `targets/catalog/apps` */
-		expand?: string;
-	};
-	'roleAssignmentBGroup.unassign': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-	};
-	'roleAssignmentClient.assign': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** Specify a [standard admin role](/openapi/okta-management/guides/roles/#standard-roles), an [IAM-based standard role](/openapi/okta-management/guides/roles/#iam-based-standard-roles), or `CUSTOM` for a custom role type: */
-		type:
-			| 'ACCESS_CERTIFICATIONS_ADMIN'
-			| 'ACCESS_REQUESTS_ADMIN'
-			| 'API_ACCESS_MANAGEMENT_ADMIN'
-			| 'APP_ADMIN'
-			| 'GROUP_MEMBERSHIP_ADMIN'
-			| 'HELP_DESK_ADMIN'
-			| 'ORG_ADMIN'
-			| 'READ_ONLY_ADMIN'
-			| 'REPORT_ADMIN'
-			| 'SUPER_ADMIN'
-			| 'USER_ADMIN'
-			| 'WORKFLOWS_ADMIN'
-			| 'CUSTOM';
-		/** Resource set ID */
-		'resource-set'?: string;
-		/** Custom role ID */
-		role?: string;
-	};
-	'roleAssignmentClient.delete': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-	};
-	'roleAssignmentClient.get': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-	};
-	'roleAssignmentClient.list': {
-		/** `client_id` of the app */
-		clientId: string;
-	};
-	'roleBTargetAdmin.assignAllAppsAsTargetToRoleForUser': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-	};
-	'roleBTargetAdmin.assignAppInstanceTargetToAppAdminRoleForUser': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-		/** Application ID */
-		appId: string;
-	};
-	'roleBTargetAdmin.assignAppTargetToAdminRoleForUser': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-	};
-	'roleBTargetAdmin.assignGroupTargetToUserRole': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The `id` of the group */
-		groupId: string;
-	};
-	'roleBTargetAdmin.get': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role or Base32 encoded `id` of the role name */
-		roleIdOrEncodedRoleId: string;
-		/** Specifies the assignment type of the user */
-		assignmentType?: 'USER' | 'GROUP';
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'roleBTargetAdmin.listApplicationTargetsForApplicationAdministratorRoleForUser': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'roleBTargetAdmin.listGroupTargetsForRole': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'roleBTargetAdmin.unassignAppInstanceTargetFromAdminRoleForUser': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-		/** Application ID */
-		appId: string;
-	};
-	'roleBTargetAdmin.unassignAppTargetFromAppAdminRoleForUser': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-	};
-	'roleBTargetAdmin.unassignGroupTargetFromUserAdminRole': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The `id` of the group */
-		groupId: string;
-	};
-	'roleBTargetBGroup.assignAppInstanceTargetToAppAdminRoleForGroup': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-		/** Application ID */
-		appId: string;
-	};
-	'roleBTargetBGroup.assignAppTargetToAdminRoleForGroup': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-	};
-	'roleBTargetBGroup.assignGroupTargetToGroupAdminRole': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		targetGroupId: string;
-	};
-	'roleBTargetBGroup.listApplicationTargetsForApplicationAdministratorRoleForGroup': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'roleBTargetBGroup.listGroupTargetsForGroupRole': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'roleBTargetBGroup.unassignAppInstanceTargetToAppAdminRoleForGroup': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-		/** Application ID */
-		appId: string;
-	};
-	'roleBTargetBGroup.unassignAppTargetToAdminRoleForGroup': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-	};
-	'roleBTargetBGroup.unassignGroupTargetFromGroupAdminRole': {
-		/** The `id` of the group */
-		groupId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		targetGroupId: string;
-	};
-	'roleBTargetClient.assignAppTargetInstanceRoleForClient': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-		/** Application ID */
-		appId: string;
-	};
-	'roleBTargetClient.assignAppTargetRoleToClient': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-	};
-	'roleBTargetClient.assignGroupTargetRoleForClient': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The `id` of the group */
-		groupId: string;
-	};
-	'roleBTargetClient.listAppTargetRoleToClient': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'roleBTargetClient.listGroupTargetRoleForClient': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-		/** A limit on the number of objects to return */
-		limit?: number;
-	};
-	'roleBTargetClient.removeAppTargetInstanceRoleForClient': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-		/** Application ID */
-		appId: string;
-	};
-	'roleBTargetClient.removeAppTargetRoleFromClient': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** Name of the app definition (the OIN catalog app key name) */
-		appName: string;
-	};
-	'roleBTargetClient.removeGroupTargetRoleFromClient': {
-		/** `client_id` of the app */
-		clientId: string;
-		/** The `id` of the role assignment */
-		roleAssignmentId: string;
-		/** The `id` of the group */
-		groupId: string;
-	};
-	'roleCResourceSet.create': {
-		/** Description of the resource set */
-		description: string;
-		/** Unique name for the resource set */
-		label: string;
-		/** The endpoint (URL) that references all resource objects included in the resource set. Resources are identified by either an Okta Resource Name (ORN) or by a REST URL format. See [Okta Resource Name](/openapi/okta-management/guides/roles/#okta-resource-name-orn). */
-		resources: Array<string>;
-	};
-	'roleCResourceSet.delete': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-	};
-	'roleCResourceSet.get': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-	};
-	'roleCResourceSet.list': {
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-	};
-	'roleCResourceSet.replace': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** Description of the resource set */
-		description?: string;
-		/** Unique label for the resource set */
-		label?: string;
-		_links?: OktaLinksSelfInput & {
-			resources?: OktaHrefObjectResourceSetResourcesLinkInput;
-			bindings?: OktaHrefObjectBindingsLinkInput;
-		};
-	};
-	'roleCResourceSetResource.addResourceSetResource': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		conditions: OktaResourceConditionsInput;
-		/** Resource in ORN or REST API URL format */
-		resourceOrnOrUrl: string;
-	};
-	'roleCResourceSetResource.addResourceSetResources': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** A list of resources to add to the resource set */
-		additions?: Array<string>;
-	};
-	'roleCResourceSetResource.delete': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** `id` of the resource */
-		resourceId: string;
-	};
-	'roleCResourceSetResource.get': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** `id` of the resource */
-		resourceId: string;
-	};
-	'roleCResourceSetResource.list': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** Specifies the pagination cursor for the next page of targets */
-		after?: string;
-		/** Specifies the number of results returned. Defaults to `100`. */
-		limit?: number;
-	};
-	'roleCResourceSetResource.replace': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** `id` of the resource */
-		resourceId: string;
-		conditions?: OktaResourceConditionsInput;
-	};
-	'roleDResourceSetBinding.create': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** URLs to user and/or group instances that are assigned to the role */
-		members?: Array<string>;
-		/** Unique key for the role */
-		role?: string;
-	};
-	'roleDResourceSetBinding.delete': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-	};
-	'roleDResourceSetBinding.get': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-	};
-	'roleDResourceSetBinding.list': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-	};
-	'roleDResourceSetBindingMember.add': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-		/** A list of member resources to add to the role resource set binding */
-		additions?: Array<string>;
-	};
-	'roleDResourceSetBindingMember.get': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-		/** `id` of the member */
-		memberId: string;
-	};
-	'roleDResourceSetBindingMember.list': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-	};
-	'roleDResourceSetBindingMember.unassign': {
-		/** `id` or `label` of the resource set */
-		resourceSetIdOrLabel: string;
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-		/** `id` of the member */
-		memberId: string;
-	};
-	'roleECustom.create': {
-		/** Description of the role */
-		description: string;
-		/** Unique label for the role */
-		label: string;
-		/** Array of permissions that the role grants. See [Permissions](/openapi/okta-management/guides/permissions). */
-		permissions: Array<string>;
-	};
-	'roleECustom.delete': {
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-	};
-	'roleECustom.get': {
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-	};
-	'roleECustom.list': {
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
-		after?: string;
-	};
-	'roleECustom.replace': {
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-		/** Description of the role */
-		description: string;
-		/** Unique label for the role */
-		label: string;
-	};
-	'roleECustomPermission.create': {
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-		/** An Okta [permission](/openapi/okta-management/guides/permissions) */
-		permissionType: string;
-		conditions?: OktaPermissionConditionsInput;
-	};
-	'roleECustomPermission.delete': {
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-		/** An Okta [permission](/openapi/okta-management/guides/permissions) */
-		permissionType: string;
-	};
-	'roleECustomPermission.get': {
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-		/** An Okta [permission](/openapi/okta-management/guides/permissions) */
-		permissionType: string;
-	};
-	'roleECustomPermission.list': {
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-	};
-	'roleECustomPermission.replace': {
-		/** `id` or `label` of the role */
-		roleIdOrLabel: string;
-		/** An Okta [permission](/openapi/okta-management/guides/permissions) */
-		permissionType: string;
-		conditions?: OktaPermissionConditionsInput;
-	};
-	'sSFReceiver.activate': {
-		/** `id` of the security events provider instance */
-		securityEventProviderId: string;
-	};
-	'sSFReceiver.create': {
-		/** The name of the security events provider instance */
-		name: string;
-		/** Information about the security events provider for signal ingestion */
-		settings:
-			| OktaSecurityEventsProviderSettingsSSFCompliantInput
-			| OktaSecurityEventsProviderSettingsNonSSFCompliantInput;
-		/** The app type of the security events provider */
-		type: string;
-	};
-	'sSFReceiver.deactivate': {
-		/** `id` of the security events provider instance */
-		securityEventProviderId: string;
-	};
-	'sSFReceiver.delete': {
-		/** `id` of the security events provider instance */
-		securityEventProviderId: string;
-	};
-	'sSFReceiver.get': {
-		/** `id` of the security events provider instance */
-		securityEventProviderId: string;
-	};
-	'sSFReceiver.list': Record<string, never>;
-	'sSFReceiver.replace': {
-		/** `id` of the security events provider instance */
-		securityEventProviderId: string;
-		/** The name of the security events provider instance */
-		name: string;
-		/** Information about the security events provider for signal ingestion */
-		settings:
-			| OktaSecurityEventsProviderSettingsSSFCompliantInput
-			| OktaSecurityEventsProviderSettingsNonSSFCompliantInput;
-		/** The app type of the security events provider */
-		type: string;
-	};
-	'sSFSecurityEventToken.publish': {
+	'roles.subscriptions.get': {
+		/** A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). */
+		roleRef: OktaRoleTypeInput | OktaRoleIdInput;
+		notificationType: OktaNotificationTypeInput;
+	};
+	'roles.subscriptions.list': {
+		/** A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). */
+		roleRef: OktaRoleTypeInput | OktaRoleIdInput;
+	};
+	'roles.subscriptions.subscribe': {
+		/** A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). */
+		roleRef: OktaRoleTypeInput | OktaRoleIdInput;
+		notificationType: OktaNotificationTypeInput;
+	};
+	'roles.subscriptions.unsubscribe': {
+		/** A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). */
+		roleRef: OktaRoleTypeInput | OktaRoleIdInput;
+		notificationType: OktaNotificationTypeInput;
+	};
+	'securityEvents.publish': {
 		/** The request body is a signed [SET](https://datatracker.ietf.org/doc/html/rfc8417), which is a type of JSON Web Token (JWT). For SET JWT header and body descriptions, see [SET JWT header](/openapi/okta-management/management/ssfsecurityeventtoken/securityeventtokenrequestjwtheader) and [SET JWT… */
 		file: FileInput;
 	};
-	'sSFTransmitter.create': {
-		delivery: OktaStreamConfigurationDeliveryInput;
-		/** The events (mapped by the array of event type URIs) that the receiver wants to receive */
-		events_requested: Array<string>;
-		/** The subject identifier format expected for any SET transmitted. */
-		format?: 'iss_sub';
+	'securityEventsProviders.activate': {
+		/** `id` of the security events provider instance */
+		securityEventProviderId: string;
 	};
-	'sSFTransmitter.delete': {
-		/** The ID of the specified SSF Stream configuration */
-		stream_id?: string;
+	'securityEventsProviders.create': {
+		/** The name of the security events provider instance */
+		name: string;
+		/** Information about the security events provider for signal ingestion */
+		settings:
+			| OktaSecurityEventsProviderSettingsSSFCompliantInput
+			| OktaSecurityEventsProviderSettingsNonSSFCompliantInput;
+		/** The app type of the security events provider */
+		type: string;
 	};
-	'sSFTransmitter.getSsfStreamStatus': {
-		/** The ID of the specified SSF stream configuration */
-		stream_id: string;
+	'securityEventsProviders.deactivate': {
+		/** `id` of the security events provider instance */
+		securityEventProviderId: string;
 	};
-	'sSFTransmitter.getSsfStreams': {
-		/** The ID of the specified SSF stream configuration */
-		stream_id?: string;
+	'securityEventsProviders.delete': {
+		/** `id` of the security events provider instance */
+		securityEventProviderId: string;
 	};
-	'sSFTransmitter.getWellknownSsfMetadata': Record<string, never>;
-	'sSFTransmitter.replace': {
-		/** The audience used in the SET. This value is set as `aud` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		aud?: string | Array<string>;
-		delivery: OktaStreamConfigurationDeliveryInput;
-		/** The events (mapped by the array of event type URIs) that the transmitter actually delivers to the SSF stream. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		events_delivered?: Array<string>;
-		/** The events (mapped by the array of event type URIs) that the receiver wants to receive */
-		events_requested: Array<string>;
-		/** An array of event type URIs that the transmitter supports. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		events_supported?: Array<string>;
-		/** The subject identifier format expected for any SET transmitted. */
-		format?: 'iss_sub';
-		/** The issuer used in security event tokens (SETs). This value is set as `iss` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		iss?: string;
-		/** The minimum amount of time, in seconds, between two verification requests. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		min_verification_interval?: number | null;
-		/** The ID of the SSF stream configuration */
-		stream_id?: string;
+	'securityEventsProviders.get': {
+		/** `id` of the security events provider instance */
+		securityEventProviderId: string;
 	};
-	'sSFTransmitter.update': {
-		/** The audience used in the SET. This value is set as `aud` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		aud?: string | Array<string>;
-		delivery: OktaStreamConfigurationDeliveryInput;
-		/** The events (mapped by the array of event type URIs) that the transmitter actually delivers to the SSF stream. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		events_delivered?: Array<string>;
-		/** The events (mapped by the array of event type URIs) that the receiver wants to receive */
-		events_requested: Array<string>;
-		/** An array of event type URIs that the transmitter supports. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		events_supported?: Array<string>;
-		/** The subject identifier format expected for any SET transmitted. */
-		format?: 'iss_sub';
-		/** The issuer used in security event tokens (SETs). This value is set as `iss` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		iss?: string;
-		/** The minimum amount of time, in seconds, between two verification requests. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
-		min_verification_interval?: number | null;
-		/** The ID of the SSF stream configuration */
-		stream_id?: string;
+	'securityEventsProviders.list': Record<string, never>;
+	'securityEventsProviders.replace': {
+		/** `id` of the security events provider instance */
+		securityEventProviderId: string;
+		/** The name of the security events provider instance */
+		name: string;
+		/** Information about the security events provider for signal ingestion */
+		settings:
+			| OktaSecurityEventsProviderSettingsSSFCompliantInput
+			| OktaSecurityEventsProviderSettingsNonSSFCompliantInput;
+		/** The app type of the security events provider */
+		type: string;
 	};
-	'sSFTransmitter.verify': {
-		/** An arbitrary string that Okta as a transmitter must echo back to the event receiver in the verification event's payload */
-		state?: string;
-		/** The ID of the SSF stream configuration */
-		stream_id: string;
-	};
-	'schema.getApplicationUserSchema': {
-		/** Application ID */
-		appId: string;
-	};
-	'schema.getGroupSchema': Record<string, never>;
-	'schema.getLogStreamSchema': {
-		logStreamType: OktaLogStreamTypeInput;
-	};
-	'schema.getUserSchema': {
-		/** Schema ID. You can also use `default` to refer to the default user type schema. */
-		schemaId: string;
-	};
-	'schema.list': Record<string, never>;
-	'schema.updateApplicationUserProfile': {
-		/** Application ID */
-		appId: string;
-		/** User profile subschemas The profile object for a user is defined by a composite schema of base and custom properties using a JSON path to reference subschemas. The `#base` properties are defined and versioned by Okta, while `#custom` properties are extensible. Custom property names for the… */
-		definitions?: OktaUserSchemaDefinitionsInput;
-		/** User Object Properties */
-		properties?: OktaUserSchemaPropertiesInput;
-		/** User-defined display name for the schema */
-		title?: string;
-		_links?: OktaLinksSelfInput;
-	};
-	'schema.updateGroupSchema': {
-		definitions?: OktaGroupSchemaDefinitionsInput;
-		/** Description for the schema */
-		description?: string;
-		/** Group object properties */
-		properties?: OktaUserSchemaPropertiesInput;
-		/** User-defined display name for the schema */
-		title?: string;
-		_links?: OktaLinksSelfInput;
-	};
-	'schema.updateUserProfile': {
-		/** Schema ID. You can also use `default` to refer to the default user type schema. */
-		schemaId: string;
-		/** User profile subschemas The profile object for a user is defined by a composite schema of base and custom properties using a JSON path to reference subschemas. The `#base` properties are defined and versioned by Okta, while `#custom` properties are extensible. Custom property names for the… */
-		definitions?: OktaUserSchemaDefinitionsInput;
-		/** User Object Properties */
-		properties?: OktaUserSchemaPropertiesInput;
-		/** User-defined display name for the schema */
-		title?: string;
-		_links?: OktaLinksSelfInput;
-	};
-	'serviceAccount.create': {
+	'serviceAccounts.create': {
 		/** The [ORN](/openapi/okta-management/guides/roles/#okta-resource-name-orn) of the relevant resource. Use the specific app ORN format (`orn:{partition}:idp:{yourOrgId}:apps:{appType}:{appId}`) to identify an Okta app instance in your org. */
 		containerOrn: string;
 		/** The description of the app service account */
@@ -19917,15 +19820,15 @@ export type OktaOperationInputs = {
 		/** The username that serves as the direct link to your managed app account. Ensure that this value precisely matches the identifier of the target app account. */
 		username: string;
 	};
-	'serviceAccount.delete': {
+	'serviceAccounts.delete': {
 		/** ID of an existing service account */
 		id: string;
 	};
-	'serviceAccount.get': {
+	'serviceAccounts.get': {
 		/** ID of an existing service account */
 		id: string;
 	};
-	'serviceAccount.list': {
+	'serviceAccounts.list': {
 		/** A limit on the number of objects to return */
 		limit?: number;
 		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
@@ -19933,7 +19836,7 @@ export type OktaOperationInputs = {
 		/** Searches for app service accounts where the account name (`name`), username (`username`), app instance label (`containerInstanceName`), or OIN app key name (`containerGlobalName`) contains the given value */
 		match?: string;
 	};
-	'serviceAccount.update': {
+	'serviceAccounts.update': {
 		/** ID of an existing service account */
 		id: string;
 		/** The description of the app service account */
@@ -19945,55 +19848,80 @@ export type OktaOperationInputs = {
 		/** A list of IDs of the Okta users who own the app service account */
 		ownerUserIds?: Array<string>;
 	};
-	'session.get': {
+	'sessions.get': {
 		/** `id` of the session */
 		sessionId: string;
 	};
-	'session.refresh': {
+	'sessions.refresh': {
 		/** `id` of the session */
 		sessionId: string;
 	};
-	'session.revoke': {
+	'sessions.revoke': {
 		/** `id` of the session */
 		sessionId: string;
 	};
-	'subscription.getSubscriptionsNotificationTypeRole': {
-		/** A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). */
-		roleRef: OktaRoleTypeInput | OktaRoleIdInput;
-		notificationType: OktaNotificationTypeInput;
+	'ssf.stream.create': {
+		delivery: OktaStreamConfigurationDeliveryInput;
+		/** The events (mapped by the array of event type URIs) that the receiver wants to receive */
+		events_requested: Array<string>;
+		/** The subject identifier format expected for any SET transmitted. */
+		format?: 'iss_sub';
 	};
-	'subscription.getSubscriptionsNotificationTypeUser': {
-		/** The unique ID of the user */
-		userId: string;
-		notificationType: OktaNotificationTypeInput;
+	'ssf.stream.delete': {
+		/** The ID of the specified SSF Stream configuration */
+		stream_id?: string;
 	};
-	'subscription.listSubscriptionsRole': {
-		/** A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). */
-		roleRef: OktaRoleTypeInput | OktaRoleIdInput;
+	'ssf.stream.list': {
+		/** The ID of the specified SSF stream configuration */
+		stream_id?: string;
 	};
-	'subscription.listSubscriptionsUser': {
-		/** The unique ID of the user */
-		userId: string;
+	'ssf.stream.replace': {
+		/** The audience used in the SET. This value is set as `aud` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		aud?: string | Array<string>;
+		delivery: OktaStreamConfigurationDeliveryInput;
+		/** The events (mapped by the array of event type URIs) that the transmitter actually delivers to the SSF stream. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		events_delivered?: Array<string>;
+		/** The events (mapped by the array of event type URIs) that the receiver wants to receive */
+		events_requested: Array<string>;
+		/** An array of event type URIs that the transmitter supports. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		events_supported?: Array<string>;
+		/** The subject identifier format expected for any SET transmitted. */
+		format?: 'iss_sub';
+		/** The issuer used in security event tokens (SETs). This value is set as `iss` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		iss?: string;
+		/** The minimum amount of time, in seconds, between two verification requests. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		min_verification_interval?: number | null;
+		/** The ID of the SSF stream configuration */
+		stream_id?: string;
 	};
-	'subscription.subscribeByNotificationTypeRole': {
-		/** A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). */
-		roleRef: OktaRoleTypeInput | OktaRoleIdInput;
-		notificationType: OktaNotificationTypeInput;
+	'ssf.stream.update': {
+		/** The audience used in the SET. This value is set as `aud` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		aud?: string | Array<string>;
+		delivery: OktaStreamConfigurationDeliveryInput;
+		/** The events (mapped by the array of event type URIs) that the transmitter actually delivers to the SSF stream. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		events_delivered?: Array<string>;
+		/** The events (mapped by the array of event type URIs) that the receiver wants to receive */
+		events_requested: Array<string>;
+		/** An array of event type URIs that the transmitter supports. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		events_supported?: Array<string>;
+		/** The subject identifier format expected for any SET transmitted. */
+		format?: 'iss_sub';
+		/** The issuer used in security event tokens (SETs). This value is set as `iss` in the claim. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		iss?: string;
+		/** The minimum amount of time, in seconds, between two verification requests. A read-only parameter that is set by the transmitter. If this parameter is included in the request, the value must match the expected value from the transmitter. */
+		min_verification_interval?: number | null;
+		/** The ID of the SSF stream configuration */
+		stream_id?: string;
 	};
-	'subscription.subscribeByNotificationTypeUser': {
-		/** The unique ID of the user */
-		userId: string;
-		notificationType: OktaNotificationTypeInput;
+	'ssf.streamStatus.get': {
+		/** The ID of the specified SSF stream configuration */
+		stream_id: string;
 	};
-	'subscription.unsubscribeByNotificationTypeRole': {
-		/** A reference to an existing role. Standard roles require a `roleType`, while Custom Roles require a `roleId`. See [Standard roles](/openapi/okta-management/guides/roles/#standard-roles). */
-		roleRef: OktaRoleTypeInput | OktaRoleIdInput;
-		notificationType: OktaNotificationTypeInput;
-	};
-	'subscription.unsubscribeByNotificationTypeUser': {
-		/** The unique ID of the user */
-		userId: string;
-		notificationType: OktaNotificationTypeInput;
+	'ssf.streamVerification.verify': {
+		/** An arbitrary string that Okta as a transmitter must echo back to the event receiver in the verification event's payload */
+		state?: string;
+		/** The ID of the SSF stream configuration */
+		stream_id: string;
 	};
 	'systemLog.list': {
 		/** Filters the lower time bound of the log events `published` property for bounded queries or persistence time for polling queries */
@@ -20011,7 +19939,60 @@ export type OktaOperationInputs = {
 		/** The order of the returned events that are sorted by the `published` property */
 		sortOrder?: 'ASCENDING' | 'DESCENDING';
 	};
-	'template.create': {
+	'telephonyProviders.activate': {
+		/** The ID of the custom telephony provider */
+		customTelephonyProviderId: string;
+	};
+	'telephonyProviders.create': {
+		/** The authentication token that's used to authenticate requests to the telephony provider. Your telephony provider gives you this token. */
+		providerAuthToken?: string;
+		/** The types of telephony operations (SMS or Voice) that you use with your telephony provider. `ALL` is the only valid value. It indicates that your provider can handle both SMS messages and voice calls. You're not required to use both types of telephony operations, but your provider can support both. */
+		providerCapability?: 'ALL';
+		/** The name of the telephony provider */
+		providerName?: 'TWILIO' | 'TELESIGN';
+		providerSettings?: OktaCustomTelephonyProviderSettingsInput;
+		/** The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. */
+		providerSid?: string;
+	};
+	'telephonyProviders.deactivate': {
+		/** The ID of the custom telephony provider */
+		customTelephonyProviderId: string;
+	};
+	'telephonyProviders.delete': {
+		/** The ID of the custom telephony provider */
+		customTelephonyProviderId: string;
+	};
+	'telephonyProviders.get': {
+		/** The ID of the custom telephony provider */
+		customTelephonyProviderId: string;
+	};
+	'telephonyProviders.list': Record<string, never>;
+	'telephonyProviders.setAsPrimary': {
+		/** The ID of the custom telephony provider */
+		customTelephonyProviderId: string;
+	};
+	'telephonyProviders.test.send': {
+		/** The ID of the custom telephony provider */
+		customTelephonyProviderId: string;
+		/** The country code for the phone number. Use the [Alpha-2 code from ISO 3166-1](https://www.iso.org/obp/ui/#search) for country codes. */
+		countryCodeIso2?: string;
+		/** The type of test message to send */
+		factor?: 'SMS' | 'CALL';
+		/** The phone number to which the test message or call is sent */
+		phoneNumber?: string;
+	};
+	'telephonyProviders.update': {
+		/** The ID of the custom telephony provider */
+		customTelephonyProviderId: string;
+		/** ID of the custom telephony provider */
+		id?: string;
+		/** The authentication token that's used to authenticate requests to the telephony provider. Your telephony provider gives you this token. */
+		providerAuthToken?: string;
+		providerSettings?: OktaCustomTelephonyProviderSettingsInput;
+		/** The account string identifier (SID) for your telephony provider account. Your telephony provider gives you this SID. */
+		providerSid?: string;
+	};
+	'templates.sms.create': {
 		/** Human-readable name of the Template */
 		name?: string;
 		/** Text of the Template, including any [macros](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Template/) */
@@ -20019,18 +20000,18 @@ export type OktaOperationInputs = {
 		translations?: OktaSmsTemplateTranslationsInput;
 		type?: OktaSmsTemplateTypeInput;
 	};
-	'template.delete': {
+	'templates.sms.delete': {
 		/** `id` of the Template */
 		templateId: string;
 	};
-	'template.get': {
+	'templates.sms.get': {
 		/** `id` of the Template */
 		templateId: string;
 	};
-	'template.list': {
+	'templates.sms.list': {
 		templateType?: OktaSmsTemplateTypeInput;
 	};
-	'template.replace': {
+	'templates.sms.replace': {
 		/** `id` of the Template */
 		templateId: string;
 		/** Human-readable name of the Template */
@@ -20040,7 +20021,7 @@ export type OktaOperationInputs = {
 		translations?: OktaSmsTemplateTranslationsInput;
 		type?: OktaSmsTemplateTypeInput;
 	};
-	'template.update': {
+	'templates.sms.update': {
 		/** `id` of the Template */
 		templateId: string;
 		/** Human-readable name of the Template */
@@ -20050,105 +20031,36 @@ export type OktaOperationInputs = {
 		translations?: OktaSmsTemplateTranslationsInput;
 		type?: OktaSmsTemplateTypeInput;
 	};
-	'themes.deleteBrandThemeBackgroundImage': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The ID of the theme */
-		themeId: string;
-	};
-	'themes.deleteBrandThemeFavicon': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The ID of the theme */
-		themeId: string;
-	};
-	'themes.deleteBrandThemeLogo': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The ID of the theme */
-		themeId: string;
-	};
-	'themes.get': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The ID of the theme */
-		themeId: string;
-	};
-	'themes.list': {
-		/** The ID of the brand */
-		brandId: string;
-	};
-	'themes.replace': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The ID of the theme */
-		themeId: string;
-		emailTemplateTouchPointVariant: OktaEmailTemplateTouchPointVariantInput;
-		endUserDashboardTouchPointVariant: OktaEndUserDashboardTouchPointVariantInput;
-		errorPageTouchPointVariant: OktaErrorPageTouchPointVariantInput;
-		loadingPageTouchPointVariant?: OktaLoadingPageTouchPointVariantInput;
-		/** Primary color contrast hex code */
-		primaryColorContrastHex?: string;
-		/** Primary color hex code */
-		primaryColorHex: string;
-		/** Secondary color contrast hex code */
-		secondaryColorContrastHex?: string;
-		/** Secondary color hex code */
-		secondaryColorHex: string;
-		signInPageTouchPointVariant: OktaSignInPageTouchPointVariantInput;
-		_links?: OktaLinksSelfInput;
-	};
-	'themes.uploadBrandThemeBackgroundImage': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The ID of the theme */
-		themeId: string;
-		file: FileInput;
-	};
-	'themes.uploadBrandThemeFavicon': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The ID of the theme */
-		themeId: string;
-		file: FileInput;
-	};
-	'themes.uploadBrandThemeLogo': {
-		/** The ID of the brand */
-		brandId: string;
-		/** The ID of the theme */
-		themeId: string;
-		file: FileInput;
-	};
-	'threatInsight.get': Record<string, never>;
-	'threatInsight.update': {
+	'threats.configuration.get': Record<string, never>;
+	'threats.configuration.update': {
 		/** Specifies how Okta responds to authentication requests from suspicious IP addresses */
 		action: 'none' | 'audit' | 'block';
 		/** Accepts a list of [Network Zone](/openapi/okta-management/management/networkzone/) IDs. IPs in the excluded network zones aren't logged or blocked. This ensures that traffic from known, trusted IPs isn't accidentally logged or blocked. */
 		excludeZones?: Array<string>;
 		_links?: OktaLinksSelfInput;
 	};
-	'trustedOrigin.activate': {
+	'trustedOrigins.activate': {
 		/** `id` of the trusted origin */
 		trustedOriginId: string;
 	};
-	'trustedOrigin.create': {
+	'trustedOrigins.create': {
 		name?: OktaTrustedOriginNameInput;
 		origin?: OktaTrustedOriginOriginInput;
 		scopes?: OktaTrustedOriginScopesInput;
 	};
-	'trustedOrigin.deactivate': {
+	'trustedOrigins.deactivate': {
 		/** `id` of the trusted origin */
 		trustedOriginId: string;
 	};
-	'trustedOrigin.delete': {
+	'trustedOrigins.delete': {
 		/** `id` of the trusted origin */
 		trustedOriginId: string;
 	};
-	'trustedOrigin.get': {
+	'trustedOrigins.get': {
 		/** `id` of the trusted origin */
 		trustedOriginId: string;
 	};
-	'trustedOrigin.list': {
+	'trustedOrigins.list': {
 		/** A search string that prefix matches against the `name` and `origin` */
 		q?: string;
 		/** [Filter](https://developer.okta.com/docs/api/#filter) trusted origins with a supported expression for a subset of properties. You can filter on the following properties: `name`, `origin`, `status`, and `type` (type of scopes). */
@@ -20158,7 +20070,7 @@ export type OktaOperationInputs = {
 		/** Specifies the number of results */
 		limit?: number;
 	};
-	'trustedOrigin.replace': {
+	'trustedOrigins.replace': {
 		/** `id` of the trusted origin */
 		trustedOriginId: string;
 		/** The ID of the user who created the trusted origin */
@@ -20171,67 +20083,146 @@ export type OktaOperationInputs = {
 		status?: OktaLifecycleStatusInput;
 		_links?: OktaLinksSelfAndLifecycleInput;
 	};
-	'uISchema.create': {
-		uiSchema?: OktaUISchemaObjectInput;
+	'userLockoutSettings.get': Record<string, never>;
+	'userLockoutSettings.replace': {
+		/** Prevents brute-force lockout from unknown devices for the password authenticator. */
+		preventBruteForceLockoutFromUnknownDevices?: boolean;
 	};
-	'uISchema.delete': {
-		/** The unique ID of the UI Schema */
+	'users.activate': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+		/** Sends an activation email to the user if `true` */
+		sendEmail?: boolean;
+	};
+	'users.appLinks.list': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
 		id: string;
 	};
-	'uISchema.get': {
-		/** The unique ID of the UI Schema */
-		id: string;
+	'users.authenticatorEnrollments.delete': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** Unique identifier of an enrollment */
+		enrollmentId: string;
 	};
-	'uISchema.list': Record<string, never>;
-	'uISchema.replace': {
-		/** The unique ID of the UI Schema */
-		id: string;
-		uiSchema?: OktaUISchemaObjectInput;
+	'users.authenticatorEnrollments.get': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** Unique identifier of an enrollment */
+		enrollmentId: string;
+		/** Indicates whether or not the identifier of an authenticator enrollment is disclosed or anonymized. If it's included in the operation query, then the identifier of the authenticator enrollment (the actual phone number, for example) is included in the response. */
+		discloseIdentifiers?: Array<'phone'>;
 	};
-	'userAuthenticatorEnrollments.createAuthenticatorEnrollment': {
+	'users.authenticatorEnrollments.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** Indicates whether or not the identifier of an authenticator enrollment is disclosed or anonymized. If it's included in the operation query, then the identifier of the authenticator enrollment (the actual phone number, for example) is included in the response. */
+		discloseIdentifiers?: Array<'phone'>;
+	};
+	'users.authenticatorEnrollmentsPhone.create': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** Unique identifier of the `phone` authenticator */
 		authenticatorId: string;
 		profile: OktaAuthenticatorProfileInput;
 	};
-	'userAuthenticatorEnrollments.createTacAuthenticatorEnrollment': {
+	'users.authenticatorEnrollmentsTac.create': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** Unique identifier of the TAC authenticator */
 		authenticatorId: string;
 		profile?: OktaAuthenticatorProfileTacRequestInput;
 	};
-	'userAuthenticatorEnrollments.delete': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** Unique identifier of an enrollment */
-		enrollmentId: string;
+	'users.blocks.list': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
 	};
-	'userAuthenticatorEnrollments.get': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** Unique identifier of an enrollment */
-		enrollmentId: string;
-		/** Indicates whether or not the identifier of an authenticator enrollment is disclosed or anonymized. If it's included in the operation query, then the identifier of the authenticator enrollment (the actual phone number, for example) is included in the response. */
-		discloseIdentifiers?: Array<'phone'>;
-	};
-	'userAuthenticatorEnrollments.list': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** Indicates whether or not the identifier of an authenticator enrollment is disclosed or anonymized. If it's included in the operation query, then the identifier of the authenticator enrollment (the actual phone number, for example) is included in the response. */
-		discloseIdentifiers?: Array<'phone'>;
-	};
-	'userClassification.get': {
+	'users.classification.get': {
 		/** ID of an existing Okta user */
 		userId: string;
 	};
-	'userClassification.replace': {
+	'users.classification.replace': {
 		/** ID of an existing Okta user */
 		userId: string;
 		type?: OktaClassificationTypeInput;
 	};
-	'userCred.changePassword': {
+	'users.clients.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+	};
+	'users.clientsGrants.deleteAll': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** `client_id` of the app */
+		clientId: string;
+	};
+	'users.clientsGrants.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** `client_id` of the app */
+		clientId: string;
+		/** Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. */
+		expand?: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination). */
+		after?: string;
+		/** Specifies the number of tokens to return */
+		limit?: number;
+	};
+	'users.clientsTokens.deleteAll': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** `client_id` of the app */
+		clientId: string;
+	};
+	'users.clientsTokens.get': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** `client_id` of the app */
+		clientId: string;
+		/** `id` of Token */
+		tokenId: string;
+		/** Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. */
+		expand?: string;
+	};
+	'users.clientsTokens.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** `client_id` of the app */
+		clientId: string;
+		/** Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. */
+		expand?: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination). */
+		after?: string;
+		/** Specifies the number of tokens to return */
+		limit?: number;
+	};
+	'users.clientsTokens.revoke': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** `client_id` of the app */
+		clientId: string;
+		/** `id` of Token */
+		tokenId: string;
+	};
+	'users.create': {
+		/** Executes an [activation lifecycle](https://developer.okta.com/docs/api/openapi/okta-management/management/userlifecycle/activateuser) operation when creating the user */
+		activate?: boolean;
+		/** Indicates whether to create a user with a specified authentication provider. */
+		provider?: boolean;
+		/** With `activate=true`, if `nextLogin=changePassword`, a user is created, activated, and the password is set to `EXPIRED`. The user must change it the next time they sign in. */
+		nextLogin?: OktaUserNextLoginInput;
+		credentials?: OktaUserCredentialsWritableInput;
+		/** The list of group IDs of groups that the user is added to at the time of creation */
+		groupIds?: Array<string>;
+		profile: OktaUserProfileInput;
+		/** The ID of the realm in which the user is residing. See [Realms](/openapi/okta-management/management/tags/realm). */
+		realmId?: string;
+		/** The ID of the user type. Add this value if you want to create a user with a non-default [User Type](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UserType/). The user type determines which… */
+		type?: {
+			/** The ID of the user type */
+			id?: string;
+		};
+	};
+	'users.credentials.changePassword': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** If true, validates against the password minimum age policy */
@@ -20241,30 +20232,20 @@ export type OktaOperationInputs = {
 		/** When set to `true`, revokes all user sessions, except for the current session */
 		revokeSessions?: boolean;
 	};
-	'userCred.changeRecoveryQuestion': {
+	'users.credentials.changeRecoveryQuestion': {
 		/** ID of an existing Okta user */
 		userId: string;
 		password?: OktaPasswordCredentialInput;
 		provider?: OktaAuthenticationProviderInput;
 		recovery_question?: OktaRecoveryQuestionCredentialInput;
 	};
-	'userCred.expirePassword': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-	};
-	'userCred.expirePasswordWithTempPassword': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-		/** Revokes the user's existing sessions if `true` */
-		revokeSessions?: boolean;
-	};
-	'userCred.forgotPassword': {
+	'users.credentialsForgotPassword.recover': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** Sends a forgot password email to the user if `true` */
 		sendEmail?: boolean;
 	};
-	'userCred.forgotPasswordSetNewPassword': {
+	'users.credentialsForgotPasswordRecoveryQuestion.recover': {
 		/** ID of an existing Okta user */
 		userId: string;
 		sendEmail?: boolean;
@@ -20272,14 +20253,36 @@ export type OktaOperationInputs = {
 		provider?: OktaAuthenticationProviderInput;
 		recovery_question?: OktaRecoveryQuestionCredentialInput;
 	};
-	'userCred.reset': {
+	'users.deactivate': {
 		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
 		id: string;
-		sendEmail: boolean;
-		/** Revokes all user sessions, except for the current session, if set to `true` */
+		/** Sends a deactivation email to the admin if `true` */
+		sendEmail?: boolean;
+		/** Request asynchronous processing */
+		prefer?: 'respond-async';
+	};
+	'users.delete': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+		/** Sends a deactivation email to the admin if `true` */
+		sendEmail?: boolean;
+		prefer?: 'respond-async';
+	};
+	'users.devices.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+	};
+	'users.expirePassword': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+	};
+	'users.expirePasswordWithTempPassword': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+		/** Revokes the user's existing sessions if `true` */
 		revokeSessions?: boolean;
 	};
-	'userFactor.activate': {
+	'users.factors.activate': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** ID of an existing user factor */
@@ -20292,7 +20295,7 @@ export type OktaOperationInputs = {
 		/** Base64-encoded attestation from the Passkey (FIDO2 WebAuthn) authenticator */
 		attestation?: string;
 	};
-	'userFactor.enroll': {
+	'users.factors.enroll': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** If `true`, indicates that you are replacing the currently registered phone number for the specified user. This parameter is ignored if the existing phone number is used by an activated factor. */
@@ -20340,67 +20343,17 @@ export type OktaOperationInputs = {
 		/** ID of an existing Custom TOTP factor profile. To create this, see [Custom TOTP factor](https://help.okta.com/okta_help.htm?id=ext-mfa-totp). */
 		factorProfileId?: string;
 	};
-	'userFactor.getFactor': {
+	'users.factors.get': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** ID of an existing user factor */
 		factorId: string;
 	};
-	'userFactor.getFactorTransactionStatus': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** ID of an existing user factor */
-		factorId: string;
-		/** ID of an existing factor verification transaction */
-		transactionId: string;
-	};
-	'userFactor.getYubikeyOtpTokenById': {
-		/** The YubiKey OTP token ID */
-		tokenId: string;
-	};
-	'userFactor.listFactors': {
+	'users.factors.list': {
 		/** ID of an existing Okta user */
 		userId: string;
 	};
-	'userFactor.listSupportedFactors': {
-		/** ID of an existing Okta user */
-		userId: string;
-	};
-	'userFactor.listSupportedSecurityQuestions': {
-		/** ID of an existing Okta user */
-		userId: string;
-	};
-	'userFactor.listYubikeyOtpTokens': {
-		/** Specifies the pagination cursor for the next page of tokens */
-		after?: string;
-		/** Embeds the [user](/openapi/okta-management/management/tags/user) resource if the YubiKey token is assigned to a user and `expand` is set to `user` */
-		expand?: string;
-		/** The expression used to filter tokens */
-		filter?:
-			| 'profile.email'
-			| 'profile.serial'
-			| 'activated'
-			| 'user.id'
-			| 'created'
-			| 'status'
-			| 'lastVerified';
-		/** Returns tokens in a CSV to download instead of in the response. When you use this query parameter, the `limit` default changes to 1000. */
-		forDownload?: boolean;
-		/** Specifies the number of results per page */
-		limit?: number;
-		/** The value of how the tokens are sorted */
-		sortBy?:
-			| 'profile.email'
-			| 'profile.serial'
-			| 'activated'
-			| 'user.id'
-			| 'created'
-			| 'status'
-			| 'lastVerified';
-		/** Specifies the sort order, either `ASC` or `DESC` */
-		sortOrder?: 'ASC' | 'DESC';
-	};
-	'userFactor.resend': {
+	'users.factors.resend': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** ID of an existing user factor */
@@ -20416,7 +20369,7 @@ export type OktaOperationInputs = {
 		status?: OktaUserFactorStatusInput;
 		_links?: OktaUserFactorLinksInput;
 	};
-	'userFactor.unenroll': {
+	'users.factors.unenroll': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** ID of an existing user factor */
@@ -20424,45 +20377,7 @@ export type OktaOperationInputs = {
 		/** If `true`, removes the phone number as both a recovery method and a factor. This parameter is only used for the `sms` and `call` factors. */
 		removeRecoveryEnrollment?: boolean;
 	};
-	'userFactor.upload': {
-		/** Specifies the pagination cursor for the next page of tokens */
-		after?: string;
-		/** Embeds the [user](/openapi/okta-management/management/tags/user) resource if the YubiKey token is assigned to a user and `expand` is set to `user` */
-		expand?: string;
-		/** The expression used to filter tokens */
-		filter?:
-			| 'profile.email'
-			| 'profile.serial'
-			| 'activated'
-			| 'user.id'
-			| 'created'
-			| 'status'
-			| 'lastVerified';
-		/** Returns tokens in a CSV to download instead of in the response. When you use this query parameter, the `limit` default changes to 1000. */
-		forDownload?: boolean;
-		/** Specifies the number of results per page */
-		limit?: number;
-		/** The value of how the tokens are sorted */
-		sortBy?:
-			| 'profile.email'
-			| 'profile.serial'
-			| 'activated'
-			| 'user.id'
-			| 'created'
-			| 'status'
-			| 'lastVerified';
-		/** Specifies the sort order, either `ASC` or `DESC` */
-		sortOrder?: 'ASC' | 'DESC';
-		/** The unique identifier assigned to each YubiKey device */
-		serialNumber?: string;
-		/** The YubiKey's public ID */
-		publicId?: string;
-		/** The YubiKey's private ID */
-		privateId?: string;
-		/** The cryptographic key used in the AES (Advanced Encryption Standard) algorithm to encrypt and decrypt the YubiKey OTP */
-		aesKey?: string;
-	};
-	'userFactor.verify': {
+	'users.factors.verify': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** ID of an existing user factor */
@@ -20486,17 +20401,33 @@ export type OktaOperationInputs = {
 		/** Base64-encoded authenticator data from the Passkey (FIDO2 WebAuthn) authenticator */
 		authenticatorData?: string;
 	};
-	'userGrant.deleteAllGrantsForUserAndClient': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** `client_id` of the app */
-		clientId: string;
-	};
-	'userGrant.deleteAllUserGrants': {
+	'users.factorsCatalog.list': {
 		/** ID of an existing Okta user */
 		userId: string;
 	};
-	'userGrant.get': {
+	'users.factorsQuestions.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+	};
+	'users.factorsTransactions.get': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** ID of an existing user factor */
+		factorId: string;
+		/** ID of an existing factor verification transaction */
+		transactionId: string;
+	};
+	'users.get': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+		/** An optional parameter to include metadata in the `_embedded` attribute. Valid values: `blocks` or <x-lifecycle class="ea"></x-lifecycle> `classification`. */
+		expand?: string;
+	};
+	'users.grants.deleteAll': {
+		/** ID of an existing Okta user */
+		userId: string;
+	};
+	'users.grants.get': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** Grant ID */
@@ -20504,19 +20435,7 @@ export type OktaOperationInputs = {
 		/** Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. */
 		expand?: string;
 	};
-	'userGrant.listGrantsForUserAndClient': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** `client_id` of the app */
-		clientId: string;
-		/** Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. */
-		expand?: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination). */
-		after?: string;
-		/** Specifies the number of tokens to return */
-		limit?: number;
-	};
-	'userGrant.listUserGrants': {
+	'users.grants.list': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** The scope ID to filter on */
@@ -20528,49 +20447,21 @@ export type OktaOperationInputs = {
 		/** Specifies the number of grants to return */
 		limit?: number;
 	};
-	'userGrant.revoke': {
+	'users.grants.revoke': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** Grant ID */
 		grantId: string;
 	};
-	'userLifecycle.activate': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-		/** Sends an activation email to the user if `true` */
-		sendEmail?: boolean;
-	};
-	'userLifecycle.deactivate': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-		/** Sends a deactivation email to the admin if `true` */
-		sendEmail?: boolean;
-		/** Request asynchronous processing */
-		prefer?: 'respond-async';
-	};
-	'userLifecycle.reactivate': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-		/** Sends an activation email to the user if `true` */
-		sendEmail?: boolean;
-	};
-	'userLifecycle.reset': {
+	'users.groups.list': {
 		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
 		id: string;
 	};
-	'userLifecycle.suspend': {
+	'users.idps.list': {
 		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
 		id: string;
 	};
-	'userLifecycle.unlock': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-	};
-	'userLifecycle.unsuspend': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-	};
-	'userLinkedObject.assign': {
+	'users.linkedObjects.assign': {
 		/** If for the `self` link, this is the ID of the user for whom you want to get the primary user ID. If for the `associated` relation, this is the user ID or login value of the user assigned the associated relationship. This can be `me` to represent the current session user. */
 		userIdOrLogin: string;
 		/** Name of the `primary` relationship being assigned */
@@ -20578,157 +20469,17 @@ export type OktaOperationInputs = {
 		/** User ID to be assigned to the `primary` relationship for the `associated` user */
 		primaryUserId: string;
 	};
-	'userLinkedObject.delete': {
+	'users.linkedObjects.delete': {
 		/** If for the `self` link, this is the ID of the user for whom you want to get the primary user ID. If for the `associated` relation, this is the user ID or login value of the user assigned the associated relationship. This can be `me` to represent the current session user. */
 		userIdOrLogin: string;
 		/** Name of the `primary` or `associated` relationship being queried */
 		relationshipName: string;
 	};
-	'userLinkedObject.list': {
+	'users.linkedObjects.list': {
 		/** If for the `self` link, this is the ID of the user for whom you want to get the primary user ID. If for the `associated` relation, this is the user ID or login value of the user assigned the associated relationship. This can be `me` to represent the current session user. */
 		userIdOrLogin: string;
 		/** Name of the `primary` or `associated` relationship being queried */
 		relationshipName: string;
-	};
-	'userOAuth.deleteAll': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** `client_id` of the app */
-		clientId: string;
-	};
-	'userOAuth.get': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** `client_id` of the app */
-		clientId: string;
-		/** `id` of Token */
-		tokenId: string;
-		/** Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. */
-		expand?: string;
-	};
-	'userOAuth.list': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** `client_id` of the app */
-		clientId: string;
-		/** Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. */
-		expand?: string;
-		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination). */
-		after?: string;
-		/** Specifies the number of tokens to return */
-		limit?: number;
-	};
-	'userOAuth.revoke': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** `client_id` of the app */
-		clientId: string;
-		/** `id` of Token */
-		tokenId: string;
-	};
-	'userResources.listAppLinks': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-	};
-	'userResources.listUserClients': {
-		/** ID of an existing Okta user */
-		userId: string;
-	};
-	'userResources.listUserDevices': {
-		/** ID of an existing Okta user */
-		userId: string;
-	};
-	'userResources.listUserGroups': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-	};
-	'userRisk.get': {
-		/** ID of an existing Okta user */
-		userId: string;
-	};
-	'userRisk.upsert': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** The risk level associated with the user */
-		riskLevel: 'HIGH' | 'MEDIUM' | 'LOW';
-		/** The reason for the risk change. If not provided, the reason defaults to `override.by.admin`. Only alphanumeric characters, spaces, hyphens, commas, and periods are allowed. */
-		riskReason?: string;
-	};
-	'userSessions.deleteAll': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** Revokes issued OpenID Connect and OAuth refresh and access tokens */
-		oauthTokens?: boolean;
-		/** Clears the user's remembered factors for all devices. > **Note:** This parameter defaults to false in Classic Engine. */
-		forgetDevices?: boolean;
-	};
-	'userType.create': {
-		/** The human-readable description of the user type */
-		description?: string;
-		/** The human-readable name of the user type */
-		displayName: string;
-		/** The name of the user type. The name must start with A-Z or a-z and contain only A-Z, a-z, 0-9, or underscore (_) characters. This value becomes read-only after creation and can't be updated. */
-		name: string;
-		_links?: OktaUserTypeLinksInput;
-	};
-	'userType.delete': {
-		/** The unique key for the user type */
-		typeId: string;
-	};
-	'userType.get': {
-		/** The unique key for the user type */
-		typeId: string;
-	};
-	'userType.list': Record<string, never>;
-	'userType.replace': {
-		/** The unique key for the user type */
-		typeId: string;
-		/** The human-readable description of the user type */
-		description: string;
-		/** The human-readable name of the user type */
-		displayName: string;
-		/** The name of the existing type */
-		name: string;
-	};
-	'userType.update': {
-		/** The unique key for the user type */
-		typeId: string;
-		/** The updated human-readable description of the user type */
-		description?: string;
-		/** The updated human-readable display name for the user type */
-		displayName?: string;
-	};
-	'users.create': {
-		/** Executes an [activation lifecycle](https://developer.okta.com/docs/api/openapi/okta-management/management/userlifecycle/activateuser) operation when creating the user */
-		activate?: boolean;
-		/** Indicates whether to create a user with a specified authentication provider. */
-		provider?: boolean;
-		/** With `activate=true`, if `nextLogin=changePassword`, a user is created, activated, and the password is set to `EXPIRED`. The user must change it the next time they sign in. */
-		nextLogin?: OktaUserNextLoginInput;
-		credentials?: OktaUserCredentialsWritableInput;
-		/** The list of group IDs of groups that the user is added to at the time of creation */
-		groupIds?: Array<string>;
-		profile: OktaUserProfileInput;
-		/** The ID of the realm in which the user is residing. See [Realms](/openapi/okta-management/management/tags/realm). */
-		realmId?: string;
-		/** The ID of the user type. Add this value if you want to create a user with a non-default [User Type](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UserType/). The user type determines which… */
-		type?: {
-			/** The ID of the user type */
-			id?: string;
-		};
-	};
-	'users.delete': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-		/** Sends a deactivation email to the admin if `true` */
-		sendEmail?: boolean;
-		prefer?: 'respond-async';
-	};
-	'users.get': {
-		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
-		id: string;
-		/** An optional parameter to include metadata in the `_embedded` attribute. Valid values: `blocks` or <x-lifecycle class="ea"></x-lifecycle> `classification`. */
-		expand?: string;
 	};
 	'users.list': {
 		/** Searches for users with a supported filtering expression for most properties. Okta recommends this query parameter because it provides the largest range of search options and optimal performance. > **Note:** Using an overly complex or long search query can result in an error. This operation… */
@@ -20750,9 +20501,11 @@ export type OktaOperationInputs = {
 		/** <x-lifecycle-container><x-lifecycle class="ea"></x-lifecycle></x-lifecycle-container>A parameter to include metadata in the `_embedded` property. Supported value: `classification`. */
 		expand?: string;
 	};
-	'users.listUserBlocks': {
+	'users.reactivate': {
 		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
 		id: string;
+		/** Sends an activation email to the user if `true` */
+		sendEmail?: boolean;
 	};
 	'users.replace': {
 		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
@@ -20771,6 +20524,223 @@ export type OktaOperationInputs = {
 			id?: string;
 		};
 	};
+	'users.resetFactors': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+	};
+	'users.resetPassword': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+		sendEmail: boolean;
+		/** Revokes all user sessions, except for the current session, if set to `true` */
+		revokeSessions?: boolean;
+	};
+	'users.risk.get': {
+		/** ID of an existing Okta user */
+		userId: string;
+	};
+	'users.risk.upsert': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The risk level associated with the user */
+		riskLevel: 'HIGH' | 'MEDIUM' | 'LOW';
+		/** The reason for the risk change. If not provided, the reason defaults to `override.by.admin`. Only alphanumeric characters, spaces, hyphens, commas, and periods are allowed. */
+		riskReason?: string;
+	};
+	'users.roleGovernanceGrants.get': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Grant ID */
+		grantId: string;
+	};
+	'users.roleGovernanceGrants.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+	};
+	'users.roles.assign': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** Setting this to `true` grants the user third-party admin status */
+		disableNotifications?: boolean;
+		/** Specify a [standard admin role](/openapi/okta-management/guides/roles/#standard-roles), an [IAM-based standard role](/openapi/okta-management/guides/roles/#iam-based-standard-roles), or `CUSTOM` for a custom role type: */
+		type:
+			| 'ACCESS_CERTIFICATIONS_ADMIN'
+			| 'ACCESS_REQUESTS_ADMIN'
+			| 'API_ACCESS_MANAGEMENT_ADMIN'
+			| 'APP_ADMIN'
+			| 'GROUP_MEMBERSHIP_ADMIN'
+			| 'HELP_DESK_ADMIN'
+			| 'ORG_ADMIN'
+			| 'READ_ONLY_ADMIN'
+			| 'REPORT_ADMIN'
+			| 'SUPER_ADMIN'
+			| 'USER_ADMIN'
+			| 'WORKFLOWS_ADMIN'
+			| 'CUSTOM';
+		/** Resource set ID */
+		'resource-set'?: string;
+		/** Custom role ID */
+		role?: string;
+	};
+	'users.roles.get': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+	};
+	'users.roles.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** An optional parameter used to return targets configured for the standard role assignment in the `embedded` property. Supported values: `targets/groups` or `targets/catalog/apps` */
+		expand?: string;
+	};
+	'users.roles.unassign': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+	};
+	'users.rolesGovernanceResources.get': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Grant ID */
+		grantId: string;
+	};
+	'users.rolesTargets.get': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role or Base32 encoded `id` of the role name */
+		roleIdOrEncodedRoleId: string;
+		/** Specifies the assignment type of the user */
+		assignmentType?: 'USER' | 'GROUP';
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+	};
+	'users.rolesTargetsCatalogApps.assign': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+	};
+	'users.rolesTargetsCatalogApps.assignAll': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+	};
+	'users.rolesTargetsCatalogApps.assignInstance': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+		/** Application ID */
+		appId: string;
+	};
+	'users.rolesTargetsCatalogApps.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+	};
+	'users.rolesTargetsCatalogApps.unassign': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+	};
+	'users.rolesTargetsCatalogApps.unassignInstance': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** Name of the app definition (the OIN catalog app key name) */
+		appName: string;
+		/** Application ID */
+		appId: string;
+	};
+	'users.rolesTargetsGroups.assign': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The `id` of the group */
+		groupId: string;
+	};
+	'users.rolesTargetsGroups.list': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). */
+		after?: string;
+		/** A limit on the number of objects to return */
+		limit?: number;
+	};
+	'users.rolesTargetsGroups.unassign': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** The `id` of the role assignment */
+		roleAssignmentId: string;
+		/** The `id` of the group */
+		groupId: string;
+	};
+	'users.sessions.deleteAll': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** Revokes issued OpenID Connect and OAuth refresh and access tokens */
+		oauthTokens?: boolean;
+		/** Clears the user's remembered factors for all devices. > **Note:** This parameter defaults to false in Classic Engine. */
+		forgetDevices?: boolean;
+	};
+	'users.subscriptions.get': {
+		/** The unique ID of the user */
+		userId: string;
+		notificationType: OktaNotificationTypeInput;
+	};
+	'users.subscriptions.list': {
+		/** The unique ID of the user */
+		userId: string;
+	};
+	'users.subscriptions.subscribe': {
+		/** The unique ID of the user */
+		userId: string;
+		notificationType: OktaNotificationTypeInput;
+	};
+	'users.subscriptions.unsubscribe': {
+		/** The unique ID of the user */
+		userId: string;
+		notificationType: OktaNotificationTypeInput;
+	};
+	'users.suspend': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+	};
+	'users.unlock': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+	};
+	'users.unsuspend': {
+		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
+		id: string;
+	};
 	'users.update': {
 		/** An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user */
 		id: string;
@@ -20788,7 +20758,7 @@ export type OktaOperationInputs = {
 			id?: string;
 		};
 	};
-	'webAuthnPreregistration.activate': {
+	'webauthnPreregistrations.activate': {
 		/** List of credential responses from the fulfillment provider */
 		credResponses?: Array<OktaWebAuthnCredResponseInput>;
 		/** Name of the fulfillment provider for the WebAuthn preregistration factor */
@@ -20804,19 +20774,13 @@ export type OktaOperationInputs = {
 		/** List of usable signing keys from Yubico (in JSON Web Key Sets (JWKS) format). The signing keys are used to verify the JSON Web Signature (JWS) inside the JWE. */
 		yubicoSigningJwks?: Array<OktaECKeyJWKInput>;
 	};
-	'webAuthnPreregistration.assign': {
+	'webauthnPreregistrations.delete': {
 		/** ID of an existing Okta user */
 		userId: string;
 		/** ID for a WebAuthn preregistration factor in Okta */
 		authenticatorEnrollmentId: string;
 	};
-	'webAuthnPreregistration.delete': {
-		/** ID of an existing Okta user */
-		userId: string;
-		/** ID for a WebAuthn preregistration factor in Okta */
-		authenticatorEnrollmentId: string;
-	};
-	'webAuthnPreregistration.enroll': {
+	'webauthnPreregistrations.enroll': {
 		/** List of relying party hostnames to register on the YubiKey */
 		enrollmentRpIds?: Array<string>;
 		/** Name of the fulfillment provider for the WebAuthn preregistration factor */
@@ -20826,18 +20790,17 @@ export type OktaOperationInputs = {
 		/** Transport public key in JWK (JSON Web Key) format used to encrypt fulfillment requests to Yubico */
 		yubicoTransportKeyJWK?: OktaECKeyJWKInput;
 	};
-	'webAuthnPreregistration.generate': {
-		fulfillmentData?: OktaFulfillmentDataInput;
-		/** Name of the fulfillment provider for the WebAuthn preregistration factor */
-		fulfillmentProvider?: 'yubico';
-		/** ID of an existing Okta user */
-		userId?: string;
-	};
-	'webAuthnPreregistration.list': {
+	'webauthnPreregistrations.list': {
 		/** ID of an existing Okta user */
 		userId: string;
 	};
-	'webAuthnPreregistration.send': {
+	'webauthnPreregistrations.markError': {
+		/** ID of an existing Okta user */
+		userId: string;
+		/** ID for a WebAuthn preregistration factor in Okta */
+		authenticatorEnrollmentId: string;
+	};
+	'webauthnPreregistrations.sendPin': {
 		/** ID for a WebAuthn preregistration factor in Okta */
 		authenticatorEnrollmentId?: string;
 		/** Name of the fulfillment provider for the WebAuthn preregistration factor */
@@ -20845,204 +20808,93 @@ export type OktaOperationInputs = {
 		/** ID of an existing Okta user */
 		userId?: string;
 	};
+	'webauthnPreregistrations.startFulfillment': {
+		fulfillmentData?: OktaFulfillmentDataInput;
+		/** Name of the fulfillment provider for the WebAuthn preregistration factor */
+		fulfillmentProvider?: 'yubico';
+		/** ID of an existing Okta user */
+		userId?: string;
+	};
+	'wellKnown.appAuthenticatorConfiguration.get': {
+		/** Filters app authenticator configurations by `oauthClientId` */
+		oauthClientId: string;
+	};
+	'wellKnown.appleAppSiteAssociation.get': Record<string, never>;
+	'wellKnown.assetlinksJson.get': Record<string, never>;
+	'wellKnown.oktaOrganization.get': Record<string, never>;
+	'wellKnown.ssfConfiguration.get': Record<string, never>;
+	'wellKnown.webauthn.get': Record<string, never>;
 };
 
 export type OktaOperationOutputs = {
-	'agentPools.activate': OktaAgentPoolUpdate;
-	'agentPools.create': OktaAgentPoolUpdate;
-	'agentPools.deactivate': OktaAgentPoolUpdate;
-	'agentPools.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'agentPools.getAgentPoolsUpdateInstance': OktaAgentPoolUpdate;
-	'agentPools.getAgentPoolsUpdateSettings': OktaAgentPoolUpdateSettingResponse;
-	'agentPools.listAgentPools': {
+	'agentPools.list': {
 		/** This page of results. */
 		items: Array<OktaAgentPool>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'agentPools.listAgentPoolsUpdates': Array<OktaAgentPoolUpdate>;
-	'agentPools.pause': OktaAgentPoolUpdate;
-	'agentPools.resume': OktaAgentPoolUpdate;
-	'agentPools.retry': OktaAgentPoolUpdate;
-	'agentPools.stop': OktaAgentPoolUpdate;
-	'agentPools.updateAgentPoolsUpdate': OktaAgentPoolUpdate;
-	'agentPools.updateAgentPoolsUpdateSettings': OktaAgentPoolUpdateSettingResponse;
-	'apiServiceIntegrations.activate': OktaAPIServiceIntegrationInstanceSecret;
-	'apiServiceIntegrations.createApiServiceIntegrationInstance': OktaPostAPIServiceIntegrationInstance;
-	'apiServiceIntegrations.createApiServiceIntegrationInstanceSecret': OktaAPIServiceIntegrationInstanceSecret;
-	'apiServiceIntegrations.deactivate': OktaAPIServiceIntegrationInstanceSecret;
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstance': {
+	'agentPools.updates.activate': OktaAgentPoolUpdate;
+	'agentPools.updates.create': OktaAgentPoolUpdate;
+	'agentPools.updates.deactivate': OktaAgentPoolUpdate;
+	'agentPools.updates.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstanceSecret': {
+	'agentPools.updates.get': OktaAgentPoolUpdate;
+	'agentPools.updates.list': Array<OktaAgentPoolUpdate>;
+	'agentPools.updates.pause': OktaAgentPoolUpdate;
+	'agentPools.updates.resume': OktaAgentPoolUpdate;
+	'agentPools.updates.retry': OktaAgentPoolUpdate;
+	'agentPools.updates.stop': OktaAgentPoolUpdate;
+	'agentPools.updates.update': OktaAgentPoolUpdate;
+	'agentPools.updatesSettings.get': OktaAgentPoolUpdateSettingResponse;
+	'agentPools.updatesSettings.update': OktaAgentPoolUpdateSettingResponse;
+	'apiServiceIntegrations.create': OktaPostAPIServiceIntegrationInstance;
+	'apiServiceIntegrations.credentialsSecrets.activate': OktaAPIServiceIntegrationInstanceSecret;
+	'apiServiceIntegrations.credentialsSecrets.create': OktaAPIServiceIntegrationInstanceSecret;
+	'apiServiceIntegrations.credentialsSecrets.deactivate': OktaAPIServiceIntegrationInstanceSecret;
+	'apiServiceIntegrations.credentialsSecrets.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'apiServiceIntegrations.credentialsSecrets.list': Array<OktaAPIServiceIntegrationInstanceSecret>;
+	'apiServiceIntegrations.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
 	'apiServiceIntegrations.get': OktaAPIServiceIntegrationInstance;
-	'apiServiceIntegrations.listApiServiceIntegrationInstanceSecrets': Array<OktaAPIServiceIntegrationInstanceSecret>;
-	'apiServiceIntegrations.listApiServiceIntegrationInstances': {
+	'apiServiceIntegrations.list': {
 		/** This page of results. */
 		items: Array<OktaAPIServiceIntegrationInstance>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'apiTokens.get': OktaApiToken;
-	'apiTokens.list': Array<OktaApiToken>;
-	'apiTokens.revokeApiToken': {
+	'apiTokens.current.revoke': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'apiTokens.revokeCurrentApiToken': {
+	'apiTokens.get': OktaApiToken;
+	'apiTokens.list': Array<OktaApiToken>;
+	'apiTokens.revoke': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
 	'apiTokens.upsert': OktaApiToken;
-	'applicationConnections.activate': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationConnections.deactivate': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationConnections.getDefaultProvisioningConnectionForApplication': OktaProvisioningConnectionResponse;
-	'applicationConnections.getUserProvisioningConnectionJWKS': OktaAppConnectionUserProvisionJWKResponse;
-	'applicationConnections.update': OktaProvisioningConnectionResponse;
-	'applicationConnections.verify': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationFeatures.get':
-		| OktaUserProvisioningApplicationFeature
-		| OktaInboundProvisioningApplicationFeature;
-	'applicationFeatures.list': Array<
-		| OktaUserProvisioningApplicationFeature
-		| OktaInboundProvisioningApplicationFeature
-	>;
-	'applicationFeatures.update':
-		| OktaUserProvisioningApplicationFeature
-		| OktaInboundProvisioningApplicationFeature;
-	'applicationGrants.get': OktaOAuth2ScopeConsentGrant;
-	'applicationGrants.grant': OktaOAuth2ScopeConsentGrant;
-	'applicationGrants.list': Array<OktaOAuth2ScopeConsentGrant>;
-	'applicationGrants.revoke': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationGroups.assign': OktaApplicationGroupAssignment;
-	'applicationGroups.get': OktaApplicationGroupAssignment;
-	'applicationGroups.list': {
-		/** This page of results. */
-		items: Array<OktaApplicationGroupAssignment>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'applicationGroups.unassign': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationGroups.update': OktaApplicationGroupAssignment;
-	'applicationInterclientTrustMappings.create': OktaInterclientTrustMapping;
-	'applicationInterclientTrustMappings.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationInterclientTrustMappings.listInterclientAllowedApplications': Array<string>;
-	'applicationInterclientTrustMappings.listInterclientTargetApplications': Array<string>;
-	'applicationLogos.upload': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationPolicies.assign': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationSSO.preview': FileOutput;
-	'applicationSSOCredentialKey.clone': OktaJsonWebKey;
-	'applicationSSOCredentialKey.generateApplicationKey': OktaJsonWebKey;
-	'applicationSSOCredentialKey.generateCsrForApplication': OktaCsr;
-	'applicationSSOCredentialKey.getApplicationKey': OktaJsonWebKey;
-	'applicationSSOCredentialKey.getCsrForApplication': OktaCsr;
-	'applicationSSOCredentialKey.listApplicationKeys': Array<OktaJsonWebKey>;
-	'applicationSSOCredentialKey.listCsrsForApplication': Array<OktaCsr>;
-	'applicationSSOCredentialKey.publish': OktaJsonWebKey;
-	'applicationSSOCredentialKey.revoke': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationSSOFederatedClaims.create': OktaFederatedClaim;
-	'applicationSSOFederatedClaims.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationSSOFederatedClaims.get': OktaFederatedClaimRequestBody;
-	'applicationSSOFederatedClaims.list': Array<OktaFederatedClaim>;
-	'applicationSSOFederatedClaims.replace': OktaFederatedClaim;
-	'applicationSSOPublicKeys.activateOAuth2ClientJsonWebKey':
-		| OktaOAuth2ClientJsonSigningKeyResponse
-		| OktaOAuth2ClientJsonEncryptionKeyResponse;
-	'applicationSSOPublicKeys.activateOAuth2ClientSecret': OktaOAuth2ClientSecret;
-	'applicationSSOPublicKeys.add':
-		| OktaOAuth2ClientJsonSigningKeyResponse
-		| OktaOAuth2ClientJsonEncryptionKeyResponse;
-	'applicationSSOPublicKeys.create': OktaOAuth2ClientSecret;
-	'applicationSSOPublicKeys.deactivateOAuth2ClientJsonWebKey':
-		| OktaOAuth2ClientJsonWebKeyRsaResponse
-		| OktaOAuth2ClientJsonWebKeyECResponse;
-	'applicationSSOPublicKeys.deactivateOAuth2ClientSecret': OktaOAuth2ClientSecret;
-	'applicationSSOPublicKeys.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationSSOPublicKeys.deletejwk': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationSSOPublicKeys.getJwk':
-		| OktaOAuth2ClientJsonSigningKeyResponse
-		| OktaOAuth2ClientJsonEncryptionKeyResponse;
-	'applicationSSOPublicKeys.getOAuth2ClientSecret': OktaOAuth2ClientSecret;
-	'applicationSSOPublicKeys.listJwk': Array<
-		| OktaOAuth2ClientJsonSigningKeyResponse
-		| OktaOAuth2ClientJsonEncryptionKeyResponse
-	>;
-	'applicationSSOPublicKeys.listOAuth2ClientSecrets': Array<OktaOAuth2ClientSecret>;
-	'applicationTokens.deleteAll': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationTokens.get': OktaOAuth2RefreshToken;
-	'applicationTokens.list': {
-		/** This page of results. */
-		items: Array<OktaOAuth2RefreshToken>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'applicationTokens.revoke': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationUsers.assign': OktaAppUser;
-	'applicationUsers.get': OktaAppUser;
-	'applicationUsers.list': {
-		/** This page of results. */
-		items: Array<OktaAppUser>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'applicationUsers.unassign': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'applicationUsers.update': OktaAppUser;
 	'applications.activate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
+	'applications.connectionsDefault.activate': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.connectionsDefault.deactivate': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.connectionsDefault.get': OktaProvisioningConnectionResponse;
+	'applications.connectionsDefault.update': OktaProvisioningConnectionResponse;
+	'applications.connectionsDefaultJwks.get': OktaAppConnectionUserProvisionJWKResponse;
 	'applications.create':
 		| OktaAutoLoginApplication
 		| OktaBasicAuthApplication
@@ -21053,6 +20905,47 @@ export type OktaOperationOutputs = {
 		| OktaSamlApplication
 		| OktaSecurePasswordStoreApplication
 		| OktaWsFederationApplication;
+	'applications.credentialsCsrs.generate': OktaCsr;
+	'applications.credentialsCsrs.get': OktaCsr;
+	'applications.credentialsCsrs.list': Array<OktaCsr>;
+	'applications.credentialsCsrs.publish': OktaJsonWebKey;
+	'applications.credentialsCsrs.revoke': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.credentialsJwks.activate':
+		| OktaOAuth2ClientJsonSigningKeyResponse
+		| OktaOAuth2ClientJsonEncryptionKeyResponse;
+	'applications.credentialsJwks.create':
+		| OktaOAuth2ClientJsonSigningKeyResponse
+		| OktaOAuth2ClientJsonEncryptionKeyResponse;
+	'applications.credentialsJwks.deactivate':
+		| OktaOAuth2ClientJsonWebKeyRsaResponse
+		| OktaOAuth2ClientJsonWebKeyECResponse;
+	'applications.credentialsJwks.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.credentialsJwks.get':
+		| OktaOAuth2ClientJsonSigningKeyResponse
+		| OktaOAuth2ClientJsonEncryptionKeyResponse;
+	'applications.credentialsJwks.list': Array<
+		| OktaOAuth2ClientJsonSigningKeyResponse
+		| OktaOAuth2ClientJsonEncryptionKeyResponse
+	>;
+	'applications.credentialsKeys.clone': OktaJsonWebKey;
+	'applications.credentialsKeys.generate': OktaJsonWebKey;
+	'applications.credentialsKeys.get': OktaJsonWebKey;
+	'applications.credentialsKeys.list': Array<OktaJsonWebKey>;
+	'applications.credentialsSecrets.activate': OktaOAuth2ClientSecret;
+	'applications.credentialsSecrets.create': OktaOAuth2ClientSecret;
+	'applications.credentialsSecrets.deactivate': OktaOAuth2ClientSecret;
+	'applications.credentialsSecrets.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.credentialsSecrets.reveal': OktaOAuth2ClientSecret;
+	'applications.credentialsSecrets.revealAll': Array<OktaOAuth2ClientSecret>;
 	'applications.deactivate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
@@ -21061,6 +20954,24 @@ export type OktaOperationOutputs = {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
+	'applications.features.get':
+		| OktaUserProvisioningApplicationFeature
+		| OktaInboundProvisioningApplicationFeature;
+	'applications.features.list': Array<
+		| OktaUserProvisioningApplicationFeature
+		| OktaInboundProvisioningApplicationFeature
+	>;
+	'applications.features.update':
+		| OktaUserProvisioningApplicationFeature
+		| OktaInboundProvisioningApplicationFeature;
+	'applications.federatedClaims.create': OktaFederatedClaim;
+	'applications.federatedClaims.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.federatedClaims.get': OktaFederatedClaimRequestBody;
+	'applications.federatedClaims.list': Array<OktaFederatedClaim>;
+	'applications.federatedClaims.replace': OktaFederatedClaim;
 	'applications.get':
 		| OktaAutoLoginApplication
 		| OktaBasicAuthApplication
@@ -21071,6 +20982,46 @@ export type OktaOperationOutputs = {
 		| OktaSamlApplication
 		| OktaSecurePasswordStoreApplication
 		| OktaWsFederationApplication;
+	'applications.grants.get': OktaOAuth2ScopeConsentGrant;
+	'applications.grants.grant': OktaOAuth2ScopeConsentGrant;
+	'applications.grants.list': Array<OktaOAuth2ScopeConsentGrant>;
+	'applications.grants.revoke': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.groupPushMappings.create': OktaGroupPushMapping;
+	'applications.groupPushMappings.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.groupPushMappings.get': OktaGroupPushMapping;
+	'applications.groupPushMappings.list': {
+		/** This page of results. */
+		items: Array<OktaGroupPushMapping>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'applications.groupPushMappings.update': OktaGroupPushMapping;
+	'applications.groups.assign': OktaApplicationGroupAssignment;
+	'applications.groups.get': OktaApplicationGroupAssignment;
+	'applications.groups.list': {
+		/** This page of results. */
+		items: Array<OktaApplicationGroupAssignment>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'applications.groups.unassign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.groups.update': OktaApplicationGroupAssignment;
+	'applications.interclientAllowedApps.create': OktaInterclientTrustMapping;
+	'applications.interclientAllowedApps.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.interclientAllowedApps.list': Array<string>;
+	'applications.interclientTargetApps.list': Array<string>;
 	'applications.list': {
 		/** This page of results. */
 		items: Array<
@@ -21087,6 +21038,18 @@ export type OktaOperationOutputs = {
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
+	'applications.logo.upload': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.oauth2Callback.verify': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.policies.assign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
 	'applications.replace':
 		| OktaAutoLoginApplication
 		| OktaBasicAuthApplication
@@ -21097,67 +21060,51 @@ export type OktaOperationOutputs = {
 		| OktaSamlApplication
 		| OktaSecurePasswordStoreApplication
 		| OktaWsFederationApplication;
-	'associatedDomainCustomizations.getAllWellKnownURIs': OktaWellKnownURIsRoot;
-	'associatedDomainCustomizations.getAppleAppSiteAssociationWellKnownURI': OktaPublicAppleAppSiteWellKnownURI;
-	'associatedDomainCustomizations.getAssetLinksWellKnownURI': OktaPublicAssetLinksWellKnownURI;
-	'associatedDomainCustomizations.getBrandWellKnownURI': OktaWellKnownURIObjectResponse;
-	'associatedDomainCustomizations.getRootBrandWellKnownURI': OktaWellKnownURIObjectResponse;
-	'associatedDomainCustomizations.getWebAuthnWellKnownURI': OktaPublicWebauthnSiteWellKnownURI;
-	'associatedDomainCustomizations.replace': OktaWellKnownURIObjectResponse;
-	'attackProtection.getAuthenticatorSettings': OktaAttackProtectionAuthenticatorSettings;
-	'attackProtection.getUserLockoutSettings': OktaUserLockoutSettings;
-	'attackProtection.replaceAuthenticatorSettings': OktaAttackProtectionAuthenticatorSettings;
-	'attackProtection.replaceUserLockoutSettings': OktaUserLockoutSettings;
-	'authenticator.activateAuthenticator': OktaAuthenticatorBase;
-	'authenticator.activateAuthenticatorMethod':
-		| OktaAuthenticatorMethodSimple
-		| OktaAuthenticatorMethodPush
-		| OktaAuthenticatorMethodSignedNonce
-		| OktaAuthenticatorMethodTotp
-		| OktaAuthenticatorMethodOtp
-		| OktaAuthenticatorMethodWebAuthn
-		| OktaAuthenticatorMethodWithVerifiableProperties
-		| OktaAuthenticatorMethodTac;
-	'authenticator.createAuthenticator': OktaAuthenticatorBase;
-	'authenticator.createCustomAAGUID': OktaCustomAAGUIDResponseObject;
-	'authenticator.deactivateAuthenticator': OktaAuthenticatorBase;
-	'authenticator.deactivateAuthenticatorMethod':
-		| OktaAuthenticatorMethodSimple
-		| OktaAuthenticatorMethodPush
-		| OktaAuthenticatorMethodSignedNonce
-		| OktaAuthenticatorMethodTotp
-		| OktaAuthenticatorMethodOtp
-		| OktaAuthenticatorMethodWebAuthn
-		| OktaAuthenticatorMethodWithVerifiableProperties
-		| OktaAuthenticatorMethodTac;
-	'authenticator.delete': {
+	'applications.ssoSamlMetadata.get': FileOutput;
+	'applications.tokens.deleteAll': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authenticator.getAuthenticator': OktaAuthenticatorBase;
-	'authenticator.getAuthenticatorMethod':
-		| OktaAuthenticatorMethodSimple
-		| OktaAuthenticatorMethodPush
-		| OktaAuthenticatorMethodSignedNonce
-		| OktaAuthenticatorMethodTotp
-		| OktaAuthenticatorMethodOtp
-		| OktaAuthenticatorMethodWebAuthn
-		| OktaAuthenticatorMethodWithVerifiableProperties
-		| OktaAuthenticatorMethodTac;
-	'authenticator.getCustomAAGUID': OktaCustomAAGUIDResponseObject;
-	'authenticator.getWellKnownAppAuthenticatorConfiguration': Array<OktaWellKnownAppAuthenticatorConfiguration>;
-	'authenticator.listAllCustomAAGUIDs': OktaAllCustomAAGUIDResponseObject;
-	'authenticator.listAuthenticatorMethods': Array<
-		| OktaAuthenticatorMethodSimple
-		| OktaAuthenticatorMethodPush
-		| OktaAuthenticatorMethodSignedNonce
-		| OktaAuthenticatorMethodTotp
-		| OktaAuthenticatorMethodOtp
-		| OktaAuthenticatorMethodWebAuthn
-		| OktaAuthenticatorMethodWithVerifiableProperties
-		| OktaAuthenticatorMethodTac
-	>;
-	'authenticator.listAuthenticators': Array<
+	'applications.tokens.get': OktaOAuth2RefreshToken;
+	'applications.tokens.list': {
+		/** This page of results. */
+		items: Array<OktaOAuth2RefreshToken>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'applications.tokens.revoke': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.users.assign': OktaAppUser;
+	'applications.users.get': OktaAppUser;
+	'applications.users.list': {
+		/** This page of results. */
+		items: Array<OktaAppUser>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'applications.users.unassign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'applications.users.update': OktaAppUser;
+	'authenticatorSettings.get': OktaAttackProtectionAuthenticatorSettings;
+	'authenticatorSettings.replace': OktaAttackProtectionAuthenticatorSettings;
+	'authenticators.aaguids.create': OktaCustomAAGUIDResponseObject;
+	'authenticators.aaguids.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'authenticators.aaguids.get': OktaCustomAAGUIDResponseObject;
+	'authenticators.aaguids.list': OktaAllCustomAAGUIDResponseObject;
+	'authenticators.aaguids.replace': OktaCustomAAGUIDResponseObject;
+	'authenticators.aaguids.update': OktaCustomAAGUIDResponseObject;
+	'authenticators.activate': OktaAuthenticatorBase;
+	'authenticators.create': OktaAuthenticatorBase;
+	'authenticators.deactivate': OktaAuthenticatorBase;
+	'authenticators.get': OktaAuthenticatorBase;
+	'authenticators.list': Array<
 		| OktaAuthenticatorKeyCustomApp
 		| OktaAuthenticatorKeyCustomOtp
 		| OktaAuthenticatorKeyDuo
@@ -21176,8 +21123,7 @@ export type OktaOperationOutputs = {
 		| OktaAuthenticatorKeyYubikey
 		| OktaAuthenticatorKeyTac
 	>;
-	'authenticator.replaceAuthenticator': OktaAuthenticatorBase;
-	'authenticator.replaceAuthenticatorMethod':
+	'authenticators.methods.activate':
 		| OktaAuthenticatorMethodSimple
 		| OktaAuthenticatorMethodPush
 		| OktaAuthenticatorMethodSignedNonce
@@ -21186,336 +21132,380 @@ export type OktaOperationOutputs = {
 		| OktaAuthenticatorMethodWebAuthn
 		| OktaAuthenticatorMethodWithVerifiableProperties
 		| OktaAuthenticatorMethodTac;
-	'authenticator.replaceCustomAAGUID': OktaCustomAAGUIDResponseObject;
-	'authenticator.update': OktaCustomAAGUIDResponseObject;
-	'authenticator.verify': {
+	'authenticators.methods.deactivate':
+		| OktaAuthenticatorMethodSimple
+		| OktaAuthenticatorMethodPush
+		| OktaAuthenticatorMethodSignedNonce
+		| OktaAuthenticatorMethodTotp
+		| OktaAuthenticatorMethodOtp
+		| OktaAuthenticatorMethodWebAuthn
+		| OktaAuthenticatorMethodWithVerifiableProperties
+		| OktaAuthenticatorMethodTac;
+	'authenticators.methods.get':
+		| OktaAuthenticatorMethodSimple
+		| OktaAuthenticatorMethodPush
+		| OktaAuthenticatorMethodSignedNonce
+		| OktaAuthenticatorMethodTotp
+		| OktaAuthenticatorMethodOtp
+		| OktaAuthenticatorMethodWebAuthn
+		| OktaAuthenticatorMethodWithVerifiableProperties
+		| OktaAuthenticatorMethodTac;
+	'authenticators.methods.list': Array<
+		| OktaAuthenticatorMethodSimple
+		| OktaAuthenticatorMethodPush
+		| OktaAuthenticatorMethodSignedNonce
+		| OktaAuthenticatorMethodTotp
+		| OktaAuthenticatorMethodOtp
+		| OktaAuthenticatorMethodWebAuthn
+		| OktaAuthenticatorMethodWithVerifiableProperties
+		| OktaAuthenticatorMethodTac
+	>;
+	'authenticators.methods.replace':
+		| OktaAuthenticatorMethodSimple
+		| OktaAuthenticatorMethodPush
+		| OktaAuthenticatorMethodSignedNonce
+		| OktaAuthenticatorMethodTotp
+		| OktaAuthenticatorMethodOtp
+		| OktaAuthenticatorMethodWebAuthn
+		| OktaAuthenticatorMethodWithVerifiableProperties
+		| OktaAuthenticatorMethodTac;
+	'authenticators.methods.verifyRpIdDomain': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServer.activate': {
+	'authenticators.replace': OktaAuthenticatorBase;
+	'authorizationServers.activate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServer.create': OktaAuthorizationServer;
-	'authorizationServer.deactivate': {
+	'authorizationServers.associatedServers.create': Array<OktaAuthorizationServer>;
+	'authorizationServers.associatedServers.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServer.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'authorizationServer.get': OktaAuthorizationServer;
-	'authorizationServer.list': {
+	'authorizationServers.associatedServers.list': {
 		/** This page of results. */
 		items: Array<OktaAuthorizationServer>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'authorizationServer.replace': OktaAuthorizationServer;
-	'authorizationServerAssoc.create': Array<OktaAuthorizationServer>;
-	'authorizationServerAssoc.delete': {
+	'authorizationServers.claims.create': OktaOAuth2Claim;
+	'authorizationServers.claims.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerAssoc.list': {
-		/** This page of results. */
-		items: Array<OktaAuthorizationServer>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'authorizationServerClaims.create': OktaOAuth2Claim;
-	'authorizationServerClaims.delete': {
+	'authorizationServers.claims.get': OktaOAuth2Claim;
+	'authorizationServers.claims.list': Array<OktaOAuth2Claim>;
+	'authorizationServers.claims.replace': OktaOAuth2Claim;
+	'authorizationServers.clients.list': Array<OktaOAuth2Client>;
+	'authorizationServers.clientsTokens.deleteAll': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerClaims.get': OktaOAuth2Claim;
-	'authorizationServerClaims.list': Array<OktaOAuth2Claim>;
-	'authorizationServerClaims.replace': OktaOAuth2Claim;
-	'authorizationServerClients.deleteAll': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'authorizationServerClients.get': OktaOAuth2RefreshToken;
-	'authorizationServerClients.listOAuth2ClientsForAuthorizationServer': Array<OktaOAuth2Client>;
-	'authorizationServerClients.listRefreshTokensForAuthorizationServerAndClient': {
+	'authorizationServers.clientsTokens.get': OktaOAuth2RefreshToken;
+	'authorizationServers.clientsTokens.list': {
 		/** This page of results. */
 		items: Array<OktaOAuth2RefreshToken>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'authorizationServerClients.revoke': {
+	'authorizationServers.clientsTokens.revoke': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerKeys.get': OktaAuthorizationServerJsonWebKey;
-	'authorizationServerKeys.list': Array<OktaAuthorizationServerJsonWebKey>;
-	'authorizationServerKeys.rotate': Array<OktaAuthorizationServerJsonWebKey>;
-	'authorizationServerPolicies.activate': {
+	'authorizationServers.create': OktaAuthorizationServer;
+	'authorizationServers.credentialsKeyRotate.rotate': Array<OktaAuthorizationServerJsonWebKey>;
+	'authorizationServers.credentialsKeys.get': OktaAuthorizationServerJsonWebKey;
+	'authorizationServers.credentialsKeys.list': Array<OktaAuthorizationServerJsonWebKey>;
+	'authorizationServers.deactivate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerPolicies.create': OktaAuthorizationServerPolicy;
-	'authorizationServerPolicies.deactivate': {
+	'authorizationServers.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerPolicies.delete': {
+	'authorizationServers.get': OktaAuthorizationServer;
+	'authorizationServers.list': {
+		/** This page of results. */
+		items: Array<OktaAuthorizationServer>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'authorizationServers.policies.activate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerPolicies.get': OktaAuthorizationServerPolicy;
-	'authorizationServerPolicies.list': Array<OktaAuthorizationServerPolicy>;
-	'authorizationServerPolicies.replace': OktaAuthorizationServerPolicy;
-	'authorizationServerRules.activate': {
+	'authorizationServers.policies.create': OktaAuthorizationServerPolicy;
+	'authorizationServers.policies.deactivate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerRules.create': OktaAuthorizationServerPolicyRule;
-	'authorizationServerRules.deactivate': {
+	'authorizationServers.policies.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerRules.delete': {
+	'authorizationServers.policies.get': OktaAuthorizationServerPolicy;
+	'authorizationServers.policies.list': Array<OktaAuthorizationServerPolicy>;
+	'authorizationServers.policies.replace': OktaAuthorizationServerPolicy;
+	'authorizationServers.policiesRules.activate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerRules.get': OktaAuthorizationServerPolicyRule;
-	'authorizationServerRules.list': Array<OktaAuthorizationServerPolicyRule>;
-	'authorizationServerRules.replace': OktaAuthorizationServerPolicyRule;
-	'authorizationServerScopes.create': OktaOAuth2Scope;
-	'authorizationServerScopes.delete': {
+	'authorizationServers.policiesRules.create': OktaAuthorizationServerPolicyRule;
+	'authorizationServers.policiesRules.deactivate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'authorizationServerScopes.get': OktaOAuth2Scope;
-	'authorizationServerScopes.list': {
+	'authorizationServers.policiesRules.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'authorizationServers.policiesRules.get': OktaAuthorizationServerPolicyRule;
+	'authorizationServers.policiesRules.list': Array<OktaAuthorizationServerPolicyRule>;
+	'authorizationServers.policiesRules.replace': OktaAuthorizationServerPolicyRule;
+	'authorizationServers.replace': OktaAuthorizationServer;
+	'authorizationServers.resourceservercredentialsKeys.activate': OktaOAuth2ResourceServerJsonWebKey;
+	'authorizationServers.resourceservercredentialsKeys.create': OktaOAuth2ResourceServerJsonWebKey;
+	'authorizationServers.resourceservercredentialsKeys.deactivate': OktaOAuth2ResourceServerJsonWebKey;
+	'authorizationServers.resourceservercredentialsKeys.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'authorizationServers.resourceservercredentialsKeys.get': OktaOAuth2ResourceServerJsonWebKey;
+	'authorizationServers.resourceservercredentialsKeys.list': Array<OktaOAuth2ResourceServerJsonWebKey>;
+	'authorizationServers.scopes.create': OktaOAuth2Scope;
+	'authorizationServers.scopes.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'authorizationServers.scopes.get': OktaOAuth2Scope;
+	'authorizationServers.scopes.list': {
 		/** This page of results. */
 		items: Array<OktaOAuth2Scope>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'authorizationServerScopes.replace': OktaOAuth2Scope;
-	'behavior.activate':
+	'authorizationServers.scopes.replace': OktaOAuth2Scope;
+	'behaviors.activate':
 		| OktaBehaviorRuleAnomalousLocation
 		| OktaBehaviorRuleAnomalousIP
 		| OktaBehaviorRuleAnomalousDevice
 		| OktaBehaviorRuleVelocity
 		| OktaBehaviorRuleASN;
-	'behavior.create':
+	'behaviors.create':
 		| OktaBehaviorRuleAnomalousLocation
 		| OktaBehaviorRuleAnomalousIP
 		| OktaBehaviorRuleAnomalousDevice
 		| OktaBehaviorRuleVelocity
 		| OktaBehaviorRuleASN;
-	'behavior.deactivate':
+	'behaviors.deactivate':
 		| OktaBehaviorRuleAnomalousLocation
 		| OktaBehaviorRuleAnomalousIP
 		| OktaBehaviorRuleAnomalousDevice
 		| OktaBehaviorRuleVelocity
 		| OktaBehaviorRuleASN;
-	'behavior.delete': {
+	'behaviors.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'behavior.get':
+	'behaviors.get':
 		| OktaBehaviorRuleAnomalousLocation
 		| OktaBehaviorRuleAnomalousIP
 		| OktaBehaviorRuleAnomalousDevice
 		| OktaBehaviorRuleVelocity
 		| OktaBehaviorRuleASN;
-	'behavior.list': Array<
+	'behaviors.list': Array<
 		| OktaBehaviorRuleAnomalousLocation
 		| OktaBehaviorRuleAnomalousIP
 		| OktaBehaviorRuleAnomalousDevice
 		| OktaBehaviorRuleVelocity
 		| OktaBehaviorRuleASN
 	>;
-	'behavior.replace':
+	'behaviors.replace':
 		| OktaBehaviorRuleAnomalousLocation
 		| OktaBehaviorRuleAnomalousIP
 		| OktaBehaviorRuleAnomalousDevice
 		| OktaBehaviorRuleVelocity
 		| OktaBehaviorRuleASN;
-	'botProtection.get': OktaBotProtectionConfiguration;
-	'botProtection.update': OktaBotProtectionConfiguration;
+	'botProtection.configuration.get': OktaBotProtectionConfiguration;
+	'botProtection.configuration.update': OktaBotProtectionConfiguration;
 	'brands.create': OktaBrand;
 	'brands.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
+	'brands.domains.list': OktaBrandDomains;
 	'brands.get': OktaBrandWithEmbedded;
-	'brands.listBrandDomains': OktaBrandDomains;
-	'brands.listBrands': {
+	'brands.list': {
 		/** This page of results. */
 		items: Array<OktaBrandWithEmbedded>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
+	'brands.pagesError.get': OktaPageRoot;
+	'brands.pagesErrorCustomized.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'brands.pagesErrorCustomized.get': OktaErrorPage;
+	'brands.pagesErrorCustomized.replace': OktaErrorPage;
+	'brands.pagesErrorDefault.get': OktaErrorPage;
+	'brands.pagesErrorPreview.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'brands.pagesErrorPreview.get': OktaErrorPage;
+	'brands.pagesErrorPreview.replace': OktaErrorPage;
+	'brands.pagesSignIn.get': OktaPageRoot;
+	'brands.pagesSignInCustomized.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'brands.pagesSignInCustomized.get': OktaSignInPage;
+	'brands.pagesSignInCustomized.replace': OktaSignInPage;
+	'brands.pagesSignInDefault.get': OktaSignInPage;
+	'brands.pagesSignInPreview.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'brands.pagesSignInPreview.get': OktaSignInPage;
+	'brands.pagesSignInPreview.replace': OktaSignInPage;
+	'brands.pagesSignInWidgetVersions.list': Array<string>;
+	'brands.pagesSignOutCustomized.get': OktaHostedPage;
+	'brands.pagesSignOutCustomized.replace': OktaHostedPage;
 	'brands.replace': OktaBrand;
-	'captcha.create': OktaCAPTCHAInstance;
-	'captcha.deleteCaptchaInstance': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'captcha.deleteOrgCaptchaSettings': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'captcha.getCaptchaInstance': OktaCAPTCHAInstance;
-	'captcha.getOrgCaptchaSettings': OktaOrgCAPTCHASettings;
-	'captcha.list': Array<OktaCAPTCHAInstance>;
-	'captcha.replace': OktaCAPTCHAInstance;
-	'captcha.replaces': OktaOrgCAPTCHASettings;
-	'captcha.update': OktaCAPTCHAInstance;
-	'customDomain.create': OktaDomainResponse;
-	'customDomain.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customDomain.get': OktaDomainResponse;
-	'customDomain.list': OktaDomainListResponse;
-	'customDomain.replace': OktaDomainResponse;
-	'customDomain.upsert': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customDomain.verify': OktaDomainResponse;
-	'customPages.deleteCustomizedErrorPage': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customPages.deleteCustomizedSignInPage': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customPages.deletePreviewErrorPage': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customPages.deletePreviewSignInPage': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customPages.getCustomizedErrorPage': OktaErrorPage;
-	'customPages.getCustomizedSignInPage': OktaSignInPage;
-	'customPages.getDefaultErrorPage': OktaErrorPage;
-	'customPages.getDefaultSignInPage': OktaSignInPage;
-	'customPages.getErrorPage': OktaPageRoot;
-	'customPages.getPreviewErrorPage': OktaErrorPage;
-	'customPages.getPreviewSignInPage': OktaSignInPage;
-	'customPages.getSignInPage': OktaPageRoot;
-	'customPages.getSignOutPageSettings': OktaHostedPage;
-	'customPages.list': Array<string>;
-	'customPages.replaceCustomizedErrorPage': OktaErrorPage;
-	'customPages.replaceCustomizedSignInPage': OktaSignInPage;
-	'customPages.replacePreviewErrorPage': OktaErrorPage;
-	'customPages.replacePreviewSignInPage': OktaSignInPage;
-	'customPages.replaceSignOutPageSettings': OktaHostedPage;
-	'customTelephonyProvider.activate': OktaCustomTelephonyProviderCredentialResponse;
-	'customTelephonyProvider.create': OktaCustomTelephonyProviderCredentialResponse;
-	'customTelephonyProvider.deactivate': OktaCustomTelephonyProviderCredentialResponse;
-	'customTelephonyProvider.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customTelephonyProvider.get': OktaCustomTelephonyProviderCredentialResponse;
-	'customTelephonyProvider.list': OktaCustomTelephonyProviderCredentialsResponse;
-	'customTelephonyProvider.send': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customTelephonyProvider.set': OktaCustomTelephonyProviderCredentialResponse;
-	'customTelephonyProvider.update': OktaCustomTelephonyProviderCredentialResponse;
-	'customTemplates.create': OktaEmailCustomization;
-	'customTemplates.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customTemplates.deleteAll': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'customTemplates.getCustomizationPreview': OktaEmailPreview;
-	'customTemplates.getEmailCustomization': OktaEmailCustomization;
-	'customTemplates.getEmailDefaultContent': OktaEmailDefaultContent;
-	'customTemplates.getEmailDefaultPreview': OktaEmailPreview;
-	'customTemplates.getEmailSettings': OktaEmailSettingsResponse;
-	'customTemplates.getEmailTemplate': OktaEmailTemplateResponse;
-	'customTemplates.listEmailCustomizations': {
-		/** This page of results. */
-		items: Array<OktaEmailCustomization>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'customTemplates.listEmailTemplates': {
+	'brands.templatesEmail.get': OktaEmailTemplateResponse;
+	'brands.templatesEmail.list': {
 		/** This page of results. */
 		items: Array<OktaEmailTemplateResponse>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'customTemplates.replaceEmailCustomization': OktaEmailCustomization;
-	'customTemplates.replaceEmailSettings': OktaEmailSettings;
-	'customTemplates.send': {
+	'brands.templatesEmailCustomizations.create': OktaEmailCustomization;
+	'brands.templatesEmailCustomizations.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'device.activate': {
+	'brands.templatesEmailCustomizations.deleteAll': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'device.deactivate': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'device.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'device.getDevice': OktaDeviceWithProviders;
-	'device.getDeviceOSAccount': OktaOSAccountWindows | OktaOSAccountMacOS;
-	'device.listDeviceOSAccounts': Array<
-		OktaOSAccountWindows | OktaOSAccountMacOS
-	>;
-	'device.listDeviceUsers': Array<OktaDeviceUser>;
-	'device.listDevices': {
+	'brands.templatesEmailCustomizations.get': OktaEmailCustomization;
+	'brands.templatesEmailCustomizations.list': {
 		/** This page of results. */
-		items: Array<OktaDeviceList>;
+		items: Array<OktaEmailCustomization>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'device.suspend': {
+	'brands.templatesEmailCustomizations.replace': OktaEmailCustomization;
+	'brands.templatesEmailCustomizationsPreview.get': OktaEmailPreview;
+	'brands.templatesEmailDefaultContent.get': OktaEmailDefaultContent;
+	'brands.templatesEmailDefaultContentPreview.get': OktaEmailPreview;
+	'brands.templatesEmailSettings.get': OktaEmailSettingsResponse;
+	'brands.templatesEmailSettings.replace': OktaEmailSettings;
+	'brands.templatesEmailTest.send': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'device.unsuspend': {
+	'brands.themes.get': OktaThemeResponse;
+	'brands.themes.list': Array<OktaThemeResponse>;
+	'brands.themes.replace': OktaThemeResponse;
+	'brands.themesBackgroundImage.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'deviceAssurance.create':
+	'brands.themesBackgroundImage.upload': OktaImageUploadResponse;
+	'brands.themesFavicon.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'brands.themesFavicon.upload': OktaImageUploadResponse;
+	'brands.themesLogo.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'brands.themesLogo.upload': OktaImageUploadResponse;
+	'brands.wellKnownUris.get': OktaWellKnownURIObjectResponse;
+	'brands.wellKnownUris.list': OktaWellKnownURIsRoot;
+	'brands.wellKnownUrisCustomized.get': OktaWellKnownURIObjectResponse;
+	'brands.wellKnownUrisCustomized.replace': OktaWellKnownURIObjectResponse;
+	'captchas.create': OktaCAPTCHAInstance;
+	'captchas.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'captchas.get': OktaCAPTCHAInstance;
+	'captchas.list': Array<OktaCAPTCHAInstance>;
+	'captchas.replace': OktaCAPTCHAInstance;
+	'captchas.update': OktaCAPTCHAInstance;
+	'clients.roles.assign': OktaStandardRole | OktaCustomRole;
+	'clients.roles.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'clients.roles.get': OktaStandardRole | OktaCustomRole;
+	'clients.roles.list': Array<OktaStandardRole | OktaCustomRole>;
+	'clients.rolesTargetsCatalogApps.assign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'clients.rolesTargetsCatalogApps.assignInstance': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'clients.rolesTargetsCatalogApps.list': {
+		/** This page of results. */
+		items: Array<OktaCatalogApplication>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'clients.rolesTargetsCatalogApps.remove': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'clients.rolesTargetsCatalogApps.removeInstance': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'clients.rolesTargetsGroups.assign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'clients.rolesTargetsGroups.list': {
+		/** This page of results. */
+		items: Array<OktaGroup>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'clients.rolesTargetsGroups.remove': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'deviceAssurances.create':
 		| OktaDeviceAssuranceWindowsPlatform
 		| OktaDeviceAssuranceMacOSPlatform
 		| OktaDeviceAssuranceChromeOSPlatform
 		| OktaDeviceAssuranceIOSPlatform
 		| OktaDeviceAssuranceAndroidPlatform;
-	'deviceAssurance.delete': {
+	'deviceAssurances.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'deviceAssurance.get':
+	'deviceAssurances.get':
 		| OktaDeviceAssuranceWindowsPlatform
 		| OktaDeviceAssuranceMacOSPlatform
 		| OktaDeviceAssuranceChromeOSPlatform
 		| OktaDeviceAssuranceIOSPlatform
 		| OktaDeviceAssuranceAndroidPlatform;
-	'deviceAssurance.list': Array<
+	'deviceAssurances.list': Array<
 		| OktaDeviceAssuranceWindowsPlatform
 		| OktaDeviceAssuranceMacOSPlatform
 		| OktaDeviceAssuranceChromeOSPlatform
 		| OktaDeviceAssuranceIOSPlatform
 		| OktaDeviceAssuranceAndroidPlatform
 	>;
-	'deviceAssurance.replace':
+	'deviceAssurances.replace':
 		| OktaDeviceAssuranceWindowsPlatform
 		| OktaDeviceAssuranceMacOSPlatform
 		| OktaDeviceAssuranceChromeOSPlatform
@@ -21525,34 +21515,56 @@ export type OktaOperationOutputs = {
 	'deviceIntegrations.deactivate': OktaDeviceIntegrations;
 	'deviceIntegrations.get': OktaDeviceIntegrations;
 	'deviceIntegrations.list': Array<OktaDeviceIntegrations>;
-	'devicePostureCheck.create': OktaDevicePostureCheck;
-	'devicePostureCheck.delete': {
+	'devicePostureChecks.create': OktaDevicePostureCheck;
+	'devicePostureChecks.default.list': Array<OktaDevicePostureCheck>;
+	'devicePostureChecks.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'devicePostureCheck.get': OktaDevicePostureCheck;
-	'devicePostureCheck.listDefaultDevicePostureChecks': Array<OktaDevicePostureCheck>;
-	'devicePostureCheck.listDevicePostureChecks': Array<OktaDevicePostureCheck>;
-	'devicePostureCheck.replace': OktaDevicePostureCheck;
-	'directoriesIntegration.get':
+	'devicePostureChecks.get': OktaDevicePostureCheck;
+	'devicePostureChecks.list': Array<OktaDevicePostureCheck>;
+	'devicePostureChecks.replace': OktaDevicePostureCheck;
+	'devices.activate': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'devices.deactivate': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'devices.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'devices.get': OktaDeviceWithProviders;
+	'devices.list': {
+		/** This page of results. */
+		items: Array<OktaDeviceList>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'devices.osAccounts.get': OktaOSAccountWindows | OktaOSAccountMacOS;
+	'devices.osAccounts.list': Array<OktaOSAccountWindows | OktaOSAccountMacOS>;
+	'devices.suspend': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'devices.unsuspend': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'devices.users.list': Array<OktaDeviceUser>;
+	'directories.groupsModify.update': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'directories.groupsQuery.get':
 		| OktaGroupProfileResult
 		| {
 				/** Okta accepted the call; it answered with no body. */ success: true;
 		  };
-	'directoriesIntegration.submit': OktaGroupQueryResponse;
-	'directoriesIntegration.update': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'disasterRecovery.getDRStatus': {
-		/** List of domains and their disaster recovery status */
-		status?: Array<OktaDRStatusItem> | null;
-	};
-	'disasterRecovery.getDRStatusForDomain': {
-		/** List of domains and their disaster recovery status */
-		status?: Array<OktaDRStatusItem> | null;
-	};
-	'disasterRecovery.startOrgFailback': {
+	'directories.groupsQuery.submit': OktaGroupQueryResponse;
+	'disasterRecovery.startFailback': {
 		/** Results of the failback operation */
 		results?: Array<{
 			/** Domain for your org */
@@ -21561,7 +21573,7 @@ export type OktaOperationOutputs = {
 			message?: string | null;
 		}> | null;
 	};
-	'disasterRecovery.startOrgFailover': {
+	'disasterRecovery.startFailover': {
 		/** Results of the failover operation */
 		results?: Array<{
 			/** Domain for your org */
@@ -21570,31 +21582,51 @@ export type OktaOperationOutputs = {
 			message?: string | null;
 		}> | null;
 	};
-	'emailCustomization.bulk': OktaBouncesRemoveListResult;
-	'emailDomain.create': OktaEmailDomainResponse;
-	'emailDomain.delete': {
+	'disasterRecovery.status.get': {
+		/** List of domains and their disaster recovery status */
+		status?: Array<OktaDRStatusItem> | null;
+	};
+	'disasterRecovery.status.getByDomain': {
+		/** List of domains and their disaster recovery status */
+		status?: Array<OktaDRStatusItem> | null;
+	};
+	'domains.certificate.upsert': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'emailDomain.get': OktaEmailDomainResponseWithEmbedded;
-	'emailDomain.list': Array<OktaEmailDomainResponseWithEmbedded>;
-	'emailDomain.replace': OktaEmailDomainResponse;
-	'emailDomain.verify': OktaEmailDomainResponse;
-	'emailServer.create': OktaBaseEmailServer;
-	'emailServer.delete': {
+	'domains.create': OktaDomainResponse;
+	'domains.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'emailServer.get':
+	'domains.get': OktaDomainResponse;
+	'domains.list': OktaDomainListResponse;
+	'domains.replace': OktaDomainResponse;
+	'domains.verify': OktaDomainResponse;
+	'emailDomains.create': OktaEmailDomainResponse;
+	'emailDomains.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'emailDomains.get': OktaEmailDomainResponseWithEmbedded;
+	'emailDomains.list': Array<OktaEmailDomainResponseWithEmbedded>;
+	'emailDomains.replace': OktaEmailDomainResponse;
+	'emailDomains.verify': OktaEmailDomainResponse;
+	'emailServers.create': OktaBaseEmailServer;
+	'emailServers.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'emailServers.get':
 		| OktaBASICSMTPAUTH
 		| OktaOAUTH2CLIENTCREDENTIALS
 		| OktaOAUTH2JWTBEARERGRANT;
-	'emailServer.list': OktaEmailServerListResponse;
-	'emailServer.test': {
+	'emailServers.list': OktaEmailServerListResponse;
+	'emailServers.test': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'emailServer.update':
+	'emailServers.update':
 		| OktaBASICSMTPAUTH
 		| OktaOAUTH2CLIENTCREDENTIALS
 		| OktaOAUTH2JWTBEARERGRANT;
@@ -21609,101 +21641,14 @@ export type OktaOperationOutputs = {
 	'eventHooks.list': Array<OktaEventHook>;
 	'eventHooks.replace': OktaEventHook;
 	'eventHooks.verify': OktaEventHook;
-	'feature.get': OktaFeature;
-	'feature.listFeatureDependencies': Array<OktaFeature>;
-	'feature.listFeatureDependents': Array<OktaFeature>;
-	'feature.listFeatures': Array<OktaFeature>;
-	'feature.update': OktaFeature;
-	'governanceBundle.create': OktaGovernanceBundle;
-	'governanceBundle.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'governanceBundle.getGovernanceBundle': OktaGovernanceBundle;
-	'governanceBundle.getOptInStatus': OktaOptInStatusResponse;
-	'governanceBundle.listBundleEntitlementValues': {
-		/** This page of results. */
-		items: OktaEntitlementValuesResponse;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'governanceBundle.listBundleEntitlements': {
-		/** This page of results. */
-		items: OktaBundleEntitlementsResponse;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'governanceBundle.listGovernanceBundles': {
-		/** This page of results. */
-		items: OktaGovernanceBundlesResponse;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'governanceBundle.optIn': OktaOptInStatusResponse;
-	'governanceBundle.optOut': OktaOptInStatusResponse;
-	'governanceBundle.replace': OktaGovernanceBundle;
-	'groupOwner.assign': OktaGroupOwner;
-	'groupOwner.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groupOwner.list': {
-		/** This page of results. */
-		items: Array<OktaGroupOwner>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'groupPushMapping.create': OktaGroupPushMapping;
-	'groupPushMapping.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groupPushMapping.get': OktaGroupPushMapping;
-	'groupPushMapping.list': {
-		/** This page of results. */
-		items: Array<OktaGroupPushMapping>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'groupPushMapping.update': OktaGroupPushMapping;
-	'groupRule.activate': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groupRule.create': OktaGroupRule;
-	'groupRule.deactivate': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groupRule.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groupRule.get': OktaGroupRule;
-	'groupRule.list': {
-		/** This page of results. */
-		items: Array<OktaGroupRule>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'groupRule.replace': OktaGroupRule;
-	'groups.add': OktaGroup;
-	'groups.assign': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groups.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groups.get': OktaGroup;
-	'groups.list': {
-		/** This page of results. */
-		items: Array<OktaGroup>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'groups.listAssignedApplicationsForGroup': {
+	'features.dependencies.list': Array<OktaFeature>;
+	'features.dependents.list': Array<OktaFeature>;
+	'features.get': OktaFeature;
+	'features.list': Array<OktaFeature>;
+	'features.update': OktaFeature;
+	'firstPartyAppSettings.get': OktaAdminConsoleSettings;
+	'firstPartyAppSettings.replace': OktaAdminConsoleSettings;
+	'groups.apps.list': {
 		/** This page of results. */
 		items: Array<
 			| OktaAutoLoginApplication
@@ -21719,144 +21664,347 @@ export type OktaOperationOutputs = {
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'groups.listGroupUsers': {
+	'groups.create': OktaGroup;
+	'groups.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.get': OktaGroup;
+	'groups.list': {
+		/** This page of results. */
+		items: Array<OktaGroup>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'groups.owners.assign': OktaGroupOwner;
+	'groups.owners.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.owners.list': {
+		/** This page of results. */
+		items: Array<OktaGroupOwner>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'groups.replace': OktaGroup;
+	'groups.roles.assign':
+		| (OktaStandardRole | OktaCustomRole)
+		| {
+				/** Okta accepted the call; it answered with no body. */ success: true;
+		  };
+	'groups.roles.get': OktaStandardRole | OktaCustomRole;
+	'groups.roles.list': Array<OktaStandardRole | OktaCustomRole>;
+	'groups.roles.unassign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rolesTargetsCatalogApps.assign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rolesTargetsCatalogApps.assignInstance': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rolesTargetsCatalogApps.list': {
+		/** This page of results. */
+		items: Array<OktaCatalogApplication>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'groups.rolesTargetsCatalogApps.unassign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rolesTargetsCatalogApps.unassignInstance': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rolesTargetsGroups.assign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rolesTargetsGroups.list': {
+		/** This page of results. */
+		items: Array<OktaGroup>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'groups.rolesTargetsGroups.unassign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rules.activate': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rules.create': OktaGroupRule;
+	'groups.rules.deactivate': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rules.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.rules.get': OktaGroupRule;
+	'groups.rules.list': {
+		/** This page of results. */
+		items: Array<OktaGroupRule>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'groups.rules.replace': OktaGroupRule;
+	'groups.users.assign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.users.list': {
 		/** This page of results. */
 		items: Array<OktaUser>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'groups.replace': OktaGroup;
-	'groups.unassign': {
+	'groups.users.unassign': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'hookKey.create': OktaDetailedHookKeyInstance;
-	'hookKey.delete': {
+	'hookKeys.create': OktaDetailedHookKeyInstance;
+	'hookKeys.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'hookKey.getHookKey': OktaHookKey;
-	'hookKey.getPublicKey': OktaEmbedded;
-	'hookKey.list': Array<OktaHookKey>;
-	'hookKey.replace': OktaDetailedHookKeyInstance;
-	'identityProvider.activate': OktaIdentityProvider;
-	'identityProvider.create': OktaIdentityProvider;
-	'identityProvider.deactivate': OktaIdentityProvider;
-	'identityProvider.delete': {
+	'hookKeys.get': OktaHookKey;
+	'hookKeys.list': Array<OktaHookKey>;
+	'hookKeys.public.get': OktaEmbedded;
+	'hookKeys.replace': OktaDetailedHookKeyInstance;
+	'iam.assigneesUsers.list': {
+		/** This page of results. */
+		items: OktaRoleAssignedUsers;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'iam.governance.optIn': OktaOptInStatusResponse;
+	'iam.governance.optOut': OktaOptInStatusResponse;
+	'iam.governanceBundles.create': OktaGovernanceBundle;
+	'iam.governanceBundles.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identityProvider.get': OktaIdentityProvider;
-	'identityProvider.list': {
+	'iam.governanceBundles.get': OktaGovernanceBundle;
+	'iam.governanceBundles.list': {
+		/** This page of results. */
+		items: OktaGovernanceBundlesResponse;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'iam.governanceBundles.replace': OktaGovernanceBundle;
+	'iam.governanceBundlesEntitlements.list': {
+		/** This page of results. */
+		items: OktaBundleEntitlementsResponse;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'iam.governanceBundlesEntitlementsValues.list': {
+		/** This page of results. */
+		items: OktaEntitlementValuesResponse;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'iam.governanceOptIn.get': OktaOptInStatusResponse;
+	'iam.resourceSets.create': OktaResourceSet;
+	'iam.resourceSets.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'iam.resourceSets.get': OktaResourceSet;
+	'iam.resourceSets.list': {
+		/** This page of results. */
+		items: OktaResourceSets;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'iam.resourceSets.replace': OktaResourceSet;
+	'iam.resourceSetsBindings.create': OktaResourceSetBindingEditResponse;
+	'iam.resourceSetsBindings.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'iam.resourceSetsBindings.get': OktaResourceSetBindingResponse;
+	'iam.resourceSetsBindings.list': {
+		/** This page of results. */
+		items: OktaResourceSetBindings;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'iam.resourceSetsBindingsMembers.create': OktaResourceSetBindingEditResponse;
+	'iam.resourceSetsBindingsMembers.get': OktaResourceSetBindingMember;
+	'iam.resourceSetsBindingsMembers.list': {
+		/** This page of results. */
+		items: OktaResourceSetBindingMembers;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'iam.resourceSetsBindingsMembers.unassign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'iam.resourceSetsResources.addMany': OktaResourceSet;
+	'iam.resourceSetsResources.create': OktaResourceSetResource;
+	'iam.resourceSetsResources.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'iam.resourceSetsResources.get': OktaResourceSetResource;
+	'iam.resourceSetsResources.list': {
+		/** This page of results. */
+		items: OktaResourceSetResources;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'iam.resourceSetsResources.replace': OktaResourceSetResource;
+	'iam.roles.create': OktaIamRole;
+	'iam.roles.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'iam.roles.get': OktaIamRole;
+	'iam.roles.list': {
+		/** This page of results. */
+		items: OktaIamRoles;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'iam.roles.replace': OktaIamRole;
+	'iam.rolesPermissions.create': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'iam.rolesPermissions.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'iam.rolesPermissions.get': OktaPermission;
+	'iam.rolesPermissions.list': OktaPermissions;
+	'iam.rolesPermissions.replace': OktaPermission;
+	'identityProviders.activate': OktaIdentityProvider;
+	'identityProviders.create': OktaIdentityProvider;
+	'identityProviders.credentialsCsrs.generate': OktaIdPCsr;
+	'identityProviders.credentialsCsrs.get': OktaIdPCsr;
+	'identityProviders.credentialsCsrs.list': Array<OktaIdPCsr>;
+	'identityProviders.credentialsCsrs.publish': OktaIdPKeyCredential;
+	'identityProviders.credentialsCsrs.revoke': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'identityProviders.credentialsKeys.clone': OktaIdPKeyCredential;
+	'identityProviders.credentialsKeys.create': OktaIdPKeyCredential;
+	'identityProviders.credentialsKeys.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'identityProviders.credentialsKeys.generate': OktaIdPKeyCredential;
+	'identityProviders.credentialsKeys.get': OktaIdPKeyCredential;
+	'identityProviders.credentialsKeys.list': Array<OktaIdPKeyCredential>;
+	'identityProviders.credentialsKeys.replace': OktaIdPKeyCredential;
+	'identityProviders.credentialsKeysActive.list':
+		| Array<OktaIdPKeyCredential>
+		| {
+				/** Okta accepted the call; it answered with no body. */ success: true;
+		  };
+	'identityProviders.deactivate': OktaIdentityProvider;
+	'identityProviders.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'identityProviders.get': OktaIdentityProvider;
+	'identityProviders.list': {
 		/** This page of results. */
 		items: Array<OktaIdentityProvider>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'identityProvider.replace': OktaIdentityProvider;
-	'identityProviderKeys.create': OktaIdPKeyCredential;
-	'identityProviderKeys.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'identityProviderKeys.get': OktaIdPKeyCredential;
-	'identityProviderKeys.list': {
+	'identityProviders.orgCredentialKeys.get': OktaIdPKeyCredential;
+	'identityProviders.orgCredentialKeys.list': {
 		/** This page of results. */
 		items: Array<OktaIdPKeyCredential>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'identityProviderKeys.replace': OktaIdPKeyCredential;
-	'identityProviderSigningKeys.clone': OktaIdPKeyCredential;
-	'identityProviderSigningKeys.generateCsrForIdentityProvider': OktaIdPCsr;
-	'identityProviderSigningKeys.generateIdentityProviderSigningKey': OktaIdPKeyCredential;
-	'identityProviderSigningKeys.getCsrForIdentityProvider': OktaIdPCsr;
-	'identityProviderSigningKeys.getIdentityProviderSigningKey': OktaIdPKeyCredential;
-	'identityProviderSigningKeys.listActiveIdentityProviderSigningKey':
-		| Array<OktaIdPKeyCredential>
-		| {
-				/** Okta accepted the call; it answered with no body. */ success: true;
-		  };
-	'identityProviderSigningKeys.listCsrsForIdentityProvider': Array<OktaIdPCsr>;
-	'identityProviderSigningKeys.listIdentityProviderSigningKeys': Array<OktaIdPKeyCredential>;
-	'identityProviderSigningKeys.publish': OktaIdPKeyCredential;
-	'identityProviderSigningKeys.revoke': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'identityProviderUsers.get': OktaIdentityProviderApplicationUser;
-	'identityProviderUsers.link': OktaIdentityProviderApplicationUser;
-	'identityProviderUsers.listIdentityProviderApplicationUsers': {
+	'identityProviders.replace': OktaIdentityProvider;
+	'identityProviders.users.get': OktaIdentityProviderApplicationUser;
+	'identityProviders.users.link': OktaIdentityProviderApplicationUser;
+	'identityProviders.users.list': {
 		/** This page of results. */
 		items: Array<OktaIdentityProviderApplicationUser>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'identityProviderUsers.listSocialAuthTokens': Array<OktaSocialAuthToken>;
-	'identityProviderUsers.listUserIdentityProviders': Array<OktaIdentityProvider>;
-	'identityProviderUsers.unlink': {
+	'identityProviders.users.unlink': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identitySource.createIdentitySourceGroups': OktaGroupsResponseSchema;
-	'identitySource.createIdentitySourceGroupsMemberships': {
+	'identityProviders.usersCredentialsTokens.revealAll': Array<OktaSocialAuthToken>;
+	'identitySources.groups.create': OktaGroupsResponseSchema;
+	'identitySources.groups.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identitySource.createIdentitySourceSession': OktaIdentitySourceSession;
-	'identitySource.createIdentitySourceUser': {
+	'identitySources.groups.get': OktaGroupsResponseSchema;
+	'identitySources.groups.update': OktaGroupsResponseSchema;
+	'identitySources.groupsMembership.create': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identitySource.deleteIdentitySourceGroup': {
+	'identitySources.groupsMembership.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identitySource.deleteIdentitySourceGroupMemberships': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'identitySource.deleteIdentitySourceUser': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'identitySource.getIdentitySourceGroup': OktaGroupsResponseSchema;
-	'identitySource.getIdentitySourceGroupMemberships': {
+	'identitySources.groupsMembership.get': {
 		/** This page of results. */
 		items: OktaGroupMembershipsResponseSchema;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'identitySource.getIdentitySourceSession': OktaIdentitySourceSession;
-	'identitySource.getIdentitySourceUser': OktaUserResponseSchema;
-	'identitySource.replace': OktaUserResponseSchema;
-	'identitySource.start': OktaIdentitySourceSession;
-	'identitySource.updateIdentitySourceGroups': OktaGroupsResponseSchema;
-	'identitySource.updateIdentitySourceUsers': OktaUserResponseSchema;
-	'identitySource.uploadIdentitySourceDataForDelete': {
+	'identitySources.sessions.create': OktaIdentitySourceSession;
+	'identitySources.sessions.get': OktaIdentitySourceSession;
+	'identitySources.sessions.startImport': OktaIdentitySourceSession;
+	'identitySources.sessionsBulkDelete.upload': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identitySource.uploadIdentitySourceDataForUpsert': {
+	'identitySources.sessionsBulkGroupMembershipsDelete.upload': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identitySource.uploadIdentitySourceGroupMembershipsForDelete': {
+	'identitySources.sessionsBulkGroupMembershipsUpsert.upload': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identitySource.uploadIdentitySourceGroupMembershipsForUpsert': {
+	'identitySources.sessionsBulkGroupsDelete.upload': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identitySource.uploadIdentitySourceGroupsDataForDelete': {
+	'identitySources.sessionsBulkGroupsUpsert.upload': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'identitySource.uploadIdentitySourceGroupsForUpsert': {
+	'identitySources.sessionsBulkUpsert.upload': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
+	'identitySources.users.create': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'identitySources.users.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'identitySources.users.get': OktaUserResponseSchema;
+	'identitySources.users.replace': OktaUserResponseSchema;
+	'identitySources.users.update': OktaUserResponseSchema;
 	'inlineHooks.activate': OktaInlineHook;
 	'inlineHooks.create': OktaInlineHookCreateResponse;
 	'inlineHooks.deactivate': OktaInlineHook;
@@ -21875,49 +22023,82 @@ export type OktaOperationOutputs = {
 	'inlineHooks.list': Array<OktaInlineHook>;
 	'inlineHooks.replace': OktaInlineHook;
 	'inlineHooks.update': OktaInlineHook;
-	'linkedObject.create': OktaLinkedObject;
-	'linkedObject.delete': {
+	'logStreams.activate': OktaLogStreamAws | OktaLogStreamSplunk;
+	'logStreams.create': OktaLogStreamAws | OktaLogStreamSplunk;
+	'logStreams.deactivate': OktaLogStreamAws | OktaLogStreamSplunk;
+	'logStreams.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'linkedObject.get': OktaLinkedObject;
-	'linkedObject.list': Array<OktaLinkedObject>;
-	'logStream.activate': OktaLogStreamAws | OktaLogStreamSplunk;
-	'logStream.create': OktaLogStreamAws | OktaLogStreamSplunk;
-	'logStream.deactivate': OktaLogStreamAws | OktaLogStreamSplunk;
-	'logStream.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'logStream.get': OktaLogStreamAws | OktaLogStreamSplunk;
-	'logStream.list': {
+	'logStreams.get': OktaLogStreamAws | OktaLogStreamSplunk;
+	'logStreams.list': {
 		/** This page of results. */
 		items: Array<OktaLogStreamAws | OktaLogStreamSplunk>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'logStream.replace': OktaLogStreamAws | OktaLogStreamSplunk;
-	'networkZone.activate':
-		| OktaIPNetworkZone
-		| OktaDynamicNetworkZone
-		| OktaEnhancedDynamicNetworkZone;
-	'networkZone.create':
-		| OktaIPNetworkZone
-		| OktaDynamicNetworkZone
-		| OktaEnhancedDynamicNetworkZone;
-	'networkZone.deactivate':
-		| OktaIPNetworkZone
-		| OktaDynamicNetworkZone
-		| OktaEnhancedDynamicNetworkZone;
-	'networkZone.delete': {
+	'logStreams.replace': OktaLogStreamAws | OktaLogStreamSplunk;
+	'mappings.get': OktaProfileMapping;
+	'mappings.list': {
+		/** This page of results. */
+		items: Array<OktaListProfileMappings>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'mappings.update': OktaProfileMapping;
+	'meta.schemasAppsDefault.get': OktaUserSchema;
+	'meta.schemasAppsDefault.update': OktaUserSchema;
+	'meta.schemasGroupDefault.get': OktaGroupSchema;
+	'meta.schemasGroupDefault.update': OktaGroupSchema;
+	'meta.schemasLogStream.get': OktaLogStreamSchema;
+	'meta.schemasLogStream.list': Array<OktaLogStreamSchema>;
+	'meta.schemasUser.get': OktaUserSchema;
+	'meta.schemasUser.update': OktaUserSchema;
+	'meta.schemasUserLinkedObjects.create': OktaLinkedObject;
+	'meta.schemasUserLinkedObjects.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'networkZone.get':
+	'meta.schemasUserLinkedObjects.get': OktaLinkedObject;
+	'meta.schemasUserLinkedObjects.list': Array<OktaLinkedObject>;
+	'meta.typesUser.create': OktaUserType;
+	'meta.typesUser.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'meta.typesUser.get': OktaUserType;
+	'meta.typesUser.list': Array<OktaUserType>;
+	'meta.typesUser.replace': OktaUserType;
+	'meta.typesUser.update': OktaUserType;
+	'meta.uischemas.create': OktaUISchemasResponseObject;
+	'meta.uischemas.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'meta.uischemas.get': OktaUISchemasResponseObject;
+	'meta.uischemas.list': Array<OktaUISchemasResponseObject>;
+	'meta.uischemas.replace': OktaUISchemasResponseObject;
+	'networkZones.activate':
 		| OktaIPNetworkZone
 		| OktaDynamicNetworkZone
 		| OktaEnhancedDynamicNetworkZone;
-	'networkZone.list': {
+	'networkZones.create':
+		| OktaIPNetworkZone
+		| OktaDynamicNetworkZone
+		| OktaEnhancedDynamicNetworkZone;
+	'networkZones.deactivate':
+		| OktaIPNetworkZone
+		| OktaDynamicNetworkZone
+		| OktaEnhancedDynamicNetworkZone;
+	'networkZones.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'networkZones.get':
+		| OktaIPNetworkZone
+		| OktaDynamicNetworkZone
+		| OktaEnhancedDynamicNetworkZone;
+	'networkZones.list': {
 		/** This page of results. */
 		items: Array<
 			| OktaIPNetworkZone
@@ -21927,67 +22108,66 @@ export type OktaOperationOutputs = {
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'networkZone.replace':
+	'networkZones.replace':
 		| OktaIPNetworkZone
 		| OktaDynamicNetworkZone
 		| OktaEnhancedDynamicNetworkZone;
-	'oAuth2ResourceServerCredentialsKeys.activate': OktaOAuth2ResourceServerJsonWebKey;
-	'oAuth2ResourceServerCredentialsKeys.add': OktaOAuth2ResourceServerJsonWebKey;
-	'oAuth2ResourceServerCredentialsKeys.deactivate': OktaOAuth2ResourceServerJsonWebKey;
-	'oAuth2ResourceServerCredentialsKeys.delete': {
+	'oktaServiceAccounts.create': OktaOktaManagedUserAccountResponse;
+	'oktaServiceAccounts.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'oAuth2ResourceServerCredentialsKeys.get': OktaOAuth2ResourceServerJsonWebKey;
-	'oAuth2ResourceServerCredentialsKeys.list': Array<OktaOAuth2ResourceServerJsonWebKey>;
-	'oktaApplicationSettings.get': OktaAdminConsoleSettings;
-	'oktaApplicationSettings.replace': OktaAdminConsoleSettings;
-	'oktaManagedUserAccount.create': OktaOktaManagedUserAccountResponse;
-	'oktaManagedUserAccount.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'oktaManagedUserAccount.get': OktaOktaManagedUserAccountResponse;
-	'oktaManagedUserAccount.list': {
+	'oktaServiceAccounts.get': OktaOktaManagedUserAccountResponse;
+	'oktaServiceAccounts.list': {
 		/** This page of results. */
 		items: Array<OktaOktaManagedUserAccountResponse>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'oktaManagedUserAccount.update': OktaOktaManagedUserAccountResponse;
-	'orgCreator.create': OktaChildOrg;
-	'orgSettingAdmin.assign': OktaClientPrivilegesSetting;
-	'orgSettingAdmin.getAutoAssignAdminAppSetting': OktaAutoAssignAdminAppSetting;
-	'orgSettingAdmin.getClientPrivilegesSetting': OktaClientPrivilegesSetting;
-	'orgSettingAdmin.getThirdPartyAdminSetting': OktaThirdPartyAdminSetting;
-	'orgSettingAdmin.updateAutoAssignAdminAppSetting': OktaAutoAssignAdminAppSetting;
-	'orgSettingAdmin.updateThirdPartyAdminSetting': OktaThirdPartyAdminSetting;
-	'orgSettingCommunication.get': OktaOrgOktaCommunicationSetting;
-	'orgSettingCommunication.optInUsersToOktaCommunicationEmails': OktaOrgOktaCommunicationSetting;
-	'orgSettingCommunication.optOutUsersFromOktaCommunicationEmails': OktaOrgOktaCommunicationSetting;
-	'orgSettingContact.get': OktaOrgContactUser;
-	'orgSettingContact.list': Array<
-		OktaOrgBillingContactType | OktaOrgTechnicalContactType
-	>;
-	'orgSettingContact.replace': OktaOrgContactUser;
-	'orgSettingCustomization.get': OktaOrgPreferences;
-	'orgSettingCustomization.setOrgHideOktaUIFooter': OktaOrgPreferences;
-	'orgSettingCustomization.setOrgShowOktaUIFooter': OktaOrgPreferences;
-	'orgSettingGeneral.get': OktaOrgSetting;
-	'orgSettingGeneral.replace': OktaOrgSetting;
-	'orgSettingGeneral.update': OktaOrgSetting;
-	'orgSettingMetadata.get': OktaWellKnownOrgMetadata;
-	'orgSettingSupport.getAerialConsent': OktaOrgAerialConsentDetails;
-	'orgSettingSupport.getOrgOktaSupportSettings': OktaOrgOktaSupportSettingsObj;
-	'orgSettingSupport.grant': OktaOrgAerialConsentDetails;
-	'orgSettingSupport.list': OktaOktaSupportCases;
-	'orgSettingSupport.revoke': OktaOrgAerialConsentRevoked;
-	'orgSettingSupport.update': OktaOktaSupportCase;
-	'policies.activatePolicy': {
+	'oktaServiceAccounts.update': OktaOktaManagedUserAccountResponse;
+	'org.captcha.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'policies.activatePolicyRule': {
+	'org.captcha.get': OktaOrgCAPTCHASettings;
+	'org.captcha.replace': OktaOrgCAPTCHASettings;
+	'org.contacts.get': OktaOrgContactUser;
+	'org.contacts.list': Array<
+		OktaOrgBillingContactType | OktaOrgTechnicalContactType
+	>;
+	'org.contacts.replace': OktaOrgContactUser;
+	'org.emailBouncesRemoveList.createMany': OktaBouncesRemoveListResult;
+	'org.factorsYubikeyTokenTokens.get': OktaUserFactorYubikeyOtpToken;
+	'org.factorsYubikeyTokenTokens.list': {
+		/** This page of results. */
+		items: Array<OktaUserFactorYubikeyOtpToken>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'org.factorsYubikeyTokenTokens.upload': OktaUserFactorYubikeyOtpToken;
+	'org.get': OktaOrgSetting;
+	'org.orgSettingsThirdPartyAdminSetting.get': OktaThirdPartyAdminSetting;
+	'org.orgSettingsThirdPartyAdminSetting.update': OktaThirdPartyAdminSetting;
+	'org.preferences.get': OktaOrgPreferences;
+	'org.preferencesHideEndUserFooter.set': OktaOrgPreferences;
+	'org.preferencesShowEndUserFooter.set': OktaOrgPreferences;
+	'org.privacyAerial.get': OktaOrgAerialConsentDetails;
+	'org.privacyAerial.grant': OktaOrgAerialConsentDetails;
+	'org.privacyAerial.revoke': OktaOrgAerialConsentRevoked;
+	'org.privacyOktaCommunication.get': OktaOrgOktaCommunicationSetting;
+	'org.privacyOktaCommunication.optIn': OktaOrgOktaCommunicationSetting;
+	'org.privacyOktaCommunication.optOut': OktaOrgOktaCommunicationSetting;
+	'org.privacyOktaSupport.get': OktaOrgOktaSupportSettingsObj;
+	'org.privacyOktaSupportCases.list': OktaOktaSupportCases;
+	'org.privacyOktaSupportCases.update': OktaOktaSupportCase;
+	'org.replace': OktaOrgSetting;
+	'org.settingsAutoAssignAdminAppSetting.get': OktaAutoAssignAdminAppSetting;
+	'org.settingsAutoAssignAdminAppSetting.update': OktaAutoAssignAdminAppSetting;
+	'org.settingsClientPrivilegesSetting.assign': OktaClientPrivilegesSetting;
+	'org.settingsClientPrivilegesSetting.get': OktaClientPrivilegesSetting;
+	'org.update': OktaOrgSetting;
+	'orgs.create': OktaChildOrg;
+	'policies.activate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -22004,48 +22184,22 @@ export type OktaOperationOutputs = {
 		| OktaDeviceSignalCollectionPolicy
 		| OktaClientUpdatePolicy
 		| OktaIdentityClaimSourcingPolicy;
-	'policies.createPolicy':
+	'policies.create':
 		| OktaAccessPolicy
 		| OktaAuthenticatorEnrollmentPolicy
 		| OktaOktaSignOnPolicy
 		| OktaPasswordPolicy
 		| OktaProfileEnrollmentPolicy
 		| OktaDeviceSignalCollectionPolicy;
-	'policies.createPolicyRule':
-		| OktaAccessPolicyRule
-		| OktaPasswordPolicyRule
-		| OktaProfileEnrollmentPolicyRule
-		| OktaOktaSignOnPolicyRule
-		| OktaIdpDiscoveryPolicyRule
-		| OktaPostAuthSessionPolicyRule
-		| OktaEntityRiskPolicyRule
-		| OktaAuthenticatorEnrollmentPolicyRule
-		| OktaSessionViolationDetectionPolicyRule
-		| OktaDeviceSignalCollectionPolicyRule
-		| OktaClientUpdatePolicyRule
-		| OktaIdentityClaimSourcingPolicyRule;
-	'policies.createPolicySimulation': OktaSimulatePolicyResponse;
-	'policies.deactivatePolicy': {
+	'policies.deactivate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'policies.deactivatePolicyRule': {
+	'policies.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'policies.deletePolicy': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'policies.deletePolicyResourceMapping': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'policies.deletePolicyRule': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'policies.getPolicy':
+	'policies.get':
 		| OktaAccessPolicy
 		| OktaIdpDiscoveryPolicy
 		| OktaAuthenticatorEnrollmentPolicy
@@ -22058,21 +22212,7 @@ export type OktaOperationOutputs = {
 		| OktaDeviceSignalCollectionPolicy
 		| OktaClientUpdatePolicy
 		| OktaIdentityClaimSourcingPolicy;
-	'policies.getPolicyMapping': OktaPolicyMapping;
-	'policies.getPolicyRule':
-		| OktaAccessPolicyRule
-		| OktaPasswordPolicyRule
-		| OktaProfileEnrollmentPolicyRule
-		| OktaOktaSignOnPolicyRule
-		| OktaIdpDiscoveryPolicyRule
-		| OktaPostAuthSessionPolicyRule
-		| OktaEntityRiskPolicyRule
-		| OktaAuthenticatorEnrollmentPolicyRule
-		| OktaSessionViolationDetectionPolicyRule
-		| OktaDeviceSignalCollectionPolicyRule
-		| OktaClientUpdatePolicyRule
-		| OktaIdentityClaimSourcingPolicyRule;
-	'policies.listPolicies': {
+	'policies.list': {
 		/** This page of results. */
 		items: Array<
 			| OktaAccessPolicy
@@ -22091,8 +22231,65 @@ export type OktaOperationOutputs = {
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'policies.listPolicyMappings': Array<OktaPolicyMapping>;
-	'policies.listPolicyRules': Array<
+	'policies.mappings.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'policies.mappings.get': OktaPolicyMapping;
+	'policies.mappings.list': Array<OktaPolicyMapping>;
+	'policies.mappings.map': OktaPolicyMapping;
+	'policies.replace':
+		| OktaAccessPolicy
+		| OktaIdpDiscoveryPolicy
+		| OktaAuthenticatorEnrollmentPolicy
+		| OktaOktaSignOnPolicy
+		| OktaPasswordPolicy
+		| OktaProfileEnrollmentPolicy
+		| OktaPostAuthSessionPolicy
+		| OktaEntityRiskPolicy
+		| OktaSessionViolationDetectionPolicy
+		| OktaDeviceSignalCollectionPolicy
+		| OktaClientUpdatePolicy
+		| OktaIdentityClaimSourcingPolicy;
+	'policies.rules.activate': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'policies.rules.create':
+		| OktaAccessPolicyRule
+		| OktaPasswordPolicyRule
+		| OktaProfileEnrollmentPolicyRule
+		| OktaOktaSignOnPolicyRule
+		| OktaIdpDiscoveryPolicyRule
+		| OktaPostAuthSessionPolicyRule
+		| OktaEntityRiskPolicyRule
+		| OktaAuthenticatorEnrollmentPolicyRule
+		| OktaSessionViolationDetectionPolicyRule
+		| OktaDeviceSignalCollectionPolicyRule
+		| OktaClientUpdatePolicyRule
+		| OktaIdentityClaimSourcingPolicyRule;
+	'policies.rules.deactivate': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'policies.rules.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'policies.rules.get':
+		| OktaAccessPolicyRule
+		| OktaPasswordPolicyRule
+		| OktaProfileEnrollmentPolicyRule
+		| OktaOktaSignOnPolicyRule
+		| OktaIdpDiscoveryPolicyRule
+		| OktaPostAuthSessionPolicyRule
+		| OktaEntityRiskPolicyRule
+		| OktaAuthenticatorEnrollmentPolicyRule
+		| OktaSessionViolationDetectionPolicyRule
+		| OktaDeviceSignalCollectionPolicyRule
+		| OktaClientUpdatePolicyRule
+		| OktaIdentityClaimSourcingPolicyRule;
+	'policies.rules.list': Array<
 		| OktaAccessPolicyRule
 		| OktaPasswordPolicyRule
 		| OktaProfileEnrollmentPolicyRule
@@ -22106,21 +22303,7 @@ export type OktaOperationOutputs = {
 		| OktaClientUpdatePolicyRule
 		| OktaIdentityClaimSourcingPolicyRule
 	>;
-	'policies.map': OktaPolicyMapping;
-	'policies.replacePolicy':
-		| OktaAccessPolicy
-		| OktaIdpDiscoveryPolicy
-		| OktaAuthenticatorEnrollmentPolicy
-		| OktaOktaSignOnPolicy
-		| OktaPasswordPolicy
-		| OktaProfileEnrollmentPolicy
-		| OktaPostAuthSessionPolicy
-		| OktaEntityRiskPolicy
-		| OktaSessionViolationDetectionPolicy
-		| OktaDeviceSignalCollectionPolicy
-		| OktaClientUpdatePolicy
-		| OktaIdentityClaimSourcingPolicy;
-	'policies.replacePolicyRule':
+	'policies.rules.replace':
 		| OktaAccessPolicyRule
 		| OktaPasswordPolicyRule
 		| OktaProfileEnrollmentPolicyRule
@@ -22133,381 +22316,124 @@ export type OktaOperationOutputs = {
 		| OktaDeviceSignalCollectionPolicyRule
 		| OktaClientUpdatePolicyRule
 		| OktaIdentityClaimSourcingPolicyRule;
-	'principalRateLimit.create': OktaPrincipalRateLimitEntity;
-	'principalRateLimit.get': OktaPrincipalRateLimitEntity;
-	'principalRateLimit.list': {
+	'policies.simulate.create': OktaSimulatePolicyResponse;
+	'principalRateLimits.create': OktaPrincipalRateLimitEntity;
+	'principalRateLimits.get': OktaPrincipalRateLimitEntity;
+	'principalRateLimits.list': {
 		/** This page of results. */
 		items: Array<OktaPrincipalRateLimitEntity>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'principalRateLimit.replace': OktaPrincipalRateLimitEntity;
-	'profileMapping.get': OktaProfileMapping;
-	'profileMapping.list': {
-		/** This page of results. */
-		items: Array<OktaListProfileMappings>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'profileMapping.update': OktaProfileMapping;
-	'pushProvider.create': OktaAPNSPushProvider | OktaFCMPushProvider;
-	'pushProvider.delete': {
+	'principalRateLimits.replace': OktaPrincipalRateLimitEntity;
+	'pushProviders.create': OktaAPNSPushProvider | OktaFCMPushProvider;
+	'pushProviders.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'pushProvider.get': OktaAPNSPushProvider | OktaFCMPushProvider;
-	'pushProvider.list': Array<OktaAPNSPushProvider | OktaFCMPushProvider>;
-	'pushProvider.replace': OktaAPNSPushProvider | OktaFCMPushProvider;
-	'rateLimitSettings.getRateLimitSettingsAdminNotifications': OktaRateLimitAdminNotifications;
-	'rateLimitSettings.getRateLimitSettingsPerClient': OktaPerClientRateLimitSettings;
-	'rateLimitSettings.getRateLimitSettingsWarningThreshold': OktaRateLimitWarningThresholdResponse;
-	'rateLimitSettings.replaceRateLimitSettingsAdminNotifications': OktaRateLimitAdminNotifications;
-	'rateLimitSettings.replaceRateLimitSettingsPerClient': OktaPerClientRateLimitSettings;
-	'rateLimitSettings.replaceRateLimitSettingsWarningThreshold': OktaRateLimitWarningThresholdResponse;
-	'realm.create': OktaRealm;
-	'realm.delete': {
+	'pushProviders.get': OktaAPNSPushProvider | OktaFCMPushProvider;
+	'pushProviders.list': Array<OktaAPNSPushProvider | OktaFCMPushProvider>;
+	'pushProviders.replace': OktaAPNSPushProvider | OktaFCMPushProvider;
+	'rateLimitSettings.adminNotifications.get': OktaRateLimitAdminNotifications;
+	'rateLimitSettings.adminNotifications.replace': OktaRateLimitAdminNotifications;
+	'rateLimitSettings.perClient.get': OktaPerClientRateLimitSettings;
+	'rateLimitSettings.perClient.replace': OktaPerClientRateLimitSettings;
+	'rateLimitSettings.warningThreshold.get': OktaRateLimitWarningThresholdResponse;
+	'rateLimitSettings.warningThreshold.replace': OktaRateLimitWarningThresholdResponse;
+	'realmAssignments.activate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'realm.get': OktaRealm;
-	'realm.list': {
-		/** This page of results. */
-		items: Array<OktaRealm>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'realm.replace': OktaRealm;
-	'realmAssignment.activate': {
+	'realmAssignments.create': OktaRealmAssignment;
+	'realmAssignments.deactivate': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'realmAssignment.create': OktaRealmAssignment;
-	'realmAssignment.deactivate': {
+	'realmAssignments.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'realmAssignment.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'realmAssignment.execute': OktaRealmAssignmentOperationResponse;
-	'realmAssignment.get': OktaRealmAssignment;
-	'realmAssignment.listRealmAssignmentOperations': {
-		/** This page of results. */
-		items: Array<OktaRealmAssignmentOperationResponse>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'realmAssignment.listRealmAssignments': {
+	'realmAssignments.get': OktaRealmAssignment;
+	'realmAssignments.list': {
 		/** This page of results. */
 		items: Array<OktaRealmAssignment>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'realmAssignment.replace': OktaRealmAssignment;
-	'roleAssignmentAUser.assign': OktaStandardRole | OktaCustomRole;
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrant': OktaRoleGovernanceSource;
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrantResources': OktaRoleGovernanceResources;
-	'roleAssignmentAUser.getUserAssignedRole': OktaStandardRole | OktaCustomRole;
-	'roleAssignmentAUser.getUserAssignedRoleGovernance': OktaRoleGovernance;
-	'roleAssignmentAUser.listAssignedRolesForUser': Array<
-		OktaStandardRole | OktaCustomRole
-	>;
-	'roleAssignmentAUser.listUsersWithRoleAssignments': {
+	'realmAssignments.operations.execute': OktaRealmAssignmentOperationResponse;
+	'realmAssignments.operations.list': {
 		/** This page of results. */
-		items: OktaRoleAssignedUsers;
+		items: Array<OktaRealmAssignmentOperationResponse>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'roleAssignmentAUser.unassign': {
+	'realmAssignments.replace': OktaRealmAssignment;
+	'realms.create': OktaRealm;
+	'realms.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'roleAssignmentBGroup.assign':
-		| (OktaStandardRole | OktaCustomRole)
-		| {
-				/** Okta accepted the call; it answered with no body. */ success: true;
-		  };
-	'roleAssignmentBGroup.get': OktaStandardRole | OktaCustomRole;
-	'roleAssignmentBGroup.list': Array<OktaStandardRole | OktaCustomRole>;
-	'roleAssignmentBGroup.unassign': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleAssignmentClient.assign': OktaStandardRole | OktaCustomRole;
-	'roleAssignmentClient.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleAssignmentClient.get': OktaStandardRole | OktaCustomRole;
-	'roleAssignmentClient.list': Array<OktaStandardRole | OktaCustomRole>;
-	'roleBTargetAdmin.assignAllAppsAsTargetToRoleForUser': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetAdmin.assignAppInstanceTargetToAppAdminRoleForUser': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetAdmin.assignAppTargetToAdminRoleForUser': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetAdmin.assignGroupTargetToUserRole': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetAdmin.get': {
+	'realms.get': OktaRealm;
+	'realms.list': {
 		/** This page of results. */
-		items: Array<OktaRoleTarget>;
+		items: Array<OktaRealm>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'roleBTargetAdmin.listApplicationTargetsForApplicationAdministratorRoleForUser': {
-		/** This page of results. */
-		items: Array<OktaCatalogApplication>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleBTargetAdmin.listGroupTargetsForRole': {
-		/** This page of results. */
-		items: Array<OktaGroup>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleBTargetAdmin.unassignAppInstanceTargetFromAdminRoleForUser': {
+	'realms.replace': OktaRealm;
+	'roles.subscriptions.get': OktaSubscription;
+	'roles.subscriptions.list': Array<OktaSubscription>;
+	'roles.subscriptions.subscribe': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'roleBTargetAdmin.unassignAppTargetFromAppAdminRoleForUser': {
+	'roles.subscriptions.unsubscribe': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'roleBTargetAdmin.unassignGroupTargetFromUserAdminRole': {
+	'securityEvents.publish': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'roleBTargetBGroup.assignAppInstanceTargetToAppAdminRoleForGroup': {
+	'securityEventsProviders.activate': OktaSecurityEventsProviderResponse;
+	'securityEventsProviders.create': OktaSecurityEventsProviderResponse;
+	'securityEventsProviders.deactivate': OktaSecurityEventsProviderResponse;
+	'securityEventsProviders.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'roleBTargetBGroup.assignAppTargetToAdminRoleForGroup': {
+	'securityEventsProviders.get': OktaSecurityEventsProviderResponse;
+	'securityEventsProviders.list': Array<OktaSecurityEventsProviderResponse>;
+	'securityEventsProviders.replace': OktaSecurityEventsProviderResponse;
+	'serviceAccounts.create': OktaAppServiceAccount;
+	'serviceAccounts.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'roleBTargetBGroup.assignGroupTargetToGroupAdminRole': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetBGroup.listApplicationTargetsForApplicationAdministratorRoleForGroup': {
-		/** This page of results. */
-		items: Array<OktaCatalogApplication>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleBTargetBGroup.listGroupTargetsForGroupRole': {
-		/** This page of results. */
-		items: Array<OktaGroup>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleBTargetBGroup.unassignAppInstanceTargetToAppAdminRoleForGroup': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetBGroup.unassignAppTargetToAdminRoleForGroup': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetBGroup.unassignGroupTargetFromGroupAdminRole': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetClient.assignAppTargetInstanceRoleForClient': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetClient.assignAppTargetRoleToClient': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetClient.assignGroupTargetRoleForClient': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetClient.listAppTargetRoleToClient': {
-		/** This page of results. */
-		items: Array<OktaCatalogApplication>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleBTargetClient.listGroupTargetRoleForClient': {
-		/** This page of results. */
-		items: Array<OktaGroup>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleBTargetClient.removeAppTargetInstanceRoleForClient': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetClient.removeAppTargetRoleFromClient': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleBTargetClient.removeGroupTargetRoleFromClient': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleCResourceSet.create': OktaResourceSet;
-	'roleCResourceSet.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleCResourceSet.get': OktaResourceSet;
-	'roleCResourceSet.list': {
-		/** This page of results. */
-		items: OktaResourceSets;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleCResourceSet.replace': OktaResourceSet;
-	'roleCResourceSetResource.addResourceSetResource': OktaResourceSetResource;
-	'roleCResourceSetResource.addResourceSetResources': OktaResourceSet;
-	'roleCResourceSetResource.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleCResourceSetResource.get': OktaResourceSetResource;
-	'roleCResourceSetResource.list': {
-		/** This page of results. */
-		items: OktaResourceSetResources;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleCResourceSetResource.replace': OktaResourceSetResource;
-	'roleDResourceSetBinding.create': OktaResourceSetBindingEditResponse;
-	'roleDResourceSetBinding.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleDResourceSetBinding.get': OktaResourceSetBindingResponse;
-	'roleDResourceSetBinding.list': {
-		/** This page of results. */
-		items: OktaResourceSetBindings;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleDResourceSetBindingMember.add': OktaResourceSetBindingEditResponse;
-	'roleDResourceSetBindingMember.get': OktaResourceSetBindingMember;
-	'roleDResourceSetBindingMember.list': {
-		/** This page of results. */
-		items: OktaResourceSetBindingMembers;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleDResourceSetBindingMember.unassign': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleECustom.create': OktaIamRole;
-	'roleECustom.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleECustom.get': OktaIamRole;
-	'roleECustom.list': {
-		/** This page of results. */
-		items: OktaIamRoles;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'roleECustom.replace': OktaIamRole;
-	'roleECustomPermission.create': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleECustomPermission.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'roleECustomPermission.get': OktaPermission;
-	'roleECustomPermission.list': OktaPermissions;
-	'roleECustomPermission.replace': OktaPermission;
-	'sSFReceiver.activate': OktaSecurityEventsProviderResponse;
-	'sSFReceiver.create': OktaSecurityEventsProviderResponse;
-	'sSFReceiver.deactivate': OktaSecurityEventsProviderResponse;
-	'sSFReceiver.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'sSFReceiver.get': OktaSecurityEventsProviderResponse;
-	'sSFReceiver.list': Array<OktaSecurityEventsProviderResponse>;
-	'sSFReceiver.replace': OktaSecurityEventsProviderResponse;
-	'sSFSecurityEventToken.publish': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'sSFTransmitter.create': OktaStreamConfiguration;
-	'sSFTransmitter.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'sSFTransmitter.getSsfStreamStatus': OktaStreamStatus;
-	'sSFTransmitter.getSsfStreams':
-		| Array<OktaStreamConfiguration>
-		| OktaStreamConfiguration;
-	'sSFTransmitter.getWellknownSsfMetadata': OktaWellKnownSSFMetadata;
-	'sSFTransmitter.replace': OktaStreamConfiguration;
-	'sSFTransmitter.update': OktaStreamConfiguration;
-	'sSFTransmitter.verify': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'schema.getApplicationUserSchema': OktaUserSchema;
-	'schema.getGroupSchema': OktaGroupSchema;
-	'schema.getLogStreamSchema': OktaLogStreamSchema;
-	'schema.getUserSchema': OktaUserSchema;
-	'schema.list': Array<OktaLogStreamSchema>;
-	'schema.updateApplicationUserProfile': OktaUserSchema;
-	'schema.updateGroupSchema': OktaGroupSchema;
-	'schema.updateUserProfile': OktaUserSchema;
-	'serviceAccount.create': OktaAppServiceAccount;
-	'serviceAccount.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'serviceAccount.get': OktaAppServiceAccount;
-	'serviceAccount.list': {
+	'serviceAccounts.get': OktaAppServiceAccount;
+	'serviceAccounts.list': {
 		/** This page of results. */
 		items: Array<OktaAppServiceAccount>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'serviceAccount.update': OktaAppServiceAccount;
-	'session.get': OktaSession;
-	'session.refresh': OktaSession;
-	'session.revoke': {
+	'serviceAccounts.update': OktaAppServiceAccount;
+	'sessions.get': OktaSession;
+	'sessions.refresh': OktaSession;
+	'sessions.revoke': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'subscription.getSubscriptionsNotificationTypeRole': OktaSubscription;
-	'subscription.getSubscriptionsNotificationTypeUser': OktaSubscription;
-	'subscription.listSubscriptionsRole': Array<OktaSubscription>;
-	'subscription.listSubscriptionsUser': Array<OktaSubscription>;
-	'subscription.subscribeByNotificationTypeRole': {
+	'ssf.stream.create': OktaStreamConfiguration;
+	'ssf.stream.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'subscription.subscribeByNotificationTypeUser': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'subscription.unsubscribeByNotificationTypeRole': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'subscription.unsubscribeByNotificationTypeUser': {
+	'ssf.stream.list': Array<OktaStreamConfiguration> | OktaStreamConfiguration;
+	'ssf.stream.replace': OktaStreamConfiguration;
+	'ssf.stream.update': OktaStreamConfiguration;
+	'ssf.streamStatus.get': OktaStreamStatus;
+	'ssf.streamVerification.verify': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -22517,76 +22443,105 @@ export type OktaOperationOutputs = {
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'template.create': OktaSmsTemplate;
-	'template.delete': {
+	'telephonyProviders.activate': OktaCustomTelephonyProviderCredentialResponse;
+	'telephonyProviders.create': OktaCustomTelephonyProviderCredentialResponse;
+	'telephonyProviders.deactivate': OktaCustomTelephonyProviderCredentialResponse;
+	'telephonyProviders.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'template.get': OktaSmsTemplate;
-	'template.list': Array<OktaSmsTemplate>;
-	'template.replace': OktaSmsTemplate;
-	'template.update': OktaSmsTemplate;
-	'themes.deleteBrandThemeBackgroundImage': {
+	'telephonyProviders.get': OktaCustomTelephonyProviderCredentialResponse;
+	'telephonyProviders.list': OktaCustomTelephonyProviderCredentialsResponse;
+	'telephonyProviders.setAsPrimary': OktaCustomTelephonyProviderCredentialResponse;
+	'telephonyProviders.test.send': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'themes.deleteBrandThemeFavicon': {
+	'telephonyProviders.update': OktaCustomTelephonyProviderCredentialResponse;
+	'templates.sms.create': OktaSmsTemplate;
+	'templates.sms.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'themes.deleteBrandThemeLogo': {
+	'templates.sms.get': OktaSmsTemplate;
+	'templates.sms.list': Array<OktaSmsTemplate>;
+	'templates.sms.replace': OktaSmsTemplate;
+	'templates.sms.update': OktaSmsTemplate;
+	'threats.configuration.get': OktaThreatInsightConfiguration;
+	'threats.configuration.update': OktaThreatInsightConfiguration;
+	'trustedOrigins.activate': OktaTrustedOrigin;
+	'trustedOrigins.create': OktaTrustedOrigin;
+	'trustedOrigins.deactivate': OktaTrustedOrigin;
+	'trustedOrigins.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'themes.get': OktaThemeResponse;
-	'themes.list': Array<OktaThemeResponse>;
-	'themes.replace': OktaThemeResponse;
-	'themes.uploadBrandThemeBackgroundImage': OktaImageUploadResponse;
-	'themes.uploadBrandThemeFavicon': OktaImageUploadResponse;
-	'themes.uploadBrandThemeLogo': OktaImageUploadResponse;
-	'threatInsight.get': OktaThreatInsightConfiguration;
-	'threatInsight.update': OktaThreatInsightConfiguration;
-	'trustedOrigin.activate': OktaTrustedOrigin;
-	'trustedOrigin.create': OktaTrustedOrigin;
-	'trustedOrigin.deactivate': OktaTrustedOrigin;
-	'trustedOrigin.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'trustedOrigin.get': OktaTrustedOrigin;
-	'trustedOrigin.list': {
+	'trustedOrigins.get': OktaTrustedOrigin;
+	'trustedOrigins.list': {
 		/** This page of results. */
 		items: Array<OktaTrustedOrigin>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'trustedOrigin.replace': OktaTrustedOrigin;
-	'uISchema.create': OktaUISchemasResponseObject;
-	'uISchema.delete': {
+	'trustedOrigins.replace': OktaTrustedOrigin;
+	'userLockoutSettings.get': OktaUserLockoutSettings;
+	'userLockoutSettings.replace': OktaUserLockoutSettings;
+	'users.activate': OktaUserActivationToken;
+	'users.appLinks.list': Array<OktaAssignedAppLink>;
+	'users.authenticatorEnrollments.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'uISchema.get': OktaUISchemasResponseObject;
-	'uISchema.list': Array<OktaUISchemasResponseObject>;
-	'uISchema.replace': OktaUISchemasResponseObject;
-	'userAuthenticatorEnrollments.createAuthenticatorEnrollment': OktaAuthenticatorEnrollment;
-	'userAuthenticatorEnrollments.createTacAuthenticatorEnrollment': OktaTacAuthenticatorEnrollment;
-	'userAuthenticatorEnrollments.delete': {
+	'users.authenticatorEnrollments.get': OktaAuthenticatorEnrollment;
+	'users.authenticatorEnrollments.list': OktaAuthenticatorEnrollment;
+	'users.authenticatorEnrollmentsPhone.create': OktaAuthenticatorEnrollment;
+	'users.authenticatorEnrollmentsTac.create': OktaTacAuthenticatorEnrollment;
+	'users.blocks.list': Array<OktaUserBlock>;
+	'users.classification.get': OktaUserClassification;
+	'users.classification.replace': OktaUserClassification;
+	'users.clients.list': Array<OktaOAuth2Client>;
+	'users.clientsGrants.deleteAll': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'userAuthenticatorEnrollments.get': OktaAuthenticatorEnrollment;
-	'userAuthenticatorEnrollments.list': OktaAuthenticatorEnrollment;
-	'userClassification.get': OktaUserClassification;
-	'userClassification.replace': OktaUserClassification;
-	'userCred.changePassword': OktaUserCredentials;
-	'userCred.changeRecoveryQuestion': OktaUserCredentials;
-	'userCred.expirePassword': OktaUser;
-	'userCred.expirePasswordWithTempPassword': OktaTempPassword;
-	'userCred.forgotPassword': OktaForgotPasswordResponse;
-	'userCred.forgotPasswordSetNewPassword': OktaUserCredentials;
-	'userCred.reset': OktaResetPasswordToken;
-	'userFactor.activate':
+	'users.clientsGrants.list': {
+		/** This page of results. */
+		items: Array<OktaOAuth2ScopeConsentGrant>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'users.clientsTokens.deleteAll': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.clientsTokens.get': OktaOAuth2RefreshToken;
+	'users.clientsTokens.list': {
+		/** This page of results. */
+		items: Array<OktaOAuth2RefreshToken>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'users.clientsTokens.revoke': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.create': OktaUser;
+	'users.credentials.changePassword': OktaUserCredentials;
+	'users.credentials.changeRecoveryQuestion': OktaUserCredentials;
+	'users.credentialsForgotPassword.recover': OktaForgotPasswordResponse;
+	'users.credentialsForgotPasswordRecoveryQuestion.recover': OktaUserCredentials;
+	'users.deactivate': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.devices.list': Array<OktaUserDevice>;
+	'users.expirePassword': OktaUser;
+	'users.expirePasswordWithTempPassword': OktaTempPassword;
+	'users.factors.activate':
 		| OktaUserFactorCall
 		| OktaUserFactorEmail
 		| OktaUserFactorSMS
@@ -22594,7 +22549,7 @@ export type OktaOperationOutputs = {
 		| OktaUserFactorTokenSoftwareTOTP
 		| OktaUserFactorU2F
 		| OktaUserFactorWebAuthn;
-	'userFactor.enroll':
+	'users.factors.enroll':
 		| OktaUserFactorCall
 		| OktaUserFactorEmail
 		| OktaUserFactorPush
@@ -22607,15 +22562,8 @@ export type OktaOperationOutputs = {
 		| OktaUserFactorU2F
 		| OktaUserFactorWeb
 		| OktaUserFactorWebAuthn;
-	'userFactor.getFactor': OktaUserFactor;
-	'userFactor.getFactorTransactionStatus':
-		| OktaUserFactorPushTransactionWaitingNoNMC
-		| OktaUserFactorPushTransactionWaitingNMC
-		| OktaUserFactorPushTransaction
-		| OktaUserFactorPushTransactionRejected
-		| OktaUserFactorPushTransactionTimeout;
-	'userFactor.getYubikeyOtpTokenById': OktaUserFactorYubikeyOtpToken;
-	'userFactor.listFactors': Array<
+	'users.factors.get': OktaUserFactor;
+	'users.factors.list': Array<
 		| OktaUserFactorCall
 		| OktaUserFactorEmail
 		| OktaUserFactorPush
@@ -22629,148 +22577,173 @@ export type OktaOperationOutputs = {
 		| OktaUserFactorWeb
 		| OktaUserFactorWebAuthn
 	>;
-	'userFactor.listSupportedFactors': Array<OktaUserFactorSupported>;
-	'userFactor.listSupportedSecurityQuestions': Array<OktaUserFactorSecurityQuestionProfile>;
-	'userFactor.listYubikeyOtpTokens': {
-		/** This page of results. */
-		items: Array<OktaUserFactorYubikeyOtpToken>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'userFactor.resend':
+	'users.factors.resend':
 		| OktaUserFactorCall
 		| OktaUserFactorEmail
 		| OktaUserFactorSMS;
-	'userFactor.unenroll': {
+	'users.factors.unenroll': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'userFactor.upload': OktaUserFactorYubikeyOtpToken;
-	'userFactor.verify':
+	'users.factors.verify':
 		| OktaUserFactorVerifyResponse
 		| OktaUserFactorVerifyResponseWaiting;
-	'userGrant.deleteAllGrantsForUserAndClient': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userGrant.deleteAllUserGrants': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userGrant.get': OktaOAuth2ScopeConsentGrant;
-	'userGrant.listGrantsForUserAndClient': {
-		/** This page of results. */
-		items: Array<OktaOAuth2ScopeConsentGrant>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'userGrant.listUserGrants': {
-		/** This page of results. */
-		items: Array<OktaOAuth2ScopeConsentGrant>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'userGrant.revoke': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userLifecycle.activate': OktaUserActivationToken;
-	'userLifecycle.deactivate': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userLifecycle.reactivate': OktaUserActivationToken;
-	'userLifecycle.reset': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userLifecycle.suspend': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userLifecycle.unlock': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userLifecycle.unsuspend': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userLinkedObject.assign': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userLinkedObject.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userLinkedObject.list': Array<OktaResponseLinks>;
-	'userOAuth.deleteAll': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userOAuth.get': OktaOAuth2RefreshToken;
-	'userOAuth.list': {
-		/** This page of results. */
-		items: Array<OktaOAuth2RefreshToken>;
-		/** Pass as after to read the next page; null on the last page. */
-		nextCursor: string | null;
-	};
-	'userOAuth.revoke': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userResources.listAppLinks': Array<OktaAssignedAppLink>;
-	'userResources.listUserClients': Array<OktaOAuth2Client>;
-	'userResources.listUserDevices': Array<OktaUserDevice>;
-	'userResources.listUserGroups': Array<OktaGroup>;
-	'userRisk.get': OktaUserRiskLevelExists | OktaUserRiskLevelNone;
-	'userRisk.upsert': OktaUserRiskPutResponse;
-	'userSessions.deleteAll': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userType.create': OktaUserType;
-	'userType.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
-	'userType.get': OktaUserType;
-	'userType.list': Array<OktaUserType>;
-	'userType.replace': OktaUserType;
-	'userType.update': OktaUserType;
-	'users.create': OktaUser;
-	'users.delete': {
-		/** Okta accepted the call; it answered with no body. */
-		success: true;
-	};
+	'users.factorsCatalog.list': Array<OktaUserFactorSupported>;
+	'users.factorsQuestions.list': Array<OktaUserFactorSecurityQuestionProfile>;
+	'users.factorsTransactions.get':
+		| OktaUserFactorPushTransactionWaitingNoNMC
+		| OktaUserFactorPushTransactionWaitingNMC
+		| OktaUserFactorPushTransaction
+		| OktaUserFactorPushTransactionRejected
+		| OktaUserFactorPushTransactionTimeout;
 	'users.get': OktaUserGetSingleton;
+	'users.grants.deleteAll': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.grants.get': OktaOAuth2ScopeConsentGrant;
+	'users.grants.list': {
+		/** This page of results. */
+		items: Array<OktaOAuth2ScopeConsentGrant>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'users.grants.revoke': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.groups.list': Array<OktaGroup>;
+	'users.idps.list': Array<OktaIdentityProvider>;
+	'users.linkedObjects.assign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.linkedObjects.delete': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.linkedObjects.list': Array<OktaResponseLinks>;
 	'users.list': {
 		/** This page of results. */
 		items: Array<OktaUser>;
 		/** Pass as after to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'users.listUserBlocks': Array<OktaUserBlock>;
+	'users.reactivate': OktaUserActivationToken;
 	'users.replace': OktaUser;
+	'users.resetFactors': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.resetPassword': OktaResetPasswordToken;
+	'users.risk.get': OktaUserRiskLevelExists | OktaUserRiskLevelNone;
+	'users.risk.upsert': OktaUserRiskPutResponse;
+	'users.roleGovernanceGrants.get': OktaRoleGovernanceSource;
+	'users.roleGovernanceGrants.list': OktaRoleGovernance;
+	'users.roles.assign': OktaStandardRole | OktaCustomRole;
+	'users.roles.get': OktaStandardRole | OktaCustomRole;
+	'users.roles.list': Array<OktaStandardRole | OktaCustomRole>;
+	'users.roles.unassign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.rolesGovernanceResources.get': OktaRoleGovernanceResources;
+	'users.rolesTargets.get': {
+		/** This page of results. */
+		items: Array<OktaRoleTarget>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'users.rolesTargetsCatalogApps.assign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.rolesTargetsCatalogApps.assignAll': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.rolesTargetsCatalogApps.assignInstance': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.rolesTargetsCatalogApps.list': {
+		/** This page of results. */
+		items: Array<OktaCatalogApplication>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'users.rolesTargetsCatalogApps.unassign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.rolesTargetsCatalogApps.unassignInstance': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.rolesTargetsGroups.assign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.rolesTargetsGroups.list': {
+		/** This page of results. */
+		items: Array<OktaGroup>;
+		/** Pass as after to read the next page; null on the last page. */
+		nextCursor: string | null;
+	};
+	'users.rolesTargetsGroups.unassign': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.sessions.deleteAll': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.subscriptions.get': OktaSubscription;
+	'users.subscriptions.list': Array<OktaSubscription>;
+	'users.subscriptions.subscribe': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.subscriptions.unsubscribe': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.suspend': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.unlock': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.unsuspend': {
+		/** Okta accepted the call; it answered with no body. */
+		success: true;
+	};
 	'users.update': OktaUser;
-	'webAuthnPreregistration.activate': OktaEnrollmentActivationResponse;
-	'webAuthnPreregistration.assign': {
+	'webauthnPreregistrations.activate': OktaEnrollmentActivationResponse;
+	'webauthnPreregistrations.delete': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'webAuthnPreregistration.delete': {
+	'webauthnPreregistrations.enroll': OktaEnrollmentInitializationResponse;
+	'webauthnPreregistrations.list': Array<OktaWebAuthnPreregistrationFactor>;
+	'webauthnPreregistrations.markError': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'webAuthnPreregistration.enroll': OktaEnrollmentInitializationResponse;
-	'webAuthnPreregistration.generate': {
+	'webauthnPreregistrations.sendPin': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
-	'webAuthnPreregistration.list': Array<OktaWebAuthnPreregistrationFactor>;
-	'webAuthnPreregistration.send': {
+	'webauthnPreregistrations.startFulfillment': {
 		/** Okta accepted the call; it answered with no body. */
 		success: true;
 	};
+	'wellKnown.appAuthenticatorConfiguration.get': Array<OktaWellKnownAppAuthenticatorConfiguration>;
+	'wellKnown.appleAppSiteAssociation.get': OktaPublicAppleAppSiteWellKnownURI;
+	'wellKnown.assetlinksJson.get': OktaPublicAssetLinksWellKnownURI;
+	'wellKnown.oktaOrganization.get': OktaWellKnownOrgMetadata;
+	'wellKnown.ssfConfiguration.get': OktaWellKnownSSFMetadata;
+	'wellKnown.webauthn.get': OktaPublicWebauthnSiteWellKnownURI;
 };

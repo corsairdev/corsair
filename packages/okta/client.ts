@@ -322,7 +322,13 @@ export function oktaErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Okta ${status}: ${reason || statusText || 'request failed'}`;
+	const code =
+		textOf(fields.errorCode) ??
+		textOf(fields.error_code) ??
+		textOf(fields.code) ??
+		textOf(fields.errorType) ??
+		(typeof fields.code === 'number' ? String(fields.code) : undefined);
+	const text = `Okta ${status}: ${[code, reason || statusText].filter(Boolean).join(' ')}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -438,11 +444,11 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				? text.replace(
 						new RegExp(
 							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
+							'gi',
 						),
 						REDACTED,
 					)
-				: text.split(item.text).join(REDACTED);
+				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
 		return text;
 	}

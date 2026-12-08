@@ -10,401 +10,412 @@ import { createOktaOperation as op } from './operations';
 
 export const oktaEndpointsNested = {
 	agentPools: {
-		activate: op('agentPools.activate'),
-		create: op('agentPools.create'),
-		deactivate: op('agentPools.deactivate'),
-		delete: op('agentPools.delete'),
-		getAgentPoolsUpdateInstance: op('agentPools.getAgentPoolsUpdateInstance'),
-		getAgentPoolsUpdateSettings: op('agentPools.getAgentPoolsUpdateSettings'),
-		listAgentPools: op('agentPools.listAgentPools'),
-		listAgentPoolsUpdates: op('agentPools.listAgentPoolsUpdates'),
-		pause: op('agentPools.pause'),
-		resume: op('agentPools.resume'),
-		retry: op('agentPools.retry'),
-		stop: op('agentPools.stop'),
-		updateAgentPoolsUpdate: op('agentPools.updateAgentPoolsUpdate'),
-		updateAgentPoolsUpdateSettings: op(
-			'agentPools.updateAgentPoolsUpdateSettings',
-		),
+		list: op('agentPools.list'),
+		updates: {
+			activate: op('agentPools.updates.activate'),
+			create: op('agentPools.updates.create'),
+			deactivate: op('agentPools.updates.deactivate'),
+			delete: op('agentPools.updates.delete'),
+			get: op('agentPools.updates.get'),
+			list: op('agentPools.updates.list'),
+			pause: op('agentPools.updates.pause'),
+			resume: op('agentPools.updates.resume'),
+			retry: op('agentPools.updates.retry'),
+			stop: op('agentPools.updates.stop'),
+			update: op('agentPools.updates.update'),
+		},
+		updatesSettings: {
+			get: op('agentPools.updatesSettings.get'),
+			update: op('agentPools.updatesSettings.update'),
+		},
 	},
 	apiServiceIntegrations: {
-		activate: op('apiServiceIntegrations.activate'),
-		createApiServiceIntegrationInstance: op(
-			'apiServiceIntegrations.createApiServiceIntegrationInstance',
-		),
-		createApiServiceIntegrationInstanceSecret: op(
-			'apiServiceIntegrations.createApiServiceIntegrationInstanceSecret',
-		),
-		deactivate: op('apiServiceIntegrations.deactivate'),
-		deleteApiServiceIntegrationInstance: op(
-			'apiServiceIntegrations.deleteApiServiceIntegrationInstance',
-		),
-		deleteApiServiceIntegrationInstanceSecret: op(
-			'apiServiceIntegrations.deleteApiServiceIntegrationInstanceSecret',
-		),
+		create: op('apiServiceIntegrations.create'),
+		credentialsSecrets: {
+			activate: op('apiServiceIntegrations.credentialsSecrets.activate'),
+			create: op('apiServiceIntegrations.credentialsSecrets.create'),
+			deactivate: op('apiServiceIntegrations.credentialsSecrets.deactivate'),
+			delete: op('apiServiceIntegrations.credentialsSecrets.delete'),
+			list: op('apiServiceIntegrations.credentialsSecrets.list'),
+		},
+		delete: op('apiServiceIntegrations.delete'),
 		get: op('apiServiceIntegrations.get'),
-		listApiServiceIntegrationInstanceSecrets: op(
-			'apiServiceIntegrations.listApiServiceIntegrationInstanceSecrets',
-		),
-		listApiServiceIntegrationInstances: op(
-			'apiServiceIntegrations.listApiServiceIntegrationInstances',
-		),
+		list: op('apiServiceIntegrations.list'),
 	},
 	apiTokens: {
+		current: {
+			revoke: op('apiTokens.current.revoke'),
+		},
 		get: op('apiTokens.get'),
 		list: op('apiTokens.list'),
-		revokeApiToken: op('apiTokens.revokeApiToken'),
-		revokeCurrentApiToken: op('apiTokens.revokeCurrentApiToken'),
+		revoke: op('apiTokens.revoke'),
 		upsert: op('apiTokens.upsert'),
-	},
-	applicationConnections: {
-		activate: op('applicationConnections.activate'),
-		deactivate: op('applicationConnections.deactivate'),
-		getDefaultProvisioningConnectionForApplication: op(
-			'applicationConnections.getDefaultProvisioningConnectionForApplication',
-		),
-		getUserProvisioningConnectionJWKS: op(
-			'applicationConnections.getUserProvisioningConnectionJWKS',
-		),
-		update: op('applicationConnections.update'),
-		verify: op('applicationConnections.verify'),
-	},
-	applicationFeatures: {
-		get: op('applicationFeatures.get'),
-		list: op('applicationFeatures.list'),
-		update: op('applicationFeatures.update'),
-	},
-	applicationGrants: {
-		get: op('applicationGrants.get'),
-		grant: op('applicationGrants.grant'),
-		list: op('applicationGrants.list'),
-		revoke: op('applicationGrants.revoke'),
-	},
-	applicationGroups: {
-		assign: op('applicationGroups.assign'),
-		get: op('applicationGroups.get'),
-		list: op('applicationGroups.list'),
-		unassign: op('applicationGroups.unassign'),
-		update: op('applicationGroups.update'),
-	},
-	applicationInterclientTrustMappings: {
-		create: op('applicationInterclientTrustMappings.create'),
-		delete: op('applicationInterclientTrustMappings.delete'),
-		listInterclientAllowedApplications: op(
-			'applicationInterclientTrustMappings.listInterclientAllowedApplications',
-		),
-		listInterclientTargetApplications: op(
-			'applicationInterclientTrustMappings.listInterclientTargetApplications',
-		),
-	},
-	applicationLogos: {
-		upload: op('applicationLogos.upload'),
-	},
-	applicationPolicies: {
-		assign: op('applicationPolicies.assign'),
-	},
-	applicationSSO: {
-		preview: op('applicationSSO.preview'),
-	},
-	applicationSSOCredentialKey: {
-		clone: op('applicationSSOCredentialKey.clone'),
-		generateApplicationKey: op(
-			'applicationSSOCredentialKey.generateApplicationKey',
-		),
-		generateCsrForApplication: op(
-			'applicationSSOCredentialKey.generateCsrForApplication',
-		),
-		getApplicationKey: op('applicationSSOCredentialKey.getApplicationKey'),
-		getCsrForApplication: op(
-			'applicationSSOCredentialKey.getCsrForApplication',
-		),
-		listApplicationKeys: op('applicationSSOCredentialKey.listApplicationKeys'),
-		listCsrsForApplication: op(
-			'applicationSSOCredentialKey.listCsrsForApplication',
-		),
-		publish: op('applicationSSOCredentialKey.publish'),
-		revoke: op('applicationSSOCredentialKey.revoke'),
-	},
-	applicationSSOFederatedClaims: {
-		create: op('applicationSSOFederatedClaims.create'),
-		delete: op('applicationSSOFederatedClaims.delete'),
-		get: op('applicationSSOFederatedClaims.get'),
-		list: op('applicationSSOFederatedClaims.list'),
-		replace: op('applicationSSOFederatedClaims.replace'),
-	},
-	applicationSSOPublicKeys: {
-		activateOAuth2ClientJsonWebKey: op(
-			'applicationSSOPublicKeys.activateOAuth2ClientJsonWebKey',
-		),
-		activateOAuth2ClientSecret: op(
-			'applicationSSOPublicKeys.activateOAuth2ClientSecret',
-		),
-		add: op('applicationSSOPublicKeys.add'),
-		create: op('applicationSSOPublicKeys.create'),
-		deactivateOAuth2ClientJsonWebKey: op(
-			'applicationSSOPublicKeys.deactivateOAuth2ClientJsonWebKey',
-		),
-		deactivateOAuth2ClientSecret: op(
-			'applicationSSOPublicKeys.deactivateOAuth2ClientSecret',
-		),
-		delete: op('applicationSSOPublicKeys.delete'),
-		deletejwk: op('applicationSSOPublicKeys.deletejwk'),
-		getJwk: op('applicationSSOPublicKeys.getJwk'),
-		getOAuth2ClientSecret: op('applicationSSOPublicKeys.getOAuth2ClientSecret'),
-		listJwk: op('applicationSSOPublicKeys.listJwk'),
-		listOAuth2ClientSecrets: op(
-			'applicationSSOPublicKeys.listOAuth2ClientSecrets',
-		),
-	},
-	applicationTokens: {
-		deleteAll: op('applicationTokens.deleteAll'),
-		get: op('applicationTokens.get'),
-		list: op('applicationTokens.list'),
-		revoke: op('applicationTokens.revoke'),
-	},
-	applicationUsers: {
-		assign: op('applicationUsers.assign'),
-		get: op('applicationUsers.get'),
-		list: op('applicationUsers.list'),
-		unassign: op('applicationUsers.unassign'),
-		update: op('applicationUsers.update'),
 	},
 	applications: {
 		activate: op('applications.activate'),
+		connectionsDefault: {
+			activate: op('applications.connectionsDefault.activate'),
+			deactivate: op('applications.connectionsDefault.deactivate'),
+			get: op('applications.connectionsDefault.get'),
+			update: op('applications.connectionsDefault.update'),
+		},
+		connectionsDefaultJwks: {
+			get: op('applications.connectionsDefaultJwks.get'),
+		},
 		create: op('applications.create'),
+		credentialsCsrs: {
+			generate: op('applications.credentialsCsrs.generate'),
+			get: op('applications.credentialsCsrs.get'),
+			list: op('applications.credentialsCsrs.list'),
+			publish: op('applications.credentialsCsrs.publish'),
+			revoke: op('applications.credentialsCsrs.revoke'),
+		},
+		credentialsJwks: {
+			activate: op('applications.credentialsJwks.activate'),
+			create: op('applications.credentialsJwks.create'),
+			deactivate: op('applications.credentialsJwks.deactivate'),
+			delete: op('applications.credentialsJwks.delete'),
+			get: op('applications.credentialsJwks.get'),
+			list: op('applications.credentialsJwks.list'),
+		},
+		credentialsKeys: {
+			clone: op('applications.credentialsKeys.clone'),
+			generate: op('applications.credentialsKeys.generate'),
+			get: op('applications.credentialsKeys.get'),
+			list: op('applications.credentialsKeys.list'),
+		},
+		credentialsSecrets: {
+			activate: op('applications.credentialsSecrets.activate'),
+			create: op('applications.credentialsSecrets.create'),
+			deactivate: op('applications.credentialsSecrets.deactivate'),
+			delete: op('applications.credentialsSecrets.delete'),
+			reveal: op('applications.credentialsSecrets.reveal'),
+			revealAll: op('applications.credentialsSecrets.revealAll'),
+		},
 		deactivate: op('applications.deactivate'),
 		delete: op('applications.delete'),
+		features: {
+			get: op('applications.features.get'),
+			list: op('applications.features.list'),
+			update: op('applications.features.update'),
+		},
+		federatedClaims: {
+			create: op('applications.federatedClaims.create'),
+			delete: op('applications.federatedClaims.delete'),
+			get: op('applications.federatedClaims.get'),
+			list: op('applications.federatedClaims.list'),
+			replace: op('applications.federatedClaims.replace'),
+		},
 		get: op('applications.get'),
+		grants: {
+			get: op('applications.grants.get'),
+			grant: op('applications.grants.grant'),
+			list: op('applications.grants.list'),
+			revoke: op('applications.grants.revoke'),
+		},
+		groupPushMappings: {
+			create: op('applications.groupPushMappings.create'),
+			delete: op('applications.groupPushMappings.delete'),
+			get: op('applications.groupPushMappings.get'),
+			list: op('applications.groupPushMappings.list'),
+			update: op('applications.groupPushMappings.update'),
+		},
+		groups: {
+			assign: op('applications.groups.assign'),
+			get: op('applications.groups.get'),
+			list: op('applications.groups.list'),
+			unassign: op('applications.groups.unassign'),
+			update: op('applications.groups.update'),
+		},
+		interclientAllowedApps: {
+			create: op('applications.interclientAllowedApps.create'),
+			delete: op('applications.interclientAllowedApps.delete'),
+			list: op('applications.interclientAllowedApps.list'),
+		},
+		interclientTargetApps: {
+			list: op('applications.interclientTargetApps.list'),
+		},
 		list: op('applications.list'),
+		logo: {
+			upload: op('applications.logo.upload'),
+		},
+		oauth2Callback: {
+			verify: op('applications.oauth2Callback.verify'),
+		},
+		policies: {
+			assign: op('applications.policies.assign'),
+		},
 		replace: op('applications.replace'),
+		ssoSamlMetadata: {
+			get: op('applications.ssoSamlMetadata.get'),
+		},
+		tokens: {
+			deleteAll: op('applications.tokens.deleteAll'),
+			get: op('applications.tokens.get'),
+			list: op('applications.tokens.list'),
+			revoke: op('applications.tokens.revoke'),
+		},
+		users: {
+			assign: op('applications.users.assign'),
+			get: op('applications.users.get'),
+			list: op('applications.users.list'),
+			unassign: op('applications.users.unassign'),
+			update: op('applications.users.update'),
+		},
 	},
-	associatedDomainCustomizations: {
-		getAllWellKnownURIs: op(
-			'associatedDomainCustomizations.getAllWellKnownURIs',
-		),
-		getAppleAppSiteAssociationWellKnownURI: op(
-			'associatedDomainCustomizations.getAppleAppSiteAssociationWellKnownURI',
-		),
-		getAssetLinksWellKnownURI: op(
-			'associatedDomainCustomizations.getAssetLinksWellKnownURI',
-		),
-		getBrandWellKnownURI: op(
-			'associatedDomainCustomizations.getBrandWellKnownURI',
-		),
-		getRootBrandWellKnownURI: op(
-			'associatedDomainCustomizations.getRootBrandWellKnownURI',
-		),
-		getWebAuthnWellKnownURI: op(
-			'associatedDomainCustomizations.getWebAuthnWellKnownURI',
-		),
-		replace: op('associatedDomainCustomizations.replace'),
+	authenticatorSettings: {
+		get: op('authenticatorSettings.get'),
+		replace: op('authenticatorSettings.replace'),
 	},
-	attackProtection: {
-		getAuthenticatorSettings: op('attackProtection.getAuthenticatorSettings'),
-		getUserLockoutSettings: op('attackProtection.getUserLockoutSettings'),
-		replaceAuthenticatorSettings: op(
-			'attackProtection.replaceAuthenticatorSettings',
-		),
-		replaceUserLockoutSettings: op(
-			'attackProtection.replaceUserLockoutSettings',
-		),
+	authenticators: {
+		aaguids: {
+			create: op('authenticators.aaguids.create'),
+			delete: op('authenticators.aaguids.delete'),
+			get: op('authenticators.aaguids.get'),
+			list: op('authenticators.aaguids.list'),
+			replace: op('authenticators.aaguids.replace'),
+			update: op('authenticators.aaguids.update'),
+		},
+		activate: op('authenticators.activate'),
+		create: op('authenticators.create'),
+		deactivate: op('authenticators.deactivate'),
+		get: op('authenticators.get'),
+		list: op('authenticators.list'),
+		methods: {
+			activate: op('authenticators.methods.activate'),
+			deactivate: op('authenticators.methods.deactivate'),
+			get: op('authenticators.methods.get'),
+			list: op('authenticators.methods.list'),
+			replace: op('authenticators.methods.replace'),
+			verifyRpIdDomain: op('authenticators.methods.verifyRpIdDomain'),
+		},
+		replace: op('authenticators.replace'),
 	},
-	authenticator: {
-		activateAuthenticator: op('authenticator.activateAuthenticator'),
-		activateAuthenticatorMethod: op(
-			'authenticator.activateAuthenticatorMethod',
-		),
-		createAuthenticator: op('authenticator.createAuthenticator'),
-		createCustomAAGUID: op('authenticator.createCustomAAGUID'),
-		deactivateAuthenticator: op('authenticator.deactivateAuthenticator'),
-		deactivateAuthenticatorMethod: op(
-			'authenticator.deactivateAuthenticatorMethod',
-		),
-		delete: op('authenticator.delete'),
-		getAuthenticator: op('authenticator.getAuthenticator'),
-		getAuthenticatorMethod: op('authenticator.getAuthenticatorMethod'),
-		getCustomAAGUID: op('authenticator.getCustomAAGUID'),
-		getWellKnownAppAuthenticatorConfiguration: op(
-			'authenticator.getWellKnownAppAuthenticatorConfiguration',
-		),
-		listAllCustomAAGUIDs: op('authenticator.listAllCustomAAGUIDs'),
-		listAuthenticatorMethods: op('authenticator.listAuthenticatorMethods'),
-		listAuthenticators: op('authenticator.listAuthenticators'),
-		replaceAuthenticator: op('authenticator.replaceAuthenticator'),
-		replaceAuthenticatorMethod: op('authenticator.replaceAuthenticatorMethod'),
-		replaceCustomAAGUID: op('authenticator.replaceCustomAAGUID'),
-		update: op('authenticator.update'),
-		verify: op('authenticator.verify'),
+	authorizationServers: {
+		activate: op('authorizationServers.activate'),
+		associatedServers: {
+			create: op('authorizationServers.associatedServers.create'),
+			delete: op('authorizationServers.associatedServers.delete'),
+			list: op('authorizationServers.associatedServers.list'),
+		},
+		claims: {
+			create: op('authorizationServers.claims.create'),
+			delete: op('authorizationServers.claims.delete'),
+			get: op('authorizationServers.claims.get'),
+			list: op('authorizationServers.claims.list'),
+			replace: op('authorizationServers.claims.replace'),
+		},
+		clients: {
+			list: op('authorizationServers.clients.list'),
+		},
+		clientsTokens: {
+			deleteAll: op('authorizationServers.clientsTokens.deleteAll'),
+			get: op('authorizationServers.clientsTokens.get'),
+			list: op('authorizationServers.clientsTokens.list'),
+			revoke: op('authorizationServers.clientsTokens.revoke'),
+		},
+		create: op('authorizationServers.create'),
+		credentialsKeyRotate: {
+			rotate: op('authorizationServers.credentialsKeyRotate.rotate'),
+		},
+		credentialsKeys: {
+			get: op('authorizationServers.credentialsKeys.get'),
+			list: op('authorizationServers.credentialsKeys.list'),
+		},
+		deactivate: op('authorizationServers.deactivate'),
+		delete: op('authorizationServers.delete'),
+		get: op('authorizationServers.get'),
+		list: op('authorizationServers.list'),
+		policies: {
+			activate: op('authorizationServers.policies.activate'),
+			create: op('authorizationServers.policies.create'),
+			deactivate: op('authorizationServers.policies.deactivate'),
+			delete: op('authorizationServers.policies.delete'),
+			get: op('authorizationServers.policies.get'),
+			list: op('authorizationServers.policies.list'),
+			replace: op('authorizationServers.policies.replace'),
+		},
+		policiesRules: {
+			activate: op('authorizationServers.policiesRules.activate'),
+			create: op('authorizationServers.policiesRules.create'),
+			deactivate: op('authorizationServers.policiesRules.deactivate'),
+			delete: op('authorizationServers.policiesRules.delete'),
+			get: op('authorizationServers.policiesRules.get'),
+			list: op('authorizationServers.policiesRules.list'),
+			replace: op('authorizationServers.policiesRules.replace'),
+		},
+		replace: op('authorizationServers.replace'),
+		resourceservercredentialsKeys: {
+			activate: op(
+				'authorizationServers.resourceservercredentialsKeys.activate',
+			),
+			create: op('authorizationServers.resourceservercredentialsKeys.create'),
+			deactivate: op(
+				'authorizationServers.resourceservercredentialsKeys.deactivate',
+			),
+			delete: op('authorizationServers.resourceservercredentialsKeys.delete'),
+			get: op('authorizationServers.resourceservercredentialsKeys.get'),
+			list: op('authorizationServers.resourceservercredentialsKeys.list'),
+		},
+		scopes: {
+			create: op('authorizationServers.scopes.create'),
+			delete: op('authorizationServers.scopes.delete'),
+			get: op('authorizationServers.scopes.get'),
+			list: op('authorizationServers.scopes.list'),
+			replace: op('authorizationServers.scopes.replace'),
+		},
 	},
-	authorizationServer: {
-		activate: op('authorizationServer.activate'),
-		create: op('authorizationServer.create'),
-		deactivate: op('authorizationServer.deactivate'),
-		delete: op('authorizationServer.delete'),
-		get: op('authorizationServer.get'),
-		list: op('authorizationServer.list'),
-		replace: op('authorizationServer.replace'),
-	},
-	authorizationServerAssoc: {
-		create: op('authorizationServerAssoc.create'),
-		delete: op('authorizationServerAssoc.delete'),
-		list: op('authorizationServerAssoc.list'),
-	},
-	authorizationServerClaims: {
-		create: op('authorizationServerClaims.create'),
-		delete: op('authorizationServerClaims.delete'),
-		get: op('authorizationServerClaims.get'),
-		list: op('authorizationServerClaims.list'),
-		replace: op('authorizationServerClaims.replace'),
-	},
-	authorizationServerClients: {
-		deleteAll: op('authorizationServerClients.deleteAll'),
-		get: op('authorizationServerClients.get'),
-		listOAuth2ClientsForAuthorizationServer: op(
-			'authorizationServerClients.listOAuth2ClientsForAuthorizationServer',
-		),
-		listRefreshTokensForAuthorizationServerAndClient: op(
-			'authorizationServerClients.listRefreshTokensForAuthorizationServerAndClient',
-		),
-		revoke: op('authorizationServerClients.revoke'),
-	},
-	authorizationServerKeys: {
-		get: op('authorizationServerKeys.get'),
-		list: op('authorizationServerKeys.list'),
-		rotate: op('authorizationServerKeys.rotate'),
-	},
-	authorizationServerPolicies: {
-		activate: op('authorizationServerPolicies.activate'),
-		create: op('authorizationServerPolicies.create'),
-		deactivate: op('authorizationServerPolicies.deactivate'),
-		delete: op('authorizationServerPolicies.delete'),
-		get: op('authorizationServerPolicies.get'),
-		list: op('authorizationServerPolicies.list'),
-		replace: op('authorizationServerPolicies.replace'),
-	},
-	authorizationServerRules: {
-		activate: op('authorizationServerRules.activate'),
-		create: op('authorizationServerRules.create'),
-		deactivate: op('authorizationServerRules.deactivate'),
-		delete: op('authorizationServerRules.delete'),
-		get: op('authorizationServerRules.get'),
-		list: op('authorizationServerRules.list'),
-		replace: op('authorizationServerRules.replace'),
-	},
-	authorizationServerScopes: {
-		create: op('authorizationServerScopes.create'),
-		delete: op('authorizationServerScopes.delete'),
-		get: op('authorizationServerScopes.get'),
-		list: op('authorizationServerScopes.list'),
-		replace: op('authorizationServerScopes.replace'),
-	},
-	behavior: {
-		activate: op('behavior.activate'),
-		create: op('behavior.create'),
-		deactivate: op('behavior.deactivate'),
-		delete: op('behavior.delete'),
-		get: op('behavior.get'),
-		list: op('behavior.list'),
-		replace: op('behavior.replace'),
+	behaviors: {
+		activate: op('behaviors.activate'),
+		create: op('behaviors.create'),
+		deactivate: op('behaviors.deactivate'),
+		delete: op('behaviors.delete'),
+		get: op('behaviors.get'),
+		list: op('behaviors.list'),
+		replace: op('behaviors.replace'),
 	},
 	botProtection: {
-		get: op('botProtection.get'),
-		update: op('botProtection.update'),
+		configuration: {
+			get: op('botProtection.configuration.get'),
+			update: op('botProtection.configuration.update'),
+		},
 	},
 	brands: {
 		create: op('brands.create'),
 		delete: op('brands.delete'),
+		domains: {
+			list: op('brands.domains.list'),
+		},
 		get: op('brands.get'),
-		listBrandDomains: op('brands.listBrandDomains'),
-		listBrands: op('brands.listBrands'),
+		list: op('brands.list'),
+		pagesError: {
+			get: op('brands.pagesError.get'),
+		},
+		pagesErrorCustomized: {
+			delete: op('brands.pagesErrorCustomized.delete'),
+			get: op('brands.pagesErrorCustomized.get'),
+			replace: op('brands.pagesErrorCustomized.replace'),
+		},
+		pagesErrorDefault: {
+			get: op('brands.pagesErrorDefault.get'),
+		},
+		pagesErrorPreview: {
+			delete: op('brands.pagesErrorPreview.delete'),
+			get: op('brands.pagesErrorPreview.get'),
+			replace: op('brands.pagesErrorPreview.replace'),
+		},
+		pagesSignIn: {
+			get: op('brands.pagesSignIn.get'),
+		},
+		pagesSignInCustomized: {
+			delete: op('brands.pagesSignInCustomized.delete'),
+			get: op('brands.pagesSignInCustomized.get'),
+			replace: op('brands.pagesSignInCustomized.replace'),
+		},
+		pagesSignInDefault: {
+			get: op('brands.pagesSignInDefault.get'),
+		},
+		pagesSignInPreview: {
+			delete: op('brands.pagesSignInPreview.delete'),
+			get: op('brands.pagesSignInPreview.get'),
+			replace: op('brands.pagesSignInPreview.replace'),
+		},
+		pagesSignInWidgetVersions: {
+			list: op('brands.pagesSignInWidgetVersions.list'),
+		},
+		pagesSignOutCustomized: {
+			get: op('brands.pagesSignOutCustomized.get'),
+			replace: op('brands.pagesSignOutCustomized.replace'),
+		},
 		replace: op('brands.replace'),
+		templatesEmail: {
+			get: op('brands.templatesEmail.get'),
+			list: op('brands.templatesEmail.list'),
+		},
+		templatesEmailCustomizations: {
+			create: op('brands.templatesEmailCustomizations.create'),
+			delete: op('brands.templatesEmailCustomizations.delete'),
+			deleteAll: op('brands.templatesEmailCustomizations.deleteAll'),
+			get: op('brands.templatesEmailCustomizations.get'),
+			list: op('brands.templatesEmailCustomizations.list'),
+			replace: op('brands.templatesEmailCustomizations.replace'),
+		},
+		templatesEmailCustomizationsPreview: {
+			get: op('brands.templatesEmailCustomizationsPreview.get'),
+		},
+		templatesEmailDefaultContent: {
+			get: op('brands.templatesEmailDefaultContent.get'),
+		},
+		templatesEmailDefaultContentPreview: {
+			get: op('brands.templatesEmailDefaultContentPreview.get'),
+		},
+		templatesEmailSettings: {
+			get: op('brands.templatesEmailSettings.get'),
+			replace: op('brands.templatesEmailSettings.replace'),
+		},
+		templatesEmailTest: {
+			send: op('brands.templatesEmailTest.send'),
+		},
+		themes: {
+			get: op('brands.themes.get'),
+			list: op('brands.themes.list'),
+			replace: op('brands.themes.replace'),
+		},
+		themesBackgroundImage: {
+			delete: op('brands.themesBackgroundImage.delete'),
+			upload: op('brands.themesBackgroundImage.upload'),
+		},
+		themesFavicon: {
+			delete: op('brands.themesFavicon.delete'),
+			upload: op('brands.themesFavicon.upload'),
+		},
+		themesLogo: {
+			delete: op('brands.themesLogo.delete'),
+			upload: op('brands.themesLogo.upload'),
+		},
+		wellKnownUris: {
+			get: op('brands.wellKnownUris.get'),
+			list: op('brands.wellKnownUris.list'),
+		},
+		wellKnownUrisCustomized: {
+			get: op('brands.wellKnownUrisCustomized.get'),
+			replace: op('brands.wellKnownUrisCustomized.replace'),
+		},
 	},
-	captcha: {
-		create: op('captcha.create'),
-		deleteCaptchaInstance: op('captcha.deleteCaptchaInstance'),
-		deleteOrgCaptchaSettings: op('captcha.deleteOrgCaptchaSettings'),
-		getCaptchaInstance: op('captcha.getCaptchaInstance'),
-		getOrgCaptchaSettings: op('captcha.getOrgCaptchaSettings'),
-		list: op('captcha.list'),
-		replace: op('captcha.replace'),
-		replaces: op('captcha.replaces'),
-		update: op('captcha.update'),
+	captchas: {
+		create: op('captchas.create'),
+		delete: op('captchas.delete'),
+		get: op('captchas.get'),
+		list: op('captchas.list'),
+		replace: op('captchas.replace'),
+		update: op('captchas.update'),
 	},
-	customDomain: {
-		create: op('customDomain.create'),
-		delete: op('customDomain.delete'),
-		get: op('customDomain.get'),
-		list: op('customDomain.list'),
-		replace: op('customDomain.replace'),
-		upsert: op('customDomain.upsert'),
-		verify: op('customDomain.verify'),
+	clients: {
+		roles: {
+			assign: op('clients.roles.assign'),
+			delete: op('clients.roles.delete'),
+			get: op('clients.roles.get'),
+			list: op('clients.roles.list'),
+		},
+		rolesTargetsCatalogApps: {
+			assign: op('clients.rolesTargetsCatalogApps.assign'),
+			assignInstance: op('clients.rolesTargetsCatalogApps.assignInstance'),
+			list: op('clients.rolesTargetsCatalogApps.list'),
+			remove: op('clients.rolesTargetsCatalogApps.remove'),
+			removeInstance: op('clients.rolesTargetsCatalogApps.removeInstance'),
+		},
+		rolesTargetsGroups: {
+			assign: op('clients.rolesTargetsGroups.assign'),
+			list: op('clients.rolesTargetsGroups.list'),
+			remove: op('clients.rolesTargetsGroups.remove'),
+		},
 	},
-	customPages: {
-		deleteCustomizedErrorPage: op('customPages.deleteCustomizedErrorPage'),
-		deleteCustomizedSignInPage: op('customPages.deleteCustomizedSignInPage'),
-		deletePreviewErrorPage: op('customPages.deletePreviewErrorPage'),
-		deletePreviewSignInPage: op('customPages.deletePreviewSignInPage'),
-		getCustomizedErrorPage: op('customPages.getCustomizedErrorPage'),
-		getCustomizedSignInPage: op('customPages.getCustomizedSignInPage'),
-		getDefaultErrorPage: op('customPages.getDefaultErrorPage'),
-		getDefaultSignInPage: op('customPages.getDefaultSignInPage'),
-		getErrorPage: op('customPages.getErrorPage'),
-		getPreviewErrorPage: op('customPages.getPreviewErrorPage'),
-		getPreviewSignInPage: op('customPages.getPreviewSignInPage'),
-		getSignInPage: op('customPages.getSignInPage'),
-		getSignOutPageSettings: op('customPages.getSignOutPageSettings'),
-		list: op('customPages.list'),
-		replaceCustomizedErrorPage: op('customPages.replaceCustomizedErrorPage'),
-		replaceCustomizedSignInPage: op('customPages.replaceCustomizedSignInPage'),
-		replacePreviewErrorPage: op('customPages.replacePreviewErrorPage'),
-		replacePreviewSignInPage: op('customPages.replacePreviewSignInPage'),
-		replaceSignOutPageSettings: op('customPages.replaceSignOutPageSettings'),
-	},
-	customTelephonyProvider: {
-		activate: op('customTelephonyProvider.activate'),
-		create: op('customTelephonyProvider.create'),
-		deactivate: op('customTelephonyProvider.deactivate'),
-		delete: op('customTelephonyProvider.delete'),
-		get: op('customTelephonyProvider.get'),
-		list: op('customTelephonyProvider.list'),
-		send: op('customTelephonyProvider.send'),
-		set: op('customTelephonyProvider.set'),
-		update: op('customTelephonyProvider.update'),
-	},
-	customTemplates: {
-		create: op('customTemplates.create'),
-		delete: op('customTemplates.delete'),
-		deleteAll: op('customTemplates.deleteAll'),
-		getCustomizationPreview: op('customTemplates.getCustomizationPreview'),
-		getEmailCustomization: op('customTemplates.getEmailCustomization'),
-		getEmailDefaultContent: op('customTemplates.getEmailDefaultContent'),
-		getEmailDefaultPreview: op('customTemplates.getEmailDefaultPreview'),
-		getEmailSettings: op('customTemplates.getEmailSettings'),
-		getEmailTemplate: op('customTemplates.getEmailTemplate'),
-		listEmailCustomizations: op('customTemplates.listEmailCustomizations'),
-		listEmailTemplates: op('customTemplates.listEmailTemplates'),
-		replaceEmailCustomization: op('customTemplates.replaceEmailCustomization'),
-		replaceEmailSettings: op('customTemplates.replaceEmailSettings'),
-		send: op('customTemplates.send'),
-	},
-	device: {
-		activate: op('device.activate'),
-		deactivate: op('device.deactivate'),
-		delete: op('device.delete'),
-		getDevice: op('device.getDevice'),
-		getDeviceOSAccount: op('device.getDeviceOSAccount'),
-		listDeviceOSAccounts: op('device.listDeviceOSAccounts'),
-		listDeviceUsers: op('device.listDeviceUsers'),
-		listDevices: op('device.listDevices'),
-		suspend: op('device.suspend'),
-		unsuspend: op('device.unsuspend'),
-	},
-	deviceAssurance: {
-		create: op('deviceAssurance.create'),
-		delete: op('deviceAssurance.delete'),
-		get: op('deviceAssurance.get'),
-		list: op('deviceAssurance.list'),
-		replace: op('deviceAssurance.replace'),
+	deviceAssurances: {
+		create: op('deviceAssurances.create'),
+		delete: op('deviceAssurances.delete'),
+		get: op('deviceAssurances.get'),
+		list: op('deviceAssurances.list'),
+		replace: op('deviceAssurances.replace'),
 	},
 	deviceIntegrations: {
 		activate: op('deviceIntegrations.activate'),
@@ -412,45 +423,75 @@ export const oktaEndpointsNested = {
 		get: op('deviceIntegrations.get'),
 		list: op('deviceIntegrations.list'),
 	},
-	devicePostureCheck: {
-		create: op('devicePostureCheck.create'),
-		delete: op('devicePostureCheck.delete'),
-		get: op('devicePostureCheck.get'),
-		listDefaultDevicePostureChecks: op(
-			'devicePostureCheck.listDefaultDevicePostureChecks',
-		),
-		listDevicePostureChecks: op('devicePostureCheck.listDevicePostureChecks'),
-		replace: op('devicePostureCheck.replace'),
+	devicePostureChecks: {
+		create: op('devicePostureChecks.create'),
+		default: {
+			list: op('devicePostureChecks.default.list'),
+		},
+		delete: op('devicePostureChecks.delete'),
+		get: op('devicePostureChecks.get'),
+		list: op('devicePostureChecks.list'),
+		replace: op('devicePostureChecks.replace'),
 	},
-	directoriesIntegration: {
-		get: op('directoriesIntegration.get'),
-		submit: op('directoriesIntegration.submit'),
-		update: op('directoriesIntegration.update'),
+	devices: {
+		activate: op('devices.activate'),
+		deactivate: op('devices.deactivate'),
+		delete: op('devices.delete'),
+		get: op('devices.get'),
+		list: op('devices.list'),
+		osAccounts: {
+			get: op('devices.osAccounts.get'),
+			list: op('devices.osAccounts.list'),
+		},
+		suspend: op('devices.suspend'),
+		unsuspend: op('devices.unsuspend'),
+		users: {
+			list: op('devices.users.list'),
+		},
+	},
+	directories: {
+		groupsModify: {
+			update: op('directories.groupsModify.update'),
+		},
+		groupsQuery: {
+			get: op('directories.groupsQuery.get'),
+			submit: op('directories.groupsQuery.submit'),
+		},
 	},
 	disasterRecovery: {
-		getDRStatus: op('disasterRecovery.getDRStatus'),
-		getDRStatusForDomain: op('disasterRecovery.getDRStatusForDomain'),
-		startOrgFailback: op('disasterRecovery.startOrgFailback'),
-		startOrgFailover: op('disasterRecovery.startOrgFailover'),
+		startFailback: op('disasterRecovery.startFailback'),
+		startFailover: op('disasterRecovery.startFailover'),
+		status: {
+			get: op('disasterRecovery.status.get'),
+			getByDomain: op('disasterRecovery.status.getByDomain'),
+		},
 	},
-	emailCustomization: {
-		bulk: op('emailCustomization.bulk'),
+	domains: {
+		certificate: {
+			upsert: op('domains.certificate.upsert'),
+		},
+		create: op('domains.create'),
+		delete: op('domains.delete'),
+		get: op('domains.get'),
+		list: op('domains.list'),
+		replace: op('domains.replace'),
+		verify: op('domains.verify'),
 	},
-	emailDomain: {
-		create: op('emailDomain.create'),
-		delete: op('emailDomain.delete'),
-		get: op('emailDomain.get'),
-		list: op('emailDomain.list'),
-		replace: op('emailDomain.replace'),
-		verify: op('emailDomain.verify'),
+	emailDomains: {
+		create: op('emailDomains.create'),
+		delete: op('emailDomains.delete'),
+		get: op('emailDomains.get'),
+		list: op('emailDomains.list'),
+		replace: op('emailDomains.replace'),
+		verify: op('emailDomains.verify'),
 	},
-	emailServer: {
-		create: op('emailServer.create'),
-		delete: op('emailServer.delete'),
-		get: op('emailServer.get'),
-		list: op('emailServer.list'),
-		test: op('emailServer.test'),
-		update: op('emailServer.update'),
+	emailServers: {
+		create: op('emailServers.create'),
+		delete: op('emailServers.delete'),
+		get: op('emailServers.get'),
+		list: op('emailServers.list'),
+		test: op('emailServers.test'),
+		update: op('emailServers.update'),
 	},
 	eventHooks: {
 		activate: op('eventHooks.activate'),
@@ -462,165 +503,227 @@ export const oktaEndpointsNested = {
 		replace: op('eventHooks.replace'),
 		verify: op('eventHooks.verify'),
 	},
-	feature: {
-		get: op('feature.get'),
-		listFeatureDependencies: op('feature.listFeatureDependencies'),
-		listFeatureDependents: op('feature.listFeatureDependents'),
-		listFeatures: op('feature.listFeatures'),
-		update: op('feature.update'),
+	features: {
+		dependencies: {
+			list: op('features.dependencies.list'),
+		},
+		dependents: {
+			list: op('features.dependents.list'),
+		},
+		get: op('features.get'),
+		list: op('features.list'),
+		update: op('features.update'),
 	},
-	governanceBundle: {
-		create: op('governanceBundle.create'),
-		delete: op('governanceBundle.delete'),
-		getGovernanceBundle: op('governanceBundle.getGovernanceBundle'),
-		getOptInStatus: op('governanceBundle.getOptInStatus'),
-		listBundleEntitlementValues: op(
-			'governanceBundle.listBundleEntitlementValues',
-		),
-		listBundleEntitlements: op('governanceBundle.listBundleEntitlements'),
-		listGovernanceBundles: op('governanceBundle.listGovernanceBundles'),
-		optIn: op('governanceBundle.optIn'),
-		optOut: op('governanceBundle.optOut'),
-		replace: op('governanceBundle.replace'),
-	},
-	groupOwner: {
-		assign: op('groupOwner.assign'),
-		delete: op('groupOwner.delete'),
-		list: op('groupOwner.list'),
-	},
-	groupPushMapping: {
-		create: op('groupPushMapping.create'),
-		delete: op('groupPushMapping.delete'),
-		get: op('groupPushMapping.get'),
-		list: op('groupPushMapping.list'),
-		update: op('groupPushMapping.update'),
-	},
-	groupRule: {
-		activate: op('groupRule.activate'),
-		create: op('groupRule.create'),
-		deactivate: op('groupRule.deactivate'),
-		delete: op('groupRule.delete'),
-		get: op('groupRule.get'),
-		list: op('groupRule.list'),
-		replace: op('groupRule.replace'),
+	firstPartyAppSettings: {
+		get: op('firstPartyAppSettings.get'),
+		replace: op('firstPartyAppSettings.replace'),
 	},
 	groups: {
-		add: op('groups.add'),
-		assign: op('groups.assign'),
+		apps: {
+			list: op('groups.apps.list'),
+		},
+		create: op('groups.create'),
 		delete: op('groups.delete'),
 		get: op('groups.get'),
 		list: op('groups.list'),
-		listAssignedApplicationsForGroup: op(
-			'groups.listAssignedApplicationsForGroup',
-		),
-		listGroupUsers: op('groups.listGroupUsers'),
+		owners: {
+			assign: op('groups.owners.assign'),
+			delete: op('groups.owners.delete'),
+			list: op('groups.owners.list'),
+		},
 		replace: op('groups.replace'),
-		unassign: op('groups.unassign'),
+		roles: {
+			assign: op('groups.roles.assign'),
+			get: op('groups.roles.get'),
+			list: op('groups.roles.list'),
+			unassign: op('groups.roles.unassign'),
+		},
+		rolesTargetsCatalogApps: {
+			assign: op('groups.rolesTargetsCatalogApps.assign'),
+			assignInstance: op('groups.rolesTargetsCatalogApps.assignInstance'),
+			list: op('groups.rolesTargetsCatalogApps.list'),
+			unassign: op('groups.rolesTargetsCatalogApps.unassign'),
+			unassignInstance: op('groups.rolesTargetsCatalogApps.unassignInstance'),
+		},
+		rolesTargetsGroups: {
+			assign: op('groups.rolesTargetsGroups.assign'),
+			list: op('groups.rolesTargetsGroups.list'),
+			unassign: op('groups.rolesTargetsGroups.unassign'),
+		},
+		rules: {
+			activate: op('groups.rules.activate'),
+			create: op('groups.rules.create'),
+			deactivate: op('groups.rules.deactivate'),
+			delete: op('groups.rules.delete'),
+			get: op('groups.rules.get'),
+			list: op('groups.rules.list'),
+			replace: op('groups.rules.replace'),
+		},
+		users: {
+			assign: op('groups.users.assign'),
+			list: op('groups.users.list'),
+			unassign: op('groups.users.unassign'),
+		},
 	},
-	hookKey: {
-		create: op('hookKey.create'),
-		delete: op('hookKey.delete'),
-		getHookKey: op('hookKey.getHookKey'),
-		getPublicKey: op('hookKey.getPublicKey'),
-		list: op('hookKey.list'),
-		replace: op('hookKey.replace'),
+	hookKeys: {
+		create: op('hookKeys.create'),
+		delete: op('hookKeys.delete'),
+		get: op('hookKeys.get'),
+		list: op('hookKeys.list'),
+		public: {
+			get: op('hookKeys.public.get'),
+		},
+		replace: op('hookKeys.replace'),
 	},
-	identityProvider: {
-		activate: op('identityProvider.activate'),
-		create: op('identityProvider.create'),
-		deactivate: op('identityProvider.deactivate'),
-		delete: op('identityProvider.delete'),
-		get: op('identityProvider.get'),
-		list: op('identityProvider.list'),
-		replace: op('identityProvider.replace'),
+	iam: {
+		assigneesUsers: {
+			list: op('iam.assigneesUsers.list'),
+		},
+		governance: {
+			optIn: op('iam.governance.optIn'),
+			optOut: op('iam.governance.optOut'),
+		},
+		governanceBundles: {
+			create: op('iam.governanceBundles.create'),
+			delete: op('iam.governanceBundles.delete'),
+			get: op('iam.governanceBundles.get'),
+			list: op('iam.governanceBundles.list'),
+			replace: op('iam.governanceBundles.replace'),
+		},
+		governanceBundlesEntitlements: {
+			list: op('iam.governanceBundlesEntitlements.list'),
+		},
+		governanceBundlesEntitlementsValues: {
+			list: op('iam.governanceBundlesEntitlementsValues.list'),
+		},
+		governanceOptIn: {
+			get: op('iam.governanceOptIn.get'),
+		},
+		resourceSets: {
+			create: op('iam.resourceSets.create'),
+			delete: op('iam.resourceSets.delete'),
+			get: op('iam.resourceSets.get'),
+			list: op('iam.resourceSets.list'),
+			replace: op('iam.resourceSets.replace'),
+		},
+		resourceSetsBindings: {
+			create: op('iam.resourceSetsBindings.create'),
+			delete: op('iam.resourceSetsBindings.delete'),
+			get: op('iam.resourceSetsBindings.get'),
+			list: op('iam.resourceSetsBindings.list'),
+		},
+		resourceSetsBindingsMembers: {
+			create: op('iam.resourceSetsBindingsMembers.create'),
+			get: op('iam.resourceSetsBindingsMembers.get'),
+			list: op('iam.resourceSetsBindingsMembers.list'),
+			unassign: op('iam.resourceSetsBindingsMembers.unassign'),
+		},
+		resourceSetsResources: {
+			addMany: op('iam.resourceSetsResources.addMany'),
+			create: op('iam.resourceSetsResources.create'),
+			delete: op('iam.resourceSetsResources.delete'),
+			get: op('iam.resourceSetsResources.get'),
+			list: op('iam.resourceSetsResources.list'),
+			replace: op('iam.resourceSetsResources.replace'),
+		},
+		roles: {
+			create: op('iam.roles.create'),
+			delete: op('iam.roles.delete'),
+			get: op('iam.roles.get'),
+			list: op('iam.roles.list'),
+			replace: op('iam.roles.replace'),
+		},
+		rolesPermissions: {
+			create: op('iam.rolesPermissions.create'),
+			delete: op('iam.rolesPermissions.delete'),
+			get: op('iam.rolesPermissions.get'),
+			list: op('iam.rolesPermissions.list'),
+			replace: op('iam.rolesPermissions.replace'),
+		},
 	},
-	identityProviderKeys: {
-		create: op('identityProviderKeys.create'),
-		delete: op('identityProviderKeys.delete'),
-		get: op('identityProviderKeys.get'),
-		list: op('identityProviderKeys.list'),
-		replace: op('identityProviderKeys.replace'),
+	identityProviders: {
+		activate: op('identityProviders.activate'),
+		create: op('identityProviders.create'),
+		credentialsCsrs: {
+			generate: op('identityProviders.credentialsCsrs.generate'),
+			get: op('identityProviders.credentialsCsrs.get'),
+			list: op('identityProviders.credentialsCsrs.list'),
+			publish: op('identityProviders.credentialsCsrs.publish'),
+			revoke: op('identityProviders.credentialsCsrs.revoke'),
+		},
+		credentialsKeys: {
+			clone: op('identityProviders.credentialsKeys.clone'),
+			create: op('identityProviders.credentialsKeys.create'),
+			delete: op('identityProviders.credentialsKeys.delete'),
+			generate: op('identityProviders.credentialsKeys.generate'),
+			get: op('identityProviders.credentialsKeys.get'),
+			list: op('identityProviders.credentialsKeys.list'),
+			replace: op('identityProviders.credentialsKeys.replace'),
+		},
+		credentialsKeysActive: {
+			list: op('identityProviders.credentialsKeysActive.list'),
+		},
+		deactivate: op('identityProviders.deactivate'),
+		delete: op('identityProviders.delete'),
+		get: op('identityProviders.get'),
+		list: op('identityProviders.list'),
+		orgCredentialKeys: {
+			get: op('identityProviders.orgCredentialKeys.get'),
+			list: op('identityProviders.orgCredentialKeys.list'),
+		},
+		replace: op('identityProviders.replace'),
+		users: {
+			get: op('identityProviders.users.get'),
+			link: op('identityProviders.users.link'),
+			list: op('identityProviders.users.list'),
+			unlink: op('identityProviders.users.unlink'),
+		},
+		usersCredentialsTokens: {
+			revealAll: op('identityProviders.usersCredentialsTokens.revealAll'),
+		},
 	},
-	identityProviderSigningKeys: {
-		clone: op('identityProviderSigningKeys.clone'),
-		generateCsrForIdentityProvider: op(
-			'identityProviderSigningKeys.generateCsrForIdentityProvider',
-		),
-		generateIdentityProviderSigningKey: op(
-			'identityProviderSigningKeys.generateIdentityProviderSigningKey',
-		),
-		getCsrForIdentityProvider: op(
-			'identityProviderSigningKeys.getCsrForIdentityProvider',
-		),
-		getIdentityProviderSigningKey: op(
-			'identityProviderSigningKeys.getIdentityProviderSigningKey',
-		),
-		listActiveIdentityProviderSigningKey: op(
-			'identityProviderSigningKeys.listActiveIdentityProviderSigningKey',
-		),
-		listCsrsForIdentityProvider: op(
-			'identityProviderSigningKeys.listCsrsForIdentityProvider',
-		),
-		listIdentityProviderSigningKeys: op(
-			'identityProviderSigningKeys.listIdentityProviderSigningKeys',
-		),
-		publish: op('identityProviderSigningKeys.publish'),
-		revoke: op('identityProviderSigningKeys.revoke'),
-	},
-	identityProviderUsers: {
-		get: op('identityProviderUsers.get'),
-		link: op('identityProviderUsers.link'),
-		listIdentityProviderApplicationUsers: op(
-			'identityProviderUsers.listIdentityProviderApplicationUsers',
-		),
-		listSocialAuthTokens: op('identityProviderUsers.listSocialAuthTokens'),
-		listUserIdentityProviders: op(
-			'identityProviderUsers.listUserIdentityProviders',
-		),
-		unlink: op('identityProviderUsers.unlink'),
-	},
-	identitySource: {
-		createIdentitySourceGroups: op('identitySource.createIdentitySourceGroups'),
-		createIdentitySourceGroupsMemberships: op(
-			'identitySource.createIdentitySourceGroupsMemberships',
-		),
-		createIdentitySourceSession: op(
-			'identitySource.createIdentitySourceSession',
-		),
-		createIdentitySourceUser: op('identitySource.createIdentitySourceUser'),
-		deleteIdentitySourceGroup: op('identitySource.deleteIdentitySourceGroup'),
-		deleteIdentitySourceGroupMemberships: op(
-			'identitySource.deleteIdentitySourceGroupMemberships',
-		),
-		deleteIdentitySourceUser: op('identitySource.deleteIdentitySourceUser'),
-		getIdentitySourceGroup: op('identitySource.getIdentitySourceGroup'),
-		getIdentitySourceGroupMemberships: op(
-			'identitySource.getIdentitySourceGroupMemberships',
-		),
-		getIdentitySourceSession: op('identitySource.getIdentitySourceSession'),
-		getIdentitySourceUser: op('identitySource.getIdentitySourceUser'),
-		replace: op('identitySource.replace'),
-		start: op('identitySource.start'),
-		updateIdentitySourceGroups: op('identitySource.updateIdentitySourceGroups'),
-		updateIdentitySourceUsers: op('identitySource.updateIdentitySourceUsers'),
-		uploadIdentitySourceDataForDelete: op(
-			'identitySource.uploadIdentitySourceDataForDelete',
-		),
-		uploadIdentitySourceDataForUpsert: op(
-			'identitySource.uploadIdentitySourceDataForUpsert',
-		),
-		uploadIdentitySourceGroupMembershipsForDelete: op(
-			'identitySource.uploadIdentitySourceGroupMembershipsForDelete',
-		),
-		uploadIdentitySourceGroupMembershipsForUpsert: op(
-			'identitySource.uploadIdentitySourceGroupMembershipsForUpsert',
-		),
-		uploadIdentitySourceGroupsDataForDelete: op(
-			'identitySource.uploadIdentitySourceGroupsDataForDelete',
-		),
-		uploadIdentitySourceGroupsForUpsert: op(
-			'identitySource.uploadIdentitySourceGroupsForUpsert',
-		),
+	identitySources: {
+		groups: {
+			create: op('identitySources.groups.create'),
+			delete: op('identitySources.groups.delete'),
+			get: op('identitySources.groups.get'),
+			update: op('identitySources.groups.update'),
+		},
+		groupsMembership: {
+			create: op('identitySources.groupsMembership.create'),
+			delete: op('identitySources.groupsMembership.delete'),
+			get: op('identitySources.groupsMembership.get'),
+		},
+		sessions: {
+			create: op('identitySources.sessions.create'),
+			get: op('identitySources.sessions.get'),
+			startImport: op('identitySources.sessions.startImport'),
+		},
+		sessionsBulkDelete: {
+			upload: op('identitySources.sessionsBulkDelete.upload'),
+		},
+		sessionsBulkGroupMembershipsDelete: {
+			upload: op('identitySources.sessionsBulkGroupMembershipsDelete.upload'),
+		},
+		sessionsBulkGroupMembershipsUpsert: {
+			upload: op('identitySources.sessionsBulkGroupMembershipsUpsert.upload'),
+		},
+		sessionsBulkGroupsDelete: {
+			upload: op('identitySources.sessionsBulkGroupsDelete.upload'),
+		},
+		sessionsBulkGroupsUpsert: {
+			upload: op('identitySources.sessionsBulkGroupsUpsert.upload'),
+		},
+		sessionsBulkUpsert: {
+			upload: op('identitySources.sessionsBulkUpsert.upload'),
+		},
+		users: {
+			create: op('identitySources.users.create'),
+			delete: op('identitySources.users.delete'),
+			get: op('identitySources.users.get'),
+			replace: op('identitySources.users.replace'),
+			update: op('identitySources.users.update'),
+		},
 	},
 	inlineHooks: {
 		activate: op('inlineHooks.activate'),
@@ -633,1183 +736,1098 @@ export const oktaEndpointsNested = {
 		replace: op('inlineHooks.replace'),
 		update: op('inlineHooks.update'),
 	},
-	linkedObject: {
-		create: op('linkedObject.create'),
-		delete: op('linkedObject.delete'),
-		get: op('linkedObject.get'),
-		list: op('linkedObject.list'),
+	logStreams: {
+		activate: op('logStreams.activate'),
+		create: op('logStreams.create'),
+		deactivate: op('logStreams.deactivate'),
+		delete: op('logStreams.delete'),
+		get: op('logStreams.get'),
+		list: op('logStreams.list'),
+		replace: op('logStreams.replace'),
 	},
-	logStream: {
-		activate: op('logStream.activate'),
-		create: op('logStream.create'),
-		deactivate: op('logStream.deactivate'),
-		delete: op('logStream.delete'),
-		get: op('logStream.get'),
-		list: op('logStream.list'),
-		replace: op('logStream.replace'),
+	mappings: {
+		get: op('mappings.get'),
+		list: op('mappings.list'),
+		update: op('mappings.update'),
 	},
-	networkZone: {
-		activate: op('networkZone.activate'),
-		create: op('networkZone.create'),
-		deactivate: op('networkZone.deactivate'),
-		delete: op('networkZone.delete'),
-		get: op('networkZone.get'),
-		list: op('networkZone.list'),
-		replace: op('networkZone.replace'),
+	meta: {
+		schemasAppsDefault: {
+			get: op('meta.schemasAppsDefault.get'),
+			update: op('meta.schemasAppsDefault.update'),
+		},
+		schemasGroupDefault: {
+			get: op('meta.schemasGroupDefault.get'),
+			update: op('meta.schemasGroupDefault.update'),
+		},
+		schemasLogStream: {
+			get: op('meta.schemasLogStream.get'),
+			list: op('meta.schemasLogStream.list'),
+		},
+		schemasUser: {
+			get: op('meta.schemasUser.get'),
+			update: op('meta.schemasUser.update'),
+		},
+		schemasUserLinkedObjects: {
+			create: op('meta.schemasUserLinkedObjects.create'),
+			delete: op('meta.schemasUserLinkedObjects.delete'),
+			get: op('meta.schemasUserLinkedObjects.get'),
+			list: op('meta.schemasUserLinkedObjects.list'),
+		},
+		typesUser: {
+			create: op('meta.typesUser.create'),
+			delete: op('meta.typesUser.delete'),
+			get: op('meta.typesUser.get'),
+			list: op('meta.typesUser.list'),
+			replace: op('meta.typesUser.replace'),
+			update: op('meta.typesUser.update'),
+		},
+		uischemas: {
+			create: op('meta.uischemas.create'),
+			delete: op('meta.uischemas.delete'),
+			get: op('meta.uischemas.get'),
+			list: op('meta.uischemas.list'),
+			replace: op('meta.uischemas.replace'),
+		},
 	},
-	oAuth2ResourceServerCredentialsKeys: {
-		activate: op('oAuth2ResourceServerCredentialsKeys.activate'),
-		add: op('oAuth2ResourceServerCredentialsKeys.add'),
-		deactivate: op('oAuth2ResourceServerCredentialsKeys.deactivate'),
-		delete: op('oAuth2ResourceServerCredentialsKeys.delete'),
-		get: op('oAuth2ResourceServerCredentialsKeys.get'),
-		list: op('oAuth2ResourceServerCredentialsKeys.list'),
+	networkZones: {
+		activate: op('networkZones.activate'),
+		create: op('networkZones.create'),
+		deactivate: op('networkZones.deactivate'),
+		delete: op('networkZones.delete'),
+		get: op('networkZones.get'),
+		list: op('networkZones.list'),
+		replace: op('networkZones.replace'),
 	},
-	oktaApplicationSettings: {
-		get: op('oktaApplicationSettings.get'),
-		replace: op('oktaApplicationSettings.replace'),
+	oktaServiceAccounts: {
+		create: op('oktaServiceAccounts.create'),
+		delete: op('oktaServiceAccounts.delete'),
+		get: op('oktaServiceAccounts.get'),
+		list: op('oktaServiceAccounts.list'),
+		update: op('oktaServiceAccounts.update'),
 	},
-	oktaManagedUserAccount: {
-		create: op('oktaManagedUserAccount.create'),
-		delete: op('oktaManagedUserAccount.delete'),
-		get: op('oktaManagedUserAccount.get'),
-		list: op('oktaManagedUserAccount.list'),
-		update: op('oktaManagedUserAccount.update'),
+	org: {
+		captcha: {
+			delete: op('org.captcha.delete'),
+			get: op('org.captcha.get'),
+			replace: op('org.captcha.replace'),
+		},
+		contacts: {
+			get: op('org.contacts.get'),
+			list: op('org.contacts.list'),
+			replace: op('org.contacts.replace'),
+		},
+		emailBouncesRemoveList: {
+			createMany: op('org.emailBouncesRemoveList.createMany'),
+		},
+		factorsYubikeyTokenTokens: {
+			get: op('org.factorsYubikeyTokenTokens.get'),
+			list: op('org.factorsYubikeyTokenTokens.list'),
+			upload: op('org.factorsYubikeyTokenTokens.upload'),
+		},
+		get: op('org.get'),
+		orgSettingsThirdPartyAdminSetting: {
+			get: op('org.orgSettingsThirdPartyAdminSetting.get'),
+			update: op('org.orgSettingsThirdPartyAdminSetting.update'),
+		},
+		preferences: {
+			get: op('org.preferences.get'),
+		},
+		preferencesHideEndUserFooter: {
+			set: op('org.preferencesHideEndUserFooter.set'),
+		},
+		preferencesShowEndUserFooter: {
+			set: op('org.preferencesShowEndUserFooter.set'),
+		},
+		privacyAerial: {
+			get: op('org.privacyAerial.get'),
+			grant: op('org.privacyAerial.grant'),
+			revoke: op('org.privacyAerial.revoke'),
+		},
+		privacyOktaCommunication: {
+			get: op('org.privacyOktaCommunication.get'),
+			optIn: op('org.privacyOktaCommunication.optIn'),
+			optOut: op('org.privacyOktaCommunication.optOut'),
+		},
+		privacyOktaSupport: {
+			get: op('org.privacyOktaSupport.get'),
+		},
+		privacyOktaSupportCases: {
+			list: op('org.privacyOktaSupportCases.list'),
+			update: op('org.privacyOktaSupportCases.update'),
+		},
+		replace: op('org.replace'),
+		settingsAutoAssignAdminAppSetting: {
+			get: op('org.settingsAutoAssignAdminAppSetting.get'),
+			update: op('org.settingsAutoAssignAdminAppSetting.update'),
+		},
+		settingsClientPrivilegesSetting: {
+			assign: op('org.settingsClientPrivilegesSetting.assign'),
+			get: op('org.settingsClientPrivilegesSetting.get'),
+		},
+		update: op('org.update'),
 	},
-	orgCreator: {
-		create: op('orgCreator.create'),
-	},
-	orgSettingAdmin: {
-		assign: op('orgSettingAdmin.assign'),
-		getAutoAssignAdminAppSetting: op(
-			'orgSettingAdmin.getAutoAssignAdminAppSetting',
-		),
-		getClientPrivilegesSetting: op(
-			'orgSettingAdmin.getClientPrivilegesSetting',
-		),
-		getThirdPartyAdminSetting: op('orgSettingAdmin.getThirdPartyAdminSetting'),
-		updateAutoAssignAdminAppSetting: op(
-			'orgSettingAdmin.updateAutoAssignAdminAppSetting',
-		),
-		updateThirdPartyAdminSetting: op(
-			'orgSettingAdmin.updateThirdPartyAdminSetting',
-		),
-	},
-	orgSettingCommunication: {
-		get: op('orgSettingCommunication.get'),
-		optInUsersToOktaCommunicationEmails: op(
-			'orgSettingCommunication.optInUsersToOktaCommunicationEmails',
-		),
-		optOutUsersFromOktaCommunicationEmails: op(
-			'orgSettingCommunication.optOutUsersFromOktaCommunicationEmails',
-		),
-	},
-	orgSettingContact: {
-		get: op('orgSettingContact.get'),
-		list: op('orgSettingContact.list'),
-		replace: op('orgSettingContact.replace'),
-	},
-	orgSettingCustomization: {
-		get: op('orgSettingCustomization.get'),
-		setOrgHideOktaUIFooter: op(
-			'orgSettingCustomization.setOrgHideOktaUIFooter',
-		),
-		setOrgShowOktaUIFooter: op(
-			'orgSettingCustomization.setOrgShowOktaUIFooter',
-		),
-	},
-	orgSettingGeneral: {
-		get: op('orgSettingGeneral.get'),
-		replace: op('orgSettingGeneral.replace'),
-		update: op('orgSettingGeneral.update'),
-	},
-	orgSettingMetadata: {
-		get: op('orgSettingMetadata.get'),
-	},
-	orgSettingSupport: {
-		getAerialConsent: op('orgSettingSupport.getAerialConsent'),
-		getOrgOktaSupportSettings: op(
-			'orgSettingSupport.getOrgOktaSupportSettings',
-		),
-		grant: op('orgSettingSupport.grant'),
-		list: op('orgSettingSupport.list'),
-		revoke: op('orgSettingSupport.revoke'),
-		update: op('orgSettingSupport.update'),
+	orgs: {
+		create: op('orgs.create'),
 	},
 	policies: {
-		activatePolicy: op('policies.activatePolicy'),
-		activatePolicyRule: op('policies.activatePolicyRule'),
+		activate: op('policies.activate'),
 		clone: op('policies.clone'),
-		createPolicy: op('policies.createPolicy'),
-		createPolicyRule: op('policies.createPolicyRule'),
-		createPolicySimulation: op('policies.createPolicySimulation'),
-		deactivatePolicy: op('policies.deactivatePolicy'),
-		deactivatePolicyRule: op('policies.deactivatePolicyRule'),
-		deletePolicy: op('policies.deletePolicy'),
-		deletePolicyResourceMapping: op('policies.deletePolicyResourceMapping'),
-		deletePolicyRule: op('policies.deletePolicyRule'),
-		getPolicy: op('policies.getPolicy'),
-		getPolicyMapping: op('policies.getPolicyMapping'),
-		getPolicyRule: op('policies.getPolicyRule'),
-		listPolicies: op('policies.listPolicies'),
-		listPolicyMappings: op('policies.listPolicyMappings'),
-		listPolicyRules: op('policies.listPolicyRules'),
-		map: op('policies.map'),
-		replacePolicy: op('policies.replacePolicy'),
-		replacePolicyRule: op('policies.replacePolicyRule'),
+		create: op('policies.create'),
+		deactivate: op('policies.deactivate'),
+		delete: op('policies.delete'),
+		get: op('policies.get'),
+		list: op('policies.list'),
+		mappings: {
+			delete: op('policies.mappings.delete'),
+			get: op('policies.mappings.get'),
+			list: op('policies.mappings.list'),
+			map: op('policies.mappings.map'),
+		},
+		replace: op('policies.replace'),
+		rules: {
+			activate: op('policies.rules.activate'),
+			create: op('policies.rules.create'),
+			deactivate: op('policies.rules.deactivate'),
+			delete: op('policies.rules.delete'),
+			get: op('policies.rules.get'),
+			list: op('policies.rules.list'),
+			replace: op('policies.rules.replace'),
+		},
+		simulate: {
+			create: op('policies.simulate.create'),
+		},
 	},
-	principalRateLimit: {
-		create: op('principalRateLimit.create'),
-		get: op('principalRateLimit.get'),
-		list: op('principalRateLimit.list'),
-		replace: op('principalRateLimit.replace'),
+	principalRateLimits: {
+		create: op('principalRateLimits.create'),
+		get: op('principalRateLimits.get'),
+		list: op('principalRateLimits.list'),
+		replace: op('principalRateLimits.replace'),
 	},
-	profileMapping: {
-		get: op('profileMapping.get'),
-		list: op('profileMapping.list'),
-		update: op('profileMapping.update'),
-	},
-	pushProvider: {
-		create: op('pushProvider.create'),
-		delete: op('pushProvider.delete'),
-		get: op('pushProvider.get'),
-		list: op('pushProvider.list'),
-		replace: op('pushProvider.replace'),
+	pushProviders: {
+		create: op('pushProviders.create'),
+		delete: op('pushProviders.delete'),
+		get: op('pushProviders.get'),
+		list: op('pushProviders.list'),
+		replace: op('pushProviders.replace'),
 	},
 	rateLimitSettings: {
-		getRateLimitSettingsAdminNotifications: op(
-			'rateLimitSettings.getRateLimitSettingsAdminNotifications',
-		),
-		getRateLimitSettingsPerClient: op(
-			'rateLimitSettings.getRateLimitSettingsPerClient',
-		),
-		getRateLimitSettingsWarningThreshold: op(
-			'rateLimitSettings.getRateLimitSettingsWarningThreshold',
-		),
-		replaceRateLimitSettingsAdminNotifications: op(
-			'rateLimitSettings.replaceRateLimitSettingsAdminNotifications',
-		),
-		replaceRateLimitSettingsPerClient: op(
-			'rateLimitSettings.replaceRateLimitSettingsPerClient',
-		),
-		replaceRateLimitSettingsWarningThreshold: op(
-			'rateLimitSettings.replaceRateLimitSettingsWarningThreshold',
-		),
+		adminNotifications: {
+			get: op('rateLimitSettings.adminNotifications.get'),
+			replace: op('rateLimitSettings.adminNotifications.replace'),
+		},
+		perClient: {
+			get: op('rateLimitSettings.perClient.get'),
+			replace: op('rateLimitSettings.perClient.replace'),
+		},
+		warningThreshold: {
+			get: op('rateLimitSettings.warningThreshold.get'),
+			replace: op('rateLimitSettings.warningThreshold.replace'),
+		},
 	},
-	realm: {
-		create: op('realm.create'),
-		delete: op('realm.delete'),
-		get: op('realm.get'),
-		list: op('realm.list'),
-		replace: op('realm.replace'),
+	realmAssignments: {
+		activate: op('realmAssignments.activate'),
+		create: op('realmAssignments.create'),
+		deactivate: op('realmAssignments.deactivate'),
+		delete: op('realmAssignments.delete'),
+		get: op('realmAssignments.get'),
+		list: op('realmAssignments.list'),
+		operations: {
+			execute: op('realmAssignments.operations.execute'),
+			list: op('realmAssignments.operations.list'),
+		},
+		replace: op('realmAssignments.replace'),
 	},
-	realmAssignment: {
-		activate: op('realmAssignment.activate'),
-		create: op('realmAssignment.create'),
-		deactivate: op('realmAssignment.deactivate'),
-		delete: op('realmAssignment.delete'),
-		execute: op('realmAssignment.execute'),
-		get: op('realmAssignment.get'),
-		listRealmAssignmentOperations: op(
-			'realmAssignment.listRealmAssignmentOperations',
-		),
-		listRealmAssignments: op('realmAssignment.listRealmAssignments'),
-		replace: op('realmAssignment.replace'),
+	realms: {
+		create: op('realms.create'),
+		delete: op('realms.delete'),
+		get: op('realms.get'),
+		list: op('realms.list'),
+		replace: op('realms.replace'),
 	},
-	roleAssignmentAUser: {
-		assign: op('roleAssignmentAUser.assign'),
-		getRoleAssignmentGovernanceGrant: op(
-			'roleAssignmentAUser.getRoleAssignmentGovernanceGrant',
-		),
-		getRoleAssignmentGovernanceGrantResources: op(
-			'roleAssignmentAUser.getRoleAssignmentGovernanceGrantResources',
-		),
-		getUserAssignedRole: op('roleAssignmentAUser.getUserAssignedRole'),
-		getUserAssignedRoleGovernance: op(
-			'roleAssignmentAUser.getUserAssignedRoleGovernance',
-		),
-		listAssignedRolesForUser: op(
-			'roleAssignmentAUser.listAssignedRolesForUser',
-		),
-		listUsersWithRoleAssignments: op(
-			'roleAssignmentAUser.listUsersWithRoleAssignments',
-		),
-		unassign: op('roleAssignmentAUser.unassign'),
+	roles: {
+		subscriptions: {
+			get: op('roles.subscriptions.get'),
+			list: op('roles.subscriptions.list'),
+			subscribe: op('roles.subscriptions.subscribe'),
+			unsubscribe: op('roles.subscriptions.unsubscribe'),
+		},
 	},
-	roleAssignmentBGroup: {
-		assign: op('roleAssignmentBGroup.assign'),
-		get: op('roleAssignmentBGroup.get'),
-		list: op('roleAssignmentBGroup.list'),
-		unassign: op('roleAssignmentBGroup.unassign'),
+	securityEvents: {
+		publish: op('securityEvents.publish'),
 	},
-	roleAssignmentClient: {
-		assign: op('roleAssignmentClient.assign'),
-		delete: op('roleAssignmentClient.delete'),
-		get: op('roleAssignmentClient.get'),
-		list: op('roleAssignmentClient.list'),
+	securityEventsProviders: {
+		activate: op('securityEventsProviders.activate'),
+		create: op('securityEventsProviders.create'),
+		deactivate: op('securityEventsProviders.deactivate'),
+		delete: op('securityEventsProviders.delete'),
+		get: op('securityEventsProviders.get'),
+		list: op('securityEventsProviders.list'),
+		replace: op('securityEventsProviders.replace'),
 	},
-	roleBTargetAdmin: {
-		assignAllAppsAsTargetToRoleForUser: op(
-			'roleBTargetAdmin.assignAllAppsAsTargetToRoleForUser',
-		),
-		assignAppInstanceTargetToAppAdminRoleForUser: op(
-			'roleBTargetAdmin.assignAppInstanceTargetToAppAdminRoleForUser',
-		),
-		assignAppTargetToAdminRoleForUser: op(
-			'roleBTargetAdmin.assignAppTargetToAdminRoleForUser',
-		),
-		assignGroupTargetToUserRole: op(
-			'roleBTargetAdmin.assignGroupTargetToUserRole',
-		),
-		get: op('roleBTargetAdmin.get'),
-		listApplicationTargetsForApplicationAdministratorRoleForUser: op(
-			'roleBTargetAdmin.listApplicationTargetsForApplicationAdministratorRoleForUser',
-		),
-		listGroupTargetsForRole: op('roleBTargetAdmin.listGroupTargetsForRole'),
-		unassignAppInstanceTargetFromAdminRoleForUser: op(
-			'roleBTargetAdmin.unassignAppInstanceTargetFromAdminRoleForUser',
-		),
-		unassignAppTargetFromAppAdminRoleForUser: op(
-			'roleBTargetAdmin.unassignAppTargetFromAppAdminRoleForUser',
-		),
-		unassignGroupTargetFromUserAdminRole: op(
-			'roleBTargetAdmin.unassignGroupTargetFromUserAdminRole',
-		),
+	serviceAccounts: {
+		create: op('serviceAccounts.create'),
+		delete: op('serviceAccounts.delete'),
+		get: op('serviceAccounts.get'),
+		list: op('serviceAccounts.list'),
+		update: op('serviceAccounts.update'),
 	},
-	roleBTargetBGroup: {
-		assignAppInstanceTargetToAppAdminRoleForGroup: op(
-			'roleBTargetBGroup.assignAppInstanceTargetToAppAdminRoleForGroup',
-		),
-		assignAppTargetToAdminRoleForGroup: op(
-			'roleBTargetBGroup.assignAppTargetToAdminRoleForGroup',
-		),
-		assignGroupTargetToGroupAdminRole: op(
-			'roleBTargetBGroup.assignGroupTargetToGroupAdminRole',
-		),
-		listApplicationTargetsForApplicationAdministratorRoleForGroup: op(
-			'roleBTargetBGroup.listApplicationTargetsForApplicationAdministratorRoleForGroup',
-		),
-		listGroupTargetsForGroupRole: op(
-			'roleBTargetBGroup.listGroupTargetsForGroupRole',
-		),
-		unassignAppInstanceTargetToAppAdminRoleForGroup: op(
-			'roleBTargetBGroup.unassignAppInstanceTargetToAppAdminRoleForGroup',
-		),
-		unassignAppTargetToAdminRoleForGroup: op(
-			'roleBTargetBGroup.unassignAppTargetToAdminRoleForGroup',
-		),
-		unassignGroupTargetFromGroupAdminRole: op(
-			'roleBTargetBGroup.unassignGroupTargetFromGroupAdminRole',
-		),
+	sessions: {
+		get: op('sessions.get'),
+		refresh: op('sessions.refresh'),
+		revoke: op('sessions.revoke'),
 	},
-	roleBTargetClient: {
-		assignAppTargetInstanceRoleForClient: op(
-			'roleBTargetClient.assignAppTargetInstanceRoleForClient',
-		),
-		assignAppTargetRoleToClient: op(
-			'roleBTargetClient.assignAppTargetRoleToClient',
-		),
-		assignGroupTargetRoleForClient: op(
-			'roleBTargetClient.assignGroupTargetRoleForClient',
-		),
-		listAppTargetRoleToClient: op(
-			'roleBTargetClient.listAppTargetRoleToClient',
-		),
-		listGroupTargetRoleForClient: op(
-			'roleBTargetClient.listGroupTargetRoleForClient',
-		),
-		removeAppTargetInstanceRoleForClient: op(
-			'roleBTargetClient.removeAppTargetInstanceRoleForClient',
-		),
-		removeAppTargetRoleFromClient: op(
-			'roleBTargetClient.removeAppTargetRoleFromClient',
-		),
-		removeGroupTargetRoleFromClient: op(
-			'roleBTargetClient.removeGroupTargetRoleFromClient',
-		),
-	},
-	roleCResourceSet: {
-		create: op('roleCResourceSet.create'),
-		delete: op('roleCResourceSet.delete'),
-		get: op('roleCResourceSet.get'),
-		list: op('roleCResourceSet.list'),
-		replace: op('roleCResourceSet.replace'),
-	},
-	roleCResourceSetResource: {
-		addResourceSetResource: op(
-			'roleCResourceSetResource.addResourceSetResource',
-		),
-		addResourceSetResources: op(
-			'roleCResourceSetResource.addResourceSetResources',
-		),
-		delete: op('roleCResourceSetResource.delete'),
-		get: op('roleCResourceSetResource.get'),
-		list: op('roleCResourceSetResource.list'),
-		replace: op('roleCResourceSetResource.replace'),
-	},
-	roleDResourceSetBinding: {
-		create: op('roleDResourceSetBinding.create'),
-		delete: op('roleDResourceSetBinding.delete'),
-		get: op('roleDResourceSetBinding.get'),
-		list: op('roleDResourceSetBinding.list'),
-	},
-	roleDResourceSetBindingMember: {
-		add: op('roleDResourceSetBindingMember.add'),
-		get: op('roleDResourceSetBindingMember.get'),
-		list: op('roleDResourceSetBindingMember.list'),
-		unassign: op('roleDResourceSetBindingMember.unassign'),
-	},
-	roleECustom: {
-		create: op('roleECustom.create'),
-		delete: op('roleECustom.delete'),
-		get: op('roleECustom.get'),
-		list: op('roleECustom.list'),
-		replace: op('roleECustom.replace'),
-	},
-	roleECustomPermission: {
-		create: op('roleECustomPermission.create'),
-		delete: op('roleECustomPermission.delete'),
-		get: op('roleECustomPermission.get'),
-		list: op('roleECustomPermission.list'),
-		replace: op('roleECustomPermission.replace'),
-	},
-	sSFReceiver: {
-		activate: op('sSFReceiver.activate'),
-		create: op('sSFReceiver.create'),
-		deactivate: op('sSFReceiver.deactivate'),
-		delete: op('sSFReceiver.delete'),
-		get: op('sSFReceiver.get'),
-		list: op('sSFReceiver.list'),
-		replace: op('sSFReceiver.replace'),
-	},
-	sSFSecurityEventToken: {
-		publish: op('sSFSecurityEventToken.publish'),
-	},
-	sSFTransmitter: {
-		create: op('sSFTransmitter.create'),
-		delete: op('sSFTransmitter.delete'),
-		getSsfStreamStatus: op('sSFTransmitter.getSsfStreamStatus'),
-		getSsfStreams: op('sSFTransmitter.getSsfStreams'),
-		getWellknownSsfMetadata: op('sSFTransmitter.getWellknownSsfMetadata'),
-		replace: op('sSFTransmitter.replace'),
-		update: op('sSFTransmitter.update'),
-		verify: op('sSFTransmitter.verify'),
-	},
-	schema: {
-		getApplicationUserSchema: op('schema.getApplicationUserSchema'),
-		getGroupSchema: op('schema.getGroupSchema'),
-		getLogStreamSchema: op('schema.getLogStreamSchema'),
-		getUserSchema: op('schema.getUserSchema'),
-		list: op('schema.list'),
-		updateApplicationUserProfile: op('schema.updateApplicationUserProfile'),
-		updateGroupSchema: op('schema.updateGroupSchema'),
-		updateUserProfile: op('schema.updateUserProfile'),
-	},
-	serviceAccount: {
-		create: op('serviceAccount.create'),
-		delete: op('serviceAccount.delete'),
-		get: op('serviceAccount.get'),
-		list: op('serviceAccount.list'),
-		update: op('serviceAccount.update'),
-	},
-	session: {
-		get: op('session.get'),
-		refresh: op('session.refresh'),
-		revoke: op('session.revoke'),
-	},
-	subscription: {
-		getSubscriptionsNotificationTypeRole: op(
-			'subscription.getSubscriptionsNotificationTypeRole',
-		),
-		getSubscriptionsNotificationTypeUser: op(
-			'subscription.getSubscriptionsNotificationTypeUser',
-		),
-		listSubscriptionsRole: op('subscription.listSubscriptionsRole'),
-		listSubscriptionsUser: op('subscription.listSubscriptionsUser'),
-		subscribeByNotificationTypeRole: op(
-			'subscription.subscribeByNotificationTypeRole',
-		),
-		subscribeByNotificationTypeUser: op(
-			'subscription.subscribeByNotificationTypeUser',
-		),
-		unsubscribeByNotificationTypeRole: op(
-			'subscription.unsubscribeByNotificationTypeRole',
-		),
-		unsubscribeByNotificationTypeUser: op(
-			'subscription.unsubscribeByNotificationTypeUser',
-		),
+	ssf: {
+		stream: {
+			create: op('ssf.stream.create'),
+			delete: op('ssf.stream.delete'),
+			list: op('ssf.stream.list'),
+			replace: op('ssf.stream.replace'),
+			update: op('ssf.stream.update'),
+		},
+		streamStatus: {
+			get: op('ssf.streamStatus.get'),
+		},
+		streamVerification: {
+			verify: op('ssf.streamVerification.verify'),
+		},
 	},
 	systemLog: {
 		list: op('systemLog.list'),
 	},
-	template: {
-		create: op('template.create'),
-		delete: op('template.delete'),
-		get: op('template.get'),
-		list: op('template.list'),
-		replace: op('template.replace'),
-		update: op('template.update'),
+	telephonyProviders: {
+		activate: op('telephonyProviders.activate'),
+		create: op('telephonyProviders.create'),
+		deactivate: op('telephonyProviders.deactivate'),
+		delete: op('telephonyProviders.delete'),
+		get: op('telephonyProviders.get'),
+		list: op('telephonyProviders.list'),
+		setAsPrimary: op('telephonyProviders.setAsPrimary'),
+		test: {
+			send: op('telephonyProviders.test.send'),
+		},
+		update: op('telephonyProviders.update'),
 	},
-	themes: {
-		deleteBrandThemeBackgroundImage: op(
-			'themes.deleteBrandThemeBackgroundImage',
-		),
-		deleteBrandThemeFavicon: op('themes.deleteBrandThemeFavicon'),
-		deleteBrandThemeLogo: op('themes.deleteBrandThemeLogo'),
-		get: op('themes.get'),
-		list: op('themes.list'),
-		replace: op('themes.replace'),
-		uploadBrandThemeBackgroundImage: op(
-			'themes.uploadBrandThemeBackgroundImage',
-		),
-		uploadBrandThemeFavicon: op('themes.uploadBrandThemeFavicon'),
-		uploadBrandThemeLogo: op('themes.uploadBrandThemeLogo'),
+	templates: {
+		sms: {
+			create: op('templates.sms.create'),
+			delete: op('templates.sms.delete'),
+			get: op('templates.sms.get'),
+			list: op('templates.sms.list'),
+			replace: op('templates.sms.replace'),
+			update: op('templates.sms.update'),
+		},
 	},
-	threatInsight: {
-		get: op('threatInsight.get'),
-		update: op('threatInsight.update'),
+	threats: {
+		configuration: {
+			get: op('threats.configuration.get'),
+			update: op('threats.configuration.update'),
+		},
 	},
-	trustedOrigin: {
-		activate: op('trustedOrigin.activate'),
-		create: op('trustedOrigin.create'),
-		deactivate: op('trustedOrigin.deactivate'),
-		delete: op('trustedOrigin.delete'),
-		get: op('trustedOrigin.get'),
-		list: op('trustedOrigin.list'),
-		replace: op('trustedOrigin.replace'),
+	trustedOrigins: {
+		activate: op('trustedOrigins.activate'),
+		create: op('trustedOrigins.create'),
+		deactivate: op('trustedOrigins.deactivate'),
+		delete: op('trustedOrigins.delete'),
+		get: op('trustedOrigins.get'),
+		list: op('trustedOrigins.list'),
+		replace: op('trustedOrigins.replace'),
 	},
-	uISchema: {
-		create: op('uISchema.create'),
-		delete: op('uISchema.delete'),
-		get: op('uISchema.get'),
-		list: op('uISchema.list'),
-		replace: op('uISchema.replace'),
-	},
-	userAuthenticatorEnrollments: {
-		createAuthenticatorEnrollment: op(
-			'userAuthenticatorEnrollments.createAuthenticatorEnrollment',
-		),
-		createTacAuthenticatorEnrollment: op(
-			'userAuthenticatorEnrollments.createTacAuthenticatorEnrollment',
-		),
-		delete: op('userAuthenticatorEnrollments.delete'),
-		get: op('userAuthenticatorEnrollments.get'),
-		list: op('userAuthenticatorEnrollments.list'),
-	},
-	userClassification: {
-		get: op('userClassification.get'),
-		replace: op('userClassification.replace'),
-	},
-	userCred: {
-		changePassword: op('userCred.changePassword'),
-		changeRecoveryQuestion: op('userCred.changeRecoveryQuestion'),
-		expirePassword: op('userCred.expirePassword'),
-		expirePasswordWithTempPassword: op(
-			'userCred.expirePasswordWithTempPassword',
-		),
-		forgotPassword: op('userCred.forgotPassword'),
-		forgotPasswordSetNewPassword: op('userCred.forgotPasswordSetNewPassword'),
-		reset: op('userCred.reset'),
-	},
-	userFactor: {
-		activate: op('userFactor.activate'),
-		enroll: op('userFactor.enroll'),
-		getFactor: op('userFactor.getFactor'),
-		getFactorTransactionStatus: op('userFactor.getFactorTransactionStatus'),
-		getYubikeyOtpTokenById: op('userFactor.getYubikeyOtpTokenById'),
-		listFactors: op('userFactor.listFactors'),
-		listSupportedFactors: op('userFactor.listSupportedFactors'),
-		listSupportedSecurityQuestions: op(
-			'userFactor.listSupportedSecurityQuestions',
-		),
-		listYubikeyOtpTokens: op('userFactor.listYubikeyOtpTokens'),
-		resend: op('userFactor.resend'),
-		unenroll: op('userFactor.unenroll'),
-		upload: op('userFactor.upload'),
-		verify: op('userFactor.verify'),
-	},
-	userGrant: {
-		deleteAllGrantsForUserAndClient: op(
-			'userGrant.deleteAllGrantsForUserAndClient',
-		),
-		deleteAllUserGrants: op('userGrant.deleteAllUserGrants'),
-		get: op('userGrant.get'),
-		listGrantsForUserAndClient: op('userGrant.listGrantsForUserAndClient'),
-		listUserGrants: op('userGrant.listUserGrants'),
-		revoke: op('userGrant.revoke'),
-	},
-	userLifecycle: {
-		activate: op('userLifecycle.activate'),
-		deactivate: op('userLifecycle.deactivate'),
-		reactivate: op('userLifecycle.reactivate'),
-		reset: op('userLifecycle.reset'),
-		suspend: op('userLifecycle.suspend'),
-		unlock: op('userLifecycle.unlock'),
-		unsuspend: op('userLifecycle.unsuspend'),
-	},
-	userLinkedObject: {
-		assign: op('userLinkedObject.assign'),
-		delete: op('userLinkedObject.delete'),
-		list: op('userLinkedObject.list'),
-	},
-	userOAuth: {
-		deleteAll: op('userOAuth.deleteAll'),
-		get: op('userOAuth.get'),
-		list: op('userOAuth.list'),
-		revoke: op('userOAuth.revoke'),
-	},
-	userResources: {
-		listAppLinks: op('userResources.listAppLinks'),
-		listUserClients: op('userResources.listUserClients'),
-		listUserDevices: op('userResources.listUserDevices'),
-		listUserGroups: op('userResources.listUserGroups'),
-	},
-	userRisk: {
-		get: op('userRisk.get'),
-		upsert: op('userRisk.upsert'),
-	},
-	userSessions: {
-		deleteAll: op('userSessions.deleteAll'),
-	},
-	userType: {
-		create: op('userType.create'),
-		delete: op('userType.delete'),
-		get: op('userType.get'),
-		list: op('userType.list'),
-		replace: op('userType.replace'),
-		update: op('userType.update'),
+	userLockoutSettings: {
+		get: op('userLockoutSettings.get'),
+		replace: op('userLockoutSettings.replace'),
 	},
 	users: {
+		activate: op('users.activate'),
+		appLinks: {
+			list: op('users.appLinks.list'),
+		},
+		authenticatorEnrollments: {
+			delete: op('users.authenticatorEnrollments.delete'),
+			get: op('users.authenticatorEnrollments.get'),
+			list: op('users.authenticatorEnrollments.list'),
+		},
+		authenticatorEnrollmentsPhone: {
+			create: op('users.authenticatorEnrollmentsPhone.create'),
+		},
+		authenticatorEnrollmentsTac: {
+			create: op('users.authenticatorEnrollmentsTac.create'),
+		},
+		blocks: {
+			list: op('users.blocks.list'),
+		},
+		classification: {
+			get: op('users.classification.get'),
+			replace: op('users.classification.replace'),
+		},
+		clients: {
+			list: op('users.clients.list'),
+		},
+		clientsGrants: {
+			deleteAll: op('users.clientsGrants.deleteAll'),
+			list: op('users.clientsGrants.list'),
+		},
+		clientsTokens: {
+			deleteAll: op('users.clientsTokens.deleteAll'),
+			get: op('users.clientsTokens.get'),
+			list: op('users.clientsTokens.list'),
+			revoke: op('users.clientsTokens.revoke'),
+		},
 		create: op('users.create'),
+		credentials: {
+			changePassword: op('users.credentials.changePassword'),
+			changeRecoveryQuestion: op('users.credentials.changeRecoveryQuestion'),
+		},
+		credentialsForgotPassword: {
+			recover: op('users.credentialsForgotPassword.recover'),
+		},
+		credentialsForgotPasswordRecoveryQuestion: {
+			recover: op('users.credentialsForgotPasswordRecoveryQuestion.recover'),
+		},
+		deactivate: op('users.deactivate'),
 		delete: op('users.delete'),
+		devices: {
+			list: op('users.devices.list'),
+		},
+		expirePassword: op('users.expirePassword'),
+		expirePasswordWithTempPassword: op('users.expirePasswordWithTempPassword'),
+		factors: {
+			activate: op('users.factors.activate'),
+			enroll: op('users.factors.enroll'),
+			get: op('users.factors.get'),
+			list: op('users.factors.list'),
+			resend: op('users.factors.resend'),
+			unenroll: op('users.factors.unenroll'),
+			verify: op('users.factors.verify'),
+		},
+		factorsCatalog: {
+			list: op('users.factorsCatalog.list'),
+		},
+		factorsQuestions: {
+			list: op('users.factorsQuestions.list'),
+		},
+		factorsTransactions: {
+			get: op('users.factorsTransactions.get'),
+		},
 		get: op('users.get'),
+		grants: {
+			deleteAll: op('users.grants.deleteAll'),
+			get: op('users.grants.get'),
+			list: op('users.grants.list'),
+			revoke: op('users.grants.revoke'),
+		},
+		groups: {
+			list: op('users.groups.list'),
+		},
+		idps: {
+			list: op('users.idps.list'),
+		},
+		linkedObjects: {
+			assign: op('users.linkedObjects.assign'),
+			delete: op('users.linkedObjects.delete'),
+			list: op('users.linkedObjects.list'),
+		},
 		list: op('users.list'),
-		listUserBlocks: op('users.listUserBlocks'),
+		reactivate: op('users.reactivate'),
 		replace: op('users.replace'),
+		resetFactors: op('users.resetFactors'),
+		resetPassword: op('users.resetPassword'),
+		risk: {
+			get: op('users.risk.get'),
+			upsert: op('users.risk.upsert'),
+		},
+		roleGovernanceGrants: {
+			get: op('users.roleGovernanceGrants.get'),
+			list: op('users.roleGovernanceGrants.list'),
+		},
+		roles: {
+			assign: op('users.roles.assign'),
+			get: op('users.roles.get'),
+			list: op('users.roles.list'),
+			unassign: op('users.roles.unassign'),
+		},
+		rolesGovernanceResources: {
+			get: op('users.rolesGovernanceResources.get'),
+		},
+		rolesTargets: {
+			get: op('users.rolesTargets.get'),
+		},
+		rolesTargetsCatalogApps: {
+			assign: op('users.rolesTargetsCatalogApps.assign'),
+			assignAll: op('users.rolesTargetsCatalogApps.assignAll'),
+			assignInstance: op('users.rolesTargetsCatalogApps.assignInstance'),
+			list: op('users.rolesTargetsCatalogApps.list'),
+			unassign: op('users.rolesTargetsCatalogApps.unassign'),
+			unassignInstance: op('users.rolesTargetsCatalogApps.unassignInstance'),
+		},
+		rolesTargetsGroups: {
+			assign: op('users.rolesTargetsGroups.assign'),
+			list: op('users.rolesTargetsGroups.list'),
+			unassign: op('users.rolesTargetsGroups.unassign'),
+		},
+		sessions: {
+			deleteAll: op('users.sessions.deleteAll'),
+		},
+		subscriptions: {
+			get: op('users.subscriptions.get'),
+			list: op('users.subscriptions.list'),
+			subscribe: op('users.subscriptions.subscribe'),
+			unsubscribe: op('users.subscriptions.unsubscribe'),
+		},
+		suspend: op('users.suspend'),
+		unlock: op('users.unlock'),
+		unsuspend: op('users.unsuspend'),
 		update: op('users.update'),
 	},
-	webAuthnPreregistration: {
-		activate: op('webAuthnPreregistration.activate'),
-		assign: op('webAuthnPreregistration.assign'),
-		delete: op('webAuthnPreregistration.delete'),
-		enroll: op('webAuthnPreregistration.enroll'),
-		generate: op('webAuthnPreregistration.generate'),
-		list: op('webAuthnPreregistration.list'),
-		send: op('webAuthnPreregistration.send'),
+	webauthnPreregistrations: {
+		activate: op('webauthnPreregistrations.activate'),
+		delete: op('webauthnPreregistrations.delete'),
+		enroll: op('webauthnPreregistrations.enroll'),
+		list: op('webauthnPreregistrations.list'),
+		markError: op('webauthnPreregistrations.markError'),
+		sendPin: op('webauthnPreregistrations.sendPin'),
+		startFulfillment: op('webauthnPreregistrations.startFulfillment'),
+	},
+	wellKnown: {
+		appAuthenticatorConfiguration: {
+			get: op('wellKnown.appAuthenticatorConfiguration.get'),
+		},
+		appleAppSiteAssociation: {
+			get: op('wellKnown.appleAppSiteAssociation.get'),
+		},
+		assetlinksJson: {
+			get: op('wellKnown.assetlinksJson.get'),
+		},
+		oktaOrganization: {
+			get: op('wellKnown.oktaOrganization.get'),
+		},
+		ssfConfiguration: {
+			get: op('wellKnown.ssfConfiguration.get'),
+		},
+		webauthn: {
+			get: op('wellKnown.webauthn.get'),
+		},
 	},
 } as const;
 
 export const oktaEndpointSchemas = {
-	'agentPools.activate': oktaSchemaEntry('agentPools.activate'),
-	'agentPools.create': oktaSchemaEntry('agentPools.create'),
-	'agentPools.deactivate': oktaSchemaEntry('agentPools.deactivate'),
-	'agentPools.delete': oktaSchemaEntry('agentPools.delete'),
-	'agentPools.getAgentPoolsUpdateInstance': oktaSchemaEntry(
-		'agentPools.getAgentPoolsUpdateInstance',
+	'agentPools.list': oktaSchemaEntry('agentPools.list'),
+	'agentPools.updates.activate': oktaSchemaEntry('agentPools.updates.activate'),
+	'agentPools.updates.create': oktaSchemaEntry('agentPools.updates.create'),
+	'agentPools.updates.deactivate': oktaSchemaEntry(
+		'agentPools.updates.deactivate',
 	),
-	'agentPools.getAgentPoolsUpdateSettings': oktaSchemaEntry(
-		'agentPools.getAgentPoolsUpdateSettings',
+	'agentPools.updates.delete': oktaSchemaEntry('agentPools.updates.delete'),
+	'agentPools.updates.get': oktaSchemaEntry('agentPools.updates.get'),
+	'agentPools.updates.list': oktaSchemaEntry('agentPools.updates.list'),
+	'agentPools.updates.pause': oktaSchemaEntry('agentPools.updates.pause'),
+	'agentPools.updates.resume': oktaSchemaEntry('agentPools.updates.resume'),
+	'agentPools.updates.retry': oktaSchemaEntry('agentPools.updates.retry'),
+	'agentPools.updates.stop': oktaSchemaEntry('agentPools.updates.stop'),
+	'agentPools.updates.update': oktaSchemaEntry('agentPools.updates.update'),
+	'agentPools.updatesSettings.get': oktaSchemaEntry(
+		'agentPools.updatesSettings.get',
 	),
-	'agentPools.listAgentPools': oktaSchemaEntry('agentPools.listAgentPools'),
-	'agentPools.listAgentPoolsUpdates': oktaSchemaEntry(
-		'agentPools.listAgentPoolsUpdates',
+	'agentPools.updatesSettings.update': oktaSchemaEntry(
+		'agentPools.updatesSettings.update',
 	),
-	'agentPools.pause': oktaSchemaEntry('agentPools.pause'),
-	'agentPools.resume': oktaSchemaEntry('agentPools.resume'),
-	'agentPools.retry': oktaSchemaEntry('agentPools.retry'),
-	'agentPools.stop': oktaSchemaEntry('agentPools.stop'),
-	'agentPools.updateAgentPoolsUpdate': oktaSchemaEntry(
-		'agentPools.updateAgentPoolsUpdate',
+	'apiServiceIntegrations.create': oktaSchemaEntry(
+		'apiServiceIntegrations.create',
 	),
-	'agentPools.updateAgentPoolsUpdateSettings': oktaSchemaEntry(
-		'agentPools.updateAgentPoolsUpdateSettings',
+	'apiServiceIntegrations.credentialsSecrets.activate': oktaSchemaEntry(
+		'apiServiceIntegrations.credentialsSecrets.activate',
 	),
-	'apiServiceIntegrations.activate': oktaSchemaEntry(
-		'apiServiceIntegrations.activate',
+	'apiServiceIntegrations.credentialsSecrets.create': oktaSchemaEntry(
+		'apiServiceIntegrations.credentialsSecrets.create',
 	),
-	'apiServiceIntegrations.createApiServiceIntegrationInstance': oktaSchemaEntry(
-		'apiServiceIntegrations.createApiServiceIntegrationInstance',
+	'apiServiceIntegrations.credentialsSecrets.deactivate': oktaSchemaEntry(
+		'apiServiceIntegrations.credentialsSecrets.deactivate',
 	),
-	'apiServiceIntegrations.createApiServiceIntegrationInstanceSecret':
-		oktaSchemaEntry(
-			'apiServiceIntegrations.createApiServiceIntegrationInstanceSecret',
-		),
-	'apiServiceIntegrations.deactivate': oktaSchemaEntry(
-		'apiServiceIntegrations.deactivate',
+	'apiServiceIntegrations.credentialsSecrets.delete': oktaSchemaEntry(
+		'apiServiceIntegrations.credentialsSecrets.delete',
 	),
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstance': oktaSchemaEntry(
-		'apiServiceIntegrations.deleteApiServiceIntegrationInstance',
+	'apiServiceIntegrations.credentialsSecrets.list': oktaSchemaEntry(
+		'apiServiceIntegrations.credentialsSecrets.list',
 	),
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstanceSecret':
-		oktaSchemaEntry(
-			'apiServiceIntegrations.deleteApiServiceIntegrationInstanceSecret',
-		),
+	'apiServiceIntegrations.delete': oktaSchemaEntry(
+		'apiServiceIntegrations.delete',
+	),
 	'apiServiceIntegrations.get': oktaSchemaEntry('apiServiceIntegrations.get'),
-	'apiServiceIntegrations.listApiServiceIntegrationInstanceSecrets':
-		oktaSchemaEntry(
-			'apiServiceIntegrations.listApiServiceIntegrationInstanceSecrets',
-		),
-	'apiServiceIntegrations.listApiServiceIntegrationInstances': oktaSchemaEntry(
-		'apiServiceIntegrations.listApiServiceIntegrationInstances',
-	),
+	'apiServiceIntegrations.list': oktaSchemaEntry('apiServiceIntegrations.list'),
+	'apiTokens.current.revoke': oktaSchemaEntry('apiTokens.current.revoke'),
 	'apiTokens.get': oktaSchemaEntry('apiTokens.get'),
 	'apiTokens.list': oktaSchemaEntry('apiTokens.list'),
-	'apiTokens.revokeApiToken': oktaSchemaEntry('apiTokens.revokeApiToken'),
-	'apiTokens.revokeCurrentApiToken': oktaSchemaEntry(
-		'apiTokens.revokeCurrentApiToken',
-	),
+	'apiTokens.revoke': oktaSchemaEntry('apiTokens.revoke'),
 	'apiTokens.upsert': oktaSchemaEntry('apiTokens.upsert'),
-	'applicationConnections.activate': oktaSchemaEntry(
-		'applicationConnections.activate',
-	),
-	'applicationConnections.deactivate': oktaSchemaEntry(
-		'applicationConnections.deactivate',
-	),
-	'applicationConnections.getDefaultProvisioningConnectionForApplication':
-		oktaSchemaEntry(
-			'applicationConnections.getDefaultProvisioningConnectionForApplication',
-		),
-	'applicationConnections.getUserProvisioningConnectionJWKS': oktaSchemaEntry(
-		'applicationConnections.getUserProvisioningConnectionJWKS',
-	),
-	'applicationConnections.update': oktaSchemaEntry(
-		'applicationConnections.update',
-	),
-	'applicationConnections.verify': oktaSchemaEntry(
-		'applicationConnections.verify',
-	),
-	'applicationFeatures.get': oktaSchemaEntry('applicationFeatures.get'),
-	'applicationFeatures.list': oktaSchemaEntry('applicationFeatures.list'),
-	'applicationFeatures.update': oktaSchemaEntry('applicationFeatures.update'),
-	'applicationGrants.get': oktaSchemaEntry('applicationGrants.get'),
-	'applicationGrants.grant': oktaSchemaEntry('applicationGrants.grant'),
-	'applicationGrants.list': oktaSchemaEntry('applicationGrants.list'),
-	'applicationGrants.revoke': oktaSchemaEntry('applicationGrants.revoke'),
-	'applicationGroups.assign': oktaSchemaEntry('applicationGroups.assign'),
-	'applicationGroups.get': oktaSchemaEntry('applicationGroups.get'),
-	'applicationGroups.list': oktaSchemaEntry('applicationGroups.list'),
-	'applicationGroups.unassign': oktaSchemaEntry('applicationGroups.unassign'),
-	'applicationGroups.update': oktaSchemaEntry('applicationGroups.update'),
-	'applicationInterclientTrustMappings.create': oktaSchemaEntry(
-		'applicationInterclientTrustMappings.create',
-	),
-	'applicationInterclientTrustMappings.delete': oktaSchemaEntry(
-		'applicationInterclientTrustMappings.delete',
-	),
-	'applicationInterclientTrustMappings.listInterclientAllowedApplications':
-		oktaSchemaEntry(
-			'applicationInterclientTrustMappings.listInterclientAllowedApplications',
-		),
-	'applicationInterclientTrustMappings.listInterclientTargetApplications':
-		oktaSchemaEntry(
-			'applicationInterclientTrustMappings.listInterclientTargetApplications',
-		),
-	'applicationLogos.upload': oktaSchemaEntry('applicationLogos.upload'),
-	'applicationPolicies.assign': oktaSchemaEntry('applicationPolicies.assign'),
-	'applicationSSO.preview': oktaSchemaEntry('applicationSSO.preview'),
-	'applicationSSOCredentialKey.clone': oktaSchemaEntry(
-		'applicationSSOCredentialKey.clone',
-	),
-	'applicationSSOCredentialKey.generateApplicationKey': oktaSchemaEntry(
-		'applicationSSOCredentialKey.generateApplicationKey',
-	),
-	'applicationSSOCredentialKey.generateCsrForApplication': oktaSchemaEntry(
-		'applicationSSOCredentialKey.generateCsrForApplication',
-	),
-	'applicationSSOCredentialKey.getApplicationKey': oktaSchemaEntry(
-		'applicationSSOCredentialKey.getApplicationKey',
-	),
-	'applicationSSOCredentialKey.getCsrForApplication': oktaSchemaEntry(
-		'applicationSSOCredentialKey.getCsrForApplication',
-	),
-	'applicationSSOCredentialKey.listApplicationKeys': oktaSchemaEntry(
-		'applicationSSOCredentialKey.listApplicationKeys',
-	),
-	'applicationSSOCredentialKey.listCsrsForApplication': oktaSchemaEntry(
-		'applicationSSOCredentialKey.listCsrsForApplication',
-	),
-	'applicationSSOCredentialKey.publish': oktaSchemaEntry(
-		'applicationSSOCredentialKey.publish',
-	),
-	'applicationSSOCredentialKey.revoke': oktaSchemaEntry(
-		'applicationSSOCredentialKey.revoke',
-	),
-	'applicationSSOFederatedClaims.create': oktaSchemaEntry(
-		'applicationSSOFederatedClaims.create',
-	),
-	'applicationSSOFederatedClaims.delete': oktaSchemaEntry(
-		'applicationSSOFederatedClaims.delete',
-	),
-	'applicationSSOFederatedClaims.get': oktaSchemaEntry(
-		'applicationSSOFederatedClaims.get',
-	),
-	'applicationSSOFederatedClaims.list': oktaSchemaEntry(
-		'applicationSSOFederatedClaims.list',
-	),
-	'applicationSSOFederatedClaims.replace': oktaSchemaEntry(
-		'applicationSSOFederatedClaims.replace',
-	),
-	'applicationSSOPublicKeys.activateOAuth2ClientJsonWebKey': oktaSchemaEntry(
-		'applicationSSOPublicKeys.activateOAuth2ClientJsonWebKey',
-	),
-	'applicationSSOPublicKeys.activateOAuth2ClientSecret': oktaSchemaEntry(
-		'applicationSSOPublicKeys.activateOAuth2ClientSecret',
-	),
-	'applicationSSOPublicKeys.add': oktaSchemaEntry(
-		'applicationSSOPublicKeys.add',
-	),
-	'applicationSSOPublicKeys.create': oktaSchemaEntry(
-		'applicationSSOPublicKeys.create',
-	),
-	'applicationSSOPublicKeys.deactivateOAuth2ClientJsonWebKey': oktaSchemaEntry(
-		'applicationSSOPublicKeys.deactivateOAuth2ClientJsonWebKey',
-	),
-	'applicationSSOPublicKeys.deactivateOAuth2ClientSecret': oktaSchemaEntry(
-		'applicationSSOPublicKeys.deactivateOAuth2ClientSecret',
-	),
-	'applicationSSOPublicKeys.delete': oktaSchemaEntry(
-		'applicationSSOPublicKeys.delete',
-	),
-	'applicationSSOPublicKeys.deletejwk': oktaSchemaEntry(
-		'applicationSSOPublicKeys.deletejwk',
-	),
-	'applicationSSOPublicKeys.getJwk': oktaSchemaEntry(
-		'applicationSSOPublicKeys.getJwk',
-	),
-	'applicationSSOPublicKeys.getOAuth2ClientSecret': oktaSchemaEntry(
-		'applicationSSOPublicKeys.getOAuth2ClientSecret',
-	),
-	'applicationSSOPublicKeys.listJwk': oktaSchemaEntry(
-		'applicationSSOPublicKeys.listJwk',
-	),
-	'applicationSSOPublicKeys.listOAuth2ClientSecrets': oktaSchemaEntry(
-		'applicationSSOPublicKeys.listOAuth2ClientSecrets',
-	),
-	'applicationTokens.deleteAll': oktaSchemaEntry('applicationTokens.deleteAll'),
-	'applicationTokens.get': oktaSchemaEntry('applicationTokens.get'),
-	'applicationTokens.list': oktaSchemaEntry('applicationTokens.list'),
-	'applicationTokens.revoke': oktaSchemaEntry('applicationTokens.revoke'),
-	'applicationUsers.assign': oktaSchemaEntry('applicationUsers.assign'),
-	'applicationUsers.get': oktaSchemaEntry('applicationUsers.get'),
-	'applicationUsers.list': oktaSchemaEntry('applicationUsers.list'),
-	'applicationUsers.unassign': oktaSchemaEntry('applicationUsers.unassign'),
-	'applicationUsers.update': oktaSchemaEntry('applicationUsers.update'),
 	'applications.activate': oktaSchemaEntry('applications.activate'),
+	'applications.connectionsDefault.activate': oktaSchemaEntry(
+		'applications.connectionsDefault.activate',
+	),
+	'applications.connectionsDefault.deactivate': oktaSchemaEntry(
+		'applications.connectionsDefault.deactivate',
+	),
+	'applications.connectionsDefault.get': oktaSchemaEntry(
+		'applications.connectionsDefault.get',
+	),
+	'applications.connectionsDefault.update': oktaSchemaEntry(
+		'applications.connectionsDefault.update',
+	),
+	'applications.connectionsDefaultJwks.get': oktaSchemaEntry(
+		'applications.connectionsDefaultJwks.get',
+	),
 	'applications.create': oktaSchemaEntry('applications.create'),
+	'applications.credentialsCsrs.generate': oktaSchemaEntry(
+		'applications.credentialsCsrs.generate',
+	),
+	'applications.credentialsCsrs.get': oktaSchemaEntry(
+		'applications.credentialsCsrs.get',
+	),
+	'applications.credentialsCsrs.list': oktaSchemaEntry(
+		'applications.credentialsCsrs.list',
+	),
+	'applications.credentialsCsrs.publish': oktaSchemaEntry(
+		'applications.credentialsCsrs.publish',
+	),
+	'applications.credentialsCsrs.revoke': oktaSchemaEntry(
+		'applications.credentialsCsrs.revoke',
+	),
+	'applications.credentialsJwks.activate': oktaSchemaEntry(
+		'applications.credentialsJwks.activate',
+	),
+	'applications.credentialsJwks.create': oktaSchemaEntry(
+		'applications.credentialsJwks.create',
+	),
+	'applications.credentialsJwks.deactivate': oktaSchemaEntry(
+		'applications.credentialsJwks.deactivate',
+	),
+	'applications.credentialsJwks.delete': oktaSchemaEntry(
+		'applications.credentialsJwks.delete',
+	),
+	'applications.credentialsJwks.get': oktaSchemaEntry(
+		'applications.credentialsJwks.get',
+	),
+	'applications.credentialsJwks.list': oktaSchemaEntry(
+		'applications.credentialsJwks.list',
+	),
+	'applications.credentialsKeys.clone': oktaSchemaEntry(
+		'applications.credentialsKeys.clone',
+	),
+	'applications.credentialsKeys.generate': oktaSchemaEntry(
+		'applications.credentialsKeys.generate',
+	),
+	'applications.credentialsKeys.get': oktaSchemaEntry(
+		'applications.credentialsKeys.get',
+	),
+	'applications.credentialsKeys.list': oktaSchemaEntry(
+		'applications.credentialsKeys.list',
+	),
+	'applications.credentialsSecrets.activate': oktaSchemaEntry(
+		'applications.credentialsSecrets.activate',
+	),
+	'applications.credentialsSecrets.create': oktaSchemaEntry(
+		'applications.credentialsSecrets.create',
+	),
+	'applications.credentialsSecrets.deactivate': oktaSchemaEntry(
+		'applications.credentialsSecrets.deactivate',
+	),
+	'applications.credentialsSecrets.delete': oktaSchemaEntry(
+		'applications.credentialsSecrets.delete',
+	),
+	'applications.credentialsSecrets.reveal': oktaSchemaEntry(
+		'applications.credentialsSecrets.reveal',
+	),
+	'applications.credentialsSecrets.revealAll': oktaSchemaEntry(
+		'applications.credentialsSecrets.revealAll',
+	),
 	'applications.deactivate': oktaSchemaEntry('applications.deactivate'),
 	'applications.delete': oktaSchemaEntry('applications.delete'),
+	'applications.features.get': oktaSchemaEntry('applications.features.get'),
+	'applications.features.list': oktaSchemaEntry('applications.features.list'),
+	'applications.features.update': oktaSchemaEntry(
+		'applications.features.update',
+	),
+	'applications.federatedClaims.create': oktaSchemaEntry(
+		'applications.federatedClaims.create',
+	),
+	'applications.federatedClaims.delete': oktaSchemaEntry(
+		'applications.federatedClaims.delete',
+	),
+	'applications.federatedClaims.get': oktaSchemaEntry(
+		'applications.federatedClaims.get',
+	),
+	'applications.federatedClaims.list': oktaSchemaEntry(
+		'applications.federatedClaims.list',
+	),
+	'applications.federatedClaims.replace': oktaSchemaEntry(
+		'applications.federatedClaims.replace',
+	),
 	'applications.get': oktaSchemaEntry('applications.get'),
+	'applications.grants.get': oktaSchemaEntry('applications.grants.get'),
+	'applications.grants.grant': oktaSchemaEntry('applications.grants.grant'),
+	'applications.grants.list': oktaSchemaEntry('applications.grants.list'),
+	'applications.grants.revoke': oktaSchemaEntry('applications.grants.revoke'),
+	'applications.groupPushMappings.create': oktaSchemaEntry(
+		'applications.groupPushMappings.create',
+	),
+	'applications.groupPushMappings.delete': oktaSchemaEntry(
+		'applications.groupPushMappings.delete',
+	),
+	'applications.groupPushMappings.get': oktaSchemaEntry(
+		'applications.groupPushMappings.get',
+	),
+	'applications.groupPushMappings.list': oktaSchemaEntry(
+		'applications.groupPushMappings.list',
+	),
+	'applications.groupPushMappings.update': oktaSchemaEntry(
+		'applications.groupPushMappings.update',
+	),
+	'applications.groups.assign': oktaSchemaEntry('applications.groups.assign'),
+	'applications.groups.get': oktaSchemaEntry('applications.groups.get'),
+	'applications.groups.list': oktaSchemaEntry('applications.groups.list'),
+	'applications.groups.unassign': oktaSchemaEntry(
+		'applications.groups.unassign',
+	),
+	'applications.groups.update': oktaSchemaEntry('applications.groups.update'),
+	'applications.interclientAllowedApps.create': oktaSchemaEntry(
+		'applications.interclientAllowedApps.create',
+	),
+	'applications.interclientAllowedApps.delete': oktaSchemaEntry(
+		'applications.interclientAllowedApps.delete',
+	),
+	'applications.interclientAllowedApps.list': oktaSchemaEntry(
+		'applications.interclientAllowedApps.list',
+	),
+	'applications.interclientTargetApps.list': oktaSchemaEntry(
+		'applications.interclientTargetApps.list',
+	),
 	'applications.list': oktaSchemaEntry('applications.list'),
+	'applications.logo.upload': oktaSchemaEntry('applications.logo.upload'),
+	'applications.oauth2Callback.verify': oktaSchemaEntry(
+		'applications.oauth2Callback.verify',
+	),
+	'applications.policies.assign': oktaSchemaEntry(
+		'applications.policies.assign',
+	),
 	'applications.replace': oktaSchemaEntry('applications.replace'),
-	'associatedDomainCustomizations.getAllWellKnownURIs': oktaSchemaEntry(
-		'associatedDomainCustomizations.getAllWellKnownURIs',
+	'applications.ssoSamlMetadata.get': oktaSchemaEntry(
+		'applications.ssoSamlMetadata.get',
 	),
-	'associatedDomainCustomizations.getAppleAppSiteAssociationWellKnownURI':
+	'applications.tokens.deleteAll': oktaSchemaEntry(
+		'applications.tokens.deleteAll',
+	),
+	'applications.tokens.get': oktaSchemaEntry('applications.tokens.get'),
+	'applications.tokens.list': oktaSchemaEntry('applications.tokens.list'),
+	'applications.tokens.revoke': oktaSchemaEntry('applications.tokens.revoke'),
+	'applications.users.assign': oktaSchemaEntry('applications.users.assign'),
+	'applications.users.get': oktaSchemaEntry('applications.users.get'),
+	'applications.users.list': oktaSchemaEntry('applications.users.list'),
+	'applications.users.unassign': oktaSchemaEntry('applications.users.unassign'),
+	'applications.users.update': oktaSchemaEntry('applications.users.update'),
+	'authenticatorSettings.get': oktaSchemaEntry('authenticatorSettings.get'),
+	'authenticatorSettings.replace': oktaSchemaEntry(
+		'authenticatorSettings.replace',
+	),
+	'authenticators.aaguids.create': oktaSchemaEntry(
+		'authenticators.aaguids.create',
+	),
+	'authenticators.aaguids.delete': oktaSchemaEntry(
+		'authenticators.aaguids.delete',
+	),
+	'authenticators.aaguids.get': oktaSchemaEntry('authenticators.aaguids.get'),
+	'authenticators.aaguids.list': oktaSchemaEntry('authenticators.aaguids.list'),
+	'authenticators.aaguids.replace': oktaSchemaEntry(
+		'authenticators.aaguids.replace',
+	),
+	'authenticators.aaguids.update': oktaSchemaEntry(
+		'authenticators.aaguids.update',
+	),
+	'authenticators.activate': oktaSchemaEntry('authenticators.activate'),
+	'authenticators.create': oktaSchemaEntry('authenticators.create'),
+	'authenticators.deactivate': oktaSchemaEntry('authenticators.deactivate'),
+	'authenticators.get': oktaSchemaEntry('authenticators.get'),
+	'authenticators.list': oktaSchemaEntry('authenticators.list'),
+	'authenticators.methods.activate': oktaSchemaEntry(
+		'authenticators.methods.activate',
+	),
+	'authenticators.methods.deactivate': oktaSchemaEntry(
+		'authenticators.methods.deactivate',
+	),
+	'authenticators.methods.get': oktaSchemaEntry('authenticators.methods.get'),
+	'authenticators.methods.list': oktaSchemaEntry('authenticators.methods.list'),
+	'authenticators.methods.replace': oktaSchemaEntry(
+		'authenticators.methods.replace',
+	),
+	'authenticators.methods.verifyRpIdDomain': oktaSchemaEntry(
+		'authenticators.methods.verifyRpIdDomain',
+	),
+	'authenticators.replace': oktaSchemaEntry('authenticators.replace'),
+	'authorizationServers.activate': oktaSchemaEntry(
+		'authorizationServers.activate',
+	),
+	'authorizationServers.associatedServers.create': oktaSchemaEntry(
+		'authorizationServers.associatedServers.create',
+	),
+	'authorizationServers.associatedServers.delete': oktaSchemaEntry(
+		'authorizationServers.associatedServers.delete',
+	),
+	'authorizationServers.associatedServers.list': oktaSchemaEntry(
+		'authorizationServers.associatedServers.list',
+	),
+	'authorizationServers.claims.create': oktaSchemaEntry(
+		'authorizationServers.claims.create',
+	),
+	'authorizationServers.claims.delete': oktaSchemaEntry(
+		'authorizationServers.claims.delete',
+	),
+	'authorizationServers.claims.get': oktaSchemaEntry(
+		'authorizationServers.claims.get',
+	),
+	'authorizationServers.claims.list': oktaSchemaEntry(
+		'authorizationServers.claims.list',
+	),
+	'authorizationServers.claims.replace': oktaSchemaEntry(
+		'authorizationServers.claims.replace',
+	),
+	'authorizationServers.clients.list': oktaSchemaEntry(
+		'authorizationServers.clients.list',
+	),
+	'authorizationServers.clientsTokens.deleteAll': oktaSchemaEntry(
+		'authorizationServers.clientsTokens.deleteAll',
+	),
+	'authorizationServers.clientsTokens.get': oktaSchemaEntry(
+		'authorizationServers.clientsTokens.get',
+	),
+	'authorizationServers.clientsTokens.list': oktaSchemaEntry(
+		'authorizationServers.clientsTokens.list',
+	),
+	'authorizationServers.clientsTokens.revoke': oktaSchemaEntry(
+		'authorizationServers.clientsTokens.revoke',
+	),
+	'authorizationServers.create': oktaSchemaEntry('authorizationServers.create'),
+	'authorizationServers.credentialsKeyRotate.rotate': oktaSchemaEntry(
+		'authorizationServers.credentialsKeyRotate.rotate',
+	),
+	'authorizationServers.credentialsKeys.get': oktaSchemaEntry(
+		'authorizationServers.credentialsKeys.get',
+	),
+	'authorizationServers.credentialsKeys.list': oktaSchemaEntry(
+		'authorizationServers.credentialsKeys.list',
+	),
+	'authorizationServers.deactivate': oktaSchemaEntry(
+		'authorizationServers.deactivate',
+	),
+	'authorizationServers.delete': oktaSchemaEntry('authorizationServers.delete'),
+	'authorizationServers.get': oktaSchemaEntry('authorizationServers.get'),
+	'authorizationServers.list': oktaSchemaEntry('authorizationServers.list'),
+	'authorizationServers.policies.activate': oktaSchemaEntry(
+		'authorizationServers.policies.activate',
+	),
+	'authorizationServers.policies.create': oktaSchemaEntry(
+		'authorizationServers.policies.create',
+	),
+	'authorizationServers.policies.deactivate': oktaSchemaEntry(
+		'authorizationServers.policies.deactivate',
+	),
+	'authorizationServers.policies.delete': oktaSchemaEntry(
+		'authorizationServers.policies.delete',
+	),
+	'authorizationServers.policies.get': oktaSchemaEntry(
+		'authorizationServers.policies.get',
+	),
+	'authorizationServers.policies.list': oktaSchemaEntry(
+		'authorizationServers.policies.list',
+	),
+	'authorizationServers.policies.replace': oktaSchemaEntry(
+		'authorizationServers.policies.replace',
+	),
+	'authorizationServers.policiesRules.activate': oktaSchemaEntry(
+		'authorizationServers.policiesRules.activate',
+	),
+	'authorizationServers.policiesRules.create': oktaSchemaEntry(
+		'authorizationServers.policiesRules.create',
+	),
+	'authorizationServers.policiesRules.deactivate': oktaSchemaEntry(
+		'authorizationServers.policiesRules.deactivate',
+	),
+	'authorizationServers.policiesRules.delete': oktaSchemaEntry(
+		'authorizationServers.policiesRules.delete',
+	),
+	'authorizationServers.policiesRules.get': oktaSchemaEntry(
+		'authorizationServers.policiesRules.get',
+	),
+	'authorizationServers.policiesRules.list': oktaSchemaEntry(
+		'authorizationServers.policiesRules.list',
+	),
+	'authorizationServers.policiesRules.replace': oktaSchemaEntry(
+		'authorizationServers.policiesRules.replace',
+	),
+	'authorizationServers.replace': oktaSchemaEntry(
+		'authorizationServers.replace',
+	),
+	'authorizationServers.resourceservercredentialsKeys.activate':
 		oktaSchemaEntry(
-			'associatedDomainCustomizations.getAppleAppSiteAssociationWellKnownURI',
+			'authorizationServers.resourceservercredentialsKeys.activate',
 		),
-	'associatedDomainCustomizations.getAssetLinksWellKnownURI': oktaSchemaEntry(
-		'associatedDomainCustomizations.getAssetLinksWellKnownURI',
+	'authorizationServers.resourceservercredentialsKeys.create': oktaSchemaEntry(
+		'authorizationServers.resourceservercredentialsKeys.create',
 	),
-	'associatedDomainCustomizations.getBrandWellKnownURI': oktaSchemaEntry(
-		'associatedDomainCustomizations.getBrandWellKnownURI',
-	),
-	'associatedDomainCustomizations.getRootBrandWellKnownURI': oktaSchemaEntry(
-		'associatedDomainCustomizations.getRootBrandWellKnownURI',
-	),
-	'associatedDomainCustomizations.getWebAuthnWellKnownURI': oktaSchemaEntry(
-		'associatedDomainCustomizations.getWebAuthnWellKnownURI',
-	),
-	'associatedDomainCustomizations.replace': oktaSchemaEntry(
-		'associatedDomainCustomizations.replace',
-	),
-	'attackProtection.getAuthenticatorSettings': oktaSchemaEntry(
-		'attackProtection.getAuthenticatorSettings',
-	),
-	'attackProtection.getUserLockoutSettings': oktaSchemaEntry(
-		'attackProtection.getUserLockoutSettings',
-	),
-	'attackProtection.replaceAuthenticatorSettings': oktaSchemaEntry(
-		'attackProtection.replaceAuthenticatorSettings',
-	),
-	'attackProtection.replaceUserLockoutSettings': oktaSchemaEntry(
-		'attackProtection.replaceUserLockoutSettings',
-	),
-	'authenticator.activateAuthenticator': oktaSchemaEntry(
-		'authenticator.activateAuthenticator',
-	),
-	'authenticator.activateAuthenticatorMethod': oktaSchemaEntry(
-		'authenticator.activateAuthenticatorMethod',
-	),
-	'authenticator.createAuthenticator': oktaSchemaEntry(
-		'authenticator.createAuthenticator',
-	),
-	'authenticator.createCustomAAGUID': oktaSchemaEntry(
-		'authenticator.createCustomAAGUID',
-	),
-	'authenticator.deactivateAuthenticator': oktaSchemaEntry(
-		'authenticator.deactivateAuthenticator',
-	),
-	'authenticator.deactivateAuthenticatorMethod': oktaSchemaEntry(
-		'authenticator.deactivateAuthenticatorMethod',
-	),
-	'authenticator.delete': oktaSchemaEntry('authenticator.delete'),
-	'authenticator.getAuthenticator': oktaSchemaEntry(
-		'authenticator.getAuthenticator',
-	),
-	'authenticator.getAuthenticatorMethod': oktaSchemaEntry(
-		'authenticator.getAuthenticatorMethod',
-	),
-	'authenticator.getCustomAAGUID': oktaSchemaEntry(
-		'authenticator.getCustomAAGUID',
-	),
-	'authenticator.getWellKnownAppAuthenticatorConfiguration': oktaSchemaEntry(
-		'authenticator.getWellKnownAppAuthenticatorConfiguration',
-	),
-	'authenticator.listAllCustomAAGUIDs': oktaSchemaEntry(
-		'authenticator.listAllCustomAAGUIDs',
-	),
-	'authenticator.listAuthenticatorMethods': oktaSchemaEntry(
-		'authenticator.listAuthenticatorMethods',
-	),
-	'authenticator.listAuthenticators': oktaSchemaEntry(
-		'authenticator.listAuthenticators',
-	),
-	'authenticator.replaceAuthenticator': oktaSchemaEntry(
-		'authenticator.replaceAuthenticator',
-	),
-	'authenticator.replaceAuthenticatorMethod': oktaSchemaEntry(
-		'authenticator.replaceAuthenticatorMethod',
-	),
-	'authenticator.replaceCustomAAGUID': oktaSchemaEntry(
-		'authenticator.replaceCustomAAGUID',
-	),
-	'authenticator.update': oktaSchemaEntry('authenticator.update'),
-	'authenticator.verify': oktaSchemaEntry('authenticator.verify'),
-	'authorizationServer.activate': oktaSchemaEntry(
-		'authorizationServer.activate',
-	),
-	'authorizationServer.create': oktaSchemaEntry('authorizationServer.create'),
-	'authorizationServer.deactivate': oktaSchemaEntry(
-		'authorizationServer.deactivate',
-	),
-	'authorizationServer.delete': oktaSchemaEntry('authorizationServer.delete'),
-	'authorizationServer.get': oktaSchemaEntry('authorizationServer.get'),
-	'authorizationServer.list': oktaSchemaEntry('authorizationServer.list'),
-	'authorizationServer.replace': oktaSchemaEntry('authorizationServer.replace'),
-	'authorizationServerAssoc.create': oktaSchemaEntry(
-		'authorizationServerAssoc.create',
-	),
-	'authorizationServerAssoc.delete': oktaSchemaEntry(
-		'authorizationServerAssoc.delete',
-	),
-	'authorizationServerAssoc.list': oktaSchemaEntry(
-		'authorizationServerAssoc.list',
-	),
-	'authorizationServerClaims.create': oktaSchemaEntry(
-		'authorizationServerClaims.create',
-	),
-	'authorizationServerClaims.delete': oktaSchemaEntry(
-		'authorizationServerClaims.delete',
-	),
-	'authorizationServerClaims.get': oktaSchemaEntry(
-		'authorizationServerClaims.get',
-	),
-	'authorizationServerClaims.list': oktaSchemaEntry(
-		'authorizationServerClaims.list',
-	),
-	'authorizationServerClaims.replace': oktaSchemaEntry(
-		'authorizationServerClaims.replace',
-	),
-	'authorizationServerClients.deleteAll': oktaSchemaEntry(
-		'authorizationServerClients.deleteAll',
-	),
-	'authorizationServerClients.get': oktaSchemaEntry(
-		'authorizationServerClients.get',
-	),
-	'authorizationServerClients.listOAuth2ClientsForAuthorizationServer':
+	'authorizationServers.resourceservercredentialsKeys.deactivate':
 		oktaSchemaEntry(
-			'authorizationServerClients.listOAuth2ClientsForAuthorizationServer',
+			'authorizationServers.resourceservercredentialsKeys.deactivate',
 		),
-	'authorizationServerClients.listRefreshTokensForAuthorizationServerAndClient':
-		oktaSchemaEntry(
-			'authorizationServerClients.listRefreshTokensForAuthorizationServerAndClient',
-		),
-	'authorizationServerClients.revoke': oktaSchemaEntry(
-		'authorizationServerClients.revoke',
+	'authorizationServers.resourceservercredentialsKeys.delete': oktaSchemaEntry(
+		'authorizationServers.resourceservercredentialsKeys.delete',
 	),
-	'authorizationServerKeys.get': oktaSchemaEntry('authorizationServerKeys.get'),
-	'authorizationServerKeys.list': oktaSchemaEntry(
-		'authorizationServerKeys.list',
+	'authorizationServers.resourceservercredentialsKeys.get': oktaSchemaEntry(
+		'authorizationServers.resourceservercredentialsKeys.get',
 	),
-	'authorizationServerKeys.rotate': oktaSchemaEntry(
-		'authorizationServerKeys.rotate',
+	'authorizationServers.resourceservercredentialsKeys.list': oktaSchemaEntry(
+		'authorizationServers.resourceservercredentialsKeys.list',
 	),
-	'authorizationServerPolicies.activate': oktaSchemaEntry(
-		'authorizationServerPolicies.activate',
+	'authorizationServers.scopes.create': oktaSchemaEntry(
+		'authorizationServers.scopes.create',
 	),
-	'authorizationServerPolicies.create': oktaSchemaEntry(
-		'authorizationServerPolicies.create',
+	'authorizationServers.scopes.delete': oktaSchemaEntry(
+		'authorizationServers.scopes.delete',
 	),
-	'authorizationServerPolicies.deactivate': oktaSchemaEntry(
-		'authorizationServerPolicies.deactivate',
+	'authorizationServers.scopes.get': oktaSchemaEntry(
+		'authorizationServers.scopes.get',
 	),
-	'authorizationServerPolicies.delete': oktaSchemaEntry(
-		'authorizationServerPolicies.delete',
+	'authorizationServers.scopes.list': oktaSchemaEntry(
+		'authorizationServers.scopes.list',
 	),
-	'authorizationServerPolicies.get': oktaSchemaEntry(
-		'authorizationServerPolicies.get',
+	'authorizationServers.scopes.replace': oktaSchemaEntry(
+		'authorizationServers.scopes.replace',
 	),
-	'authorizationServerPolicies.list': oktaSchemaEntry(
-		'authorizationServerPolicies.list',
+	'behaviors.activate': oktaSchemaEntry('behaviors.activate'),
+	'behaviors.create': oktaSchemaEntry('behaviors.create'),
+	'behaviors.deactivate': oktaSchemaEntry('behaviors.deactivate'),
+	'behaviors.delete': oktaSchemaEntry('behaviors.delete'),
+	'behaviors.get': oktaSchemaEntry('behaviors.get'),
+	'behaviors.list': oktaSchemaEntry('behaviors.list'),
+	'behaviors.replace': oktaSchemaEntry('behaviors.replace'),
+	'botProtection.configuration.get': oktaSchemaEntry(
+		'botProtection.configuration.get',
 	),
-	'authorizationServerPolicies.replace': oktaSchemaEntry(
-		'authorizationServerPolicies.replace',
+	'botProtection.configuration.update': oktaSchemaEntry(
+		'botProtection.configuration.update',
 	),
-	'authorizationServerRules.activate': oktaSchemaEntry(
-		'authorizationServerRules.activate',
-	),
-	'authorizationServerRules.create': oktaSchemaEntry(
-		'authorizationServerRules.create',
-	),
-	'authorizationServerRules.deactivate': oktaSchemaEntry(
-		'authorizationServerRules.deactivate',
-	),
-	'authorizationServerRules.delete': oktaSchemaEntry(
-		'authorizationServerRules.delete',
-	),
-	'authorizationServerRules.get': oktaSchemaEntry(
-		'authorizationServerRules.get',
-	),
-	'authorizationServerRules.list': oktaSchemaEntry(
-		'authorizationServerRules.list',
-	),
-	'authorizationServerRules.replace': oktaSchemaEntry(
-		'authorizationServerRules.replace',
-	),
-	'authorizationServerScopes.create': oktaSchemaEntry(
-		'authorizationServerScopes.create',
-	),
-	'authorizationServerScopes.delete': oktaSchemaEntry(
-		'authorizationServerScopes.delete',
-	),
-	'authorizationServerScopes.get': oktaSchemaEntry(
-		'authorizationServerScopes.get',
-	),
-	'authorizationServerScopes.list': oktaSchemaEntry(
-		'authorizationServerScopes.list',
-	),
-	'authorizationServerScopes.replace': oktaSchemaEntry(
-		'authorizationServerScopes.replace',
-	),
-	'behavior.activate': oktaSchemaEntry('behavior.activate'),
-	'behavior.create': oktaSchemaEntry('behavior.create'),
-	'behavior.deactivate': oktaSchemaEntry('behavior.deactivate'),
-	'behavior.delete': oktaSchemaEntry('behavior.delete'),
-	'behavior.get': oktaSchemaEntry('behavior.get'),
-	'behavior.list': oktaSchemaEntry('behavior.list'),
-	'behavior.replace': oktaSchemaEntry('behavior.replace'),
-	'botProtection.get': oktaSchemaEntry('botProtection.get'),
-	'botProtection.update': oktaSchemaEntry('botProtection.update'),
 	'brands.create': oktaSchemaEntry('brands.create'),
 	'brands.delete': oktaSchemaEntry('brands.delete'),
+	'brands.domains.list': oktaSchemaEntry('brands.domains.list'),
 	'brands.get': oktaSchemaEntry('brands.get'),
-	'brands.listBrandDomains': oktaSchemaEntry('brands.listBrandDomains'),
-	'brands.listBrands': oktaSchemaEntry('brands.listBrands'),
+	'brands.list': oktaSchemaEntry('brands.list'),
+	'brands.pagesError.get': oktaSchemaEntry('brands.pagesError.get'),
+	'brands.pagesErrorCustomized.delete': oktaSchemaEntry(
+		'brands.pagesErrorCustomized.delete',
+	),
+	'brands.pagesErrorCustomized.get': oktaSchemaEntry(
+		'brands.pagesErrorCustomized.get',
+	),
+	'brands.pagesErrorCustomized.replace': oktaSchemaEntry(
+		'brands.pagesErrorCustomized.replace',
+	),
+	'brands.pagesErrorDefault.get': oktaSchemaEntry(
+		'brands.pagesErrorDefault.get',
+	),
+	'brands.pagesErrorPreview.delete': oktaSchemaEntry(
+		'brands.pagesErrorPreview.delete',
+	),
+	'brands.pagesErrorPreview.get': oktaSchemaEntry(
+		'brands.pagesErrorPreview.get',
+	),
+	'brands.pagesErrorPreview.replace': oktaSchemaEntry(
+		'brands.pagesErrorPreview.replace',
+	),
+	'brands.pagesSignIn.get': oktaSchemaEntry('brands.pagesSignIn.get'),
+	'brands.pagesSignInCustomized.delete': oktaSchemaEntry(
+		'brands.pagesSignInCustomized.delete',
+	),
+	'brands.pagesSignInCustomized.get': oktaSchemaEntry(
+		'brands.pagesSignInCustomized.get',
+	),
+	'brands.pagesSignInCustomized.replace': oktaSchemaEntry(
+		'brands.pagesSignInCustomized.replace',
+	),
+	'brands.pagesSignInDefault.get': oktaSchemaEntry(
+		'brands.pagesSignInDefault.get',
+	),
+	'brands.pagesSignInPreview.delete': oktaSchemaEntry(
+		'brands.pagesSignInPreview.delete',
+	),
+	'brands.pagesSignInPreview.get': oktaSchemaEntry(
+		'brands.pagesSignInPreview.get',
+	),
+	'brands.pagesSignInPreview.replace': oktaSchemaEntry(
+		'brands.pagesSignInPreview.replace',
+	),
+	'brands.pagesSignInWidgetVersions.list': oktaSchemaEntry(
+		'brands.pagesSignInWidgetVersions.list',
+	),
+	'brands.pagesSignOutCustomized.get': oktaSchemaEntry(
+		'brands.pagesSignOutCustomized.get',
+	),
+	'brands.pagesSignOutCustomized.replace': oktaSchemaEntry(
+		'brands.pagesSignOutCustomized.replace',
+	),
 	'brands.replace': oktaSchemaEntry('brands.replace'),
-	'captcha.create': oktaSchemaEntry('captcha.create'),
-	'captcha.deleteCaptchaInstance': oktaSchemaEntry(
-		'captcha.deleteCaptchaInstance',
+	'brands.templatesEmail.get': oktaSchemaEntry('brands.templatesEmail.get'),
+	'brands.templatesEmail.list': oktaSchemaEntry('brands.templatesEmail.list'),
+	'brands.templatesEmailCustomizations.create': oktaSchemaEntry(
+		'brands.templatesEmailCustomizations.create',
 	),
-	'captcha.deleteOrgCaptchaSettings': oktaSchemaEntry(
-		'captcha.deleteOrgCaptchaSettings',
+	'brands.templatesEmailCustomizations.delete': oktaSchemaEntry(
+		'brands.templatesEmailCustomizations.delete',
 	),
-	'captcha.getCaptchaInstance': oktaSchemaEntry('captcha.getCaptchaInstance'),
-	'captcha.getOrgCaptchaSettings': oktaSchemaEntry(
-		'captcha.getOrgCaptchaSettings',
+	'brands.templatesEmailCustomizations.deleteAll': oktaSchemaEntry(
+		'brands.templatesEmailCustomizations.deleteAll',
 	),
-	'captcha.list': oktaSchemaEntry('captcha.list'),
-	'captcha.replace': oktaSchemaEntry('captcha.replace'),
-	'captcha.replaces': oktaSchemaEntry('captcha.replaces'),
-	'captcha.update': oktaSchemaEntry('captcha.update'),
-	'customDomain.create': oktaSchemaEntry('customDomain.create'),
-	'customDomain.delete': oktaSchemaEntry('customDomain.delete'),
-	'customDomain.get': oktaSchemaEntry('customDomain.get'),
-	'customDomain.list': oktaSchemaEntry('customDomain.list'),
-	'customDomain.replace': oktaSchemaEntry('customDomain.replace'),
-	'customDomain.upsert': oktaSchemaEntry('customDomain.upsert'),
-	'customDomain.verify': oktaSchemaEntry('customDomain.verify'),
-	'customPages.deleteCustomizedErrorPage': oktaSchemaEntry(
-		'customPages.deleteCustomizedErrorPage',
+	'brands.templatesEmailCustomizations.get': oktaSchemaEntry(
+		'brands.templatesEmailCustomizations.get',
 	),
-	'customPages.deleteCustomizedSignInPage': oktaSchemaEntry(
-		'customPages.deleteCustomizedSignInPage',
+	'brands.templatesEmailCustomizations.list': oktaSchemaEntry(
+		'brands.templatesEmailCustomizations.list',
 	),
-	'customPages.deletePreviewErrorPage': oktaSchemaEntry(
-		'customPages.deletePreviewErrorPage',
+	'brands.templatesEmailCustomizations.replace': oktaSchemaEntry(
+		'brands.templatesEmailCustomizations.replace',
 	),
-	'customPages.deletePreviewSignInPage': oktaSchemaEntry(
-		'customPages.deletePreviewSignInPage',
+	'brands.templatesEmailCustomizationsPreview.get': oktaSchemaEntry(
+		'brands.templatesEmailCustomizationsPreview.get',
 	),
-	'customPages.getCustomizedErrorPage': oktaSchemaEntry(
-		'customPages.getCustomizedErrorPage',
+	'brands.templatesEmailDefaultContent.get': oktaSchemaEntry(
+		'brands.templatesEmailDefaultContent.get',
 	),
-	'customPages.getCustomizedSignInPage': oktaSchemaEntry(
-		'customPages.getCustomizedSignInPage',
+	'brands.templatesEmailDefaultContentPreview.get': oktaSchemaEntry(
+		'brands.templatesEmailDefaultContentPreview.get',
 	),
-	'customPages.getDefaultErrorPage': oktaSchemaEntry(
-		'customPages.getDefaultErrorPage',
+	'brands.templatesEmailSettings.get': oktaSchemaEntry(
+		'brands.templatesEmailSettings.get',
 	),
-	'customPages.getDefaultSignInPage': oktaSchemaEntry(
-		'customPages.getDefaultSignInPage',
+	'brands.templatesEmailSettings.replace': oktaSchemaEntry(
+		'brands.templatesEmailSettings.replace',
 	),
-	'customPages.getErrorPage': oktaSchemaEntry('customPages.getErrorPage'),
-	'customPages.getPreviewErrorPage': oktaSchemaEntry(
-		'customPages.getPreviewErrorPage',
+	'brands.templatesEmailTest.send': oktaSchemaEntry(
+		'brands.templatesEmailTest.send',
 	),
-	'customPages.getPreviewSignInPage': oktaSchemaEntry(
-		'customPages.getPreviewSignInPage',
+	'brands.themes.get': oktaSchemaEntry('brands.themes.get'),
+	'brands.themes.list': oktaSchemaEntry('brands.themes.list'),
+	'brands.themes.replace': oktaSchemaEntry('brands.themes.replace'),
+	'brands.themesBackgroundImage.delete': oktaSchemaEntry(
+		'brands.themesBackgroundImage.delete',
 	),
-	'customPages.getSignInPage': oktaSchemaEntry('customPages.getSignInPage'),
-	'customPages.getSignOutPageSettings': oktaSchemaEntry(
-		'customPages.getSignOutPageSettings',
+	'brands.themesBackgroundImage.upload': oktaSchemaEntry(
+		'brands.themesBackgroundImage.upload',
 	),
-	'customPages.list': oktaSchemaEntry('customPages.list'),
-	'customPages.replaceCustomizedErrorPage': oktaSchemaEntry(
-		'customPages.replaceCustomizedErrorPage',
+	'brands.themesFavicon.delete': oktaSchemaEntry('brands.themesFavicon.delete'),
+	'brands.themesFavicon.upload': oktaSchemaEntry('brands.themesFavicon.upload'),
+	'brands.themesLogo.delete': oktaSchemaEntry('brands.themesLogo.delete'),
+	'brands.themesLogo.upload': oktaSchemaEntry('brands.themesLogo.upload'),
+	'brands.wellKnownUris.get': oktaSchemaEntry('brands.wellKnownUris.get'),
+	'brands.wellKnownUris.list': oktaSchemaEntry('brands.wellKnownUris.list'),
+	'brands.wellKnownUrisCustomized.get': oktaSchemaEntry(
+		'brands.wellKnownUrisCustomized.get',
 	),
-	'customPages.replaceCustomizedSignInPage': oktaSchemaEntry(
-		'customPages.replaceCustomizedSignInPage',
+	'brands.wellKnownUrisCustomized.replace': oktaSchemaEntry(
+		'brands.wellKnownUrisCustomized.replace',
 	),
-	'customPages.replacePreviewErrorPage': oktaSchemaEntry(
-		'customPages.replacePreviewErrorPage',
+	'captchas.create': oktaSchemaEntry('captchas.create'),
+	'captchas.delete': oktaSchemaEntry('captchas.delete'),
+	'captchas.get': oktaSchemaEntry('captchas.get'),
+	'captchas.list': oktaSchemaEntry('captchas.list'),
+	'captchas.replace': oktaSchemaEntry('captchas.replace'),
+	'captchas.update': oktaSchemaEntry('captchas.update'),
+	'clients.roles.assign': oktaSchemaEntry('clients.roles.assign'),
+	'clients.roles.delete': oktaSchemaEntry('clients.roles.delete'),
+	'clients.roles.get': oktaSchemaEntry('clients.roles.get'),
+	'clients.roles.list': oktaSchemaEntry('clients.roles.list'),
+	'clients.rolesTargetsCatalogApps.assign': oktaSchemaEntry(
+		'clients.rolesTargetsCatalogApps.assign',
 	),
-	'customPages.replacePreviewSignInPage': oktaSchemaEntry(
-		'customPages.replacePreviewSignInPage',
+	'clients.rolesTargetsCatalogApps.assignInstance': oktaSchemaEntry(
+		'clients.rolesTargetsCatalogApps.assignInstance',
 	),
-	'customPages.replaceSignOutPageSettings': oktaSchemaEntry(
-		'customPages.replaceSignOutPageSettings',
+	'clients.rolesTargetsCatalogApps.list': oktaSchemaEntry(
+		'clients.rolesTargetsCatalogApps.list',
 	),
-	'customTelephonyProvider.activate': oktaSchemaEntry(
-		'customTelephonyProvider.activate',
+	'clients.rolesTargetsCatalogApps.remove': oktaSchemaEntry(
+		'clients.rolesTargetsCatalogApps.remove',
 	),
-	'customTelephonyProvider.create': oktaSchemaEntry(
-		'customTelephonyProvider.create',
+	'clients.rolesTargetsCatalogApps.removeInstance': oktaSchemaEntry(
+		'clients.rolesTargetsCatalogApps.removeInstance',
 	),
-	'customTelephonyProvider.deactivate': oktaSchemaEntry(
-		'customTelephonyProvider.deactivate',
+	'clients.rolesTargetsGroups.assign': oktaSchemaEntry(
+		'clients.rolesTargetsGroups.assign',
 	),
-	'customTelephonyProvider.delete': oktaSchemaEntry(
-		'customTelephonyProvider.delete',
+	'clients.rolesTargetsGroups.list': oktaSchemaEntry(
+		'clients.rolesTargetsGroups.list',
 	),
-	'customTelephonyProvider.get': oktaSchemaEntry('customTelephonyProvider.get'),
-	'customTelephonyProvider.list': oktaSchemaEntry(
-		'customTelephonyProvider.list',
+	'clients.rolesTargetsGroups.remove': oktaSchemaEntry(
+		'clients.rolesTargetsGroups.remove',
 	),
-	'customTelephonyProvider.send': oktaSchemaEntry(
-		'customTelephonyProvider.send',
-	),
-	'customTelephonyProvider.set': oktaSchemaEntry('customTelephonyProvider.set'),
-	'customTelephonyProvider.update': oktaSchemaEntry(
-		'customTelephonyProvider.update',
-	),
-	'customTemplates.create': oktaSchemaEntry('customTemplates.create'),
-	'customTemplates.delete': oktaSchemaEntry('customTemplates.delete'),
-	'customTemplates.deleteAll': oktaSchemaEntry('customTemplates.deleteAll'),
-	'customTemplates.getCustomizationPreview': oktaSchemaEntry(
-		'customTemplates.getCustomizationPreview',
-	),
-	'customTemplates.getEmailCustomization': oktaSchemaEntry(
-		'customTemplates.getEmailCustomization',
-	),
-	'customTemplates.getEmailDefaultContent': oktaSchemaEntry(
-		'customTemplates.getEmailDefaultContent',
-	),
-	'customTemplates.getEmailDefaultPreview': oktaSchemaEntry(
-		'customTemplates.getEmailDefaultPreview',
-	),
-	'customTemplates.getEmailSettings': oktaSchemaEntry(
-		'customTemplates.getEmailSettings',
-	),
-	'customTemplates.getEmailTemplate': oktaSchemaEntry(
-		'customTemplates.getEmailTemplate',
-	),
-	'customTemplates.listEmailCustomizations': oktaSchemaEntry(
-		'customTemplates.listEmailCustomizations',
-	),
-	'customTemplates.listEmailTemplates': oktaSchemaEntry(
-		'customTemplates.listEmailTemplates',
-	),
-	'customTemplates.replaceEmailCustomization': oktaSchemaEntry(
-		'customTemplates.replaceEmailCustomization',
-	),
-	'customTemplates.replaceEmailSettings': oktaSchemaEntry(
-		'customTemplates.replaceEmailSettings',
-	),
-	'customTemplates.send': oktaSchemaEntry('customTemplates.send'),
-	'device.activate': oktaSchemaEntry('device.activate'),
-	'device.deactivate': oktaSchemaEntry('device.deactivate'),
-	'device.delete': oktaSchemaEntry('device.delete'),
-	'device.getDevice': oktaSchemaEntry('device.getDevice'),
-	'device.getDeviceOSAccount': oktaSchemaEntry('device.getDeviceOSAccount'),
-	'device.listDeviceOSAccounts': oktaSchemaEntry('device.listDeviceOSAccounts'),
-	'device.listDeviceUsers': oktaSchemaEntry('device.listDeviceUsers'),
-	'device.listDevices': oktaSchemaEntry('device.listDevices'),
-	'device.suspend': oktaSchemaEntry('device.suspend'),
-	'device.unsuspend': oktaSchemaEntry('device.unsuspend'),
-	'deviceAssurance.create': oktaSchemaEntry('deviceAssurance.create'),
-	'deviceAssurance.delete': oktaSchemaEntry('deviceAssurance.delete'),
-	'deviceAssurance.get': oktaSchemaEntry('deviceAssurance.get'),
-	'deviceAssurance.list': oktaSchemaEntry('deviceAssurance.list'),
-	'deviceAssurance.replace': oktaSchemaEntry('deviceAssurance.replace'),
+	'deviceAssurances.create': oktaSchemaEntry('deviceAssurances.create'),
+	'deviceAssurances.delete': oktaSchemaEntry('deviceAssurances.delete'),
+	'deviceAssurances.get': oktaSchemaEntry('deviceAssurances.get'),
+	'deviceAssurances.list': oktaSchemaEntry('deviceAssurances.list'),
+	'deviceAssurances.replace': oktaSchemaEntry('deviceAssurances.replace'),
 	'deviceIntegrations.activate': oktaSchemaEntry('deviceIntegrations.activate'),
 	'deviceIntegrations.deactivate': oktaSchemaEntry(
 		'deviceIntegrations.deactivate',
 	),
 	'deviceIntegrations.get': oktaSchemaEntry('deviceIntegrations.get'),
 	'deviceIntegrations.list': oktaSchemaEntry('deviceIntegrations.list'),
-	'devicePostureCheck.create': oktaSchemaEntry('devicePostureCheck.create'),
-	'devicePostureCheck.delete': oktaSchemaEntry('devicePostureCheck.delete'),
-	'devicePostureCheck.get': oktaSchemaEntry('devicePostureCheck.get'),
-	'devicePostureCheck.listDefaultDevicePostureChecks': oktaSchemaEntry(
-		'devicePostureCheck.listDefaultDevicePostureChecks',
+	'devicePostureChecks.create': oktaSchemaEntry('devicePostureChecks.create'),
+	'devicePostureChecks.default.list': oktaSchemaEntry(
+		'devicePostureChecks.default.list',
 	),
-	'devicePostureCheck.listDevicePostureChecks': oktaSchemaEntry(
-		'devicePostureCheck.listDevicePostureChecks',
+	'devicePostureChecks.delete': oktaSchemaEntry('devicePostureChecks.delete'),
+	'devicePostureChecks.get': oktaSchemaEntry('devicePostureChecks.get'),
+	'devicePostureChecks.list': oktaSchemaEntry('devicePostureChecks.list'),
+	'devicePostureChecks.replace': oktaSchemaEntry('devicePostureChecks.replace'),
+	'devices.activate': oktaSchemaEntry('devices.activate'),
+	'devices.deactivate': oktaSchemaEntry('devices.deactivate'),
+	'devices.delete': oktaSchemaEntry('devices.delete'),
+	'devices.get': oktaSchemaEntry('devices.get'),
+	'devices.list': oktaSchemaEntry('devices.list'),
+	'devices.osAccounts.get': oktaSchemaEntry('devices.osAccounts.get'),
+	'devices.osAccounts.list': oktaSchemaEntry('devices.osAccounts.list'),
+	'devices.suspend': oktaSchemaEntry('devices.suspend'),
+	'devices.unsuspend': oktaSchemaEntry('devices.unsuspend'),
+	'devices.users.list': oktaSchemaEntry('devices.users.list'),
+	'directories.groupsModify.update': oktaSchemaEntry(
+		'directories.groupsModify.update',
 	),
-	'devicePostureCheck.replace': oktaSchemaEntry('devicePostureCheck.replace'),
-	'directoriesIntegration.get': oktaSchemaEntry('directoriesIntegration.get'),
-	'directoriesIntegration.submit': oktaSchemaEntry(
-		'directoriesIntegration.submit',
+	'directories.groupsQuery.get': oktaSchemaEntry('directories.groupsQuery.get'),
+	'directories.groupsQuery.submit': oktaSchemaEntry(
+		'directories.groupsQuery.submit',
 	),
-	'directoriesIntegration.update': oktaSchemaEntry(
-		'directoriesIntegration.update',
+	'disasterRecovery.startFailback': oktaSchemaEntry(
+		'disasterRecovery.startFailback',
 	),
-	'disasterRecovery.getDRStatus': oktaSchemaEntry(
-		'disasterRecovery.getDRStatus',
+	'disasterRecovery.startFailover': oktaSchemaEntry(
+		'disasterRecovery.startFailover',
 	),
-	'disasterRecovery.getDRStatusForDomain': oktaSchemaEntry(
-		'disasterRecovery.getDRStatusForDomain',
+	'disasterRecovery.status.get': oktaSchemaEntry('disasterRecovery.status.get'),
+	'disasterRecovery.status.getByDomain': oktaSchemaEntry(
+		'disasterRecovery.status.getByDomain',
 	),
-	'disasterRecovery.startOrgFailback': oktaSchemaEntry(
-		'disasterRecovery.startOrgFailback',
-	),
-	'disasterRecovery.startOrgFailover': oktaSchemaEntry(
-		'disasterRecovery.startOrgFailover',
-	),
-	'emailCustomization.bulk': oktaSchemaEntry('emailCustomization.bulk'),
-	'emailDomain.create': oktaSchemaEntry('emailDomain.create'),
-	'emailDomain.delete': oktaSchemaEntry('emailDomain.delete'),
-	'emailDomain.get': oktaSchemaEntry('emailDomain.get'),
-	'emailDomain.list': oktaSchemaEntry('emailDomain.list'),
-	'emailDomain.replace': oktaSchemaEntry('emailDomain.replace'),
-	'emailDomain.verify': oktaSchemaEntry('emailDomain.verify'),
-	'emailServer.create': oktaSchemaEntry('emailServer.create'),
-	'emailServer.delete': oktaSchemaEntry('emailServer.delete'),
-	'emailServer.get': oktaSchemaEntry('emailServer.get'),
-	'emailServer.list': oktaSchemaEntry('emailServer.list'),
-	'emailServer.test': oktaSchemaEntry('emailServer.test'),
-	'emailServer.update': oktaSchemaEntry('emailServer.update'),
+	'domains.certificate.upsert': oktaSchemaEntry('domains.certificate.upsert'),
+	'domains.create': oktaSchemaEntry('domains.create'),
+	'domains.delete': oktaSchemaEntry('domains.delete'),
+	'domains.get': oktaSchemaEntry('domains.get'),
+	'domains.list': oktaSchemaEntry('domains.list'),
+	'domains.replace': oktaSchemaEntry('domains.replace'),
+	'domains.verify': oktaSchemaEntry('domains.verify'),
+	'emailDomains.create': oktaSchemaEntry('emailDomains.create'),
+	'emailDomains.delete': oktaSchemaEntry('emailDomains.delete'),
+	'emailDomains.get': oktaSchemaEntry('emailDomains.get'),
+	'emailDomains.list': oktaSchemaEntry('emailDomains.list'),
+	'emailDomains.replace': oktaSchemaEntry('emailDomains.replace'),
+	'emailDomains.verify': oktaSchemaEntry('emailDomains.verify'),
+	'emailServers.create': oktaSchemaEntry('emailServers.create'),
+	'emailServers.delete': oktaSchemaEntry('emailServers.delete'),
+	'emailServers.get': oktaSchemaEntry('emailServers.get'),
+	'emailServers.list': oktaSchemaEntry('emailServers.list'),
+	'emailServers.test': oktaSchemaEntry('emailServers.test'),
+	'emailServers.update': oktaSchemaEntry('emailServers.update'),
 	'eventHooks.activate': oktaSchemaEntry('eventHooks.activate'),
 	'eventHooks.create': oktaSchemaEntry('eventHooks.create'),
 	'eventHooks.deactivate': oktaSchemaEntry('eventHooks.deactivate'),
@@ -1818,188 +1836,273 @@ export const oktaEndpointSchemas = {
 	'eventHooks.list': oktaSchemaEntry('eventHooks.list'),
 	'eventHooks.replace': oktaSchemaEntry('eventHooks.replace'),
 	'eventHooks.verify': oktaSchemaEntry('eventHooks.verify'),
-	'feature.get': oktaSchemaEntry('feature.get'),
-	'feature.listFeatureDependencies': oktaSchemaEntry(
-		'feature.listFeatureDependencies',
+	'features.dependencies.list': oktaSchemaEntry('features.dependencies.list'),
+	'features.dependents.list': oktaSchemaEntry('features.dependents.list'),
+	'features.get': oktaSchemaEntry('features.get'),
+	'features.list': oktaSchemaEntry('features.list'),
+	'features.update': oktaSchemaEntry('features.update'),
+	'firstPartyAppSettings.get': oktaSchemaEntry('firstPartyAppSettings.get'),
+	'firstPartyAppSettings.replace': oktaSchemaEntry(
+		'firstPartyAppSettings.replace',
 	),
-	'feature.listFeatureDependents': oktaSchemaEntry(
-		'feature.listFeatureDependents',
-	),
-	'feature.listFeatures': oktaSchemaEntry('feature.listFeatures'),
-	'feature.update': oktaSchemaEntry('feature.update'),
-	'governanceBundle.create': oktaSchemaEntry('governanceBundle.create'),
-	'governanceBundle.delete': oktaSchemaEntry('governanceBundle.delete'),
-	'governanceBundle.getGovernanceBundle': oktaSchemaEntry(
-		'governanceBundle.getGovernanceBundle',
-	),
-	'governanceBundle.getOptInStatus': oktaSchemaEntry(
-		'governanceBundle.getOptInStatus',
-	),
-	'governanceBundle.listBundleEntitlementValues': oktaSchemaEntry(
-		'governanceBundle.listBundleEntitlementValues',
-	),
-	'governanceBundle.listBundleEntitlements': oktaSchemaEntry(
-		'governanceBundle.listBundleEntitlements',
-	),
-	'governanceBundle.listGovernanceBundles': oktaSchemaEntry(
-		'governanceBundle.listGovernanceBundles',
-	),
-	'governanceBundle.optIn': oktaSchemaEntry('governanceBundle.optIn'),
-	'governanceBundle.optOut': oktaSchemaEntry('governanceBundle.optOut'),
-	'governanceBundle.replace': oktaSchemaEntry('governanceBundle.replace'),
-	'groupOwner.assign': oktaSchemaEntry('groupOwner.assign'),
-	'groupOwner.delete': oktaSchemaEntry('groupOwner.delete'),
-	'groupOwner.list': oktaSchemaEntry('groupOwner.list'),
-	'groupPushMapping.create': oktaSchemaEntry('groupPushMapping.create'),
-	'groupPushMapping.delete': oktaSchemaEntry('groupPushMapping.delete'),
-	'groupPushMapping.get': oktaSchemaEntry('groupPushMapping.get'),
-	'groupPushMapping.list': oktaSchemaEntry('groupPushMapping.list'),
-	'groupPushMapping.update': oktaSchemaEntry('groupPushMapping.update'),
-	'groupRule.activate': oktaSchemaEntry('groupRule.activate'),
-	'groupRule.create': oktaSchemaEntry('groupRule.create'),
-	'groupRule.deactivate': oktaSchemaEntry('groupRule.deactivate'),
-	'groupRule.delete': oktaSchemaEntry('groupRule.delete'),
-	'groupRule.get': oktaSchemaEntry('groupRule.get'),
-	'groupRule.list': oktaSchemaEntry('groupRule.list'),
-	'groupRule.replace': oktaSchemaEntry('groupRule.replace'),
-	'groups.add': oktaSchemaEntry('groups.add'),
-	'groups.assign': oktaSchemaEntry('groups.assign'),
+	'groups.apps.list': oktaSchemaEntry('groups.apps.list'),
+	'groups.create': oktaSchemaEntry('groups.create'),
 	'groups.delete': oktaSchemaEntry('groups.delete'),
 	'groups.get': oktaSchemaEntry('groups.get'),
 	'groups.list': oktaSchemaEntry('groups.list'),
-	'groups.listAssignedApplicationsForGroup': oktaSchemaEntry(
-		'groups.listAssignedApplicationsForGroup',
-	),
-	'groups.listGroupUsers': oktaSchemaEntry('groups.listGroupUsers'),
+	'groups.owners.assign': oktaSchemaEntry('groups.owners.assign'),
+	'groups.owners.delete': oktaSchemaEntry('groups.owners.delete'),
+	'groups.owners.list': oktaSchemaEntry('groups.owners.list'),
 	'groups.replace': oktaSchemaEntry('groups.replace'),
-	'groups.unassign': oktaSchemaEntry('groups.unassign'),
-	'hookKey.create': oktaSchemaEntry('hookKey.create'),
-	'hookKey.delete': oktaSchemaEntry('hookKey.delete'),
-	'hookKey.getHookKey': oktaSchemaEntry('hookKey.getHookKey'),
-	'hookKey.getPublicKey': oktaSchemaEntry('hookKey.getPublicKey'),
-	'hookKey.list': oktaSchemaEntry('hookKey.list'),
-	'hookKey.replace': oktaSchemaEntry('hookKey.replace'),
-	'identityProvider.activate': oktaSchemaEntry('identityProvider.activate'),
-	'identityProvider.create': oktaSchemaEntry('identityProvider.create'),
-	'identityProvider.deactivate': oktaSchemaEntry('identityProvider.deactivate'),
-	'identityProvider.delete': oktaSchemaEntry('identityProvider.delete'),
-	'identityProvider.get': oktaSchemaEntry('identityProvider.get'),
-	'identityProvider.list': oktaSchemaEntry('identityProvider.list'),
-	'identityProvider.replace': oktaSchemaEntry('identityProvider.replace'),
-	'identityProviderKeys.create': oktaSchemaEntry('identityProviderKeys.create'),
-	'identityProviderKeys.delete': oktaSchemaEntry('identityProviderKeys.delete'),
-	'identityProviderKeys.get': oktaSchemaEntry('identityProviderKeys.get'),
-	'identityProviderKeys.list': oktaSchemaEntry('identityProviderKeys.list'),
-	'identityProviderKeys.replace': oktaSchemaEntry(
-		'identityProviderKeys.replace',
+	'groups.roles.assign': oktaSchemaEntry('groups.roles.assign'),
+	'groups.roles.get': oktaSchemaEntry('groups.roles.get'),
+	'groups.roles.list': oktaSchemaEntry('groups.roles.list'),
+	'groups.roles.unassign': oktaSchemaEntry('groups.roles.unassign'),
+	'groups.rolesTargetsCatalogApps.assign': oktaSchemaEntry(
+		'groups.rolesTargetsCatalogApps.assign',
 	),
-	'identityProviderSigningKeys.clone': oktaSchemaEntry(
-		'identityProviderSigningKeys.clone',
+	'groups.rolesTargetsCatalogApps.assignInstance': oktaSchemaEntry(
+		'groups.rolesTargetsCatalogApps.assignInstance',
 	),
-	'identityProviderSigningKeys.generateCsrForIdentityProvider': oktaSchemaEntry(
-		'identityProviderSigningKeys.generateCsrForIdentityProvider',
+	'groups.rolesTargetsCatalogApps.list': oktaSchemaEntry(
+		'groups.rolesTargetsCatalogApps.list',
 	),
-	'identityProviderSigningKeys.generateIdentityProviderSigningKey':
-		oktaSchemaEntry(
-			'identityProviderSigningKeys.generateIdentityProviderSigningKey',
-		),
-	'identityProviderSigningKeys.getCsrForIdentityProvider': oktaSchemaEntry(
-		'identityProviderSigningKeys.getCsrForIdentityProvider',
+	'groups.rolesTargetsCatalogApps.unassign': oktaSchemaEntry(
+		'groups.rolesTargetsCatalogApps.unassign',
 	),
-	'identityProviderSigningKeys.getIdentityProviderSigningKey': oktaSchemaEntry(
-		'identityProviderSigningKeys.getIdentityProviderSigningKey',
+	'groups.rolesTargetsCatalogApps.unassignInstance': oktaSchemaEntry(
+		'groups.rolesTargetsCatalogApps.unassignInstance',
 	),
-	'identityProviderSigningKeys.listActiveIdentityProviderSigningKey':
-		oktaSchemaEntry(
-			'identityProviderSigningKeys.listActiveIdentityProviderSigningKey',
-		),
-	'identityProviderSigningKeys.listCsrsForIdentityProvider': oktaSchemaEntry(
-		'identityProviderSigningKeys.listCsrsForIdentityProvider',
+	'groups.rolesTargetsGroups.assign': oktaSchemaEntry(
+		'groups.rolesTargetsGroups.assign',
 	),
-	'identityProviderSigningKeys.listIdentityProviderSigningKeys':
-		oktaSchemaEntry(
-			'identityProviderSigningKeys.listIdentityProviderSigningKeys',
-		),
-	'identityProviderSigningKeys.publish': oktaSchemaEntry(
-		'identityProviderSigningKeys.publish',
+	'groups.rolesTargetsGroups.list': oktaSchemaEntry(
+		'groups.rolesTargetsGroups.list',
 	),
-	'identityProviderSigningKeys.revoke': oktaSchemaEntry(
-		'identityProviderSigningKeys.revoke',
+	'groups.rolesTargetsGroups.unassign': oktaSchemaEntry(
+		'groups.rolesTargetsGroups.unassign',
 	),
-	'identityProviderUsers.get': oktaSchemaEntry('identityProviderUsers.get'),
-	'identityProviderUsers.link': oktaSchemaEntry('identityProviderUsers.link'),
-	'identityProviderUsers.listIdentityProviderApplicationUsers': oktaSchemaEntry(
-		'identityProviderUsers.listIdentityProviderApplicationUsers',
+	'groups.rules.activate': oktaSchemaEntry('groups.rules.activate'),
+	'groups.rules.create': oktaSchemaEntry('groups.rules.create'),
+	'groups.rules.deactivate': oktaSchemaEntry('groups.rules.deactivate'),
+	'groups.rules.delete': oktaSchemaEntry('groups.rules.delete'),
+	'groups.rules.get': oktaSchemaEntry('groups.rules.get'),
+	'groups.rules.list': oktaSchemaEntry('groups.rules.list'),
+	'groups.rules.replace': oktaSchemaEntry('groups.rules.replace'),
+	'groups.users.assign': oktaSchemaEntry('groups.users.assign'),
+	'groups.users.list': oktaSchemaEntry('groups.users.list'),
+	'groups.users.unassign': oktaSchemaEntry('groups.users.unassign'),
+	'hookKeys.create': oktaSchemaEntry('hookKeys.create'),
+	'hookKeys.delete': oktaSchemaEntry('hookKeys.delete'),
+	'hookKeys.get': oktaSchemaEntry('hookKeys.get'),
+	'hookKeys.list': oktaSchemaEntry('hookKeys.list'),
+	'hookKeys.public.get': oktaSchemaEntry('hookKeys.public.get'),
+	'hookKeys.replace': oktaSchemaEntry('hookKeys.replace'),
+	'iam.assigneesUsers.list': oktaSchemaEntry('iam.assigneesUsers.list'),
+	'iam.governance.optIn': oktaSchemaEntry('iam.governance.optIn'),
+	'iam.governance.optOut': oktaSchemaEntry('iam.governance.optOut'),
+	'iam.governanceBundles.create': oktaSchemaEntry(
+		'iam.governanceBundles.create',
 	),
-	'identityProviderUsers.listSocialAuthTokens': oktaSchemaEntry(
-		'identityProviderUsers.listSocialAuthTokens',
+	'iam.governanceBundles.delete': oktaSchemaEntry(
+		'iam.governanceBundles.delete',
 	),
-	'identityProviderUsers.listUserIdentityProviders': oktaSchemaEntry(
-		'identityProviderUsers.listUserIdentityProviders',
+	'iam.governanceBundles.get': oktaSchemaEntry('iam.governanceBundles.get'),
+	'iam.governanceBundles.list': oktaSchemaEntry('iam.governanceBundles.list'),
+	'iam.governanceBundles.replace': oktaSchemaEntry(
+		'iam.governanceBundles.replace',
 	),
-	'identityProviderUsers.unlink': oktaSchemaEntry(
-		'identityProviderUsers.unlink',
+	'iam.governanceBundlesEntitlements.list': oktaSchemaEntry(
+		'iam.governanceBundlesEntitlements.list',
 	),
-	'identitySource.createIdentitySourceGroups': oktaSchemaEntry(
-		'identitySource.createIdentitySourceGroups',
+	'iam.governanceBundlesEntitlementsValues.list': oktaSchemaEntry(
+		'iam.governanceBundlesEntitlementsValues.list',
 	),
-	'identitySource.createIdentitySourceGroupsMemberships': oktaSchemaEntry(
-		'identitySource.createIdentitySourceGroupsMemberships',
+	'iam.governanceOptIn.get': oktaSchemaEntry('iam.governanceOptIn.get'),
+	'iam.resourceSets.create': oktaSchemaEntry('iam.resourceSets.create'),
+	'iam.resourceSets.delete': oktaSchemaEntry('iam.resourceSets.delete'),
+	'iam.resourceSets.get': oktaSchemaEntry('iam.resourceSets.get'),
+	'iam.resourceSets.list': oktaSchemaEntry('iam.resourceSets.list'),
+	'iam.resourceSets.replace': oktaSchemaEntry('iam.resourceSets.replace'),
+	'iam.resourceSetsBindings.create': oktaSchemaEntry(
+		'iam.resourceSetsBindings.create',
 	),
-	'identitySource.createIdentitySourceSession': oktaSchemaEntry(
-		'identitySource.createIdentitySourceSession',
+	'iam.resourceSetsBindings.delete': oktaSchemaEntry(
+		'iam.resourceSetsBindings.delete',
 	),
-	'identitySource.createIdentitySourceUser': oktaSchemaEntry(
-		'identitySource.createIdentitySourceUser',
+	'iam.resourceSetsBindings.get': oktaSchemaEntry(
+		'iam.resourceSetsBindings.get',
 	),
-	'identitySource.deleteIdentitySourceGroup': oktaSchemaEntry(
-		'identitySource.deleteIdentitySourceGroup',
+	'iam.resourceSetsBindings.list': oktaSchemaEntry(
+		'iam.resourceSetsBindings.list',
 	),
-	'identitySource.deleteIdentitySourceGroupMemberships': oktaSchemaEntry(
-		'identitySource.deleteIdentitySourceGroupMemberships',
+	'iam.resourceSetsBindingsMembers.create': oktaSchemaEntry(
+		'iam.resourceSetsBindingsMembers.create',
 	),
-	'identitySource.deleteIdentitySourceUser': oktaSchemaEntry(
-		'identitySource.deleteIdentitySourceUser',
+	'iam.resourceSetsBindingsMembers.get': oktaSchemaEntry(
+		'iam.resourceSetsBindingsMembers.get',
 	),
-	'identitySource.getIdentitySourceGroup': oktaSchemaEntry(
-		'identitySource.getIdentitySourceGroup',
+	'iam.resourceSetsBindingsMembers.list': oktaSchemaEntry(
+		'iam.resourceSetsBindingsMembers.list',
 	),
-	'identitySource.getIdentitySourceGroupMemberships': oktaSchemaEntry(
-		'identitySource.getIdentitySourceGroupMemberships',
+	'iam.resourceSetsBindingsMembers.unassign': oktaSchemaEntry(
+		'iam.resourceSetsBindingsMembers.unassign',
 	),
-	'identitySource.getIdentitySourceSession': oktaSchemaEntry(
-		'identitySource.getIdentitySourceSession',
+	'iam.resourceSetsResources.addMany': oktaSchemaEntry(
+		'iam.resourceSetsResources.addMany',
 	),
-	'identitySource.getIdentitySourceUser': oktaSchemaEntry(
-		'identitySource.getIdentitySourceUser',
+	'iam.resourceSetsResources.create': oktaSchemaEntry(
+		'iam.resourceSetsResources.create',
 	),
-	'identitySource.replace': oktaSchemaEntry('identitySource.replace'),
-	'identitySource.start': oktaSchemaEntry('identitySource.start'),
-	'identitySource.updateIdentitySourceGroups': oktaSchemaEntry(
-		'identitySource.updateIdentitySourceGroups',
+	'iam.resourceSetsResources.delete': oktaSchemaEntry(
+		'iam.resourceSetsResources.delete',
 	),
-	'identitySource.updateIdentitySourceUsers': oktaSchemaEntry(
-		'identitySource.updateIdentitySourceUsers',
+	'iam.resourceSetsResources.get': oktaSchemaEntry(
+		'iam.resourceSetsResources.get',
 	),
-	'identitySource.uploadIdentitySourceDataForDelete': oktaSchemaEntry(
-		'identitySource.uploadIdentitySourceDataForDelete',
+	'iam.resourceSetsResources.list': oktaSchemaEntry(
+		'iam.resourceSetsResources.list',
 	),
-	'identitySource.uploadIdentitySourceDataForUpsert': oktaSchemaEntry(
-		'identitySource.uploadIdentitySourceDataForUpsert',
+	'iam.resourceSetsResources.replace': oktaSchemaEntry(
+		'iam.resourceSetsResources.replace',
 	),
-	'identitySource.uploadIdentitySourceGroupMembershipsForDelete':
-		oktaSchemaEntry(
-			'identitySource.uploadIdentitySourceGroupMembershipsForDelete',
-		),
-	'identitySource.uploadIdentitySourceGroupMembershipsForUpsert':
-		oktaSchemaEntry(
-			'identitySource.uploadIdentitySourceGroupMembershipsForUpsert',
-		),
-	'identitySource.uploadIdentitySourceGroupsDataForDelete': oktaSchemaEntry(
-		'identitySource.uploadIdentitySourceGroupsDataForDelete',
+	'iam.roles.create': oktaSchemaEntry('iam.roles.create'),
+	'iam.roles.delete': oktaSchemaEntry('iam.roles.delete'),
+	'iam.roles.get': oktaSchemaEntry('iam.roles.get'),
+	'iam.roles.list': oktaSchemaEntry('iam.roles.list'),
+	'iam.roles.replace': oktaSchemaEntry('iam.roles.replace'),
+	'iam.rolesPermissions.create': oktaSchemaEntry('iam.rolesPermissions.create'),
+	'iam.rolesPermissions.delete': oktaSchemaEntry('iam.rolesPermissions.delete'),
+	'iam.rolesPermissions.get': oktaSchemaEntry('iam.rolesPermissions.get'),
+	'iam.rolesPermissions.list': oktaSchemaEntry('iam.rolesPermissions.list'),
+	'iam.rolesPermissions.replace': oktaSchemaEntry(
+		'iam.rolesPermissions.replace',
 	),
-	'identitySource.uploadIdentitySourceGroupsForUpsert': oktaSchemaEntry(
-		'identitySource.uploadIdentitySourceGroupsForUpsert',
+	'identityProviders.activate': oktaSchemaEntry('identityProviders.activate'),
+	'identityProviders.create': oktaSchemaEntry('identityProviders.create'),
+	'identityProviders.credentialsCsrs.generate': oktaSchemaEntry(
+		'identityProviders.credentialsCsrs.generate',
+	),
+	'identityProviders.credentialsCsrs.get': oktaSchemaEntry(
+		'identityProviders.credentialsCsrs.get',
+	),
+	'identityProviders.credentialsCsrs.list': oktaSchemaEntry(
+		'identityProviders.credentialsCsrs.list',
+	),
+	'identityProviders.credentialsCsrs.publish': oktaSchemaEntry(
+		'identityProviders.credentialsCsrs.publish',
+	),
+	'identityProviders.credentialsCsrs.revoke': oktaSchemaEntry(
+		'identityProviders.credentialsCsrs.revoke',
+	),
+	'identityProviders.credentialsKeys.clone': oktaSchemaEntry(
+		'identityProviders.credentialsKeys.clone',
+	),
+	'identityProviders.credentialsKeys.create': oktaSchemaEntry(
+		'identityProviders.credentialsKeys.create',
+	),
+	'identityProviders.credentialsKeys.delete': oktaSchemaEntry(
+		'identityProviders.credentialsKeys.delete',
+	),
+	'identityProviders.credentialsKeys.generate': oktaSchemaEntry(
+		'identityProviders.credentialsKeys.generate',
+	),
+	'identityProviders.credentialsKeys.get': oktaSchemaEntry(
+		'identityProviders.credentialsKeys.get',
+	),
+	'identityProviders.credentialsKeys.list': oktaSchemaEntry(
+		'identityProviders.credentialsKeys.list',
+	),
+	'identityProviders.credentialsKeys.replace': oktaSchemaEntry(
+		'identityProviders.credentialsKeys.replace',
+	),
+	'identityProviders.credentialsKeysActive.list': oktaSchemaEntry(
+		'identityProviders.credentialsKeysActive.list',
+	),
+	'identityProviders.deactivate': oktaSchemaEntry(
+		'identityProviders.deactivate',
+	),
+	'identityProviders.delete': oktaSchemaEntry('identityProviders.delete'),
+	'identityProviders.get': oktaSchemaEntry('identityProviders.get'),
+	'identityProviders.list': oktaSchemaEntry('identityProviders.list'),
+	'identityProviders.orgCredentialKeys.get': oktaSchemaEntry(
+		'identityProviders.orgCredentialKeys.get',
+	),
+	'identityProviders.orgCredentialKeys.list': oktaSchemaEntry(
+		'identityProviders.orgCredentialKeys.list',
+	),
+	'identityProviders.replace': oktaSchemaEntry('identityProviders.replace'),
+	'identityProviders.users.get': oktaSchemaEntry('identityProviders.users.get'),
+	'identityProviders.users.link': oktaSchemaEntry(
+		'identityProviders.users.link',
+	),
+	'identityProviders.users.list': oktaSchemaEntry(
+		'identityProviders.users.list',
+	),
+	'identityProviders.users.unlink': oktaSchemaEntry(
+		'identityProviders.users.unlink',
+	),
+	'identityProviders.usersCredentialsTokens.revealAll': oktaSchemaEntry(
+		'identityProviders.usersCredentialsTokens.revealAll',
+	),
+	'identitySources.groups.create': oktaSchemaEntry(
+		'identitySources.groups.create',
+	),
+	'identitySources.groups.delete': oktaSchemaEntry(
+		'identitySources.groups.delete',
+	),
+	'identitySources.groups.get': oktaSchemaEntry('identitySources.groups.get'),
+	'identitySources.groups.update': oktaSchemaEntry(
+		'identitySources.groups.update',
+	),
+	'identitySources.groupsMembership.create': oktaSchemaEntry(
+		'identitySources.groupsMembership.create',
+	),
+	'identitySources.groupsMembership.delete': oktaSchemaEntry(
+		'identitySources.groupsMembership.delete',
+	),
+	'identitySources.groupsMembership.get': oktaSchemaEntry(
+		'identitySources.groupsMembership.get',
+	),
+	'identitySources.sessions.create': oktaSchemaEntry(
+		'identitySources.sessions.create',
+	),
+	'identitySources.sessions.get': oktaSchemaEntry(
+		'identitySources.sessions.get',
+	),
+	'identitySources.sessions.startImport': oktaSchemaEntry(
+		'identitySources.sessions.startImport',
+	),
+	'identitySources.sessionsBulkDelete.upload': oktaSchemaEntry(
+		'identitySources.sessionsBulkDelete.upload',
+	),
+	'identitySources.sessionsBulkGroupMembershipsDelete.upload': oktaSchemaEntry(
+		'identitySources.sessionsBulkGroupMembershipsDelete.upload',
+	),
+	'identitySources.sessionsBulkGroupMembershipsUpsert.upload': oktaSchemaEntry(
+		'identitySources.sessionsBulkGroupMembershipsUpsert.upload',
+	),
+	'identitySources.sessionsBulkGroupsDelete.upload': oktaSchemaEntry(
+		'identitySources.sessionsBulkGroupsDelete.upload',
+	),
+	'identitySources.sessionsBulkGroupsUpsert.upload': oktaSchemaEntry(
+		'identitySources.sessionsBulkGroupsUpsert.upload',
+	),
+	'identitySources.sessionsBulkUpsert.upload': oktaSchemaEntry(
+		'identitySources.sessionsBulkUpsert.upload',
+	),
+	'identitySources.users.create': oktaSchemaEntry(
+		'identitySources.users.create',
+	),
+	'identitySources.users.delete': oktaSchemaEntry(
+		'identitySources.users.delete',
+	),
+	'identitySources.users.get': oktaSchemaEntry('identitySources.users.get'),
+	'identitySources.users.replace': oktaSchemaEntry(
+		'identitySources.users.replace',
+	),
+	'identitySources.users.update': oktaSchemaEntry(
+		'identitySources.users.update',
 	),
 	'inlineHooks.activate': oktaSchemaEntry('inlineHooks.activate'),
 	'inlineHooks.create': oktaSchemaEntry('inlineHooks.create'),
@@ -2010,688 +2113,551 @@ export const oktaEndpointSchemas = {
 	'inlineHooks.list': oktaSchemaEntry('inlineHooks.list'),
 	'inlineHooks.replace': oktaSchemaEntry('inlineHooks.replace'),
 	'inlineHooks.update': oktaSchemaEntry('inlineHooks.update'),
-	'linkedObject.create': oktaSchemaEntry('linkedObject.create'),
-	'linkedObject.delete': oktaSchemaEntry('linkedObject.delete'),
-	'linkedObject.get': oktaSchemaEntry('linkedObject.get'),
-	'linkedObject.list': oktaSchemaEntry('linkedObject.list'),
-	'logStream.activate': oktaSchemaEntry('logStream.activate'),
-	'logStream.create': oktaSchemaEntry('logStream.create'),
-	'logStream.deactivate': oktaSchemaEntry('logStream.deactivate'),
-	'logStream.delete': oktaSchemaEntry('logStream.delete'),
-	'logStream.get': oktaSchemaEntry('logStream.get'),
-	'logStream.list': oktaSchemaEntry('logStream.list'),
-	'logStream.replace': oktaSchemaEntry('logStream.replace'),
-	'networkZone.activate': oktaSchemaEntry('networkZone.activate'),
-	'networkZone.create': oktaSchemaEntry('networkZone.create'),
-	'networkZone.deactivate': oktaSchemaEntry('networkZone.deactivate'),
-	'networkZone.delete': oktaSchemaEntry('networkZone.delete'),
-	'networkZone.get': oktaSchemaEntry('networkZone.get'),
-	'networkZone.list': oktaSchemaEntry('networkZone.list'),
-	'networkZone.replace': oktaSchemaEntry('networkZone.replace'),
-	'oAuth2ResourceServerCredentialsKeys.activate': oktaSchemaEntry(
-		'oAuth2ResourceServerCredentialsKeys.activate',
+	'logStreams.activate': oktaSchemaEntry('logStreams.activate'),
+	'logStreams.create': oktaSchemaEntry('logStreams.create'),
+	'logStreams.deactivate': oktaSchemaEntry('logStreams.deactivate'),
+	'logStreams.delete': oktaSchemaEntry('logStreams.delete'),
+	'logStreams.get': oktaSchemaEntry('logStreams.get'),
+	'logStreams.list': oktaSchemaEntry('logStreams.list'),
+	'logStreams.replace': oktaSchemaEntry('logStreams.replace'),
+	'mappings.get': oktaSchemaEntry('mappings.get'),
+	'mappings.list': oktaSchemaEntry('mappings.list'),
+	'mappings.update': oktaSchemaEntry('mappings.update'),
+	'meta.schemasAppsDefault.get': oktaSchemaEntry('meta.schemasAppsDefault.get'),
+	'meta.schemasAppsDefault.update': oktaSchemaEntry(
+		'meta.schemasAppsDefault.update',
 	),
-	'oAuth2ResourceServerCredentialsKeys.add': oktaSchemaEntry(
-		'oAuth2ResourceServerCredentialsKeys.add',
+	'meta.schemasGroupDefault.get': oktaSchemaEntry(
+		'meta.schemasGroupDefault.get',
 	),
-	'oAuth2ResourceServerCredentialsKeys.deactivate': oktaSchemaEntry(
-		'oAuth2ResourceServerCredentialsKeys.deactivate',
+	'meta.schemasGroupDefault.update': oktaSchemaEntry(
+		'meta.schemasGroupDefault.update',
 	),
-	'oAuth2ResourceServerCredentialsKeys.delete': oktaSchemaEntry(
-		'oAuth2ResourceServerCredentialsKeys.delete',
+	'meta.schemasLogStream.get': oktaSchemaEntry('meta.schemasLogStream.get'),
+	'meta.schemasLogStream.list': oktaSchemaEntry('meta.schemasLogStream.list'),
+	'meta.schemasUser.get': oktaSchemaEntry('meta.schemasUser.get'),
+	'meta.schemasUser.update': oktaSchemaEntry('meta.schemasUser.update'),
+	'meta.schemasUserLinkedObjects.create': oktaSchemaEntry(
+		'meta.schemasUserLinkedObjects.create',
 	),
-	'oAuth2ResourceServerCredentialsKeys.get': oktaSchemaEntry(
-		'oAuth2ResourceServerCredentialsKeys.get',
+	'meta.schemasUserLinkedObjects.delete': oktaSchemaEntry(
+		'meta.schemasUserLinkedObjects.delete',
 	),
-	'oAuth2ResourceServerCredentialsKeys.list': oktaSchemaEntry(
-		'oAuth2ResourceServerCredentialsKeys.list',
+	'meta.schemasUserLinkedObjects.get': oktaSchemaEntry(
+		'meta.schemasUserLinkedObjects.get',
 	),
-	'oktaApplicationSettings.get': oktaSchemaEntry('oktaApplicationSettings.get'),
-	'oktaApplicationSettings.replace': oktaSchemaEntry(
-		'oktaApplicationSettings.replace',
+	'meta.schemasUserLinkedObjects.list': oktaSchemaEntry(
+		'meta.schemasUserLinkedObjects.list',
 	),
-	'oktaManagedUserAccount.create': oktaSchemaEntry(
-		'oktaManagedUserAccount.create',
+	'meta.typesUser.create': oktaSchemaEntry('meta.typesUser.create'),
+	'meta.typesUser.delete': oktaSchemaEntry('meta.typesUser.delete'),
+	'meta.typesUser.get': oktaSchemaEntry('meta.typesUser.get'),
+	'meta.typesUser.list': oktaSchemaEntry('meta.typesUser.list'),
+	'meta.typesUser.replace': oktaSchemaEntry('meta.typesUser.replace'),
+	'meta.typesUser.update': oktaSchemaEntry('meta.typesUser.update'),
+	'meta.uischemas.create': oktaSchemaEntry('meta.uischemas.create'),
+	'meta.uischemas.delete': oktaSchemaEntry('meta.uischemas.delete'),
+	'meta.uischemas.get': oktaSchemaEntry('meta.uischemas.get'),
+	'meta.uischemas.list': oktaSchemaEntry('meta.uischemas.list'),
+	'meta.uischemas.replace': oktaSchemaEntry('meta.uischemas.replace'),
+	'networkZones.activate': oktaSchemaEntry('networkZones.activate'),
+	'networkZones.create': oktaSchemaEntry('networkZones.create'),
+	'networkZones.deactivate': oktaSchemaEntry('networkZones.deactivate'),
+	'networkZones.delete': oktaSchemaEntry('networkZones.delete'),
+	'networkZones.get': oktaSchemaEntry('networkZones.get'),
+	'networkZones.list': oktaSchemaEntry('networkZones.list'),
+	'networkZones.replace': oktaSchemaEntry('networkZones.replace'),
+	'oktaServiceAccounts.create': oktaSchemaEntry('oktaServiceAccounts.create'),
+	'oktaServiceAccounts.delete': oktaSchemaEntry('oktaServiceAccounts.delete'),
+	'oktaServiceAccounts.get': oktaSchemaEntry('oktaServiceAccounts.get'),
+	'oktaServiceAccounts.list': oktaSchemaEntry('oktaServiceAccounts.list'),
+	'oktaServiceAccounts.update': oktaSchemaEntry('oktaServiceAccounts.update'),
+	'org.captcha.delete': oktaSchemaEntry('org.captcha.delete'),
+	'org.captcha.get': oktaSchemaEntry('org.captcha.get'),
+	'org.captcha.replace': oktaSchemaEntry('org.captcha.replace'),
+	'org.contacts.get': oktaSchemaEntry('org.contacts.get'),
+	'org.contacts.list': oktaSchemaEntry('org.contacts.list'),
+	'org.contacts.replace': oktaSchemaEntry('org.contacts.replace'),
+	'org.emailBouncesRemoveList.createMany': oktaSchemaEntry(
+		'org.emailBouncesRemoveList.createMany',
 	),
-	'oktaManagedUserAccount.delete': oktaSchemaEntry(
-		'oktaManagedUserAccount.delete',
+	'org.factorsYubikeyTokenTokens.get': oktaSchemaEntry(
+		'org.factorsYubikeyTokenTokens.get',
 	),
-	'oktaManagedUserAccount.get': oktaSchemaEntry('oktaManagedUserAccount.get'),
-	'oktaManagedUserAccount.list': oktaSchemaEntry('oktaManagedUserAccount.list'),
-	'oktaManagedUserAccount.update': oktaSchemaEntry(
-		'oktaManagedUserAccount.update',
+	'org.factorsYubikeyTokenTokens.list': oktaSchemaEntry(
+		'org.factorsYubikeyTokenTokens.list',
 	),
-	'orgCreator.create': oktaSchemaEntry('orgCreator.create'),
-	'orgSettingAdmin.assign': oktaSchemaEntry('orgSettingAdmin.assign'),
-	'orgSettingAdmin.getAutoAssignAdminAppSetting': oktaSchemaEntry(
-		'orgSettingAdmin.getAutoAssignAdminAppSetting',
+	'org.factorsYubikeyTokenTokens.upload': oktaSchemaEntry(
+		'org.factorsYubikeyTokenTokens.upload',
 	),
-	'orgSettingAdmin.getClientPrivilegesSetting': oktaSchemaEntry(
-		'orgSettingAdmin.getClientPrivilegesSetting',
+	'org.get': oktaSchemaEntry('org.get'),
+	'org.orgSettingsThirdPartyAdminSetting.get': oktaSchemaEntry(
+		'org.orgSettingsThirdPartyAdminSetting.get',
 	),
-	'orgSettingAdmin.getThirdPartyAdminSetting': oktaSchemaEntry(
-		'orgSettingAdmin.getThirdPartyAdminSetting',
+	'org.orgSettingsThirdPartyAdminSetting.update': oktaSchemaEntry(
+		'org.orgSettingsThirdPartyAdminSetting.update',
 	),
-	'orgSettingAdmin.updateAutoAssignAdminAppSetting': oktaSchemaEntry(
-		'orgSettingAdmin.updateAutoAssignAdminAppSetting',
+	'org.preferences.get': oktaSchemaEntry('org.preferences.get'),
+	'org.preferencesHideEndUserFooter.set': oktaSchemaEntry(
+		'org.preferencesHideEndUserFooter.set',
 	),
-	'orgSettingAdmin.updateThirdPartyAdminSetting': oktaSchemaEntry(
-		'orgSettingAdmin.updateThirdPartyAdminSetting',
+	'org.preferencesShowEndUserFooter.set': oktaSchemaEntry(
+		'org.preferencesShowEndUserFooter.set',
 	),
-	'orgSettingCommunication.get': oktaSchemaEntry('orgSettingCommunication.get'),
-	'orgSettingCommunication.optInUsersToOktaCommunicationEmails':
-		oktaSchemaEntry(
-			'orgSettingCommunication.optInUsersToOktaCommunicationEmails',
-		),
-	'orgSettingCommunication.optOutUsersFromOktaCommunicationEmails':
-		oktaSchemaEntry(
-			'orgSettingCommunication.optOutUsersFromOktaCommunicationEmails',
-		),
-	'orgSettingContact.get': oktaSchemaEntry('orgSettingContact.get'),
-	'orgSettingContact.list': oktaSchemaEntry('orgSettingContact.list'),
-	'orgSettingContact.replace': oktaSchemaEntry('orgSettingContact.replace'),
-	'orgSettingCustomization.get': oktaSchemaEntry('orgSettingCustomization.get'),
-	'orgSettingCustomization.setOrgHideOktaUIFooter': oktaSchemaEntry(
-		'orgSettingCustomization.setOrgHideOktaUIFooter',
+	'org.privacyAerial.get': oktaSchemaEntry('org.privacyAerial.get'),
+	'org.privacyAerial.grant': oktaSchemaEntry('org.privacyAerial.grant'),
+	'org.privacyAerial.revoke': oktaSchemaEntry('org.privacyAerial.revoke'),
+	'org.privacyOktaCommunication.get': oktaSchemaEntry(
+		'org.privacyOktaCommunication.get',
 	),
-	'orgSettingCustomization.setOrgShowOktaUIFooter': oktaSchemaEntry(
-		'orgSettingCustomization.setOrgShowOktaUIFooter',
+	'org.privacyOktaCommunication.optIn': oktaSchemaEntry(
+		'org.privacyOktaCommunication.optIn',
 	),
-	'orgSettingGeneral.get': oktaSchemaEntry('orgSettingGeneral.get'),
-	'orgSettingGeneral.replace': oktaSchemaEntry('orgSettingGeneral.replace'),
-	'orgSettingGeneral.update': oktaSchemaEntry('orgSettingGeneral.update'),
-	'orgSettingMetadata.get': oktaSchemaEntry('orgSettingMetadata.get'),
-	'orgSettingSupport.getAerialConsent': oktaSchemaEntry(
-		'orgSettingSupport.getAerialConsent',
+	'org.privacyOktaCommunication.optOut': oktaSchemaEntry(
+		'org.privacyOktaCommunication.optOut',
 	),
-	'orgSettingSupport.getOrgOktaSupportSettings': oktaSchemaEntry(
-		'orgSettingSupport.getOrgOktaSupportSettings',
+	'org.privacyOktaSupport.get': oktaSchemaEntry('org.privacyOktaSupport.get'),
+	'org.privacyOktaSupportCases.list': oktaSchemaEntry(
+		'org.privacyOktaSupportCases.list',
 	),
-	'orgSettingSupport.grant': oktaSchemaEntry('orgSettingSupport.grant'),
-	'orgSettingSupport.list': oktaSchemaEntry('orgSettingSupport.list'),
-	'orgSettingSupport.revoke': oktaSchemaEntry('orgSettingSupport.revoke'),
-	'orgSettingSupport.update': oktaSchemaEntry('orgSettingSupport.update'),
-	'policies.activatePolicy': oktaSchemaEntry('policies.activatePolicy'),
-	'policies.activatePolicyRule': oktaSchemaEntry('policies.activatePolicyRule'),
+	'org.privacyOktaSupportCases.update': oktaSchemaEntry(
+		'org.privacyOktaSupportCases.update',
+	),
+	'org.replace': oktaSchemaEntry('org.replace'),
+	'org.settingsAutoAssignAdminAppSetting.get': oktaSchemaEntry(
+		'org.settingsAutoAssignAdminAppSetting.get',
+	),
+	'org.settingsAutoAssignAdminAppSetting.update': oktaSchemaEntry(
+		'org.settingsAutoAssignAdminAppSetting.update',
+	),
+	'org.settingsClientPrivilegesSetting.assign': oktaSchemaEntry(
+		'org.settingsClientPrivilegesSetting.assign',
+	),
+	'org.settingsClientPrivilegesSetting.get': oktaSchemaEntry(
+		'org.settingsClientPrivilegesSetting.get',
+	),
+	'org.update': oktaSchemaEntry('org.update'),
+	'orgs.create': oktaSchemaEntry('orgs.create'),
+	'policies.activate': oktaSchemaEntry('policies.activate'),
 	'policies.clone': oktaSchemaEntry('policies.clone'),
-	'policies.createPolicy': oktaSchemaEntry('policies.createPolicy'),
-	'policies.createPolicyRule': oktaSchemaEntry('policies.createPolicyRule'),
-	'policies.createPolicySimulation': oktaSchemaEntry(
-		'policies.createPolicySimulation',
-	),
-	'policies.deactivatePolicy': oktaSchemaEntry('policies.deactivatePolicy'),
-	'policies.deactivatePolicyRule': oktaSchemaEntry(
-		'policies.deactivatePolicyRule',
-	),
-	'policies.deletePolicy': oktaSchemaEntry('policies.deletePolicy'),
-	'policies.deletePolicyResourceMapping': oktaSchemaEntry(
-		'policies.deletePolicyResourceMapping',
-	),
-	'policies.deletePolicyRule': oktaSchemaEntry('policies.deletePolicyRule'),
-	'policies.getPolicy': oktaSchemaEntry('policies.getPolicy'),
-	'policies.getPolicyMapping': oktaSchemaEntry('policies.getPolicyMapping'),
-	'policies.getPolicyRule': oktaSchemaEntry('policies.getPolicyRule'),
-	'policies.listPolicies': oktaSchemaEntry('policies.listPolicies'),
-	'policies.listPolicyMappings': oktaSchemaEntry('policies.listPolicyMappings'),
-	'policies.listPolicyRules': oktaSchemaEntry('policies.listPolicyRules'),
-	'policies.map': oktaSchemaEntry('policies.map'),
-	'policies.replacePolicy': oktaSchemaEntry('policies.replacePolicy'),
-	'policies.replacePolicyRule': oktaSchemaEntry('policies.replacePolicyRule'),
-	'principalRateLimit.create': oktaSchemaEntry('principalRateLimit.create'),
-	'principalRateLimit.get': oktaSchemaEntry('principalRateLimit.get'),
-	'principalRateLimit.list': oktaSchemaEntry('principalRateLimit.list'),
-	'principalRateLimit.replace': oktaSchemaEntry('principalRateLimit.replace'),
-	'profileMapping.get': oktaSchemaEntry('profileMapping.get'),
-	'profileMapping.list': oktaSchemaEntry('profileMapping.list'),
-	'profileMapping.update': oktaSchemaEntry('profileMapping.update'),
-	'pushProvider.create': oktaSchemaEntry('pushProvider.create'),
-	'pushProvider.delete': oktaSchemaEntry('pushProvider.delete'),
-	'pushProvider.get': oktaSchemaEntry('pushProvider.get'),
-	'pushProvider.list': oktaSchemaEntry('pushProvider.list'),
-	'pushProvider.replace': oktaSchemaEntry('pushProvider.replace'),
-	'rateLimitSettings.getRateLimitSettingsAdminNotifications': oktaSchemaEntry(
-		'rateLimitSettings.getRateLimitSettingsAdminNotifications',
-	),
-	'rateLimitSettings.getRateLimitSettingsPerClient': oktaSchemaEntry(
-		'rateLimitSettings.getRateLimitSettingsPerClient',
-	),
-	'rateLimitSettings.getRateLimitSettingsWarningThreshold': oktaSchemaEntry(
-		'rateLimitSettings.getRateLimitSettingsWarningThreshold',
-	),
-	'rateLimitSettings.replaceRateLimitSettingsAdminNotifications':
-		oktaSchemaEntry(
-			'rateLimitSettings.replaceRateLimitSettingsAdminNotifications',
-		),
-	'rateLimitSettings.replaceRateLimitSettingsPerClient': oktaSchemaEntry(
-		'rateLimitSettings.replaceRateLimitSettingsPerClient',
-	),
-	'rateLimitSettings.replaceRateLimitSettingsWarningThreshold': oktaSchemaEntry(
-		'rateLimitSettings.replaceRateLimitSettingsWarningThreshold',
-	),
-	'realm.create': oktaSchemaEntry('realm.create'),
-	'realm.delete': oktaSchemaEntry('realm.delete'),
-	'realm.get': oktaSchemaEntry('realm.get'),
-	'realm.list': oktaSchemaEntry('realm.list'),
-	'realm.replace': oktaSchemaEntry('realm.replace'),
-	'realmAssignment.activate': oktaSchemaEntry('realmAssignment.activate'),
-	'realmAssignment.create': oktaSchemaEntry('realmAssignment.create'),
-	'realmAssignment.deactivate': oktaSchemaEntry('realmAssignment.deactivate'),
-	'realmAssignment.delete': oktaSchemaEntry('realmAssignment.delete'),
-	'realmAssignment.execute': oktaSchemaEntry('realmAssignment.execute'),
-	'realmAssignment.get': oktaSchemaEntry('realmAssignment.get'),
-	'realmAssignment.listRealmAssignmentOperations': oktaSchemaEntry(
-		'realmAssignment.listRealmAssignmentOperations',
-	),
-	'realmAssignment.listRealmAssignments': oktaSchemaEntry(
-		'realmAssignment.listRealmAssignments',
-	),
-	'realmAssignment.replace': oktaSchemaEntry('realmAssignment.replace'),
-	'roleAssignmentAUser.assign': oktaSchemaEntry('roleAssignmentAUser.assign'),
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrant': oktaSchemaEntry(
-		'roleAssignmentAUser.getRoleAssignmentGovernanceGrant',
-	),
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrantResources':
-		oktaSchemaEntry(
-			'roleAssignmentAUser.getRoleAssignmentGovernanceGrantResources',
-		),
-	'roleAssignmentAUser.getUserAssignedRole': oktaSchemaEntry(
-		'roleAssignmentAUser.getUserAssignedRole',
-	),
-	'roleAssignmentAUser.getUserAssignedRoleGovernance': oktaSchemaEntry(
-		'roleAssignmentAUser.getUserAssignedRoleGovernance',
-	),
-	'roleAssignmentAUser.listAssignedRolesForUser': oktaSchemaEntry(
-		'roleAssignmentAUser.listAssignedRolesForUser',
-	),
-	'roleAssignmentAUser.listUsersWithRoleAssignments': oktaSchemaEntry(
-		'roleAssignmentAUser.listUsersWithRoleAssignments',
-	),
-	'roleAssignmentAUser.unassign': oktaSchemaEntry(
-		'roleAssignmentAUser.unassign',
-	),
-	'roleAssignmentBGroup.assign': oktaSchemaEntry('roleAssignmentBGroup.assign'),
-	'roleAssignmentBGroup.get': oktaSchemaEntry('roleAssignmentBGroup.get'),
-	'roleAssignmentBGroup.list': oktaSchemaEntry('roleAssignmentBGroup.list'),
-	'roleAssignmentBGroup.unassign': oktaSchemaEntry(
-		'roleAssignmentBGroup.unassign',
-	),
-	'roleAssignmentClient.assign': oktaSchemaEntry('roleAssignmentClient.assign'),
-	'roleAssignmentClient.delete': oktaSchemaEntry('roleAssignmentClient.delete'),
-	'roleAssignmentClient.get': oktaSchemaEntry('roleAssignmentClient.get'),
-	'roleAssignmentClient.list': oktaSchemaEntry('roleAssignmentClient.list'),
-	'roleBTargetAdmin.assignAllAppsAsTargetToRoleForUser': oktaSchemaEntry(
-		'roleBTargetAdmin.assignAllAppsAsTargetToRoleForUser',
-	),
-	'roleBTargetAdmin.assignAppInstanceTargetToAppAdminRoleForUser':
-		oktaSchemaEntry(
-			'roleBTargetAdmin.assignAppInstanceTargetToAppAdminRoleForUser',
-		),
-	'roleBTargetAdmin.assignAppTargetToAdminRoleForUser': oktaSchemaEntry(
-		'roleBTargetAdmin.assignAppTargetToAdminRoleForUser',
-	),
-	'roleBTargetAdmin.assignGroupTargetToUserRole': oktaSchemaEntry(
-		'roleBTargetAdmin.assignGroupTargetToUserRole',
-	),
-	'roleBTargetAdmin.get': oktaSchemaEntry('roleBTargetAdmin.get'),
-	'roleBTargetAdmin.listApplicationTargetsForApplicationAdministratorRoleForUser':
-		oktaSchemaEntry(
-			'roleBTargetAdmin.listApplicationTargetsForApplicationAdministratorRoleForUser',
-		),
-	'roleBTargetAdmin.listGroupTargetsForRole': oktaSchemaEntry(
-		'roleBTargetAdmin.listGroupTargetsForRole',
-	),
-	'roleBTargetAdmin.unassignAppInstanceTargetFromAdminRoleForUser':
-		oktaSchemaEntry(
-			'roleBTargetAdmin.unassignAppInstanceTargetFromAdminRoleForUser',
-		),
-	'roleBTargetAdmin.unassignAppTargetFromAppAdminRoleForUser': oktaSchemaEntry(
-		'roleBTargetAdmin.unassignAppTargetFromAppAdminRoleForUser',
-	),
-	'roleBTargetAdmin.unassignGroupTargetFromUserAdminRole': oktaSchemaEntry(
-		'roleBTargetAdmin.unassignGroupTargetFromUserAdminRole',
-	),
-	'roleBTargetBGroup.assignAppInstanceTargetToAppAdminRoleForGroup':
-		oktaSchemaEntry(
-			'roleBTargetBGroup.assignAppInstanceTargetToAppAdminRoleForGroup',
-		),
-	'roleBTargetBGroup.assignAppTargetToAdminRoleForGroup': oktaSchemaEntry(
-		'roleBTargetBGroup.assignAppTargetToAdminRoleForGroup',
-	),
-	'roleBTargetBGroup.assignGroupTargetToGroupAdminRole': oktaSchemaEntry(
-		'roleBTargetBGroup.assignGroupTargetToGroupAdminRole',
-	),
-	'roleBTargetBGroup.listApplicationTargetsForApplicationAdministratorRoleForGroup':
-		oktaSchemaEntry(
-			'roleBTargetBGroup.listApplicationTargetsForApplicationAdministratorRoleForGroup',
-		),
-	'roleBTargetBGroup.listGroupTargetsForGroupRole': oktaSchemaEntry(
-		'roleBTargetBGroup.listGroupTargetsForGroupRole',
-	),
-	'roleBTargetBGroup.unassignAppInstanceTargetToAppAdminRoleForGroup':
-		oktaSchemaEntry(
-			'roleBTargetBGroup.unassignAppInstanceTargetToAppAdminRoleForGroup',
-		),
-	'roleBTargetBGroup.unassignAppTargetToAdminRoleForGroup': oktaSchemaEntry(
-		'roleBTargetBGroup.unassignAppTargetToAdminRoleForGroup',
-	),
-	'roleBTargetBGroup.unassignGroupTargetFromGroupAdminRole': oktaSchemaEntry(
-		'roleBTargetBGroup.unassignGroupTargetFromGroupAdminRole',
-	),
-	'roleBTargetClient.assignAppTargetInstanceRoleForClient': oktaSchemaEntry(
-		'roleBTargetClient.assignAppTargetInstanceRoleForClient',
-	),
-	'roleBTargetClient.assignAppTargetRoleToClient': oktaSchemaEntry(
-		'roleBTargetClient.assignAppTargetRoleToClient',
-	),
-	'roleBTargetClient.assignGroupTargetRoleForClient': oktaSchemaEntry(
-		'roleBTargetClient.assignGroupTargetRoleForClient',
-	),
-	'roleBTargetClient.listAppTargetRoleToClient': oktaSchemaEntry(
-		'roleBTargetClient.listAppTargetRoleToClient',
-	),
-	'roleBTargetClient.listGroupTargetRoleForClient': oktaSchemaEntry(
-		'roleBTargetClient.listGroupTargetRoleForClient',
-	),
-	'roleBTargetClient.removeAppTargetInstanceRoleForClient': oktaSchemaEntry(
-		'roleBTargetClient.removeAppTargetInstanceRoleForClient',
-	),
-	'roleBTargetClient.removeAppTargetRoleFromClient': oktaSchemaEntry(
-		'roleBTargetClient.removeAppTargetRoleFromClient',
-	),
-	'roleBTargetClient.removeGroupTargetRoleFromClient': oktaSchemaEntry(
-		'roleBTargetClient.removeGroupTargetRoleFromClient',
-	),
-	'roleCResourceSet.create': oktaSchemaEntry('roleCResourceSet.create'),
-	'roleCResourceSet.delete': oktaSchemaEntry('roleCResourceSet.delete'),
-	'roleCResourceSet.get': oktaSchemaEntry('roleCResourceSet.get'),
-	'roleCResourceSet.list': oktaSchemaEntry('roleCResourceSet.list'),
-	'roleCResourceSet.replace': oktaSchemaEntry('roleCResourceSet.replace'),
-	'roleCResourceSetResource.addResourceSetResource': oktaSchemaEntry(
-		'roleCResourceSetResource.addResourceSetResource',
-	),
-	'roleCResourceSetResource.addResourceSetResources': oktaSchemaEntry(
-		'roleCResourceSetResource.addResourceSetResources',
-	),
-	'roleCResourceSetResource.delete': oktaSchemaEntry(
-		'roleCResourceSetResource.delete',
-	),
-	'roleCResourceSetResource.get': oktaSchemaEntry(
-		'roleCResourceSetResource.get',
-	),
-	'roleCResourceSetResource.list': oktaSchemaEntry(
-		'roleCResourceSetResource.list',
-	),
-	'roleCResourceSetResource.replace': oktaSchemaEntry(
-		'roleCResourceSetResource.replace',
-	),
-	'roleDResourceSetBinding.create': oktaSchemaEntry(
-		'roleDResourceSetBinding.create',
-	),
-	'roleDResourceSetBinding.delete': oktaSchemaEntry(
-		'roleDResourceSetBinding.delete',
-	),
-	'roleDResourceSetBinding.get': oktaSchemaEntry('roleDResourceSetBinding.get'),
-	'roleDResourceSetBinding.list': oktaSchemaEntry(
-		'roleDResourceSetBinding.list',
-	),
-	'roleDResourceSetBindingMember.add': oktaSchemaEntry(
-		'roleDResourceSetBindingMember.add',
-	),
-	'roleDResourceSetBindingMember.get': oktaSchemaEntry(
-		'roleDResourceSetBindingMember.get',
-	),
-	'roleDResourceSetBindingMember.list': oktaSchemaEntry(
-		'roleDResourceSetBindingMember.list',
-	),
-	'roleDResourceSetBindingMember.unassign': oktaSchemaEntry(
-		'roleDResourceSetBindingMember.unassign',
-	),
-	'roleECustom.create': oktaSchemaEntry('roleECustom.create'),
-	'roleECustom.delete': oktaSchemaEntry('roleECustom.delete'),
-	'roleECustom.get': oktaSchemaEntry('roleECustom.get'),
-	'roleECustom.list': oktaSchemaEntry('roleECustom.list'),
-	'roleECustom.replace': oktaSchemaEntry('roleECustom.replace'),
-	'roleECustomPermission.create': oktaSchemaEntry(
-		'roleECustomPermission.create',
-	),
-	'roleECustomPermission.delete': oktaSchemaEntry(
-		'roleECustomPermission.delete',
-	),
-	'roleECustomPermission.get': oktaSchemaEntry('roleECustomPermission.get'),
-	'roleECustomPermission.list': oktaSchemaEntry('roleECustomPermission.list'),
-	'roleECustomPermission.replace': oktaSchemaEntry(
-		'roleECustomPermission.replace',
-	),
-	'sSFReceiver.activate': oktaSchemaEntry('sSFReceiver.activate'),
-	'sSFReceiver.create': oktaSchemaEntry('sSFReceiver.create'),
-	'sSFReceiver.deactivate': oktaSchemaEntry('sSFReceiver.deactivate'),
-	'sSFReceiver.delete': oktaSchemaEntry('sSFReceiver.delete'),
-	'sSFReceiver.get': oktaSchemaEntry('sSFReceiver.get'),
-	'sSFReceiver.list': oktaSchemaEntry('sSFReceiver.list'),
-	'sSFReceiver.replace': oktaSchemaEntry('sSFReceiver.replace'),
-	'sSFSecurityEventToken.publish': oktaSchemaEntry(
-		'sSFSecurityEventToken.publish',
-	),
-	'sSFTransmitter.create': oktaSchemaEntry('sSFTransmitter.create'),
-	'sSFTransmitter.delete': oktaSchemaEntry('sSFTransmitter.delete'),
-	'sSFTransmitter.getSsfStreamStatus': oktaSchemaEntry(
-		'sSFTransmitter.getSsfStreamStatus',
-	),
-	'sSFTransmitter.getSsfStreams': oktaSchemaEntry(
-		'sSFTransmitter.getSsfStreams',
-	),
-	'sSFTransmitter.getWellknownSsfMetadata': oktaSchemaEntry(
-		'sSFTransmitter.getWellknownSsfMetadata',
-	),
-	'sSFTransmitter.replace': oktaSchemaEntry('sSFTransmitter.replace'),
-	'sSFTransmitter.update': oktaSchemaEntry('sSFTransmitter.update'),
-	'sSFTransmitter.verify': oktaSchemaEntry('sSFTransmitter.verify'),
-	'schema.getApplicationUserSchema': oktaSchemaEntry(
-		'schema.getApplicationUserSchema',
-	),
-	'schema.getGroupSchema': oktaSchemaEntry('schema.getGroupSchema'),
-	'schema.getLogStreamSchema': oktaSchemaEntry('schema.getLogStreamSchema'),
-	'schema.getUserSchema': oktaSchemaEntry('schema.getUserSchema'),
-	'schema.list': oktaSchemaEntry('schema.list'),
-	'schema.updateApplicationUserProfile': oktaSchemaEntry(
-		'schema.updateApplicationUserProfile',
-	),
-	'schema.updateGroupSchema': oktaSchemaEntry('schema.updateGroupSchema'),
-	'schema.updateUserProfile': oktaSchemaEntry('schema.updateUserProfile'),
-	'serviceAccount.create': oktaSchemaEntry('serviceAccount.create'),
-	'serviceAccount.delete': oktaSchemaEntry('serviceAccount.delete'),
-	'serviceAccount.get': oktaSchemaEntry('serviceAccount.get'),
-	'serviceAccount.list': oktaSchemaEntry('serviceAccount.list'),
-	'serviceAccount.update': oktaSchemaEntry('serviceAccount.update'),
-	'session.get': oktaSchemaEntry('session.get'),
-	'session.refresh': oktaSchemaEntry('session.refresh'),
-	'session.revoke': oktaSchemaEntry('session.revoke'),
-	'subscription.getSubscriptionsNotificationTypeRole': oktaSchemaEntry(
-		'subscription.getSubscriptionsNotificationTypeRole',
-	),
-	'subscription.getSubscriptionsNotificationTypeUser': oktaSchemaEntry(
-		'subscription.getSubscriptionsNotificationTypeUser',
-	),
-	'subscription.listSubscriptionsRole': oktaSchemaEntry(
-		'subscription.listSubscriptionsRole',
-	),
-	'subscription.listSubscriptionsUser': oktaSchemaEntry(
-		'subscription.listSubscriptionsUser',
-	),
-	'subscription.subscribeByNotificationTypeRole': oktaSchemaEntry(
-		'subscription.subscribeByNotificationTypeRole',
-	),
-	'subscription.subscribeByNotificationTypeUser': oktaSchemaEntry(
-		'subscription.subscribeByNotificationTypeUser',
-	),
-	'subscription.unsubscribeByNotificationTypeRole': oktaSchemaEntry(
-		'subscription.unsubscribeByNotificationTypeRole',
-	),
-	'subscription.unsubscribeByNotificationTypeUser': oktaSchemaEntry(
-		'subscription.unsubscribeByNotificationTypeUser',
+	'policies.create': oktaSchemaEntry('policies.create'),
+	'policies.deactivate': oktaSchemaEntry('policies.deactivate'),
+	'policies.delete': oktaSchemaEntry('policies.delete'),
+	'policies.get': oktaSchemaEntry('policies.get'),
+	'policies.list': oktaSchemaEntry('policies.list'),
+	'policies.mappings.delete': oktaSchemaEntry('policies.mappings.delete'),
+	'policies.mappings.get': oktaSchemaEntry('policies.mappings.get'),
+	'policies.mappings.list': oktaSchemaEntry('policies.mappings.list'),
+	'policies.mappings.map': oktaSchemaEntry('policies.mappings.map'),
+	'policies.replace': oktaSchemaEntry('policies.replace'),
+	'policies.rules.activate': oktaSchemaEntry('policies.rules.activate'),
+	'policies.rules.create': oktaSchemaEntry('policies.rules.create'),
+	'policies.rules.deactivate': oktaSchemaEntry('policies.rules.deactivate'),
+	'policies.rules.delete': oktaSchemaEntry('policies.rules.delete'),
+	'policies.rules.get': oktaSchemaEntry('policies.rules.get'),
+	'policies.rules.list': oktaSchemaEntry('policies.rules.list'),
+	'policies.rules.replace': oktaSchemaEntry('policies.rules.replace'),
+	'policies.simulate.create': oktaSchemaEntry('policies.simulate.create'),
+	'principalRateLimits.create': oktaSchemaEntry('principalRateLimits.create'),
+	'principalRateLimits.get': oktaSchemaEntry('principalRateLimits.get'),
+	'principalRateLimits.list': oktaSchemaEntry('principalRateLimits.list'),
+	'principalRateLimits.replace': oktaSchemaEntry('principalRateLimits.replace'),
+	'pushProviders.create': oktaSchemaEntry('pushProviders.create'),
+	'pushProviders.delete': oktaSchemaEntry('pushProviders.delete'),
+	'pushProviders.get': oktaSchemaEntry('pushProviders.get'),
+	'pushProviders.list': oktaSchemaEntry('pushProviders.list'),
+	'pushProviders.replace': oktaSchemaEntry('pushProviders.replace'),
+	'rateLimitSettings.adminNotifications.get': oktaSchemaEntry(
+		'rateLimitSettings.adminNotifications.get',
+	),
+	'rateLimitSettings.adminNotifications.replace': oktaSchemaEntry(
+		'rateLimitSettings.adminNotifications.replace',
+	),
+	'rateLimitSettings.perClient.get': oktaSchemaEntry(
+		'rateLimitSettings.perClient.get',
+	),
+	'rateLimitSettings.perClient.replace': oktaSchemaEntry(
+		'rateLimitSettings.perClient.replace',
+	),
+	'rateLimitSettings.warningThreshold.get': oktaSchemaEntry(
+		'rateLimitSettings.warningThreshold.get',
+	),
+	'rateLimitSettings.warningThreshold.replace': oktaSchemaEntry(
+		'rateLimitSettings.warningThreshold.replace',
+	),
+	'realmAssignments.activate': oktaSchemaEntry('realmAssignments.activate'),
+	'realmAssignments.create': oktaSchemaEntry('realmAssignments.create'),
+	'realmAssignments.deactivate': oktaSchemaEntry('realmAssignments.deactivate'),
+	'realmAssignments.delete': oktaSchemaEntry('realmAssignments.delete'),
+	'realmAssignments.get': oktaSchemaEntry('realmAssignments.get'),
+	'realmAssignments.list': oktaSchemaEntry('realmAssignments.list'),
+	'realmAssignments.operations.execute': oktaSchemaEntry(
+		'realmAssignments.operations.execute',
+	),
+	'realmAssignments.operations.list': oktaSchemaEntry(
+		'realmAssignments.operations.list',
+	),
+	'realmAssignments.replace': oktaSchemaEntry('realmAssignments.replace'),
+	'realms.create': oktaSchemaEntry('realms.create'),
+	'realms.delete': oktaSchemaEntry('realms.delete'),
+	'realms.get': oktaSchemaEntry('realms.get'),
+	'realms.list': oktaSchemaEntry('realms.list'),
+	'realms.replace': oktaSchemaEntry('realms.replace'),
+	'roles.subscriptions.get': oktaSchemaEntry('roles.subscriptions.get'),
+	'roles.subscriptions.list': oktaSchemaEntry('roles.subscriptions.list'),
+	'roles.subscriptions.subscribe': oktaSchemaEntry(
+		'roles.subscriptions.subscribe',
+	),
+	'roles.subscriptions.unsubscribe': oktaSchemaEntry(
+		'roles.subscriptions.unsubscribe',
+	),
+	'securityEvents.publish': oktaSchemaEntry('securityEvents.publish'),
+	'securityEventsProviders.activate': oktaSchemaEntry(
+		'securityEventsProviders.activate',
+	),
+	'securityEventsProviders.create': oktaSchemaEntry(
+		'securityEventsProviders.create',
+	),
+	'securityEventsProviders.deactivate': oktaSchemaEntry(
+		'securityEventsProviders.deactivate',
+	),
+	'securityEventsProviders.delete': oktaSchemaEntry(
+		'securityEventsProviders.delete',
+	),
+	'securityEventsProviders.get': oktaSchemaEntry('securityEventsProviders.get'),
+	'securityEventsProviders.list': oktaSchemaEntry(
+		'securityEventsProviders.list',
+	),
+	'securityEventsProviders.replace': oktaSchemaEntry(
+		'securityEventsProviders.replace',
+	),
+	'serviceAccounts.create': oktaSchemaEntry('serviceAccounts.create'),
+	'serviceAccounts.delete': oktaSchemaEntry('serviceAccounts.delete'),
+	'serviceAccounts.get': oktaSchemaEntry('serviceAccounts.get'),
+	'serviceAccounts.list': oktaSchemaEntry('serviceAccounts.list'),
+	'serviceAccounts.update': oktaSchemaEntry('serviceAccounts.update'),
+	'sessions.get': oktaSchemaEntry('sessions.get'),
+	'sessions.refresh': oktaSchemaEntry('sessions.refresh'),
+	'sessions.revoke': oktaSchemaEntry('sessions.revoke'),
+	'ssf.stream.create': oktaSchemaEntry('ssf.stream.create'),
+	'ssf.stream.delete': oktaSchemaEntry('ssf.stream.delete'),
+	'ssf.stream.list': oktaSchemaEntry('ssf.stream.list'),
+	'ssf.stream.replace': oktaSchemaEntry('ssf.stream.replace'),
+	'ssf.stream.update': oktaSchemaEntry('ssf.stream.update'),
+	'ssf.streamStatus.get': oktaSchemaEntry('ssf.streamStatus.get'),
+	'ssf.streamVerification.verify': oktaSchemaEntry(
+		'ssf.streamVerification.verify',
 	),
 	'systemLog.list': oktaSchemaEntry('systemLog.list'),
-	'template.create': oktaSchemaEntry('template.create'),
-	'template.delete': oktaSchemaEntry('template.delete'),
-	'template.get': oktaSchemaEntry('template.get'),
-	'template.list': oktaSchemaEntry('template.list'),
-	'template.replace': oktaSchemaEntry('template.replace'),
-	'template.update': oktaSchemaEntry('template.update'),
-	'themes.deleteBrandThemeBackgroundImage': oktaSchemaEntry(
-		'themes.deleteBrandThemeBackgroundImage',
+	'telephonyProviders.activate': oktaSchemaEntry('telephonyProviders.activate'),
+	'telephonyProviders.create': oktaSchemaEntry('telephonyProviders.create'),
+	'telephonyProviders.deactivate': oktaSchemaEntry(
+		'telephonyProviders.deactivate',
 	),
-	'themes.deleteBrandThemeFavicon': oktaSchemaEntry(
-		'themes.deleteBrandThemeFavicon',
+	'telephonyProviders.delete': oktaSchemaEntry('telephonyProviders.delete'),
+	'telephonyProviders.get': oktaSchemaEntry('telephonyProviders.get'),
+	'telephonyProviders.list': oktaSchemaEntry('telephonyProviders.list'),
+	'telephonyProviders.setAsPrimary': oktaSchemaEntry(
+		'telephonyProviders.setAsPrimary',
 	),
-	'themes.deleteBrandThemeLogo': oktaSchemaEntry('themes.deleteBrandThemeLogo'),
-	'themes.get': oktaSchemaEntry('themes.get'),
-	'themes.list': oktaSchemaEntry('themes.list'),
-	'themes.replace': oktaSchemaEntry('themes.replace'),
-	'themes.uploadBrandThemeBackgroundImage': oktaSchemaEntry(
-		'themes.uploadBrandThemeBackgroundImage',
+	'telephonyProviders.test.send': oktaSchemaEntry(
+		'telephonyProviders.test.send',
 	),
-	'themes.uploadBrandThemeFavicon': oktaSchemaEntry(
-		'themes.uploadBrandThemeFavicon',
+	'telephonyProviders.update': oktaSchemaEntry('telephonyProviders.update'),
+	'templates.sms.create': oktaSchemaEntry('templates.sms.create'),
+	'templates.sms.delete': oktaSchemaEntry('templates.sms.delete'),
+	'templates.sms.get': oktaSchemaEntry('templates.sms.get'),
+	'templates.sms.list': oktaSchemaEntry('templates.sms.list'),
+	'templates.sms.replace': oktaSchemaEntry('templates.sms.replace'),
+	'templates.sms.update': oktaSchemaEntry('templates.sms.update'),
+	'threats.configuration.get': oktaSchemaEntry('threats.configuration.get'),
+	'threats.configuration.update': oktaSchemaEntry(
+		'threats.configuration.update',
 	),
-	'themes.uploadBrandThemeLogo': oktaSchemaEntry('themes.uploadBrandThemeLogo'),
-	'threatInsight.get': oktaSchemaEntry('threatInsight.get'),
-	'threatInsight.update': oktaSchemaEntry('threatInsight.update'),
-	'trustedOrigin.activate': oktaSchemaEntry('trustedOrigin.activate'),
-	'trustedOrigin.create': oktaSchemaEntry('trustedOrigin.create'),
-	'trustedOrigin.deactivate': oktaSchemaEntry('trustedOrigin.deactivate'),
-	'trustedOrigin.delete': oktaSchemaEntry('trustedOrigin.delete'),
-	'trustedOrigin.get': oktaSchemaEntry('trustedOrigin.get'),
-	'trustedOrigin.list': oktaSchemaEntry('trustedOrigin.list'),
-	'trustedOrigin.replace': oktaSchemaEntry('trustedOrigin.replace'),
-	'uISchema.create': oktaSchemaEntry('uISchema.create'),
-	'uISchema.delete': oktaSchemaEntry('uISchema.delete'),
-	'uISchema.get': oktaSchemaEntry('uISchema.get'),
-	'uISchema.list': oktaSchemaEntry('uISchema.list'),
-	'uISchema.replace': oktaSchemaEntry('uISchema.replace'),
-	'userAuthenticatorEnrollments.createAuthenticatorEnrollment': oktaSchemaEntry(
-		'userAuthenticatorEnrollments.createAuthenticatorEnrollment',
+	'trustedOrigins.activate': oktaSchemaEntry('trustedOrigins.activate'),
+	'trustedOrigins.create': oktaSchemaEntry('trustedOrigins.create'),
+	'trustedOrigins.deactivate': oktaSchemaEntry('trustedOrigins.deactivate'),
+	'trustedOrigins.delete': oktaSchemaEntry('trustedOrigins.delete'),
+	'trustedOrigins.get': oktaSchemaEntry('trustedOrigins.get'),
+	'trustedOrigins.list': oktaSchemaEntry('trustedOrigins.list'),
+	'trustedOrigins.replace': oktaSchemaEntry('trustedOrigins.replace'),
+	'userLockoutSettings.get': oktaSchemaEntry('userLockoutSettings.get'),
+	'userLockoutSettings.replace': oktaSchemaEntry('userLockoutSettings.replace'),
+	'users.activate': oktaSchemaEntry('users.activate'),
+	'users.appLinks.list': oktaSchemaEntry('users.appLinks.list'),
+	'users.authenticatorEnrollments.delete': oktaSchemaEntry(
+		'users.authenticatorEnrollments.delete',
 	),
-	'userAuthenticatorEnrollments.createTacAuthenticatorEnrollment':
-		oktaSchemaEntry(
-			'userAuthenticatorEnrollments.createTacAuthenticatorEnrollment',
-		),
-	'userAuthenticatorEnrollments.delete': oktaSchemaEntry(
-		'userAuthenticatorEnrollments.delete',
+	'users.authenticatorEnrollments.get': oktaSchemaEntry(
+		'users.authenticatorEnrollments.get',
 	),
-	'userAuthenticatorEnrollments.get': oktaSchemaEntry(
-		'userAuthenticatorEnrollments.get',
+	'users.authenticatorEnrollments.list': oktaSchemaEntry(
+		'users.authenticatorEnrollments.list',
 	),
-	'userAuthenticatorEnrollments.list': oktaSchemaEntry(
-		'userAuthenticatorEnrollments.list',
+	'users.authenticatorEnrollmentsPhone.create': oktaSchemaEntry(
+		'users.authenticatorEnrollmentsPhone.create',
 	),
-	'userClassification.get': oktaSchemaEntry('userClassification.get'),
-	'userClassification.replace': oktaSchemaEntry('userClassification.replace'),
-	'userCred.changePassword': oktaSchemaEntry('userCred.changePassword'),
-	'userCred.changeRecoveryQuestion': oktaSchemaEntry(
-		'userCred.changeRecoveryQuestion',
+	'users.authenticatorEnrollmentsTac.create': oktaSchemaEntry(
+		'users.authenticatorEnrollmentsTac.create',
 	),
-	'userCred.expirePassword': oktaSchemaEntry('userCred.expirePassword'),
-	'userCred.expirePasswordWithTempPassword': oktaSchemaEntry(
-		'userCred.expirePasswordWithTempPassword',
+	'users.blocks.list': oktaSchemaEntry('users.blocks.list'),
+	'users.classification.get': oktaSchemaEntry('users.classification.get'),
+	'users.classification.replace': oktaSchemaEntry(
+		'users.classification.replace',
 	),
-	'userCred.forgotPassword': oktaSchemaEntry('userCred.forgotPassword'),
-	'userCred.forgotPasswordSetNewPassword': oktaSchemaEntry(
-		'userCred.forgotPasswordSetNewPassword',
+	'users.clients.list': oktaSchemaEntry('users.clients.list'),
+	'users.clientsGrants.deleteAll': oktaSchemaEntry(
+		'users.clientsGrants.deleteAll',
 	),
-	'userCred.reset': oktaSchemaEntry('userCred.reset'),
-	'userFactor.activate': oktaSchemaEntry('userFactor.activate'),
-	'userFactor.enroll': oktaSchemaEntry('userFactor.enroll'),
-	'userFactor.getFactor': oktaSchemaEntry('userFactor.getFactor'),
-	'userFactor.getFactorTransactionStatus': oktaSchemaEntry(
-		'userFactor.getFactorTransactionStatus',
+	'users.clientsGrants.list': oktaSchemaEntry('users.clientsGrants.list'),
+	'users.clientsTokens.deleteAll': oktaSchemaEntry(
+		'users.clientsTokens.deleteAll',
 	),
-	'userFactor.getYubikeyOtpTokenById': oktaSchemaEntry(
-		'userFactor.getYubikeyOtpTokenById',
-	),
-	'userFactor.listFactors': oktaSchemaEntry('userFactor.listFactors'),
-	'userFactor.listSupportedFactors': oktaSchemaEntry(
-		'userFactor.listSupportedFactors',
-	),
-	'userFactor.listSupportedSecurityQuestions': oktaSchemaEntry(
-		'userFactor.listSupportedSecurityQuestions',
-	),
-	'userFactor.listYubikeyOtpTokens': oktaSchemaEntry(
-		'userFactor.listYubikeyOtpTokens',
-	),
-	'userFactor.resend': oktaSchemaEntry('userFactor.resend'),
-	'userFactor.unenroll': oktaSchemaEntry('userFactor.unenroll'),
-	'userFactor.upload': oktaSchemaEntry('userFactor.upload'),
-	'userFactor.verify': oktaSchemaEntry('userFactor.verify'),
-	'userGrant.deleteAllGrantsForUserAndClient': oktaSchemaEntry(
-		'userGrant.deleteAllGrantsForUserAndClient',
-	),
-	'userGrant.deleteAllUserGrants': oktaSchemaEntry(
-		'userGrant.deleteAllUserGrants',
-	),
-	'userGrant.get': oktaSchemaEntry('userGrant.get'),
-	'userGrant.listGrantsForUserAndClient': oktaSchemaEntry(
-		'userGrant.listGrantsForUserAndClient',
-	),
-	'userGrant.listUserGrants': oktaSchemaEntry('userGrant.listUserGrants'),
-	'userGrant.revoke': oktaSchemaEntry('userGrant.revoke'),
-	'userLifecycle.activate': oktaSchemaEntry('userLifecycle.activate'),
-	'userLifecycle.deactivate': oktaSchemaEntry('userLifecycle.deactivate'),
-	'userLifecycle.reactivate': oktaSchemaEntry('userLifecycle.reactivate'),
-	'userLifecycle.reset': oktaSchemaEntry('userLifecycle.reset'),
-	'userLifecycle.suspend': oktaSchemaEntry('userLifecycle.suspend'),
-	'userLifecycle.unlock': oktaSchemaEntry('userLifecycle.unlock'),
-	'userLifecycle.unsuspend': oktaSchemaEntry('userLifecycle.unsuspend'),
-	'userLinkedObject.assign': oktaSchemaEntry('userLinkedObject.assign'),
-	'userLinkedObject.delete': oktaSchemaEntry('userLinkedObject.delete'),
-	'userLinkedObject.list': oktaSchemaEntry('userLinkedObject.list'),
-	'userOAuth.deleteAll': oktaSchemaEntry('userOAuth.deleteAll'),
-	'userOAuth.get': oktaSchemaEntry('userOAuth.get'),
-	'userOAuth.list': oktaSchemaEntry('userOAuth.list'),
-	'userOAuth.revoke': oktaSchemaEntry('userOAuth.revoke'),
-	'userResources.listAppLinks': oktaSchemaEntry('userResources.listAppLinks'),
-	'userResources.listUserClients': oktaSchemaEntry(
-		'userResources.listUserClients',
-	),
-	'userResources.listUserDevices': oktaSchemaEntry(
-		'userResources.listUserDevices',
-	),
-	'userResources.listUserGroups': oktaSchemaEntry(
-		'userResources.listUserGroups',
-	),
-	'userRisk.get': oktaSchemaEntry('userRisk.get'),
-	'userRisk.upsert': oktaSchemaEntry('userRisk.upsert'),
-	'userSessions.deleteAll': oktaSchemaEntry('userSessions.deleteAll'),
-	'userType.create': oktaSchemaEntry('userType.create'),
-	'userType.delete': oktaSchemaEntry('userType.delete'),
-	'userType.get': oktaSchemaEntry('userType.get'),
-	'userType.list': oktaSchemaEntry('userType.list'),
-	'userType.replace': oktaSchemaEntry('userType.replace'),
-	'userType.update': oktaSchemaEntry('userType.update'),
+	'users.clientsTokens.get': oktaSchemaEntry('users.clientsTokens.get'),
+	'users.clientsTokens.list': oktaSchemaEntry('users.clientsTokens.list'),
+	'users.clientsTokens.revoke': oktaSchemaEntry('users.clientsTokens.revoke'),
 	'users.create': oktaSchemaEntry('users.create'),
+	'users.credentials.changePassword': oktaSchemaEntry(
+		'users.credentials.changePassword',
+	),
+	'users.credentials.changeRecoveryQuestion': oktaSchemaEntry(
+		'users.credentials.changeRecoveryQuestion',
+	),
+	'users.credentialsForgotPassword.recover': oktaSchemaEntry(
+		'users.credentialsForgotPassword.recover',
+	),
+	'users.credentialsForgotPasswordRecoveryQuestion.recover': oktaSchemaEntry(
+		'users.credentialsForgotPasswordRecoveryQuestion.recover',
+	),
+	'users.deactivate': oktaSchemaEntry('users.deactivate'),
 	'users.delete': oktaSchemaEntry('users.delete'),
+	'users.devices.list': oktaSchemaEntry('users.devices.list'),
+	'users.expirePassword': oktaSchemaEntry('users.expirePassword'),
+	'users.expirePasswordWithTempPassword': oktaSchemaEntry(
+		'users.expirePasswordWithTempPassword',
+	),
+	'users.factors.activate': oktaSchemaEntry('users.factors.activate'),
+	'users.factors.enroll': oktaSchemaEntry('users.factors.enroll'),
+	'users.factors.get': oktaSchemaEntry('users.factors.get'),
+	'users.factors.list': oktaSchemaEntry('users.factors.list'),
+	'users.factors.resend': oktaSchemaEntry('users.factors.resend'),
+	'users.factors.unenroll': oktaSchemaEntry('users.factors.unenroll'),
+	'users.factors.verify': oktaSchemaEntry('users.factors.verify'),
+	'users.factorsCatalog.list': oktaSchemaEntry('users.factorsCatalog.list'),
+	'users.factorsQuestions.list': oktaSchemaEntry('users.factorsQuestions.list'),
+	'users.factorsTransactions.get': oktaSchemaEntry(
+		'users.factorsTransactions.get',
+	),
 	'users.get': oktaSchemaEntry('users.get'),
+	'users.grants.deleteAll': oktaSchemaEntry('users.grants.deleteAll'),
+	'users.grants.get': oktaSchemaEntry('users.grants.get'),
+	'users.grants.list': oktaSchemaEntry('users.grants.list'),
+	'users.grants.revoke': oktaSchemaEntry('users.grants.revoke'),
+	'users.groups.list': oktaSchemaEntry('users.groups.list'),
+	'users.idps.list': oktaSchemaEntry('users.idps.list'),
+	'users.linkedObjects.assign': oktaSchemaEntry('users.linkedObjects.assign'),
+	'users.linkedObjects.delete': oktaSchemaEntry('users.linkedObjects.delete'),
+	'users.linkedObjects.list': oktaSchemaEntry('users.linkedObjects.list'),
 	'users.list': oktaSchemaEntry('users.list'),
-	'users.listUserBlocks': oktaSchemaEntry('users.listUserBlocks'),
+	'users.reactivate': oktaSchemaEntry('users.reactivate'),
 	'users.replace': oktaSchemaEntry('users.replace'),
+	'users.resetFactors': oktaSchemaEntry('users.resetFactors'),
+	'users.resetPassword': oktaSchemaEntry('users.resetPassword'),
+	'users.risk.get': oktaSchemaEntry('users.risk.get'),
+	'users.risk.upsert': oktaSchemaEntry('users.risk.upsert'),
+	'users.roleGovernanceGrants.get': oktaSchemaEntry(
+		'users.roleGovernanceGrants.get',
+	),
+	'users.roleGovernanceGrants.list': oktaSchemaEntry(
+		'users.roleGovernanceGrants.list',
+	),
+	'users.roles.assign': oktaSchemaEntry('users.roles.assign'),
+	'users.roles.get': oktaSchemaEntry('users.roles.get'),
+	'users.roles.list': oktaSchemaEntry('users.roles.list'),
+	'users.roles.unassign': oktaSchemaEntry('users.roles.unassign'),
+	'users.rolesGovernanceResources.get': oktaSchemaEntry(
+		'users.rolesGovernanceResources.get',
+	),
+	'users.rolesTargets.get': oktaSchemaEntry('users.rolesTargets.get'),
+	'users.rolesTargetsCatalogApps.assign': oktaSchemaEntry(
+		'users.rolesTargetsCatalogApps.assign',
+	),
+	'users.rolesTargetsCatalogApps.assignAll': oktaSchemaEntry(
+		'users.rolesTargetsCatalogApps.assignAll',
+	),
+	'users.rolesTargetsCatalogApps.assignInstance': oktaSchemaEntry(
+		'users.rolesTargetsCatalogApps.assignInstance',
+	),
+	'users.rolesTargetsCatalogApps.list': oktaSchemaEntry(
+		'users.rolesTargetsCatalogApps.list',
+	),
+	'users.rolesTargetsCatalogApps.unassign': oktaSchemaEntry(
+		'users.rolesTargetsCatalogApps.unassign',
+	),
+	'users.rolesTargetsCatalogApps.unassignInstance': oktaSchemaEntry(
+		'users.rolesTargetsCatalogApps.unassignInstance',
+	),
+	'users.rolesTargetsGroups.assign': oktaSchemaEntry(
+		'users.rolesTargetsGroups.assign',
+	),
+	'users.rolesTargetsGroups.list': oktaSchemaEntry(
+		'users.rolesTargetsGroups.list',
+	),
+	'users.rolesTargetsGroups.unassign': oktaSchemaEntry(
+		'users.rolesTargetsGroups.unassign',
+	),
+	'users.sessions.deleteAll': oktaSchemaEntry('users.sessions.deleteAll'),
+	'users.subscriptions.get': oktaSchemaEntry('users.subscriptions.get'),
+	'users.subscriptions.list': oktaSchemaEntry('users.subscriptions.list'),
+	'users.subscriptions.subscribe': oktaSchemaEntry(
+		'users.subscriptions.subscribe',
+	),
+	'users.subscriptions.unsubscribe': oktaSchemaEntry(
+		'users.subscriptions.unsubscribe',
+	),
+	'users.suspend': oktaSchemaEntry('users.suspend'),
+	'users.unlock': oktaSchemaEntry('users.unlock'),
+	'users.unsuspend': oktaSchemaEntry('users.unsuspend'),
 	'users.update': oktaSchemaEntry('users.update'),
-	'webAuthnPreregistration.activate': oktaSchemaEntry(
-		'webAuthnPreregistration.activate',
+	'webauthnPreregistrations.activate': oktaSchemaEntry(
+		'webauthnPreregistrations.activate',
 	),
-	'webAuthnPreregistration.assign': oktaSchemaEntry(
-		'webAuthnPreregistration.assign',
+	'webauthnPreregistrations.delete': oktaSchemaEntry(
+		'webauthnPreregistrations.delete',
 	),
-	'webAuthnPreregistration.delete': oktaSchemaEntry(
-		'webAuthnPreregistration.delete',
+	'webauthnPreregistrations.enroll': oktaSchemaEntry(
+		'webauthnPreregistrations.enroll',
 	),
-	'webAuthnPreregistration.enroll': oktaSchemaEntry(
-		'webAuthnPreregistration.enroll',
+	'webauthnPreregistrations.list': oktaSchemaEntry(
+		'webauthnPreregistrations.list',
 	),
-	'webAuthnPreregistration.generate': oktaSchemaEntry(
-		'webAuthnPreregistration.generate',
+	'webauthnPreregistrations.markError': oktaSchemaEntry(
+		'webauthnPreregistrations.markError',
 	),
-	'webAuthnPreregistration.list': oktaSchemaEntry(
-		'webAuthnPreregistration.list',
+	'webauthnPreregistrations.sendPin': oktaSchemaEntry(
+		'webauthnPreregistrations.sendPin',
 	),
-	'webAuthnPreregistration.send': oktaSchemaEntry(
-		'webAuthnPreregistration.send',
+	'webauthnPreregistrations.startFulfillment': oktaSchemaEntry(
+		'webauthnPreregistrations.startFulfillment',
 	),
+	'wellKnown.appAuthenticatorConfiguration.get': oktaSchemaEntry(
+		'wellKnown.appAuthenticatorConfiguration.get',
+	),
+	'wellKnown.appleAppSiteAssociation.get': oktaSchemaEntry(
+		'wellKnown.appleAppSiteAssociation.get',
+	),
+	'wellKnown.assetlinksJson.get': oktaSchemaEntry(
+		'wellKnown.assetlinksJson.get',
+	),
+	'wellKnown.oktaOrganization.get': oktaSchemaEntry(
+		'wellKnown.oktaOrganization.get',
+	),
+	'wellKnown.ssfConfiguration.get': oktaSchemaEntry(
+		'wellKnown.ssfConfiguration.get',
+	),
+	'wellKnown.webauthn.get': oktaSchemaEntry('wellKnown.webauthn.get'),
 } satisfies RequiredPluginEndpointSchemas<typeof oktaEndpointsNested>;
 
 export const oktaEndpointMeta = {
-	'agentPools.activate': {
+	'agentPools.list': {
+		riskLevel: 'read',
+		description: 'List all agent pools.',
+	},
+	'agentPools.updates.activate': {
 		riskLevel: 'write',
 		description: 'Activate an agent pool update.',
 	},
-	'agentPools.create': {
+	'agentPools.updates.create': {
 		riskLevel: 'destructive',
 		description: 'Create an agent pool update.',
 	},
-	'agentPools.deactivate': {
+	'agentPools.updates.deactivate': {
 		riskLevel: 'destructive',
 		description: 'Deactivate an agent pool update.',
 	},
-	'agentPools.delete': {
+	'agentPools.updates.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an agent pool update.',
 	},
-	'agentPools.getAgentPoolsUpdateInstance': {
+	'agentPools.updates.get': {
 		riskLevel: 'read',
 		description: 'Retrieve an agent pool update by ID.',
 	},
-	'agentPools.getAgentPoolsUpdateSettings': {
-		riskLevel: 'read',
-		description: "Retrieve an agent pool update's settings.",
-	},
-	'agentPools.listAgentPools': {
-		riskLevel: 'read',
-		description: 'List all agent pools.',
-	},
-	'agentPools.listAgentPoolsUpdates': {
+	'agentPools.updates.list': {
 		riskLevel: 'read',
 		description: 'List all agent pool updates.',
 	},
-	'agentPools.pause': {
+	'agentPools.updates.pause': {
 		riskLevel: 'write',
 		description: 'Pause an agent pool update.',
 	},
-	'agentPools.resume': {
+	'agentPools.updates.resume': {
 		riskLevel: 'write',
 		description: 'Resume an agent pool update.',
 	},
-	'agentPools.retry': {
+	'agentPools.updates.retry': {
 		riskLevel: 'write',
 		description: 'Retry an agent pool update.',
 	},
-	'agentPools.stop': {
+	'agentPools.updates.stop': {
 		riskLevel: 'write',
 		description: 'Stop an agent pool update.',
 	},
-	'agentPools.updateAgentPoolsUpdate': {
+	'agentPools.updates.update': {
 		riskLevel: 'destructive',
 		description: 'Update an agent pool update by ID.',
 	},
-	'agentPools.updateAgentPoolsUpdateSettings': {
+	'agentPools.updatesSettings.get': {
+		riskLevel: 'read',
+		description: "Retrieve an agent pool update's settings.",
+	},
+	'agentPools.updatesSettings.update': {
 		riskLevel: 'write',
 		description: 'Update an agent pool update settings.',
 	},
-	'apiServiceIntegrations.activate': {
-		riskLevel: 'destructive',
-		description: 'Activate an API service integration instance secret.',
-	},
-	'apiServiceIntegrations.createApiServiceIntegrationInstance': {
+	'apiServiceIntegrations.create': {
 		riskLevel: 'write',
 		description: 'Create an API service integration instance.',
 	},
-	'apiServiceIntegrations.createApiServiceIntegrationInstanceSecret': {
+	'apiServiceIntegrations.credentialsSecrets.activate': {
+		riskLevel: 'destructive',
+		description: 'Activate an API service integration instance secret.',
+	},
+	'apiServiceIntegrations.credentialsSecrets.create': {
 		riskLevel: 'destructive',
 		description: 'Create an API service integration instance secret.',
 	},
-	'apiServiceIntegrations.deactivate': {
+	'apiServiceIntegrations.credentialsSecrets.deactivate': {
 		riskLevel: 'destructive',
 		description: 'Deactivate an API service integration instance secret.',
 	},
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstance': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an API service integration instance.',
-	},
-	'apiServiceIntegrations.deleteApiServiceIntegrationInstanceSecret': {
+	'apiServiceIntegrations.credentialsSecrets.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an API service integration instance secret.',
+	},
+	'apiServiceIntegrations.credentialsSecrets.list': {
+		riskLevel: 'read',
+		description: 'List all API service integration instance secrets.',
+	},
+	'apiServiceIntegrations.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an API service integration instance.',
 	},
 	'apiServiceIntegrations.get': {
 		riskLevel: 'read',
 		description: 'Retrieve an API service integration instance.',
 	},
-	'apiServiceIntegrations.listApiServiceIntegrationInstanceSecrets': {
-		riskLevel: 'read',
-		description: 'List all API service integration instance secrets.',
-	},
-	'apiServiceIntegrations.listApiServiceIntegrationInstances': {
+	'apiServiceIntegrations.list': {
 		riskLevel: 'read',
 		description: 'List all API service integration instances.',
+	},
+	'apiTokens.current.revoke': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke the current API token.',
 	},
 	'apiTokens.get': {
 		riskLevel: 'read',
@@ -2701,283 +2667,132 @@ export const oktaEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List all API token metadata.',
 	},
-	'apiTokens.revokeApiToken': {
+	'apiTokens.revoke': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Revoke an API token (DELETE /api/v1/api-tokens/{apiTokenId}).',
 	},
-	'apiTokens.revokeCurrentApiToken': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke the current API token.',
-	},
 	'apiTokens.upsert': {
 		riskLevel: 'destructive',
 		description: 'Upsert an API token network condition.',
-	},
-	'applicationConnections.activate': {
-		riskLevel: 'write',
-		description: 'Activate the default provisioning connection.',
-	},
-	'applicationConnections.deactivate': {
-		riskLevel: 'destructive',
-		description: 'Deactivate the default provisioning connection.',
-	},
-	'applicationConnections.getDefaultProvisioningConnectionForApplication': {
-		riskLevel: 'read',
-		description: 'Retrieve the default provisioning connection.',
-	},
-	'applicationConnections.getUserProvisioningConnectionJWKS': {
-		riskLevel: 'read',
-		description:
-			'Retrieve a JSON Web Key Set (JWKS) for the default provisioning connection.',
-	},
-	'applicationConnections.update': {
-		riskLevel: 'write',
-		description: 'Update the default provisioning connection.',
-	},
-	'applicationConnections.verify': {
-		riskLevel: 'write',
-		description: 'Verify the provisioning connection.',
-	},
-	'applicationFeatures.get': {
-		riskLevel: 'read',
-		description:
-			'Retrieve a feature (GET /api/v1/apps/{appId}/features/{featureName}).',
-	},
-	'applicationFeatures.list': {
-		riskLevel: 'read',
-		description: 'List all features (GET /api/v1/apps/{appId}/features).',
-	},
-	'applicationFeatures.update': {
-		riskLevel: 'write',
-		description:
-			'Update a feature (PUT /api/v1/apps/{appId}/features/{featureName}).',
-	},
-	'applicationGrants.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an app grant.',
-	},
-	'applicationGrants.grant': {
-		riskLevel: 'write',
-		description: 'Grant consent to scope.',
-	},
-	'applicationGrants.list': {
-		riskLevel: 'read',
-		description: 'List all app grants (GET /api/v1/apps/{appId}/grants).',
-	},
-	'applicationGrants.revoke': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Revoke an app grant (DELETE /api/v1/apps/{appId}/grants/{grantId}).',
-	},
-	'applicationGroups.assign': {
-		riskLevel: 'write',
-		description: 'Assign an application group.',
-	},
-	'applicationGroups.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an application group.',
-	},
-	'applicationGroups.list': {
-		riskLevel: 'read',
-		description: 'List all application groups.',
-	},
-	'applicationGroups.unassign': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign an application group.',
-	},
-	'applicationGroups.update': {
-		riskLevel: 'write',
-		description: 'Update an application group.',
-	},
-	'applicationInterclientTrustMappings.create': {
-		riskLevel: 'destructive',
-		description: 'Create an allowed app mapping for a target app.',
-	},
-	'applicationInterclientTrustMappings.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an interclient trust mapping.',
-	},
-	'applicationInterclientTrustMappings.listInterclientAllowedApplications': {
-		riskLevel: 'read',
-		description: 'List all allowed apps for a target app.',
-	},
-	'applicationInterclientTrustMappings.listInterclientTargetApplications': {
-		riskLevel: 'read',
-		description: 'List all target apps for an allowed app.',
-	},
-	'applicationLogos.upload': {
-		riskLevel: 'write',
-		description: 'Upload an application logo.',
-	},
-	'applicationPolicies.assign': {
-		riskLevel: 'destructive',
-		description: 'Assign an app sign-in policy.',
-	},
-	'applicationSSO.preview': {
-		riskLevel: 'read',
-		description: 'Preview the application SAML metadata.',
-	},
-	'applicationSSOCredentialKey.clone': {
-		riskLevel: 'destructive',
-		description: 'Clone a key credential.',
-	},
-	'applicationSSOCredentialKey.generateApplicationKey': {
-		riskLevel: 'destructive',
-		description: 'Generate a key credential.',
-	},
-	'applicationSSOCredentialKey.generateCsrForApplication': {
-		riskLevel: 'write',
-		description: 'Generate a certificate signing request.',
-	},
-	'applicationSSOCredentialKey.getApplicationKey': {
-		riskLevel: 'read',
-		description: 'Retrieve a key credential.',
-	},
-	'applicationSSOCredentialKey.getCsrForApplication': {
-		riskLevel: 'read',
-		description: 'Retrieve a certificate signing request.',
-	},
-	'applicationSSOCredentialKey.listApplicationKeys': {
-		riskLevel: 'read',
-		description: 'List all key credentials.',
-	},
-	'applicationSSOCredentialKey.listCsrsForApplication': {
-		riskLevel: 'read',
-		description: 'List all certificate signing requests.',
-	},
-	'applicationSSOCredentialKey.publish': {
-		riskLevel: 'destructive',
-		description: 'Publish a certificate signing request.',
-	},
-	'applicationSSOCredentialKey.revoke': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke a certificate signing request.',
-	},
-	'applicationSSOFederatedClaims.create': {
-		riskLevel: 'write',
-		description: 'Create a federated claim.',
-	},
-	'applicationSSOFederatedClaims.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a federated claim.',
-	},
-	'applicationSSOFederatedClaims.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a federated claim.',
-	},
-	'applicationSSOFederatedClaims.list': {
-		riskLevel: 'read',
-		description: 'List all configured federated claims.',
-	},
-	'applicationSSOFederatedClaims.replace': {
-		riskLevel: 'write',
-		description: 'Replace a federated claim.',
-	},
-	'applicationSSOPublicKeys.activateOAuth2ClientJsonWebKey': {
-		riskLevel: 'write',
-		description: 'Activate an OAuth 2.0 client JSON Web Key.',
-	},
-	'applicationSSOPublicKeys.activateOAuth2ClientSecret': {
-		riskLevel: 'destructive',
-		description: 'Activate an OAuth 2.0 client secret.',
-	},
-	'applicationSSOPublicKeys.add': {
-		riskLevel: 'write',
-		description:
-			'Add a JSON Web Key (POST /api/v1/apps/{appId}/credentials/jwks).',
-	},
-	'applicationSSOPublicKeys.create': {
-		riskLevel: 'destructive',
-		description: 'Create an OAuth 2.0 client secret.',
-	},
-	'applicationSSOPublicKeys.deactivateOAuth2ClientJsonWebKey': {
-		riskLevel: 'destructive',
-		description: 'Deactivate an OAuth 2.0 client JSON Web Key.',
-	},
-	'applicationSSOPublicKeys.deactivateOAuth2ClientSecret': {
-		riskLevel: 'destructive',
-		description: 'Deactivate an OAuth 2.0 client secret.',
-	},
-	'applicationSSOPublicKeys.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an OAuth 2.0 client secret.',
-	},
-	'applicationSSOPublicKeys.deletejwk': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an OAuth 2.0 client JSON Web Key.',
-	},
-	'applicationSSOPublicKeys.getJwk': {
-		riskLevel: 'read',
-		description: 'Retrieve an OAuth 2.0 client JSON Web Key.',
-	},
-	'applicationSSOPublicKeys.getOAuth2ClientSecret': {
-		riskLevel: 'read',
-		description: 'Retrieve an OAuth 2.0 client secret.',
-	},
-	'applicationSSOPublicKeys.listJwk': {
-		riskLevel: 'read',
-		description: 'List all the OAuth 2.0 client JSON Web Keys.',
-	},
-	'applicationSSOPublicKeys.listOAuth2ClientSecrets': {
-		riskLevel: 'read',
-		description: 'List all OAuth 2.0 client secrets.',
-	},
-	'applicationTokens.deleteAll': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke all application tokens.',
-	},
-	'applicationTokens.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an application token.',
-	},
-	'applicationTokens.list': {
-		riskLevel: 'read',
-		description: 'List all application refresh tokens.',
-	},
-	'applicationTokens.revoke': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke an application token.',
-	},
-	'applicationUsers.assign': {
-		riskLevel: 'write',
-		description: 'Assign an application user.',
-	},
-	'applicationUsers.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an application user.',
-	},
-	'applicationUsers.list': {
-		riskLevel: 'read',
-		description: 'List all application users.',
-	},
-	'applicationUsers.unassign': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign an application user.',
-	},
-	'applicationUsers.update': {
-		riskLevel: 'write',
-		description: 'Update an application user.',
 	},
 	'applications.activate': {
 		riskLevel: 'write',
 		description: 'Activate an application.',
 	},
+	'applications.connectionsDefault.activate': {
+		riskLevel: 'write',
+		description: 'Activate the default provisioning connection.',
+	},
+	'applications.connectionsDefault.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate the default provisioning connection.',
+	},
+	'applications.connectionsDefault.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the default provisioning connection.',
+	},
+	'applications.connectionsDefault.update': {
+		riskLevel: 'write',
+		description: 'Update the default provisioning connection.',
+	},
+	'applications.connectionsDefaultJwks.get': {
+		riskLevel: 'read',
+		description:
+			'Retrieve a JSON Web Key Set (JWKS) for the default provisioning connection.',
+	},
 	'applications.create': {
 		riskLevel: 'write',
 		description: 'Create an application.',
+	},
+	'applications.credentialsCsrs.generate': {
+		riskLevel: 'write',
+		description: 'Generate a certificate signing request.',
+	},
+	'applications.credentialsCsrs.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a certificate signing request.',
+	},
+	'applications.credentialsCsrs.list': {
+		riskLevel: 'read',
+		description: 'List all certificate signing requests.',
+	},
+	'applications.credentialsCsrs.publish': {
+		riskLevel: 'destructive',
+		description: 'Publish a certificate signing request.',
+	},
+	'applications.credentialsCsrs.revoke': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke a certificate signing request.',
+	},
+	'applications.credentialsJwks.activate': {
+		riskLevel: 'write',
+		description: 'Activate an OAuth 2.0 client JSON Web Key.',
+	},
+	'applications.credentialsJwks.create': {
+		riskLevel: 'write',
+		description:
+			'Add a JSON Web Key (POST /api/v1/apps/{appId}/credentials/jwks).',
+	},
+	'applications.credentialsJwks.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate an OAuth 2.0 client JSON Web Key.',
+	},
+	'applications.credentialsJwks.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an OAuth 2.0 client JSON Web Key.',
+	},
+	'applications.credentialsJwks.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an OAuth 2.0 client JSON Web Key.',
+	},
+	'applications.credentialsJwks.list': {
+		riskLevel: 'read',
+		description: 'List all the OAuth 2.0 client JSON Web Keys.',
+	},
+	'applications.credentialsKeys.clone': {
+		riskLevel: 'destructive',
+		description: 'Clone a key credential.',
+	},
+	'applications.credentialsKeys.generate': {
+		riskLevel: 'destructive',
+		description: 'Generate a key credential.',
+	},
+	'applications.credentialsKeys.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a key credential.',
+	},
+	'applications.credentialsKeys.list': {
+		riskLevel: 'read',
+		description: 'List all key credentials.',
+	},
+	'applications.credentialsSecrets.activate': {
+		riskLevel: 'destructive',
+		description: 'Activate an OAuth 2.0 client secret.',
+	},
+	'applications.credentialsSecrets.create': {
+		riskLevel: 'destructive',
+		description: 'Create an OAuth 2.0 client secret.',
+	},
+	'applications.credentialsSecrets.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate an OAuth 2.0 client secret.',
+	},
+	'applications.credentialsSecrets.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an OAuth 2.0 client secret.',
+	},
+	'applications.credentialsSecrets.reveal': {
+		riskLevel: 'destructive',
+		description: 'Retrieve an OAuth 2.0 client secret.',
+	},
+	'applications.credentialsSecrets.revealAll': {
+		riskLevel: 'destructive',
+		description: 'List all OAuth 2.0 client secrets.',
 	},
 	'applications.deactivate': {
 		riskLevel: 'destructive',
@@ -2988,359 +2803,510 @@ export const oktaEndpointMeta = {
 		irreversible: true,
 		description: 'Delete an application.',
 	},
+	'applications.features.get': {
+		riskLevel: 'read',
+		description:
+			'Retrieve a feature (GET /api/v1/apps/{appId}/features/{featureName}).',
+	},
+	'applications.features.list': {
+		riskLevel: 'read',
+		description: 'List all features (GET /api/v1/apps/{appId}/features).',
+	},
+	'applications.features.update': {
+		riskLevel: 'write',
+		description:
+			'Update a feature (PUT /api/v1/apps/{appId}/features/{featureName}).',
+	},
+	'applications.federatedClaims.create': {
+		riskLevel: 'write',
+		description: 'Create a federated claim.',
+	},
+	'applications.federatedClaims.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a federated claim.',
+	},
+	'applications.federatedClaims.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a federated claim.',
+	},
+	'applications.federatedClaims.list': {
+		riskLevel: 'read',
+		description: 'List all configured federated claims.',
+	},
+	'applications.federatedClaims.replace': {
+		riskLevel: 'write',
+		description: 'Replace a federated claim.',
+	},
 	'applications.get': {
 		riskLevel: 'read',
 		description: 'Retrieve an application.',
+	},
+	'applications.grants.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an app grant.',
+	},
+	'applications.grants.grant': {
+		riskLevel: 'write',
+		description: 'Grant consent to scope.',
+	},
+	'applications.grants.list': {
+		riskLevel: 'read',
+		description: 'List all app grants (GET /api/v1/apps/{appId}/grants).',
+	},
+	'applications.grants.revoke': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Revoke an app grant (DELETE /api/v1/apps/{appId}/grants/{grantId}).',
+	},
+	'applications.groupPushMappings.create': {
+		riskLevel: 'write',
+		description: 'Create a group push mapping.',
+	},
+	'applications.groupPushMappings.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a group push mapping.',
+	},
+	'applications.groupPushMappings.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a group push mapping.',
+	},
+	'applications.groupPushMappings.list': {
+		riskLevel: 'read',
+		description: 'List all group push mappings.',
+	},
+	'applications.groupPushMappings.update': {
+		riskLevel: 'write',
+		description: 'Update a group push mapping.',
+	},
+	'applications.groups.assign': {
+		riskLevel: 'write',
+		description: 'Assign an application group.',
+	},
+	'applications.groups.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an application group.',
+	},
+	'applications.groups.list': {
+		riskLevel: 'read',
+		description: 'List all application groups.',
+	},
+	'applications.groups.unassign': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign an application group.',
+	},
+	'applications.groups.update': {
+		riskLevel: 'write',
+		description: 'Update an application group.',
+	},
+	'applications.interclientAllowedApps.create': {
+		riskLevel: 'destructive',
+		description: 'Create an allowed app mapping for a target app.',
+	},
+	'applications.interclientAllowedApps.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an interclient trust mapping.',
+	},
+	'applications.interclientAllowedApps.list': {
+		riskLevel: 'read',
+		description: 'List all allowed apps for a target app.',
+	},
+	'applications.interclientTargetApps.list': {
+		riskLevel: 'read',
+		description: 'List all target apps for an allowed app.',
 	},
 	'applications.list': {
 		riskLevel: 'read',
 		description: 'List all applications.',
 	},
+	'applications.logo.upload': {
+		riskLevel: 'write',
+		description: 'Upload an application logo.',
+	},
+	'applications.oauth2Callback.verify': {
+		riskLevel: 'write',
+		description: 'Verify the provisioning connection.',
+	},
+	'applications.policies.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign an app sign-in policy.',
+	},
 	'applications.replace': {
 		riskLevel: 'write',
 		description: 'Replace an application.',
 	},
-	'associatedDomainCustomizations.getAllWellKnownURIs': {
+	'applications.ssoSamlMetadata.get': {
 		riskLevel: 'read',
-		description: 'Retrieve all the well-known URIs.',
+		description: 'Preview the application SAML metadata.',
 	},
-	'associatedDomainCustomizations.getAppleAppSiteAssociationWellKnownURI': {
+	'applications.tokens.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke all application tokens.',
+	},
+	'applications.tokens.get': {
 		riskLevel: 'read',
-		description:
-			'Retrieve the customized apple-app-site-association URI content.',
+		description: 'Retrieve an application token.',
 	},
-	'associatedDomainCustomizations.getAssetLinksWellKnownURI': {
+	'applications.tokens.list': {
 		riskLevel: 'read',
-		description: 'Retrieve the customized assetlinks.json URI content.',
+		description: 'List all application refresh tokens.',
 	},
-	'associatedDomainCustomizations.getBrandWellKnownURI': {
-		riskLevel: 'read',
-		description:
-			'Retrieve the customized content of the specified well-known URI.',
+	'applications.tokens.revoke': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke an application token.',
 	},
-	'associatedDomainCustomizations.getRootBrandWellKnownURI': {
-		riskLevel: 'read',
-		description: 'Retrieve the well-known URI of a specific brand.',
-	},
-	'associatedDomainCustomizations.getWebAuthnWellKnownURI': {
-		riskLevel: 'read',
-		description: 'Retrieve the customized webauthn URI content.',
-	},
-	'associatedDomainCustomizations.replace': {
+	'applications.users.assign': {
 		riskLevel: 'write',
-		description: 'Replace the customized well-known URI of the specific path.',
+		description: 'Assign an application user.',
 	},
-	'attackProtection.getAuthenticatorSettings': {
+	'applications.users.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an application user.',
+	},
+	'applications.users.list': {
+		riskLevel: 'read',
+		description: 'List all application users.',
+	},
+	'applications.users.unassign': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign an application user.',
+	},
+	'applications.users.update': {
+		riskLevel: 'write',
+		description: 'Update an application user.',
+	},
+	'authenticatorSettings.get': {
 		riskLevel: 'read',
 		description: 'Retrieve the authenticator settings.',
 	},
-	'attackProtection.getUserLockoutSettings': {
-		riskLevel: 'read',
-		description: 'Retrieve the user lockout settings.',
-	},
-	'attackProtection.replaceAuthenticatorSettings': {
+	'authenticatorSettings.replace': {
 		riskLevel: 'write',
 		description: 'Replace the authenticator settings.',
 	},
-	'attackProtection.replaceUserLockoutSettings': {
-		riskLevel: 'write',
-		description: 'Replace the user lockout settings.',
-	},
-	'authenticator.activateAuthenticator': {
-		riskLevel: 'write',
-		description: 'Activate an authenticator.',
-	},
-	'authenticator.activateAuthenticatorMethod': {
-		riskLevel: 'write',
-		description: 'Activate an authenticator method.',
-	},
-	'authenticator.createAuthenticator': {
-		riskLevel: 'write',
-		description: 'Create an authenticator.',
-	},
-	'authenticator.createCustomAAGUID': {
+	'authenticators.aaguids.create': {
 		riskLevel: 'write',
 		description: 'Create a custom AAGUID.',
 	},
-	'authenticator.deactivateAuthenticator': {
-		riskLevel: 'destructive',
-		description: 'Deactivate an authenticator.',
-	},
-	'authenticator.deactivateAuthenticatorMethod': {
-		riskLevel: 'destructive',
-		description: 'Deactivate an authenticator method.',
-	},
-	'authenticator.delete': {
+	'authenticators.aaguids.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a custom AAGUID.',
 	},
-	'authenticator.getAuthenticator': {
-		riskLevel: 'read',
-		description: 'Retrieve an authenticator.',
-	},
-	'authenticator.getAuthenticatorMethod': {
-		riskLevel: 'read',
-		description: 'Retrieve an authenticator method.',
-	},
-	'authenticator.getCustomAAGUID': {
+	'authenticators.aaguids.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a custom AAGUID.',
 	},
-	'authenticator.getWellKnownAppAuthenticatorConfiguration': {
-		riskLevel: 'read',
-		description: 'Retrieve the well-known app authenticator configuration.',
-	},
-	'authenticator.listAllCustomAAGUIDs': {
+	'authenticators.aaguids.list': {
 		riskLevel: 'read',
 		description: 'List all custom AAGUIDs.',
 	},
-	'authenticator.listAuthenticatorMethods': {
-		riskLevel: 'read',
-		description: 'List all methods of an authenticator.',
-	},
-	'authenticator.listAuthenticators': {
-		riskLevel: 'read',
-		description: 'List all authenticators.',
-	},
-	'authenticator.replaceAuthenticator': {
-		riskLevel: 'write',
-		description: 'Replace an authenticator.',
-	},
-	'authenticator.replaceAuthenticatorMethod': {
-		riskLevel: 'write',
-		description: 'Replace an authenticator method.',
-	},
-	'authenticator.replaceCustomAAGUID': {
+	'authenticators.aaguids.replace': {
 		riskLevel: 'write',
 		description: 'Replace a custom AAGUID.',
 	},
-	'authenticator.update': {
+	'authenticators.aaguids.update': {
 		riskLevel: 'write',
 		description: 'Update a custom AAGUID.',
 	},
-	'authenticator.verify': {
+	'authenticators.activate': {
+		riskLevel: 'write',
+		description: 'Activate an authenticator.',
+	},
+	'authenticators.create': {
+		riskLevel: 'write',
+		description: 'Create an authenticator.',
+	},
+	'authenticators.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate an authenticator.',
+	},
+	'authenticators.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an authenticator.',
+	},
+	'authenticators.list': {
+		riskLevel: 'read',
+		description: 'List all authenticators.',
+	},
+	'authenticators.methods.activate': {
+		riskLevel: 'write',
+		description: 'Activate an authenticator method.',
+	},
+	'authenticators.methods.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate an authenticator method.',
+	},
+	'authenticators.methods.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an authenticator method.',
+	},
+	'authenticators.methods.list': {
+		riskLevel: 'read',
+		description: 'List all methods of an authenticator.',
+	},
+	'authenticators.methods.replace': {
+		riskLevel: 'write',
+		description: 'Replace an authenticator method.',
+	},
+	'authenticators.methods.verifyRpIdDomain': {
 		riskLevel: 'write',
 		description: 'Verify a Relying Party ID domain.',
 	},
-	'authorizationServer.activate': {
+	'authenticators.replace': {
+		riskLevel: 'write',
+		description: 'Replace an authenticator.',
+	},
+	'authorizationServers.activate': {
 		riskLevel: 'write',
 		description: 'Activate an authorization server.',
 	},
-	'authorizationServer.create': {
-		riskLevel: 'write',
-		description: 'Create an authorization server.',
-	},
-	'authorizationServer.deactivate': {
-		riskLevel: 'destructive',
-		description: 'Deactivate an authorization server.',
-	},
-	'authorizationServer.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an authorization server.',
-	},
-	'authorizationServer.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an authorization server.',
-	},
-	'authorizationServer.list': {
-		riskLevel: 'read',
-		description: 'List all authorization servers.',
-	},
-	'authorizationServer.replace': {
-		riskLevel: 'write',
-		description: 'Replace an authorization server.',
-	},
-	'authorizationServerAssoc.create': {
+	'authorizationServers.associatedServers.create': {
 		riskLevel: 'write',
 		description: 'Create an associated authorization server.',
 	},
-	'authorizationServerAssoc.delete': {
+	'authorizationServers.associatedServers.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an associated authorization server.',
 	},
-	'authorizationServerAssoc.list': {
+	'authorizationServers.associatedServers.list': {
 		riskLevel: 'read',
 		description: 'List all associated authorization servers.',
 	},
-	'authorizationServerClaims.create': {
+	'authorizationServers.claims.create': {
 		riskLevel: 'destructive',
 		description: 'Create a custom token claim.',
 	},
-	'authorizationServerClaims.delete': {
+	'authorizationServers.claims.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a custom token claim.',
 	},
-	'authorizationServerClaims.get': {
+	'authorizationServers.claims.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a custom token claim.',
 	},
-	'authorizationServerClaims.list': {
+	'authorizationServers.claims.list': {
 		riskLevel: 'read',
 		description: 'List all custom token claims.',
 	},
-	'authorizationServerClaims.replace': {
+	'authorizationServers.claims.replace': {
 		riskLevel: 'destructive',
 		description: 'Replace a custom token claim.',
 	},
-	'authorizationServerClients.deleteAll': {
+	'authorizationServers.clients.list': {
+		riskLevel: 'read',
+		description: 'List all client resources for an authorization server.',
+	},
+	'authorizationServers.clientsTokens.deleteAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Revoke all refresh tokens for a client.',
 	},
-	'authorizationServerClients.get': {
+	'authorizationServers.clientsTokens.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a refresh token for a client.',
 	},
-	'authorizationServerClients.listOAuth2ClientsForAuthorizationServer': {
+	'authorizationServers.clientsTokens.list': {
 		riskLevel: 'read',
-		description: 'List all client resources for an authorization server.',
+		description: 'List all refresh tokens for a client.',
 	},
-	'authorizationServerClients.listRefreshTokensForAuthorizationServerAndClient':
-		{
-			riskLevel: 'read',
-			description: 'List all refresh tokens for a client.',
-		},
-	'authorizationServerClients.revoke': {
+	'authorizationServers.clientsTokens.revoke': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Revoke a refresh token for a client.',
 	},
-	'authorizationServerKeys.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an authorization server key.',
+	'authorizationServers.create': {
+		riskLevel: 'write',
+		description: 'Create an authorization server.',
 	},
-	'authorizationServerKeys.list': {
-		riskLevel: 'read',
-		description: 'List all credential keys.',
-	},
-	'authorizationServerKeys.rotate': {
+	'authorizationServers.credentialsKeyRotate.rotate': {
 		riskLevel: 'destructive',
 		description: 'Rotate all credential keys.',
 	},
-	'authorizationServerPolicies.activate': {
+	'authorizationServers.credentialsKeys.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an authorization server key.',
+	},
+	'authorizationServers.credentialsKeys.list': {
+		riskLevel: 'read',
+		description: 'List all credential keys.',
+	},
+	'authorizationServers.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate an authorization server.',
+	},
+	'authorizationServers.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an authorization server.',
+	},
+	'authorizationServers.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an authorization server.',
+	},
+	'authorizationServers.list': {
+		riskLevel: 'read',
+		description: 'List all authorization servers.',
+	},
+	'authorizationServers.policies.activate': {
 		riskLevel: 'destructive',
 		description:
 			'Activate a policy (POST /api/v1/authorizationServers/{authServerId}/policies/{policyId}/lifecycle/activate).',
 	},
-	'authorizationServerPolicies.create': {
+	'authorizationServers.policies.create': {
 		riskLevel: 'destructive',
 		description:
 			'Create a policy (POST /api/v1/authorizationServers/{authServerId}/policies).',
 	},
-	'authorizationServerPolicies.deactivate': {
+	'authorizationServers.policies.deactivate': {
 		riskLevel: 'destructive',
 		description:
 			'Deactivate a policy (POST /api/v1/authorizationServers/{authServerId}/policies/{policyId}/lifecycle/deactivate).',
 	},
-	'authorizationServerPolicies.delete': {
+	'authorizationServers.policies.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete a policy (DELETE /api/v1/authorizationServers/{authServerId}/policies/{policyId}).',
 	},
-	'authorizationServerPolicies.get': {
+	'authorizationServers.policies.get': {
 		riskLevel: 'read',
 		description:
 			'Retrieve a policy (GET /api/v1/authorizationServers/{authServerId}/policies/{policyId}).',
 	},
-	'authorizationServerPolicies.list': {
+	'authorizationServers.policies.list': {
 		riskLevel: 'read',
 		description:
 			'List all policies (GET /api/v1/authorizationServers/{authServerId}/policies).',
 	},
-	'authorizationServerPolicies.replace': {
+	'authorizationServers.policies.replace': {
 		riskLevel: 'destructive',
 		description:
 			'Replace a policy (PUT /api/v1/authorizationServers/{authServerId}/policies/{policyId}).',
 	},
-	'authorizationServerRules.activate': {
+	'authorizationServers.policiesRules.activate': {
 		riskLevel: 'destructive',
 		description: 'Activate a policy rule.',
 	},
-	'authorizationServerRules.create': {
+	'authorizationServers.policiesRules.create': {
 		riskLevel: 'destructive',
 		description: 'Create a policy rule.',
 	},
-	'authorizationServerRules.deactivate': {
+	'authorizationServers.policiesRules.deactivate': {
 		riskLevel: 'destructive',
 		description: 'Deactivate a policy rule.',
 	},
-	'authorizationServerRules.delete': {
+	'authorizationServers.policiesRules.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a policy rule.',
 	},
-	'authorizationServerRules.get': {
+	'authorizationServers.policiesRules.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a policy rule.',
 	},
-	'authorizationServerRules.list': {
+	'authorizationServers.policiesRules.list': {
 		riskLevel: 'read',
 		description: 'List all policy rules.',
 	},
-	'authorizationServerRules.replace': {
+	'authorizationServers.policiesRules.replace': {
 		riskLevel: 'destructive',
 		description: 'Replace a policy rule.',
 	},
-	'authorizationServerScopes.create': {
+	'authorizationServers.replace': {
+		riskLevel: 'write',
+		description: 'Replace an authorization server.',
+	},
+	'authorizationServers.resourceservercredentialsKeys.activate': {
+		riskLevel: 'write',
+		description: 'Activate a Custom Authorization Server Public JSON Web Key.',
+	},
+	'authorizationServers.resourceservercredentialsKeys.create': {
+		riskLevel: 'write',
+		description:
+			'Add a JSON Web Key (POST /api/v1/authorizationServers/{authServerId}/resourceservercredentials/keys).',
+	},
+	'authorizationServers.resourceservercredentialsKeys.deactivate': {
+		riskLevel: 'destructive',
+		description:
+			'Deactivate a Custom Authorization Server Public JSON Web Key.',
+	},
+	'authorizationServers.resourceservercredentialsKeys.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a Custom Authorization Server Public JSON Web Key.',
+	},
+	'authorizationServers.resourceservercredentialsKeys.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a Custom Authorization Server Public JSON Web Key.',
+	},
+	'authorizationServers.resourceservercredentialsKeys.list': {
+		riskLevel: 'read',
+		description: 'List all Custom Authorization Server Public JSON Web Keys.',
+	},
+	'authorizationServers.scopes.create': {
 		riskLevel: 'destructive',
 		description: 'Create a custom token scope.',
 	},
-	'authorizationServerScopes.delete': {
+	'authorizationServers.scopes.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a custom token scope.',
 	},
-	'authorizationServerScopes.get': {
+	'authorizationServers.scopes.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a custom token scope.',
 	},
-	'authorizationServerScopes.list': {
+	'authorizationServers.scopes.list': {
 		riskLevel: 'read',
 		description: 'List all custom token scopes.',
 	},
-	'authorizationServerScopes.replace': {
+	'authorizationServers.scopes.replace': {
 		riskLevel: 'destructive',
 		description: 'Replace a custom token scope.',
 	},
-	'behavior.activate': {
+	'behaviors.activate': {
 		riskLevel: 'write',
 		description: 'Activate a behavior detection rule.',
 	},
-	'behavior.create': {
+	'behaviors.create': {
 		riskLevel: 'write',
 		description: 'Create a behavior detection rule.',
 	},
-	'behavior.deactivate': {
+	'behaviors.deactivate': {
 		riskLevel: 'destructive',
 		description: 'Deactivate a behavior detection rule.',
 	},
-	'behavior.delete': {
+	'behaviors.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a behavior detection rule.',
 	},
-	'behavior.get': {
+	'behaviors.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a behavior detection rule.',
 	},
-	'behavior.list': {
+	'behaviors.list': {
 		riskLevel: 'read',
 		description: 'List all behavior detection rules.',
 	},
-	'behavior.replace': {
+	'behaviors.replace': {
 		riskLevel: 'write',
 		description: 'Replace a behavior detection rule.',
 	},
-	'botProtection.get': {
+	'botProtection.configuration.get': {
 		riskLevel: 'read',
 		description: 'Retrieve the bot protection configuration.',
 	},
-	'botProtection.update': {
+	'botProtection.configuration.update': {
 		riskLevel: 'write',
 		description: 'Update the bot protection configuration.',
 	},
@@ -3353,329 +3319,318 @@ export const oktaEndpointMeta = {
 		irreversible: true,
 		description: 'Delete a brand (DELETE /api/v1/brands/{brandId}).',
 	},
+	'brands.domains.list': {
+		riskLevel: 'read',
+		description: 'List all domains associated with a brand.',
+	},
 	'brands.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a brand (GET /api/v1/brands/{brandId}).',
 	},
-	'brands.listBrandDomains': {
-		riskLevel: 'read',
-		description: 'List all domains associated with a brand.',
-	},
-	'brands.listBrands': {
+	'brands.list': {
 		riskLevel: 'read',
 		description: 'List all brands (GET /api/v1/brands).',
+	},
+	'brands.pagesError.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the error page sub-resources.',
+	},
+	'brands.pagesErrorCustomized.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete the customized error page.',
+	},
+	'brands.pagesErrorCustomized.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the customized error page.',
+	},
+	'brands.pagesErrorCustomized.replace': {
+		riskLevel: 'write',
+		description: 'Replace the customized error page.',
+	},
+	'brands.pagesErrorDefault.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the default error page.',
+	},
+	'brands.pagesErrorPreview.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete the preview error page.',
+	},
+	'brands.pagesErrorPreview.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the preview error page preview.',
+	},
+	'brands.pagesErrorPreview.replace': {
+		riskLevel: 'write',
+		description: 'Replace the preview error page.',
+	},
+	'brands.pagesSignIn.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the sign-in page sub-resources.',
+	},
+	'brands.pagesSignInCustomized.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete the customized sign-in page.',
+	},
+	'brands.pagesSignInCustomized.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the customized sign-in page.',
+	},
+	'brands.pagesSignInCustomized.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace the customized sign-in page.',
+	},
+	'brands.pagesSignInDefault.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the default sign-in page.',
+	},
+	'brands.pagesSignInPreview.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete the preview sign-in page.',
+	},
+	'brands.pagesSignInPreview.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the preview sign-in page preview.',
+	},
+	'brands.pagesSignInPreview.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace the preview sign-in page.',
+	},
+	'brands.pagesSignInWidgetVersions.list': {
+		riskLevel: 'read',
+		description: 'List all Sign-In Widget versions.',
+	},
+	'brands.pagesSignOutCustomized.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the sign-out page settings.',
+	},
+	'brands.pagesSignOutCustomized.replace': {
+		riskLevel: 'write',
+		description: 'Replace the sign-out page settings.',
 	},
 	'brands.replace': {
 		riskLevel: 'destructive',
 		description: 'Replace a brand (PUT /api/v1/brands/{brandId}).',
 	},
-	'captcha.create': {
-		riskLevel: 'write',
-		description: 'Create a CAPTCHA instance.',
-	},
-	'captcha.deleteCaptchaInstance': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a CAPTCHA instance.',
-	},
-	'captcha.deleteOrgCaptchaSettings': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete the org-wide CAPTCHA settings.',
-	},
-	'captcha.getCaptchaInstance': {
+	'brands.templatesEmail.get': {
 		riskLevel: 'read',
-		description: 'Retrieve a CAPTCHA instance.',
+		description: 'Retrieve an email template.',
 	},
-	'captcha.getOrgCaptchaSettings': {
+	'brands.templatesEmail.list': {
 		riskLevel: 'read',
-		description: 'Retrieve the org-wide CAPTCHA settings.',
+		description: 'List all email templates.',
 	},
-	'captcha.list': {
-		riskLevel: 'read',
-		description: 'List all CAPTCHA instances.',
-	},
-	'captcha.replace': {
-		riskLevel: 'write',
-		description: 'Replace a CAPTCHA instance.',
-	},
-	'captcha.replaces': {
-		riskLevel: 'write',
-		description: 'Replace the org-wide CAPTCHA settings.',
-	},
-	'captcha.update': {
-		riskLevel: 'write',
-		description: 'Update a CAPTCHA instance.',
-	},
-	'customDomain.create': {
-		riskLevel: 'write',
-		description: 'Create a custom domain.',
-	},
-	'customDomain.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a custom domain.',
-	},
-	'customDomain.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a custom domain.',
-	},
-	'customDomain.list': {
-		riskLevel: 'read',
-		description: 'List all custom domains.',
-	},
-	'customDomain.replace': {
-		riskLevel: 'write',
-		description: "Replace a custom domain's brand.",
-	},
-	'customDomain.upsert': {
-		riskLevel: 'write',
-		description: "Upsert the custom domain's certificate.",
-	},
-	'customDomain.verify': {
-		riskLevel: 'write',
-		description: 'Verify a custom domain.',
-	},
-	'customPages.deleteCustomizedErrorPage': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete the customized error page.',
-	},
-	'customPages.deleteCustomizedSignInPage': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete the customized sign-in page.',
-	},
-	'customPages.deletePreviewErrorPage': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete the preview error page.',
-	},
-	'customPages.deletePreviewSignInPage': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete the preview sign-in page.',
-	},
-	'customPages.getCustomizedErrorPage': {
-		riskLevel: 'read',
-		description: 'Retrieve the customized error page.',
-	},
-	'customPages.getCustomizedSignInPage': {
-		riskLevel: 'read',
-		description: 'Retrieve the customized sign-in page.',
-	},
-	'customPages.getDefaultErrorPage': {
-		riskLevel: 'read',
-		description: 'Retrieve the default error page.',
-	},
-	'customPages.getDefaultSignInPage': {
-		riskLevel: 'read',
-		description: 'Retrieve the default sign-in page.',
-	},
-	'customPages.getErrorPage': {
-		riskLevel: 'read',
-		description: 'Retrieve the error page sub-resources.',
-	},
-	'customPages.getPreviewErrorPage': {
-		riskLevel: 'read',
-		description: 'Retrieve the preview error page preview.',
-	},
-	'customPages.getPreviewSignInPage': {
-		riskLevel: 'read',
-		description: 'Retrieve the preview sign-in page preview.',
-	},
-	'customPages.getSignInPage': {
-		riskLevel: 'read',
-		description: 'Retrieve the sign-in page sub-resources.',
-	},
-	'customPages.getSignOutPageSettings': {
-		riskLevel: 'read',
-		description: 'Retrieve the sign-out page settings.',
-	},
-	'customPages.list': {
-		riskLevel: 'read',
-		description: 'List all Sign-In Widget versions.',
-	},
-	'customPages.replaceCustomizedErrorPage': {
-		riskLevel: 'write',
-		description: 'Replace the customized error page.',
-	},
-	'customPages.replaceCustomizedSignInPage': {
-		riskLevel: 'destructive',
-		description: 'Replace the customized sign-in page.',
-	},
-	'customPages.replacePreviewErrorPage': {
-		riskLevel: 'write',
-		description: 'Replace the preview error page.',
-	},
-	'customPages.replacePreviewSignInPage': {
-		riskLevel: 'destructive',
-		description: 'Replace the preview sign-in page.',
-	},
-	'customPages.replaceSignOutPageSettings': {
-		riskLevel: 'write',
-		description: 'Replace the sign-out page settings.',
-	},
-	'customTelephonyProvider.activate': {
-		riskLevel: 'destructive',
-		description: 'Activate a custom telephony provider.',
-	},
-	'customTelephonyProvider.create': {
-		riskLevel: 'destructive',
-		description: 'Create a custom telephony provider.',
-	},
-	'customTelephonyProvider.deactivate': {
-		riskLevel: 'destructive',
-		description: 'Deactivate a custom telephony provider.',
-	},
-	'customTelephonyProvider.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a custom telephony provider.',
-	},
-	'customTelephonyProvider.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a custom telephony provider.',
-	},
-	'customTelephonyProvider.list': {
-		riskLevel: 'read',
-		description: 'List all custom telephony providers.',
-	},
-	'customTelephonyProvider.send': {
-		riskLevel: 'destructive',
-		description: 'Send a test message from a custom telephony provider.',
-	},
-	'customTelephonyProvider.set': {
-		riskLevel: 'destructive',
-		description:
-			'Set a custom telephony provider as a primary telephony provider.',
-	},
-	'customTelephonyProvider.update': {
-		riskLevel: 'destructive',
-		description: 'Update a custom telephony provider credential.',
-	},
-	'customTemplates.create': {
+	'brands.templatesEmailCustomizations.create': {
 		riskLevel: 'destructive',
 		description: 'Create an email customization.',
 	},
-	'customTemplates.delete': {
+	'brands.templatesEmailCustomizations.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an email customization.',
 	},
-	'customTemplates.deleteAll': {
+	'brands.templatesEmailCustomizations.deleteAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete all email customizations.',
 	},
-	'customTemplates.getCustomizationPreview': {
-		riskLevel: 'read',
-		description: 'Retrieve a preview of an email customization.',
-	},
-	'customTemplates.getEmailCustomization': {
+	'brands.templatesEmailCustomizations.get': {
 		riskLevel: 'read',
 		description: 'Retrieve an email customization.',
 	},
-	'customTemplates.getEmailDefaultContent': {
-		riskLevel: 'read',
-		description: 'Retrieve an email template default content.',
-	},
-	'customTemplates.getEmailDefaultPreview': {
-		riskLevel: 'read',
-		description: 'Retrieve a preview of the email template default content.',
-	},
-	'customTemplates.getEmailSettings': {
-		riskLevel: 'read',
-		description: 'Retrieve the email template settings.',
-	},
-	'customTemplates.getEmailTemplate': {
-		riskLevel: 'read',
-		description: 'Retrieve an email template.',
-	},
-	'customTemplates.listEmailCustomizations': {
+	'brands.templatesEmailCustomizations.list': {
 		riskLevel: 'read',
 		description: 'List all email customizations.',
 	},
-	'customTemplates.listEmailTemplates': {
-		riskLevel: 'read',
-		description: 'List all email templates.',
-	},
-	'customTemplates.replaceEmailCustomization': {
+	'brands.templatesEmailCustomizations.replace': {
 		riskLevel: 'destructive',
 		description: 'Replace an email customization.',
 	},
-	'customTemplates.replaceEmailSettings': {
+	'brands.templatesEmailCustomizationsPreview.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a preview of an email customization.',
+	},
+	'brands.templatesEmailDefaultContent.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an email template default content.',
+	},
+	'brands.templatesEmailDefaultContentPreview.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a preview of the email template default content.',
+	},
+	'brands.templatesEmailSettings.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the email template settings.',
+	},
+	'brands.templatesEmailSettings.replace': {
 		riskLevel: 'destructive',
 		description: 'Replace the email template settings.',
 	},
-	'customTemplates.send': {
+	'brands.templatesEmailTest.send': {
 		riskLevel: 'destructive',
 		description:
 			'Send a test email (POST /api/v1/brands/{brandId}/templates/email/{templateName}/test).',
 	},
-	'device.activate': {
-		riskLevel: 'write',
+	'brands.themes.get': {
+		riskLevel: 'read',
 		description:
-			'Activate a device (POST /api/v1/devices/{deviceId}/lifecycle/activate).',
+			'Retrieve a theme (GET /api/v1/brands/{brandId}/themes/{themeId}).',
 	},
-	'device.deactivate': {
+	'brands.themes.list': {
+		riskLevel: 'read',
+		description: 'List all themes (GET /api/v1/brands/{brandId}/themes).',
+	},
+	'brands.themes.replace': {
 		riskLevel: 'destructive',
 		description:
-			'Deactivate a device (POST /api/v1/devices/{deviceId}/lifecycle/deactivate).',
+			'Replace a theme (PUT /api/v1/brands/{brandId}/themes/{themeId}).',
 	},
-	'device.delete': {
+	'brands.themesBackgroundImage.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a device (DELETE /api/v1/devices/{deviceId}).',
+		description: 'Delete the background image.',
 	},
-	'device.getDevice': {
-		riskLevel: 'read',
-		description: 'Retrieve a device (GET /api/v1/devices/{deviceId}).',
+	'brands.themesBackgroundImage.upload': {
+		riskLevel: 'write',
+		description: 'Upload the background image.',
 	},
-	'device.getDeviceOSAccount': {
-		riskLevel: 'read',
-		description: 'Retrieve an OS account.',
-	},
-	'device.listDeviceOSAccounts': {
-		riskLevel: 'read',
-		description: 'List all OS accounts for a device.',
-	},
-	'device.listDeviceUsers': {
-		riskLevel: 'read',
-		description: 'List all users for a device.',
-	},
-	'device.listDevices': {
-		riskLevel: 'read',
-		description: 'List all devices (GET /api/v1/devices).',
-	},
-	'device.suspend': {
+	'brands.themesFavicon.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Suspend a Device (POST /api/v1/devices/{deviceId}/lifecycle/suspend).',
+			'Delete the favicon (DELETE /api/v1/brands/{brandId}/themes/{themeId}/favicon).',
 	},
-	'device.unsuspend': {
+	'brands.themesFavicon.upload': {
+		riskLevel: 'write',
+		description:
+			'Upload the favicon (POST /api/v1/brands/{brandId}/themes/{themeId}/favicon).',
+	},
+	'brands.themesLogo.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Unsuspend a Device (POST /api/v1/devices/{deviceId}/lifecycle/unsuspend).',
+			'Delete the logo (DELETE /api/v1/brands/{brandId}/themes/{themeId}/logo).',
 	},
-	'deviceAssurance.create': {
+	'brands.themesLogo.upload': {
+		riskLevel: 'write',
+		description:
+			'Upload the logo (POST /api/v1/brands/{brandId}/themes/{themeId}/logo).',
+	},
+	'brands.wellKnownUris.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the well-known URI of a specific brand.',
+	},
+	'brands.wellKnownUris.list': {
+		riskLevel: 'read',
+		description: 'Retrieve all the well-known URIs.',
+	},
+	'brands.wellKnownUrisCustomized.get': {
+		riskLevel: 'read',
+		description:
+			'Retrieve the customized content of the specified well-known URI.',
+	},
+	'brands.wellKnownUrisCustomized.replace': {
+		riskLevel: 'write',
+		description: 'Replace the customized well-known URI of the specific path.',
+	},
+	'captchas.create': {
+		riskLevel: 'write',
+		description: 'Create a CAPTCHA instance.',
+	},
+	'captchas.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a CAPTCHA instance.',
+	},
+	'captchas.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a CAPTCHA instance.',
+	},
+	'captchas.list': {
+		riskLevel: 'read',
+		description: 'List all CAPTCHA instances.',
+	},
+	'captchas.replace': {
+		riskLevel: 'write',
+		description: 'Replace a CAPTCHA instance.',
+	},
+	'captchas.update': {
+		riskLevel: 'write',
+		description: 'Update a CAPTCHA instance.',
+	},
+	'clients.roles.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign a client role.',
+	},
+	'clients.roles.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a client role.',
+	},
+	'clients.roles.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a client role.',
+	},
+	'clients.roles.list': {
+		riskLevel: 'read',
+		description: 'List all client role assignments.',
+	},
+	'clients.rolesTargetsCatalogApps.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign a client role app target.',
+	},
+	'clients.rolesTargetsCatalogApps.assignInstance': {
+		riskLevel: 'destructive',
+		description: 'Assign a client role app instance target.',
+	},
+	'clients.rolesTargetsCatalogApps.list': {
+		riskLevel: 'read',
+		description: 'List all client role app targets.',
+	},
+	'clients.rolesTargetsCatalogApps.remove': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a client role app target.',
+	},
+	'clients.rolesTargetsCatalogApps.removeInstance': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a client role app instance target.',
+	},
+	'clients.rolesTargetsGroups.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign a client role group target.',
+	},
+	'clients.rolesTargetsGroups.list': {
+		riskLevel: 'read',
+		description: 'List all client role group targets.',
+	},
+	'clients.rolesTargetsGroups.remove': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a client role group target.',
+	},
+	'deviceAssurances.create': {
 		riskLevel: 'destructive',
 		description: 'Create a device assurance policy.',
 	},
-	'deviceAssurance.delete': {
+	'deviceAssurances.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a device assurance policy.',
 	},
-	'deviceAssurance.get': {
+	'deviceAssurances.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a device assurance policy.',
 	},
-	'deviceAssurance.list': {
+	'deviceAssurances.list': {
 		riskLevel: 'read',
 		description: 'List all device assurance policies.',
 	},
-	'deviceAssurance.replace': {
+	'deviceAssurances.replace': {
 		riskLevel: 'destructive',
 		description: 'Replace a device assurance policy.',
 	},
@@ -3695,110 +3650,180 @@ export const oktaEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List all device integrations.',
 	},
-	'devicePostureCheck.create': {
+	'devicePostureChecks.create': {
 		riskLevel: 'write',
 		description: 'Create a device posture check.',
 	},
-	'devicePostureCheck.delete': {
+	'devicePostureChecks.default.list': {
+		riskLevel: 'read',
+		description: 'List all default device posture checks.',
+	},
+	'devicePostureChecks.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a device posture check.',
 	},
-	'devicePostureCheck.get': {
+	'devicePostureChecks.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a device posture check.',
 	},
-	'devicePostureCheck.listDefaultDevicePostureChecks': {
-		riskLevel: 'read',
-		description: 'List all default device posture checks.',
-	},
-	'devicePostureCheck.listDevicePostureChecks': {
+	'devicePostureChecks.list': {
 		riskLevel: 'read',
 		description: 'List all device posture checks.',
 	},
-	'devicePostureCheck.replace': {
+	'devicePostureChecks.replace': {
 		riskLevel: 'write',
 		description: 'Replace a device posture check.',
 	},
-	'directoriesIntegration.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the results of an AD group query.',
-	},
-	'directoriesIntegration.submit': {
+	'devices.activate': {
 		riskLevel: 'write',
-		description: 'Submit a query for AD Group.',
+		description:
+			'Activate a device (POST /api/v1/devices/{deviceId}/lifecycle/activate).',
 	},
-	'directoriesIntegration.update': {
+	'devices.deactivate': {
+		riskLevel: 'destructive',
+		description:
+			'Deactivate a device (POST /api/v1/devices/{deviceId}/lifecycle/deactivate).',
+	},
+	'devices.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a device (DELETE /api/v1/devices/{deviceId}).',
+	},
+	'devices.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a device (GET /api/v1/devices/{deviceId}).',
+	},
+	'devices.list': {
+		riskLevel: 'read',
+		description: 'List all devices (GET /api/v1/devices).',
+	},
+	'devices.osAccounts.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an OS account.',
+	},
+	'devices.osAccounts.list': {
+		riskLevel: 'read',
+		description: 'List all OS accounts for a device.',
+	},
+	'devices.suspend': {
+		riskLevel: 'destructive',
+		description:
+			'Suspend a Device (POST /api/v1/devices/{deviceId}/lifecycle/suspend).',
+	},
+	'devices.unsuspend': {
+		riskLevel: 'destructive',
+		description:
+			'Unsuspend a Device (POST /api/v1/devices/{deviceId}/lifecycle/unsuspend).',
+	},
+	'devices.users.list': {
+		riskLevel: 'read',
+		description: 'List all users for a device.',
+	},
+	'directories.groupsModify.update': {
 		riskLevel: 'write',
 		description: 'Update an external directory group membership.',
 	},
-	'disasterRecovery.getDRStatus': {
+	'directories.groupsQuery.get': {
 		riskLevel: 'read',
-		description: 'Retrieve the disaster recovery status for all domains.',
+		description: 'Retrieve the results of an AD group query.',
 	},
-	'disasterRecovery.getDRStatusForDomain': {
-		riskLevel: 'read',
-		description: 'Retrieve the disaster recovery status for a domain.',
+	'directories.groupsQuery.submit': {
+		riskLevel: 'write',
+		description: 'Submit a query for AD Group.',
 	},
-	'disasterRecovery.startOrgFailback': {
+	'disasterRecovery.startFailback': {
 		riskLevel: 'write',
 		description: 'Start the failback of your org.',
 	},
-	'disasterRecovery.startOrgFailover': {
+	'disasterRecovery.startFailover': {
 		riskLevel: 'write',
 		description: 'Start the failover of your org.',
 	},
-	'emailCustomization.bulk': {
-		riskLevel: 'destructive',
-		description: 'Remove bounced emails.',
+	'disasterRecovery.status.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the disaster recovery status for all domains.',
 	},
-	'emailDomain.create': {
+	'disasterRecovery.status.getByDomain': {
+		riskLevel: 'read',
+		description: 'Retrieve the disaster recovery status for a domain.',
+	},
+	'domains.certificate.upsert': {
+		riskLevel: 'write',
+		description: "Upsert the custom domain's certificate.",
+	},
+	'domains.create': {
+		riskLevel: 'write',
+		description: 'Create a custom domain.',
+	},
+	'domains.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a custom domain.',
+	},
+	'domains.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a custom domain.',
+	},
+	'domains.list': {
+		riskLevel: 'read',
+		description: 'List all custom domains.',
+	},
+	'domains.replace': {
+		riskLevel: 'write',
+		description: "Replace a custom domain's brand.",
+	},
+	'domains.verify': {
+		riskLevel: 'write',
+		description: 'Verify a custom domain.',
+	},
+	'emailDomains.create': {
 		riskLevel: 'destructive',
 		description: 'Create an email domain.',
 	},
-	'emailDomain.delete': {
+	'emailDomains.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an email domain.',
 	},
-	'emailDomain.get': {
+	'emailDomains.get': {
 		riskLevel: 'read',
 		description: 'Retrieve an email domain.',
 	},
-	'emailDomain.list': {
+	'emailDomains.list': {
 		riskLevel: 'read',
 		description: 'List all email domains.',
 	},
-	'emailDomain.replace': {
+	'emailDomains.replace': {
 		riskLevel: 'destructive',
 		description: 'Replace an email domain.',
 	},
-	'emailDomain.verify': {
+	'emailDomains.verify': {
 		riskLevel: 'destructive',
 		description: 'Verify an email domain.',
 	},
-	'emailServer.create': {
+	'emailServers.create': {
 		riskLevel: 'destructive',
 		description: 'Create a custom SMTP server.',
 	},
-	'emailServer.delete': {
+	'emailServers.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an SMTP server configuration.',
 	},
-	'emailServer.get': {
+	'emailServers.get': {
 		riskLevel: 'read',
 		description: 'Retrieve an SMTP server configuration.',
 	},
-	'emailServer.list': {
+	'emailServers.list': {
 		riskLevel: 'read',
 		description: 'List all enrolled SMTP servers.',
 	},
-	'emailServer.test': {
+	'emailServers.test': {
 		riskLevel: 'destructive',
 		description: 'Test an SMTP server configuration.',
 	},
-	'emailServer.update': {
+	'emailServers.update': {
 		riskLevel: 'destructive',
 		description: 'Update an SMTP server configuration.',
 	},
@@ -3835,139 +3860,42 @@ export const oktaEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Verify an event hook.',
 	},
-	'feature.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a feature (GET /api/v1/features/{featureId}).',
-	},
-	'feature.listFeatureDependencies': {
+	'features.dependencies.list': {
 		riskLevel: 'read',
 		description: 'List all dependencies.',
 	},
-	'feature.listFeatureDependents': {
+	'features.dependents.list': {
 		riskLevel: 'read',
 		description:
 			'List all dependents (GET /api/v1/features/{featureId}/dependents).',
 	},
-	'feature.listFeatures': {
+	'features.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a feature (GET /api/v1/features/{featureId}).',
+	},
+	'features.list': {
 		riskLevel: 'read',
 		description: 'List all features (GET /api/v1/features).',
 	},
-	'feature.update': {
+	'features.update': {
 		riskLevel: 'write',
 		description: 'Update a feature lifecycle.',
 	},
-	'governanceBundle.create': {
-		riskLevel: 'write',
-		description: 'Create a governance bundle.',
-	},
-	'governanceBundle.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a governance bundle.',
-	},
-	'governanceBundle.getGovernanceBundle': {
+	'firstPartyAppSettings.get': {
 		riskLevel: 'read',
-		description: 'Retrieve a governance bundle.',
+		description: 'Retrieve the Okta application settings.',
 	},
-	'governanceBundle.getOptInStatus': {
-		riskLevel: 'read',
-		description: 'Retrieve the Admin Console opt-in status.',
-	},
-	'governanceBundle.listBundleEntitlementValues': {
-		riskLevel: 'read',
-		description: 'List all values for a governance bundle entitlement.',
-	},
-	'governanceBundle.listBundleEntitlements': {
-		riskLevel: 'read',
-		description: 'List all entitlements for a governance bundle.',
-	},
-	'governanceBundle.listGovernanceBundles': {
-		riskLevel: 'read',
-		description: 'List all governance bundles.',
-	},
-	'governanceBundle.optIn': {
+	'firstPartyAppSettings.replace': {
 		riskLevel: 'write',
-		description: 'Opt in the Admin Console to entitlement management.',
+		description: 'Replace the Okta application settings.',
 	},
-	'governanceBundle.optOut': {
-		riskLevel: 'write',
-		description: 'Opt out the Admin Console from entitlement management.',
-	},
-	'governanceBundle.replace': {
-		riskLevel: 'write',
-		description: 'Replace a governance bundle.',
-	},
-	'groupOwner.assign': {
-		riskLevel: 'write',
-		description: 'Assign a group owner.',
-	},
-	'groupOwner.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a group owner.',
-	},
-	'groupOwner.list': {
+	'groups.apps.list': {
 		riskLevel: 'read',
-		description: 'List all group owners.',
+		description: 'List all assigned apps.',
 	},
-	'groupPushMapping.create': {
-		riskLevel: 'write',
-		description: 'Create a group push mapping.',
-	},
-	'groupPushMapping.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a group push mapping.',
-	},
-	'groupPushMapping.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a group push mapping.',
-	},
-	'groupPushMapping.list': {
-		riskLevel: 'read',
-		description: 'List all group push mappings.',
-	},
-	'groupPushMapping.update': {
-		riskLevel: 'write',
-		description: 'Update a group push mapping.',
-	},
-	'groupRule.activate': {
-		riskLevel: 'write',
-		description: 'Activate a group rule.',
-	},
-	'groupRule.create': {
-		riskLevel: 'write',
-		description: 'Create a group rule (POST /api/v1/groups/rules).',
-	},
-	'groupRule.deactivate': {
-		riskLevel: 'destructive',
-		description: 'Deactivate a group rule.',
-	},
-	'groupRule.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete a group rule (DELETE /api/v1/groups/rules/{groupRuleId}).',
-	},
-	'groupRule.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a group rule.',
-	},
-	'groupRule.list': {
-		riskLevel: 'read',
-		description: 'List all group rules.',
-	},
-	'groupRule.replace': {
-		riskLevel: 'write',
-		description: 'Replace a group rule.',
-	},
-	'groups.add': {
+	'groups.create': {
 		riskLevel: 'write',
 		description: 'Add a group (POST /api/v1/groups).',
-	},
-	'groups.assign': {
-		riskLevel: 'write',
-		description: 'Assign a user to a group.',
 	},
 	'groups.delete': {
 		riskLevel: 'destructive',
@@ -3982,256 +3910,514 @@ export const oktaEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List all groups (GET /api/v1/groups).',
 	},
-	'groups.listAssignedApplicationsForGroup': {
-		riskLevel: 'read',
-		description: 'List all assigned apps.',
+	'groups.owners.assign': {
+		riskLevel: 'write',
+		description: 'Assign a group owner.',
 	},
-	'groups.listGroupUsers': {
+	'groups.owners.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a group owner.',
+	},
+	'groups.owners.list': {
 		riskLevel: 'read',
-		description: 'List all member users.',
+		description: 'List all group owners.',
 	},
 	'groups.replace': {
 		riskLevel: 'write',
 		description: 'Replace a group (PUT /api/v1/groups/{groupId}).',
 	},
-	'groups.unassign': {
+	'groups.roles.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign a role to a group.',
+	},
+	'groups.roles.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a group role assignment.',
+	},
+	'groups.roles.list': {
+		riskLevel: 'read',
+		description: 'List all group role assignments.',
+	},
+	'groups.roles.unassign': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a group role.',
+	},
+	'groups.rolesTargetsCatalogApps.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign a group role app target.',
+	},
+	'groups.rolesTargetsCatalogApps.assignInstance': {
+		riskLevel: 'destructive',
+		description: 'Assign a group role app instance target.',
+	},
+	'groups.rolesTargetsCatalogApps.list': {
+		riskLevel: 'read',
+		description: 'List all group role app targets.',
+	},
+	'groups.rolesTargetsCatalogApps.unassign': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a group role app target.',
+	},
+	'groups.rolesTargetsCatalogApps.unassignInstance': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a group role app instance target.',
+	},
+	'groups.rolesTargetsGroups.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign a group role group target.',
+	},
+	'groups.rolesTargetsGroups.list': {
+		riskLevel: 'read',
+		description: 'List all group role group targets.',
+	},
+	'groups.rolesTargetsGroups.unassign': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a group role group target.',
+	},
+	'groups.rules.activate': {
+		riskLevel: 'write',
+		description: 'Activate a group rule.',
+	},
+	'groups.rules.create': {
+		riskLevel: 'write',
+		description: 'Create a group rule (POST /api/v1/groups/rules).',
+	},
+	'groups.rules.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate a group rule.',
+	},
+	'groups.rules.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete a group rule (DELETE /api/v1/groups/rules/{groupRuleId}).',
+	},
+	'groups.rules.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a group rule.',
+	},
+	'groups.rules.list': {
+		riskLevel: 'read',
+		description: 'List all group rules.',
+	},
+	'groups.rules.replace': {
+		riskLevel: 'write',
+		description: 'Replace a group rule.',
+	},
+	'groups.users.assign': {
+		riskLevel: 'write',
+		description: 'Assign a user to a group.',
+	},
+	'groups.users.list': {
+		riskLevel: 'read',
+		description: 'List all member users.',
+	},
+	'groups.users.unassign': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Unassign a user from a group.',
 	},
-	'hookKey.create': {
+	'hookKeys.create': {
 		riskLevel: 'write',
 		description: 'Create a key (POST /api/v1/hook-keys).',
 	},
-	'hookKey.delete': {
+	'hookKeys.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a key (DELETE /api/v1/hook-keys/{id}).',
 	},
-	'hookKey.getHookKey': {
+	'hookKeys.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a key by ID.',
 	},
-	'hookKey.getPublicKey': {
-		riskLevel: 'read',
-		description: 'Retrieve a public key.',
-	},
-	'hookKey.list': {
+	'hookKeys.list': {
 		riskLevel: 'read',
 		description: 'List all keys (GET /api/v1/hook-keys).',
 	},
-	'hookKey.replace': {
+	'hookKeys.public.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a public key.',
+	},
+	'hookKeys.replace': {
 		riskLevel: 'write',
 		description: 'Replace a key (PUT /api/v1/hook-keys/{id}).',
 	},
-	'identityProvider.activate': {
+	'iam.assigneesUsers.list': {
+		riskLevel: 'read',
+		description: 'List all users with role assignments.',
+	},
+	'iam.governance.optIn': {
+		riskLevel: 'write',
+		description: 'Opt in the Admin Console to entitlement management.',
+	},
+	'iam.governance.optOut': {
+		riskLevel: 'write',
+		description: 'Opt out the Admin Console from entitlement management.',
+	},
+	'iam.governanceBundles.create': {
+		riskLevel: 'write',
+		description: 'Create a governance bundle.',
+	},
+	'iam.governanceBundles.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a governance bundle.',
+	},
+	'iam.governanceBundles.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a governance bundle.',
+	},
+	'iam.governanceBundles.list': {
+		riskLevel: 'read',
+		description: 'List all governance bundles.',
+	},
+	'iam.governanceBundles.replace': {
+		riskLevel: 'write',
+		description: 'Replace a governance bundle.',
+	},
+	'iam.governanceBundlesEntitlements.list': {
+		riskLevel: 'read',
+		description: 'List all entitlements for a governance bundle.',
+	},
+	'iam.governanceBundlesEntitlementsValues.list': {
+		riskLevel: 'read',
+		description: 'List all values for a governance bundle entitlement.',
+	},
+	'iam.governanceOptIn.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the Admin Console opt-in status.',
+	},
+	'iam.resourceSets.create': {
+		riskLevel: 'write',
+		description: 'Create a resource set.',
+	},
+	'iam.resourceSets.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a resource set.',
+	},
+	'iam.resourceSets.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a resource set.',
+	},
+	'iam.resourceSets.list': {
+		riskLevel: 'read',
+		description: 'List all resource sets.',
+	},
+	'iam.resourceSets.replace': {
+		riskLevel: 'write',
+		description: 'Replace a resource set.',
+	},
+	'iam.resourceSetsBindings.create': {
+		riskLevel: 'destructive',
+		description: 'Create a role resource set binding.',
+	},
+	'iam.resourceSetsBindings.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a role resource set binding.',
+	},
+	'iam.resourceSetsBindings.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a role resource set binding.',
+	},
+	'iam.resourceSetsBindings.list': {
+		riskLevel: 'read',
+		description: 'List all role resource set bindings.',
+	},
+	'iam.resourceSetsBindingsMembers.create': {
+		riskLevel: 'destructive',
+		description: 'Add more role resource set binding members.',
+	},
+	'iam.resourceSetsBindingsMembers.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a role resource set binding member.',
+	},
+	'iam.resourceSetsBindingsMembers.list': {
+		riskLevel: 'read',
+		description: 'List all role resource set binding members.',
+	},
+	'iam.resourceSetsBindingsMembers.unassign': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a role resource set binding member.',
+	},
+	'iam.resourceSetsResources.addMany': {
+		riskLevel: 'write',
+		description: 'Add more resources to a resource set.',
+	},
+	'iam.resourceSetsResources.create': {
+		riskLevel: 'write',
+		description: 'Add a resource set resource with conditions.',
+	},
+	'iam.resourceSetsResources.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a resource set resource.',
+	},
+	'iam.resourceSetsResources.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a resource set resource.',
+	},
+	'iam.resourceSetsResources.list': {
+		riskLevel: 'read',
+		description: 'List all resource set resources.',
+	},
+	'iam.resourceSetsResources.replace': {
+		riskLevel: 'write',
+		description: 'Replace the resource set resource conditions.',
+	},
+	'iam.roles.create': {
+		riskLevel: 'destructive',
+		description: 'Create a custom role.',
+	},
+	'iam.roles.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a custom role.',
+	},
+	'iam.roles.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a role (GET /api/v1/iam/roles/{roleIdOrLabel}).',
+	},
+	'iam.roles.list': {
+		riskLevel: 'read',
+		description: 'List all custom roles.',
+	},
+	'iam.roles.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace a custom role.',
+	},
+	'iam.rolesPermissions.create': {
+		riskLevel: 'destructive',
+		description: 'Create a custom role permission.',
+	},
+	'iam.rolesPermissions.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a custom role permission.',
+	},
+	'iam.rolesPermissions.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a custom role permission.',
+	},
+	'iam.rolesPermissions.list': {
+		riskLevel: 'read',
+		description: 'List all custom role permissions.',
+	},
+	'iam.rolesPermissions.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace a custom role permission.',
+	},
+	'identityProviders.activate': {
 		riskLevel: 'write',
 		description:
 			'Activate an IdP (POST /api/v1/idps/{idpId}/lifecycle/activate).',
 	},
-	'identityProvider.create': {
+	'identityProviders.create': {
 		riskLevel: 'destructive',
 		description: 'Create an IdP (POST /api/v1/idps).',
 	},
-	'identityProvider.deactivate': {
-		riskLevel: 'destructive',
-		description:
-			'Deactivate an IdP (POST /api/v1/idps/{idpId}/lifecycle/deactivate).',
-	},
-	'identityProvider.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an IdP (DELETE /api/v1/idps/{idpId}).',
-	},
-	'identityProvider.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an IdP (GET /api/v1/idps/{idpId}).',
-	},
-	'identityProvider.list': {
-		riskLevel: 'read',
-		description: 'List all IdPs (GET /api/v1/idps).',
-	},
-	'identityProvider.replace': {
-		riskLevel: 'destructive',
-		description: 'Replace an IdP (PUT /api/v1/idps/{idpId}).',
-	},
-	'identityProviderKeys.create': {
-		riskLevel: 'destructive',
-		description: 'Create an IdP key credential.',
-	},
-	'identityProviderKeys.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an IdP key credential.',
-	},
-	'identityProviderKeys.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an IdP key credential.',
-	},
-	'identityProviderKeys.list': {
-		riskLevel: 'read',
-		description: 'List all IdP key credentials.',
-	},
-	'identityProviderKeys.replace': {
-		riskLevel: 'destructive',
-		description: 'Replace an IdP key credential.',
-	},
-	'identityProviderSigningKeys.clone': {
-		riskLevel: 'destructive',
-		description: 'Clone a signing key credential for IdP.',
-	},
-	'identityProviderSigningKeys.generateCsrForIdentityProvider': {
+	'identityProviders.credentialsCsrs.generate': {
 		riskLevel: 'write',
 		description: 'Generate a certificate signing request.',
 	},
-	'identityProviderSigningKeys.generateIdentityProviderSigningKey': {
-		riskLevel: 'destructive',
-		description: 'Generate a new signing key credential for IdP.',
-	},
-	'identityProviderSigningKeys.getCsrForIdentityProvider': {
+	'identityProviders.credentialsCsrs.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a certificate signing request.',
 	},
-	'identityProviderSigningKeys.getIdentityProviderSigningKey': {
-		riskLevel: 'read',
-		description: 'Retrieve a signing key credential for IdP.',
-	},
-	'identityProviderSigningKeys.listActiveIdentityProviderSigningKey': {
-		riskLevel: 'read',
-		description: 'List the active signing key credential for IdP.',
-	},
-	'identityProviderSigningKeys.listCsrsForIdentityProvider': {
+	'identityProviders.credentialsCsrs.list': {
 		riskLevel: 'read',
 		description: 'List all certificate signing requests.',
 	},
-	'identityProviderSigningKeys.listIdentityProviderSigningKeys': {
-		riskLevel: 'read',
-		description: 'List all signing key credentials for IdP.',
-	},
-	'identityProviderSigningKeys.publish': {
+	'identityProviders.credentialsCsrs.publish': {
 		riskLevel: 'destructive',
 		description: 'Publish a certificate signing request.',
 	},
-	'identityProviderSigningKeys.revoke': {
+	'identityProviders.credentialsCsrs.revoke': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Revoke a certificate signing request.',
 	},
-	'identityProviderUsers.get': {
+	'identityProviders.credentialsKeys.clone': {
+		riskLevel: 'destructive',
+		description: 'Clone a signing key credential for IdP.',
+	},
+	'identityProviders.credentialsKeys.create': {
+		riskLevel: 'destructive',
+		description: 'Create an IdP key credential.',
+	},
+	'identityProviders.credentialsKeys.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an IdP key credential.',
+	},
+	'identityProviders.credentialsKeys.generate': {
+		riskLevel: 'destructive',
+		description: 'Generate a new signing key credential for IdP.',
+	},
+	'identityProviders.credentialsKeys.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a signing key credential for IdP.',
+	},
+	'identityProviders.credentialsKeys.list': {
+		riskLevel: 'read',
+		description: 'List all signing key credentials for IdP.',
+	},
+	'identityProviders.credentialsKeys.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace an IdP key credential.',
+	},
+	'identityProviders.credentialsKeysActive.list': {
+		riskLevel: 'read',
+		description: 'List the active signing key credential for IdP.',
+	},
+	'identityProviders.deactivate': {
+		riskLevel: 'destructive',
+		description:
+			'Deactivate an IdP (POST /api/v1/idps/{idpId}/lifecycle/deactivate).',
+	},
+	'identityProviders.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an IdP (DELETE /api/v1/idps/{idpId}).',
+	},
+	'identityProviders.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an IdP (GET /api/v1/idps/{idpId}).',
+	},
+	'identityProviders.list': {
+		riskLevel: 'read',
+		description: 'List all IdPs (GET /api/v1/idps).',
+	},
+	'identityProviders.orgCredentialKeys.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an IdP key credential.',
+	},
+	'identityProviders.orgCredentialKeys.list': {
+		riskLevel: 'read',
+		description: 'List all IdP key credentials.',
+	},
+	'identityProviders.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace an IdP (PUT /api/v1/idps/{idpId}).',
+	},
+	'identityProviders.users.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a user for IdP.',
 	},
-	'identityProviderUsers.link': {
+	'identityProviders.users.link': {
 		riskLevel: 'write',
 		description:
 			'Link a user to IdP (POST /api/v1/idps/{idpId}/users/{userId}).',
 	},
-	'identityProviderUsers.listIdentityProviderApplicationUsers': {
+	'identityProviders.users.list': {
 		riskLevel: 'read',
 		description: 'List all users for IdP.',
 	},
-	'identityProviderUsers.listSocialAuthTokens': {
-		riskLevel: 'read',
-		description: 'List all tokens from OIDC IdP.',
-	},
-	'identityProviderUsers.listUserIdentityProviders': {
-		riskLevel: 'read',
-		description: 'List all IdPs for user.',
-	},
-	'identityProviderUsers.unlink': {
+	'identityProviders.users.unlink': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Unlink a user from IdP.',
 	},
-	'identitySource.createIdentitySourceGroups': {
+	'identityProviders.usersCredentialsTokens.revealAll': {
+		riskLevel: 'destructive',
+		description: 'List all tokens from OIDC IdP.',
+	},
+	'identitySources.groups.create': {
 		riskLevel: 'write',
 		description: 'Create an identity source group.',
 	},
-	'identitySource.createIdentitySourceGroupsMemberships': {
-		riskLevel: 'write',
-		description: 'Create the memberships for the given identity source group.',
-	},
-	'identitySource.createIdentitySourceSession': {
-		riskLevel: 'destructive',
-		description: 'Create an identity source session.',
-	},
-	'identitySource.createIdentitySourceUser': {
-		riskLevel: 'write',
-		description: 'Create an identity source user.',
-	},
-	'identitySource.deleteIdentitySourceGroup': {
+	'identitySources.groups.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an identity source group.',
 	},
-	'identitySource.deleteIdentitySourceGroupMemberships': {
+	'identitySources.groups.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an identity source group.',
+	},
+	'identitySources.groups.update': {
+		riskLevel: 'write',
+		description: 'Update an identity source group.',
+	},
+	'identitySources.groupsMembership.create': {
+		riskLevel: 'write',
+		description: 'Create the memberships for the given identity source group.',
+	},
+	'identitySources.groupsMembership.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete the memberships for the specified identity source group.',
 	},
-	'identitySource.deleteIdentitySourceUser': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an identity source user.',
-	},
-	'identitySource.getIdentitySourceGroup': {
-		riskLevel: 'read',
-		description: 'Retrieve an identity source group.',
-	},
-	'identitySource.getIdentitySourceGroupMemberships': {
+	'identitySources.groupsMembership.get': {
 		riskLevel: 'read',
 		description:
 			'Retrieve the memberships for the given identity source group.',
 	},
-	'identitySource.getIdentitySourceSession': {
+	'identitySources.sessions.create': {
+		riskLevel: 'destructive',
+		description: 'Create an identity source session.',
+	},
+	'identitySources.sessions.get': {
 		riskLevel: 'read',
 		description: 'Retrieve an identity source session.',
 	},
-	'identitySource.getIdentitySourceUser': {
-		riskLevel: 'read',
-		description: 'Retrieve an identity source user.',
-	},
-	'identitySource.replace': {
-		riskLevel: 'write',
-		description: 'Replace an existing identity source user.',
-	},
-	'identitySource.start': {
+	'identitySources.sessions.startImport': {
 		riskLevel: 'write',
 		description: 'Start the import from the identity source.',
 	},
-	'identitySource.updateIdentitySourceGroups': {
-		riskLevel: 'write',
-		description: 'Update an identity source group.',
-	},
-	'identitySource.updateIdentitySourceUsers': {
-		riskLevel: 'write',
-		description: 'Update an identity source user.',
-	},
-	'identitySource.uploadIdentitySourceDataForDelete': {
+	'identitySources.sessionsBulkDelete.upload': {
 		riskLevel: 'destructive',
 		description: 'Upload the data to be deleted in Okta.',
 	},
-	'identitySource.uploadIdentitySourceDataForUpsert': {
-		riskLevel: 'write',
-		description: 'Upload the data to be upserted in Okta.',
-	},
-	'identitySource.uploadIdentitySourceGroupMembershipsForDelete': {
+	'identitySources.sessionsBulkGroupMembershipsDelete.upload': {
 		riskLevel: 'destructive',
 		description: 'Upload the group memberships to be deleted in Okta.',
 	},
-	'identitySource.uploadIdentitySourceGroupMembershipsForUpsert': {
+	'identitySources.sessionsBulkGroupMembershipsUpsert.upload': {
 		riskLevel: 'write',
 		description: 'Upload the group memberships to be upserted in Okta.',
 	},
-	'identitySource.uploadIdentitySourceGroupsDataForDelete': {
+	'identitySources.sessionsBulkGroupsDelete.upload': {
 		riskLevel: 'destructive',
 		description: 'Upload the group external IDs to be deleted in Okta.',
 	},
-	'identitySource.uploadIdentitySourceGroupsForUpsert': {
+	'identitySources.sessionsBulkGroupsUpsert.upload': {
 		riskLevel: 'write',
 		description:
 			'Upload the group profiles without memberships to be upserted in Okta.',
+	},
+	'identitySources.sessionsBulkUpsert.upload': {
+		riskLevel: 'write',
+		description: 'Upload the data to be upserted in Okta.',
+	},
+	'identitySources.users.create': {
+		riskLevel: 'write',
+		description: 'Create an identity source user.',
+	},
+	'identitySources.users.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an identity source user.',
+	},
+	'identitySources.users.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an identity source user.',
+	},
+	'identitySources.users.replace': {
+		riskLevel: 'write',
+		description: 'Replace an existing identity source user.',
+	},
+	'identitySources.users.update': {
+		riskLevel: 'write',
+		description: 'Update an identity source user.',
 	},
 	'inlineHooks.activate': {
 		riskLevel: 'write',
@@ -4270,1382 +4456,1154 @@ export const oktaEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update an inline hook.',
 	},
-	'linkedObject.create': {
-		riskLevel: 'write',
-		description: 'Create a linked object definition.',
-	},
-	'linkedObject.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a linked object definition.',
-	},
-	'linkedObject.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a linked object definition.',
-	},
-	'linkedObject.list': {
-		riskLevel: 'read',
-		description: 'List all linked object definitions.',
-	},
-	'logStream.activate': {
+	'logStreams.activate': {
 		riskLevel: 'write',
 		description: 'Activate a log stream.',
 	},
-	'logStream.create': {
+	'logStreams.create': {
 		riskLevel: 'write',
 		description: 'Create a log stream (POST /api/v1/logStreams).',
 	},
-	'logStream.deactivate': {
+	'logStreams.deactivate': {
 		riskLevel: 'destructive',
 		description: 'Deactivate a log stream.',
 	},
-	'logStream.delete': {
+	'logStreams.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete a log stream (DELETE /api/v1/logStreams/{logStreamId}).',
 	},
-	'logStream.get': {
+	'logStreams.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a log stream.',
 	},
-	'logStream.list': {
+	'logStreams.list': {
 		riskLevel: 'read',
 		description: 'List all log streams.',
 	},
-	'logStream.replace': {
+	'logStreams.replace': {
 		riskLevel: 'write',
 		description: 'Replace a log stream.',
 	},
-	'networkZone.activate': {
-		riskLevel: 'write',
-		description: 'Activate a network zone.',
-	},
-	'networkZone.create': {
-		riskLevel: 'write',
-		description: 'Create a network zone.',
-	},
-	'networkZone.deactivate': {
-		riskLevel: 'destructive',
-		description: 'Deactivate a network zone.',
-	},
-	'networkZone.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a network zone.',
-	},
-	'networkZone.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a network zone.',
-	},
-	'networkZone.list': {
-		riskLevel: 'read',
-		description: 'List all network zones.',
-	},
-	'networkZone.replace': {
-		riskLevel: 'write',
-		description: 'Replace a network zone.',
-	},
-	'oAuth2ResourceServerCredentialsKeys.activate': {
-		riskLevel: 'write',
-		description: 'Activate a Custom Authorization Server Public JSON Web Key.',
-	},
-	'oAuth2ResourceServerCredentialsKeys.add': {
-		riskLevel: 'write',
-		description:
-			'Add a JSON Web Key (POST /api/v1/authorizationServers/{authServerId}/resourceservercredentials/keys).',
-	},
-	'oAuth2ResourceServerCredentialsKeys.deactivate': {
-		riskLevel: 'destructive',
-		description:
-			'Deactivate a Custom Authorization Server Public JSON Web Key.',
-	},
-	'oAuth2ResourceServerCredentialsKeys.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a Custom Authorization Server Public JSON Web Key.',
-	},
-	'oAuth2ResourceServerCredentialsKeys.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a Custom Authorization Server Public JSON Web Key.',
-	},
-	'oAuth2ResourceServerCredentialsKeys.list': {
-		riskLevel: 'read',
-		description: 'List all Custom Authorization Server Public JSON Web Keys.',
-	},
-	'oktaApplicationSettings.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the Okta application settings.',
-	},
-	'oktaApplicationSettings.replace': {
-		riskLevel: 'write',
-		description: 'Replace the Okta application settings.',
-	},
-	'oktaManagedUserAccount.create': {
-		riskLevel: 'write',
-		description: 'Create an Okta managed user account.',
-	},
-	'oktaManagedUserAccount.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an Okta managed user account.',
-	},
-	'oktaManagedUserAccount.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an Okta managed user account.',
-	},
-	'oktaManagedUserAccount.list': {
-		riskLevel: 'read',
-		description: 'List all Okta managed user accounts.',
-	},
-	'oktaManagedUserAccount.update': {
-		riskLevel: 'write',
-		description: 'Update an Okta managed user account.',
-	},
-	'orgCreator.create': {
-		riskLevel: 'write',
-		description: 'Create an org (POST /api/v1/orgs).',
-	},
-	'orgSettingAdmin.assign': {
-		riskLevel: 'destructive',
-		description: 'Assign the default public client app role setting.',
-	},
-	'orgSettingAdmin.getAutoAssignAdminAppSetting': {
-		riskLevel: 'read',
-		description: 'Retrieve the Okta Admin Console assignment setting.',
-	},
-	'orgSettingAdmin.getClientPrivilegesSetting': {
-		riskLevel: 'read',
-		description: 'Retrieve the default public client app role setting.',
-	},
-	'orgSettingAdmin.getThirdPartyAdminSetting': {
-		riskLevel: 'read',
-		description: 'Retrieve the org third-party admin setting.',
-	},
-	'orgSettingAdmin.updateAutoAssignAdminAppSetting': {
-		riskLevel: 'write',
-		description: 'Update the Okta Admin Console assignment setting.',
-	},
-	'orgSettingAdmin.updateThirdPartyAdminSetting': {
-		riskLevel: 'write',
-		description: 'Update the org third-party admin setting.',
-	},
-	'orgSettingCommunication.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the Okta communication settings.',
-	},
-	'orgSettingCommunication.optInUsersToOktaCommunicationEmails': {
-		riskLevel: 'write',
-		description: 'Opt in to Okta user communication emails.',
-	},
-	'orgSettingCommunication.optOutUsersFromOktaCommunicationEmails': {
-		riskLevel: 'write',
-		description: 'Opt out of Okta user communication emails.',
-	},
-	'orgSettingContact.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the contact type user.',
-	},
-	'orgSettingContact.list': {
-		riskLevel: 'read',
-		description: 'List all org contact types.',
-	},
-	'orgSettingContact.replace': {
-		riskLevel: 'write',
-		description: 'Replace the contact type user.',
-	},
-	'orgSettingCustomization.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the org preferences.',
-	},
-	'orgSettingCustomization.setOrgHideOktaUIFooter': {
-		riskLevel: 'write',
-		description: 'Set the hide dashboard footer preference.',
-	},
-	'orgSettingCustomization.setOrgShowOktaUIFooter': {
-		riskLevel: 'write',
-		description: 'Set the show dashboard footer preference.',
-	},
-	'orgSettingGeneral.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the Org general settings.',
-	},
-	'orgSettingGeneral.replace': {
-		riskLevel: 'write',
-		description: 'Replace the Org general settings.',
-	},
-	'orgSettingGeneral.update': {
-		riskLevel: 'write',
-		description: 'Update the Org general settings.',
-	},
-	'orgSettingMetadata.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the Org metadata.',
-	},
-	'orgSettingSupport.getAerialConsent': {
-		riskLevel: 'read',
-		description: 'Retrieve Okta Aerial consent for your org.',
-	},
-	'orgSettingSupport.getOrgOktaSupportSettings': {
-		riskLevel: 'read',
-		description: 'Retrieve the Okta Support settings.',
-	},
-	'orgSettingSupport.grant': {
-		riskLevel: 'write',
-		description: 'Grant Okta Aerial access to your org.',
-	},
-	'orgSettingSupport.list': {
-		riskLevel: 'read',
-		description: 'List all Okta Support cases.',
-	},
-	'orgSettingSupport.revoke': {
-		riskLevel: 'destructive',
-		description: 'Revoke Okta Aerial access to your org.',
-	},
-	'orgSettingSupport.update': {
-		riskLevel: 'write',
-		description: 'Update an Okta Support case.',
-	},
-	'policies.activatePolicy': {
-		riskLevel: 'destructive',
-		description:
-			'Activate a policy (POST /api/v1/policies/{policyId}/lifecycle/activate).',
-	},
-	'policies.activatePolicyRule': {
-		riskLevel: 'destructive',
-		description: 'Activate a policy rule.',
-	},
-	'policies.clone': {
-		riskLevel: 'destructive',
-		description: 'Clone an existing policy.',
-	},
-	'policies.createPolicy': {
-		riskLevel: 'destructive',
-		description: 'Create a policy (POST /api/v1/policies).',
-	},
-	'policies.createPolicyRule': {
-		riskLevel: 'destructive',
-		description: 'Create a policy rule.',
-	},
-	'policies.createPolicySimulation': {
-		riskLevel: 'destructive',
-		description: 'Create a policy simulation.',
-	},
-	'policies.deactivatePolicy': {
-		riskLevel: 'destructive',
-		description:
-			'Deactivate a policy (POST /api/v1/policies/{policyId}/lifecycle/deactivate).',
-	},
-	'policies.deactivatePolicyRule': {
-		riskLevel: 'destructive',
-		description: 'Deactivate a policy rule.',
-	},
-	'policies.deletePolicy': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a policy (DELETE /api/v1/policies/{policyId}).',
-	},
-	'policies.deletePolicyResourceMapping': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a policy resource mapping.',
-	},
-	'policies.deletePolicyRule': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a policy rule.',
-	},
-	'policies.getPolicy': {
-		riskLevel: 'read',
-		description: 'Retrieve a policy (GET /api/v1/policies/{policyId}).',
-	},
-	'policies.getPolicyMapping': {
-		riskLevel: 'read',
-		description: 'Retrieve a policy resource mapping.',
-	},
-	'policies.getPolicyRule': {
-		riskLevel: 'read',
-		description: 'Retrieve a policy rule.',
-	},
-	'policies.listPolicies': {
-		riskLevel: 'read',
-		description: 'List all policies (GET /api/v1/policies).',
-	},
-	'policies.listPolicyMappings': {
-		riskLevel: 'read',
-		description: 'List all resources mapped to a policy.',
-	},
-	'policies.listPolicyRules': {
-		riskLevel: 'read',
-		description: 'List all policy rules.',
-	},
-	'policies.map': {
-		riskLevel: 'destructive',
-		description: 'Map a resource to a policy.',
-	},
-	'policies.replacePolicy': {
-		riskLevel: 'destructive',
-		description: 'Replace a policy (PUT /api/v1/policies/{policyId}).',
-	},
-	'policies.replacePolicyRule': {
-		riskLevel: 'destructive',
-		description: 'Replace a policy rule.',
-	},
-	'principalRateLimit.create': {
-		riskLevel: 'write',
-		description: 'Create a principal rate limit.',
-	},
-	'principalRateLimit.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a principal rate limit.',
-	},
-	'principalRateLimit.list': {
-		riskLevel: 'read',
-		description: 'List all principal rate limits.',
-	},
-	'principalRateLimit.replace': {
-		riskLevel: 'write',
-		description: 'Replace a principal rate limit.',
-	},
-	'profileMapping.get': {
+	'mappings.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a profile mapping.',
 	},
-	'profileMapping.list': {
+	'mappings.list': {
 		riskLevel: 'read',
 		description: 'List all profile mappings.',
 	},
-	'profileMapping.update': {
+	'mappings.update': {
 		riskLevel: 'write',
 		description: 'Update a profile mapping.',
 	},
-	'pushProvider.create': {
-		riskLevel: 'write',
-		description: 'Create a push provider.',
-	},
-	'pushProvider.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a push provider.',
-	},
-	'pushProvider.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a push provider.',
-	},
-	'pushProvider.list': {
-		riskLevel: 'read',
-		description: 'List all push providers.',
-	},
-	'pushProvider.replace': {
-		riskLevel: 'write',
-		description: 'Replace a push provider.',
-	},
-	'rateLimitSettings.getRateLimitSettingsAdminNotifications': {
-		riskLevel: 'read',
-		description: 'Retrieve the rate limit admin notification settings.',
-	},
-	'rateLimitSettings.getRateLimitSettingsPerClient': {
-		riskLevel: 'read',
-		description: 'Retrieve the per-client rate limit settings.',
-	},
-	'rateLimitSettings.getRateLimitSettingsWarningThreshold': {
-		riskLevel: 'read',
-		description: 'Retrieve the rate limit warning threshold percentage.',
-	},
-	'rateLimitSettings.replaceRateLimitSettingsAdminNotifications': {
-		riskLevel: 'write',
-		description: 'Replace the rate limit admin notification settings.',
-	},
-	'rateLimitSettings.replaceRateLimitSettingsPerClient': {
-		riskLevel: 'write',
-		description: 'Replace the per-client rate limit settings.',
-	},
-	'rateLimitSettings.replaceRateLimitSettingsWarningThreshold': {
-		riskLevel: 'write',
-		description: 'Replace the rate limit warning threshold percentage.',
-	},
-	'realm.create': {
-		riskLevel: 'write',
-		description: 'Create a realm (POST /api/v1/realms).',
-	},
-	'realm.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a realm (DELETE /api/v1/realms/{realmId}).',
-	},
-	'realm.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a realm (GET /api/v1/realms/{realmId}).',
-	},
-	'realm.list': {
-		riskLevel: 'read',
-		description: 'List all realms (GET /api/v1/realms).',
-	},
-	'realm.replace': {
-		riskLevel: 'write',
-		description: 'Replace the realm profile.',
-	},
-	'realmAssignment.activate': {
-		riskLevel: 'write',
-		description: 'Activate a realm assignment.',
-	},
-	'realmAssignment.create': {
-		riskLevel: 'write',
-		description: 'Create a realm assignment.',
-	},
-	'realmAssignment.deactivate': {
-		riskLevel: 'destructive',
-		description: 'Deactivate a realm assignment.',
-	},
-	'realmAssignment.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a realm assignment.',
-	},
-	'realmAssignment.execute': {
-		riskLevel: 'write',
-		description: 'Execute a realm assignment.',
-	},
-	'realmAssignment.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a realm assignment.',
-	},
-	'realmAssignment.listRealmAssignmentOperations': {
-		riskLevel: 'read',
-		description: 'List all realm assignment operations.',
-	},
-	'realmAssignment.listRealmAssignments': {
-		riskLevel: 'read',
-		description: 'List all realm assignments.',
-	},
-	'realmAssignment.replace': {
-		riskLevel: 'write',
-		description: 'Replace a realm assignment.',
-	},
-	'roleAssignmentAUser.assign': {
-		riskLevel: 'destructive',
-		description: 'Assign a user role (POST /api/v1/users/{userId}/roles).',
-	},
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrant': {
-		riskLevel: 'read',
-		description: 'Retrieve a user role governance source.',
-	},
-	'roleAssignmentAUser.getRoleAssignmentGovernanceGrantResources': {
-		riskLevel: 'read',
-		description: 'Retrieve the user role governance source resources.',
-	},
-	'roleAssignmentAUser.getUserAssignedRole': {
-		riskLevel: 'read',
-		description: 'Retrieve a user role assignment.',
-	},
-	'roleAssignmentAUser.getUserAssignedRoleGovernance': {
-		riskLevel: 'read',
-		description: 'Retrieve all user role governance sources.',
-	},
-	'roleAssignmentAUser.listAssignedRolesForUser': {
-		riskLevel: 'read',
-		description: 'List all user role assignments.',
-	},
-	'roleAssignmentAUser.listUsersWithRoleAssignments': {
-		riskLevel: 'read',
-		description: 'List all users with role assignments.',
-	},
-	'roleAssignmentAUser.unassign': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a user role.',
-	},
-	'roleAssignmentBGroup.assign': {
-		riskLevel: 'destructive',
-		description: 'Assign a role to a group.',
-	},
-	'roleAssignmentBGroup.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a group role assignment.',
-	},
-	'roleAssignmentBGroup.list': {
-		riskLevel: 'read',
-		description: 'List all group role assignments.',
-	},
-	'roleAssignmentBGroup.unassign': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a group role.',
-	},
-	'roleAssignmentClient.assign': {
-		riskLevel: 'destructive',
-		description: 'Assign a client role.',
-	},
-	'roleAssignmentClient.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a client role.',
-	},
-	'roleAssignmentClient.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a client role.',
-	},
-	'roleAssignmentClient.list': {
-		riskLevel: 'read',
-		description: 'List all client role assignments.',
-	},
-	'roleBTargetAdmin.assignAllAppsAsTargetToRoleForUser': {
-		riskLevel: 'destructive',
-		description: 'Assign all apps as target to admin role.',
-	},
-	'roleBTargetAdmin.assignAppInstanceTargetToAppAdminRoleForUser': {
-		riskLevel: 'destructive',
-		description: 'Assign an admin role app instance target.',
-	},
-	'roleBTargetAdmin.assignAppTargetToAdminRoleForUser': {
-		riskLevel: 'destructive',
-		description: 'Assign an admin role app target.',
-	},
-	'roleBTargetAdmin.assignGroupTargetToUserRole': {
-		riskLevel: 'destructive',
-		description: 'Assign an admin role group target.',
-	},
-	'roleBTargetAdmin.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a role target by assignment type.',
-	},
-	'roleBTargetAdmin.listApplicationTargetsForApplicationAdministratorRoleForUser':
-		{
-			riskLevel: 'read',
-			description: 'List all admin role app targets.',
-		},
-	'roleBTargetAdmin.listGroupTargetsForRole': {
-		riskLevel: 'read',
-		description: 'List all admin role group targets.',
-	},
-	'roleBTargetAdmin.unassignAppInstanceTargetFromAdminRoleForUser': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign an admin role app instance target.',
-	},
-	'roleBTargetAdmin.unassignAppTargetFromAppAdminRoleForUser': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign an admin role app target.',
-	},
-	'roleBTargetAdmin.unassignGroupTargetFromUserAdminRole': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign an admin role group target.',
-	},
-	'roleBTargetBGroup.assignAppInstanceTargetToAppAdminRoleForGroup': {
-		riskLevel: 'destructive',
-		description: 'Assign a group role app instance target.',
-	},
-	'roleBTargetBGroup.assignAppTargetToAdminRoleForGroup': {
-		riskLevel: 'destructive',
-		description: 'Assign a group role app target.',
-	},
-	'roleBTargetBGroup.assignGroupTargetToGroupAdminRole': {
-		riskLevel: 'destructive',
-		description: 'Assign a group role group target.',
-	},
-	'roleBTargetBGroup.listApplicationTargetsForApplicationAdministratorRoleForGroup':
-		{
-			riskLevel: 'read',
-			description: 'List all group role app targets.',
-		},
-	'roleBTargetBGroup.listGroupTargetsForGroupRole': {
-		riskLevel: 'read',
-		description: 'List all group role group targets.',
-	},
-	'roleBTargetBGroup.unassignAppInstanceTargetToAppAdminRoleForGroup': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a group role app instance target.',
-	},
-	'roleBTargetBGroup.unassignAppTargetToAdminRoleForGroup': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a group role app target.',
-	},
-	'roleBTargetBGroup.unassignGroupTargetFromGroupAdminRole': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a group role group target.',
-	},
-	'roleBTargetClient.assignAppTargetInstanceRoleForClient': {
-		riskLevel: 'destructive',
-		description: 'Assign a client role app instance target.',
-	},
-	'roleBTargetClient.assignAppTargetRoleToClient': {
-		riskLevel: 'destructive',
-		description: 'Assign a client role app target.',
-	},
-	'roleBTargetClient.assignGroupTargetRoleForClient': {
-		riskLevel: 'destructive',
-		description: 'Assign a client role group target.',
-	},
-	'roleBTargetClient.listAppTargetRoleToClient': {
-		riskLevel: 'read',
-		description: 'List all client role app targets.',
-	},
-	'roleBTargetClient.listGroupTargetRoleForClient': {
-		riskLevel: 'read',
-		description: 'List all client role group targets.',
-	},
-	'roleBTargetClient.removeAppTargetInstanceRoleForClient': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a client role app instance target.',
-	},
-	'roleBTargetClient.removeAppTargetRoleFromClient': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a client role app target.',
-	},
-	'roleBTargetClient.removeGroupTargetRoleFromClient': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a client role group target.',
-	},
-	'roleCResourceSet.create': {
-		riskLevel: 'write',
-		description: 'Create a resource set.',
-	},
-	'roleCResourceSet.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a resource set.',
-	},
-	'roleCResourceSet.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a resource set.',
-	},
-	'roleCResourceSet.list': {
-		riskLevel: 'read',
-		description: 'List all resource sets.',
-	},
-	'roleCResourceSet.replace': {
-		riskLevel: 'write',
-		description: 'Replace a resource set.',
-	},
-	'roleCResourceSetResource.addResourceSetResource': {
-		riskLevel: 'write',
-		description: 'Add a resource set resource with conditions.',
-	},
-	'roleCResourceSetResource.addResourceSetResources': {
-		riskLevel: 'write',
-		description: 'Add more resources to a resource set.',
-	},
-	'roleCResourceSetResource.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a resource set resource.',
-	},
-	'roleCResourceSetResource.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a resource set resource.',
-	},
-	'roleCResourceSetResource.list': {
-		riskLevel: 'read',
-		description: 'List all resource set resources.',
-	},
-	'roleCResourceSetResource.replace': {
-		riskLevel: 'write',
-		description: 'Replace the resource set resource conditions.',
-	},
-	'roleDResourceSetBinding.create': {
-		riskLevel: 'destructive',
-		description: 'Create a role resource set binding.',
-	},
-	'roleDResourceSetBinding.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a role resource set binding.',
-	},
-	'roleDResourceSetBinding.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a role resource set binding.',
-	},
-	'roleDResourceSetBinding.list': {
-		riskLevel: 'read',
-		description: 'List all role resource set bindings.',
-	},
-	'roleDResourceSetBindingMember.add': {
-		riskLevel: 'destructive',
-		description: 'Add more role resource set binding members.',
-	},
-	'roleDResourceSetBindingMember.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a role resource set binding member.',
-	},
-	'roleDResourceSetBindingMember.list': {
-		riskLevel: 'read',
-		description: 'List all role resource set binding members.',
-	},
-	'roleDResourceSetBindingMember.unassign': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unassign a role resource set binding member.',
-	},
-	'roleECustom.create': {
-		riskLevel: 'destructive',
-		description: 'Create a custom role.',
-	},
-	'roleECustom.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a custom role.',
-	},
-	'roleECustom.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a role (GET /api/v1/iam/roles/{roleIdOrLabel}).',
-	},
-	'roleECustom.list': {
-		riskLevel: 'read',
-		description: 'List all custom roles.',
-	},
-	'roleECustom.replace': {
-		riskLevel: 'destructive',
-		description: 'Replace a custom role.',
-	},
-	'roleECustomPermission.create': {
-		riskLevel: 'destructive',
-		description: 'Create a custom role permission.',
-	},
-	'roleECustomPermission.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a custom role permission.',
-	},
-	'roleECustomPermission.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a custom role permission.',
-	},
-	'roleECustomPermission.list': {
-		riskLevel: 'read',
-		description: 'List all custom role permissions.',
-	},
-	'roleECustomPermission.replace': {
-		riskLevel: 'destructive',
-		description: 'Replace a custom role permission.',
-	},
-	'sSFReceiver.activate': {
-		riskLevel: 'write',
-		description: 'Activate a security events provider.',
-	},
-	'sSFReceiver.create': {
-		riskLevel: 'write',
-		description: 'Create a security events provider.',
-	},
-	'sSFReceiver.deactivate': {
-		riskLevel: 'destructive',
-		description: 'Deactivate a security events provider.',
-	},
-	'sSFReceiver.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a security events provider.',
-	},
-	'sSFReceiver.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the security events provider.',
-	},
-	'sSFReceiver.list': {
-		riskLevel: 'read',
-		description: 'List all security events providers.',
-	},
-	'sSFReceiver.replace': {
-		riskLevel: 'write',
-		description: 'Replace a security events provider.',
-	},
-	'sSFSecurityEventToken.publish': {
-		riskLevel: 'destructive',
-		description: 'Publish a security event token.',
-	},
-	'sSFTransmitter.create': {
-		riskLevel: 'write',
-		description: 'Create an SSF stream.',
-	},
-	'sSFTransmitter.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an SSF stream.',
-	},
-	'sSFTransmitter.getSsfStreamStatus': {
-		riskLevel: 'read',
-		description: 'Retrieve the SSF stream status.',
-	},
-	'sSFTransmitter.getSsfStreams': {
-		riskLevel: 'read',
-		description: 'Retrieve the SSF stream configuration(s).',
-	},
-	'sSFTransmitter.getWellknownSsfMetadata': {
-		riskLevel: 'read',
-		description: 'Retrieve the SSF transmitter metadata.',
-	},
-	'sSFTransmitter.replace': {
-		riskLevel: 'write',
-		description: 'Replace an SSF stream.',
-	},
-	'sSFTransmitter.update': {
-		riskLevel: 'write',
-		description: 'Update an SSF stream.',
-	},
-	'sSFTransmitter.verify': {
-		riskLevel: 'write',
-		description: 'Verify an SSF stream.',
-	},
-	'schema.getApplicationUserSchema': {
+	'meta.schemasAppsDefault.get': {
 		riskLevel: 'read',
 		description: 'Retrieve the default app user schema for an app.',
 	},
-	'schema.getGroupSchema': {
-		riskLevel: 'read',
-		description: 'Retrieve the default group schema.',
-	},
-	'schema.getLogStreamSchema': {
-		riskLevel: 'read',
-		description: 'Retrieve the log stream schema for the schema type.',
-	},
-	'schema.getUserSchema': {
-		riskLevel: 'read',
-		description: 'Retrieve a user schema.',
-	},
-	'schema.list': {
-		riskLevel: 'read',
-		description: 'List the log stream schemas.',
-	},
-	'schema.updateApplicationUserProfile': {
+	'meta.schemasAppsDefault.update': {
 		riskLevel: 'write',
 		description: 'Update the app user profile schema for an app.',
 	},
-	'schema.updateGroupSchema': {
+	'meta.schemasGroupDefault.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the default group schema.',
+	},
+	'meta.schemasGroupDefault.update': {
 		riskLevel: 'write',
 		description: 'Update the group profile schema.',
 	},
-	'schema.updateUserProfile': {
+	'meta.schemasLogStream.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the log stream schema for the schema type.',
+	},
+	'meta.schemasLogStream.list': {
+		riskLevel: 'read',
+		description: 'List the log stream schemas.',
+	},
+	'meta.schemasUser.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a user schema.',
+	},
+	'meta.schemasUser.update': {
 		riskLevel: 'write',
 		description: 'Update a user schema.',
 	},
-	'serviceAccount.create': {
+	'meta.schemasUserLinkedObjects.create': {
 		riskLevel: 'write',
-		description: 'Create an app service account.',
+		description: 'Create a linked object definition.',
 	},
-	'serviceAccount.delete': {
+	'meta.schemasUserLinkedObjects.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an app service account.',
+		description: 'Delete a linked object definition.',
 	},
-	'serviceAccount.get': {
+	'meta.schemasUserLinkedObjects.get': {
 		riskLevel: 'read',
-		description: 'Retrieve an app service account.',
+		description: 'Retrieve a linked object definition.',
 	},
-	'serviceAccount.list': {
+	'meta.schemasUserLinkedObjects.list': {
 		riskLevel: 'read',
-		description: 'List all app service accounts.',
+		description: 'List all linked object definitions.',
 	},
-	'serviceAccount.update': {
-		riskLevel: 'write',
-		description: 'Update an existing app service account.',
-	},
-	'session.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a session (GET /api/v1/sessions/{sessionId}).',
-	},
-	'session.refresh': {
-		riskLevel: 'destructive',
-		description:
-			'Refresh a session (POST /api/v1/sessions/{sessionId}/lifecycle/refresh).',
-	},
-	'session.revoke': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke a session (DELETE /api/v1/sessions/{sessionId}).',
-	},
-	'subscription.getSubscriptionsNotificationTypeRole': {
-		riskLevel: 'read',
-		description: 'Retrieve a subscription for a role.',
-	},
-	'subscription.getSubscriptionsNotificationTypeUser': {
-		riskLevel: 'read',
-		description: 'Retrieve a subscription for a user.',
-	},
-	'subscription.listSubscriptionsRole': {
-		riskLevel: 'read',
-		description: 'List all subscriptions for a role.',
-	},
-	'subscription.listSubscriptionsUser': {
-		riskLevel: 'read',
-		description: 'List all subscriptions for a user.',
-	},
-	'subscription.subscribeByNotificationTypeRole': {
-		riskLevel: 'destructive',
-		description: 'Subscribe a role to a specific notification type.',
-	},
-	'subscription.subscribeByNotificationTypeUser': {
-		riskLevel: 'write',
-		description: 'Subscribe a user to a specific notification type.',
-	},
-	'subscription.unsubscribeByNotificationTypeRole': {
-		riskLevel: 'destructive',
-		description: 'Unsubscribe a role from a specific notification type.',
-	},
-	'subscription.unsubscribeByNotificationTypeUser': {
-		riskLevel: 'write',
-		description: 'Unsubscribe a user from a specific notification type.',
-	},
-	'systemLog.list': {
-		riskLevel: 'read',
-		description: 'List all System Log events.',
-	},
-	'template.create': {
-		riskLevel: 'write',
-		description: 'Create an SMS template.',
-	},
-	'template.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an SMS template.',
-	},
-	'template.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an SMS template.',
-	},
-	'template.list': {
-		riskLevel: 'read',
-		description: 'List all SMS templates.',
-	},
-	'template.replace': {
-		riskLevel: 'write',
-		description: 'Replace an SMS template.',
-	},
-	'template.update': {
-		riskLevel: 'write',
-		description: 'Update an SMS template.',
-	},
-	'themes.deleteBrandThemeBackgroundImage': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete the background image.',
-	},
-	'themes.deleteBrandThemeFavicon': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete the favicon (DELETE /api/v1/brands/{brandId}/themes/{themeId}/favicon).',
-	},
-	'themes.deleteBrandThemeLogo': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete the logo (DELETE /api/v1/brands/{brandId}/themes/{themeId}/logo).',
-	},
-	'themes.get': {
-		riskLevel: 'read',
-		description:
-			'Retrieve a theme (GET /api/v1/brands/{brandId}/themes/{themeId}).',
-	},
-	'themes.list': {
-		riskLevel: 'read',
-		description: 'List all themes (GET /api/v1/brands/{brandId}/themes).',
-	},
-	'themes.replace': {
-		riskLevel: 'destructive',
-		description:
-			'Replace a theme (PUT /api/v1/brands/{brandId}/themes/{themeId}).',
-	},
-	'themes.uploadBrandThemeBackgroundImage': {
-		riskLevel: 'write',
-		description: 'Upload the background image.',
-	},
-	'themes.uploadBrandThemeFavicon': {
-		riskLevel: 'write',
-		description:
-			'Upload the favicon (POST /api/v1/brands/{brandId}/themes/{themeId}/favicon).',
-	},
-	'themes.uploadBrandThemeLogo': {
-		riskLevel: 'write',
-		description:
-			'Upload the logo (POST /api/v1/brands/{brandId}/themes/{themeId}/logo).',
-	},
-	'threatInsight.get': {
-		riskLevel: 'read',
-		description: 'Retrieve the ThreatInsight configuration.',
-	},
-	'threatInsight.update': {
-		riskLevel: 'write',
-		description: 'Update the ThreatInsight configuration.',
-	},
-	'trustedOrigin.activate': {
-		riskLevel: 'destructive',
-		description: 'Activate a trusted origin.',
-	},
-	'trustedOrigin.create': {
-		riskLevel: 'destructive',
-		description: 'Create a trusted origin.',
-	},
-	'trustedOrigin.deactivate': {
-		riskLevel: 'destructive',
-		description: 'Deactivate a trusted origin.',
-	},
-	'trustedOrigin.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a trusted origin.',
-	},
-	'trustedOrigin.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a trusted origin.',
-	},
-	'trustedOrigin.list': {
-		riskLevel: 'read',
-		description: 'List all trusted origins.',
-	},
-	'trustedOrigin.replace': {
-		riskLevel: 'destructive',
-		description: 'Replace a trusted origin.',
-	},
-	'uISchema.create': {
-		riskLevel: 'write',
-		description: 'Create a UI schema (POST /api/v1/meta/uischemas).',
-	},
-	'uISchema.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a UI schema (DELETE /api/v1/meta/uischemas/{id}).',
-	},
-	'uISchema.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a UI schema.',
-	},
-	'uISchema.list': {
-		riskLevel: 'read',
-		description: 'List all UI schemas (GET /api/v1/meta/uischemas).',
-	},
-	'uISchema.replace': {
-		riskLevel: 'write',
-		description: 'Replace a UI schema (PUT /api/v1/meta/uischemas/{id}).',
-	},
-	'userAuthenticatorEnrollments.createAuthenticatorEnrollment': {
-		riskLevel: 'write',
-		description: 'Create an auto-activated Phone authenticator enrollment.',
-	},
-	'userAuthenticatorEnrollments.createTacAuthenticatorEnrollment': {
-		riskLevel: 'write',
-		description: 'Create an auto-activated TAC authenticator enrollment.',
-	},
-	'userAuthenticatorEnrollments.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an authenticator enrollment.',
-	},
-	'userAuthenticatorEnrollments.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an authenticator enrollment.',
-	},
-	'userAuthenticatorEnrollments.list': {
-		riskLevel: 'read',
-		description: 'List all authenticator enrollments.',
-	},
-	'userClassification.get': {
-		riskLevel: 'read',
-		description: "Retrieve a user's classification.",
-	},
-	'userClassification.replace': {
-		riskLevel: 'write',
-		description: "Replace the user's classification.",
-	},
-	'userCred.changePassword': {
-		riskLevel: 'destructive',
-		description:
-			'Update password (POST /api/v1/users/{userId}/credentials/change_password).',
-	},
-	'userCred.changeRecoveryQuestion': {
-		riskLevel: 'write',
-		description: 'Update recovery question.',
-	},
-	'userCred.expirePassword': {
-		riskLevel: 'destructive',
-		description:
-			'Expire the password (POST /api/v1/users/{id}/lifecycle/expire_password).',
-	},
-	'userCred.expirePasswordWithTempPassword': {
-		riskLevel: 'destructive',
-		description: 'Expire the password with a temporary password.',
-	},
-	'userCred.forgotPassword': {
-		riskLevel: 'destructive',
-		description: 'Start forgot password flow.',
-	},
-	'userCred.forgotPasswordSetNewPassword': {
-		riskLevel: 'destructive',
-		description: 'Reset password with recovery question.',
-	},
-	'userCred.reset': {
-		riskLevel: 'destructive',
-		description:
-			'Reset a password (POST /api/v1/users/{id}/lifecycle/reset_password).',
-	},
-	'userFactor.activate': {
-		riskLevel: 'destructive',
-		description:
-			'Activate a factor (POST /api/v1/users/{userId}/factors/{factorId}/lifecycle/activate).',
-	},
-	'userFactor.enroll': {
-		riskLevel: 'destructive',
-		description: 'Enroll a factor (POST /api/v1/users/{userId}/factors).',
-	},
-	'userFactor.getFactor': {
-		riskLevel: 'read',
-		description:
-			'Retrieve a factor (GET /api/v1/users/{userId}/factors/{factorId}).',
-	},
-	'userFactor.getFactorTransactionStatus': {
-		riskLevel: 'read',
-		description: 'Retrieve a factor transaction status.',
-	},
-	'userFactor.getYubikeyOtpTokenById': {
-		riskLevel: 'read',
-		description: 'Retrieve a YubiKey OTP token.',
-	},
-	'userFactor.listFactors': {
-		riskLevel: 'read',
-		description: 'List all enrolled factors.',
-	},
-	'userFactor.listSupportedFactors': {
-		riskLevel: 'read',
-		description: 'List all supported factors.',
-	},
-	'userFactor.listSupportedSecurityQuestions': {
-		riskLevel: 'read',
-		description: 'List all supported security questions.',
-	},
-	'userFactor.listYubikeyOtpTokens': {
-		riskLevel: 'read',
-		description: 'List all YubiKey OTP tokens.',
-	},
-	'userFactor.resend': {
-		riskLevel: 'destructive',
-		description: 'Resend a factor enrollment.',
-	},
-	'userFactor.unenroll': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Unenroll a factor (DELETE /api/v1/users/{userId}/factors/{factorId}).',
-	},
-	'userFactor.upload': {
-		riskLevel: 'destructive',
-		description: 'Upload a YubiKey OTP seed.',
-	},
-	'userFactor.verify': {
-		riskLevel: 'destructive',
-		description:
-			'Verify a factor (POST /api/v1/users/{userId}/factors/{factorId}/verify).',
-	},
-	'userGrant.deleteAllGrantsForUserAndClient': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke all grants for a client.',
-	},
-	'userGrant.deleteAllUserGrants': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke all user grants.',
-	},
-	'userGrant.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a user grant.',
-	},
-	'userGrant.listGrantsForUserAndClient': {
-		riskLevel: 'read',
-		description: 'List all grants for a client.',
-	},
-	'userGrant.listUserGrants': {
-		riskLevel: 'read',
-		description: 'List all user grants.',
-	},
-	'userGrant.revoke': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Revoke a user grant (DELETE /api/v1/users/{userId}/grants/{grantId}).',
-	},
-	'userLifecycle.activate': {
-		riskLevel: 'write',
-		description:
-			'Activate a user (POST /api/v1/users/{id}/lifecycle/activate).',
-	},
-	'userLifecycle.deactivate': {
-		riskLevel: 'destructive',
-		description:
-			'Deactivate a user (POST /api/v1/users/{id}/lifecycle/deactivate).',
-	},
-	'userLifecycle.reactivate': {
-		riskLevel: 'destructive',
-		description:
-			'Reactivate a user (POST /api/v1/users/{id}/lifecycle/reactivate).',
-	},
-	'userLifecycle.reset': {
-		riskLevel: 'destructive',
-		description:
-			'Reset the factors (POST /api/v1/users/{id}/lifecycle/reset_factors).',
-	},
-	'userLifecycle.suspend': {
-		riskLevel: 'destructive',
-		description: 'Suspend a user (POST /api/v1/users/{id}/lifecycle/suspend).',
-	},
-	'userLifecycle.unlock': {
-		riskLevel: 'destructive',
-		description: 'Unlock a user (POST /api/v1/users/{id}/lifecycle/unlock).',
-	},
-	'userLifecycle.unsuspend': {
-		riskLevel: 'destructive',
-		description:
-			'Unsuspend a user (POST /api/v1/users/{id}/lifecycle/unsuspend).',
-	},
-	'userLinkedObject.assign': {
-		riskLevel: 'write',
-		description: 'Assign a linked object value for primary.',
-	},
-	'userLinkedObject.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a linked object value.',
-	},
-	'userLinkedObject.list': {
-		riskLevel: 'read',
-		description:
-			'List the primary or all of the associated linked object values.',
-	},
-	'userOAuth.deleteAll': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke all refresh tokens for a client.',
-	},
-	'userOAuth.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a refresh token for a client.',
-	},
-	'userOAuth.list': {
-		riskLevel: 'read',
-		description: 'List all refresh tokens for a client.',
-	},
-	'userOAuth.revoke': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke a token for a client.',
-	},
-	'userResources.listAppLinks': {
-		riskLevel: 'read',
-		description: 'List all assigned app links.',
-	},
-	'userResources.listUserClients': {
-		riskLevel: 'read',
-		description: 'List all clients (GET /api/v1/users/{userId}/clients).',
-	},
-	'userResources.listUserDevices': {
-		riskLevel: 'read',
-		description: 'List all devices for an enrolled user.',
-	},
-	'userResources.listUserGroups': {
-		riskLevel: 'read',
-		description: 'List all groups (GET /api/v1/users/{id}/groups).',
-	},
-	'userRisk.get': {
-		riskLevel: 'read',
-		description: "Retrieve the user's risk.",
-	},
-	'userRisk.upsert': {
-		riskLevel: 'write',
-		description: "Upsert the user's risk.",
-	},
-	'userSessions.deleteAll': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Revoke all user sessions.',
-	},
-	'userType.create': {
+	'meta.typesUser.create': {
 		riskLevel: 'write',
 		description: 'Create a user type (POST /api/v1/meta/types/user).',
 	},
-	'userType.delete': {
+	'meta.typesUser.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete a user type (DELETE /api/v1/meta/types/user/{typeId}).',
 	},
-	'userType.get': {
+	'meta.typesUser.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a user type.',
 	},
-	'userType.list': {
+	'meta.typesUser.list': {
 		riskLevel: 'read',
 		description: 'List all user types (GET /api/v1/meta/types/user).',
 	},
-	'userType.replace': {
+	'meta.typesUser.replace': {
 		riskLevel: 'write',
 		description: 'Replace a user type (PUT /api/v1/meta/types/user/{typeId}).',
 	},
-	'userType.update': {
+	'meta.typesUser.update': {
 		riskLevel: 'write',
 		description: 'Update a user type (POST /api/v1/meta/types/user/{typeId}).',
+	},
+	'meta.uischemas.create': {
+		riskLevel: 'write',
+		description: 'Create a UI schema (POST /api/v1/meta/uischemas).',
+	},
+	'meta.uischemas.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a UI schema (DELETE /api/v1/meta/uischemas/{id}).',
+	},
+	'meta.uischemas.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a UI schema.',
+	},
+	'meta.uischemas.list': {
+		riskLevel: 'read',
+		description: 'List all UI schemas (GET /api/v1/meta/uischemas).',
+	},
+	'meta.uischemas.replace': {
+		riskLevel: 'write',
+		description: 'Replace a UI schema (PUT /api/v1/meta/uischemas/{id}).',
+	},
+	'networkZones.activate': {
+		riskLevel: 'write',
+		description: 'Activate a network zone.',
+	},
+	'networkZones.create': {
+		riskLevel: 'write',
+		description: 'Create a network zone.',
+	},
+	'networkZones.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate a network zone.',
+	},
+	'networkZones.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a network zone.',
+	},
+	'networkZones.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a network zone.',
+	},
+	'networkZones.list': {
+		riskLevel: 'read',
+		description: 'List all network zones.',
+	},
+	'networkZones.replace': {
+		riskLevel: 'write',
+		description: 'Replace a network zone.',
+	},
+	'oktaServiceAccounts.create': {
+		riskLevel: 'write',
+		description: 'Create an Okta managed user account.',
+	},
+	'oktaServiceAccounts.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an Okta managed user account.',
+	},
+	'oktaServiceAccounts.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an Okta managed user account.',
+	},
+	'oktaServiceAccounts.list': {
+		riskLevel: 'read',
+		description: 'List all Okta managed user accounts.',
+	},
+	'oktaServiceAccounts.update': {
+		riskLevel: 'write',
+		description: 'Update an Okta managed user account.',
+	},
+	'org.captcha.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete the org-wide CAPTCHA settings.',
+	},
+	'org.captcha.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the org-wide CAPTCHA settings.',
+	},
+	'org.captcha.replace': {
+		riskLevel: 'write',
+		description: 'Replace the org-wide CAPTCHA settings.',
+	},
+	'org.contacts.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the contact type user.',
+	},
+	'org.contacts.list': {
+		riskLevel: 'read',
+		description: 'List all org contact types.',
+	},
+	'org.contacts.replace': {
+		riskLevel: 'write',
+		description: 'Replace the contact type user.',
+	},
+	'org.emailBouncesRemoveList.createMany': {
+		riskLevel: 'destructive',
+		description: 'Remove bounced emails.',
+	},
+	'org.factorsYubikeyTokenTokens.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a YubiKey OTP token.',
+	},
+	'org.factorsYubikeyTokenTokens.list': {
+		riskLevel: 'read',
+		description: 'List all YubiKey OTP tokens.',
+	},
+	'org.factorsYubikeyTokenTokens.upload': {
+		riskLevel: 'destructive',
+		description: 'Upload a YubiKey OTP seed.',
+	},
+	'org.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the Org general settings.',
+	},
+	'org.orgSettingsThirdPartyAdminSetting.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the org third-party admin setting.',
+	},
+	'org.orgSettingsThirdPartyAdminSetting.update': {
+		riskLevel: 'write',
+		description: 'Update the org third-party admin setting.',
+	},
+	'org.preferences.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the org preferences.',
+	},
+	'org.preferencesHideEndUserFooter.set': {
+		riskLevel: 'write',
+		description: 'Set the hide dashboard footer preference.',
+	},
+	'org.preferencesShowEndUserFooter.set': {
+		riskLevel: 'write',
+		description: 'Set the show dashboard footer preference.',
+	},
+	'org.privacyAerial.get': {
+		riskLevel: 'read',
+		description: 'Retrieve Okta Aerial consent for your org.',
+	},
+	'org.privacyAerial.grant': {
+		riskLevel: 'write',
+		description: 'Grant Okta Aerial access to your org.',
+	},
+	'org.privacyAerial.revoke': {
+		riskLevel: 'destructive',
+		description: 'Revoke Okta Aerial access to your org.',
+	},
+	'org.privacyOktaCommunication.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the Okta communication settings.',
+	},
+	'org.privacyOktaCommunication.optIn': {
+		riskLevel: 'write',
+		description: 'Opt in to Okta user communication emails.',
+	},
+	'org.privacyOktaCommunication.optOut': {
+		riskLevel: 'write',
+		description: 'Opt out of Okta user communication emails.',
+	},
+	'org.privacyOktaSupport.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the Okta Support settings.',
+	},
+	'org.privacyOktaSupportCases.list': {
+		riskLevel: 'read',
+		description: 'List all Okta Support cases.',
+	},
+	'org.privacyOktaSupportCases.update': {
+		riskLevel: 'write',
+		description: 'Update an Okta Support case.',
+	},
+	'org.replace': {
+		riskLevel: 'write',
+		description: 'Replace the Org general settings.',
+	},
+	'org.settingsAutoAssignAdminAppSetting.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the Okta Admin Console assignment setting.',
+	},
+	'org.settingsAutoAssignAdminAppSetting.update': {
+		riskLevel: 'write',
+		description: 'Update the Okta Admin Console assignment setting.',
+	},
+	'org.settingsClientPrivilegesSetting.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign the default public client app role setting.',
+	},
+	'org.settingsClientPrivilegesSetting.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the default public client app role setting.',
+	},
+	'org.update': {
+		riskLevel: 'write',
+		description: 'Update the Org general settings.',
+	},
+	'orgs.create': {
+		riskLevel: 'write',
+		description: 'Create an org (POST /api/v1/orgs).',
+	},
+	'policies.activate': {
+		riskLevel: 'destructive',
+		description:
+			'Activate a policy (POST /api/v1/policies/{policyId}/lifecycle/activate).',
+	},
+	'policies.clone': {
+		riskLevel: 'destructive',
+		description: 'Clone an existing policy.',
+	},
+	'policies.create': {
+		riskLevel: 'destructive',
+		description: 'Create a policy (POST /api/v1/policies).',
+	},
+	'policies.deactivate': {
+		riskLevel: 'destructive',
+		description:
+			'Deactivate a policy (POST /api/v1/policies/{policyId}/lifecycle/deactivate).',
+	},
+	'policies.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a policy (DELETE /api/v1/policies/{policyId}).',
+	},
+	'policies.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a policy (GET /api/v1/policies/{policyId}).',
+	},
+	'policies.list': {
+		riskLevel: 'read',
+		description: 'List all policies (GET /api/v1/policies).',
+	},
+	'policies.mappings.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a policy resource mapping.',
+	},
+	'policies.mappings.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a policy resource mapping.',
+	},
+	'policies.mappings.list': {
+		riskLevel: 'read',
+		description: 'List all resources mapped to a policy.',
+	},
+	'policies.mappings.map': {
+		riskLevel: 'destructive',
+		description: 'Map a resource to a policy.',
+	},
+	'policies.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace a policy (PUT /api/v1/policies/{policyId}).',
+	},
+	'policies.rules.activate': {
+		riskLevel: 'destructive',
+		description: 'Activate a policy rule.',
+	},
+	'policies.rules.create': {
+		riskLevel: 'destructive',
+		description: 'Create a policy rule.',
+	},
+	'policies.rules.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate a policy rule.',
+	},
+	'policies.rules.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a policy rule.',
+	},
+	'policies.rules.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a policy rule.',
+	},
+	'policies.rules.list': {
+		riskLevel: 'read',
+		description: 'List all policy rules.',
+	},
+	'policies.rules.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace a policy rule.',
+	},
+	'policies.simulate.create': {
+		riskLevel: 'destructive',
+		description: 'Create a policy simulation.',
+	},
+	'principalRateLimits.create': {
+		riskLevel: 'write',
+		description: 'Create a principal rate limit.',
+	},
+	'principalRateLimits.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a principal rate limit.',
+	},
+	'principalRateLimits.list': {
+		riskLevel: 'read',
+		description: 'List all principal rate limits.',
+	},
+	'principalRateLimits.replace': {
+		riskLevel: 'write',
+		description: 'Replace a principal rate limit.',
+	},
+	'pushProviders.create': {
+		riskLevel: 'write',
+		description: 'Create a push provider.',
+	},
+	'pushProviders.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a push provider.',
+	},
+	'pushProviders.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a push provider.',
+	},
+	'pushProviders.list': {
+		riskLevel: 'read',
+		description: 'List all push providers.',
+	},
+	'pushProviders.replace': {
+		riskLevel: 'write',
+		description: 'Replace a push provider.',
+	},
+	'rateLimitSettings.adminNotifications.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the rate limit admin notification settings.',
+	},
+	'rateLimitSettings.adminNotifications.replace': {
+		riskLevel: 'write',
+		description: 'Replace the rate limit admin notification settings.',
+	},
+	'rateLimitSettings.perClient.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the per-client rate limit settings.',
+	},
+	'rateLimitSettings.perClient.replace': {
+		riskLevel: 'write',
+		description: 'Replace the per-client rate limit settings.',
+	},
+	'rateLimitSettings.warningThreshold.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the rate limit warning threshold percentage.',
+	},
+	'rateLimitSettings.warningThreshold.replace': {
+		riskLevel: 'write',
+		description: 'Replace the rate limit warning threshold percentage.',
+	},
+	'realmAssignments.activate': {
+		riskLevel: 'write',
+		description: 'Activate a realm assignment.',
+	},
+	'realmAssignments.create': {
+		riskLevel: 'write',
+		description: 'Create a realm assignment.',
+	},
+	'realmAssignments.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate a realm assignment.',
+	},
+	'realmAssignments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a realm assignment.',
+	},
+	'realmAssignments.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a realm assignment.',
+	},
+	'realmAssignments.list': {
+		riskLevel: 'read',
+		description: 'List all realm assignments.',
+	},
+	'realmAssignments.operations.execute': {
+		riskLevel: 'write',
+		description: 'Execute a realm assignment.',
+	},
+	'realmAssignments.operations.list': {
+		riskLevel: 'read',
+		description: 'List all realm assignment operations.',
+	},
+	'realmAssignments.replace': {
+		riskLevel: 'write',
+		description: 'Replace a realm assignment.',
+	},
+	'realms.create': {
+		riskLevel: 'write',
+		description: 'Create a realm (POST /api/v1/realms).',
+	},
+	'realms.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a realm (DELETE /api/v1/realms/{realmId}).',
+	},
+	'realms.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a realm (GET /api/v1/realms/{realmId}).',
+	},
+	'realms.list': {
+		riskLevel: 'read',
+		description: 'List all realms (GET /api/v1/realms).',
+	},
+	'realms.replace': {
+		riskLevel: 'write',
+		description: 'Replace the realm profile.',
+	},
+	'roles.subscriptions.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a subscription for a role.',
+	},
+	'roles.subscriptions.list': {
+		riskLevel: 'read',
+		description: 'List all subscriptions for a role.',
+	},
+	'roles.subscriptions.subscribe': {
+		riskLevel: 'destructive',
+		description: 'Subscribe a role to a specific notification type.',
+	},
+	'roles.subscriptions.unsubscribe': {
+		riskLevel: 'destructive',
+		description: 'Unsubscribe a role from a specific notification type.',
+	},
+	'securityEvents.publish': {
+		riskLevel: 'destructive',
+		description: 'Publish a security event token.',
+	},
+	'securityEventsProviders.activate': {
+		riskLevel: 'write',
+		description: 'Activate a security events provider.',
+	},
+	'securityEventsProviders.create': {
+		riskLevel: 'write',
+		description: 'Create a security events provider.',
+	},
+	'securityEventsProviders.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate a security events provider.',
+	},
+	'securityEventsProviders.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a security events provider.',
+	},
+	'securityEventsProviders.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the security events provider.',
+	},
+	'securityEventsProviders.list': {
+		riskLevel: 'read',
+		description: 'List all security events providers.',
+	},
+	'securityEventsProviders.replace': {
+		riskLevel: 'write',
+		description: 'Replace a security events provider.',
+	},
+	'serviceAccounts.create': {
+		riskLevel: 'write',
+		description: 'Create an app service account.',
+	},
+	'serviceAccounts.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an app service account.',
+	},
+	'serviceAccounts.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an app service account.',
+	},
+	'serviceAccounts.list': {
+		riskLevel: 'read',
+		description: 'List all app service accounts.',
+	},
+	'serviceAccounts.update': {
+		riskLevel: 'write',
+		description: 'Update an existing app service account.',
+	},
+	'sessions.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a session (GET /api/v1/sessions/{sessionId}).',
+	},
+	'sessions.refresh': {
+		riskLevel: 'destructive',
+		description:
+			'Refresh a session (POST /api/v1/sessions/{sessionId}/lifecycle/refresh).',
+	},
+	'sessions.revoke': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke a session (DELETE /api/v1/sessions/{sessionId}).',
+	},
+	'ssf.stream.create': {
+		riskLevel: 'write',
+		description: 'Create an SSF stream.',
+	},
+	'ssf.stream.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an SSF stream.',
+	},
+	'ssf.stream.list': {
+		riskLevel: 'read',
+		description: 'Retrieve the SSF stream configuration(s).',
+	},
+	'ssf.stream.replace': {
+		riskLevel: 'write',
+		description: 'Replace an SSF stream.',
+	},
+	'ssf.stream.update': {
+		riskLevel: 'write',
+		description: 'Update an SSF stream.',
+	},
+	'ssf.streamStatus.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the SSF stream status.',
+	},
+	'ssf.streamVerification.verify': {
+		riskLevel: 'write',
+		description: 'Verify an SSF stream.',
+	},
+	'systemLog.list': {
+		riskLevel: 'read',
+		description: 'List all System Log events.',
+	},
+	'telephonyProviders.activate': {
+		riskLevel: 'destructive',
+		description: 'Activate a custom telephony provider.',
+	},
+	'telephonyProviders.create': {
+		riskLevel: 'destructive',
+		description: 'Create a custom telephony provider.',
+	},
+	'telephonyProviders.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate a custom telephony provider.',
+	},
+	'telephonyProviders.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a custom telephony provider.',
+	},
+	'telephonyProviders.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a custom telephony provider.',
+	},
+	'telephonyProviders.list': {
+		riskLevel: 'read',
+		description: 'List all custom telephony providers.',
+	},
+	'telephonyProviders.setAsPrimary': {
+		riskLevel: 'destructive',
+		description:
+			'Set a custom telephony provider as a primary telephony provider.',
+	},
+	'telephonyProviders.test.send': {
+		riskLevel: 'destructive',
+		description: 'Send a test message from a custom telephony provider.',
+	},
+	'telephonyProviders.update': {
+		riskLevel: 'destructive',
+		description: 'Update a custom telephony provider credential.',
+	},
+	'templates.sms.create': {
+		riskLevel: 'write',
+		description: 'Create an SMS template.',
+	},
+	'templates.sms.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an SMS template.',
+	},
+	'templates.sms.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an SMS template.',
+	},
+	'templates.sms.list': {
+		riskLevel: 'read',
+		description: 'List all SMS templates.',
+	},
+	'templates.sms.replace': {
+		riskLevel: 'write',
+		description: 'Replace an SMS template.',
+	},
+	'templates.sms.update': {
+		riskLevel: 'write',
+		description: 'Update an SMS template.',
+	},
+	'threats.configuration.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the ThreatInsight configuration.',
+	},
+	'threats.configuration.update': {
+		riskLevel: 'write',
+		description: 'Update the ThreatInsight configuration.',
+	},
+	'trustedOrigins.activate': {
+		riskLevel: 'destructive',
+		description: 'Activate a trusted origin.',
+	},
+	'trustedOrigins.create': {
+		riskLevel: 'destructive',
+		description: 'Create a trusted origin.',
+	},
+	'trustedOrigins.deactivate': {
+		riskLevel: 'destructive',
+		description: 'Deactivate a trusted origin.',
+	},
+	'trustedOrigins.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a trusted origin.',
+	},
+	'trustedOrigins.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a trusted origin.',
+	},
+	'trustedOrigins.list': {
+		riskLevel: 'read',
+		description: 'List all trusted origins.',
+	},
+	'trustedOrigins.replace': {
+		riskLevel: 'destructive',
+		description: 'Replace a trusted origin.',
+	},
+	'userLockoutSettings.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the user lockout settings.',
+	},
+	'userLockoutSettings.replace': {
+		riskLevel: 'write',
+		description: 'Replace the user lockout settings.',
+	},
+	'users.activate': {
+		riskLevel: 'destructive',
+		description:
+			'Activate a user (POST /api/v1/users/{id}/lifecycle/activate).',
+	},
+	'users.appLinks.list': {
+		riskLevel: 'read',
+		description: 'List all assigned app links.',
+	},
+	'users.authenticatorEnrollments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an authenticator enrollment.',
+	},
+	'users.authenticatorEnrollments.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an authenticator enrollment.',
+	},
+	'users.authenticatorEnrollments.list': {
+		riskLevel: 'read',
+		description: 'List all authenticator enrollments.',
+	},
+	'users.authenticatorEnrollmentsPhone.create': {
+		riskLevel: 'write',
+		description: 'Create an auto-activated Phone authenticator enrollment.',
+	},
+	'users.authenticatorEnrollmentsTac.create': {
+		riskLevel: 'write',
+		description: 'Create an auto-activated TAC authenticator enrollment.',
+	},
+	'users.blocks.list': {
+		riskLevel: 'read',
+		description: 'List all user blocks.',
+	},
+	'users.classification.get': {
+		riskLevel: 'read',
+		description: "Retrieve a user's classification.",
+	},
+	'users.classification.replace': {
+		riskLevel: 'write',
+		description: "Replace the user's classification.",
+	},
+	'users.clients.list': {
+		riskLevel: 'read',
+		description: 'List all clients (GET /api/v1/users/{userId}/clients).',
+	},
+	'users.clientsGrants.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke all grants for a client.',
+	},
+	'users.clientsGrants.list': {
+		riskLevel: 'read',
+		description: 'List all grants for a client.',
+	},
+	'users.clientsTokens.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke all refresh tokens for a client.',
+	},
+	'users.clientsTokens.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a refresh token for a client.',
+	},
+	'users.clientsTokens.list': {
+		riskLevel: 'read',
+		description: 'List all refresh tokens for a client.',
+	},
+	'users.clientsTokens.revoke': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke a token for a client.',
 	},
 	'users.create': {
 		riskLevel: 'destructive',
 		description: 'Create a user (POST /api/v1/users).',
+	},
+	'users.credentials.changePassword': {
+		riskLevel: 'destructive',
+		description:
+			'Update password (POST /api/v1/users/{userId}/credentials/change_password).',
+	},
+	'users.credentials.changeRecoveryQuestion': {
+		riskLevel: 'write',
+		description: 'Update recovery question.',
+	},
+	'users.credentialsForgotPassword.recover': {
+		riskLevel: 'destructive',
+		description: 'Start forgot password flow.',
+	},
+	'users.credentialsForgotPasswordRecoveryQuestion.recover': {
+		riskLevel: 'destructive',
+		description: 'Reset password with recovery question.',
+	},
+	'users.deactivate': {
+		riskLevel: 'destructive',
+		description:
+			'Deactivate a user (POST /api/v1/users/{id}/lifecycle/deactivate).',
 	},
 	'users.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a user (DELETE /api/v1/users/{id}).',
 	},
+	'users.devices.list': {
+		riskLevel: 'read',
+		description: 'List all devices for an enrolled user.',
+	},
+	'users.expirePassword': {
+		riskLevel: 'destructive',
+		description:
+			'Expire the password (POST /api/v1/users/{id}/lifecycle/expire_password).',
+	},
+	'users.expirePasswordWithTempPassword': {
+		riskLevel: 'destructive',
+		description: 'Expire the password with a temporary password.',
+	},
+	'users.factors.activate': {
+		riskLevel: 'destructive',
+		description:
+			'Activate a factor (POST /api/v1/users/{userId}/factors/{factorId}/lifecycle/activate).',
+	},
+	'users.factors.enroll': {
+		riskLevel: 'destructive',
+		description: 'Enroll a factor (POST /api/v1/users/{userId}/factors).',
+	},
+	'users.factors.get': {
+		riskLevel: 'read',
+		description:
+			'Retrieve a factor (GET /api/v1/users/{userId}/factors/{factorId}).',
+	},
+	'users.factors.list': {
+		riskLevel: 'read',
+		description: 'List all enrolled factors.',
+	},
+	'users.factors.resend': {
+		riskLevel: 'destructive',
+		description: 'Resend a factor enrollment.',
+	},
+	'users.factors.unenroll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Unenroll a factor (DELETE /api/v1/users/{userId}/factors/{factorId}).',
+	},
+	'users.factors.verify': {
+		riskLevel: 'destructive',
+		description:
+			'Verify a factor (POST /api/v1/users/{userId}/factors/{factorId}/verify).',
+	},
+	'users.factorsCatalog.list': {
+		riskLevel: 'read',
+		description: 'List all supported factors.',
+	},
+	'users.factorsQuestions.list': {
+		riskLevel: 'read',
+		description: 'List all supported security questions.',
+	},
+	'users.factorsTransactions.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a factor transaction status.',
+	},
 	'users.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a user (GET /api/v1/users/{id}).',
+	},
+	'users.grants.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke all user grants.',
+	},
+	'users.grants.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a user grant.',
+	},
+	'users.grants.list': {
+		riskLevel: 'read',
+		description: 'List all user grants.',
+	},
+	'users.grants.revoke': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Revoke a user grant (DELETE /api/v1/users/{userId}/grants/{grantId}).',
+	},
+	'users.groups.list': {
+		riskLevel: 'read',
+		description: 'List all groups (GET /api/v1/users/{id}/groups).',
+	},
+	'users.idps.list': {
+		riskLevel: 'read',
+		description: 'List all IdPs for user.',
+	},
+	'users.linkedObjects.assign': {
+		riskLevel: 'write',
+		description: 'Assign a linked object value for primary.',
+	},
+	'users.linkedObjects.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a linked object value.',
+	},
+	'users.linkedObjects.list': {
+		riskLevel: 'read',
+		description:
+			'List the primary or all of the associated linked object values.',
 	},
 	'users.list': {
 		riskLevel: 'read',
 		description: 'List all users (GET /api/v1/users).',
 	},
-	'users.listUserBlocks': {
-		riskLevel: 'read',
-		description: 'List all user blocks.',
+	'users.reactivate': {
+		riskLevel: 'destructive',
+		description:
+			'Reactivate a user (POST /api/v1/users/{id}/lifecycle/reactivate).',
 	},
 	'users.replace': {
 		riskLevel: 'write',
 		description: 'Replace a user (PUT /api/v1/users/{id}).',
 	},
+	'users.resetFactors': {
+		riskLevel: 'destructive',
+		description:
+			'Reset the factors (POST /api/v1/users/{id}/lifecycle/reset_factors).',
+	},
+	'users.resetPassword': {
+		riskLevel: 'destructive',
+		description:
+			'Reset a password (POST /api/v1/users/{id}/lifecycle/reset_password).',
+	},
+	'users.risk.get': {
+		riskLevel: 'read',
+		description: "Retrieve the user's risk.",
+	},
+	'users.risk.upsert': {
+		riskLevel: 'write',
+		description: "Upsert the user's risk.",
+	},
+	'users.roleGovernanceGrants.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a user role governance source.',
+	},
+	'users.roleGovernanceGrants.list': {
+		riskLevel: 'read',
+		description: 'Retrieve all user role governance sources.',
+	},
+	'users.roles.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign a user role (POST /api/v1/users/{userId}/roles).',
+	},
+	'users.roles.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a user role assignment.',
+	},
+	'users.roles.list': {
+		riskLevel: 'read',
+		description: 'List all user role assignments.',
+	},
+	'users.roles.unassign': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign a user role.',
+	},
+	'users.rolesGovernanceResources.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the user role governance source resources.',
+	},
+	'users.rolesTargets.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a role target by assignment type.',
+	},
+	'users.rolesTargetsCatalogApps.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign an admin role app target.',
+	},
+	'users.rolesTargetsCatalogApps.assignAll': {
+		riskLevel: 'destructive',
+		description: 'Assign all apps as target to admin role.',
+	},
+	'users.rolesTargetsCatalogApps.assignInstance': {
+		riskLevel: 'destructive',
+		description: 'Assign an admin role app instance target.',
+	},
+	'users.rolesTargetsCatalogApps.list': {
+		riskLevel: 'read',
+		description: 'List all admin role app targets.',
+	},
+	'users.rolesTargetsCatalogApps.unassign': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign an admin role app target.',
+	},
+	'users.rolesTargetsCatalogApps.unassignInstance': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign an admin role app instance target.',
+	},
+	'users.rolesTargetsGroups.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign an admin role group target.',
+	},
+	'users.rolesTargetsGroups.list': {
+		riskLevel: 'read',
+		description: 'List all admin role group targets.',
+	},
+	'users.rolesTargetsGroups.unassign': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unassign an admin role group target.',
+	},
+	'users.sessions.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Revoke all user sessions.',
+	},
+	'users.subscriptions.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a subscription for a user.',
+	},
+	'users.subscriptions.list': {
+		riskLevel: 'read',
+		description: 'List all subscriptions for a user.',
+	},
+	'users.subscriptions.subscribe': {
+		riskLevel: 'write',
+		description: 'Subscribe a user to a specific notification type.',
+	},
+	'users.subscriptions.unsubscribe': {
+		riskLevel: 'write',
+		description: 'Unsubscribe a user from a specific notification type.',
+	},
+	'users.suspend': {
+		riskLevel: 'destructive',
+		description: 'Suspend a user (POST /api/v1/users/{id}/lifecycle/suspend).',
+	},
+	'users.unlock': {
+		riskLevel: 'destructive',
+		description: 'Unlock a user (POST /api/v1/users/{id}/lifecycle/unlock).',
+	},
+	'users.unsuspend': {
+		riskLevel: 'destructive',
+		description:
+			'Unsuspend a user (POST /api/v1/users/{id}/lifecycle/unsuspend).',
+	},
 	'users.update': {
 		riskLevel: 'write',
 		description: 'Update a user (POST /api/v1/users/{id}).',
 	},
-	'webAuthnPreregistration.activate': {
+	'webauthnPreregistrations.activate': {
 		riskLevel: 'destructive',
 		description: 'Activate a preregistered WebAuthn factor.',
 	},
-	'webAuthnPreregistration.assign': {
-		riskLevel: 'destructive',
-		description:
-			'Assign the fulfillment error status to a WebAuthn preregistration factor.',
-	},
-	'webAuthnPreregistration.delete': {
+	'webauthnPreregistrations.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a WebAuthn preregistration factor.',
 	},
-	'webAuthnPreregistration.enroll': {
+	'webauthnPreregistrations.enroll': {
 		riskLevel: 'destructive',
 		description: 'Enroll a preregistered WebAuthn factor.',
 	},
-	'webAuthnPreregistration.generate': {
-		riskLevel: 'write',
-		description: 'Generate a fulfillment request.',
-	},
-	'webAuthnPreregistration.list': {
+	'webauthnPreregistrations.list': {
 		riskLevel: 'read',
 		description: 'List all WebAuthn preregistration factors.',
 	},
-	'webAuthnPreregistration.send': {
+	'webauthnPreregistrations.markError': {
+		riskLevel: 'destructive',
+		description:
+			'Assign the fulfillment error status to a WebAuthn preregistration factor.',
+	},
+	'webauthnPreregistrations.sendPin': {
 		riskLevel: 'destructive',
 		description:
 			'Send a PIN to user (POST /webauthn-registration/api/v1/send-pin).',
+	},
+	'webauthnPreregistrations.startFulfillment': {
+		riskLevel: 'write',
+		description: 'Generate a fulfillment request.',
+	},
+	'wellKnown.appAuthenticatorConfiguration.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the well-known app authenticator configuration.',
+	},
+	'wellKnown.appleAppSiteAssociation.get': {
+		riskLevel: 'read',
+		description:
+			'Retrieve the customized apple-app-site-association URI content.',
+	},
+	'wellKnown.assetlinksJson.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the customized assetlinks.json URI content.',
+	},
+	'wellKnown.oktaOrganization.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the Org metadata.',
+	},
+	'wellKnown.ssfConfiguration.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the SSF transmitter metadata.',
+	},
+	'wellKnown.webauthn.get': {
+		riskLevel: 'read',
+		description: 'Retrieve the customized webauthn URI content.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof oktaEndpointsNested>;

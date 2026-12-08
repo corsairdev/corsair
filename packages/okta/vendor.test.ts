@@ -136,7 +136,7 @@ it('keeps the documented error reason and strips sent identity data', async () =
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({
 			status: 400,
-			message: expect.stringContaining('Target count limit exceeded'),
+			message: expect.stringContaining('E0000093 Target count limit exceeded'),
 		});
 		expect(JSON.stringify(error)).not.toContain(profile.email);
 		expect(JSON.stringify(error)).not.toContain(auth);
@@ -208,8 +208,8 @@ it('signs and caches the documented service app assertion exchange', async () =>
 		.mockResolvedValueOnce(json(active));
 	const token = createOktaTokenResolver();
 	const values = await Promise.all([
-		token('tenant', options),
-		token('tenant', options),
+		token('default', options, undefined, ['ssf.read', 'ssf.manage']),
+		token('default', options, undefined, ['ssf.read', 'ssf.manage']),
 	]);
 	expect(values[0]).toBe(values[1]);
 	expect(
@@ -229,7 +229,7 @@ it('signs and caches the documented service app assertion exchange', async () =>
 		}),
 	);
 	const params = new URLSearchParams(String(request.mock.calls[0]?.[1]?.body));
-	expect(params.get('scope')).toBe('okta.users.read');
+	expect(params.get('scope')).toBe('ssf.manage ssf.read');
 	expect(params.get('grant_type')).toBe('client_credentials');
 	expect(params.get('client_assertion_type')).toBe(
 		'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
@@ -355,4 +355,67 @@ it('pins a stored SSWS credential to the origin resolved by its key builder', as
 	});
 	expect(target.base).toBe('https://integrator-123456.okta.com');
 	expect(target.headers.Authorization).toBe('SSWS fixture-stored');
+});
+
+it('accepts Hub-verified delivery and challenge when core provides no key', async () => {
+	const context = { ...ctx, key: '' };
+	await expect(
+		oktaWebhooks.eventHooks.delivery.handler(context, {
+			headers: {},
+			payload: hookBody,
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ success: true, statusCode: 200, data: hookBody });
+	await expect(
+		oktaWebhooks.eventHooks.challenge.handler(context, {
+			headers: { 'X-Okta-Verification-Challenge': 'challenge-value' },
+			query: { oktaHookId: hookId },
+			payload: undefined,
+			hubVerified: true,
+		}),
+	).resolves.toEqual({
+		success: true,
+		statusCode: 200,
+		returnToSender: { verification: 'challenge-value' },
+	});
+});
+
+it('uses the account origin and credential for named tenants', async () => {
+	const token = await createOktaTokenResolver()(
+		'west',
+		{ instanceUrl: origin, key: 'default-ssws' },
+		{
+			get_instance_url: async () => 'https://west.okta.com',
+			get_api_key: async () => 'west-ssws',
+		},
+	);
+	const target = await resolveOktaTarget({ key: token, options: {} });
+	expect(target.base).toBe('https://west.okta.com');
+	expect(target.headers.Authorization).toBe('SSWS west-ssws');
+});
+
+it('waits for the Okta reset on a paginated 429 before retrying', async () => {
+	jest.useFakeTimers({ now: 1_800_000_000_000 });
+	try {
+		request
+			.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						errorCode: 'E0000047',
+						errorSummary:
+							'API call exceeded rate limit due to too many requests.',
+					}),
+					{ status: 429, headers: { 'X-Rate-Limit-Reset': '1800000003' } },
+				),
+			)
+			.mockResolvedValueOnce(json([active]));
+		const pending = createOktaOperation('users.list')(ctx, { limit: 1 });
+		await jest.advanceTimersByTimeAsync(2_999);
+		expect(request).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await expect(pending).resolves.toMatchObject({ items: [active] });
+		expect(request).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
 });

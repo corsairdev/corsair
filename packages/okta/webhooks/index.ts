@@ -127,7 +127,11 @@ const delivery: CorsairWebhook<OktaContext, unknown, EventPayload> = {
 				error: 'Invalid Okta event hook payload',
 			};
 		}
-		return { success: true, statusCode: 204, data: parsed.data };
+		return {
+			success: true,
+			statusCode: request.hubVerified === true ? 200 : 204,
+			data: parsed.data,
+		};
 	},
 };
 
