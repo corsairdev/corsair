@@ -65,6 +65,19 @@ function challenge(query: RawWebhookRequest['query']) {
 	return challengeSchema.safeParse(query).data;
 }
 
+// Per-event routing reads the body and query only: Hub retries and replays
+// drop signature headers, so a retried notification has no X-EBAY-SIGNATURE.
+function isNotice(request: RawWebhookRequest) {
+	return bodySchema.safeParse(parseJson(request.body)).success;
+}
+
+function isChallenge(request: RawWebhookRequest) {
+	const destination = request.query?.ebay_destination_id;
+	return Boolean(
+		challenge(request.query) && typeof destination === 'string' && destination,
+	);
+}
+
 export function matchEbayTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
@@ -129,8 +142,7 @@ async function fetchVerificationKey(
 }
 
 const receive: CorsairWebhook<EbayContext, Notice, Notice> = {
-	match: (request) =>
-		Boolean(readSignature(request.headers)) && matchEbayWebhook(request),
+	match: isNotice,
 	handler: async (ctx, request) => {
 		const signature = readSignature(request.headers);
 		if (request.hubVerified !== true) {
@@ -173,8 +185,7 @@ const verifyEndpoint: CorsairWebhook<
 	Challenge,
 	{ challengeResponse: string }
 > = {
-	match: (request) =>
-		!readSignature(request.headers) && matchEbayWebhook(request),
+	match: (request) => !isNotice(request) && isChallenge(request),
 	handler: async (ctx, request) => {
 		const value = challenge(request.query)?.challenge_code;
 		const endpoint = ctx.options.notificationEndpoint;
