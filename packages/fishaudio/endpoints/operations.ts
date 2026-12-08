@@ -205,8 +205,6 @@ const EXTENSIONS: Record<string, string> = {
 	'image/jpeg': 'jpg',
 	'image/webp': 'webp',
 	'video/mp4': 'mp4',
-	'application/vnd.apple.mpegurl': 'm3u8',
-	'application/x-mpegurl': 'm3u8',
 };
 
 /**
