@@ -1315,7 +1315,7 @@ export type AxiomDashboardResource = {
 	updatedBy?: string | null;
 	/** true when the last save came from the MCP server */
 	updatedByAgent?: boolean | null;
-	/** Save version, a 64-bit integer: a number when it fits a JavaScript number exactly, otherwise its digits as a string. Pass it back as `version` to update. */
+	/** Save version, a 64-bit integer: a number when it fits a JavaScript number exactly, otherwise its digits as a string (Node 22 or later; an older runtime returns a rounded number). Pass it back as `version` to update. */
 	version?: number | string | null;
 };
 
@@ -2558,7 +2558,7 @@ export type AxiomOperationInputs = {
 		chart: AxiomDashboardChartPatchDocumentInput;
 		message?: string;
 		overwrite?: boolean;
-		/** Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number. */
+		/** Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers. On Node 22 or later, one above 2^53 comes back as a string of digits and goes out as the same JSON number; an older runtime reads it rounded and refuses to send it, so pass overwrite: true there. */
 		version?: number | string;
 	};
 	'dashboards.create': {
@@ -2569,7 +2569,7 @@ export type AxiomOperationInputs = {
 		overwrite?: boolean;
 		/** Stable external dashboard identifier (org-scoped unique). */
 		uid?: string;
-		/** Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number. */
+		/** Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers. On Node 22 or later, one above 2^53 comes back as a string of digits and goes out as the same JSON number; an older runtime reads it rounded and refuses to send it, so pass overwrite: true there. */
 		version?: number | string;
 	};
 	'dashboards.delete': {
@@ -2595,7 +2595,7 @@ export type AxiomOperationInputs = {
 		labelIds?: Array<AxiomLabelIDInput>;
 		message?: string;
 		overwrite?: boolean;
-		/** Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number. */
+		/** Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers. On Node 22 or later, one above 2^53 comes back as a string of digits and goes out as the same JSON number; an older runtime reads it rounded and refuses to send it, so pass overwrite: true there. */
 		version?: number | string;
 	};
 	'datasets.create': {
