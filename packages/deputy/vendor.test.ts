@@ -340,6 +340,21 @@ describe('Deputy API, literal docs examples', () => {
 		for (const id of ['resource.employee.predict', 'resource.roster.search']) {
 			expect([id, meta[id]?.riskLevel]).toEqual([id, 'read']);
 		}
+		// Only a Roster's Published publishes a shift; CustomField has its own Published flag.
+		const described = meta as Record<
+			string,
+			{ riskLevel: string; description: string }
+		>;
+		expect(described['resource.roster.create']?.description).toContain(
+			'A roster saved with Published true is published',
+		);
+		for (const id of [
+			'resource.customField.create',
+			'resource.customField.update',
+		]) {
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'write']);
+			expect(described[id]?.description).not.toContain('roster');
+		}
 		// The PUT twins of create and update are folded into them.
 		expect(meta['resource.roster.createOrReplace']).toBeUndefined();
 		expect(meta['resource.roster.replace']).toBeUndefined();

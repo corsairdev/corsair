@@ -5486,14 +5486,14 @@ export const deputyEndpointMeta = {
 		description: 'Add a comment to one custom field record (CustomField).',
 	},
 	'resource.customField.bulkUpsert': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Bulk create/update CustomField. Accepts an array of records. Each record is processed independently. A roster saved with Published true is published, and Deputy notifies its employee.',
+			'Bulk create/update CustomField. Accepts an array of records. Each record is processed independently.',
 	},
 	'resource.customField.create': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Create a custom field record (CustomField). Send the fields to set; the answer is the new record with its Id. A roster saved with Published true is published, and Deputy notifies its employee.',
+			'Create a custom field record (CustomField). Send the fields to set; the answer is the new record with its Id.',
 	},
 	'resource.customField.delete': {
 		riskLevel: 'destructive',
@@ -5544,9 +5544,9 @@ export const deputyEndpointMeta = {
 			'Search custom field records (CustomField). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.customField.update': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Update a custom field record (CustomField) by Id. Fields left out keep their values; the answer is the updated record. A roster saved with Published true is published, and Deputy notifies its employee.',
+			'Update a custom field record (CustomField) by Id. Fields left out keep their values; the answer is the updated record.',
 	},
 	'resource.customFieldData.addComment': {
 		riskLevel: 'write',
