@@ -22,7 +22,7 @@ export const zohobillingEndpointsNested = {
 		update: op('addOns.update'),
 	},
 	bankAccounts: {
-		getBankAccount: op('bankAccounts.getBankAccount'),
+		get: op('bankAccounts.get'),
 	},
 	cards: {
 		delete: op('cards.delete'),
@@ -30,11 +30,11 @@ export const zohobillingEndpointsNested = {
 		list: op('cards.list'),
 	},
 	contactPersons: {
-		createContactPerson: op('contactPersons.createContactPerson'),
-		deleteContactPerson: op('contactPersons.deleteContactPerson'),
-		getContactPerson: op('contactPersons.getContactPerson'),
-		listContactPersons: op('contactPersons.listContactPersons'),
-		updateContactPerson: op('contactPersons.updateContactPerson'),
+		create: op('contactPersons.create'),
+		delete: op('contactPersons.delete'),
+		get: op('contactPersons.get'),
+		list: op('contactPersons.list'),
+		update: op('contactPersons.update'),
 	},
 	coupons: {
 		bulkMarkSetsAsActive: op('coupons.bulkMarkSetsAsActive'),
@@ -52,29 +52,29 @@ export const zohobillingEndpointsNested = {
 	creditNotes: {
 		applyCreditNoteToInvoices: op('creditNotes.applyCreditNoteToInvoices'),
 		convertCreditNoteToOpen: op('creditNotes.convertCreditNoteToOpen'),
-		createCreditNote: op('creditNotes.createCreditNote'),
-		deleteCreditNote: op('creditNotes.deleteCreditNote'),
+		create: op('creditNotes.create'),
+		delete: op('creditNotes.delete'),
 		emailCreditNote: op('creditNotes.emailCreditNote'),
-		getCreditNote: op('creditNotes.getCreditNote'),
+		get: op('creditNotes.get'),
 		voidCreditNote: op('creditNotes.voidCreditNote'),
 	},
 	customModules: {
-		createCustomModule: op('customModules.createCustomModule'),
-		createCustomModuleRecord: op('customModules.createCustomModuleRecord'),
-		deleteCustomModule: op('customModules.deleteCustomModule'),
+		create: op('customModules.create'),
+		createRecord: op('customModules.createRecord'),
+		delete: op('customModules.delete'),
 		deleteCustomModuleRecord: op('customModules.deleteCustomModuleRecord'),
 		deleteMultipleCustomModuleRecords: op(
 			'customModules.deleteMultipleCustomModuleRecords',
 		),
-		getCustomModule: op('customModules.getCustomModule'),
-		getCustomModuleRecord: op('customModules.getCustomModuleRecord'),
-		listCustomModuleRecords: op('customModules.listCustomModuleRecords'),
-		listCustomModules: op('customModules.listCustomModules'),
-		updateCustomModule: op('customModules.updateCustomModule'),
-		updateCustomModuleRecord: op('customModules.updateCustomModuleRecord'),
+		get: op('customModules.get'),
+		getRecord: op('customModules.getRecord'),
+		list: op('customModules.list'),
+		listRecords: op('customModules.listRecords'),
+		update: op('customModules.update'),
 		updateMultipleCustomModuleRecords: op(
 			'customModules.updateMultipleCustomModuleRecords',
 		),
+		updateRecord: op('customModules.updateRecord'),
 	},
 	customers: {
 		create: op('customers.create'),
@@ -99,29 +99,15 @@ export const zohobillingEndpointsNested = {
 		update: op('expenses.update'),
 	},
 	hostedPages: {
-		createHostedPageInvoicePayment: op(
-			'hostedPages.createHostedPageInvoicePayment',
-		),
-		createHostedPageSubscription: op(
-			'hostedPages.createHostedPageSubscription',
-		),
-		createHostedPageToAddPaymentMethod: op(
-			'hostedPages.createHostedPageToAddPaymentMethod',
-		),
-		createHostedPageToBuyOneTimeAddon: op(
-			'hostedPages.createHostedPageToBuyOneTimeAddon',
-		),
-		createHostedPageToUpdateCard: op(
-			'hostedPages.createHostedPageToUpdateCard',
-		),
-		createHostedPageToUpdatePaymentMethod: op(
-			'hostedPages.createHostedPageToUpdatePaymentMethod',
-		),
-		createHostedPageToUpdateSubscription: op(
-			'hostedPages.createHostedPageToUpdateSubscription',
-		),
-		getHostedPage: op('hostedPages.getHostedPage'),
-		listHostedPages: op('hostedPages.listHostedPages'),
+		createInvoicePayment: op('hostedPages.createInvoicePayment'),
+		createSubscription: op('hostedPages.createSubscription'),
+		createToAddPaymentMethod: op('hostedPages.createToAddPaymentMethod'),
+		createToBuyOneTimeAddon: op('hostedPages.createToBuyOneTimeAddon'),
+		createToUpdateCard: op('hostedPages.createToUpdateCard'),
+		createToUpdatePaymentMethod: op('hostedPages.createToUpdatePaymentMethod'),
+		createToUpdateSubscription: op('hostedPages.createToUpdateSubscription'),
+		get: op('hostedPages.get'),
+		list: op('hostedPages.list'),
 	},
 	integration: {
 		importCustomerUsingCrmAccountId: op(
@@ -168,11 +154,11 @@ export const zohobillingEndpointsNested = {
 	},
 	paymentLinks: {
 		cancelPaymentLink: op('paymentLinks.cancelPaymentLink'),
-		createPaymentLink: op('paymentLinks.createPaymentLink'),
-		deletePaymentLink: op('paymentLinks.deletePaymentLink'),
-		getPaymentLink: op('paymentLinks.getPaymentLink'),
-		listPaymentLinks: op('paymentLinks.listPaymentLinks'),
-		updatePaymentLink: op('paymentLinks.updatePaymentLink'),
+		create: op('paymentLinks.create'),
+		delete: op('paymentLinks.delete'),
+		get: op('paymentLinks.get'),
+		list: op('paymentLinks.list'),
+		update: op('paymentLinks.update'),
 	},
 	payments: {
 		create: op('payments.create'),
@@ -262,19 +248,17 @@ export const zohobillingEndpointsNested = {
 		updateTemplate: op('quotes.updateTemplate'),
 	},
 	recurringExpenses: {
-		createRecurringExpense: op('recurringExpenses.createRecurringExpense'),
-		deleteRecurringExpense: op('recurringExpenses.deleteRecurringExpense'),
-		getRecurringExpense: op('recurringExpenses.getRecurringExpense'),
+		create: op('recurringExpenses.create'),
+		delete: op('recurringExpenses.delete'),
+		get: op('recurringExpenses.get'),
+		list: op('recurringExpenses.list'),
 		listChildExpensesRecurringExpense: op(
 			'recurringExpenses.listChildExpensesRecurringExpense',
 		),
-		listRecurringExpenseHistory: op(
-			'recurringExpenses.listRecurringExpenseHistory',
-		),
-		listRecurringExpenses: op('recurringExpenses.listRecurringExpenses'),
+		listHistory: op('recurringExpenses.listHistory'),
 		resumeRecurringExpense: op('recurringExpenses.resumeRecurringExpense'),
 		stopRecurringExpense: op('recurringExpenses.stopRecurringExpense'),
-		updateRecurringExpense: op('recurringExpenses.updateRecurringExpense'),
+		update: op('recurringExpenses.update'),
 	},
 	refunds: {
 		get: op('refunds.get'),
@@ -282,21 +266,19 @@ export const zohobillingEndpointsNested = {
 		refundPayment: op('refunds.refundPayment'),
 	},
 	reportingTags: {
-		createReportingTag: op('reportingTags.createReportingTag'),
-		deleteReportingTag: op('reportingTags.deleteReportingTag'),
-		listReportingTagOptionsWithCriteria: op(
-			'reportingTags.listReportingTagOptionsWithCriteria',
-		),
-		listReportingTags: op('reportingTags.listReportingTags'),
+		create: op('reportingTags.create'),
+		delete: op('reportingTags.delete'),
+		list: op('reportingTags.list'),
+		listOptionsWithCriteria: op('reportingTags.listOptionsWithCriteria'),
 		markReportingTagAsActive: op('reportingTags.markReportingTagAsActive'),
 		markReportingTagAsInactive: op('reportingTags.markReportingTagAsInactive'),
 		markReportingTagOptionAsDefault: op(
 			'reportingTags.markReportingTagOptionAsDefault',
 		),
-		reorderReportingTags: op('reportingTags.reorderReportingTags'),
-		updateReportingTag: op('reportingTags.updateReportingTag'),
-		updateReportingTagCriteria: op('reportingTags.updateReportingTagCriteria'),
-		updateReportingTagOptions: op('reportingTags.updateReportingTagOptions'),
+		reorder: op('reportingTags.reorder'),
+		update: op('reportingTags.update'),
+		updateCriteria: op('reportingTags.updateCriteria'),
+		updateOptions: op('reportingTags.updateOptions'),
 	},
 	settings: {
 		getChurnMessagePreferences: op('settings.getChurnMessagePreferences'),
@@ -358,24 +340,24 @@ export const zohobillingEndpointsNested = {
 		updateMultiple: op('tasks.updateMultiple'),
 	},
 	timeEntries: {
+		delete: op('timeEntries.delete'),
 		deleteManyMultipleTimeEntries: op(
 			'timeEntries.deleteManyMultipleTimeEntries',
 		),
-		deleteTimeEntry: op('timeEntries.deleteTimeEntry'),
+		get: op('timeEntries.get'),
 		getCurrentRunningTimer: op('timeEntries.getCurrentRunningTimer'),
-		getTimeEntry: op('timeEntries.getTimeEntry'),
-		listTimeEntries: op('timeEntries.listTimeEntries'),
+		list: op('timeEntries.list'),
 		logTimeEntry: op('timeEntries.logTimeEntry'),
 		startTimeEntryTimer: op('timeEntries.startTimeEntryTimer'),
 		stopTimeEntryTimer: op('timeEntries.stopTimeEntryTimer'),
-		updateTimeEntry: op('timeEntries.updateTimeEntry'),
+		update: op('timeEntries.update'),
 	},
 	unbilledCharges: {
 		convertUnbilledChargeToInvoice: op(
 			'unbilledCharges.convertUnbilledChargeToInvoice',
 		),
-		deleteUnbilledCharge: op('unbilledCharges.deleteUnbilledCharge'),
-		getUnbilledCharge: op('unbilledCharges.getUnbilledCharge'),
+		delete: op('unbilledCharges.delete'),
+		get: op('unbilledCharges.get'),
 	},
 } as const;
 
@@ -390,27 +372,15 @@ export const zohobillingEndpointSchemas = {
 	'addOns.markAsActive': zohobillingSchemaEntry('addOns.markAsActive'),
 	'addOns.markAsInactive': zohobillingSchemaEntry('addOns.markAsInactive'),
 	'addOns.update': zohobillingSchemaEntry('addOns.update'),
-	'bankAccounts.getBankAccount': zohobillingSchemaEntry(
-		'bankAccounts.getBankAccount',
-	),
+	'bankAccounts.get': zohobillingSchemaEntry('bankAccounts.get'),
 	'cards.delete': zohobillingSchemaEntry('cards.delete'),
 	'cards.get': zohobillingSchemaEntry('cards.get'),
 	'cards.list': zohobillingSchemaEntry('cards.list'),
-	'contactPersons.createContactPerson': zohobillingSchemaEntry(
-		'contactPersons.createContactPerson',
-	),
-	'contactPersons.deleteContactPerson': zohobillingSchemaEntry(
-		'contactPersons.deleteContactPerson',
-	),
-	'contactPersons.getContactPerson': zohobillingSchemaEntry(
-		'contactPersons.getContactPerson',
-	),
-	'contactPersons.listContactPersons': zohobillingSchemaEntry(
-		'contactPersons.listContactPersons',
-	),
-	'contactPersons.updateContactPerson': zohobillingSchemaEntry(
-		'contactPersons.updateContactPerson',
-	),
+	'contactPersons.create': zohobillingSchemaEntry('contactPersons.create'),
+	'contactPersons.delete': zohobillingSchemaEntry('contactPersons.delete'),
+	'contactPersons.get': zohobillingSchemaEntry('contactPersons.get'),
+	'contactPersons.list': zohobillingSchemaEntry('contactPersons.list'),
+	'contactPersons.update': zohobillingSchemaEntry('contactPersons.update'),
 	'coupons.bulkMarkSetsAsActive': zohobillingSchemaEntry(
 		'coupons.bulkMarkSetsAsActive',
 	),
@@ -434,56 +404,38 @@ export const zohobillingEndpointSchemas = {
 	'creditNotes.convertCreditNoteToOpen': zohobillingSchemaEntry(
 		'creditNotes.convertCreditNoteToOpen',
 	),
-	'creditNotes.createCreditNote': zohobillingSchemaEntry(
-		'creditNotes.createCreditNote',
-	),
-	'creditNotes.deleteCreditNote': zohobillingSchemaEntry(
-		'creditNotes.deleteCreditNote',
-	),
+	'creditNotes.create': zohobillingSchemaEntry('creditNotes.create'),
+	'creditNotes.delete': zohobillingSchemaEntry('creditNotes.delete'),
 	'creditNotes.emailCreditNote': zohobillingSchemaEntry(
 		'creditNotes.emailCreditNote',
 	),
-	'creditNotes.getCreditNote': zohobillingSchemaEntry(
-		'creditNotes.getCreditNote',
-	),
+	'creditNotes.get': zohobillingSchemaEntry('creditNotes.get'),
 	'creditNotes.voidCreditNote': zohobillingSchemaEntry(
 		'creditNotes.voidCreditNote',
 	),
-	'customModules.createCustomModule': zohobillingSchemaEntry(
-		'customModules.createCustomModule',
+	'customModules.create': zohobillingSchemaEntry('customModules.create'),
+	'customModules.createRecord': zohobillingSchemaEntry(
+		'customModules.createRecord',
 	),
-	'customModules.createCustomModuleRecord': zohobillingSchemaEntry(
-		'customModules.createCustomModuleRecord',
-	),
-	'customModules.deleteCustomModule': zohobillingSchemaEntry(
-		'customModules.deleteCustomModule',
-	),
+	'customModules.delete': zohobillingSchemaEntry('customModules.delete'),
 	'customModules.deleteCustomModuleRecord': zohobillingSchemaEntry(
 		'customModules.deleteCustomModuleRecord',
 	),
 	'customModules.deleteMultipleCustomModuleRecords': zohobillingSchemaEntry(
 		'customModules.deleteMultipleCustomModuleRecords',
 	),
-	'customModules.getCustomModule': zohobillingSchemaEntry(
-		'customModules.getCustomModule',
+	'customModules.get': zohobillingSchemaEntry('customModules.get'),
+	'customModules.getRecord': zohobillingSchemaEntry('customModules.getRecord'),
+	'customModules.list': zohobillingSchemaEntry('customModules.list'),
+	'customModules.listRecords': zohobillingSchemaEntry(
+		'customModules.listRecords',
 	),
-	'customModules.getCustomModuleRecord': zohobillingSchemaEntry(
-		'customModules.getCustomModuleRecord',
-	),
-	'customModules.listCustomModuleRecords': zohobillingSchemaEntry(
-		'customModules.listCustomModuleRecords',
-	),
-	'customModules.listCustomModules': zohobillingSchemaEntry(
-		'customModules.listCustomModules',
-	),
-	'customModules.updateCustomModule': zohobillingSchemaEntry(
-		'customModules.updateCustomModule',
-	),
-	'customModules.updateCustomModuleRecord': zohobillingSchemaEntry(
-		'customModules.updateCustomModuleRecord',
-	),
+	'customModules.update': zohobillingSchemaEntry('customModules.update'),
 	'customModules.updateMultipleCustomModuleRecords': zohobillingSchemaEntry(
 		'customModules.updateMultipleCustomModuleRecords',
+	),
+	'customModules.updateRecord': zohobillingSchemaEntry(
+		'customModules.updateRecord',
 	),
 	'customers.create': zohobillingSchemaEntry('customers.create'),
 	'customers.delete': zohobillingSchemaEntry('customers.delete'),
@@ -507,33 +459,29 @@ export const zohobillingEndpointSchemas = {
 	'expenses.get': zohobillingSchemaEntry('expenses.get'),
 	'expenses.list': zohobillingSchemaEntry('expenses.list'),
 	'expenses.update': zohobillingSchemaEntry('expenses.update'),
-	'hostedPages.createHostedPageInvoicePayment': zohobillingSchemaEntry(
-		'hostedPages.createHostedPageInvoicePayment',
+	'hostedPages.createInvoicePayment': zohobillingSchemaEntry(
+		'hostedPages.createInvoicePayment',
 	),
-	'hostedPages.createHostedPageSubscription': zohobillingSchemaEntry(
-		'hostedPages.createHostedPageSubscription',
+	'hostedPages.createSubscription': zohobillingSchemaEntry(
+		'hostedPages.createSubscription',
 	),
-	'hostedPages.createHostedPageToAddPaymentMethod': zohobillingSchemaEntry(
-		'hostedPages.createHostedPageToAddPaymentMethod',
+	'hostedPages.createToAddPaymentMethod': zohobillingSchemaEntry(
+		'hostedPages.createToAddPaymentMethod',
 	),
-	'hostedPages.createHostedPageToBuyOneTimeAddon': zohobillingSchemaEntry(
-		'hostedPages.createHostedPageToBuyOneTimeAddon',
+	'hostedPages.createToBuyOneTimeAddon': zohobillingSchemaEntry(
+		'hostedPages.createToBuyOneTimeAddon',
 	),
-	'hostedPages.createHostedPageToUpdateCard': zohobillingSchemaEntry(
-		'hostedPages.createHostedPageToUpdateCard',
+	'hostedPages.createToUpdateCard': zohobillingSchemaEntry(
+		'hostedPages.createToUpdateCard',
 	),
-	'hostedPages.createHostedPageToUpdatePaymentMethod': zohobillingSchemaEntry(
-		'hostedPages.createHostedPageToUpdatePaymentMethod',
+	'hostedPages.createToUpdatePaymentMethod': zohobillingSchemaEntry(
+		'hostedPages.createToUpdatePaymentMethod',
 	),
-	'hostedPages.createHostedPageToUpdateSubscription': zohobillingSchemaEntry(
-		'hostedPages.createHostedPageToUpdateSubscription',
+	'hostedPages.createToUpdateSubscription': zohobillingSchemaEntry(
+		'hostedPages.createToUpdateSubscription',
 	),
-	'hostedPages.getHostedPage': zohobillingSchemaEntry(
-		'hostedPages.getHostedPage',
-	),
-	'hostedPages.listHostedPages': zohobillingSchemaEntry(
-		'hostedPages.listHostedPages',
-	),
+	'hostedPages.get': zohobillingSchemaEntry('hostedPages.get'),
+	'hostedPages.list': zohobillingSchemaEntry('hostedPages.list'),
 	'integration.importCustomerUsingCrmAccountId': zohobillingSchemaEntry(
 		'integration.importCustomerUsingCrmAccountId',
 	),
@@ -580,21 +528,11 @@ export const zohobillingEndpointSchemas = {
 	'paymentLinks.cancelPaymentLink': zohobillingSchemaEntry(
 		'paymentLinks.cancelPaymentLink',
 	),
-	'paymentLinks.createPaymentLink': zohobillingSchemaEntry(
-		'paymentLinks.createPaymentLink',
-	),
-	'paymentLinks.deletePaymentLink': zohobillingSchemaEntry(
-		'paymentLinks.deletePaymentLink',
-	),
-	'paymentLinks.getPaymentLink': zohobillingSchemaEntry(
-		'paymentLinks.getPaymentLink',
-	),
-	'paymentLinks.listPaymentLinks': zohobillingSchemaEntry(
-		'paymentLinks.listPaymentLinks',
-	),
-	'paymentLinks.updatePaymentLink': zohobillingSchemaEntry(
-		'paymentLinks.updatePaymentLink',
-	),
+	'paymentLinks.create': zohobillingSchemaEntry('paymentLinks.create'),
+	'paymentLinks.delete': zohobillingSchemaEntry('paymentLinks.delete'),
+	'paymentLinks.get': zohobillingSchemaEntry('paymentLinks.get'),
+	'paymentLinks.list': zohobillingSchemaEntry('paymentLinks.list'),
+	'paymentLinks.update': zohobillingSchemaEntry('paymentLinks.update'),
 	'payments.create': zohobillingSchemaEntry('payments.create'),
 	'payments.delete': zohobillingSchemaEntry('payments.delete'),
 	'payments.get': zohobillingSchemaEntry('payments.get'),
@@ -686,23 +624,19 @@ export const zohobillingEndpointSchemas = {
 	'quotes.update': zohobillingSchemaEntry('quotes.update'),
 	'quotes.updateComment': zohobillingSchemaEntry('quotes.updateComment'),
 	'quotes.updateTemplate': zohobillingSchemaEntry('quotes.updateTemplate'),
-	'recurringExpenses.createRecurringExpense': zohobillingSchemaEntry(
-		'recurringExpenses.createRecurringExpense',
+	'recurringExpenses.create': zohobillingSchemaEntry(
+		'recurringExpenses.create',
 	),
-	'recurringExpenses.deleteRecurringExpense': zohobillingSchemaEntry(
-		'recurringExpenses.deleteRecurringExpense',
+	'recurringExpenses.delete': zohobillingSchemaEntry(
+		'recurringExpenses.delete',
 	),
-	'recurringExpenses.getRecurringExpense': zohobillingSchemaEntry(
-		'recurringExpenses.getRecurringExpense',
-	),
+	'recurringExpenses.get': zohobillingSchemaEntry('recurringExpenses.get'),
+	'recurringExpenses.list': zohobillingSchemaEntry('recurringExpenses.list'),
 	'recurringExpenses.listChildExpensesRecurringExpense': zohobillingSchemaEntry(
 		'recurringExpenses.listChildExpensesRecurringExpense',
 	),
-	'recurringExpenses.listRecurringExpenseHistory': zohobillingSchemaEntry(
-		'recurringExpenses.listRecurringExpenseHistory',
-	),
-	'recurringExpenses.listRecurringExpenses': zohobillingSchemaEntry(
-		'recurringExpenses.listRecurringExpenses',
+	'recurringExpenses.listHistory': zohobillingSchemaEntry(
+		'recurringExpenses.listHistory',
 	),
 	'recurringExpenses.resumeRecurringExpense': zohobillingSchemaEntry(
 		'recurringExpenses.resumeRecurringExpense',
@@ -710,25 +644,19 @@ export const zohobillingEndpointSchemas = {
 	'recurringExpenses.stopRecurringExpense': zohobillingSchemaEntry(
 		'recurringExpenses.stopRecurringExpense',
 	),
-	'recurringExpenses.updateRecurringExpense': zohobillingSchemaEntry(
-		'recurringExpenses.updateRecurringExpense',
+	'recurringExpenses.update': zohobillingSchemaEntry(
+		'recurringExpenses.update',
 	),
 	'refunds.get': zohobillingSchemaEntry('refunds.get'),
 	'refunds.refundCreditNote': zohobillingSchemaEntry(
 		'refunds.refundCreditNote',
 	),
 	'refunds.refundPayment': zohobillingSchemaEntry('refunds.refundPayment'),
-	'reportingTags.createReportingTag': zohobillingSchemaEntry(
-		'reportingTags.createReportingTag',
-	),
-	'reportingTags.deleteReportingTag': zohobillingSchemaEntry(
-		'reportingTags.deleteReportingTag',
-	),
-	'reportingTags.listReportingTagOptionsWithCriteria': zohobillingSchemaEntry(
-		'reportingTags.listReportingTagOptionsWithCriteria',
-	),
-	'reportingTags.listReportingTags': zohobillingSchemaEntry(
-		'reportingTags.listReportingTags',
+	'reportingTags.create': zohobillingSchemaEntry('reportingTags.create'),
+	'reportingTags.delete': zohobillingSchemaEntry('reportingTags.delete'),
+	'reportingTags.list': zohobillingSchemaEntry('reportingTags.list'),
+	'reportingTags.listOptionsWithCriteria': zohobillingSchemaEntry(
+		'reportingTags.listOptionsWithCriteria',
 	),
 	'reportingTags.markReportingTagAsActive': zohobillingSchemaEntry(
 		'reportingTags.markReportingTagAsActive',
@@ -739,17 +667,13 @@ export const zohobillingEndpointSchemas = {
 	'reportingTags.markReportingTagOptionAsDefault': zohobillingSchemaEntry(
 		'reportingTags.markReportingTagOptionAsDefault',
 	),
-	'reportingTags.reorderReportingTags': zohobillingSchemaEntry(
-		'reportingTags.reorderReportingTags',
+	'reportingTags.reorder': zohobillingSchemaEntry('reportingTags.reorder'),
+	'reportingTags.update': zohobillingSchemaEntry('reportingTags.update'),
+	'reportingTags.updateCriteria': zohobillingSchemaEntry(
+		'reportingTags.updateCriteria',
 	),
-	'reportingTags.updateReportingTag': zohobillingSchemaEntry(
-		'reportingTags.updateReportingTag',
-	),
-	'reportingTags.updateReportingTagCriteria': zohobillingSchemaEntry(
-		'reportingTags.updateReportingTagCriteria',
-	),
-	'reportingTags.updateReportingTagOptions': zohobillingSchemaEntry(
-		'reportingTags.updateReportingTagOptions',
+	'reportingTags.updateOptions': zohobillingSchemaEntry(
+		'reportingTags.updateOptions',
 	),
 	'settings.getChurnMessagePreferences': zohobillingSchemaEntry(
 		'settings.getChurnMessagePreferences',
@@ -858,21 +782,15 @@ export const zohobillingEndpointSchemas = {
 		'tasks.updateCompletionPercentage',
 	),
 	'tasks.updateMultiple': zohobillingSchemaEntry('tasks.updateMultiple'),
+	'timeEntries.delete': zohobillingSchemaEntry('timeEntries.delete'),
 	'timeEntries.deleteManyMultipleTimeEntries': zohobillingSchemaEntry(
 		'timeEntries.deleteManyMultipleTimeEntries',
 	),
-	'timeEntries.deleteTimeEntry': zohobillingSchemaEntry(
-		'timeEntries.deleteTimeEntry',
-	),
+	'timeEntries.get': zohobillingSchemaEntry('timeEntries.get'),
 	'timeEntries.getCurrentRunningTimer': zohobillingSchemaEntry(
 		'timeEntries.getCurrentRunningTimer',
 	),
-	'timeEntries.getTimeEntry': zohobillingSchemaEntry(
-		'timeEntries.getTimeEntry',
-	),
-	'timeEntries.listTimeEntries': zohobillingSchemaEntry(
-		'timeEntries.listTimeEntries',
-	),
+	'timeEntries.list': zohobillingSchemaEntry('timeEntries.list'),
 	'timeEntries.logTimeEntry': zohobillingSchemaEntry(
 		'timeEntries.logTimeEntry',
 	),
@@ -882,18 +800,12 @@ export const zohobillingEndpointSchemas = {
 	'timeEntries.stopTimeEntryTimer': zohobillingSchemaEntry(
 		'timeEntries.stopTimeEntryTimer',
 	),
-	'timeEntries.updateTimeEntry': zohobillingSchemaEntry(
-		'timeEntries.updateTimeEntry',
-	),
+	'timeEntries.update': zohobillingSchemaEntry('timeEntries.update'),
 	'unbilledCharges.convertUnbilledChargeToInvoice': zohobillingSchemaEntry(
 		'unbilledCharges.convertUnbilledChargeToInvoice',
 	),
-	'unbilledCharges.deleteUnbilledCharge': zohobillingSchemaEntry(
-		'unbilledCharges.deleteUnbilledCharge',
-	),
-	'unbilledCharges.getUnbilledCharge': zohobillingSchemaEntry(
-		'unbilledCharges.getUnbilledCharge',
-	),
+	'unbilledCharges.delete': zohobillingSchemaEntry('unbilledCharges.delete'),
+	'unbilledCharges.get': zohobillingSchemaEntry('unbilledCharges.get'),
 } satisfies RequiredPluginEndpointSchemas<typeof zohobillingEndpointsNested>;
 
 export const zohobillingEndpointMeta = {
@@ -939,7 +851,7 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update an addon in Zoho Billing.',
 	},
-	'bankAccounts.getBankAccount': {
+	'bankAccounts.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a bank account information.',
 	},
@@ -956,24 +868,24 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List all Active Credit Cards of a Customer.',
 	},
-	'contactPersons.createContactPerson': {
+	'contactPersons.create': {
 		riskLevel: 'write',
 		description: 'Create a contact person.',
 	},
-	'contactPersons.deleteContactPerson': {
+	'contactPersons.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a contact person.',
 	},
-	'contactPersons.getContactPerson': {
+	'contactPersons.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a contact person.',
 	},
-	'contactPersons.listContactPersons': {
+	'contactPersons.list': {
 		riskLevel: 'read',
 		description: 'List of all contact persons.',
 	},
-	'contactPersons.updateContactPerson': {
+	'contactPersons.update': {
 		riskLevel: 'write',
 		description: 'Update a contact person.',
 	},
@@ -1030,11 +942,11 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Open a voided credit note.',
 	},
-	'creditNotes.createCreditNote': {
+	'creditNotes.create': {
 		riskLevel: 'destructive',
 		description: 'Create a credit note.',
 	},
-	'creditNotes.deleteCreditNote': {
+	'creditNotes.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a credit note.',
@@ -1043,7 +955,7 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Email a credit note.',
 	},
-	'creditNotes.getCreditNote': {
+	'creditNotes.get': {
 		riskLevel: 'read',
 		description: 'Retreive a credit note.',
 	},
@@ -1051,15 +963,15 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Void a credit note in Zoho Billing.',
 	},
-	'customModules.createCustomModule': {
+	'customModules.create': {
 		riskLevel: 'write',
 		description: 'Create a custom module.',
 	},
-	'customModules.createCustomModuleRecord': {
+	'customModules.createRecord': {
 		riskLevel: 'write',
 		description: 'Create a custom module record.',
 	},
-	'customModules.deleteCustomModule': {
+	'customModules.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a custom module.',
@@ -1074,33 +986,33 @@ export const zohobillingEndpointMeta = {
 		irreversible: true,
 		description: 'Delete custom module records.',
 	},
-	'customModules.getCustomModule': {
+	'customModules.get': {
 		riskLevel: 'read',
 		description: 'Get a custom module.',
 	},
-	'customModules.getCustomModuleRecord': {
+	'customModules.getRecord': {
 		riskLevel: 'read',
 		description: 'Get a custom module record.',
 	},
-	'customModules.listCustomModuleRecords': {
-		riskLevel: 'read',
-		description: 'List custom module records.',
-	},
-	'customModules.listCustomModules': {
+	'customModules.list': {
 		riskLevel: 'read',
 		description: 'List custom modules.',
 	},
-	'customModules.updateCustomModule': {
+	'customModules.listRecords': {
+		riskLevel: 'read',
+		description: 'List custom module records.',
+	},
+	'customModules.update': {
 		riskLevel: 'write',
 		description: 'Update a custom module.',
-	},
-	'customModules.updateCustomModuleRecord': {
-		riskLevel: 'write',
-		description: 'Update a custom module record.',
 	},
 	'customModules.updateMultipleCustomModuleRecords': {
 		riskLevel: 'write',
 		description: 'Bulk update custom module records.',
+	},
+	'customModules.updateRecord': {
+		riskLevel: 'write',
+		description: 'Update a custom module record.',
 	},
 	'customers.create': {
 		riskLevel: 'write',
@@ -1168,39 +1080,39 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update an Expense in Zoho Billing.',
 	},
-	'hostedPages.createHostedPageInvoicePayment': {
+	'hostedPages.createInvoicePayment': {
 		riskLevel: 'write',
 		description: 'Record a Invoice Payment.',
 	},
-	'hostedPages.createHostedPageSubscription': {
+	'hostedPages.createSubscription': {
 		riskLevel: 'write',
 		description: 'Create a subscription.',
 	},
-	'hostedPages.createHostedPageToAddPaymentMethod': {
+	'hostedPages.createToAddPaymentMethod': {
 		riskLevel: 'write',
 		description: 'Associate a Payment method for a customer.',
 	},
-	'hostedPages.createHostedPageToBuyOneTimeAddon': {
+	'hostedPages.createToBuyOneTimeAddon': {
 		riskLevel: 'write',
 		description: 'Buy one-time addon for a subscription.',
 	},
-	'hostedPages.createHostedPageToUpdateCard': {
+	'hostedPages.createToUpdateCard': {
 		riskLevel: 'write',
 		description: 'Update card for a subscription.',
 	},
-	'hostedPages.createHostedPageToUpdatePaymentMethod': {
+	'hostedPages.createToUpdatePaymentMethod': {
 		riskLevel: 'write',
 		description: 'Update customer payment details.',
 	},
-	'hostedPages.createHostedPageToUpdateSubscription': {
+	'hostedPages.createToUpdateSubscription': {
 		riskLevel: 'write',
 		description: 'Update a subscription.',
 	},
-	'hostedPages.getHostedPage': {
+	'hostedPages.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a hosted page.',
 	},
-	'hostedPages.listHostedPages': {
+	'hostedPages.list': {
 		riskLevel: 'read',
 		description: 'List of HostedPages.',
 	},
@@ -1335,24 +1247,24 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Cancel a payment link.',
 	},
-	'paymentLinks.createPaymentLink': {
+	'paymentLinks.create': {
 		riskLevel: 'write',
 		description: 'Create a payment link.',
 	},
-	'paymentLinks.deletePaymentLink': {
+	'paymentLinks.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a Payment Link.',
 	},
-	'paymentLinks.getPaymentLink': {
+	'paymentLinks.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a Payment link.',
 	},
-	'paymentLinks.listPaymentLinks': {
+	'paymentLinks.list': {
 		riskLevel: 'read',
 		description: 'List payment links in Zoho Billing.',
 	},
-	'paymentLinks.updatePaymentLink': {
+	'paymentLinks.update': {
 		riskLevel: 'write',
 		description: 'Update a Payment Link.',
 	},
@@ -1539,7 +1451,7 @@ export const zohobillingEndpointMeta = {
 		description: 'Get a User in Zoho Billing.',
 	},
 	'projects.inviteUserTo': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Invite user in Zoho Billing.',
 	},
 	'projects.list': {
@@ -1669,30 +1581,30 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update quote template.',
 	},
-	'recurringExpenses.createRecurringExpense': {
+	'recurringExpenses.create': {
 		riskLevel: 'write',
 		description: 'Create a recurring expense.',
 	},
-	'recurringExpenses.deleteRecurringExpense': {
+	'recurringExpenses.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a recurring expense.',
 	},
-	'recurringExpenses.getRecurringExpense': {
+	'recurringExpenses.get': {
 		riskLevel: 'read',
 		description: 'Retrieve a recurring expense.',
+	},
+	'recurringExpenses.list': {
+		riskLevel: 'read',
+		description: 'List recurring expenses.',
 	},
 	'recurringExpenses.listChildExpensesRecurringExpense': {
 		riskLevel: 'read',
 		description: 'List child expenses created.',
 	},
-	'recurringExpenses.listRecurringExpenseHistory': {
+	'recurringExpenses.listHistory': {
 		riskLevel: 'read',
 		description: 'List recurring expense history.',
-	},
-	'recurringExpenses.listRecurringExpenses': {
-		riskLevel: 'read',
-		description: 'List recurring expenses.',
 	},
 	'recurringExpenses.resumeRecurringExpense': {
 		riskLevel: 'write',
@@ -1702,7 +1614,7 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Stop a recurring expense.',
 	},
-	'recurringExpenses.updateRecurringExpense': {
+	'recurringExpenses.update': {
 		riskLevel: 'write',
 		description: 'Update a recurring expense.',
 	},
@@ -1718,22 +1630,22 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Refund a payment in Zoho Billing.',
 	},
-	'reportingTags.createReportingTag': {
+	'reportingTags.create': {
 		riskLevel: 'write',
 		description: 'Create Reporting Tag.',
 	},
-	'reportingTags.deleteReportingTag': {
+	'reportingTags.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a reporting tag.',
 	},
-	'reportingTags.listReportingTagOptionsWithCriteria': {
-		riskLevel: 'read',
-		description: 'Get Reporting Tags Options Detail Page.',
-	},
-	'reportingTags.listReportingTags': {
+	'reportingTags.list': {
 		riskLevel: 'read',
 		description: 'List of all Reporting Tags.',
+	},
+	'reportingTags.listOptionsWithCriteria': {
+		riskLevel: 'read',
+		description: 'Get Reporting Tags Options Detail Page.',
 	},
 	'reportingTags.markReportingTagAsActive': {
 		riskLevel: 'write',
@@ -1747,19 +1659,19 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Mark an option as default for a reporting tag.',
 	},
-	'reportingTags.reorderReportingTags': {
+	'reportingTags.reorder': {
 		riskLevel: 'write',
 		description: 'Reorder Reporting Tags.',
 	},
-	'reportingTags.updateReportingTag': {
+	'reportingTags.update': {
 		riskLevel: 'write',
 		description: 'Update Reporting Tag.',
 	},
-	'reportingTags.updateReportingTagCriteria': {
+	'reportingTags.updateCriteria': {
 		riskLevel: 'write',
 		description: 'Update Reporting Tag - Visibility Conditions.',
 	},
-	'reportingTags.updateReportingTagOptions': {
+	'reportingTags.updateOptions': {
 		riskLevel: 'write',
 		description: 'Update Reporting Tag Options.',
 	},
@@ -1984,25 +1896,25 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update tasks in Zoho Billing.',
 	},
+	'timeEntries.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete time entry in Zoho Billing.',
+	},
 	'timeEntries.deleteManyMultipleTimeEntries': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete time entries.',
 	},
-	'timeEntries.deleteTimeEntry': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete time entry in Zoho Billing.',
+	'timeEntries.get': {
+		riskLevel: 'read',
+		description: 'Get a time entry in Zoho Billing.',
 	},
 	'timeEntries.getCurrentRunningTimer': {
 		riskLevel: 'read',
 		description: 'Get timer in Zoho Billing.',
 	},
-	'timeEntries.getTimeEntry': {
-		riskLevel: 'read',
-		description: 'Get a time entry in Zoho Billing.',
-	},
-	'timeEntries.listTimeEntries': {
+	'timeEntries.list': {
 		riskLevel: 'read',
 		description: 'List time entries in Zoho Billing.',
 	},
@@ -2018,7 +1930,7 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Stop timer in Zoho Billing.',
 	},
-	'timeEntries.updateTimeEntry': {
+	'timeEntries.update': {
 		riskLevel: 'write',
 		description: 'Update time entry in Zoho Billing.',
 	},
@@ -2026,12 +1938,12 @@ export const zohobillingEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Convert unbilled charge to invoice.',
 	},
-	'unbilledCharges.deleteUnbilledCharge': {
+	'unbilledCharges.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete unbilled charge.',
 	},
-	'unbilledCharges.getUnbilledCharge': {
+	'unbilledCharges.get': {
 		riskLevel: 'read',
 		description: 'Retrieve an unbilled charge.',
 	},

@@ -25,15 +25,15 @@ export const ZOHOBILLING_OPERATION_IDS = [
 	'addOns.markAsActive',
 	'addOns.markAsInactive',
 	'addOns.update',
-	'bankAccounts.getBankAccount',
+	'bankAccounts.get',
 	'cards.delete',
 	'cards.get',
 	'cards.list',
-	'contactPersons.createContactPerson',
-	'contactPersons.deleteContactPerson',
-	'contactPersons.getContactPerson',
-	'contactPersons.listContactPersons',
-	'contactPersons.updateContactPerson',
+	'contactPersons.create',
+	'contactPersons.delete',
+	'contactPersons.get',
+	'contactPersons.list',
+	'contactPersons.update',
 	'coupons.bulkMarkSetsAsActive',
 	'coupons.bulkMarkSetsAsInactive',
 	'coupons.create',
@@ -47,22 +47,22 @@ export const ZOHOBILLING_OPERATION_IDS = [
 	'coupons.update',
 	'creditNotes.applyCreditNoteToInvoices',
 	'creditNotes.convertCreditNoteToOpen',
-	'creditNotes.createCreditNote',
-	'creditNotes.deleteCreditNote',
+	'creditNotes.create',
+	'creditNotes.delete',
 	'creditNotes.emailCreditNote',
-	'creditNotes.getCreditNote',
+	'creditNotes.get',
 	'creditNotes.voidCreditNote',
-	'customModules.createCustomModule',
-	'customModules.createCustomModuleRecord',
-	'customModules.deleteCustomModule',
+	'customModules.create',
+	'customModules.createRecord',
+	'customModules.delete',
 	'customModules.deleteCustomModuleRecord',
 	'customModules.deleteMultipleCustomModuleRecords',
-	'customModules.getCustomModule',
-	'customModules.getCustomModuleRecord',
-	'customModules.listCustomModuleRecords',
-	'customModules.listCustomModules',
-	'customModules.updateCustomModule',
-	'customModules.updateCustomModuleRecord',
+	'customModules.get',
+	'customModules.getRecord',
+	'customModules.listRecords',
+	'customModules.list',
+	'customModules.update',
+	'customModules.updateRecord',
 	'customModules.updateMultipleCustomModuleRecords',
 	'customers.create',
 	'customers.delete',
@@ -80,15 +80,15 @@ export const ZOHOBILLING_OPERATION_IDS = [
 	'expenses.get',
 	'expenses.list',
 	'expenses.update',
-	'hostedPages.createHostedPageInvoicePayment',
-	'hostedPages.createHostedPageSubscription',
-	'hostedPages.createHostedPageToAddPaymentMethod',
-	'hostedPages.createHostedPageToBuyOneTimeAddon',
-	'hostedPages.createHostedPageToUpdateCard',
-	'hostedPages.createHostedPageToUpdatePaymentMethod',
-	'hostedPages.createHostedPageToUpdateSubscription',
-	'hostedPages.getHostedPage',
-	'hostedPages.listHostedPages',
+	'hostedPages.createInvoicePayment',
+	'hostedPages.createSubscription',
+	'hostedPages.createToAddPaymentMethod',
+	'hostedPages.createToBuyOneTimeAddon',
+	'hostedPages.createToUpdateCard',
+	'hostedPages.createToUpdatePaymentMethod',
+	'hostedPages.createToUpdateSubscription',
+	'hostedPages.get',
+	'hostedPages.list',
 	'integration.importCustomerUsingCrmAccountId',
 	'integration.importCustomerUsingCrmContactId',
 	'invoices.addAttachmentTo',
@@ -121,11 +121,11 @@ export const ZOHOBILLING_OPERATION_IDS = [
 	'organizations.list',
 	'organizations.update',
 	'paymentLinks.cancelPaymentLink',
-	'paymentLinks.createPaymentLink',
-	'paymentLinks.deletePaymentLink',
-	'paymentLinks.getPaymentLink',
-	'paymentLinks.listPaymentLinks',
-	'paymentLinks.updatePaymentLink',
+	'paymentLinks.create',
+	'paymentLinks.delete',
+	'paymentLinks.get',
+	'paymentLinks.list',
+	'paymentLinks.update',
 	'payments.create',
 	'payments.delete',
 	'payments.get',
@@ -201,29 +201,29 @@ export const ZOHOBILLING_OPERATION_IDS = [
 	'quotes.update',
 	'quotes.updateComment',
 	'quotes.updateTemplate',
-	'recurringExpenses.createRecurringExpense',
-	'recurringExpenses.deleteRecurringExpense',
-	'recurringExpenses.getRecurringExpense',
+	'recurringExpenses.create',
+	'recurringExpenses.delete',
+	'recurringExpenses.get',
 	'recurringExpenses.listChildExpensesRecurringExpense',
-	'recurringExpenses.listRecurringExpenseHistory',
-	'recurringExpenses.listRecurringExpenses',
+	'recurringExpenses.listHistory',
+	'recurringExpenses.list',
 	'recurringExpenses.resumeRecurringExpense',
 	'recurringExpenses.stopRecurringExpense',
-	'recurringExpenses.updateRecurringExpense',
+	'recurringExpenses.update',
 	'refunds.get',
 	'refunds.refundCreditNote',
 	'refunds.refundPayment',
-	'reportingTags.createReportingTag',
-	'reportingTags.deleteReportingTag',
-	'reportingTags.listReportingTagOptionsWithCriteria',
-	'reportingTags.listReportingTags',
+	'reportingTags.create',
+	'reportingTags.delete',
+	'reportingTags.listOptionsWithCriteria',
+	'reportingTags.list',
 	'reportingTags.markReportingTagAsActive',
 	'reportingTags.markReportingTagAsInactive',
 	'reportingTags.markReportingTagOptionAsDefault',
-	'reportingTags.reorderReportingTags',
-	'reportingTags.updateReportingTag',
-	'reportingTags.updateReportingTagCriteria',
-	'reportingTags.updateReportingTagOptions',
+	'reportingTags.reorder',
+	'reportingTags.update',
+	'reportingTags.updateCriteria',
+	'reportingTags.updateOptions',
 	'settings.getChurnMessagePreferences',
 	'settings.listTaxAuthorities',
 	'settings.listTaxExemptions',
@@ -278,17 +278,17 @@ export const ZOHOBILLING_OPERATION_IDS = [
 	'tasks.updateCompletionPercentage',
 	'tasks.updateMultiple',
 	'timeEntries.deleteManyMultipleTimeEntries',
-	'timeEntries.deleteTimeEntry',
+	'timeEntries.delete',
 	'timeEntries.getCurrentRunningTimer',
-	'timeEntries.getTimeEntry',
-	'timeEntries.listTimeEntries',
+	'timeEntries.get',
+	'timeEntries.list',
 	'timeEntries.logTimeEntry',
 	'timeEntries.startTimeEntryTimer',
 	'timeEntries.stopTimeEntryTimer',
-	'timeEntries.updateTimeEntry',
+	'timeEntries.update',
 	'unbilledCharges.convertUnbilledChargeToInvoice',
-	'unbilledCharges.deleteUnbilledCharge',
-	'unbilledCharges.getUnbilledCharge',
+	'unbilledCharges.delete',
+	'unbilledCharges.get',
 ] as const;
 
 export type ZohoBillingOperationId = (typeof ZOHOBILLING_OPERATION_IDS)[number];
@@ -14793,7 +14793,7 @@ export type ZohoBillingOperationInputs = {
 		tax_exemption_id?: ZohoBillingAddonsTaxExemptionIdInput;
 		tax_exemption_code?: ZohoBillingAddonsTaxExemptionCodeInput;
 	};
-	'bankAccounts.getBankAccount': {
+	'bankAccounts.get': {
 		/** Unique identifier of the customer. */
 		customer_id: string;
 		organization_id: string;
@@ -14823,7 +14823,7 @@ export type ZohoBillingOperationInputs = {
 		/** Number of records to be fetched per page. Default value is 200. */
 		per_page?: number;
 	};
-	'contactPersons.createContactPerson': {
+	'contactPersons.create': {
 		/** Unique identifier of the customer. */
 		customer_id: string;
 		organization_id: string;
@@ -14834,21 +14834,21 @@ export type ZohoBillingOperationInputs = {
 		phone?: ZohoBillingContactPersonsPhoneInput;
 		fax?: ZohoBillingContactPersonsFaxInput;
 	};
-	'contactPersons.deleteContactPerson': {
+	'contactPersons.delete': {
 		/** Unique identifier of the customer. */
 		customer_id: string;
 		organization_id: string;
 		/** Unique identifier of the contact person. */
 		contactperson_id: string;
 	};
-	'contactPersons.getContactPerson': {
+	'contactPersons.get': {
 		/** Unique identifier of the customer. */
 		customer_id: string;
 		organization_id: string;
 		/** Unique identifier of the contact person. */
 		contactperson_id: string;
 	};
-	'contactPersons.listContactPersons': {
+	'contactPersons.list': {
 		/** Unique identifier of the customer. */
 		customer_id: string;
 		organization_id: string;
@@ -14857,7 +14857,7 @@ export type ZohoBillingOperationInputs = {
 		/** Number of records to be fetched per page. Default value is 200. */
 		per_page?: number;
 	};
-	'contactPersons.updateContactPerson': {
+	'contactPersons.update': {
 		/** Unique identifier of the customer. */
 		customer_id: string;
 		organization_id: string;
@@ -14974,7 +14974,7 @@ export type ZohoBillingOperationInputs = {
 		creditnote_id: string;
 		organization_id: string;
 	};
-	'creditNotes.createCreditNote': {
+	'creditNotes.create': {
 		organization_id: string;
 		customer_id: ZohoBillingCreditNotesCustomerIdInput;
 		/** Contact Persons associated with the credit note. */
@@ -15012,7 +15012,7 @@ export type ZohoBillingOperationInputs = {
 		cfdi_usage?: ZohoBillingCreditNotesCfdiUsageInput;
 		cfdi_reference_type?: ZohoBillingCreditNotesCfdiReferenceTypeInput;
 	};
-	'creditNotes.deleteCreditNote': {
+	'creditNotes.delete': {
 		/** Unique identifier of the credit note. */
 		creditnote_id: string;
 		organization_id: string;
@@ -15030,7 +15030,7 @@ export type ZohoBillingOperationInputs = {
 		subject: ZohoBillingCreditNotesSubjectInput;
 		body: ZohoBillingCreditNotesBodyInput;
 	};
-	'creditNotes.getCreditNote': {
+	'creditNotes.get': {
 		/** Unique identifier of the credit note. */
 		creditnote_id: string;
 		organization_id: string;
@@ -15044,7 +15044,7 @@ export type ZohoBillingOperationInputs = {
 		creditnote_id: string;
 		organization_id: string;
 	};
-	'customModules.createCustomModule': {
+	'customModules.create': {
 		organization_id: string;
 		/** Display name of the custom module. <code>Max-length [25]</code> */
 		module_name: string;
@@ -15139,14 +15139,14 @@ export type ZohoBillingOperationInputs = {
 		/** API name of the default custom view for this module. */
 		default_customview_api_name?: string;
 	};
-	'customModules.createCustomModuleRecord': {
+	'customModules.createRecord': {
 		/** Module Name */
 		module_name: string;
 		organization_id: string;
 		record_name: ZohoBillingCustomModulesRecordNameInput;
 		cf_debt_amount?: ZohoBillingCustomModulesCfDebtAmountInput;
 	};
-	'customModules.deleteCustomModule': {
+	'customModules.delete': {
 		/** API name of the custom module (e.g., <code>cm_debtor</code>). */
 		module_api_name: string;
 		/** Force delete even if the module has existing records. */
@@ -15167,19 +15167,19 @@ export type ZohoBillingOperationInputs = {
 		record_ids?: string;
 		organization_id: string;
 	};
-	'customModules.getCustomModule': {
+	'customModules.get': {
 		/** API name of the custom module (e.g., <code>cm_debtor</code>). */
 		module_api_name: string;
 		organization_id: string;
 	};
-	'customModules.getCustomModuleRecord': {
+	'customModules.getRecord': {
 		/** Module Name */
 		module_name: string;
 		/** Custom Module ID */
 		module_id: string;
 		organization_id: string;
 	};
-	'customModules.listCustomModuleRecords': {
+	'customModules.listRecords': {
 		/** Module Name */
 		module_name: string;
 		/** Filter records based on a custom view. */
@@ -15198,7 +15198,7 @@ export type ZohoBillingOperationInputs = {
 		per_page?: number;
 		organization_id: string;
 	};
-	'customModules.listCustomModules': {
+	'customModules.list': {
 		/** Filter by portal type. Allowed values: <code>customer</code>, <code>vendor</code> and <code>employee</code>. */
 		portal_type?: string;
 		/** Sort order. Allowed values: <code>ascending</code> and <code>descending</code>. */
@@ -15209,7 +15209,7 @@ export type ZohoBillingOperationInputs = {
 		per_page?: number;
 		organization_id: string;
 	};
-	'customModules.updateCustomModule': {
+	'customModules.update': {
 		/** API name of the custom module (e.g., <code>cm_debtor</code>). */
 		module_api_name: string;
 		organization_id: string;
@@ -15281,7 +15281,7 @@ export type ZohoBillingOperationInputs = {
 		/** API name of the default custom view for this module. */
 		default_customview_api_name?: string;
 	};
-	'customModules.updateCustomModuleRecord': {
+	'customModules.updateRecord': {
 		/** Module Name */
 		module_name: string;
 		/** Custom Module ID */
@@ -15610,7 +15610,7 @@ export type ZohoBillingOperationInputs = {
 		fuel_type?: ZohoBillingExpensesFuelTypeInput;
 		engine_capacity_range?: ZohoBillingExpensesEngineCapacityRangeInput;
 	};
-	'hostedPages.createHostedPageInvoicePayment': {
+	'hostedPages.createInvoicePayment': {
 		organization_id: string;
 		invoice_id: ZohoBillingHostedPagesInvoiceIdInput;
 		redirect_url?: ZohoBillingHostedPagesRedirectUrlInput;
@@ -15618,7 +15618,7 @@ export type ZohoBillingOperationInputs = {
 		hostedpage_settings_id?: string;
 		payment_gateways?: ZohoBillingHostedPagesPaymentGatewaysInput;
 	};
-	'hostedPages.createHostedPageSubscription': {
+	'hostedPages.createSubscription': {
 		organization_id: string;
 		/** Customer ID of the customer for whom a subscription needs to be created. */
 		customer_id: string;
@@ -15719,14 +15719,14 @@ export type ZohoBillingOperationInputs = {
 		shipping_address_id?: ZohoBillingHostedPagesShippingAddressIdInput;
 		branch_id?: ZohoBillingHostedPagesBranchIdInput;
 	};
-	'hostedPages.createHostedPageToAddPaymentMethod': {
+	'hostedPages.createToAddPaymentMethod': {
 		organization_id: string;
 		/** Customer ID of the customer for whom a subscription needs to be created */
 		customer_id: string;
 		redirect_url?: ZohoBillingHostedPagesRedirectUrlInput;
 		payment_gateways?: ZohoBillingHostedPagesPaymentGatewaysInput;
 	};
-	'hostedPages.createHostedPageToBuyOneTimeAddon': {
+	'hostedPages.createToBuyOneTimeAddon': {
 		organization_id: string;
 		subscription_id: ZohoBillingHostedPagesSubscriptionIdInput;
 		/** List of addon objects which are to be included in the subscription. Each object contains <code>addon_code</code>, <code>name</code>, <code>price</code> and <code>quantity</code>. */
@@ -15749,19 +15749,19 @@ export type ZohoBillingOperationInputs = {
 		exchange_rate?: ZohoBillingHostedPagesExchangeRateInput;
 		payment_gateways?: ZohoBillingHostedPagesPaymentGatewaysInput;
 	};
-	'hostedPages.createHostedPageToUpdateCard': {
+	'hostedPages.createToUpdateCard': {
 		organization_id: string;
 		subscription_id: ZohoBillingHostedPagesSubscriptionIdInput;
 		redirect_url?: ZohoBillingHostedPagesRedirectUrlInput;
 		payment_gateways?: ZohoBillingHostedPagesPaymentGatewaysInput;
 	};
-	'hostedPages.createHostedPageToUpdatePaymentMethod': {
+	'hostedPages.createToUpdatePaymentMethod': {
 		organization_id: string;
 		card_id: ZohoBillingHostedPagesCardIdEditInput;
 		account_id: ZohoBillingHostedPagesAccountIdEditInput;
 		paypal_id: ZohoBillingHostedPagesPaypalIdEditInput;
 	};
-	'hostedPages.createHostedPageToUpdateSubscription': {
+	'hostedPages.createToUpdateSubscription': {
 		organization_id: string;
 		subscription_id: ZohoBillingHostedPagesSubscriptionIdInput;
 		/** Plan object for which the subscription is to be created/updated. This contains <code>plan_code</code>, <code>name</code>, <code>price</code>, <code>exclude_setup_fee</code>, <code>quantity</code>, <code>exclude_setup_fee</code>, <code>exclude_trial</code>, <code>billing_cycles</code> and… */
@@ -15819,12 +15819,12 @@ export type ZohoBillingOperationInputs = {
 		template_id?: ZohoBillingHostedPagesTemplateIdInput;
 		redirect_url?: ZohoBillingHostedPagesRedirectUrlInput;
 	};
-	'hostedPages.getHostedPage': {
+	'hostedPages.get': {
 		/** Unique identifier of the hosted page. */
 		hostedpage_id: string;
 		organization_id: string;
 	};
-	'hostedPages.listHostedPages': {
+	'hostedPages.list': {
 		organization_id: string;
 		/** Page number to be fetched. Default value is 1. */
 		page?: number;
@@ -16369,7 +16369,7 @@ export type ZohoBillingOperationInputs = {
 		payment_id: string;
 		organization_id: string;
 	};
-	'paymentLinks.createPaymentLink': {
+	'paymentLinks.create': {
 		organization_id: string;
 		customer_id: ZohoBillingPaymentLinksCustomerIdInput;
 		payment_amount: ZohoBillingPaymentLinksPaymentAmountInput;
@@ -16377,17 +16377,17 @@ export type ZohoBillingOperationInputs = {
 		/** Expiry time of the payment link. If not given the default will be 15 days */
 		expiry_time?: ZohoBillingPaymentLinksExpiryTimeInput;
 	};
-	'paymentLinks.deletePaymentLink': {
+	'paymentLinks.delete': {
 		/** Unique identifier of the payment link */
 		payment_id: string;
 		organization_id: string;
 	};
-	'paymentLinks.getPaymentLink': {
+	'paymentLinks.get': {
 		/** Unique identifier of the payment link */
 		payment_id: string;
 		organization_id: string;
 	};
-	'paymentLinks.listPaymentLinks': {
+	'paymentLinks.list': {
 		organization_id: string;
 		/** Payment links of particular status can be filtered by passing a param <code>filter_by</code>. Allowed values are Status.(<code>All</code>, <code>Generated</code>, <code>Read</code>, <code>Paid</code>, <code>Cancelled</code>, <code>Expired</code>). */
 		filter_by?: string;
@@ -16400,7 +16400,7 @@ export type ZohoBillingOperationInputs = {
 		/** Number of records to be fetched per page. Default value is 200. */
 		per_page?: number;
 	};
-	'paymentLinks.updatePaymentLink': {
+	'paymentLinks.update': {
 		/** Unique identifier of the payment link */
 		payment_id: string;
 		organization_id: string;
@@ -17362,7 +17362,7 @@ export type ZohoBillingOperationInputs = {
 		/** Unique identifier of the estimate template. */
 		template_id: string;
 	};
-	'recurringExpenses.createRecurringExpense': {
+	'recurringExpenses.create': {
 		organization_id: string;
 		account_id: ZohoBillingRecurringExpensesAccountIdInput;
 		recurrence_name: ZohoBillingRecurringExpensesRecurrenceNameInput;
@@ -17389,12 +17389,12 @@ export type ZohoBillingOperationInputs = {
 		currency_id?: ZohoBillingRecurringExpensesCurrencyIdInput;
 		exchange_rate?: ZohoBillingRecurringExpensesExchangeRateInput;
 	};
-	'recurringExpenses.deleteRecurringExpense': {
+	'recurringExpenses.delete': {
 		/** Unique identifier of the recurring expense. */
 		recurring_expense_id: string;
 		organization_id: string;
 	};
-	'recurringExpenses.getRecurringExpense': {
+	'recurringExpenses.get': {
 		/** Unique identifier of the recurring expense. */
 		recurring_expense_id: string;
 		organization_id: string;
@@ -17410,12 +17410,12 @@ export type ZohoBillingOperationInputs = {
 		/** Number of records to be fetched per page. Default value is 200. */
 		per_page?: number;
 	};
-	'recurringExpenses.listRecurringExpenseHistory': {
+	'recurringExpenses.listHistory': {
 		/** Unique identifier of the recurring expense. */
 		recurring_expense_id: string;
 		organization_id: string;
 	};
-	'recurringExpenses.listRecurringExpenses': {
+	'recurringExpenses.list': {
 		organization_id: string;
 		/** Search recurring expenses by recurring expense name. Variants: <code>recurrence_name_startswith</code> and <code>recurrence_name_contains</code>. <code>Maximum length [100]</code> */
 		recurrence_name?: string;
@@ -17458,7 +17458,7 @@ export type ZohoBillingOperationInputs = {
 		recurring_expense_id: string;
 		organization_id: string;
 	};
-	'recurringExpenses.updateRecurringExpense': {
+	'recurringExpenses.update': {
 		/** Unique identifier of the recurring expense. */
 		recurring_expense_id: string;
 		organization_id: string;
@@ -17506,7 +17506,7 @@ export type ZohoBillingOperationInputs = {
 		amount: ZohoBillingRefundsAmountInput;
 		description?: ZohoBillingRefundsDescriptionInput;
 	};
-	'reportingTags.createReportingTag': {
+	'reportingTags.create': {
 		organization_id: string;
 		tag_name: ZohoBillingReportingTagsTagNameInput;
 		description?: ZohoBillingReportingTagsDescriptionInput;
@@ -17514,17 +17514,17 @@ export type ZohoBillingOperationInputs = {
 		entities: ZohoBillingReportingTagsEntitiesInput;
 		multi_preference_entities: ZohoBillingReportingTagsMultiPreferenceEntitiesInput;
 	};
-	'reportingTags.deleteReportingTag': {
+	'reportingTags.delete': {
 		/** ID of the reporting tag */
 		tag_id: string;
 		organization_id: string;
 	};
-	'reportingTags.listReportingTagOptionsWithCriteria': {
+	'reportingTags.listOptionsWithCriteria': {
 		/** ID of the reporting tag */
 		tag_id: string;
 		organization_id: string;
 	};
-	'reportingTags.listReportingTags': {
+	'reportingTags.list': {
 		organization_id: string;
 	};
 	'reportingTags.markReportingTagAsActive': {
@@ -17544,12 +17544,12 @@ export type ZohoBillingOperationInputs = {
 		default_option_id: ZohoBillingReportingTagsOptionIdInput;
 		organization_id: string;
 	};
-	'reportingTags.reorderReportingTags': {
+	'reportingTags.reorder': {
 		organization_id: string;
 		/** List of reporting tag IDs in the desired order */
 		tags?: Array<ZohoBillingReportingTagsTagIdInput>;
 	};
-	'reportingTags.updateReportingTag': {
+	'reportingTags.update': {
 		/** ID of the reporting tag */
 		tag_id: string;
 		organization_id: string;
@@ -17559,14 +17559,14 @@ export type ZohoBillingOperationInputs = {
 		entities: ZohoBillingReportingTagsEntitiesInput;
 		multi_preference_entities: ZohoBillingReportingTagsMultiPreferenceEntitiesInput;
 	};
-	'reportingTags.updateReportingTagCriteria': {
+	'reportingTags.updateCriteria': {
 		/** ID of the reporting tag */
 		tag_id: string;
 		organization_id: string;
 		criteria_tags: ZohoBillingReportingTagsCriteriaTagsInput;
 		options: ZohoBillingReportingTagsCriteriaOptionsInput;
 	};
-	'reportingTags.updateReportingTagOptions': {
+	'reportingTags.updateOptions': {
 		/** ID of the reporting tag */
 		tag_id: string;
 		organization_id: string;
@@ -18321,7 +18321,7 @@ export type ZohoBillingOperationInputs = {
 	'timeEntries.deleteManyMultipleTimeEntries': {
 		organization_id: string;
 	};
-	'timeEntries.deleteTimeEntry': {
+	'timeEntries.delete': {
 		/** Unique identifier of the time entry. */
 		time_entry_id: string;
 		organization_id: string;
@@ -18329,12 +18329,12 @@ export type ZohoBillingOperationInputs = {
 	'timeEntries.getCurrentRunningTimer': {
 		organization_id: string;
 	};
-	'timeEntries.getTimeEntry': {
+	'timeEntries.get': {
 		/** Unique identifier of the time entry. */
 		time_entry_id: string;
 		organization_id: string;
 	};
-	'timeEntries.listTimeEntries': {
+	'timeEntries.list': {
 		organization_id: string;
 		/** Date from which the time entries logged to be fetched */
 		from_date?: string;
@@ -18384,7 +18384,7 @@ export type ZohoBillingOperationInputs = {
 	'timeEntries.stopTimeEntryTimer': {
 		organization_id: string;
 	};
-	'timeEntries.updateTimeEntry': {
+	'timeEntries.update': {
 		/** Unique identifier of the time entry. */
 		time_entry_id: string;
 		organization_id: string;
@@ -18414,12 +18414,12 @@ export type ZohoBillingOperationInputs = {
 		unbilled_charge_id: string;
 		organization_id: string;
 	};
-	'unbilledCharges.deleteUnbilledCharge': {
+	'unbilledCharges.delete': {
 		/** Unique identifier of the unbilled charge. */
 		unbilled_charge_id: string;
 		organization_id: string;
 	};
-	'unbilledCharges.getUnbilledCharge': {
+	'unbilledCharges.get': {
 		/** Unique identifier of the unbilled charge. */
 		unbilled_charge_id: string;
 		organization_id: string;
@@ -18437,15 +18437,15 @@ export type ZohoBillingOperationOutputs = {
 	'addOns.markAsActive': ZohoBillingAddonsMarkAsActiveResponse;
 	'addOns.markAsInactive': ZohoBillingAddonsMarkAsInactiveResponse;
 	'addOns.update': ZohoBillingAddonsUpdateAnAddonResponse;
-	'bankAccounts.getBankAccount': ZohoBillingBankAccountRetrieveABankAccountInformationResponse;
+	'bankAccounts.get': ZohoBillingBankAccountRetrieveABankAccountInformationResponse;
 	'cards.delete': ZohoBillingCardsDeleteACreditCardResponse;
 	'cards.get': ZohoBillingCardsRetrieveACreditCardInformationResponse;
 	'cards.list': ZohoBillingCardsListAllActiveCreditCardsOfACustomerResponse;
-	'contactPersons.createContactPerson': ZohoBillingContactPersonsCreateAContactPersonResponse;
-	'contactPersons.deleteContactPerson': ZohoBillingContactPersonsDeleteAContactPersonResponse;
-	'contactPersons.getContactPerson': ZohoBillingContactPersonsRetrieveAContactPersonResponse;
-	'contactPersons.listContactPersons': ZohoBillingContactPersonsListOfAllContactPersonsResponse;
-	'contactPersons.updateContactPerson': ZohoBillingContactPersonsUpdateAContactPersonResponse;
+	'contactPersons.create': ZohoBillingContactPersonsCreateAContactPersonResponse;
+	'contactPersons.delete': ZohoBillingContactPersonsDeleteAContactPersonResponse;
+	'contactPersons.get': ZohoBillingContactPersonsRetrieveAContactPersonResponse;
+	'contactPersons.list': ZohoBillingContactPersonsListOfAllContactPersonsResponse;
+	'contactPersons.update': ZohoBillingContactPersonsUpdateAContactPersonResponse;
 	'coupons.bulkMarkSetsAsActive': ZohoBillingCouponsBulkMarkCouponSetsAsActiveResponse;
 	'coupons.bulkMarkSetsAsInactive': ZohoBillingCouponsBulkMarkCouponSetsAsInactiveResponse;
 	'coupons.create': ZohoBillingCouponsCreateAnCouponResponse;
@@ -18459,22 +18459,22 @@ export type ZohoBillingOperationOutputs = {
 	'coupons.update': ZohoBillingCouponsUpdateACouponResponse;
 	'creditNotes.applyCreditNoteToInvoices': ZohoBillingCreditNotesApplyCreditsToMultipleInvoicesResponse;
 	'creditNotes.convertCreditNoteToOpen': ZohoBillingCreditNotesOpenAVoidedCreditNoteResponse;
-	'creditNotes.createCreditNote': ZohoBillingCreditNotesCreateACreditNoteResponse;
-	'creditNotes.deleteCreditNote': ZohoBillingCreditNotesDeleteACreditNoteResponse;
+	'creditNotes.create': ZohoBillingCreditNotesCreateACreditNoteResponse;
+	'creditNotes.delete': ZohoBillingCreditNotesDeleteACreditNoteResponse;
 	'creditNotes.emailCreditNote': ZohoBillingCreditNotesEmailACreditNoteResponse;
-	'creditNotes.getCreditNote': ZohoBillingCreditNotesRetreiveACreditNoteResponse;
+	'creditNotes.get': ZohoBillingCreditNotesRetreiveACreditNoteResponse;
 	'creditNotes.voidCreditNote': ZohoBillingCreditNotesVoidACreditNoteResponse;
-	'customModules.createCustomModule': ZohoBillingCustomModulesCreateModuleConfigurationResponse;
-	'customModules.createCustomModuleRecord': ZohoBillingCustomModulesCreateCustomModulesResponse;
-	'customModules.deleteCustomModule': ZohoBillingCustomModulesDeleteModuleConfigurationResponse;
+	'customModules.create': ZohoBillingCustomModulesCreateModuleConfigurationResponse;
+	'customModules.createRecord': ZohoBillingCustomModulesCreateCustomModulesResponse;
+	'customModules.delete': ZohoBillingCustomModulesDeleteModuleConfigurationResponse;
 	'customModules.deleteCustomModuleRecord': ZohoBillingCustomModulesDeleteIndividualRecordsResponse;
 	'customModules.deleteMultipleCustomModuleRecords': ZohoBillingCustomModulesDeleteCustomModulesResponse;
-	'customModules.getCustomModule': ZohoBillingCustomModulesGetModuleConfigurationResponse;
-	'customModules.getCustomModuleRecord': ZohoBillingCustomModulesGetIndividualRecordDetailsResponse;
-	'customModules.listCustomModuleRecords': ZohoBillingCustomModulesGetRecordListOfACustomModuleResponse;
-	'customModules.listCustomModules': ZohoBillingCustomModulesListModuleConfigurationsResponse;
-	'customModules.updateCustomModule': ZohoBillingCustomModulesUpdateModuleConfigurationResponse;
-	'customModules.updateCustomModuleRecord': ZohoBillingCustomModulesUpdateCustomModuleResponse;
+	'customModules.get': ZohoBillingCustomModulesGetModuleConfigurationResponse;
+	'customModules.getRecord': ZohoBillingCustomModulesGetIndividualRecordDetailsResponse;
+	'customModules.listRecords': ZohoBillingCustomModulesGetRecordListOfACustomModuleResponse;
+	'customModules.list': ZohoBillingCustomModulesListModuleConfigurationsResponse;
+	'customModules.update': ZohoBillingCustomModulesUpdateModuleConfigurationResponse;
+	'customModules.updateRecord': ZohoBillingCustomModulesUpdateCustomModuleResponse;
 	'customModules.updateMultipleCustomModuleRecords': ZohoBillingCustomModulesBulkUpdateCustomModuleResponse;
 	'customers.create': ZohoBillingCustomersCreateACustomerResponse;
 	'customers.delete': ZohoBillingCustomersDeleteACustomerResponse;
@@ -18492,15 +18492,15 @@ export type ZohoBillingOperationOutputs = {
 	'expenses.get': ZohoBillingExpensesGetAnExpenseResponse;
 	'expenses.list': ZohoBillingExpensesListExpensesResponse;
 	'expenses.update': ZohoBillingExpensesUpdateAnExpenseResponse;
-	'hostedPages.createHostedPageInvoicePayment': ZohoBillingHostedPagesRecordInvoicePaymentForASubscriptionResponse;
-	'hostedPages.createHostedPageSubscription': ZohoBillingHostedPagesCreateASubscriptionResponse;
-	'hostedPages.createHostedPageToAddPaymentMethod': ZohoBillingHostedPagesAddPaymentMethodForACustomerResponse;
-	'hostedPages.createHostedPageToBuyOneTimeAddon': ZohoBillingHostedPagesBuyOneTimeAddonForASubscriptionResponse;
-	'hostedPages.createHostedPageToUpdateCard': ZohoBillingHostedPagesUpdateCardForASubscriptionResponse;
-	'hostedPages.createHostedPageToUpdatePaymentMethod': ZohoBillingHostedPagesUpdatePaymentMethodResponse;
-	'hostedPages.createHostedPageToUpdateSubscription': ZohoBillingHostedPagesUpdateASubscriptionResponse;
-	'hostedPages.getHostedPage': ZohoBillingHostedPagesRetrieveAHostedPageResponse;
-	'hostedPages.listHostedPages': ZohoBillingHostedPagesListOfHostedpagesResponse;
+	'hostedPages.createInvoicePayment': ZohoBillingHostedPagesRecordInvoicePaymentForASubscriptionResponse;
+	'hostedPages.createSubscription': ZohoBillingHostedPagesCreateASubscriptionResponse;
+	'hostedPages.createToAddPaymentMethod': ZohoBillingHostedPagesAddPaymentMethodForACustomerResponse;
+	'hostedPages.createToBuyOneTimeAddon': ZohoBillingHostedPagesBuyOneTimeAddonForASubscriptionResponse;
+	'hostedPages.createToUpdateCard': ZohoBillingHostedPagesUpdateCardForASubscriptionResponse;
+	'hostedPages.createToUpdatePaymentMethod': ZohoBillingHostedPagesUpdatePaymentMethodResponse;
+	'hostedPages.createToUpdateSubscription': ZohoBillingHostedPagesUpdateASubscriptionResponse;
+	'hostedPages.get': ZohoBillingHostedPagesRetrieveAHostedPageResponse;
+	'hostedPages.list': ZohoBillingHostedPagesListOfHostedpagesResponse;
 	'integration.importCustomerUsingCrmAccountId': ZohoBillingIntegrationImportACustomerUsingTheCrmAccountIdResponse;
 	'integration.importCustomerUsingCrmContactId': ZohoBillingIntegrationImportACustomerUsingCrmContactIdResponse;
 	'invoices.addAttachmentTo': ZohoBillingInvoicesAddAttachmentToAnInvoiceResponse;
@@ -18533,11 +18533,11 @@ export type ZohoBillingOperationOutputs = {
 	'organizations.list': ZohoBillingOrganizationsListOrganizationsResponse;
 	'organizations.update': ZohoBillingOrganizationsUpdateAnOrganizationResponse;
 	'paymentLinks.cancelPaymentLink': ZohoBillingPaymentLinksCancelAnPaymentLinkResponse;
-	'paymentLinks.createPaymentLink': ZohoBillingPaymentLinksPaymentlinkResponse;
-	'paymentLinks.deletePaymentLink': ZohoBillingPaymentLinksDeleteAnPaymentLinkResponse;
-	'paymentLinks.getPaymentLink': ZohoBillingPaymentLinksPaymentlinkResponse;
-	'paymentLinks.listPaymentLinks': ZohoBillingPaymentLinksListAllPaymentlinksResponse;
-	'paymentLinks.updatePaymentLink': ZohoBillingPaymentLinksPaymentlinkResponse;
+	'paymentLinks.create': ZohoBillingPaymentLinksPaymentlinkResponse;
+	'paymentLinks.delete': ZohoBillingPaymentLinksDeleteAnPaymentLinkResponse;
+	'paymentLinks.get': ZohoBillingPaymentLinksPaymentlinkResponse;
+	'paymentLinks.list': ZohoBillingPaymentLinksListAllPaymentlinksResponse;
+	'paymentLinks.update': ZohoBillingPaymentLinksPaymentlinkResponse;
 	'payments.create': ZohoBillingPaymentsCreateAPaymentResponse;
 	'payments.delete': ZohoBillingPaymentsDeleteAPaymentResponse;
 	'payments.get': ZohoBillingPaymentsRetrieveAPaymentResponse;
@@ -18613,24 +18613,24 @@ export type ZohoBillingOperationOutputs = {
 	'quotes.update': ZohoBillingQuotesUpdateAnEstimateResponse;
 	'quotes.updateComment': ZohoBillingQuotesUpdateCommentResponse;
 	'quotes.updateTemplate': ZohoBillingQuotesUpdateEstimateTemplateResponse;
-	'recurringExpenses.createRecurringExpense': ZohoBillingRecurringExpensesCreateARecurringExpenseResponse;
-	'recurringExpenses.deleteRecurringExpense': ZohoBillingRecurringExpensesDeleteARecurringExpenseResponse;
-	'recurringExpenses.getRecurringExpense': ZohoBillingRecurringExpensesGetARecurringExpenseResponse;
+	'recurringExpenses.create': ZohoBillingRecurringExpensesCreateARecurringExpenseResponse;
+	'recurringExpenses.delete': ZohoBillingRecurringExpensesDeleteARecurringExpenseResponse;
+	'recurringExpenses.get': ZohoBillingRecurringExpensesGetARecurringExpenseResponse;
 	'recurringExpenses.listChildExpensesRecurringExpense': ZohoBillingRecurringExpensesListChildExpensesCreatedResponse;
-	'recurringExpenses.listRecurringExpenseHistory': ZohoBillingRecurringExpensesListRecurringExpenseHistoryResponse;
-	'recurringExpenses.listRecurringExpenses': ZohoBillingRecurringExpensesListRecurringExpensesResponse;
+	'recurringExpenses.listHistory': ZohoBillingRecurringExpensesListRecurringExpenseHistoryResponse;
+	'recurringExpenses.list': ZohoBillingRecurringExpensesListRecurringExpensesResponse;
 	'recurringExpenses.resumeRecurringExpense': ZohoBillingRecurringExpensesResumeARecurringExpenseResponse;
 	'recurringExpenses.stopRecurringExpense': ZohoBillingRecurringExpensesStopARecurringExpenseResponse;
-	'recurringExpenses.updateRecurringExpense': ZohoBillingRecurringExpensesUpdateARecurringExpenseResponse;
+	'recurringExpenses.update': ZohoBillingRecurringExpensesUpdateARecurringExpenseResponse;
 	'refunds.get': ZohoBillingRefundsRetrieveRefundDetailsResponse;
 	'refunds.refundCreditNote': ZohoBillingRefundsRefundACreditNoteResponse;
 	'refunds.refundPayment': ZohoBillingRefundsRefundAPaymentResponse;
-	'reportingTags.createReportingTag': ZohoBillingReportingTagsReportingTagsResponse;
-	'reportingTags.deleteReportingTag': {
+	'reportingTags.create': ZohoBillingReportingTagsReportingTagsResponse;
+	'reportingTags.delete': {
 		message?: string | null;
 	};
-	'reportingTags.listReportingTagOptionsWithCriteria': ZohoBillingReportingTagsOptionsDetailPageResponse;
-	'reportingTags.listReportingTags': {
+	'reportingTags.listOptionsWithCriteria': ZohoBillingReportingTagsOptionsDetailPageResponse;
+	'reportingTags.list': {
 		reporting_tags?: ZohoBillingReportingTagsListReportingTagsResponse | null;
 	};
 	'reportingTags.markReportingTagAsActive': {
@@ -18640,14 +18640,14 @@ export type ZohoBillingOperationOutputs = {
 		message?: string | null;
 	};
 	'reportingTags.markReportingTagOptionAsDefault': ZohoBillingReportingTagsMarkDefaultOptionResponse;
-	'reportingTags.reorderReportingTags': {
+	'reportingTags.reorder': {
 		code?: number | null;
 		message?: string | null;
 		tags?: ZohoBillingReportingTagsListReportingTagsResponse | null;
 	};
-	'reportingTags.updateReportingTag': ZohoBillingReportingTagsReportingTagsResponse;
-	'reportingTags.updateReportingTagCriteria': ZohoBillingReportingTagsUpdateCriteriaResponse;
-	'reportingTags.updateReportingTagOptions': ZohoBillingReportingTagsUpdateOptionsResponse;
+	'reportingTags.update': ZohoBillingReportingTagsReportingTagsResponse;
+	'reportingTags.updateCriteria': ZohoBillingReportingTagsUpdateCriteriaResponse;
+	'reportingTags.updateOptions': ZohoBillingReportingTagsUpdateOptionsResponse;
 	'settings.getChurnMessagePreferences': ZohoBillingSettingsRetrieveChurnMessagePreferencesResponse;
 	'settings.listTaxAuthorities': ZohoBillingSettingsRetrieveListOfTaxAuthoritiesResponse;
 	'settings.listTaxExemptions': ZohoBillingSettingsRetrieveListOfTaxExemptionsResponse;
@@ -18702,15 +18702,15 @@ export type ZohoBillingOperationOutputs = {
 	'tasks.updateCompletionPercentage': ZohoBillingTasksUpdatePercentageTaskResponse;
 	'tasks.updateMultiple': ZohoBillingTasksUpdateTasksResponse;
 	'timeEntries.deleteManyMultipleTimeEntries': ZohoBillingTimeEntriesDeleteTimeEntriesResponse;
-	'timeEntries.deleteTimeEntry': ZohoBillingTimeEntriesDeleteTimeEntryResponse;
+	'timeEntries.delete': ZohoBillingTimeEntriesDeleteTimeEntryResponse;
 	'timeEntries.getCurrentRunningTimer': ZohoBillingTimeEntriesGetTimerResponse;
-	'timeEntries.getTimeEntry': ZohoBillingTimeEntriesGetATimeEntryResponse;
-	'timeEntries.listTimeEntries': ZohoBillingTimeEntriesListTimeEntriesResponse;
+	'timeEntries.get': ZohoBillingTimeEntriesGetATimeEntryResponse;
+	'timeEntries.list': ZohoBillingTimeEntriesListTimeEntriesResponse;
 	'timeEntries.logTimeEntry': ZohoBillingTimeEntriesLogTimeEntriesResponse;
 	'timeEntries.startTimeEntryTimer': ZohoBillingTimeEntriesStartTimerResponse;
 	'timeEntries.stopTimeEntryTimer': ZohoBillingTimeEntriesStopTimerResponse;
-	'timeEntries.updateTimeEntry': ZohoBillingTimeEntriesUpdateTimeEntryResponse;
+	'timeEntries.update': ZohoBillingTimeEntriesUpdateTimeEntryResponse;
 	'unbilledCharges.convertUnbilledChargeToInvoice': ZohoBillingUnbilledChargesConvertUnbilledChargeToInvoiceResponse;
-	'unbilledCharges.deleteUnbilledCharge': ZohoBillingUnbilledChargesDeleteUnbilledChargeResponse;
-	'unbilledCharges.getUnbilledCharge': ZohoBillingUnbilledChargesRetrieveAnUnbilledChargeResponse;
+	'unbilledCharges.delete': ZohoBillingUnbilledChargesDeleteUnbilledChargeResponse;
+	'unbilledCharges.get': ZohoBillingUnbilledChargesRetrieveAnUnbilledChargeResponse;
 };

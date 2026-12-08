@@ -57,4 +57,11 @@ it('verifies the raw JSON and tenant ID together and returns the full payload', 
 	await expect(
 		zohobillingWebhooks.workflows.triggered.handler(ctx, delivery),
 	).resolves.toEqual({ success: true, data: payload });
+	await expect(
+		zohobillingWebhooks.workflows.triggered.handler({} as typeof ctx, {
+			...delivery,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
 });

@@ -22,15 +22,15 @@ pnpm add @corsair-dev/zohobilling
 | `addOns.markAsActive` | `zohobilling.api.addOns.markAsActive` | `write` | Mark as active in Zoho Billing. |
 | `addOns.markAsInactive` | `zohobilling.api.addOns.markAsInactive` | `write` | Mark as inactive in Zoho Billing. |
 | `addOns.update` | `zohobilling.api.addOns.update` | `write` | Update an addon in Zoho Billing. |
-| `bankAccounts.getBankAccount` | `zohobilling.api.bankAccounts.getBankAccount` | `read` | Retrieve a bank account information. |
+| `bankAccounts.get` | `zohobilling.api.bankAccounts.get` | `read` | Retrieve a bank account information. |
 | `cards.delete` | `zohobilling.api.cards.delete` | `destructive` | Delete a credit card. |
 | `cards.get` | `zohobilling.api.cards.get` | `read` | Retrieve a credit card information. |
 | `cards.list` | `zohobilling.api.cards.list` | `read` | List all Active Credit Cards of a Customer. |
-| `contactPersons.createContactPerson` | `zohobilling.api.contactPersons.createContactPerson` | `write` | Create a contact person. |
-| `contactPersons.deleteContactPerson` | `zohobilling.api.contactPersons.deleteContactPerson` | `destructive` | Delete a contact person. |
-| `contactPersons.getContactPerson` | `zohobilling.api.contactPersons.getContactPerson` | `read` | Retrieve a contact person. |
-| `contactPersons.listContactPersons` | `zohobilling.api.contactPersons.listContactPersons` | `read` | List of all contact persons. |
-| `contactPersons.updateContactPerson` | `zohobilling.api.contactPersons.updateContactPerson` | `write` | Update a contact person. |
+| `contactPersons.create` | `zohobilling.api.contactPersons.create` | `write` | Create a contact person. |
+| `contactPersons.delete` | `zohobilling.api.contactPersons.delete` | `destructive` | Delete a contact person. |
+| `contactPersons.get` | `zohobilling.api.contactPersons.get` | `read` | Retrieve a contact person. |
+| `contactPersons.list` | `zohobilling.api.contactPersons.list` | `read` | List of all contact persons. |
+| `contactPersons.update` | `zohobilling.api.contactPersons.update` | `write` | Update a contact person. |
 | `coupons.bulkMarkSetsAsActive` | `zohobilling.api.coupons.bulkMarkSetsAsActive` | `write` | Bulk mark coupon sets as active. |
 | `coupons.bulkMarkSetsAsInactive` | `zohobilling.api.coupons.bulkMarkSetsAsInactive` | `write` | Bulk mark coupon sets as inactive. |
 | `coupons.create` | `zohobilling.api.coupons.create` | `write` | Create an coupon in Zoho Billing. |
@@ -44,10 +44,10 @@ pnpm add @corsair-dev/zohobilling
 | `coupons.update` | `zohobilling.api.coupons.update` | `write` | Update a coupon in Zoho Billing. |
 | `creditNotes.applyCreditNoteToInvoices` | `zohobilling.api.creditNotes.applyCreditNoteToInvoices` | `destructive` | Apply Credits to Multiple Invoices. |
 | `creditNotes.convertCreditNoteToOpen` | `zohobilling.api.creditNotes.convertCreditNoteToOpen` | `destructive` | Open a voided credit note. |
-| `creditNotes.createCreditNote` | `zohobilling.api.creditNotes.createCreditNote` | `destructive` | Create a credit note. |
-| `creditNotes.deleteCreditNote` | `zohobilling.api.creditNotes.deleteCreditNote` | `destructive` | Delete a credit note. |
+| `creditNotes.create` | `zohobilling.api.creditNotes.create` | `destructive` | Create a credit note. |
+| `creditNotes.delete` | `zohobilling.api.creditNotes.delete` | `destructive` | Delete a credit note. |
 | `creditNotes.emailCreditNote` | `zohobilling.api.creditNotes.emailCreditNote` | `destructive` | Email a credit note. |
-| `creditNotes.getCreditNote` | `zohobilling.api.creditNotes.getCreditNote` | `read` | Retreive a credit note. |
+| `creditNotes.get` | `zohobilling.api.creditNotes.get` | `read` | Retreive a credit note. |
 | `creditNotes.voidCreditNote` | `zohobilling.api.creditNotes.voidCreditNote` | `destructive` | Void a credit note in Zoho Billing. |
 | `customers.create` | `zohobilling.api.customers.create` | `write` | Create a customer in Zoho Billing. |
 | `customers.delete` | `zohobilling.api.customers.delete` | `destructive` | Delete a customer in Zoho Billing. |
@@ -58,18 +58,18 @@ pnpm add @corsair-dev/zohobilling
 | `customers.markAsActive` | `zohobilling.api.customers.markAsActive` | `write` | Mark as active in Zoho Billing. |
 | `customers.markAsInactive` | `zohobilling.api.customers.markAsInactive` | `write` | Mark as inactive in Zoho Billing. |
 | `customers.update` | `zohobilling.api.customers.update` | `write` | Update a customer in Zoho Billing. |
-| `customModules.createCustomModule` | `zohobilling.api.customModules.createCustomModule` | `write` | Create a custom module. |
-| `customModules.createCustomModuleRecord` | `zohobilling.api.customModules.createCustomModuleRecord` | `write` | Create a custom module record. |
-| `customModules.deleteCustomModule` | `zohobilling.api.customModules.deleteCustomModule` | `destructive` | Delete a custom module. |
+| `customModules.create` | `zohobilling.api.customModules.create` | `write` | Create a custom module. |
+| `customModules.createRecord` | `zohobilling.api.customModules.createRecord` | `write` | Create a custom module record. |
+| `customModules.delete` | `zohobilling.api.customModules.delete` | `destructive` | Delete a custom module. |
 | `customModules.deleteCustomModuleRecord` | `zohobilling.api.customModules.deleteCustomModuleRecord` | `destructive` | Delete a custom module record. |
 | `customModules.deleteMultipleCustomModuleRecords` | `zohobilling.api.customModules.deleteMultipleCustomModuleRecords` | `destructive` | Delete custom module records. |
-| `customModules.getCustomModule` | `zohobilling.api.customModules.getCustomModule` | `read` | Get a custom module. |
-| `customModules.getCustomModuleRecord` | `zohobilling.api.customModules.getCustomModuleRecord` | `read` | Get a custom module record. |
-| `customModules.listCustomModuleRecords` | `zohobilling.api.customModules.listCustomModuleRecords` | `read` | List custom module records. |
-| `customModules.listCustomModules` | `zohobilling.api.customModules.listCustomModules` | `read` | List custom modules. |
-| `customModules.updateCustomModule` | `zohobilling.api.customModules.updateCustomModule` | `write` | Update a custom module. |
-| `customModules.updateCustomModuleRecord` | `zohobilling.api.customModules.updateCustomModuleRecord` | `write` | Update a custom module record. |
+| `customModules.get` | `zohobilling.api.customModules.get` | `read` | Get a custom module. |
+| `customModules.getRecord` | `zohobilling.api.customModules.getRecord` | `read` | Get a custom module record. |
+| `customModules.list` | `zohobilling.api.customModules.list` | `read` | List custom modules. |
+| `customModules.listRecords` | `zohobilling.api.customModules.listRecords` | `read` | List custom module records. |
+| `customModules.update` | `zohobilling.api.customModules.update` | `write` | Update a custom module. |
 | `customModules.updateMultipleCustomModuleRecords` | `zohobilling.api.customModules.updateMultipleCustomModuleRecords` | `write` | Bulk update custom module records. |
+| `customModules.updateRecord` | `zohobilling.api.customModules.updateRecord` | `write` | Update a custom module record. |
 | `events.get` | `zohobilling.api.events.get` | `read` | Retrieve an event in Zoho Billing. |
 | `events.list` | `zohobilling.api.events.list` | `read` | List of events in Zoho Billing. |
 | `expenses.create` | `zohobilling.api.expenses.create` | `write` | Create an Expense in Zoho Billing. |
@@ -77,15 +77,15 @@ pnpm add @corsair-dev/zohobilling
 | `expenses.get` | `zohobilling.api.expenses.get` | `read` | Retrieve an Expense. |
 | `expenses.list` | `zohobilling.api.expenses.list` | `read` | List Expenses in Zoho Billing. |
 | `expenses.update` | `zohobilling.api.expenses.update` | `write` | Update an Expense in Zoho Billing. |
-| `hostedPages.createHostedPageInvoicePayment` | `zohobilling.api.hostedPages.createHostedPageInvoicePayment` | `write` | Record a Invoice Payment. |
-| `hostedPages.createHostedPageSubscription` | `zohobilling.api.hostedPages.createHostedPageSubscription` | `write` | Create a subscription. |
-| `hostedPages.createHostedPageToAddPaymentMethod` | `zohobilling.api.hostedPages.createHostedPageToAddPaymentMethod` | `write` | Associate a Payment method for a customer. |
-| `hostedPages.createHostedPageToBuyOneTimeAddon` | `zohobilling.api.hostedPages.createHostedPageToBuyOneTimeAddon` | `write` | Buy one-time addon for a subscription. |
-| `hostedPages.createHostedPageToUpdateCard` | `zohobilling.api.hostedPages.createHostedPageToUpdateCard` | `write` | Update card for a subscription. |
-| `hostedPages.createHostedPageToUpdatePaymentMethod` | `zohobilling.api.hostedPages.createHostedPageToUpdatePaymentMethod` | `write` | Update customer payment details. |
-| `hostedPages.createHostedPageToUpdateSubscription` | `zohobilling.api.hostedPages.createHostedPageToUpdateSubscription` | `write` | Update a subscription. |
-| `hostedPages.getHostedPage` | `zohobilling.api.hostedPages.getHostedPage` | `read` | Retrieve a hosted page. |
-| `hostedPages.listHostedPages` | `zohobilling.api.hostedPages.listHostedPages` | `read` | List of HostedPages. |
+| `hostedPages.createInvoicePayment` | `zohobilling.api.hostedPages.createInvoicePayment` | `write` | Record a Invoice Payment. |
+| `hostedPages.createSubscription` | `zohobilling.api.hostedPages.createSubscription` | `write` | Create a subscription. |
+| `hostedPages.createToAddPaymentMethod` | `zohobilling.api.hostedPages.createToAddPaymentMethod` | `write` | Associate a Payment method for a customer. |
+| `hostedPages.createToBuyOneTimeAddon` | `zohobilling.api.hostedPages.createToBuyOneTimeAddon` | `write` | Buy one-time addon for a subscription. |
+| `hostedPages.createToUpdateCard` | `zohobilling.api.hostedPages.createToUpdateCard` | `write` | Update card for a subscription. |
+| `hostedPages.createToUpdatePaymentMethod` | `zohobilling.api.hostedPages.createToUpdatePaymentMethod` | `write` | Update customer payment details. |
+| `hostedPages.createToUpdateSubscription` | `zohobilling.api.hostedPages.createToUpdateSubscription` | `write` | Update a subscription. |
+| `hostedPages.get` | `zohobilling.api.hostedPages.get` | `read` | Retrieve a hosted page. |
+| `hostedPages.list` | `zohobilling.api.hostedPages.list` | `read` | List of HostedPages. |
 | `integration.importCustomerUsingCrmAccountId` | `zohobilling.api.integration.importCustomerUsingCrmAccountId` | `write` | Import a customer using the CRM account ID. |
 | `integration.importCustomerUsingCrmContactId` | `zohobilling.api.integration.importCustomerUsingCrmContactId` | `write` | Import a customer using the CRM contact ID. |
 | `invoices.addAttachmentTo` | `zohobilling.api.invoices.addAttachmentTo` | `write` | Add attachment to an invoice. |
@@ -118,11 +118,11 @@ pnpm add @corsair-dev/zohobilling
 | `organizations.list` | `zohobilling.api.organizations.list` | `read` | List organizations in Zoho Billing. |
 | `organizations.update` | `zohobilling.api.organizations.update` | `write` | Update an organization. |
 | `paymentLinks.cancelPaymentLink` | `zohobilling.api.paymentLinks.cancelPaymentLink` | `destructive` | Cancel a payment link. |
-| `paymentLinks.createPaymentLink` | `zohobilling.api.paymentLinks.createPaymentLink` | `write` | Create a payment link. |
-| `paymentLinks.deletePaymentLink` | `zohobilling.api.paymentLinks.deletePaymentLink` | `destructive` | Delete a Payment Link. |
-| `paymentLinks.getPaymentLink` | `zohobilling.api.paymentLinks.getPaymentLink` | `read` | Retrieve a Payment link. |
-| `paymentLinks.listPaymentLinks` | `zohobilling.api.paymentLinks.listPaymentLinks` | `read` | List payment links in Zoho Billing. |
-| `paymentLinks.updatePaymentLink` | `zohobilling.api.paymentLinks.updatePaymentLink` | `write` | Update a Payment Link. |
+| `paymentLinks.create` | `zohobilling.api.paymentLinks.create` | `write` | Create a payment link. |
+| `paymentLinks.delete` | `zohobilling.api.paymentLinks.delete` | `destructive` | Delete a Payment Link. |
+| `paymentLinks.get` | `zohobilling.api.paymentLinks.get` | `read` | Retrieve a Payment link. |
+| `paymentLinks.list` | `zohobilling.api.paymentLinks.list` | `read` | List payment links in Zoho Billing. |
+| `paymentLinks.update` | `zohobilling.api.paymentLinks.update` | `write` | Update a Payment Link. |
 | `payments.create` | `zohobilling.api.payments.create` | `destructive` | Create a payment in Zoho Billing. |
 | `payments.delete` | `zohobilling.api.payments.delete` | `destructive` | Delete a payment in Zoho Billing. |
 | `payments.get` | `zohobilling.api.payments.get` | `read` | Retrieve a payment in Zoho Billing. |
@@ -166,7 +166,7 @@ pnpm add @corsair-dev/zohobilling
 | `projects.get` | `zohobilling.api.projects.get` | `read` | Get a project in Zoho Billing. |
 | `projects.getTask` | `zohobilling.api.projects.getTask` | `read` | Get a project task in Zoho Billing. |
 | `projects.getUser` | `zohobilling.api.projects.getUser` | `read` | Get a User in Zoho Billing. |
-| `projects.inviteUserTo` | `zohobilling.api.projects.inviteUserTo` | `write` | Invite user in Zoho Billing. |
+| `projects.inviteUserTo` | `zohobilling.api.projects.inviteUserTo` | `destructive` | Invite user in Zoho Billing. |
 | `projects.list` | `zohobilling.api.projects.list` | `read` | List projects in Zoho Billing. |
 | `projects.listComments` | `zohobilling.api.projects.listComments` | `read` | List comments in Zoho Billing. |
 | `projects.listInvoices` | `zohobilling.api.projects.listInvoices` | `read` | List invoices in Zoho Billing. |
@@ -198,32 +198,29 @@ pnpm add @corsair-dev/zohobilling
 | `quotes.update` | `zohobilling.api.quotes.update` | `write` | Update a Quote in Zoho Billing. |
 | `quotes.updateComment` | `zohobilling.api.quotes.updateComment` | `write` | Update comment in Zoho Billing. |
 | `quotes.updateTemplate` | `zohobilling.api.quotes.updateTemplate` | `write` | Update quote template. |
-| `recurringExpenses.createRecurringExpense` | `zohobilling.api.recurringExpenses.createRecurringExpense` | `write` | Create a recurring expense. |
-| `recurringExpenses.deleteRecurringExpense` | `zohobilling.api.recurringExpenses.deleteRecurringExpense` | `destructive` | Delete a recurring expense. |
-| `recurringExpenses.getRecurringExpense` | `zohobilling.api.recurringExpenses.getRecurringExpense` | `read` | Retrieve a recurring expense. |
+| `recurringExpenses.create` | `zohobilling.api.recurringExpenses.create` | `write` | Create a recurring expense. |
+| `recurringExpenses.delete` | `zohobilling.api.recurringExpenses.delete` | `destructive` | Delete a recurring expense. |
+| `recurringExpenses.get` | `zohobilling.api.recurringExpenses.get` | `read` | Retrieve a recurring expense. |
+| `recurringExpenses.list` | `zohobilling.api.recurringExpenses.list` | `read` | List recurring expenses. |
 | `recurringExpenses.listChildExpensesRecurringExpense` | `zohobilling.api.recurringExpenses.listChildExpensesRecurringExpense` | `read` | List child expenses created. |
-| `recurringExpenses.listRecurringExpenseHistory` | `zohobilling.api.recurringExpenses.listRecurringExpenseHistory` | `read` | List recurring expense history. |
-| `recurringExpenses.listRecurringExpenses` | `zohobilling.api.recurringExpenses.listRecurringExpenses` | `read` | List recurring expenses. |
+| `recurringExpenses.listHistory` | `zohobilling.api.recurringExpenses.listHistory` | `read` | List recurring expense history. |
 | `recurringExpenses.resumeRecurringExpense` | `zohobilling.api.recurringExpenses.resumeRecurringExpense` | `write` | Resume a recurring Expense. |
 | `recurringExpenses.stopRecurringExpense` | `zohobilling.api.recurringExpenses.stopRecurringExpense` | `write` | Stop a recurring expense. |
-| `recurringExpenses.updateRecurringExpense` | `zohobilling.api.recurringExpenses.updateRecurringExpense` | `write` | Update a recurring expense. |
+| `recurringExpenses.update` | `zohobilling.api.recurringExpenses.update` | `write` | Update a recurring expense. |
 | `refunds.get` | `zohobilling.api.refunds.get` | `read` | Retrieve refund details. |
 | `refunds.refundCreditNote` | `zohobilling.api.refunds.refundCreditNote` | `destructive` | Refund a credit note. |
 | `refunds.refundPayment` | `zohobilling.api.refunds.refundPayment` | `destructive` | Refund a payment in Zoho Billing. |
-| `reportingTags.createReportingTag` | `zohobilling.api.reportingTags.createReportingTag` | `write` | Create Reporting Tag. |
-| `reportingTags.deleteReportingTag` | `zohobilling.api.reportingTags.deleteReportingTag` | `destructive` | Delete a reporting tag. |
-| `reportingTags.listReportingTagOptions` | `zohobilling.api.reportingTags.listReportingTagOptions` | `read` | Get all Options in Zoho Billing. |
-| `reportingTags.listReportingTagOptionsWithCriteria` | `zohobilling.api.reportingTags.listReportingTagOptionsWithCriteria` | `read` | Get Reporting Tags Options Detail Page. |
-| `reportingTags.listReportingTags` | `zohobilling.api.reportingTags.listReportingTags` | `read` | List of all Reporting Tags. |
+| `reportingTags.create` | `zohobilling.api.reportingTags.create` | `write` | Create Reporting Tag. |
+| `reportingTags.delete` | `zohobilling.api.reportingTags.delete` | `destructive` | Delete a reporting tag. |
+| `reportingTags.list` | `zohobilling.api.reportingTags.list` | `read` | List of all Reporting Tags. |
+| `reportingTags.listOptionsWithCriteria` | `zohobilling.api.reportingTags.listOptionsWithCriteria` | `read` | Get Reporting Tags Options Detail Page. |
 | `reportingTags.markReportingTagAsActive` | `zohobilling.api.reportingTags.markReportingTagAsActive` | `write` | Mark Reporting Tag as active. |
 | `reportingTags.markReportingTagAsInactive` | `zohobilling.api.reportingTags.markReportingTagAsInactive` | `write` | Mark Reporting Tag as inactive. |
-| `reportingTags.markReportingTagOptionAsActive` | `zohobilling.api.reportingTags.markReportingTagOptionAsActive` | `write` | Mark an option as active. |
 | `reportingTags.markReportingTagOptionAsDefault` | `zohobilling.api.reportingTags.markReportingTagOptionAsDefault` | `write` | Mark an option as default for a reporting tag. |
-| `reportingTags.markReportingTagOptionAsInactive` | `zohobilling.api.reportingTags.markReportingTagOptionAsInactive` | `write` | Mark an option as inactive. |
-| `reportingTags.reorderReportingTags` | `zohobilling.api.reportingTags.reorderReportingTags` | `write` | Reorder Reporting Tags. |
-| `reportingTags.updateReportingTag` | `zohobilling.api.reportingTags.updateReportingTag` | `write` | Update Reporting Tag. |
-| `reportingTags.updateReportingTagCriteria` | `zohobilling.api.reportingTags.updateReportingTagCriteria` | `write` | Update Reporting Tag - Visibility Conditions. |
-| `reportingTags.updateReportingTagOptions` | `zohobilling.api.reportingTags.updateReportingTagOptions` | `write` | Update Reporting Tag Options. |
+| `reportingTags.reorder` | `zohobilling.api.reportingTags.reorder` | `write` | Reorder Reporting Tags. |
+| `reportingTags.update` | `zohobilling.api.reportingTags.update` | `write` | Update Reporting Tag. |
+| `reportingTags.updateCriteria` | `zohobilling.api.reportingTags.updateCriteria` | `write` | Update Reporting Tag - Visibility Conditions. |
+| `reportingTags.updateOptions` | `zohobilling.api.reportingTags.updateOptions` | `write` | Update Reporting Tag Options. |
 | `settings.getChurnMessagePreferences` | `zohobilling.api.settings.getChurnMessagePreferences` | `read` | Retrieve Churn Message preferences. |
 | `settings.listTaxAuthorities` | `zohobilling.api.settings.listTaxAuthorities` | `read` | Retrieve list of tax Authorities. |
 | `settings.listTaxes` | `zohobilling.api.settings.listTaxes` | `read` | Retrieve list of taxes. |
@@ -277,18 +274,18 @@ pnpm add @corsair-dev/zohobilling
 | `tasks.update` | `zohobilling.api.tasks.update` | `write` | Update a tasks in Zoho Billing. |
 | `tasks.updateCompletionPercentage` | `zohobilling.api.tasks.updateCompletionPercentage` | `write` | Update completed percentage. |
 | `tasks.updateMultiple` | `zohobilling.api.tasks.updateMultiple` | `write` | Update tasks in Zoho Billing. |
+| `timeEntries.delete` | `zohobilling.api.timeEntries.delete` | `destructive` | Delete time entry in Zoho Billing. |
 | `timeEntries.deleteManyMultipleTimeEntries` | `zohobilling.api.timeEntries.deleteManyMultipleTimeEntries` | `destructive` | Delete time entries. |
-| `timeEntries.deleteTimeEntry` | `zohobilling.api.timeEntries.deleteTimeEntry` | `destructive` | Delete time entry in Zoho Billing. |
+| `timeEntries.get` | `zohobilling.api.timeEntries.get` | `read` | Get a time entry in Zoho Billing. |
 | `timeEntries.getCurrentRunningTimer` | `zohobilling.api.timeEntries.getCurrentRunningTimer` | `read` | Get timer in Zoho Billing. |
-| `timeEntries.getTimeEntry` | `zohobilling.api.timeEntries.getTimeEntry` | `read` | Get a time entry in Zoho Billing. |
-| `timeEntries.listTimeEntries` | `zohobilling.api.timeEntries.listTimeEntries` | `read` | List time entries in Zoho Billing. |
+| `timeEntries.list` | `zohobilling.api.timeEntries.list` | `read` | List time entries in Zoho Billing. |
 | `timeEntries.logTimeEntry` | `zohobilling.api.timeEntries.logTimeEntry` | `write` | Log time entries in Zoho Billing. |
 | `timeEntries.startTimeEntryTimer` | `zohobilling.api.timeEntries.startTimeEntryTimer` | `write` | Start timer in Zoho Billing. |
 | `timeEntries.stopTimeEntryTimer` | `zohobilling.api.timeEntries.stopTimeEntryTimer` | `write` | Stop timer in Zoho Billing. |
-| `timeEntries.updateTimeEntry` | `zohobilling.api.timeEntries.updateTimeEntry` | `write` | Update time entry in Zoho Billing. |
+| `timeEntries.update` | `zohobilling.api.timeEntries.update` | `write` | Update time entry in Zoho Billing. |
 | `unbilledCharges.convertUnbilledChargeToInvoice` | `zohobilling.api.unbilledCharges.convertUnbilledChargeToInvoice` | `destructive` | Convert unbilled charge to invoice. |
-| `unbilledCharges.deleteUnbilledCharge` | `zohobilling.api.unbilledCharges.deleteUnbilledCharge` | `destructive` | Delete unbilled charge. |
-| `unbilledCharges.getUnbilledCharge` | `zohobilling.api.unbilledCharges.getUnbilledCharge` | `read` | Retrieve an unbilled charge. |
+| `unbilledCharges.delete` | `zohobilling.api.unbilledCharges.delete` | `destructive` | Delete unbilled charge. |
+| `unbilledCharges.get` | `zohobilling.api.unbilledCharges.get` | `read` | Retrieve an unbilled charge. |
 
 ## Auth
 

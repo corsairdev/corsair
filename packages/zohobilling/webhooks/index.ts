@@ -77,7 +77,10 @@ function parse(raw: unknown): unknown {
 const triggered: CorsairWebhook<ZohoBillingContext, Event, Event> = {
 	match: (request) => schema.safeParse(parse(request.body)).success,
 	handler: async (ctx, request) => {
-		if (!request.hubVerified && !verifyZohoBillingWebhook(request, ctx.key)) {
+		if (
+			request.hubVerified !== true &&
+			!verifyZohoBillingWebhook(request, ctx.key)
+		) {
 			return {
 				success: false,
 				statusCode: 401,
