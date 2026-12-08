@@ -1,0 +1,152 @@
+---
+title: "HighLevel plugin"
+sidebarTitle: "Overview"
+description: "Manage HighLevel CRM contacts, opportunities, conversations, calendars, and business operations."
+---
+
+Use **HighLevel** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Choose OAuth for a HighLevel Marketplace app or API key auth for a scoped Private Integration Token. HighLevel controls which routes are available to each credential and marks routes that require a company or location token in its API reference. For contact search, pass the last contact's searchAfter array to continue beyond the first page. OAuth apps subscribe to webhook events in the HighLevel Marketplace.
+
+**What you get:**
+
+- 498 typed API operations
+- 32 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/highlevel better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/highlevel better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/highlevel better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/highlevel better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { highlevel } from '@corsair-dev/highlevel';
+
+export const corsair = createCorsair({
+	plugins: [
+		highlevel(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the HighLevel API key before the first call: `pnpm corsair setup --plugin=highlevel --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+highlevel()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your HighLevel OAuth app.
+
+```ts
+highlevel({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'highlevel',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search contacts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.highlevel.api.contacts.search({ locationId: '5DP41231LkQsiKESj6rh', pageLimit: 20 });
+```
+
+
+**Create a contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.highlevel.api.contacts.create({ locationId: '5DP41231LkQsiKESj6rh', firstName: 'Jane', lastName: 'Doe' });
+```
+
+
+See the full list on the [API](/plugins/highlevel/api) page.
+
+## Webhooks
+
+This plugin registers **32** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/highlevel/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/highlevel/api">
+    Every `highlevel.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/highlevel/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
