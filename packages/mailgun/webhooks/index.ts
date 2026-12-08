@@ -1,0 +1,141 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
+import { z } from 'zod';
+import type { MailgunContext } from '../index';
+
+const signature = z
+	.object({
+		timestamp: z.union([z.string().regex(/^\d{10}$/), z.number().int()]),
+		token: z.string().min(1).max(200),
+		signature: z.string().regex(/^[0-9a-f]{64}$/i),
+	})
+	.passthrough();
+const eventData = z
+	.object({
+		event: z.enum([
+			'accepted',
+			'delivered',
+			'failed',
+			'rejected',
+			'opened',
+			'clicked',
+			'unsubscribed',
+			'complained',
+			'stored',
+		]),
+	})
+	.passthrough();
+const event = z.object({ signature, 'event-data': eventData }).passthrough();
+const inbound = signature
+	.extend({
+		sender: z.string().optional(),
+		recipient: z.string().optional(),
+		'message-url': z.string().optional(),
+	})
+	.refine((payload) =>
+		Boolean(payload.sender || payload.recipient || payload['message-url']),
+	);
+
+function decode(payload: unknown): unknown {
+	if (typeof payload !== 'string') return payload;
+	try {
+		return JSON.parse(payload) as unknown;
+	} catch {
+		return undefined;
+	}
+}
+
+const eventMatches = (request: RawWebhookRequest) =>
+	event.safeParse(decode(request.body)).success;
+const inboundMatches = (request: RawWebhookRequest) =>
+	inbound.safeParse(decode(request.body)).success;
+
+export function matchMailgunWebhook(request: RawWebhookRequest) {
+	return eventMatches(request) || inboundMatches(request);
+}
+
+export function matchMailgunTenant(request: RawWebhookRequest) {
+	const id = request.query?.mailgunAccount;
+	return typeof id === 'string' &&
+		/^[a-zA-Z0-9_-]{32,128}$/.test(id) &&
+		matchMailgunWebhook(request)
+		? { linkType: 'mailgun_callback_id', externalId: id }
+		: null;
+}
+
+function verified(secret: string, value: z.infer<typeof signature>) {
+	if (!secret) return false;
+	const received = Buffer.from(value.signature, 'hex');
+	const expected = createHmac('sha256', secret)
+		.update(String(value.timestamp))
+		.update(value.token)
+		.digest();
+	return timingSafeEqual(received, expected);
+}
+
+const delivery: CorsairWebhook<
+	MailgunContext,
+	unknown,
+	z.infer<typeof event>
+> = {
+	match: eventMatches,
+	handler: async (ctx, request) => {
+		const parsed = event.safeParse(decode(request.payload ?? request.rawBody));
+		if (!parsed.success)
+			return {
+				success: false,
+				statusCode: 400,
+				error: 'Invalid Mailgun event payload',
+			};
+		if (
+			request.hubVerified !== true &&
+			!verified(ctx.key, parsed.data.signature)
+		) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Invalid Mailgun webhook signature',
+			};
+		}
+		return { success: true, statusCode: 200, data: parsed.data };
+	},
+};
+
+const forward: CorsairWebhook<
+	MailgunContext,
+	unknown,
+	z.infer<typeof inbound>
+> = {
+	match: inboundMatches,
+	handler: async (ctx, request) => {
+		const parsed = inbound.safeParse(
+			decode(request.payload ?? request.rawBody),
+		);
+		if (!parsed.success)
+			return {
+				success: false,
+				statusCode: 400,
+				error: 'Invalid Mailgun route payload',
+			};
+		if (request.hubVerified !== true && !verified(ctx.key, parsed.data)) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Invalid Mailgun route signature',
+			};
+		}
+		return { success: true, statusCode: 200, data: parsed.data };
+	},
+};
+
+export const mailgunWebhooks = { events: { delivery }, routes: { forward } };
+export const mailgunWebhookSchemas = {
+	'events.delivery': {
+		description: 'Verified Mailgun delivery and tracking events.',
+		payload: event,
+	},
+	'routes.forward': {
+		description: 'Verified inbound Mailgun route payload.',
+		payload: inbound,
+	},
+};
