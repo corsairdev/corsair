@@ -291,6 +291,53 @@ describe('enrichment', () => {
 		expect(seen).toHaveLength(0);
 	});
 
+	it('refuses a contact FullEnrich cannot identify unless silentFail skips it', async () => {
+		const seen = respond([200, { enrichment_id: ENRICHMENT_ID }]);
+		const data = [
+			TEST_CONTACT,
+			{ first_name: 'John', domain: 'fullenrich.com' },
+		];
+		await expect(api.contacts.enrich({ name: 'x', data })).rejects.toThrow(
+			'Invalid input for fullenrich contacts.enrich: data[1] needs linkedin_url, or first_name and last_name with domain or company_name (or set silentFail to skip such a contact)',
+		);
+		expect(seen).toHaveLength(0);
+		// A name and a company name are enough; so is a LinkedIn URL alone.
+		await api.contacts.enrich({
+			name: 'x',
+			data: [
+				{ first_name: 'John', last_name: 'Snow', company_name: 'FullEnrich' },
+				{ linkedin_url: 'https://www.linkedin.com/in/demoge/' },
+			],
+		});
+		await api.contacts.enrich({ name: 'x', data, silentFail: true });
+		expect(seen).toHaveLength(2);
+	});
+
+	it('refuses a sub-account id that is not a UUID, without echoing it', async () => {
+		const seen = respond([200, {}]);
+		const error = await api.contacts
+			.getEnrichment({
+				enrichment_id: ENRICHMENT_ID,
+				subAccountId: 'private@example.test\ninvalid',
+			})
+			.then(
+				() => new Error('expected the call to fail'),
+				(failure: Error) => failure,
+			);
+		expect(error.message).toContain(
+			'Invalid input for fullenrich contacts.getEnrichment',
+		);
+		expect(error.message).not.toContain('private@example.test');
+		expect(seen).toHaveLength(0);
+	});
+
+	it('refuses a start answer whose enrichment_id is not a string', async () => {
+		respond([200, { enrichment_id: 42 }]);
+		await expect(
+			api.contacts.enrich({ name: 'x', data: [TEST_CONTACT] }),
+		).rejects.toThrow(/did not match its documented schema/);
+	});
+
 	it('returns the partial result a 402 carries when credits ran out', async () => {
 		const partial = {
 			id: ENRICHMENT_ID,
@@ -358,6 +405,50 @@ describe('enrichment', () => {
 		const call = only(seen);
 		expect(call.body).toBeUndefined();
 		expect(call.headers.get('sub-account-id')).toBe(SUB_ACCOUNT_ID);
+	});
+});
+
+describe('search paging', () => {
+	it('pages people by offset and companies by search_after', async () => {
+		const cursor =
+			'WzE1LjUzNDU2MywiYjQ5MDBiYmQtOTg5MS01Mzk1LWIyODUtOWEyOGNiZThjOTM3Il0=';
+		const seen = respond(
+			[200, { people: [], metadata: { search_after: cursor } }],
+			[200, { companies: [] }],
+		);
+		await api.people.search({
+			current_company_domains: [{ value: 'fullenrich.com' }],
+			offset: 10_000,
+			limit: 100,
+		});
+		await api.companies.search({
+			keywords: [{ value: 'contact enrichment' }],
+			search_after: cursor,
+			limit: 20,
+		});
+		expect(seen.map((call) => call.body)).toEqual([
+			{
+				current_company_domains: [{ value: 'fullenrich.com' }],
+				offset: 10_000,
+				limit: 100,
+			},
+			{
+				keywords: [{ value: 'contact enrichment' }],
+				search_after: cursor,
+				limit: 20,
+			},
+		]);
+	});
+
+	it('refuses a limit over 100 or an offset over 10,000, with no call', async () => {
+		const seen = respond([200, {}]);
+		await expect(api.people.search({ limit: 101 })).rejects.toThrow(
+			/Invalid input for fullenrich people\.search/,
+		);
+		await expect(api.companies.search({ offset: 10_001 })).rejects.toThrow(
+			/Invalid input for fullenrich companies\.search/,
+		);
+		expect(seen).toHaveLength(0);
 	});
 });
 

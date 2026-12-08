@@ -43,7 +43,7 @@ export type FullEnrichRequestPostContactBulkEnrichContactInput = {
 		'contact.work_emails' | 'contact.phones' | 'contact.personal_emails'
 	>;
 	/** Returned in the enrichment result. Use it to identify a user, a CRM contact, or to pass any other information. All values must be strings. Limited to 20 entries. */
-	custom?: Record<string, FullEnrichJsonValue>;
+	custom?: Record<string, string>;
 };
 
 export type FullEnrichOperationInputs = {
@@ -127,7 +127,7 @@ export type FullEnrichOperationInputs = {
 			/** When true, the value must match exactly as stored (case-insensitive), with no tolerance for variations. When false (default), the API tolerates minor differences such as missing words, extra words, or slight reordering. Matching is never case-sensitive. */
 			exact_match?: boolean;
 		}>;
-		/** Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing', 'Financial Services'). See [Industries](/api/v2/general/enums#company-industry) for the full list. */
+		/** Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing', 'Financial Services'). See [Industries](https://docs.fullenrich.com/api/v2/general/enums#company-industry) for the full list. */
 		industries?: Array<{
 			/** The string value to filter by */
 			value?: string;
@@ -136,7 +136,7 @@ export type FullEnrichOperationInputs = {
 			/** When true, the value must match exactly as stored (case-insensitive), with no tolerance for variations. When false (default), the API tolerates minor differences such as missing words, extra words, or slight reordering. Matching is never case-sensitive. */
 			exact_match?: boolean;
 		}>;
-		/** Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](/api/v2/general/enums#company-type) for the full list. */
+		/** Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](https://docs.fullenrich.com/api/v2/general/enums#company-type) for the full list. */
 		types?: Array<{
 			/** The string value to filter by */
 			value?: string;
@@ -172,7 +172,7 @@ export type FullEnrichOperationInputs = {
 			/** If true, excludes companies in this range */
 			exclude?: boolean;
 		}>;
-		/** Filter by company annual revenue brackets. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of accepted values. */
+		/** Filter by company annual revenue brackets. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of accepted values. */
 		revenue_ranges?: Array<{
 			/** The revenue bracket to filter by. Must be one of the accepted values (e.g., '<$1M', '$10M-$50M', '>$1B'). */
 			value?:
@@ -236,7 +236,7 @@ export type FullEnrichOperationInputs = {
 			/** Email address to perform reverse lookup on */
 			email: string;
 			/** Custom fields returned in the result (max 10 keys, 100 chars per value) */
-			custom?: Record<string, FullEnrichJsonValue>;
+			custom?: Record<string, string>;
 		}>;
 	};
 	'people.lookup': {
@@ -305,7 +305,7 @@ export type FullEnrichOperationInputs = {
 			/** When true, the value must match exactly as stored (case-insensitive), with no tolerance for variations. When false (default), the API tolerates minor differences such as missing words, extra words, or slight reordering. Matching is never case-sensitive. */
 			exact_match?: boolean;
 		}>;
-		/** Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing'). See [Industries](/api/v2/general/enums#company-industry) for the full list. */
+		/** Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing'). See [Industries](https://docs.fullenrich.com/api/v2/general/enums#company-industry) for the full list. */
 		current_company_industries?: Array<{
 			/** The string value to filter by */
 			value?: string;
@@ -341,7 +341,7 @@ export type FullEnrichOperationInputs = {
 			/** When true, the value must match exactly as stored (case-insensitive), with no tolerance for variations. When false (default), the API tolerates minor differences such as missing words, extra words, or slight reordering. Matching is never case-sensitive. */
 			exact_match?: boolean;
 		}>;
-		/** Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](/api/v2/general/enums#company-type) for the full list. */
+		/** Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](https://docs.fullenrich.com/api/v2/general/enums#company-type) for the full list. */
 		current_company_types?: Array<{
 			/** The string value to filter by */
 			value?: string;
@@ -368,7 +368,7 @@ export type FullEnrichOperationInputs = {
 			/** If true, excludes companies in this range */
 			exclude?: boolean;
 		}>;
-		/** Filter by the current company's annual revenue brackets. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of accepted values. */
+		/** Filter by the current company's annual revenue brackets. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of accepted values. */
 		current_company_revenue_ranges?: Array<{
 			/** The revenue bracket to filter by. Must be one of the accepted values (e.g., '<$1M', '$10M-$50M', '>$1B'). */
 			value?:
@@ -463,7 +463,7 @@ export type FullEnrichOperationInputs = {
 			/** When true, the value must match exactly as stored (case-insensitive), with no tolerance for variations. When false (default), the API tolerates minor differences such as missing words, extra words, or slight reordering. Matching is never case-sensitive. */
 			exact_match?: boolean;
 		}>;
-		/** Filter by person seniority levels (e.g., 'Owner', 'Founder', 'C-level', 'Partner', 'VP', 'Head', 'Director', 'Senior', 'Manager'). See [Seniority Levels](/api/v2/general/enums#seniority) for the full list. */
+		/** Filter by person seniority levels (e.g., 'Owner', 'Founder', 'C-level', 'Partner', 'VP', 'Head', 'Director', 'Senior', 'Manager'). See [Seniority Levels](https://docs.fullenrich.com/api/v2/general/enums#seniority) for the full list. */
 		current_position_seniority_level?: Array<{
 			/** The string value to filter by */
 			value?: string;
@@ -472,7 +472,7 @@ export type FullEnrichOperationInputs = {
 			/** When true, the value must match exactly as stored (case-insensitive), with no tolerance for variations. When false (default), the API tolerates minor differences such as missing words, extra words, or slight reordering. Matching is never case-sensitive. */
 			exact_match?: boolean;
 		}>;
-		/** Filter by current job functions (e.g., 'Administrative', 'Sales', 'Software & Data', ...). See [Functions & Subfunctions](/api/v2/general/enums#functions-and-subfunctions) for the full list. */
+		/** Filter by current job functions (e.g., 'Administrative', 'Sales', 'Software & Data', ...). See [Functions & Subfunctions](https://docs.fullenrich.com/api/v2/general/enums#functions-and-subfunctions) for the full list. */
 		current_position_job_functions?: Array<{
 			/** The string value to filter by */
 			value?: string;
@@ -481,7 +481,7 @@ export type FullEnrichOperationInputs = {
 			/** When true, the value must match exactly as stored (case-insensitive), with no tolerance for variations. When false (default), the API tolerates minor differences such as missing words, extra words, or slight reordering. Matching is never case-sensitive. */
 			exact_match?: boolean;
 		}>;
-		/** Filter by current sub functions (e.g., 'Data Entry & Clerical', 'Account Management', 'Backend Engineering'). See [Functions & Subfunctions](/api/v2/general/enums#functions-and-subfunctions) for the full list. */
+		/** Filter by current sub functions (e.g., 'Data Entry & Clerical', 'Account Management', 'Backend Engineering'). See [Functions & Subfunctions](https://docs.fullenrich.com/api/v2/general/enums#functions-and-subfunctions) for the full list. */
 		current_position_sub_functions?: Array<{
 			/** The string value to filter by */
 			value?: string;
@@ -652,7 +652,7 @@ export type FullEnrichOperationOutputs = {
 			logo_url?: FullEnrichJsonValue | null;
 			/** Estimated annual revenue of the company. Omitted when unknown. */
 			revenue?: {
-				/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+				/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 				range?: FullEnrichJsonValue | null;
 				/** Confidence level of the revenue estimate. Omitted when unknown. */
 				confidence?: FullEnrichJsonValue | null;
@@ -739,7 +739,7 @@ export type FullEnrichOperationOutputs = {
 			logo_url?: FullEnrichJsonValue | null;
 			/** Estimated annual revenue of the company. Omitted when unknown. */
 			revenue?: {
-				/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+				/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 				range?: FullEnrichJsonValue | null;
 				/** Confidence level of the revenue estimate. Omitted when unknown. */
 				confidence?: FullEnrichJsonValue | null;
@@ -767,7 +767,8 @@ export type FullEnrichOperationOutputs = {
 		} | null;
 	};
 	'contacts.enrich': {
-		enrichment_id?: FullEnrichJsonValue | null;
+		/** The job id, read with the matching get operation. */
+		enrichment_id?: string | null;
 	};
 	'contacts.getEnrichment': {
 		id?: FullEnrichJsonValue | null;
@@ -1001,7 +1002,7 @@ export type FullEnrichOperationOutputs = {
 							logo_url?: FullEnrichJsonValue | null;
 							/** Estimated annual revenue of the company. Omitted when unknown. */
 							revenue?: {
-								/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+								/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 								range?: FullEnrichJsonValue | null;
 								/** Confidence level of the revenue estimate. Omitted when unknown. */
 								confidence?: FullEnrichJsonValue | null;
@@ -1103,7 +1104,7 @@ export type FullEnrichOperationOutputs = {
 							logo_url?: FullEnrichJsonValue | null;
 							/** Estimated annual revenue of the company. Omitted when unknown. */
 							revenue?: {
-								/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+								/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 								range?: FullEnrichJsonValue | null;
 								/** Confidence level of the revenue estimate. Omitted when unknown. */
 								confidence?: FullEnrichJsonValue | null;
@@ -1280,7 +1281,7 @@ export type FullEnrichOperationOutputs = {
 							logo_url?: FullEnrichJsonValue | null;
 							/** Estimated annual revenue of the company. Omitted when unknown. */
 							revenue?: {
-								/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+								/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 								range?: FullEnrichJsonValue | null;
 								/** Confidence level of the revenue estimate. Omitted when unknown. */
 								confidence?: FullEnrichJsonValue | null;
@@ -1382,7 +1383,7 @@ export type FullEnrichOperationOutputs = {
 							logo_url?: FullEnrichJsonValue | null;
 							/** Estimated annual revenue of the company. Omitted when unknown. */
 							revenue?: {
-								/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+								/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 								range?: FullEnrichJsonValue | null;
 								/** Confidence level of the revenue estimate. Omitted when unknown. */
 								confidence?: FullEnrichJsonValue | null;
@@ -1404,7 +1405,8 @@ export type FullEnrichOperationOutputs = {
 		} | null;
 	};
 	'contacts.reverseLookup': {
-		enrichment_id?: FullEnrichJsonValue | null;
+		/** The job id, read with the matching get operation. */
+		enrichment_id?: string | null;
 	};
 	'people.lookup': {
 		/** Array containing the matching person. Returns an empty array if no match is found. */
@@ -1555,7 +1557,7 @@ export type FullEnrichOperationOutputs = {
 						logo_url?: FullEnrichJsonValue | null;
 						/** Estimated annual revenue of the company. Omitted when unknown. */
 						revenue?: {
-							/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+							/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 							range?: FullEnrichJsonValue | null;
 							/** Confidence level of the revenue estimate. Omitted when unknown. */
 							confidence?: FullEnrichJsonValue | null;
@@ -1657,7 +1659,7 @@ export type FullEnrichOperationOutputs = {
 						logo_url?: FullEnrichJsonValue | null;
 						/** Estimated annual revenue of the company. Omitted when unknown. */
 						revenue?: {
-							/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+							/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 							range?: FullEnrichJsonValue | null;
 							/** Confidence level of the revenue estimate. Omitted when unknown. */
 							confidence?: FullEnrichJsonValue | null;
@@ -1826,7 +1828,7 @@ export type FullEnrichOperationOutputs = {
 						logo_url?: FullEnrichJsonValue | null;
 						/** Estimated annual revenue of the company. Omitted when unknown. */
 						revenue?: {
-							/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+							/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 							range?: FullEnrichJsonValue | null;
 							/** Confidence level of the revenue estimate. Omitted when unknown. */
 							confidence?: FullEnrichJsonValue | null;
@@ -1928,7 +1930,7 @@ export type FullEnrichOperationOutputs = {
 						logo_url?: FullEnrichJsonValue | null;
 						/** Estimated annual revenue of the company. Omitted when unknown. */
 						revenue?: {
-							/** Annual revenue bracket. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of possible values. */
+							/** Annual revenue bracket. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of possible values. */
 							range?: FullEnrichJsonValue | null;
 							/** Confidence level of the revenue estimate. Omitted when unknown. */
 							confidence?: FullEnrichJsonValue | null;

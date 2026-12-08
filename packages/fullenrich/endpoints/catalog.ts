@@ -76,7 +76,7 @@ export const fullenrichEndpointMeta = {
 	'companies.search': {
 		riskLevel: 'read',
 		description:
-			'Search for companies based on various filters. Multiple filters within the same field are combined with AND logic.',
+			'Search for companies based on various filters. Values within one filter combine with OR (a result matches any of them); different filters combine with AND (a result matches every filter given).',
 	},
 	'contacts.cancelEnrichment': {
 		riskLevel: 'write',
@@ -85,7 +85,8 @@ export const fullenrichEndpointMeta = {
 	},
 	'contacts.enrich': {
 		riskLevel: 'read',
-		description: 'Enrich Contacts In Bulk.',
+		description:
+			'Start an asynchronous enrichment of 1 to 100 contacts; the answer is its enrichment_id. Each contact needs linkedin_url, or first_name and last_name with domain or company_name (silentFail skips a contact without them instead of failing the request). Credits are charged per field found: 1 for a work email, 3 for a personal email, 10 for a mobile phone. Read the result with contacts.getEnrichment, or have FullEnrich post it to the webhookUrl and contactWebhookUrl set in the plugin options.',
 	},
 	'contacts.getEnrichment': {
 		riskLevel: 'read',
@@ -98,7 +99,8 @@ export const fullenrichEndpointMeta = {
 	},
 	'contacts.reverseLookup': {
 		riskLevel: 'read',
-		description: 'Reverse Contact Lookup In Bulk.',
+		description:
+			'Start an asynchronous reverse lookup of 1 to 100 emails; the answer is its enrichment_id. Each profile found costs 1 credit. Read the result with contacts.getReverseLookup, or have FullEnrich post it to the webhookUrl and contactWebhookUrl set in the plugin options.',
 	},
 	'people.lookup': {
 		riskLevel: 'read',
@@ -108,7 +110,7 @@ export const fullenrichEndpointMeta = {
 	'people.search': {
 		riskLevel: 'read',
 		description:
-			'Search for people based on various filters. Multiple filters within the same field are combined with AND logic.',
+			'Search for people based on various filters. Values within one filter combine with OR (a result matches any of them); different filters combine with AND (a result matches every filter given).',
 	},
 	'subAccounts.create': {
 		riskLevel: 'write',

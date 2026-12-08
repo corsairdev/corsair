@@ -121,6 +121,12 @@ export function createFullEnrichOperation<Id extends FullEnrichOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		const unusable = contactWithoutIdentity(id, valid);
+		if (unusable !== undefined) {
+			throw new Error(
+				`Invalid input for fullenrich ${id}: data[${unusable}] needs linkedin_url, or first_name and last_name with domain or company_name (or set silentFail to skip such a contact)`,
+			);
+		}
 		const fields = fullenrichInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -166,10 +172,16 @@ export function createFullEnrichOperation<Id extends FullEnrichOperationId>(
 			// Where FullEnrich posts results is the app's setting (plugin
 			// options), not an agent's input: a post carries the emails and
 			// phones found.
+			// Each URL names the tenant that started the job, so its delivery is
+			// verified with that tenant's key and handled as that tenant.
 			const { webhookUrl, contactWebhookUrl } = ctx.options;
-			if (webhookUrl) body.webhook_url = webhookUrl;
+			if (webhookUrl) {
+				body.webhook_url = callbackFor(webhookUrl, ctx.tenantId);
+			}
 			if (contactWebhookUrl) {
-				body.webhook_events = { contact_finished: contactWebhookUrl };
+				body.webhook_events = {
+					contact_finished: callbackFor(contactWebhookUrl, ctx.tenantId),
+				};
 			}
 		}
 		if (RESULT_OPERATIONS.has(id)) request.partialResult = true;
@@ -206,4 +218,54 @@ export function createFullEnrichOperation<Id extends FullEnrichOperationId>(
 		);
 		return parsedOutput.data as FullEnrichOperationOutputs[Id];
 	};
+}
+
+/**
+ * A callback URL for one tenant. A FullEnrich delivery names no account, so
+ * the URL carries the tenant (`?tenantId=`): processWebhook reads it from the
+ * query, verifies the signature with that tenant's key and runs as that
+ * tenant. The default tenant's URL is sent as configured.
+ */
+export function callbackFor(url: string, tenantId: string | undefined): string {
+	if (!tenantId || tenantId === 'default') return url;
+	let target: URL;
+	try {
+		target = new URL(url);
+	} catch {
+		throw new Error(
+			'FullEnrich webhookUrl and contactWebhookUrl must be absolute URLs',
+		);
+	}
+	target.searchParams.set('tenantId', tenantId);
+	return target.toString();
+}
+
+/**
+ * The index of the first contact FullEnrich can't enrich (it needs
+ * linkedin_url, or first_name and last_name with domain or company_name), or
+ * undefined. With silentFail FullEnrich skips such a contact instead of
+ * failing the whole request.
+ */
+// `unknown` because the fields were just validated by the operation's schema.
+export function contactWithoutIdentity(
+	id: string,
+	input: Record<string, unknown>,
+): number | undefined {
+	if (id !== 'contacts.enrich' || input.silentFail === true) return undefined;
+	const data = Array.isArray(input.data) ? input.data : [];
+	const index = data.findIndex((item) => {
+		// `unknown` because each contact field was validated as a string or left out.
+		const contact = (item ?? {}) as Record<string, unknown>;
+		const has = (name: string) => {
+			const value = contact[name];
+			return typeof value === 'string' && value.trim() !== '';
+		};
+		if (has('linkedin_url')) return false;
+		return !(
+			has('first_name') &&
+			has('last_name') &&
+			(has('domain') || has('company_name'))
+		);
+	});
+	return index === -1 ? undefined : index;
 }

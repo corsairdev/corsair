@@ -82,6 +82,8 @@ await corsair.fullenrich.api.companies.lookup({ domain: 'fullenrich.com' });
 | `professional_network_url` | `string` | No | Professional network URL of the company. |
 | `professional_network_id` | `number` | No | Professional network ID of the company. |
 
+Pass at least one of `domain`, `professional_network_url` and `professional_network_id`.
+
 
 
 **Output**
@@ -162,7 +164,7 @@ await corsair.fullenrich.api.companies.lookup({ domain: 'fullenrich.com' });
 
 `companies.search`
 
-Search for companies based on various filters. Multiple filters within the same field are combined with AND logic.
+Search for companies based on various filters. Values within one filter combine with OR (a result matches any of them); different filters combine with AND (a result matches every filter given).
 
 **Risk:** `read`
 
@@ -187,13 +189,15 @@ await corsair.fullenrich.api.companies.search({
 | `keywords` | `object[]` | No | Filter by description of company |
 | `specialties` | `object[]` | No | Filter by specialties of company |
 | `technologies` | `object[]` | No | Filter by technologies used by the company (e.g., 'Notion', 'Fullenrich', 'AWS'). |
-| `industries` | `object[]` | No | Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing', 'Financial Services'). See [Industries](/api/v2/general/enums#company-industry) for the full list. |
-| `types` | `object[]` | No | Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](/api/v2/general/enums#company-type) for the full list. |
+| `industries` | `object[]` | No | Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing', 'Financial Services'). See [Industries](https://docs.fullenrich.com/api/v2/general/enums#company-industry) for the full list. |
+| `types` | `object[]` | No | Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](https://docs.fullenrich.com/api/v2/general/enums#company-type) for the full list. |
 | `headquarters_locations` | `object[]` | No | Filter by headquarters locations (city names, regions, or countries) |
 | `founded_years` | `object[]` | No | Filter by founding years. Useful for targeting startups (recent years) or established companies. |
 | `headcounts` | `object[]` | No | Filter by company headcounts (number of employees). Use ranges to target specific company sizes (e.g., startups: 1-50, mid-size: 50-500, enterprise: 1000+). |
-| `revenue_ranges` | `object[]` | No | Filter by company annual revenue brackets. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of accepted values. |
+| `revenue_ranges` | `object[]` | No | Filter by company annual revenue brackets. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of accepted values. |
 | `company_ids` | `object[]` | No | Filter by specific company IDs |
+
+`limit` is 1 to 100 and `offset` at most 10,000; past that, pass the previous page's `search_after`.
 
 <AccordionGroup>
 <Accordion title="names full type">
@@ -480,7 +484,7 @@ await corsair.fullenrich.api.contacts.cancelEnrichment({ enrichment_id: '2db5ea6
 
 `contacts.enrich`
 
-Enrich Contacts In Bulk.
+Start an asynchronous enrichment of 1 to 100 contacts; the answer is its enrichment_id. Each contact needs linkedin_url, or first_name and last_name with domain or company_name (silentFail skips a contact without them instead of failing the request). Credits are charged per field found: 1 for a work email, 3 for a personal email, 10 for a mobile phone. Read the result with contacts.getEnrichment, or have FullEnrich post it to the webhookUrl and contactWebhookUrl set in the plugin options.
 
 **Risk:** `read`
 
@@ -507,6 +511,8 @@ await corsair.fullenrich.api.contacts.enrich({
 | `name` | `string` | Yes | A readable name for this enrichment (visible in your dashboard) |
 | `data` | `object[]` | Yes | — |
 
+Each contact needs `linkedin_url`, or `first_name` and `last_name` with `domain` or `company_name`; without `silentFail` one such contact fails the call before it is sent. Results go to the `webhookUrl` and `contactWebhookUrl` plugin options, with `?tenantId=` added for any tenant but the default.
+
 <AccordionGroup>
 <Accordion title="data full type">
 
@@ -530,7 +536,7 @@ await corsair.fullenrich.api.contacts.enrich({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `enrichment_id` | `any \| null` | No | — |
+| `enrichment_id` | `string \| null` | No | The job id, read with the matching get operation. |
 
 
 
@@ -1004,7 +1010,7 @@ await corsair.fullenrich.api.contacts.getReverseLookup({ enrichment_id: '2db5ea6
 
 `contacts.reverseLookup`
 
-Reverse Contact Lookup In Bulk.
+Start an asynchronous reverse lookup of 1 to 100 emails; the answer is its enrichment_id. Each profile found costs 1 credit. Read the result with contacts.getReverseLookup, or have FullEnrich post it to the webhookUrl and contactWebhookUrl set in the plugin options.
 
 **Risk:** `read`
 
@@ -1042,7 +1048,7 @@ await corsair.fullenrich.api.contacts.reverseLookup({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `enrichment_id` | `any \| null` | No | — |
+| `enrichment_id` | `string \| null` | No | The job id, read with the matching get operation. |
 
 
 
@@ -1072,6 +1078,8 @@ await corsair.fullenrich.api.people.lookup({ person_professional_network_url: 'h
 | `company_professional_network_url` | `string` | No | Professional network URL of the company the person works for. Used to disambiguate when looking up by name. |
 | `company_professional_network_id` | `number` | No | Professional network ID of the company the person works for. Used to disambiguate when looking up by name. |
 | `company_domain` | `string` | No | Domain of the company the person works for. Used to disambiguate when looking up by name. |
+
+Pass `person_professional_network_url` or `person_professional_network_id`, or `person_name` with one of `company_domain`, `company_professional_network_url` and `company_professional_network_id`.
 
 
 
@@ -1258,7 +1266,7 @@ await corsair.fullenrich.api.people.lookup({ person_professional_network_url: 'h
 
 `people.search`
 
-Search for people based on various filters. Multiple filters within the same field are combined with AND logic.
+Search for people based on various filters. Values within one filter combine with OR (a result matches any of them); different filters combine with AND (a result matches every filter given).
 
 **Risk:** `read`
 
@@ -1281,14 +1289,14 @@ await corsair.fullenrich.api.people.search({
 | `current_company_professional_network_ids` | `object[]` | No | Filter by current company professional network IDs. |
 | `current_company_professional_network_urls` | `object[]` | No | Filter by current company professional network URLs. |
 | `current_company_specialties` | `object[]` | No | Filter by current company specialties. |
-| `current_company_industries` | `object[]` | No | Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing'). See [Industries](/api/v2/general/enums#company-industry) for the full list. |
+| `current_company_industries` | `object[]` | No | Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing'). See [Industries](https://docs.fullenrich.com/api/v2/general/enums#company-industry) for the full list. |
 | `current_company_technologies` | `object[]` | No | Filter by technologies used by the current company (e.g., 'Notion', 'Salesforce', 'AWS'). |
 | `past_company_names` | `object[]` | No | Filter by past company names. Useful for finding people with specific work history. |
 | `past_company_domains` | `object[]` | No | Filter by past company domains |
-| `current_company_types` | `object[]` | No | Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](/api/v2/general/enums#company-type) for the full list. |
+| `current_company_types` | `object[]` | No | Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](https://docs.fullenrich.com/api/v2/general/enums#company-type) for the full list. |
 | `current_company_headquarters` | `object[]` | No | Filter by company headquarters locations (city names, regions, or countries) |
 | `current_company_headcounts` | `object[]` | No | Filter by company size (number of employees). Use ranges to target specific company sizes. |
-| `current_company_revenue_ranges` | `object[]` | No | Filter by the current company's annual revenue brackets. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of accepted values. |
+| `current_company_revenue_ranges` | `object[]` | No | Filter by the current company's annual revenue brackets. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of accepted values. |
 | `current_company_founded_years` | `object[]` | No | Filter by company founding year. Useful for targeting startups or established companies. |
 | `current_company_ids` | `object[]` | No | Filter by specific company IDs |
 | `person_ids` | `object[]` | No | Filter by specific person IDs |
@@ -1298,15 +1306,17 @@ await corsair.fullenrich.api.people.search({
 | `person_locations` | `object[]` | No | Filter by person locations (city, region, or country) |
 | `person_languages` | `object[]` | No | Filter by languages spoken by the person |
 | `person_skills` | `object[]` | No | Filter by skills (e.g., 'JavaScript', 'Python', 'Project Management') |
-| `current_position_seniority_level` | `object[]` | No | Filter by person seniority levels (e.g., 'Owner', 'Founder', 'C-level', 'Partner', 'VP', 'Head', 'Director', 'Senior', 'Manager'). See [Seniority Levels](/api/v2/general/enums#seniority) for the full list. |
-| `current_position_job_functions` | `object[]` | No | Filter by current job functions (e.g., 'Administrative', 'Sales', 'Software & Data', ...). See [Functions & Subfunctions](/api/v2/general/enums#functions-and-subfunctions) for the full list. |
-| `current_position_sub_functions` | `object[]` | No | Filter by current sub functions (e.g., 'Data Entry & Clerical', 'Account Management', 'Backend Engineering'). See [Functions & Subfunctions](/api/v2/general/enums#functions-and-subfunctions) for the full list. |
+| `current_position_seniority_level` | `object[]` | No | Filter by person seniority levels (e.g., 'Owner', 'Founder', 'C-level', 'Partner', 'VP', 'Head', 'Director', 'Senior', 'Manager'). See [Seniority Levels](https://docs.fullenrich.com/api/v2/general/enums#seniority) for the full list. |
+| `current_position_job_functions` | `object[]` | No | Filter by current job functions (e.g., 'Administrative', 'Sales', 'Software & Data', ...). See [Functions & Subfunctions](https://docs.fullenrich.com/api/v2/general/enums#functions-and-subfunctions) for the full list. |
+| `current_position_sub_functions` | `object[]` | No | Filter by current sub functions (e.g., 'Data Entry & Clerical', 'Account Management', 'Backend Engineering'). See [Functions & Subfunctions](https://docs.fullenrich.com/api/v2/general/enums#functions-and-subfunctions) for the full list. |
 | `current_position_titles` | `object[]` | No | Filter by current job titles (e.g., 'Software Engineer', 'Product Manager', 'CEO') |
 | `past_position_titles` | `object[]` | No | Filter by past job titles. Useful for finding people who held specific roles. |
 | `current_position_years_in` | `object[]` | No | Filter by years spent in current position. Useful for targeting people new in role or experienced. |
 | `current_company_years_at` | `object[]` | No | Filter by years at current company (tenure). Useful for targeting new hires or long-term employees. |
 | `person_universities` | `object[]` | No | Filter by universities attended (e.g., 'Stanford University', 'MIT', 'Harvard') |
 | `current_company_days_since_last_job_change` | `object[]` | No | Filter by days since last job change. Useful for finding people who recently changed jobs. |
+
+`limit` is 1 to 100 and `offset` at most 10,000; past that, pass the previous page's `search_after`.
 
 <AccordionGroup>
 <Accordion title="current_company_names full type">
