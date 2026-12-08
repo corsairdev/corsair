@@ -612,6 +612,7 @@ export const BaseProviders = [
 	'octen',
 	'okta',
 	'ollama',
+	'olostep',
 	'omnisend',
 	'onedesk',
 	'onedrive',
@@ -1588,6 +1589,7 @@ export const ProviderDisplayNames = {
 	octen: 'Octen',
 	okta: 'Okta',
 	ollama: 'Ollama',
+	olostep: 'Olostep',
 	omnisend: 'Omnisend',
 	onedesk: 'OneDesk',
 	onedrive: 'OneDrive',
@@ -2571,6 +2573,7 @@ export type AllProviders =
 	| 'octen'
 	| 'okta'
 	| 'ollama'
+	| 'olostep'
 	| 'omnisend'
 	| 'onedesk'
 	| 'onedrive'
