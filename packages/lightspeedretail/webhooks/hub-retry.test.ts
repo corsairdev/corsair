@@ -1,6 +1,10 @@
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { lightspeedretail } from '../index';
+import {
+	matchLightspeedRetailTenantWebhook,
+	matchLightspeedRetailWebhook,
+} from './index';
 
 // Hub stores a delivery's headers for retries and replays without these
 // (corsairdev/hub deliver-and-record.ts UNSTORED_HEADER), so the retry has to
@@ -46,3 +50,20 @@ it.each([
 		});
 	},
 );
+
+it('reads the retailer from a Hub retry so a linked tenant still resolves', () => {
+	const request = {
+		headers: retryHeaders,
+		body: JSON.stringify({
+			type: 'sale.update',
+			retailer_id: 'retailer-2',
+			payload: JSON.stringify({ id: 'record-1' }),
+		}),
+	};
+	expect(matchLightspeedRetailTenantWebhook(request)).toEqual({
+		linkType: 'retailer_id',
+		externalId: 'retailer-2',
+	});
+	// Direct deliveries, which core screens without a plugin hint, still need the signature.
+	expect(matchLightspeedRetailWebhook(request)).toBe(false);
+});

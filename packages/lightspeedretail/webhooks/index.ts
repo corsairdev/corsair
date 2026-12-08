@@ -71,18 +71,25 @@ function parse(body: unknown) {
 	}
 }
 
+// No signature check here: Hub retries and replays drop the signature header,
+// and the linked tenant must still resolve. The handler authenticates every
+// delivery (signature, or Hub's verification) before acting on it.
 export function matchLightspeedRetailTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
-	if (!signature(request.headers)) return null;
 	const body = parse(request.body);
 	return body
 		? { linkType: 'retailer_id', externalId: body.retailer_id }
 		: null;
 }
 
+// Core screens direct deliveries (no plugin hint) with this; those come
+// straight from Lightspeed and always carry the signature.
 export function matchLightspeedRetailWebhook(request: RawWebhookRequest) {
-	return matchLightspeedRetailTenantWebhook(request) !== null;
+	return (
+		Boolean(signature(request.headers)) &&
+		matchLightspeedRetailTenantWebhook(request) !== null
+	);
 }
 
 async function authenticate(
