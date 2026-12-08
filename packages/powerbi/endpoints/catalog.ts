@@ -516,7 +516,8 @@ export const powerbiEndpointMeta = {
 	},
 	'workspaces.create': {
 		riskLevel: 'write',
-		description: 'Creates a new workspace.',
+		description:
+			'Creates a workspace. The response may contain the workspace object or a value array containing it.',
 	},
 	'workspaces.delete': {
 		riskLevel: 'destructive',

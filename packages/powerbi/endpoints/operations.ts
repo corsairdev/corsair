@@ -490,8 +490,11 @@ export function createPowerBiOperation<Id extends PowerBiOperationId>(
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
 				throw new Error(`PowerBi ${id} answered with an HTML page, not JSON`);
 			}
-			if (operation.emptyOk) {
+			if (operation.emptyOk && isBinaryResponse(result)) {
 				result = decodeMaybeEmpty(id, result);
+				if (operation.responseHeader && result !== EMPTY) {
+					throw new Error(`PowerBi ${id} returned an unexpected response body`);
+				}
 			}
 			response = result === EMPTY ? { success: true } : result;
 		}

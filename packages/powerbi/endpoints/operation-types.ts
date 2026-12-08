@@ -383,7 +383,7 @@ export type PowerBiDatasetRefreshDetail = {
 	/** The number of attempts for the refresh request */
 	numberOfAttempts?: number | null;
 	/** An array of objects included in the refresh request */
-	objects?: Array<PowerBiDatasetRefreshObjects> | null;
+	objects?: Array<PowerBiDatasetRefreshObjectResult> | null;
 	/** An array of engine error or warning messages for the refresh request */
 	messages?: Array<PowerBiEngineMessage> | null;
 	/** The refresh attempt list. */
@@ -396,6 +396,11 @@ export type PowerBiDatasetRefreshDetail = {
 
 /** The type of processing to perform */
 export type PowerBiDatasetRefreshDetailType = string;
+
+/** An object processed during the dataset refresh. */
+export type PowerBiDatasetRefreshObjectResult = PowerBiDatasetRefreshObjects & {
+	status?: string | null;
+};
 
 /** Power BI dataset refresh target */
 export type PowerBiDatasetRefreshObjects = {
@@ -920,7 +925,7 @@ export type PowerBiOperationInputs = {
 	'datasetRefreshes.start': {
 		/** The dataset ID */
 		datasetId: string;
-		/** Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. */
+		/** Controls email notifications for a standard delegated refresh. Omit for enhanced refresh requests and service principal calls. */
 		notifyOption?: 'NoNotification' | 'MailOnFailure' | 'MailOnCompletion';
 		/** The type of processing to perform */
 		type?:
@@ -1096,7 +1101,7 @@ export type PowerBiOperationInputs = {
 		groupId: string;
 		/** The dataset ID */
 		datasetId: string;
-		/** Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. */
+		/** Controls email notifications for a standard delegated refresh. Omit for enhanced refresh requests and service principal calls. */
 		notifyOption?: 'NoNotification' | 'MailOnFailure' | 'MailOnCompletion';
 		/** The type of processing to perform */
 		type?:

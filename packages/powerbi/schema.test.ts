@@ -9,6 +9,7 @@ import {
 	getPowerBiInputSchema,
 	getPowerBiOutputSchema,
 } from './endpoints/openapi-schema';
+import type { PowerBiOperationOutputs } from './endpoints/operation-types';
 import { POWERBI_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = powerbiOperations.map((operation) => operation.id);
@@ -175,4 +176,20 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('preserves per-object status in both refresh detail schemas', () => {
+	const detail: PowerBiOperationOutputs['datasetRefreshes.get'] = {
+		objects: [
+			{ table: 'Customer', partition: 'Customer', status: 'Completed' },
+		],
+	};
+	const status: string | null | undefined = detail.objects?.[0]?.status;
+	expect(status).toBe('Completed');
+	expect(getPowerBiOutputSchema('datasetRefreshes.get').parse(detail)).toEqual(
+		detail,
+	);
+	expect(
+		getPowerBiOutputSchema('workspaceDatasetRefreshes.get').parse(detail),
+	).toEqual(detail);
 });

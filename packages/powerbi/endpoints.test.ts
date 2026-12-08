@@ -655,3 +655,65 @@ describe('Power BI provider-specific token refresh', () => {
 		},
 	);
 });
+
+describe('Power BI refresh and diagnostic wire details', () => {
+	it.each(['error', 'TokenExpired'])(
+		'classifies token expiry even when the request sends %s',
+		async (name) => {
+			const fetch = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json({ error: { code: 'TokenExpired' } }, { status: 403 }),
+				)
+				.mockResolvedValueOnce(Response.json({ name }));
+			const refresh = jest.fn(async () => 'refreshed-test-key');
+			const context = { ...ctx(), _refreshAuth: refresh };
+			await expect(
+				endpointFor('workspaces.create')(context, { name }),
+			).resolves.toEqual({ name });
+			expect(fetch).toHaveBeenCalledTimes(2);
+			expect(refresh).toHaveBeenCalledTimes(1);
+		},
+	);
+
+	it('keeps the full sent value private when it contains an address', async () => {
+		const name = 'Ada Example <ada@contoso.example>';
+		reply(400, {
+			error: {
+				code: 'BadRequest',
+				message: `Rejected ${name}; contact support@example.test`,
+			},
+		});
+		await expect(
+			endpointFor('workspaces.create')(ctx(), { name }),
+		).rejects.toMatchObject({
+			status: 400,
+			body: {
+				error: {
+					code: 'BadRequest',
+					message: 'Rejected [REDACTED]; contact [REDACTED]',
+				},
+			},
+		});
+	});
+
+	it.each(['datasetRefreshes.start', 'workspaceDatasetRefreshes.start'])(
+		'distinguishes an empty %s result from an unexpected body',
+		async (operation) => {
+			const args = {
+				datasetId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+				...(operation.startsWith('workspace')
+					? { groupId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48' }
+					: {}),
+			};
+			reply(202, undefined);
+			await expect(endpointFor(operation)(ctx(), args)).resolves.toEqual({
+				success: true,
+			});
+			reply(200, 'ok');
+			await expect(endpointFor(operation)(ctx(), args)).rejects.toThrow(
+				'returned an unexpected response body',
+			);
+		},
+	);
+});
