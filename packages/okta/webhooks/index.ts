@@ -115,7 +115,8 @@ const unauthorized = {
 const delivery: CorsairWebhook<OktaContext, unknown, EventPayload> = {
 	match: matchesDelivery,
 	handler: async (ctx, request) => {
-		if (!verified(request, ctx.key)) return unauthorized;
+		if (request.hubVerified !== true && !verified(request, ctx.key))
+			return unauthorized;
 		const parsed = payloadSchema.safeParse(
 			decode(request.rawBody ?? request.payload),
 		);
@@ -133,7 +134,8 @@ const delivery: CorsairWebhook<OktaContext, unknown, EventPayload> = {
 const challenge: CorsairWebhook<OktaContext, unknown, undefined> = {
 	match: matchesChallenge,
 	handler: async (ctx, request) => {
-		if (!verified(request, ctx.key)) return unauthorized;
+		if (request.hubVerified !== true && !verified(request, ctx.key))
+			return unauthorized;
 		const value = header(request.headers, challengeHeader);
 		if (!value || !challengeId({ ...request, body: request.payload })) {
 			return {

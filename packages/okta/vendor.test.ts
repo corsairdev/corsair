@@ -1,6 +1,6 @@
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { ApiError } from 'corsair/http';
-import { createOktaTokenResolver } from './auth';
+import { createOktaTokenResolver, resolveOktaTarget } from './auth';
 import { createOktaOperation } from './endpoints';
 import type { OktaContext } from './index';
 import { matchOktaTenant, oktaWebhooks } from './webhooks';
@@ -211,7 +211,11 @@ it('signs and caches the documented service app assertion exchange', async () =>
 		token('tenant', options),
 		token('tenant', options),
 	]);
-	expect(values).toEqual(['Bearer fixture-bearer', 'Bearer fixture-bearer']);
+	expect(values[0]).toBe(values[1]);
+	expect(
+		(await resolveOktaTarget({ key: values[0], options: {} })).headers
+			.Authorization,
+	).toBe('Bearer fixture-bearer');
 	expect(request).toHaveBeenCalledTimes(1);
 	expect(request).toHaveBeenCalledWith(
 		'https://integrator-123456.okta.com/oauth2/v1/token',
@@ -331,4 +335,24 @@ it('echoes the provider challenge only with the matching tenant authorization', 
 			payload: undefined,
 		}),
 	).toMatchObject({ success: false, statusCode: 401 });
+});
+
+it('pins a stored SSWS credential to the origin resolved by its key builder', async () => {
+	const key = await createOktaTokenResolver()(
+		'fixture-tenant',
+		{},
+		{
+			get_instance_url: async () => 'https://integrator-123456.okta.com',
+			get_api_key: async () => 'fixture-stored',
+		},
+	);
+	const target = await resolveOktaTarget({
+		key,
+		options: {},
+		keys: {
+			get_instance_url: async () => 'https://another.okta.com',
+		},
+	});
+	expect(target.base).toBe('https://integrator-123456.okta.com');
+	expect(target.headers.Authorization).toBe('SSWS fixture-stored');
 });

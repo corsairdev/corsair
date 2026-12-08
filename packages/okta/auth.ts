@@ -67,19 +67,43 @@ export async function checkOktaStoredPairing(
 	}
 }
 
+const boundPrefix = 'okta-bound:';
+const bindingSchema = z.object({
+	origin: z.string(),
+	authorization: z.string(),
+});
+
+function bind(origin: string, key: string) {
+	const authorization = /^Bearer \S+$/.test(key) ? key : `SSWS ${key}`;
+	return boundPrefix + JSON.stringify({ origin, authorization });
+}
+
 export async function resolveOktaTarget(
 	ctx: { key: string; options: OktaAuthOptions; keys?: OktaStoredKeys },
 	_host?: string,
 ) {
-	const base = orgOrigin(
-		ctx.options.instanceUrl ?? (await read(ctx.keys?.get_instance_url)),
-	);
-	const auth = /^Bearer \S+$/.test(ctx.key) ? ctx.key : `SSWS ${ctx.key}`;
+	const encoded = ctx.key.startsWith(boundPrefix)
+		? ctx.key.slice(boundPrefix.length)
+		: undefined;
+	const binding =
+		encoded === undefined
+			? {
+					origin: orgOrigin(
+						ctx.options.instanceUrl ?? (await read(ctx.keys?.get_instance_url)),
+					),
+					authorization: /^Bearer \S+$/.test(ctx.key)
+						? ctx.key
+						: `SSWS ${ctx.key}`,
+				}
+			: bindingSchema.parse(JSON.parse(encoded));
 	return {
-		base,
-		headers: { Authorization: auth },
+		base: orgOrigin(binding.origin),
+		headers: { Authorization: binding.authorization },
 		query: {},
-		secrets: [auth, ctx.key.replace(/^Bearer /, '')],
+		secrets: [
+			binding.authorization,
+			binding.authorization.replace(/^(?:Bearer|SSWS) /, ''),
+		],
 	};
 }
 
@@ -235,7 +259,7 @@ export function createOktaTokenResolver() {
 		const origin = orgOrigin(
 			options.instanceUrl ?? (await read(keys?.get_instance_url)),
 		);
-		if (options.key && !useAppOptions) return options.key;
+		if (options.key && !useAppOptions) return bind(origin, options.key);
 		const [clientId, privateKey, kid, storedScope] = useAppOptions
 			? [options.clientId, options.privateKey, options.keyId, undefined]
 			: await Promise.all([
@@ -246,7 +270,7 @@ export function createOktaTokenResolver() {
 				]);
 		if (!useAppOptions && !clientId && !privateKey && !kid) {
 			const key = await read(keys?.get_api_key);
-			if (key) return key;
+			if (key) return bind(origin, key);
 		}
 		if (!clientId || !privateKey || !kid) {
 			throw authError(
@@ -257,13 +281,21 @@ export function createOktaTokenResolver() {
 			options.scopes ?? storedScope?.trim().split(/\s+/) ?? defaultScopes;
 		if (
 			!scopes.length ||
-			scopes.some((scope) => !/^okta\.[A-Za-z0-9.]+$/.test(scope))
+			scopes.some(
+				(scope) =>
+					!/^okta\.[A-Za-z0-9.]+$/.test(scope) &&
+					scope !== 'ssf.read' &&
+					scope !== 'ssf.manage',
+			)
 		) {
 			throw authError(
 				'Set valid Okta Management API scopes for the service app.',
 			);
 		}
 		const scope = [...new Set(scopes)].sort().join(' ');
-		return `Bearer ${await resolve(tenant, { origin, clientId, privateKey, kid, scope })}`;
+		return bind(
+			origin,
+			`Bearer ${await resolve(tenant, { origin, clientId, privateKey, kid, scope })}`,
+		);
 	};
 }

@@ -429,7 +429,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		let text = value.replace(
+			/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,63}/gi,
+			REDACTED,
+		);
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -660,7 +663,12 @@ export async function makeOktaHeaderRequest(
 			...(sent === undefined ? {} : { body: JSON.stringify(sent) }),
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
-		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
+		const reset = Number(response.headers.get('x-rate-limit-reset'));
+		const retryAfter =
+			retryAfterMs(response.headers.get('retry-after')) ??
+			(Number.isFinite(reset) && reset > 0
+				? Math.max(0, reset * 1000 - Date.now())
+				: undefined);
 		if (response.status === 429 && attempt <= maxRetries) {
 			await response.body?.cancel().catch(() => undefined);
 			await new Promise((done) =>

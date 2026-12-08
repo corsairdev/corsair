@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { oktaAccountFields } from './auth';
+import { oktaAccountFields, resolveOktaTarget } from './auth';
 import { oktaOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { okta } from './index';
@@ -43,29 +43,30 @@ describe('okta plugin', () => {
 		});
 	});
 
-	it('prefers the key from options', async () => {
+	it('prefers a key from explicit options', async () => {
 		const plugin = okta({
-			...{ instanceUrl: 'https://integrator-123456.okta.com' },
+			instanceUrl: 'https://integrator-123456.okta.com',
 			key: 'from-options',
 		});
-		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
-			'from-options',
-		);
+		const key = await keyBuilderOf(plugin)({ keys: {} }, 'endpoint');
+		expect(
+			(await resolveOktaTarget({ key, options: {} })).headers.Authorization,
+		).toBe('SSWS from-options');
 	});
 
-	it('reads the stored key', async () => {
-		const plugin = okta({ instanceUrl: 'https://integrator-123456.okta.com' });
-		await expect(
-			keyBuilderOf(plugin)(
-				{
-					keys: {
-						get_api_key: () => Promise.resolve('stored'),
-						get_instance_url: async () => 'https://integrator-123456.okta.com',
-					},
+	it('reads the stored key and pairs it with the organization', async () => {
+		const key = await keyBuilderOf(okta())(
+			{
+				keys: {
+					get_api_key: async () => 'stored',
+					get_instance_url: async () => 'https://integrator-123456.okta.com',
 				},
-				'endpoint',
-			),
-		).resolves.toBe('stored');
+			},
+			'endpoint',
+		);
+		expect(
+			(await resolveOktaTarget({ key, options: {} })).headers.Authorization,
+		).toBe('SSWS stored');
 	});
 
 	it('asks for a connection when no key is stored', async () => {
