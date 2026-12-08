@@ -339,13 +339,77 @@ it('exchanges a fresh token after the app secret rotates', async () => {
 			Response.json({ access_token: 'after-rotation', expires_in: 7200 }),
 		);
 	await expect(
-		getKrogerAppToken('rotating-app', 'old-mock-secret', 'product.compact'),
+		getKrogerAppToken(
+			'rotating-team',
+			'rotating-app',
+			'old-mock-secret',
+			'product.compact',
+		),
 	).resolves.toBe('before-rotation');
 	await expect(
-		getKrogerAppToken('rotating-app', 'new-mock-secret', 'product.compact'),
+		getKrogerAppToken(
+			'rotating-team',
+			'rotating-app',
+			'new-mock-secret',
+			'product.compact',
+		),
 	).resolves.toBe('after-rotation');
 	await expect(
-		getKrogerAppToken('rotating-app', 'new-mock-secret', 'product.compact'),
+		getKrogerAppToken(
+			'rotating-team',
+			'rotating-app',
+			'new-mock-secret',
+			'product.compact',
+		),
 	).resolves.toBe('after-rotation');
 	expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+it('caches tokens per tenant when stored app credentials change', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected Kroger token exchange'));
+	for (const accessToken of [
+		'east-token',
+		'west-token',
+		'east-rotated-token',
+	]) {
+		fetchMock.mockResolvedValueOnce(
+			Response.json({ access_token: accessToken, expires_in: 1800 }),
+		);
+	}
+	const plugin = kroger({ authType: 'api_key' });
+	const tokenFor = (tenantId: string, secret: string) =>
+		plugin.keyBuilder?.(
+			{
+				authType: 'api_key',
+				tenantId,
+				options: plugin.options,
+				keys: {
+					get_kroger_client_id: async () => 'mock-grocery-app',
+					get_api_key: async () => secret,
+					get_kroger_client_scope: async () => 'product.compact',
+				},
+			} as Parameters<NonNullable<typeof plugin.keyBuilder>>[0],
+			'endpoint',
+		);
+	await expect(tokenFor('east', 'mock-east-secret')).resolves.toBe(
+		'east-token',
+	);
+	await expect(tokenFor('west', 'mock-west-secret')).resolves.toBe(
+		'west-token',
+	);
+	await expect(tokenFor('east', 'mock-east-secret')).resolves.toBe(
+		'east-token',
+	);
+	await expect(tokenFor('east', 'mock-west-secret')).resolves.toBe(
+		'east-rotated-token',
+	);
+	await expect(tokenFor('west', 'mock-west-secret')).resolves.toBe(
+		'west-token',
+	);
+	await expect(tokenFor('east', 'mock-west-secret')).resolves.toBe(
+		'east-rotated-token',
+	);
+	expect(fetchMock).toHaveBeenCalledTimes(3);
 });

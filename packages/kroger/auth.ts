@@ -1,4 +1,3 @@
-import { createHmac, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { makeKrogerTokenRequest } from './client';
 
@@ -15,47 +14,64 @@ const tokenSchema = z.object({
 	expires_in: z.number().int().positive(),
 });
 type Token = { value: string; expires: number };
-const tokenCacheKey = randomBytes(32);
-const cache = new Map<string, Token>();
-const inFlight = new Map<string, Promise<Token>>();
+type AppCredentials = { clientId: string; clientSecret: string; scope: string };
+const cache = new Map<string, AppCredentials & Token>();
+const inFlight = new Map<string, AppCredentials & { token: Promise<Token> }>();
 
 export async function getKrogerAppToken(
+	tenantId: string,
 	clientId: string,
 	clientSecret: string,
 	scope: string,
 	expiredToken?: string,
 ): Promise<string> {
-	const fingerprint = createHmac('sha256', tokenCacheKey)
-		.update(JSON.stringify([clientId, clientSecret, scope]))
-		.digest('hex');
-	const current = cache.get(fingerprint);
-	if (current && current.expires > Date.now() && current.value !== expiredToken)
+	const current = cache.get(tenantId);
+	if (
+		current?.clientId === clientId &&
+		current.clientSecret === clientSecret &&
+		current.scope === scope &&
+		current.expires > Date.now() &&
+		current.value !== expiredToken
+	)
 		return current.value;
-	const active = inFlight.get(fingerprint);
-	if (active) return (await active).value;
-	cache.delete(fingerprint);
-	const pending = makeKrogerTokenRequest(clientId, clientSecret, scope).then(
-		(answer) => {
-			const parsed = tokenSchema.safeParse(answer);
-			if (!parsed.success)
-				throw new Error(
-					`Kroger token response has invalid fields: ${parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')}`,
-				);
-			const expires =
-				Date.now() + Math.max(0, parsed.data.expires_in * 1000 - 60_000);
-			return { value: parsed.data.access_token, expires };
-		},
-	);
-	inFlight.set(fingerprint, pending);
+	const active = inFlight.get(tenantId);
+	if (
+		active?.clientId === clientId &&
+		active.clientSecret === clientSecret &&
+		active.scope === scope
+	)
+		return (await active.token).value;
+	cache.delete(tenantId);
+	const credentials = { clientId, clientSecret, scope };
+	const pending = { ...credentials, token: exchange(credentials) };
+	inFlight.set(tenantId, pending);
 	try {
-		const token = await pending;
-		if (cache.size >= 128) {
-			const oldest = cache.keys().next().value;
-			if (oldest !== undefined) cache.delete(oldest);
+		const token = await pending.token;
+		if (inFlight.get(tenantId) === pending) {
+			if (cache.size >= 128) {
+				const oldest = cache.keys().next().value;
+				if (oldest !== undefined) cache.delete(oldest);
+			}
+			cache.set(tenantId, { ...credentials, ...token });
 		}
-		cache.set(fingerprint, token);
 		return token.value;
 	} finally {
-		if (inFlight.get(fingerprint) === pending) inFlight.delete(fingerprint);
+		if (inFlight.get(tenantId) === pending) inFlight.delete(tenantId);
 	}
+}
+
+async function exchange({
+	clientId,
+	clientSecret,
+	scope,
+}: AppCredentials): Promise<Token> {
+	const answer = await makeKrogerTokenRequest(clientId, clientSecret, scope);
+	const parsed = tokenSchema.safeParse(answer);
+	if (!parsed.success)
+		throw new Error(
+			`Kroger token response has invalid fields: ${parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')}`,
+		);
+	const expires =
+		Date.now() + Math.max(0, parsed.data.expires_in * 1000 - 60_000);
+	return { value: parsed.data.access_token, expires };
 }

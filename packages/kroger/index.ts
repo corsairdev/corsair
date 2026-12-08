@@ -159,9 +159,14 @@ export function kroger<const T extends KrogerPluginOptions>(
 					tenantOptions.clientScope ??
 					(storedScope === 'locations-only' ? '' : storedScope) ??
 					'product.compact';
-				const token = await getKrogerAppToken(clientId, clientSecret, scope);
+				const token = await getKrogerAppToken(
+					ctx.tenantId,
+					clientId,
+					clientSecret,
+					scope,
+				);
 				(ctx as Record<string, unknown>)._refreshAuth = () =>
-					getKrogerAppToken(clientId, clientSecret, scope, token);
+					getKrogerAppToken(ctx.tenantId, clientId, clientSecret, scope, token);
 				return token;
 			}
 			if (tenantOptions.key) return tenantOptions.key;
