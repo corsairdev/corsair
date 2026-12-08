@@ -155,3 +155,18 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+describe('string lengths', () => {
+	it('refuses an oversized meeting id by its length', () => {
+		const schema = getReadaiInputSchema('meetings.get');
+		const huge = schema.safeParse({ id: 'A'.repeat(4_000_000) });
+		expect(huge.success).toBe(false);
+		expect(JSON.stringify(huge.error?.issues)).toContain('Too long');
+		expect(schema.safeParse({ id: '01HFYH0A6JM4R7MZ2E6X5T9BNP' }).success).toBe(
+			true,
+		);
+		expect(schema.safeParse({ id: '01HFYH0A6JM4R7MZ2E6X5T9BN' }).success).toBe(
+			false,
+		);
+	});
+});

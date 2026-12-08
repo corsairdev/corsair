@@ -320,6 +320,59 @@ describe('errors', () => {
 			'Read AI 422: bad cursor [REDACTED] for [REDACTED] (cursor: bad)',
 		);
 	});
+
+	it('replaces email addresses it never sent with [email], and numbers masked keys in order', () => {
+		const fields: Record<string, string> = {
+			'sam.k@acme.test': 'owner',
+			'ops@acme.test': 'admin',
+			plain: 'kept',
+		};
+		const error = new ApiError(
+			{ method: 'GET', url: '/meetings' },
+			{
+				url: `${READAI_API_BASE}/forms`,
+				ok: false,
+				status: 403,
+				statusText: 'Forbidden',
+				body: {
+					detail: 'Owned by sam.k@acme.test (ask ops@acme.test.)',
+					fields,
+				},
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, READAI_API_BASE);
+		expect(clean.message).toContain('Owned by [email] (ask [email].)');
+		expect(`${clean.message} ${JSON.stringify(clean.body)}`).not.toContain(
+			'acme.test',
+		);
+		expect((clean.body as { fields: unknown }).fields).toEqual({
+			'[REDACTED]#0': 'owner',
+			'[REDACTED]#1': 'admin',
+			plain: 'kept',
+		});
+	});
+
+	it('masks thousands of keys that hold a sent value without rescanning the body', () => {
+		const fields: Record<string, number> = {};
+		for (let i = 0; i < 20_000; i += 1) fields[`k${i}-${KEY}`] = i;
+		const error = new ApiError(
+			{ method: 'GET', url: '/meetings' },
+			{
+				url: `${READAI_API_BASE}/forms`,
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: { fields },
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, READAI_API_BASE);
+		const masked = (clean.body as { fields: Record<string, number> }).fields;
+		expect(Object.keys(masked)).toHaveLength(20_000);
+		expect(masked['[REDACTED]#19999']).toBe(19_999);
+		expect(JSON.stringify(masked)).not.toContain(KEY);
+	});
 });
 
 describe('rate limits', () => {

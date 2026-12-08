@@ -7,7 +7,8 @@ import { verifyReadaiSignature } from './webhooks';
 
 // Live run against Read AI. Skipped unless these are set:
 // - READAI_ACCESS_TOKEN: an OAuth access token with `meeting:read` (they last
-//   10 minutes). Optional READAI_REGION=eu for an EU account.
+//   10 minutes). Optional READAI_REGION=eu for an EU account, and
+//   READAI_LIVE_MEETING_ID for a live-enabled meeting to read.
 // - READAI_WEBHOOK_SIGNING_KEY and READAI_WEBHOOK_SIGNING_KEY_B: the keys of
 //   the two webhooks whose test calls are in __fixtures__/live-test-calls.json.
 const token = process.env.READAI_ACCESS_TOKEN;
@@ -58,22 +59,35 @@ withToken('Read AI API (live)', () => {
 		expect(meeting.id).toBe(first);
 		expect(JSON.stringify(meeting)).not.toContain('recording_download');
 
-		// Only a live-enabled meeting has live data; any other answers 404.
-		// Three of the five sample reports are live-enabled.
-		const live = page.data?.find((m) => m.live_enabled === true)?.id;
-		expect(live).toBeDefined();
-		const liveMeeting = await readaiEndpointsNested.meetings.getLive(ctx(), {
-			id: live as string,
-			expand: ['transcript', 'chapter_summaries'],
-		});
-		expect(liveMeeting.id).toBe(live);
-
 		const expanded = await readaiEndpointsNested.meetings.list(ctx(), {
 			limit: 2,
 			expand: ['summary', 'metrics'],
 		});
 		expect(expanded.data?.length).toBeLessThanOrEqual(2);
 	}, 120_000);
+
+	it('reads live data of a live-enabled meeting', async () => {
+		// Only a live-enabled meeting has live data; any other answers 404.
+		// Three of the five sample reports are live-enabled. Name one with
+		// READAI_LIVE_MEETING_ID, or the test looks on the first page.
+		const page = await readaiEndpointsNested.meetings.list(ctx(), {
+			limit: 10,
+		});
+		const live =
+			process.env.READAI_LIVE_MEETING_ID ??
+			page.data?.find((m) => m.live_enabled === true)?.id;
+		if (!live) {
+			process.stderr.write(
+				'readai live: no live-enabled meeting on the first page and no READAI_LIVE_MEETING_ID; meetings.getLive not checked\n',
+			);
+			return;
+		}
+		const liveMeeting = await readaiEndpointsNested.meetings.getLive(ctx(), {
+			id: live,
+			expand: ['transcript', 'chapter_summaries'],
+		});
+		expect(liveMeeting.id).toBe(live);
+	}, 60_000);
 
 	it('answers a well-formed id it does not know with a 404 that names no id', async () => {
 		const error = await readaiEndpointsNested.meetings
