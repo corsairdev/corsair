@@ -632,6 +632,7 @@ export const BaseProviders = [
 	'placekey',
 	'placid',
 	'persistiq',
+	'plaid',
 	'plain',
 	'persona',
 	'pexels',
@@ -1560,6 +1561,7 @@ export const ProviderDisplayNames = {
 	placekey: 'Placekey',
 	placid: 'Placid',
 	persistiq: 'PersistIQ',
+	plaid: 'Plaid',
 	plain: 'Plain',
 	persona: 'Persona',
 	pexels: 'Pexels',
@@ -2495,6 +2497,7 @@ export type AllProviders =
 	| 'placekey'
 	| 'placid'
 	| 'persistiq'
+	| 'plaid'
 	| 'plain'
 	| 'persona'
 	| 'pexels'
