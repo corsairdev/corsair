@@ -57,6 +57,13 @@ it.each(Object.keys(eventData) as (keyof typeof eventData)[])(
 		await expect(
 			handler.handler(ctx, { headers, payload, rawBody }),
 		).resolves.toEqual({ success: true, data: payload });
+		const deliveredFromHub = await handler.handler({} as PrintfulContext, {
+			hubVerified: true,
+			headers: {},
+			payload: payload,
+		});
+		expect(deliveredFromHub).toMatchObject({ success: true, data: payload });
+		expect(deliveredFromHub?.statusCode ?? 200).toBe(200);
 		await expect(
 			handler.handler(ctx, { headers, payload, rawBody: rawBody + ' ' }),
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
