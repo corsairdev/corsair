@@ -934,6 +934,7 @@ export const BaseProviders = [
 	'twocaptcha',
 	'twochat',
 	'typeform',
+	'typefully',
 	'typesafe',
 	'u301',
 	'unione',
@@ -1952,6 +1953,7 @@ export const ProviderDisplayNames = {
 	twocaptcha: '2Captcha',
 	twochat: 'TwoChat',
 	typeform: 'Typeform',
+	typefully: 'Typefully',
 	typesafe: 'TypeSafe',
 	u301: 'U301',
 	unione: 'Unione',
@@ -2977,6 +2979,7 @@ export type AllProviders =
 	| 'twocaptcha'
 	| 'twochat'
 	| 'typeform'
+	| 'typefully'
 	| 'typesafe'
 	| 'u301'
 	| 'unione'
