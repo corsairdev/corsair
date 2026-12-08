@@ -253,6 +253,26 @@ describe('requests', () => {
 		).toBe('http://localhost:8283');
 	});
 
+	// Node's URL error keeps the input (`error.input`).
+	it('rejects a malformed baseUrl without repeating it', () => {
+		const configured =
+			'https://agent:hunter22@realtime-api.voiceflow.com:99999';
+		let caught: unknown;
+		try {
+			baseUrlOf({ key: KEY, options: { baseUrl: configured } });
+		} catch (error) {
+			caught = error;
+		}
+		expect(caught).toBeInstanceOf(Error);
+		expect((caught as Error).message).toBe(
+			'Voiceflow baseUrl is not a valid URL',
+		);
+		expect(
+			JSON.stringify(caught, Object.getOwnPropertyNames(caught)),
+		).not.toContain('hunter22');
+		expect((caught as Error).cause).toBeUndefined();
+	});
+
 	it('rejects bad input before sending anything', async () => {
 		const operation = voiceflowOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
@@ -326,6 +346,35 @@ describe('errors', () => {
 		expect(text).not.toContain(KEY);
 		expect(clean.url).toBe(`${VOICEFLOW_API_BASE}/records/{id}`);
 		expect(clean.status).toBe(422);
+	});
+
+	// A short secret quoted inside a longer word must go too.
+	it('scrubs a secret value even inside a longer word', () => {
+		const error = new ApiError(
+			{
+				method: 'PUT',
+				url: '/v1/stable/secret/{secretID}/value',
+				path: { secretID: '6745c1a9e3b0f2a1d4c8e920' },
+				body: {
+					projectID: '6745c1a9e3b0f2a1d4c8e901',
+					environmentAlias: 'main',
+					value: 'h7Qz9',
+				},
+			},
+			{
+				url: `${VOICEFLOW_API_BASE}/v1/stable/secret/6745c1a9e3b0f2a1d4c8e920/value`,
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: { message: 'value xh7Qz9y is not allowed; the domain remains' },
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY);
+		expect(JSON.stringify(clean.body)).not.toContain('h7Qz9');
+		expect(clean.message).not.toContain('h7Qz9');
+		// Other fields of the route keep whole-word matching.
+		expect(clean.message).toContain('the domain remains');
 	});
 
 	it('scrubs file names and map keys the caller chose', () => {

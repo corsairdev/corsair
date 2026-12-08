@@ -220,6 +220,12 @@ describe('risk levels (R8)', () => {
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
+		for (const id of readsAboveRead) {
+			expect(
+				voiceflowEndpointMeta[id as keyof typeof voiceflowEndpointMeta]
+					.riskLevel,
+			).toBe('destructive');
+		}
 	});
 
 	it('gives every operation a description', () => {

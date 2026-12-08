@@ -7,6 +7,8 @@ description: "Build and run Voiceflow AI agents: projects, playbooks, workflows,
 recommendedAuth: api_key
 overviewNote: |
   Every call uses a Voiceflow Secret Key (a personal key or a service key, created in workspace Settings). Deletes need a key with delete permissions: a Custom key with them checked (the "Read & write" preset key gets 401 on deletes). Calls go to US Public Cloud (`https://realtime-api.voiceflow.com`). An account on EU Public Cloud stores `https://realtime-http-api.eu.voiceflow.com` as its `base_url` (the default tenant sets the `baseUrl` option instead); EU keys work only there. Most project operations take `projectID` and an `environmentAlias` such as `main`; write calls change the environment's draft. `environments.compile` rebuilds the draft's runtime form, which test conversations (`conversations.send`, `conversations.runScript`) run against; `environments.publish` promotes the draft to the published version that real traffic reaches. Operations that run the agent, execute tools or functions, run or enable evaluations, run tests, synthesize a knowledge base answer, add knowledge base documents with LLM processing or scheduled refreshes, buy or route a phone number, set secret values or integration credentials, write or read API tool headers (returned in plain text), publish, or delete are marked destructive.
+
+  Webhooks: Voiceflow signs each delivery (Svix headers) with the signing secret (`whsec_...`) of the webhook that sent it, and a project's Monitoring webhook and the organization webhook each have their own. Store the project webhook's secret as `webhook_signature` and the organization webhook's as `organization_webhook_secret` with the account (the default tenant can set the `webhookSecret` and `organizationWebhookSecret` options instead), plus `project_id` and `organization_id`: a delivery is routed to the account by the project or organization in its payload. Without the secret, a direct delivery gets 401 and no hook runs. Deliveries that Corsair Hub has already verified skip this check.
 examples:
   read:
     path: workspaces.list
@@ -18,9 +20,9 @@ examples:
     args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "customer_tier", "color": "#515A63"}
 apiExamples:
   agent.addToolMessage:
-    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "type": "generative"}
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "nativeTool": "knowledgeBaseTool", "type": "generative"}
   agent.deleteToolMessage:
-    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay"}
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "nativeTool": "knowledgeBaseTool"}
   agent.get:
     args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
   agent.getInitializationWorkflow:
@@ -46,7 +48,7 @@ apiExamples:
   agent.updatePronunciation:
     args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "set": [{"from": "Northstar", "to": "north star"}]}
   agent.updateToolMessage:
-    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "type": "generative"}
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "nativeTool": "knowledgeBaseTool", "type": "generative"}
   agent.updateVoices:
     args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "primary": {"provider": "elevenlabs", "voiceID": "21m00Tcm4TlvDq8ikWAM"}}
   analytics.queryApiToolUsage:
@@ -214,7 +216,7 @@ apiExamples:
   evaluations.update:
     args: {"evaluationID": "6745c1a9e3b0f2a1d4c8e910", "projectID": "6745c1a9e3b0f2a1d4c8e901", "type": "boolean"}
   events.create:
-    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order shipped", "goesTo": "flow", "requestName": "order_shipped"}
+    args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Order shipped", "goesTo": "flow", "workflowID": "6745c1a9e3b0f2a1d4c8e902", "requestName": "order_shipped"}
   events.delete:
     args: {"eventID": "6745c1a9e3b0f2a1d4c8e916", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
   events.get:
@@ -350,7 +352,7 @@ apiExamples:
   playbookPaths.update:
     args: {"pathID": "6745c1a9e3b0f2a1d4c8e909", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "playbookID": "6745c1a9e3b0f2a1d4c8e904", "description": "Leave when the customer confirms their order question is answered."}
   playbooks.addToolMessage:
-    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "type": "generative"}
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "toolID": "6745c1a9e3b0f2a1d4c8e903", "type": "generative"}
   playbooks.create:
     args: {"projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Track an order", "description": "Finds an order by number and tells the customer where it is."}
   playbooks.createMany:
@@ -358,7 +360,7 @@ apiExamples:
   playbooks.delete:
     args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main"}
   playbooks.deleteToolMessage:
-    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay"}
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "toolID": "6745c1a9e3b0f2a1d4c8e903"}
   playbooks.duplicate:
     args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "name": "Track an order (copy)"}
   playbooks.get:
@@ -374,7 +376,7 @@ apiExamples:
   playbooks.updateInstructions:
     args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "oldString": "two business days", "newString": "one business day"}
   playbooks.updateToolMessage:
-    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "type": "generative"}
+    args: {"playbookID": "6745c1a9e3b0f2a1d4c8e904", "projectID": "6745c1a9e3b0f2a1d4c8e901", "environmentAlias": "main", "slot": "delay", "toolID": "6745c1a9e3b0f2a1d4c8e903", "type": "generative"}
   projects.create:
     args: {"name": "Northstar support agent", "workspaceID": "Bq9xZ2rL7k", "type": "webchat"}
   projects.delete:

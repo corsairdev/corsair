@@ -88,7 +88,13 @@ export function baseUrlOf(ctx: VoiceflowCallContext): string {
 			? ctx.options.baseUrl?.trim()
 			: undefined;
 	if (!configured) return VOICEFLOW_API_BASE;
-	const url = new URL(configured);
+	let url: URL;
+	try {
+		url = new URL(configured);
+	} catch {
+		// Node's error keeps the input (`error.input`), which may hold credentials.
+		throw new Error('Voiceflow baseUrl is not a valid URL');
+	}
 	if (
 		url.username ||
 		url.password ||
@@ -334,6 +340,13 @@ const WHOLE_WORD_BELOW = 6;
  */
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/** The value fields of a secret route (`secrets.create`, `secrets.setValue`). */
+const SECRET_VALUE_KEY = /^(value|defaultValue)$/;
+/**
+ * A secret is matched inside longer strings too, unless it is shorter than
+ * this: a 1-3 character match would take letters out of other words.
+ */
+const SECRET_WHOLE_WORD_BELOW = 4;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -346,13 +359,20 @@ type SentString = { text: string; wholeWord: boolean };
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
+	const secretRoute = /\/secret(\/|$)/.test(request.url);
 	// `unknown` because the sent values are any validated JSON.
 	const visit = (value: unknown, depth: number, secret: boolean) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			if (value.length >= (secret ? 1 : 2)) {
+				const wholeWord =
+					value.length < (secret ? SECRET_WHOLE_WORD_BELOW : WHOLE_WORD_BELOW);
+				// A value sent in a plain field and a secret one keeps the stricter match.
+				const seen = found.get(value);
+				if (seen === undefined || (seen && !wholeWord)) {
+					found.set(value, wholeWord);
+				}
 			}
 			return;
 		}
@@ -378,7 +398,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+				visit(
+					inner,
+					depth + 1,
+					secret ||
+						SECRET_KEY.test(key) ||
+						(secretRoute && SECRET_VALUE_KEY.test(key)),
+				);
 			}
 		}
 	};
