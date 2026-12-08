@@ -71,14 +71,18 @@ export function createTokenResolver() {
 		) {
 			entry.pending = fetchToken(clientId, clientSecret);
 		}
-		if (entry.pending) {
+		const pending = entry.pending;
+		if (pending) {
 			try {
-				entry.token = await entry.pending;
+				const token = await pending;
+				if (entry.pending === pending) entry.token = token;
+				return JSON.stringify({ authorization: token.authorization });
 			} catch (error) {
-				if (cache.get(key) === entry) cache.delete(key);
+				if (cache.get(key) === entry && entry.pending === pending)
+					cache.delete(key);
 				throw error;
 			} finally {
-				entry.pending = undefined;
+				if (entry.pending === pending) entry.pending = undefined;
 			}
 		}
 		return JSON.stringify({ authorization: entry.token?.authorization });
