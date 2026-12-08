@@ -74,13 +74,13 @@ describe('error handlers', () => {
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, read.method, read.path)),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = zohobookingsOperations.find((o) => o.method === 'DELETE');
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		expect(zohobookingsEndpointMeta['customers.delete'].riskLevel).toBe(
+			'destructive',
+		);
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, 'POST', '/bookings/v1/json/deletecustomer'),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

@@ -193,17 +193,15 @@ export async function makeZohoBookingsRequest(
 				? { ...ZOHOBOOKINGS_RATE_LIMIT_CONFIG, maxRetries: 0 }
 				: ZOHOBOOKINGS_RATE_LIMIT_CONFIG,
 		});
-		const response =
+		const envelope =
 			result && typeof result === 'object' && 'response' in result
 				? result.response
-				: undefined;
-		if (
-			response &&
-			typeof response === 'object' &&
-			'status' in response &&
-			typeof response.status === 'string' &&
-			['failure', 'failed', 'error'].includes(response.status.toLowerCase())
-		) {
+				: result;
+		const payload =
+			envelope && typeof envelope === 'object' && 'returnvalue' in envelope
+				? envelope.returnvalue
+				: envelope;
+		if (isFailure(envelope) || isFailure(payload)) {
 			throw new ApiError(
 				requestOptions,
 				{
@@ -211,7 +209,7 @@ export async function makeZohoBookingsRequest(
 					status: 400,
 					statusText: 'Zoho Bookings rejected the request',
 					ok: false,
-					body: 'returnvalue' in response ? response.returnvalue : response,
+					body: payload,
 				},
 				'Zoho Bookings rejected the request',
 			);
@@ -229,6 +227,16 @@ export async function makeZohoBookingsRequest(
 		}
 		throw error;
 	}
+}
+
+function isFailure(value: unknown): boolean {
+	return (
+		value !== null &&
+		typeof value === 'object' &&
+		'status' in value &&
+		typeof value.status === 'string' &&
+		['failure', 'failed', 'error'].includes(value.status.toLowerCase())
+	);
 }
 
 const REDACTED = '[REDACTED]';
@@ -261,11 +269,8 @@ export function withoutRequestData(
 		...sentStrings(error.request, input),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = zohobookingsErrorMessage(
-		error.status,
-		error.statusText,
-		body,
-	);
+	const statusText = String(scrubSent(error.statusText, sent));
+	const message = zohobookingsErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -279,7 +284,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -454,6 +459,12 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				: text.split(item.text).join(REDACTED);
 		}
 		return text;
+	}
+	if (
+		typeof value === 'number' &&
+		sent.some(({ text }) => text === String(value))
+	) {
+		return REDACTED;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));

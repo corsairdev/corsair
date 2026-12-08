@@ -117,7 +117,14 @@ describe('every operation', () => {
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
-			if (operation.response === 'file') {
+			if (id === 'appointments.book') {
+				reply(200, {
+					response: {
+						status: 'success',
+						returnvalue: { booking_id: '#AN-00014' },
+					},
+				});
+			} else if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
 			} else if (operation.response === 'text') {
 				reply(200, '# profile', 'text/markdown');

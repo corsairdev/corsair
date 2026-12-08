@@ -440,8 +440,12 @@ Create Date Override in Zoho Bookings.
 ```ts
 await corsair.zohobookings.api.dateOverrides.create({
 	availability_for: 'business',
-	availability_for_id: '3848021000000027004',
-	overrides: [{}],
+	overrides: [{
+		type: 'unavailability',
+		mode: 'specific_dates',
+		dates: ['12-Jan-2027'],
+		all_day: true,
+	}],
 });
 ```
 
@@ -450,7 +454,7 @@ await corsair.zohobookings.api.dateOverrides.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `availability_for` | `business \| staff \| resource` | Yes | Specifies for which the override is created. Allowed values: business, staff, resource. |
-| `availability_for_id` | `string` | Yes | ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business. |
+| `availability_for_id` | `string` | No | ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business. |
 | `overrides` | `Record<string, any>[]` | Yes | List of date overrides to be created. |
 
 
@@ -548,7 +552,7 @@ Fetch Date Override in Zoho Bookings.
 **Risk:** `read`
 
 ```ts
-await corsair.zohobookings.api.dateOverrides.list({ availability_for: 'business', availability_for_id: '3848021000000027004' });
+await corsair.zohobookings.api.dateOverrides.list({ availability_for: 'business' });
 ```
 
 **Input**
@@ -556,7 +560,7 @@ await corsair.zohobookings.api.dateOverrides.list({ availability_for: 'business'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `availability_for` | `business \| staff \| resource` | Yes | Specifies for which the override is created. Allowed values: business, staff, resource. |
-| `availability_for_id` | `string` | Yes | ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business. |
+| `availability_for_id` | `string` | No | ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business. |
 | `type` | `string` | No | Specifies whether the override marks as unavailable or adds extra availability. Allowed values: unavailability, additional_availability. |
 | `from_time` | `string` | No | Start time of the period for which date overrides are to be retrieved. |
 | `to_time` | `string` | No | End time of the period for which date overrides are to be retrieved. |
@@ -614,7 +618,13 @@ Update Date Override in Zoho Bookings.
 
 ```ts
 await corsair.zohobookings.api.dateOverrides.update({
-	overrides: [{}],
+	overrides: [{
+		id: '82045000000210001',
+		type: 'unavailability',
+		mode: 'specific_dates',
+		dates: ['12-Jan-2027'],
+		all_day: true,
+	}],
 });
 ```
 
@@ -840,6 +850,7 @@ await corsair.zohobookings.api.resources.update({
   description?: string,
   assigned_workspaces?: string[],
   assigned_services?: string[],
+  user_in_charge?: string,
   ignorePastAppointments?: boolean
 }
 ```

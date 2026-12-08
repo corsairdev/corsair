@@ -319,6 +319,15 @@ export function createZohoBookingsOperation<Id extends ZohoBookingsOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (
+			(id === 'dateOverrides.create' || id === 'dateOverrides.list') &&
+			valid.availability_for !== 'business' &&
+			typeof valid.availability_for_id !== 'string'
+		) {
+			throw new Error(
+				'availability_for_id is required for staff and resource date overrides.',
+			);
+		}
 		const fields = zohobookingsInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -393,7 +402,12 @@ export function createZohoBookingsOperation<Id extends ZohoBookingsOperationId>(
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		} else if (operation.request === 'multipart') {
-			if (id === 'services.create') {
+			if (
+				id === 'services.create' ||
+				id === 'dateOverrides.create' ||
+				id === 'dateOverrides.update' ||
+				id === 'dateOverrides.deleteMany'
+			) {
 				const form = new FormData();
 				form.set('data', JSON.stringify(body));
 				request.body = form;
@@ -492,6 +506,28 @@ export function createZohoBookingsOperation<Id extends ZohoBookingsOperationId>(
 			throw new Error(
 				`ZohoBookings ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
+		}
+
+		if (id === 'appointments.book') {
+			const envelope =
+				response && typeof response === 'object' && 'response' in response
+					? response.response
+					: undefined;
+			const booking =
+				envelope && typeof envelope === 'object' && 'returnvalue' in envelope
+					? envelope.returnvalue
+					: undefined;
+			if (
+				!booking ||
+				typeof booking !== 'object' ||
+				!('booking_id' in booking) ||
+				typeof booking.booking_id !== 'string' ||
+				booking.booking_id.trim().length === 0
+			) {
+				throw new Error(
+					'Zoho Bookings returned no booking_id for the new appointment.',
+				);
+			}
 		}
 
 		// Log the operation ID without attaching request or response data.

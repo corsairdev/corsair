@@ -97,42 +97,19 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	for (const operation of zohobookingsOperations
-		.filter((o) => {
-			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		})
-		.slice(0, 1)) {
-		it('requires path parameters and refuses unknown keys on body-less routes', () => {
-			const schema = getZohoBookingsInputSchema(operation.id);
-			const valid = Object.fromEntries(
-				((operation.input.required ?? []) as string[]).map((name) => [
-					name,
-					'value-1',
-				]),
-			);
-			expect(schema.safeParse({}).success).toBe(false);
-			expect(schema.safeParse(valid).success).toBe(true);
-			const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
-			expect(withUnknown.success).toBe(false);
-			expect(JSON.stringify(withUnknown.error?.issues)).toContain(
-				'unrecognized_keys',
-			);
-		});
-	}
+	it('requires booking_id and rejects unknown keys on appointments.get', () => {
+		const schema = getZohoBookingsInputSchema('appointments.get');
+		const valid = { booking_id: '#AN-00014' };
+		expect(schema.safeParse({}).success).toBe(false);
+		expect(schema.safeParse(valid).success).toBe(true);
+		expect(
+			schema.safeParse({ ...valid, __not_a_field__: 1 }).error?.issues,
+		).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ code: 'unrecognized_keys' }),
+			]),
+		);
+	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
@@ -147,24 +124,29 @@ describe('schemas', () => {
 			const parsed = getZohoBookingsOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
-			if (!parsed.success) failed.push(operation.id);
+			if (
+				!parsed.success ||
+				(parsed.data as { __added_later__?: { nested?: boolean } })
+					.__added_later__?.nested !== true
+			)
+				failed.push(operation.id);
 		}
 		expect(failed).toEqual([]);
 	});
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive', () => {
-		const wrong = zohobookingsOperations
-			.filter((o) => o.method === 'DELETE')
-			.filter(
-				(o) =>
-					zohobookingsEndpointMeta[
-						o.id as keyof typeof zohobookingsEndpointMeta
-					].riskLevel !== 'destructive',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it.each([
+		'customers.delete',
+		'dateOverrides.deleteMany',
+		'resources.delete',
+		'services.delete',
+		'workspaces.delete',
+	] as const)('marks the POST deletion %s destructive', (id) => {
+		expect(
+			zohobookingsOperations.find((operation) => operation.id === id)?.method,
+		).toBe('POST');
+		expect(zohobookingsEndpointMeta[id].riskLevel).toBe('destructive');
 	});
 
 	it('marks every GET read', () => {

@@ -280,3 +280,150 @@ test('requires an availability date and accepts the documented date-grouped payl
 		getZohoBookingsOutputSchema('availability.list').parse(documented),
 	).toEqual(documented);
 });
+
+it('requires a booking ID and preserves an unavailable-slot reason', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			Response.json({
+				response: {
+					status: 'success',
+					returnvalue: {
+						status: 'failure',
+						message: 'The selected slot is unavailable.',
+					},
+				},
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				response: {
+					status: 'success',
+					returnvalue: { status: 'upcoming', booking_id: '#AN-00014' },
+				},
+			}),
+		);
+	const input = {
+		service_id: '3848021000000027083',
+		staff_id: '3848021000000027052',
+		from_time: '28-Jan-2027 11:00:00',
+		customer_details: { name: 'Jordan' },
+	};
+	await expect(api.appointments.book(ctx, input)).rejects.toThrow(/booking_id/);
+	await expect(api.appointments.book(ctx, input)).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('The selected slot is unavailable.'),
+	});
+	await expect(api.appointments.book(ctx, input)).resolves.toMatchObject({
+		response: { returnvalue: { booking_id: '#AN-00014' } },
+	});
+	expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it('removes echoed customer details from status text and numeric error fields', async () => {
+	const email = 'jordan@example.test';
+	const phone = 2025550100;
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				message: 'Invalid customer.',
+				contact_number: phone,
+				code: 87,
+			},
+			{ status: 400, statusText: `Invalid customer ${email}` },
+		),
+	);
+	await expect(
+		api.appointments.book(ctx, {
+			service_id: '3848021000000027083',
+			staff_id: '3848021000000027052',
+			from_time: '28-Jan-2027 11:00:00',
+			customer_details: { name: 'Jordan', email, phone_number: phone },
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		statusText: 'Invalid customer [REDACTED]',
+		body: {
+			message: 'Invalid customer.',
+			contact_number: '[REDACTED]',
+			code: 87,
+		},
+	});
+});
+
+it('sends each date override mutation in one data part', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({}));
+	const override = {
+		type: 'unavailability',
+		mode: 'specific_dates',
+		dates: ['27-Dec-2026'],
+		all_day: true,
+	};
+	const create = {
+		availability_for: 'business' as const,
+		overrides: [override],
+	};
+	const update = { overrides: [{ ...override, id: '82045000000210001' }] };
+	const remove = { ids: ['82045000000210001'] };
+	await api.dateOverrides.create(ctx, create);
+	await api.dateOverrides.update(ctx, update);
+	await api.dateOverrides.deleteMany(ctx, remove);
+	for (const [index, [route, data]] of [
+		['createdateoverrides', create],
+		['updatedateoverrides', update],
+		['deletedateoverrides', remove],
+	].entries()) {
+		expect(fetch).toHaveBeenNthCalledWith(
+			index + 1,
+			`https://www.zohoapis.com/bookings/v1/json/${route}`,
+			expect.objectContaining({ method: 'POST', body: expect.any(FormData) }),
+		);
+		const form = fetch.mock.calls[index]?.[1]?.body as FormData;
+		expect([...form.entries()]).toEqual([['data', JSON.stringify(data)]]);
+	}
+});
+
+it('lists business date overrides without a staff or resource ID', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await api.dateOverrides.list(ctx, { availability_for: 'business' });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://www.zohoapis.com/bookings/v1/json/fetchdateoverrides?availability_for=business',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
+it('sends the contact assigned to a resource and the empty offline meeting type', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({}));
+	const resourceMap = {
+		id: '150220000000678304',
+		user_in_charge: 'room-manager@example.test',
+	};
+	await api.resources.update(ctx, { resourceMap });
+	expect(
+		JSON.parse(
+			String(
+				new URLSearchParams(String(fetch.mock.calls[0]?.[1]?.body)).get(
+					'resourceMap',
+				),
+			),
+		),
+	).toEqual(resourceMap);
+	const input = {
+		id: '3848021000000027004',
+		meeting_mode: 'offline',
+		meeting_type: '',
+	};
+	await api.services.update(ctx, input);
+	expect(
+		new URLSearchParams(String(fetch.mock.calls[1]?.[1]?.body)).get(
+			'meeting_type',
+		),
+	).toBe('');
+});

@@ -45,6 +45,10 @@ export const ZOHOBOOKINGS_OPERATION_IDS = [
 export type ZohoBookingsOperationId =
 	(typeof ZOHOBOOKINGS_OPERATION_IDS)[number];
 
+type ZohoBookingsDateOverrideTarget =
+	| { availability_for: 'business'; availability_for_id?: string }
+	| { availability_for: 'staff' | 'resource'; availability_for_id: string };
+
 export type ZohoBookingsOperationInputs = {
 	'appointments.book': {
 		/** The unique id of the service for which the appointment is booked. */
@@ -167,22 +171,14 @@ export type ZohoBookingsOperationInputs = {
 			phone_number?: string;
 		};
 	};
-	'dateOverrides.create': {
-		/** Specifies for which the override is created. Allowed values: business, staff, resource. */
-		availability_for: 'business' | 'staff' | 'resource';
-		/** ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business. */
-		availability_for_id: string;
+	'dateOverrides.create': ZohoBookingsDateOverrideTarget & {
 		/** List of date overrides to be created. */
 		overrides: Array<Record<string, ZohoBookingsJsonValue>>;
 	};
 	'dateOverrides.deleteMany': {
 		ids: Array<string>;
 	};
-	'dateOverrides.list': {
-		/** Specifies for which the override is created. Allowed values: business, staff, resource. */
-		availability_for: 'business' | 'staff' | 'resource';
-		/** ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business. */
-		availability_for_id: string;
+	'dateOverrides.list': ZohoBookingsDateOverrideTarget & {
 		/** Specifies whether the override marks as unavailable or adds extra availability. Allowed values: unavailability, additional_availability. */
 		type?: string;
 		/** Start time of the period for which date overrides are to be retrieved. */
@@ -231,6 +227,8 @@ export type ZohoBookingsOperationInputs = {
 			description?: string;
 			assigned_workspaces?: Array<string>;
 			assigned_services?: Array<string>;
+			/** Email address of the user assigned as resource in-charge. */
+			user_in_charge?: string;
 			ignorePastAppointments?: boolean;
 		};
 	};
