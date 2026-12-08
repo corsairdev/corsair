@@ -22,6 +22,21 @@ const event = {
 const ctx = { key: secret } as MicrosoftTodoContext;
 
 describe('Microsoft Graph webhooks', () => {
+	it('accepts a Hub-verified notification with no webhook key', async () => {
+		const { clientState: _clientState, ...notification } = event;
+		await expect(
+			microsofttodoWebhooks.tasks.changed.handler({} as MicrosoftTodoContext, {
+				payload: { value: [notification] },
+				headers: {},
+				hubVerified: true,
+			}),
+		).resolves.toMatchObject({
+			success: true,
+			statusCode: 200,
+			data: { value: [notification] },
+		});
+	});
+
 	it('routes and parses a verified notification batch without exposing client state', async () => {
 		const payload = {
 			value: [event, { ...event, changeType: 'deleted' as const }],
@@ -39,6 +54,7 @@ describe('Microsoft Graph webhooks', () => {
 		const { clientState: _secret, ...data } = event;
 		expect(outcome).toEqual({
 			success: true,
+			statusCode: 200,
 			data: { value: [data, { ...data, changeType: 'deleted' }] },
 		});
 		expect(JSON.stringify(outcome)).not.toContain(secret);
@@ -89,9 +105,10 @@ describe('Microsoft Graph webhooks', () => {
 		).toBe(false);
 		const result =
 			await microsofttodoWebhooks.subscriptions.subscriptionValidation.handler(
-				ctx,
-				{ payload: {}, headers: {}, query },
+				{} as MicrosoftTodoContext,
+				{ payload: {}, headers: {}, query, hubVerified: true },
 			);
+		expect(result.statusCode).toBe(200);
 		expect(result.returnToSender).toEqual({
 			validationToken: query.validationToken,
 		});

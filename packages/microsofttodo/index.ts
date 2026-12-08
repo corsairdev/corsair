@@ -38,7 +38,7 @@ export type MicrosoftTodoPluginOptions = {
 	webhookSecret?: string;
 	webhookHooks?: InternalMicrosoftTodoPlugin['webhookHooks'];
 	/**
-	 * Override the API base for a trusted proxy or environment.
+	 * Use a trusted API proxy for the default tenant.
 	 */
 	baseUrl?: string;
 	hooks?: InternalMicrosoftTodoPlugin['hooks'];
@@ -148,12 +148,15 @@ export function microsofttodo<const T extends MicrosoftTodoPluginOptions>(
 		keyBuilder: async (ctx: MicrosoftTodoKeyBuilderContext, source) => {
 			if (source === 'webhook')
 				return (
-					options.webhookSecret ??
+					((ctx.tenantId ?? 'default') === 'default'
+						? options.webhookSecret
+						: undefined) ??
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
 					''
 				);
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
+				return options.key;
 
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, { plugin: 'microsofttodo', tokenUrl });
