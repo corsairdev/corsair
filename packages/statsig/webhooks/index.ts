@@ -8,6 +8,14 @@ const eventSignatureMaxAgeMs = 5 * 60_000;
 const timestampHeader = 'X-Statsig-Request-Timestamp';
 const signatureHeader = 'X-Statsig-Signature';
 const validationHeader = 'X-Statsig-Webhook-Key';
+const verifiedAfterHook = new WeakSet<object>();
+
+function signedBody(request: { rawBody?: string; payload: unknown }) {
+	return (
+		request.rawBody ??
+		(typeof request.payload === 'string' ? request.payload : undefined)
+	);
+}
 
 const eventsArray = z.array(z.looseObject({ eventName: z.string() }));
 const eventBatch = z.union([eventsArray, z.looseObject({ data: eventsArray })]);
@@ -75,10 +83,14 @@ function webhook<S extends z.ZodType>(
 					schema.safeParse(json(request.body)).success,
 			),
 		handler: async (ctx, request) => {
-			const raw =
-				request.rawBody ??
-				(typeof request.payload === 'string' ? request.payload : undefined);
-			if (!request.hubVerified && !verify(request.headers, raw, ctx.key))
+			const raw = signedBody(request);
+			const verified =
+				verify === verifyEvent && verifiedAfterHook.delete(request);
+			if (
+				!request.hubVerified &&
+				!verified &&
+				!verify(request.headers, raw, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,
@@ -106,14 +118,30 @@ export function protectStatsigEventHooks(hooks: Hooks): Hooks {
 		...hooks,
 		events: {
 			received: {
-				before(ctx, request) {
-					const raw =
-						request.rawBody ??
-						(typeof request.payload === 'string' ? request.payload : undefined);
-					return request.hubVerified ||
-						verifyEvent(request.headers, raw, ctx.key)
-						? before.call(hook, ctx, request)
-						: { ctx, args: request, continue: true };
+				async before(ctx, request) {
+					if (request.hubVerified) return before.call(hook, ctx, request);
+					const raw = signedBody(request);
+					const key = ctx.key;
+					if (!verifyEvent(request.headers, raw, key)) {
+						return { ctx, args: request, continue: true as const };
+					}
+					const timestamp = getHeader(request.headers, timestampHeader);
+					const signature = getHeader(request.headers, signatureHeader);
+					const result = await before.call(hook, ctx, request);
+					if (
+						result.continue &&
+						result.args === request &&
+						result.ctx.key === key &&
+						signedBody(result.args) === raw &&
+						getHeader(result.args.headers, timestampHeader) === timestamp &&
+						getHeader(result.args.headers, signatureHeader) === signature
+					) {
+						// A fresh request object carries the decision only to this handler call.
+						const args = { ...result.args };
+						verifiedAfterHook.add(args);
+						return { ...result, args };
+					}
+					return result;
 				},
 				after: hook.after?.bind(hook),
 			},

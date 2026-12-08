@@ -62,7 +62,7 @@ export const STATSIG_OPERATION_IDS = [
 	'dashboards.widgets.replace',
 	'dashboards.widgets.update',
 	'dashboards.widgetsResults.get',
-	'dynamicConfigs.archive.replace',
+	'dynamicConfigs.archive',
 	'dynamicConfigs.create',
 	'dynamicConfigs.delete',
 	'dynamicConfigs.disable',
@@ -116,13 +116,13 @@ export const STATSIG_OPERATION_IDS = [
 	'experiments.alerts.get',
 	'experiments.alertsResolve.create',
 	'experiments.allVariantPulseResults.list',
-	'experiments.archive.replace',
+	'experiments.archive',
 	'experiments.assignmentSource.create',
 	'experiments.assignmentSource.delete',
 	'experiments.assignmentSource.update',
 	'experiments.assignmentSources.create',
 	'experiments.assignmentSources.list',
-	'experiments.cancelScheduledStop.create',
+	'experiments.cancelScheduledStop',
 	'experiments.codeCleanup.create',
 	'experiments.context.get',
 	'experiments.create',
@@ -154,7 +154,7 @@ export const STATSIG_OPERATION_IDS = [
 	'experiments.overridesUserID.delete',
 	'experiments.pulseLoadHistory.get',
 	'experiments.pulseLoadHistory.list',
-	'experiments.pulseLoadHistoryCancel.create',
+	'experiments.pulseLoadHistory.cancel',
 	'experiments.pulseMetricResult.get',
 	'experiments.pulseResults.get',
 	'experiments.qualifyingEvents.create',
@@ -183,7 +183,7 @@ export const STATSIG_OPERATION_IDS = [
 	'exports.getStatus',
 	'exposureCount.list',
 	'gates.alertsResolve.create',
-	'gates.archive.replace',
+	'gates.archive',
 	'gates.checks.get',
 	'gates.codeCleanup.create',
 	'gates.create',
@@ -268,7 +268,7 @@ export const STATSIG_OPERATION_IDS = [
 	'layers.team.replace',
 	'layers.update',
 	'logs.list',
-	'metrics.cancelArchive.replace',
+	'metrics.cancelArchive',
 	'metrics.create',
 	'metrics.delete',
 	'metrics.experiments.list',
@@ -284,7 +284,7 @@ export const STATSIG_OPERATION_IDS = [
 	'metrics.metricSourceMetrics.list',
 	'metrics.reload.create',
 	'metrics.replace',
-	'metrics.scheduleArchive.replace',
+	'metrics.scheduleArchive',
 	'metrics.sql.get',
 	'metrics.unarchive.replace',
 	'metrics.values.list',
@@ -335,7 +335,7 @@ export const STATSIG_OPERATION_IDS = [
 	'roles.list',
 	'roles.update',
 	'segments.addIds.update',
-	'segments.archive.replace',
+	'segments.archive',
 	'segments.conditional.create',
 	'segments.create',
 	'segments.delete',
@@ -378,7 +378,7 @@ export const STATSIG_OPERATION_IDS = [
 	'users.create',
 	'users.get',
 	'users.id.get',
-	'users.invite.create',
+	'users.invite',
 	'users.list',
 	'users.teams.create',
 	'users.teams.delete',
@@ -8944,7 +8944,7 @@ export type StatsigOperationInputs = {
 		/** Whether sampling should be enabled for this results query. Defaults to true. */
 		sampling_enabled?: boolean;
 	};
-	'dynamicConfigs.archive.replace': {
+	'dynamicConfigs.archive': {
 		/** id */
 		id: string;
 		forceArchive?: boolean;
@@ -10122,7 +10122,7 @@ export type StatsigOperationInputs = {
 		/** Whether to limit Benjamini-Hochberg correction to primary metrics. */
 		benjaminiPrimaryMetricsOnly?: boolean;
 	};
-	'experiments.archive.replace': {
+	'experiments.archive': {
 		/** id */
 		id: string;
 		/** The reason for archiving the experiment */
@@ -10280,7 +10280,7 @@ export type StatsigOperationInputs = {
 		/** Page number */
 		page?: string | number;
 	};
-	'experiments.cancelScheduledStop.create': {
+	'experiments.cancelScheduledStop': {
 		/** id */
 		id: string;
 	};
@@ -11052,7 +11052,7 @@ export type StatsigOperationInputs = {
 		/** Page number */
 		page?: string | number;
 	};
-	'experiments.pulseLoadHistoryCancel.create': {
+	'experiments.pulseLoadHistory.cancel': {
 		/** id */
 		id: string;
 		/** dagID */
@@ -12712,7 +12712,7 @@ export type StatsigOperationInputs = {
 		/** Reason for resolving the alert */
 		reasoning?: string;
 	};
-	'gates.archive.replace': {
+	'gates.archive': {
 		/** id */
 		id: string;
 		/** When "true", populate archivedAt / archivedBy* / archiveReason on the gate when it is currently archived. When omitted or "false", those fields are absent from the response. */
@@ -14562,7 +14562,7 @@ export type StatsigOperationInputs = {
 		/** Opaque cursor from `pagination.next_cursor` in a previous response. Pass it back verbatim as `after` to fetch the next page. Cursors deeper than 100000 rows are rejected with a 400; narrow the time window with `start_ts`/`end_ts` instead of paginating deeper. */
 		after?: string;
 	};
-	'metrics.cancelArchive.replace': {
+	'metrics.cancelArchive': {
 		/** id */
 		id: string;
 	};
@@ -15317,7 +15317,7 @@ export type StatsigOperationInputs = {
 			ownerEmail?: string;
 		} | null;
 	};
-	'metrics.scheduleArchive.replace': {
+	'metrics.scheduleArchive': {
 		/** id */
 		id: string;
 	};
@@ -16130,7 +16130,7 @@ export type StatsigOperationInputs = {
 		ids: Array<string>;
 		version?: number;
 	};
-	'segments.archive.replace': {
+	'segments.archive': {
 		/** id */
 		id: string;
 	};
@@ -16446,7 +16446,7 @@ export type StatsigOperationInputs = {
 		/** id */
 		id: string;
 	};
-	'users.invite.create': {
+	'users.invite': {
 		/** Role assigned to the invited users. Can be 'Admin', 'Read Only', 'Member', or any custom role name. */
 		role: string;
 		/** List of email addresses to send invitations to. Invitee Emails must have the same domain to your company email domain. */
@@ -16825,7 +16825,7 @@ export type StatsigOperationOutputs = {
 	'dashboards.widgetsResults.get': StatsigSingleDataResponse & {
 		data?: StatsigDashboardWidgetResultsResponseDto | null;
 	};
-	'dynamicConfigs.archive.replace': StatsigSingleDataResponse & {
+	'dynamicConfigs.archive': StatsigSingleDataResponse & {
 		data?: StatsigDynamicConfigDto | null;
 	};
 	'dynamicConfigs.create': StatsigSingleDataResponse & {
@@ -16993,7 +16993,7 @@ export type StatsigOperationOutputs = {
 	'experiments.allVariantPulseResults.list': StatsigSingleDataResponse & {
 		data?: StatsigExperimentAllVariantPulseResultsDto | null;
 	};
-	'experiments.archive.replace': {
+	'experiments.archive': {
 		message?: string | null;
 	};
 	'experiments.assignmentSource.create': StatsigSingleDataResponse & {
@@ -17015,7 +17015,7 @@ export type StatsigOperationOutputs = {
 	'experiments.assignmentSources.list': StatsigPaginationResponseWithMessage & {
 		data?: Array<StatsigAssignmentSourceContractDto> | null;
 	};
-	'experiments.cancelScheduledStop.create': {
+	'experiments.cancelScheduledStop': {
 		message?: string | null;
 	};
 	'experiments.codeCleanup.create': {
@@ -17119,7 +17119,7 @@ export type StatsigOperationOutputs = {
 	'experiments.pulseLoadHistory.list': StatsigPaginationResponseWithMessage & {
 		data?: Array<StatsigPulseLoadHistoryDto> | null;
 	};
-	'experiments.pulseLoadHistoryCancel.create': {
+	'experiments.pulseLoadHistory.cancel': {
 		message?: string | null;
 	};
 	'experiments.pulseMetricResult.get': StatsigSingleDataResponse & {
@@ -17212,7 +17212,7 @@ export type StatsigOperationOutputs = {
 	'gates.alertsResolve.create': StatsigSingleDataResponse & {
 		data?: StatsigResolveGuardrailAlertResponseDto | null;
 	};
-	'gates.archive.replace': StatsigSingleDataResponse & {
+	'gates.archive': StatsigSingleDataResponse & {
 		data?: StatsigExternalGateDto | null;
 	};
 	'gates.checks.get': StatsigSingleDataResponse & {
@@ -17483,7 +17483,7 @@ export type StatsigOperationOutputs = {
 		/** Echoes the column ids requested via the `columns` query param, in order. */
 		columns?: Array<string> | null;
 	};
-	'metrics.cancelArchive.replace': {
+	'metrics.cancelArchive': {
 		message?: string | null;
 	};
 	'metrics.create': StatsigSingleDataResponse & {
@@ -17539,7 +17539,7 @@ export type StatsigOperationOutputs = {
 	'metrics.replace': StatsigSingleDataResponse & {
 		data?: StatsigExternalMetricDefinitionContractDto | null;
 	};
-	'metrics.scheduleArchive.replace': {
+	'metrics.scheduleArchive': {
 		message?: string | null;
 	};
 	'metrics.sql.get': StatsigSingleDataResponse & {
@@ -17690,7 +17690,7 @@ export type StatsigOperationOutputs = {
 	'segments.addIds.update': {
 		message?: string | null;
 	};
-	'segments.archive.replace': StatsigSingleDataResponse & {
+	'segments.archive': StatsigSingleDataResponse & {
 		data?: StatsigSegmentDto | null;
 	};
 	'segments.conditional.create': StatsigSingleDataResponse & {
@@ -17825,7 +17825,7 @@ export type StatsigOperationOutputs = {
 	'users.id.get': StatsigSingleDataResponse & {
 		data?: StatsigUserContractDto | null;
 	};
-	'users.invite.create': {
+	'users.invite': {
 		message?: string | null;
 	};
 	'users.list': StatsigPaginationResponseWithMessage & {

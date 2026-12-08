@@ -442,7 +442,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 }
 
 const EMAIL_ADDRESS =
-	/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi;
+	/(?<![A-Z0-9.!#$%&'*+\/=?^_`{|}~-])[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi;
 
 function scrubText(value: string, sent: SentString[]): string {
 	// Match against the original string so redacting a sent domain or name

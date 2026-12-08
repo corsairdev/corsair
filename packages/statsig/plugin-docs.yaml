@@ -8,7 +8,7 @@ recommendedAuth: api_key
 overviewNote: |
   Create a scoped Console API key and send STATSIG-API-VERSION 20240601. Read list endpoints using the limit and page parameters documented for each resource. Configure a separate delivery URL and secret for every tenant receiving Statsig Event Webhooks or pre-commit validation requests.
 
-  For direct event deliveries, Corsair accepts a signed request timestamp within five minutes of its server clock.
+  For direct event deliveries, Corsair accepts a signed request timestamp within five minutes of its server clock. Store each named tenant’s Console API key and webhook signature on its connected account.
 examples:
   read:
     path: gates.list
@@ -24,7 +24,7 @@ apiExamples:
   alerts.delete:
     args: {"id": "checkout_redesign"}
   alerts.events.get:
-    args: {"id": "checkout_redesign", "eventId": "example"}
+    args: {"id": "checkout_redesign", "eventId": "checkout_completed"}
   alerts.events.list:
     args: {"id": "checkout_redesign"}
   alerts.get:
@@ -40,7 +40,7 @@ apiExamples:
   auditLogs.list:
     args: {}
   autotunes.create:
-    args: {"variants": [{"name": "checkout_redesign", "json": "example"}, {"name": "checkout_redesign", "json": "example"}], "successEvent": "example", "explorationWindow": "1hr", "attributionWindow": "1hr", "winnerThreshold": "80%", "name": "checkout_redesign"}
+    args: {"variants": [{"name": "checkout_redesign", "json": "{\"checkout_v2\":true}"}, {"name": "checkout_redesign", "json": "{\"checkout_v2\":true}"}], "successEvent": "checkout_completed", "explorationWindow": "1hr", "attributionWindow": "1hr", "winnerThreshold": "80%", "name": "checkout_redesign"}
   autotunes.delete:
     args: {"id": "checkout_redesign"}
   autotunes.get:
@@ -48,51 +48,51 @@ apiExamples:
   autotunes.list:
     args: {}
   autotunes.makeDecision.replace:
-    args: {"id": "checkout_redesign", "decisionReason": "example"}
+    args: {"id": "checkout_redesign", "decisionReason": "Your reason for stopping early"}
   autotunes.overrides.create:
-    args: {"id": "checkout_redesign", "overrides": [{"type": "gate", "id": "checkout_redesign", "groupID": "example"}], "userIDOverrides": [{"groupID": "example", "ids": ["checkout_redesign"]}]}
+    args: {"id": "checkout_redesign", "overrides": [{"type": "gate", "id": "checkout_redesign", "groupID": "Control"}], "userIDOverrides": [{"groupID": "Control", "ids": ["checkout_redesign"]}]}
   autotunes.overrides.delete:
     args: {"id": "checkout_redesign"}
   autotunes.overrides.get:
     args: {"id": "checkout_redesign"}
   autotunes.overrides.update:
-    args: {"id": "checkout_redesign", "overrides": [{"type": "gate", "id": "checkout_redesign", "groupID": "example"}], "userIDOverrides": [{"groupID": "example", "ids": ["checkout_redesign"]}]}
+    args: {"id": "checkout_redesign", "overrides": [{"type": "gate", "id": "checkout_redesign", "groupID": "Control"}], "userIDOverrides": [{"groupID": "Control", "ids": ["checkout_redesign"]}]}
   autotunes.overridesConditional.delete:
-    args: {"id": "checkout_redesign", "type": "gate", "name": "checkout_redesign", "groupID": "example"}
+    args: {"id": "checkout_redesign", "type": "gate", "name": "checkout_redesign", "groupID": "Control"}
   autotunes.overridesUserID.delete:
-    args: {"id": "checkout_redesign", "userID": "example", "groupID": "example"}
+    args: {"id": "checkout_redesign", "userID": "checkout-user-42", "groupID": "Control"}
   autotunes.replace:
-    args: {"id": "checkout_redesign", "variants": [{"name": "checkout_redesign", "json": "example"}, {"name": "checkout_redesign", "json": "example"}], "successEvent": "example", "explorationWindow": "1hr", "attributionWindow": "1hr", "winnerThreshold": "80%"}
+    args: {"id": "checkout_redesign", "variants": [{"name": "checkout_redesign", "json": "{\"checkout_v2\":true}"}, {"name": "checkout_redesign", "json": "{\"checkout_v2\":true}"}], "successEvent": "checkout_completed", "explorationWindow": "1hr", "attributionWindow": "1hr", "winnerThreshold": "80%"}
   autotunes.reset:
     args: {"id": "checkout_redesign"}
   autotunes.reviews.create:
     args: {"id": "checkout_redesign", "type": "start"}
   autotunes.reviews.delete:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   autotunes.reviews.get:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   autotunes.reviews.list:
     args: {"id": "checkout_redesign"}
   autotunes.reviews.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   autotunes.reviewsApprove.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   autotunes.reviewsCommit.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   autotunes.reviewsReject.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example", "reason": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ", "reason": "Roll out the validated checkout change."}
   autotunes.scheduleStart.create:
     args: {"id": "checkout_redesign", "scheduledTime": 1}
   autotunes.start:
     args: {"id": "checkout_redesign"}
   autotunes.team.replace:
-    args: {"id": "checkout_redesign", "teamID": "example"}
+    args: {"id": "checkout_redesign", "teamID": "4pjeXYDjC2WinSgOiII7wh"}
   autotunes.update:
     args: {"id": "checkout_redesign"}
   changeValidation.create:
-    args: {"reviewID": "example", "validated": true}
+    args: {"reviewID": "review_01HXYZ", "validated": true}
   changeValidation.message.update:
-    args: {"reviewID": "example"}
+    args: {"reviewID": "review_01HXYZ"}
   company.list:
     args: {}
   dashboards.create:
@@ -102,18 +102,18 @@ apiExamples:
   dashboards.list:
     args: {}
   dashboards.update:
-    args: {"id": "checkout_redesign", "revision": "example"}
+    args: {"id": "checkout_redesign", "revision": "1"}
   dashboards.widgets.create:
-    args: {"id": "checkout_redesign", "widgets": [{"type": "text", "title": "example", "content": "example"}]}
+    args: {"id": "checkout_redesign", "widgets": [{"type": "text", "title": "Checkout conversion", "content": "Measure the new checkout flow."}]}
   dashboards.widgets.delete:
-    args: {"id": "checkout_redesign", "widgetId": "example", "revision": "example"}
+    args: {"id": "checkout_redesign", "widgetId": "widget_01HXYZ", "revision": "1"}
   dashboards.widgets.replace:
-    args: {"id": "checkout_redesign", "revision": "example", "widgets": [{"type": "text", "title": "example", "content": "example"}]}
+    args: {"id": "checkout_redesign", "revision": "1", "widgets": [{"type": "text", "title": "Checkout conversion", "content": "Measure the new checkout flow."}]}
   dashboards.widgets.update:
-    args: {"id": "checkout_redesign", "widgetId": "example", "revision": "example", "widget": {"type": "text", "title": "example", "content": "example"}}
+    args: {"id": "checkout_redesign", "widgetId": "widget_01HXYZ", "revision": "1", "widget": {"type": "text", "title": "Checkout conversion", "content": "Measure the new checkout flow."}}
   dashboards.widgetsResults.get:
-    args: {"id": "checkout_redesign", "widgetId": "example"}
-  dynamicConfigs.archive.replace:
+    args: {"id": "checkout_redesign", "widgetId": "widget_01HXYZ"}
+  dynamicConfigs.archive:
     args: {"id": "checkout_redesign"}
   dynamicConfigs.create:
     args: {"name": "checkout_redesign"}
@@ -134,25 +134,25 @@ apiExamples:
   dynamicConfigs.reviews.create:
     args: {"id": "checkout_redesign", "description": "Controls the checkout redesign.", "change": {}}
   dynamicConfigs.reviews.delete:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   dynamicConfigs.reviews.get:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   dynamicConfigs.reviews.list:
     args: {"id": "checkout_redesign"}
   dynamicConfigs.reviews.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   dynamicConfigs.reviewsApprove.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   dynamicConfigs.reviewsCommit.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   dynamicConfigs.reviewsReject.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example", "reason": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ", "reason": "Roll out the validated checkout change."}
   dynamicConfigs.rule.delete:
-    args: {"id": "checkout_redesign", "ruleId": "example"}
+    args: {"id": "checkout_redesign", "ruleId": "rule_01HXYZ"}
   dynamicConfigs.rule.get:
-    args: {"id": "checkout_redesign", "ruleId": "example"}
+    args: {"id": "checkout_redesign", "ruleId": "rule_01HXYZ"}
   dynamicConfigs.rule.update:
-    args: {"id": "checkout_redesign", "ruleId": "example"}
+    args: {"id": "checkout_redesign", "ruleId": "rule_01HXYZ"}
   dynamicConfigs.rules.get:
     args: {"id": "checkout_redesign"}
   dynamicConfigs.unarchive.replace:
@@ -196,44 +196,44 @@ apiExamples:
   evals.list:
     args: {}
   evals.replace:
-    args: {"name": "checkout_redesign", "graders": ["example"], "dataset": "example", "outputColumns": ["example"]}
+    args: {"name": "checkout_redesign", "graders": ["exact_match"], "dataset": "dataset1", "outputColumns": ["conversion_rate"]}
   evals.runs.get:
-    args: {"name": "checkout_redesign", "runId": "example"}
+    args: {"name": "checkout_redesign", "runId": "run_01HXYZ"}
   evals.runs.list:
     args: {"name": "checkout_redesign"}
   evals.runsResults.get:
-    args: {"name": "checkout_redesign", "runId": "example"}
+    args: {"name": "checkout_redesign", "runId": "run_01HXYZ"}
   evals.runsResultsRows.list:
-    args: {"name": "checkout_redesign", "runId": "example"}
+    args: {"name": "checkout_redesign", "runId": "run_01HXYZ"}
   evals.sendResults.create:
-    args: {"name": "checkout_redesign", "results": [{"input": "example", "output": "example", "scores": {}}]}
+    args: {"name": "checkout_redesign", "results": [{"input": "Return the order status.", "output": "Order shipped", "scores": {}}]}
   events.get:
-    args: {"eventName": "example"}
+    args: {"eventName": "checkout_completed"}
   events.list:
     args: {}
   events.metrics.list:
-    args: {"eventName": "example"}
+    args: {"eventName": "checkout_completed"}
   experiments.abandon.replace:
-    args: {"id": "checkout_redesign", "decisionReason": "example"}
+    args: {"id": "checkout_redesign", "decisionReason": "Your reason for stopping early"}
   experiments.alerts.get:
     args: {"id": "checkout_redesign"}
   experiments.alertsResolve.create:
-    args: {"id": "checkout_redesign", "metricId": "example"}
+    args: {"id": "checkout_redesign", "metricId": "checkout_completed"}
   experiments.allVariantPulseResults.list:
-    args: {"id": "checkout_redesign", "control": "example"}
-  experiments.archive.replace:
+    args: {"id": "checkout_redesign", "control": "control"}
+  experiments.archive:
     args: {"id": "checkout_redesign"}
   experiments.assignmentSource.create:
-    args: {"name": "checkout_redesign", "sql": "example", "timestampColumn": "example", "experimentIDColumn": "example", "groupIDColumn": "example", "idTypeMapping": [{"statsigUnitID": "example", "column": "example"}]}
+    args: {"name": "checkout_redesign", "sql": "SELECT user_id, event_name, event_timestamp FROM checkout_events", "timestampColumn": "event_timestamp", "experimentIDColumn": "experiment_id", "groupIDColumn": "group_id", "idTypeMapping": [{"statsigUnitID": "userID", "column": "event_name"}]}
   experiments.assignmentSource.delete:
     args: {"name": "checkout_redesign"}
   experiments.assignmentSource.update:
     args: {"name": "checkout_redesign"}
   experiments.assignmentSources.create:
-    args: {"name": "checkout_redesign", "sql": "example", "timestampColumn": "example", "experimentIDColumn": "example", "groupIDColumn": "example", "idTypeMapping": [{"statsigUnitID": "example", "column": "example"}]}
+    args: {"name": "checkout_redesign", "sql": "SELECT user_id, event_name, event_timestamp FROM checkout_events", "timestampColumn": "event_timestamp", "experimentIDColumn": "experiment_id", "groupIDColumn": "group_id", "idTypeMapping": [{"statsigUnitID": "userID", "column": "event_name"}]}
   experiments.assignmentSources.list:
     args: {}
-  experiments.cancelScheduledStop.create:
+  experiments.cancelScheduledStop:
     args: {"id": "checkout_redesign"}
   experiments.codeCleanup.create:
     args: {"id": "checkout_redesign"}
@@ -252,19 +252,19 @@ apiExamples:
   experiments.dimensionalExposures.get:
     args: {"id": "checkout_redesign"}
   experiments.disableGroups.create:
-    args: {"id": "checkout_redesign", "group_names": ["example"]}
+    args: {"id": "checkout_redesign", "group_names": ["checkout_v2"]}
   experiments.editScheduledStop.create:
     args: {"id": "checkout_redesign"}
   experiments.eligibleReviewers.get:
     args: {"id": "checkout_redesign"}
   experiments.enableGroups.create:
-    args: {"id": "checkout_redesign", "group_names": ["example"]}
+    args: {"id": "checkout_redesign", "group_names": ["checkout_v2"]}
   experiments.entityProperties.create:
-    args: {"name": "checkout_redesign", "sql": "example", "idTypeMapping": [{"statsigUnitID": "example", "column": "example"}]}
+    args: {"name": "checkout_redesign", "sql": "SELECT user_id, event_name, event_timestamp FROM checkout_events", "idTypeMapping": [{"statsigUnitID": "userID", "column": "event_name"}]}
   experiments.entityProperties.list:
     args: {}
   experiments.entityProperty.create:
-    args: {"name": "checkout_redesign", "sql": "example", "idTypeMapping": [{"statsigUnitID": "example", "column": "example"}]}
+    args: {"name": "checkout_redesign", "sql": "SELECT user_id, event_name, event_timestamp FROM checkout_events", "idTypeMapping": [{"statsigUnitID": "userID", "column": "event_name"}]}
   experiments.entityProperty.delete:
     args: {"name": "checkout_redesign"}
   experiments.entityProperty.get:
@@ -278,33 +278,33 @@ apiExamples:
   experiments.loadPulse.create:
     args: {"id": "checkout_redesign"}
   experiments.makeDecision.replace:
-    args: {"id": "checkout_redesign", "decisionReason": "example"}
+    args: {"id": "checkout_redesign", "decisionReason": "Your reason for stopping early"}
   experiments.metricBackfills.get:
     args: {"id": "checkout_redesign"}
   experiments.overrides.create:
-    args: {"id": "checkout_redesign", "overrides": [{"type": "gate", "id": "checkout_redesign", "groupID": "example"}], "userIDOverrides": [{"groupID": "example", "ids": ["checkout_redesign"]}]}
+    args: {"id": "checkout_redesign", "overrides": [{"type": "gate", "id": "checkout_redesign", "groupID": "Control"}], "userIDOverrides": [{"groupID": "Control", "ids": ["checkout_redesign"]}]}
   experiments.overrides.delete:
     args: {"id": "checkout_redesign"}
   experiments.overrides.get:
     args: {"id": "checkout_redesign"}
   experiments.overrides.update:
-    args: {"id": "checkout_redesign", "overrides": [{"type": "gate", "id": "checkout_redesign", "groupID": "example"}], "userIDOverrides": [{"groupID": "example", "ids": ["checkout_redesign"]}]}
+    args: {"id": "checkout_redesign", "overrides": [{"type": "gate", "id": "checkout_redesign", "groupID": "Control"}], "userIDOverrides": [{"groupID": "Control", "ids": ["checkout_redesign"]}]}
   experiments.overridesConditional.delete:
-    args: {"id": "checkout_redesign", "type": "gate", "name": "checkout_redesign", "groupID": "example"}
+    args: {"id": "checkout_redesign", "type": "gate", "name": "checkout_redesign", "groupID": "Control"}
   experiments.overridesUserID.delete:
-    args: {"id": "checkout_redesign", "userID": "example", "groupID": "example"}
+    args: {"id": "checkout_redesign", "userID": "checkout-user-42", "groupID": "Control"}
   experiments.pulseLoadHistory.get:
-    args: {"id": "checkout_redesign", "dagID": "example"}
+    args: {"id": "checkout_redesign", "dagID": "daily_checkout_events"}
   experiments.pulseLoadHistory.list:
     args: {"id": "checkout_redesign"}
-  experiments.pulseLoadHistoryCancel.create:
-    args: {"id": "checkout_redesign", "dagID": "example"}
+  experiments.pulseLoadHistory.cancel:
+    args: {"id": "checkout_redesign", "dagID": "daily_checkout_events"}
   experiments.pulseMetricResult.get:
-    args: {"id": "checkout_redesign", "control": "example", "test": "example", "metricID": "example"}
+    args: {"id": "checkout_redesign", "control": "control", "test": "checkout_v2", "metricID": "checkout_completed"}
   experiments.pulseResults.get:
-    args: {"id": "checkout_redesign", "control": "example", "test": "example"}
+    args: {"id": "checkout_redesign", "control": "control", "test": "checkout_v2"}
   experiments.qualifyingEvents.create:
-    args: {"name": "checkout_redesign", "sql": "example", "timestampColumn": "example", "idTypeMapping": [{"statsigUnitID": "example", "column": "example"}]}
+    args: {"name": "checkout_redesign", "sql": "SELECT user_id, event_name, event_timestamp FROM checkout_events", "timestampColumn": "event_timestamp", "idTypeMapping": [{"statsigUnitID": "userID", "column": "event_name"}]}
   experiments.qualifyingEvents.delete:
     args: {"name": "checkout_redesign"}
   experiments.qualifyingEvents.get:
@@ -312,9 +312,9 @@ apiExamples:
   experiments.qualifyingEvents.list:
     args: {}
   experiments.qualifyingEvents.replace:
-    args: {"name": "checkout_redesign", "sql": "example", "timestampColumn": "example", "idTypeMapping": [{"statsigUnitID": "example", "column": "example"}]}
+    args: {"name": "checkout_redesign", "sql": "SELECT user_id, event_name, event_timestamp FROM checkout_events", "timestampColumn": "event_timestamp", "idTypeMapping": [{"statsigUnitID": "userID", "column": "event_name"}]}
   experiments.replace:
-    args: {"id": "checkout_redesign", "description": "Controls the checkout redesign.", "idType": "example", "hypothesis": "example", "groups": [{"name": "checkout_redesign", "size": 1, "parameterValues": {}}], "allocation": 1, "targetingGateID": "example", "bonferroniCorrection": true, "defaultConfidenceInterval": "80", "status": "active"}
+    args: {"id": "checkout_redesign", "description": "Controls the checkout redesign.", "idType": "userID", "hypothesis": "The shorter checkout flow increases completed purchases.", "groups": [{"name": "checkout_redesign", "size": 1, "parameterValues": {}}], "allocation": 1, "targetingGateID": "my_targeting_gate", "bonferroniCorrection": true, "defaultConfidenceInterval": "80", "status": "active"}
   experiments.reset:
     args: {"id": "checkout_redesign"}
   experiments.restartAsNew.create:
@@ -322,19 +322,19 @@ apiExamples:
   experiments.reviews.create:
     args: {"id": "checkout_redesign", "type": "start"}
   experiments.reviews.delete:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   experiments.reviews.get:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   experiments.reviews.list:
     args: {"id": "checkout_redesign"}
   experiments.reviews.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   experiments.reviewsApprove.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   experiments.reviewsCommit.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   experiments.reviewsReject.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example", "reason": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ", "reason": "Roll out the validated checkout change."}
   experiments.scheduleStart.create:
     args: {"id": "checkout_redesign", "scheduledTime": 1}
   experiments.scheduleStop.create:
@@ -350,12 +350,12 @@ apiExamples:
   experiments.versions.list:
     args: {"id": "checkout_redesign"}
   exports.getStatus:
-    args: {"startDate": "example", "endDate": "example"}
+    args: {"startDate": "2026-09-16", "endDate": "2026-09-23"}
   exposureCount.list:
     args: {}
   gates.alertsResolve.create:
-    args: {"id": "checkout_redesign", "metricId": "example"}
-  gates.archive.replace:
+    args: {"id": "checkout_redesign", "metricId": "checkout_completed"}
+  gates.archive:
     args: {"id": "checkout_redesign"}
   gates.checks.get:
     args: {"id": "checkout_redesign"}
@@ -384,7 +384,7 @@ apiExamples:
   gates.list:
     args: {}
   gates.loadPulse.create:
-    args: {"id": "checkout_redesign", "ruleId": "example"}
+    args: {"id": "checkout_redesign", "ruleId": "rule_01HXYZ"}
   gates.overrides.create:
     args: {"id": "checkout_redesign"}
   gates.overrides.delete:
@@ -394,37 +394,37 @@ apiExamples:
   gates.overrides.update:
     args: {"id": "checkout_redesign"}
   gates.overridesUserID.delete:
-    args: {"id": "checkout_redesign", "userID": "example", "groupID": "pass"}
+    args: {"id": "checkout_redesign", "userID": "checkout-user-42", "groupID": "pass"}
   gates.replace:
     args: {"id": "checkout_redesign", "isEnabled": true, "description": "Controls the checkout redesign.", "rules": [{"name": "checkout_redesign", "passPercentage": 1, "conditions": [{"type": "app_version"}]}]}
   gates.reviews.create:
     args: {"id": "checkout_redesign", "description": "Controls the checkout redesign.", "change": {}}
   gates.reviews.delete:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   gates.reviews.get:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   gates.reviews.list:
     args: {"id": "checkout_redesign"}
   gates.reviews.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   gates.reviewsApprove.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   gates.reviewsCommit.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   gates.reviewsReject.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example", "reason": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ", "reason": "Roll out the validated checkout change."}
   gates.rule.create:
     args: {"id": "checkout_redesign", "name": "checkout_redesign", "passPercentage": 1, "conditions": [{"type": "app_version"}]}
   gates.rules.delete:
-    args: {"id": "checkout_redesign", "ruleID": "example"}
+    args: {"id": "checkout_redesign", "ruleID": "rule_01HXYZ"}
   gates.rules.get:
     args: {"id": "checkout_redesign"}
   gates.rules.update:
-    args: {"id": "checkout_redesign", "ruleID": "example"}
+    args: {"id": "checkout_redesign", "ruleID": "rule_01HXYZ"}
   gates.rulesPulseLoadHistory.list:
-    args: {"id": "checkout_redesign", "ruleID": "example"}
+    args: {"id": "checkout_redesign", "ruleID": "rule_01HXYZ"}
   gates.rulesPulseResults.get:
-    args: {"id": "checkout_redesign", "ruleID": "example"}
+    args: {"id": "checkout_redesign", "ruleID": "rule_01HXYZ"}
   gates.unarchive.replace:
     args: {"id": "checkout_redesign"}
   gates.update:
@@ -450,25 +450,25 @@ apiExamples:
   holdouts.pulseResults.get:
     args: {"id": "checkout_redesign"}
   holdouts.replace:
-    args: {"id": "checkout_redesign", "isEnabled": true, "description": "Controls the checkout redesign.", "passPercentage": 1, "gateIDs": ["example"], "experimentIDs": ["example"], "layerIDs": ["example"], "isGlobal": true, "targetingGateID": "example"}
+    args: {"id": "checkout_redesign", "isEnabled": true, "description": "Controls the checkout redesign.", "passPercentage": 1, "gateIDs": ["checkout_redesign_enabled"], "experimentIDs": ["checkout_redesign"], "layerIDs": ["checkout_layer"], "isGlobal": true, "targetingGateID": "my_targeting_gate"}
   holdouts.team.replace:
-    args: {"id": "checkout_redesign", "teamID": "example"}
+    args: {"id": "checkout_redesign", "teamID": "4pjeXYDjC2WinSgOiII7wh"}
   holdouts.update:
     args: {"id": "checkout_redesign"}
   ingestion.backfill.create:
-    args: {"datestamp_start": "example", "datestamp_end": "example", "type": "redshift", "dataset": "Events"}
+    args: {"datestamp_start": "2024-01-01", "datestamp_end": "2024-01-01", "type": "redshift", "dataset": "Events"}
   ingestion.connectionDatabricks.create:
-    args: {"token": "example", "host": "example", "path": "example"}
+    args: {"token": "STATSIG_WEBHOOK_TOKEN", "host": "console.statsig.com", "path": "/checkout"}
   ingestion.create:
-    args: {"dataset": "Metrics", "type": "redshift", "source_name": "example"}
+    args: {"dataset": "Metrics", "type": "redshift", "source_name": "checkout_events"}
   ingestion.delete:
     args: {"type": "redshift", "dataset": "Events"}
   ingestion.eventsCount.get:
-    args: {"start_date": "example", "end_date": "example"}
+    args: {"start_date": "2024-01-01", "end_date": "2024-01-01"}
   ingestion.eventsDelta.get:
-    args: {"start_date": "example", "end_date": "example"}
+    args: {"start_date": "2024-01-01", "end_date": "2024-01-01"}
   ingestion.getStatus:
-    args: {"startDate": "example", "endDate": "example"}
+    args: {"startDate": "2024-01-01", "endDate": "2024-01-01"}
   ingestion.list:
     args: {"type": "redshift", "dataset": "Events"}
   ingestion.runs.get:
@@ -496,7 +496,7 @@ apiExamples:
   keys.update:
     args: {"id": "checkout_redesign"}
   layers.create:
-    args: {"name": "checkout_redesign", "idType": "example"}
+    args: {"name": "checkout_redesign", "idType": "userID"}
   layers.delete:
     args: {"id": "checkout_redesign"}
   layers.experiments.list:
@@ -506,26 +506,26 @@ apiExamples:
   layers.list:
     args: {}
   layers.overrides.create:
-    args: {"id": "checkout_redesign", "conditionalOverrides": [{"type": "example", "name": "checkout_redesign", "experimentName": "example", "groupName": "example"}], "idOverrides": [{"groupName": "example", "ids": ["checkout_redesign"]}]}
+    args: {"id": "checkout_redesign", "conditionalOverrides": [{"type": "daily_cumulative_checks", "name": "checkout_redesign", "experimentName": "my_experiment", "groupName": "Control"}], "idOverrides": [{"groupName": "Control", "ids": ["checkout_redesign"]}]}
   layers.overrides.delete:
     args: {"id": "checkout_redesign"}
   layers.overrides.get:
     args: {"id": "checkout_redesign"}
   layers.overrides.update:
-    args: {"id": "checkout_redesign", "op": "add", "conditionalOverrides": [{"type": "example", "name": "checkout_redesign", "experimentName": "example", "groupName": "example"}], "idOverrides": [{"groupName": "example", "ids": ["checkout_redesign"]}]}
+    args: {"id": "checkout_redesign", "op": "add", "conditionalOverrides": [{"type": "daily_cumulative_checks", "name": "checkout_redesign", "experimentName": "my_experiment", "groupName": "Control"}], "idOverrides": [{"groupName": "Control", "ids": ["checkout_redesign"]}]}
   layers.overridesConditional.delete:
-    args: {"id": "checkout_redesign", "type": "gate", "name": "checkout_redesign", "groupName": "example", "experimentName": "example"}
+    args: {"id": "checkout_redesign", "type": "gate", "name": "checkout_redesign", "groupName": "Control", "experimentName": "my_experiment"}
   layers.overridesUserID.delete:
-    args: {"id": "checkout_redesign", "userID": "example", "groupName": "example", "experimentName": "example"}
+    args: {"id": "checkout_redesign", "userID": "checkout-user-42", "groupName": "Control", "experimentName": "my_experiment"}
   layers.replace:
-    args: {"id": "checkout_redesign", "description": "Controls the checkout redesign.", "parameters": [{"name": "checkout_redesign", "type": "string", "defaultValue": "example"}]}
+    args: {"id": "checkout_redesign", "description": "Controls the checkout redesign.", "parameters": [{"name": "checkout_redesign", "type": "string", "defaultValue": "control"}]}
   layers.team.replace:
-    args: {"id": "checkout_redesign", "teamID": "example"}
+    args: {"id": "checkout_redesign", "teamID": "4pjeXYDjC2WinSgOiII7wh"}
   layers.update:
     args: {"id": "checkout_redesign"}
   logs.list:
     args: {}
-  metrics.cancelArchive.replace:
+  metrics.cancelArchive:
     args: {"id": "checkout_redesign"}
   metrics.create:
     args: {"name": "checkout_redesign", "type": "ratio"}
@@ -536,19 +536,19 @@ apiExamples:
   metrics.get:
     args: {"id": "checkout_redesign"}
   metrics.getByNameAndType:
-    args: {"name": "checkout_redesign", "type": "example"}
+    args: {"name": "checkout_redesign", "type": "daily_cumulative_checks"}
   metrics.list.list:
     args: {}
   metrics.listIncluded:
-    args: {"id": "checkout_redesign", "date": "example"}
+    args: {"id": "checkout_redesign", "date": "2024-01-01"}
   metrics.metricSource.create:
-    args: {"name": "checkout_redesign", "sql": "example", "timestampColumn": "example", "idTypeMapping": [{"statsigUnitID": "example", "column": "example"}]}
+    args: {"name": "checkout_redesign", "sql": "SELECT user_id, event_name, event_timestamp FROM checkout_events", "timestampColumn": "event_timestamp", "idTypeMapping": [{"statsigUnitID": "userID", "column": "event_name"}]}
   metrics.metricSource.delete:
     args: {"name": "checkout_redesign"}
   metrics.metricSource.get:
     args: {"name": "checkout_redesign"}
   metrics.metricSource.replace:
-    args: {"name": "checkout_redesign", "sql": "example", "timestampColumn": "example", "idTypeMapping": [{"statsigUnitID": "example", "column": "example"}]}
+    args: {"name": "checkout_redesign", "sql": "SELECT user_id, event_name, event_timestamp FROM checkout_events", "timestampColumn": "event_timestamp", "idTypeMapping": [{"statsigUnitID": "userID", "column": "event_name"}]}
   metrics.metricSourceList.list:
     args: {}
   metrics.metricSourceMetrics.list:
@@ -557,18 +557,18 @@ apiExamples:
     args: {"id": "checkout_redesign"}
   metrics.replace:
     args: {"id": "checkout_redesign"}
-  metrics.scheduleArchive.replace:
+  metrics.scheduleArchive:
     args: {"id": "checkout_redesign"}
   metrics.sql.get:
     args: {"id": "checkout_redesign"}
   metrics.unarchive.replace:
     args: {"id": "checkout_redesign"}
   metrics.values.list:
-    args: {"date": "example"}
+    args: {"date": "2024-01-01"}
   overrides.list:
     args: {}
   paramStores.create:
-    args: {"name": "checkout_redesign", "description": "Controls the checkout redesign.", "displayName": "example"}
+    args: {"name": "checkout_redesign", "description": "Controls the checkout redesign.", "displayName": "Checkout conversion"}
   paramStores.delete:
     args: {"name": "checkout_redesign"}
   paramStores.get:
@@ -578,7 +578,7 @@ apiExamples:
   paramStores.replace:
     args: {"name": "checkout_redesign"}
   paramStores.team.replace:
-    args: {"name": "checkout_redesign", "teamID": "example"}
+    args: {"name": "checkout_redesign", "teamID": "4pjeXYDjC2WinSgOiII7wh"}
   project.list:
     args: {}
   project.usageBillingReport.get:
@@ -600,39 +600,39 @@ apiExamples:
   prompts.versions.create:
     args: {"id": "checkout_redesign", "name": "checkout_redesign"}
   prompts.versions.delete:
-    args: {"versionId": "example", "id": "checkout_redesign"}
+    args: {"versionId": "version_01HXYZ", "id": "checkout_redesign"}
   prompts.versions.get:
-    args: {"versionId": "example", "id": "checkout_redesign"}
+    args: {"versionId": "version_01HXYZ", "id": "checkout_redesign"}
   prompts.versions.list:
     args: {"id": "checkout_redesign"}
   prompts.versions.update:
-    args: {"versionId": "example", "id": "checkout_redesign"}
+    args: {"versionId": "version_01HXYZ", "id": "checkout_redesign"}
   prompts.versionsEvalRuns.get:
-    args: {"id": "checkout_redesign", "versionId": "example", "runId": "example"}
+    args: {"id": "checkout_redesign", "versionId": "version_01HXYZ", "runId": "run_01HXYZ"}
   prompts.versionsEvalRuns.list:
-    args: {"versionId": "example", "id": "checkout_redesign"}
+    args: {"versionId": "version_01HXYZ", "id": "checkout_redesign"}
   prompts.versionsEvalRunsResults.list:
-    args: {"id": "checkout_redesign", "versionId": "example", "runId": "example"}
+    args: {"id": "checkout_redesign", "versionId": "version_01HXYZ", "runId": "run_01HXYZ"}
   prompts.versionsStartEvals.create:
-    args: {"versionId": "example", "id": "checkout_redesign"}
+    args: {"versionId": "version_01HXYZ", "id": "checkout_redesign"}
   prompts.versionsStopEvals.create:
-    args: {"versionId": "example", "id": "checkout_redesign"}
+    args: {"versionId": "version_01HXYZ", "id": "checkout_redesign"}
   releasePipelineTriggers.abort.replace:
     args: {"id": "checkout_redesign"}
   releasePipelineTriggers.approve.replace:
-    args: {"id": "checkout_redesign", "phaseID": "example"}
+    args: {"id": "checkout_redesign", "phaseID": "phase_01HXYZ"}
   releasePipelineTriggers.get:
     args: {"id": "checkout_redesign"}
   releasePipelineTriggers.list:
     args: {}
   releasePipelineTriggers.pause.replace:
-    args: {"id": "checkout_redesign", "phaseID": "example"}
+    args: {"id": "checkout_redesign", "phaseID": "phase_01HXYZ"}
   releasePipelineTriggers.rollout.replace:
     args: {"id": "checkout_redesign"}
   releasePipelineTriggers.skip.replace:
-    args: {"id": "checkout_redesign", "phaseID": "example"}
+    args: {"id": "checkout_redesign", "phaseID": "phase_01HXYZ"}
   releasePipelineTriggers.unpause.replace:
-    args: {"id": "checkout_redesign", "phaseID": "example"}
+    args: {"id": "checkout_redesign", "phaseID": "phase_01HXYZ"}
   releasePipelines.create:
     args: {"name": "checkout_redesign"}
   releasePipelines.delete:
@@ -646,7 +646,7 @@ apiExamples:
   reloadSchedules.list:
     args: {"entityType": "experiment"}
   reports.list:
-    args: {"type": "first_exposures", "date": "example"}
+    args: {"type": "first_exposures", "date": "2024-09-01"}
   roles.create:
     args: {"name": "checkout_redesign", "permissions": {}}
   roles.delete:
@@ -659,7 +659,7 @@ apiExamples:
     args: {"id": "checkout_redesign", "permissions": {}}
   segments.addIds.update:
     args: {"id": "checkout_redesign", "ids": ["checkout_redesign"]}
-  segments.archive.replace:
+  segments.archive:
     args: {"id": "checkout_redesign"}
   segments.conditional.create:
     args: {"id": "checkout_redesign", "body": [{"name": "checkout_redesign", "passPercentage": 1, "conditions": [{"type": "app_version"}]}]}
@@ -678,7 +678,7 @@ apiExamples:
   segments.idList.update:
     args: {"id": "checkout_redesign", "ids": ["checkout_redesign"]}
   segments.idListOperations.get:
-    args: {"id": "checkout_redesign", "operationID": "example"}
+    args: {"id": "checkout_redesign", "operationID": "op_01HXYZ"}
   segments.idlistMetadata.get:
     args: {"id": "checkout_redesign"}
   segments.list:
@@ -686,11 +686,11 @@ apiExamples:
   segments.removeIds.update:
     args: {"id": "checkout_redesign", "ids": ["checkout_redesign"]}
   segments.reviews.delete:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   segments.reviewsCommit.replace:
-    args: {"id": "checkout_redesign", "reviewID": "example"}
+    args: {"id": "checkout_redesign", "reviewID": "review_01HXYZ"}
   segments.team.replace:
-    args: {"id": "checkout_redesign", "teamID": "example"}
+    args: {"id": "checkout_redesign", "teamID": "4pjeXYDjC2WinSgOiII7wh"}
   settings.project.create:
     args: {"name": "checkout_redesign", "visibility": "OPEN"}
   settings.project.get:
@@ -700,7 +700,7 @@ apiExamples:
   settings.reviews.get:
     args: {}
   settings.roles.create:
-    args: {"default_project_role": "example"}
+    args: {"default_project_role": "member"}
   settings.roles.get:
     args: {}
   settings.teams.create:
@@ -728,7 +728,7 @@ apiExamples:
   targetApp.update:
     args: {"id": "checkout_redesign"}
   targetApp.updateMany:
-    args: {"targetApps": ["example"]}
+    args: {"targetApps": ["checkout-web"]}
   unitIdTypes.create:
     args: {"name": "checkout_redesign"}
   unitIdTypes.delete:
@@ -740,17 +740,17 @@ apiExamples:
   unitIdTypes.update:
     args: {"id": "checkout_redesign", "description": "Controls the checkout redesign."}
   users.create:
-    args: {"email": "ada@example.com"}
+    args: {"email": "ada@checkout.test"}
   users.get:
-    args: {"email": "ada@example.com"}
+    args: {"email": "ada@checkout.test"}
   users.id.get:
     args: {"id": "checkout_redesign"}
-  users.invite.create:
-    args: {"role": "example", "emails": ["ada@example.com"]}
+  users.invite:
+    args: {"role": "member", "emails": ["ada@checkout.test"]}
   users.list:
     args: {}
   users.teams.create:
-    args: {"name": "checkout_redesign", "members": ["example"], "admins": ["example"], "defaultGateMetrics": [{"name": "checkout_redesign", "type": "example"}], "defaultExperimentPrimaryMetrics": [{"name": "checkout_redesign", "type": "example"}], "defaultExperimentSecondaryMetrics": [{"name": "checkout_redesign", "type": "example"}], "defaultHoldoutMetrics": [{"name": "checkout_redesign", "type": "example"}], "changeTeamConfigs": "anyone", "reviewApproval": "anyone", "defaultTargetApplications": ["example"]}
+    args: {"name": "checkout_redesign", "members": ["analyst@checkout.test"], "admins": ["admin@checkout.test"], "defaultGateMetrics": [{"name": "checkout_redesign", "type": "daily_cumulative_checks"}], "defaultExperimentPrimaryMetrics": [{"name": "checkout_redesign", "type": "daily_cumulative_checks"}], "defaultExperimentSecondaryMetrics": [{"name": "checkout_redesign", "type": "daily_cumulative_checks"}], "defaultHoldoutMetrics": [{"name": "checkout_redesign", "type": "daily_cumulative_checks"}], "changeTeamConfigs": "anyone", "reviewApproval": "anyone", "defaultTargetApplications": ["checkout-web"]}
   users.teams.delete:
     args: {"id": "checkout_redesign"}
   users.teams.get:

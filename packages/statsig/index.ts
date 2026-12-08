@@ -145,8 +145,10 @@ export function statsig<const T extends StatsigPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: StatsigKeyBuilderContext, source) => {
+			const tenantOptions: StatsigPluginOptions =
+				ctx.tenantId === undefined || ctx.tenantId === 'default' ? options : {};
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (tenantOptions.webhookSecret) return tenantOptions.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -155,14 +157,14 @@ export function statsig<const T extends StatsigPluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
+			if (tenantOptions.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveStatsigTarget({
-					key: options.key,
-					options,
+					key: tenantOptions.key,
+					options: tenantOptions,
 					keys: ctx.keys,
 				});
-				return options.key;
+				return tenantOptions.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
@@ -170,8 +172,12 @@ export function statsig<const T extends StatsigPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('statsig', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkStatsigStoredPairing(options, ctx.keys);
-			await resolveStatsigTarget({ key: storedKey, options, keys: ctx.keys });
+			await checkStatsigStoredPairing(tenantOptions, ctx.keys);
+			await resolveStatsigTarget({
+				key: storedKey,
+				options: tenantOptions,
+				keys: ctx.keys,
+			});
 			return storedKey;
 		},
 	} satisfies InternalStatsigPlugin;

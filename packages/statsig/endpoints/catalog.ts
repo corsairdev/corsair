@@ -101,9 +101,7 @@ export const statsigEndpointsNested = {
 		},
 	},
 	dynamicConfigs: {
-		archive: {
-			replace: op('dynamicConfigs.archive.replace'),
-		},
+		archive: op('dynamicConfigs.archive'),
 		create: op('dynamicConfigs.create'),
 		delete: op('dynamicConfigs.delete'),
 		disable: op('dynamicConfigs.disable'),
@@ -207,9 +205,7 @@ export const statsigEndpointsNested = {
 		allVariantPulseResults: {
 			list: op('experiments.allVariantPulseResults.list'),
 		},
-		archive: {
-			replace: op('experiments.archive.replace'),
-		},
+		archive: op('experiments.archive'),
 		assignmentSource: {
 			create: op('experiments.assignmentSource.create'),
 			delete: op('experiments.assignmentSource.delete'),
@@ -219,9 +215,7 @@ export const statsigEndpointsNested = {
 			create: op('experiments.assignmentSources.create'),
 			list: op('experiments.assignmentSources.list'),
 		},
-		cancelScheduledStop: {
-			create: op('experiments.cancelScheduledStop.create'),
-		},
+		cancelScheduledStop: op('experiments.cancelScheduledStop'),
 		codeCleanup: {
 			create: op('experiments.codeCleanup.create'),
 		},
@@ -288,11 +282,9 @@ export const statsigEndpointsNested = {
 			delete: op('experiments.overridesUserID.delete'),
 		},
 		pulseLoadHistory: {
+			cancel: op('experiments.pulseLoadHistory.cancel'),
 			get: op('experiments.pulseLoadHistory.get'),
 			list: op('experiments.pulseLoadHistory.list'),
-		},
-		pulseLoadHistoryCancel: {
-			create: op('experiments.pulseLoadHistoryCancel.create'),
 		},
 		pulseMetricResult: {
 			get: op('experiments.pulseMetricResult.get'),
@@ -356,9 +348,7 @@ export const statsigEndpointsNested = {
 		alertsResolve: {
 			create: op('gates.alertsResolve.create'),
 		},
-		archive: {
-			replace: op('gates.archive.replace'),
-		},
+		archive: op('gates.archive'),
 		checks: {
 			get: op('gates.checks.get'),
 		},
@@ -523,9 +513,7 @@ export const statsigEndpointsNested = {
 		list: op('logs.list'),
 	},
 	metrics: {
-		cancelArchive: {
-			replace: op('metrics.cancelArchive.replace'),
-		},
+		cancelArchive: op('metrics.cancelArchive'),
 		create: op('metrics.create'),
 		delete: op('metrics.delete'),
 		experiments: {
@@ -553,9 +541,7 @@ export const statsigEndpointsNested = {
 			create: op('metrics.reload.create'),
 		},
 		replace: op('metrics.replace'),
-		scheduleArchive: {
-			replace: op('metrics.scheduleArchive.replace'),
-		},
+		scheduleArchive: op('metrics.scheduleArchive'),
 		sql: {
 			get: op('metrics.sql.get'),
 		},
@@ -662,9 +648,7 @@ export const statsigEndpointsNested = {
 		addIds: {
 			update: op('segments.addIds.update'),
 		},
-		archive: {
-			replace: op('segments.archive.replace'),
-		},
+		archive: op('segments.archive'),
 		conditional: {
 			create: op('segments.conditional.create'),
 		},
@@ -743,9 +727,7 @@ export const statsigEndpointsNested = {
 		id: {
 			get: op('users.id.get'),
 		},
-		invite: {
-			create: op('users.invite.create'),
-		},
+		invite: op('users.invite'),
 		list: op('users.list'),
 		teams: {
 			create: op('users.teams.create'),
@@ -834,9 +816,7 @@ export const statsigEndpointSchemas = {
 	'dashboards.widgetsResults.get': statsigSchemaEntry(
 		'dashboards.widgetsResults.get',
 	),
-	'dynamicConfigs.archive.replace': statsigSchemaEntry(
-		'dynamicConfigs.archive.replace',
-	),
+	'dynamicConfigs.archive': statsigSchemaEntry('dynamicConfigs.archive'),
 	'dynamicConfigs.create': statsigSchemaEntry('dynamicConfigs.create'),
 	'dynamicConfigs.delete': statsigSchemaEntry('dynamicConfigs.delete'),
 	'dynamicConfigs.disable': statsigSchemaEntry('dynamicConfigs.disable'),
@@ -924,9 +904,7 @@ export const statsigEndpointSchemas = {
 	'experiments.allVariantPulseResults.list': statsigSchemaEntry(
 		'experiments.allVariantPulseResults.list',
 	),
-	'experiments.archive.replace': statsigSchemaEntry(
-		'experiments.archive.replace',
-	),
+	'experiments.archive': statsigSchemaEntry('experiments.archive'),
 	'experiments.assignmentSource.create': statsigSchemaEntry(
 		'experiments.assignmentSource.create',
 	),
@@ -942,8 +920,8 @@ export const statsigEndpointSchemas = {
 	'experiments.assignmentSources.list': statsigSchemaEntry(
 		'experiments.assignmentSources.list',
 	),
-	'experiments.cancelScheduledStop.create': statsigSchemaEntry(
-		'experiments.cancelScheduledStop.create',
+	'experiments.cancelScheduledStop': statsigSchemaEntry(
+		'experiments.cancelScheduledStop',
 	),
 	'experiments.codeCleanup.create': statsigSchemaEntry(
 		'experiments.codeCleanup.create',
@@ -1026,8 +1004,8 @@ export const statsigEndpointSchemas = {
 	'experiments.pulseLoadHistory.list': statsigSchemaEntry(
 		'experiments.pulseLoadHistory.list',
 	),
-	'experiments.pulseLoadHistoryCancel.create': statsigSchemaEntry(
-		'experiments.pulseLoadHistoryCancel.create',
+	'experiments.pulseLoadHistory.cancel': statsigSchemaEntry(
+		'experiments.pulseLoadHistory.cancel',
 	),
 	'experiments.pulseMetricResult.get': statsigSchemaEntry(
 		'experiments.pulseMetricResult.get',
@@ -1095,7 +1073,7 @@ export const statsigEndpointSchemas = {
 	'gates.alertsResolve.create': statsigSchemaEntry(
 		'gates.alertsResolve.create',
 	),
-	'gates.archive.replace': statsigSchemaEntry('gates.archive.replace'),
+	'gates.archive': statsigSchemaEntry('gates.archive'),
 	'gates.checks.get': statsigSchemaEntry('gates.checks.get'),
 	'gates.codeCleanup.create': statsigSchemaEntry('gates.codeCleanup.create'),
 	'gates.create': statsigSchemaEntry('gates.create'),
@@ -1204,9 +1182,7 @@ export const statsigEndpointSchemas = {
 	'layers.team.replace': statsigSchemaEntry('layers.team.replace'),
 	'layers.update': statsigSchemaEntry('layers.update'),
 	'logs.list': statsigSchemaEntry('logs.list'),
-	'metrics.cancelArchive.replace': statsigSchemaEntry(
-		'metrics.cancelArchive.replace',
-	),
+	'metrics.cancelArchive': statsigSchemaEntry('metrics.cancelArchive'),
 	'metrics.create': statsigSchemaEntry('metrics.create'),
 	'metrics.delete': statsigSchemaEntry('metrics.delete'),
 	'metrics.experiments.list': statsigSchemaEntry('metrics.experiments.list'),
@@ -1232,9 +1208,7 @@ export const statsigEndpointSchemas = {
 	),
 	'metrics.reload.create': statsigSchemaEntry('metrics.reload.create'),
 	'metrics.replace': statsigSchemaEntry('metrics.replace'),
-	'metrics.scheduleArchive.replace': statsigSchemaEntry(
-		'metrics.scheduleArchive.replace',
-	),
+	'metrics.scheduleArchive': statsigSchemaEntry('metrics.scheduleArchive'),
 	'metrics.sql.get': statsigSchemaEntry('metrics.sql.get'),
 	'metrics.unarchive.replace': statsigSchemaEntry('metrics.unarchive.replace'),
 	'metrics.values.list': statsigSchemaEntry('metrics.values.list'),
@@ -1315,7 +1289,7 @@ export const statsigEndpointSchemas = {
 	'roles.list': statsigSchemaEntry('roles.list'),
 	'roles.update': statsigSchemaEntry('roles.update'),
 	'segments.addIds.update': statsigSchemaEntry('segments.addIds.update'),
-	'segments.archive.replace': statsigSchemaEntry('segments.archive.replace'),
+	'segments.archive': statsigSchemaEntry('segments.archive'),
 	'segments.conditional.create': statsigSchemaEntry(
 		'segments.conditional.create',
 	),
@@ -1368,7 +1342,7 @@ export const statsigEndpointSchemas = {
 	'users.create': statsigSchemaEntry('users.create'),
 	'users.get': statsigSchemaEntry('users.get'),
 	'users.id.get': statsigSchemaEntry('users.id.get'),
-	'users.invite.create': statsigSchemaEntry('users.invite.create'),
+	'users.invite': statsigSchemaEntry('users.invite'),
 	'users.list': statsigSchemaEntry('users.list'),
 	'users.teams.create': statsigSchemaEntry('users.teams.create'),
 	'users.teams.delete': statsigSchemaEntry('users.teams.delete'),
@@ -1575,7 +1549,7 @@ export const statsigEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Read Dashboard Widget Results.',
 	},
-	'dynamicConfigs.archive.replace': {
+	'dynamicConfigs.archive': {
 		riskLevel: 'write',
 		description: 'Archive Dynamic Config.',
 	},
@@ -1800,7 +1774,7 @@ export const statsigEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve All-Variant Pulse Results.',
 	},
-	'experiments.archive.replace': {
+	'experiments.archive': {
 		riskLevel: 'write',
 		description:
 			'Archive Experiment (PUT /console/v1/experiments/{id}/archive).',
@@ -1826,7 +1800,7 @@ export const statsigEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Assignment Sources.',
 	},
-	'experiments.cancelScheduledStop.create': {
+	'experiments.cancelScheduledStop': {
 		riskLevel: 'write',
 		description: 'Cancel Scheduled Experiment Stop.',
 	},
@@ -1959,7 +1933,7 @@ export const statsigEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Pulse Load History (Warehouse Native).',
 	},
-	'experiments.pulseLoadHistoryCancel.create': {
+	'experiments.pulseLoadHistory.cancel': {
 		riskLevel: 'write',
 		description: 'Cancel Pulse Load (Warehouse Native).',
 	},
@@ -2077,7 +2051,7 @@ export const statsigEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Resolve Metric Rollout Alert.',
 	},
-	'gates.archive.replace': {
+	'gates.archive': {
 		riskLevel: 'write',
 		description: 'Archive Gate (PUT /console/v1/gates/{id}/archive).',
 	},
@@ -2439,7 +2413,7 @@ export const statsigEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List recent events for the Logs Explorer.',
 	},
-	'metrics.cancelArchive.replace': {
+	'metrics.cancelArchive': {
 		riskLevel: 'write',
 		description: 'Cancel archive a metric.',
 	},
@@ -2507,7 +2481,7 @@ export const statsigEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update a metric (POST /console/v1/metrics/{id}).',
 	},
-	'metrics.scheduleArchive.replace': {
+	'metrics.scheduleArchive': {
 		riskLevel: 'write',
 		description: 'Schedule a metric archive.',
 	},
@@ -2717,7 +2691,7 @@ export const statsigEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Add IDs to User Store ID List.',
 	},
-	'segments.archive.replace': {
+	'segments.archive': {
 		riskLevel: 'write',
 		description: 'Archive Segment (PUT /console/v1/segments/{id}/archive).',
 	},
@@ -2896,7 +2870,7 @@ export const statsigEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get user by ID (GET /console/v1/users/id/{id}).',
 	},
-	'users.invite.create': {
+	'users.invite': {
 		riskLevel: 'destructive',
 		description: 'Invite users (POST /console/v1/users/invite).',
 	},

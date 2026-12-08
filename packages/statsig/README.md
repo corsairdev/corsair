@@ -59,7 +59,7 @@ pnpm add @corsair-dev/statsig
 | `dashboards.widgets.replace` | `statsig.api.dashboards.widgets.replace` | `destructive` | Replace Widgets on Dashboard. |
 | `dashboards.widgets.update` | `statsig.api.dashboards.widgets.update` | `write` | Update Dashboard Widget. |
 | `dashboards.widgetsResults.get` | `statsig.api.dashboards.widgetsResults.get` | `read` | Read Dashboard Widget Results. |
-| `dynamicConfigs.archive.replace` | `statsig.api.dynamicConfigs.archive.replace` | `write` | Archive Dynamic Config. |
+| `dynamicConfigs.archive` | `statsig.api.dynamicConfigs.archive` | `write` | Archive Dynamic Config. |
 | `dynamicConfigs.create` | `statsig.api.dynamicConfigs.create` | `write` | Create Dynamic Config. |
 | `dynamicConfigs.delete` | `statsig.api.dynamicConfigs.delete` | `destructive` | Delete Dynamic Config. |
 | `dynamicConfigs.disable` | `statsig.api.dynamicConfigs.disable` | `write` | Disable Dynamic Config. |
@@ -113,13 +113,13 @@ pnpm add @corsair-dev/statsig
 | `experiments.alerts.get` | `statsig.api.experiments.alerts.get` | `read` | Get Experiment Guardrail Alert Statuses. |
 | `experiments.alertsResolve.create` | `statsig.api.experiments.alertsResolve.create` | `write` | Resolve Metric Rollout Alert. |
 | `experiments.allVariantPulseResults.list` | `statsig.api.experiments.allVariantPulseResults.list` | `read` | Retrieve All-Variant Pulse Results. |
-| `experiments.archive.replace` | `statsig.api.experiments.archive.replace` | `write` | Archive Experiment (PUT /console/v1/experiments/{id}/archive). |
+| `experiments.archive` | `statsig.api.experiments.archive` | `write` | Archive Experiment (PUT /console/v1/experiments/{id}/archive). |
 | `experiments.assignmentSource.create` | `statsig.api.experiments.assignmentSource.create` | `write` | Post Assignment Source. |
 | `experiments.assignmentSource.delete` | `statsig.api.experiments.assignmentSource.delete` | `destructive` | Delete Assignment Source. |
 | `experiments.assignmentSource.update` | `statsig.api.experiments.assignmentSource.update` | `write` | Patch Assignment Source. |
 | `experiments.assignmentSources.create` | `statsig.api.experiments.assignmentSources.create` | `write` | Create Assignment Source. |
 | `experiments.assignmentSources.list` | `statsig.api.experiments.assignmentSources.list` | `read` | List Assignment Sources. |
-| `experiments.cancelScheduledStop.create` | `statsig.api.experiments.cancelScheduledStop.create` | `write` | Cancel Scheduled Experiment Stop. |
+| `experiments.cancelScheduledStop` | `statsig.api.experiments.cancelScheduledStop` | `write` | Cancel Scheduled Experiment Stop. |
 | `experiments.codeCleanup.create` | `statsig.api.experiments.codeCleanup.create` | `write` | Start Experiment Code Cleanup. |
 | `experiments.context.get` | `statsig.api.experiments.context.get` | `read` | Get Experiment Context. |
 | `experiments.create` | `statsig.api.experiments.create` | `write` | Create Experiment (POST /console/v1/experiments). |
@@ -149,9 +149,9 @@ pnpm add @corsair-dev/statsig
 | `experiments.overrides.update` | `statsig.api.experiments.overrides.update` | `write` | Partially Update Experiment Overrides. |
 | `experiments.overridesConditional.delete` | `statsig.api.experiments.overridesConditional.delete` | `destructive` | Delete a Single Experiment Override. |
 | `experiments.overridesUserID.delete` | `statsig.api.experiments.overridesUserID.delete` | `destructive` | Delete a Single Experiment User ID Override. |
+| `experiments.pulseLoadHistory.cancel` | `statsig.api.experiments.pulseLoadHistory.cancel` | `write` | Cancel Pulse Load (Warehouse Native). |
 | `experiments.pulseLoadHistory.get` | `statsig.api.experiments.pulseLoadHistory.get` | `read` | Get Pulse Load History Details (Warehouse Native). |
 | `experiments.pulseLoadHistory.list` | `statsig.api.experiments.pulseLoadHistory.list` | `read` | Pulse Load History (Warehouse Native). |
-| `experiments.pulseLoadHistoryCancel.create` | `statsig.api.experiments.pulseLoadHistoryCancel.create` | `write` | Cancel Pulse Load (Warehouse Native). |
 | `experiments.pulseMetricResult.get` | `statsig.api.experiments.pulseMetricResult.get` | `read` | Retrieve Pulse Metric Result. |
 | `experiments.pulseResults.get` | `statsig.api.experiments.pulseResults.get` | `read` | Retrieve Pulse Results (Beta). |
 | `experiments.qualifyingEvents.create` | `statsig.api.experiments.qualifyingEvents.create` | `write` | Create Qualifying Event. |
@@ -180,7 +180,7 @@ pnpm add @corsair-dev/statsig
 | `exports.getStatus` | `statsig.api.exports.getStatus` | `read` | List warehouse export status. |
 | `exposureCount.list` | `statsig.api.exposureCount.list` | `read` | Read Exposure Event Count. |
 | `gates.alertsResolve.create` | `statsig.api.gates.alertsResolve.create` | `write` | Resolve Metric Rollout Alert. |
-| `gates.archive.replace` | `statsig.api.gates.archive.replace` | `write` | Archive Gate (PUT /console/v1/gates/{id}/archive). |
+| `gates.archive` | `statsig.api.gates.archive` | `write` | Archive Gate (PUT /console/v1/gates/{id}/archive). |
 | `gates.checks.get` | `statsig.api.gates.checks.get` | `read` | Read Gate Checks (GET /console/v1/gates/{id}/checks). |
 | `gates.codeCleanup.create` | `statsig.api.gates.codeCleanup.create` | `write` | Start Gate Code Cleanup. |
 | `gates.create` | `statsig.api.gates.create` | `write` | Create Gate (POST /console/v1/gates). |
@@ -265,7 +265,7 @@ pnpm add @corsair-dev/statsig
 | `layers.team.replace` | `statsig.api.layers.team.replace` | `write` | Update Layer Team (PUT /console/v1/layers/{id}/team). |
 | `layers.update` | `statsig.api.layers.update` | `write` | Partially update a layer. |
 | `logs.list` | `statsig.api.logs.list` | `read` | List recent events for the Logs Explorer. |
-| `metrics.cancelArchive.replace` | `statsig.api.metrics.cancelArchive.replace` | `write` | Cancel archive a metric. |
+| `metrics.cancelArchive` | `statsig.api.metrics.cancelArchive` | `write` | Cancel archive a metric. |
 | `metrics.create` | `statsig.api.metrics.create` | `write` | Create Metric (POST /console/v1/metrics). |
 | `metrics.delete` | `statsig.api.metrics.delete` | `destructive` | Delete a metric (DELETE /console/v1/metrics/{id}). |
 | `metrics.experiments.list` | `statsig.api.metrics.experiments.list` | `read` | Lineage: List experiments related to Metric. |
@@ -281,7 +281,7 @@ pnpm add @corsair-dev/statsig
 | `metrics.metricSourceMetrics.list` | `statsig.api.metrics.metricSourceMetrics.list` | `read` | Read Metric Source Metrics. |
 | `metrics.reload.create` | `statsig.api.metrics.reload.create` | `write` | Reload metric data (POST /console/v1/metrics/{id}/reload). |
 | `metrics.replace` | `statsig.api.metrics.replace` | `write` | Update a metric (POST /console/v1/metrics/{id}). |
-| `metrics.scheduleArchive.replace` | `statsig.api.metrics.scheduleArchive.replace` | `write` | Schedule a metric archive. |
+| `metrics.scheduleArchive` | `statsig.api.metrics.scheduleArchive` | `write` | Schedule a metric archive. |
 | `metrics.sql.get` | `statsig.api.metrics.sql.get` | `read` | Get SQL for a metric. |
 | `metrics.unarchive.replace` | `statsig.api.metrics.unarchive.replace` | `write` | Unarchive a metric (PUT /console/v1/metrics/{id}/unarchive). |
 | `metrics.values.list` | `statsig.api.metrics.values.list` | `read` | List All Metric Values. |
@@ -332,7 +332,7 @@ pnpm add @corsair-dev/statsig
 | `roles.list` | `statsig.api.roles.list` | `read` | List Roles (GET /console/v1/roles). |
 | `roles.update` | `statsig.api.roles.update` | `write` | Update Role (PATCH /console/v1/roles/{id}). |
 | `segments.addIds.update` | `statsig.api.segments.addIds.update` | `write` | Add IDs to User Store ID List. |
-| `segments.archive.replace` | `statsig.api.segments.archive.replace` | `write` | Archive Segment (PUT /console/v1/segments/{id}/archive). |
+| `segments.archive` | `statsig.api.segments.archive` | `write` | Archive Segment (PUT /console/v1/segments/{id}/archive). |
 | `segments.conditional.create` | `statsig.api.segments.conditional.create` | `write` | Update Segment Rules. |
 | `segments.create` | `statsig.api.segments.create` | `write` | Create Segment (POST /console/v1/segments). |
 | `segments.delete` | `statsig.api.segments.delete` | `destructive` | Delete Segment (DELETE /console/v1/segments/{id}). |
@@ -375,7 +375,7 @@ pnpm add @corsair-dev/statsig
 | `users.create` | `statsig.api.users.create` | `write` | Update user (POST /console/v1/users/{email}). |
 | `users.get` | `statsig.api.users.get` | `read` | Get user by email (GET /console/v1/users/{email}). |
 | `users.id.get` | `statsig.api.users.id.get` | `read` | Get user by ID (GET /console/v1/users/id/{id}). |
-| `users.invite.create` | `statsig.api.users.invite.create` | `destructive` | Invite users (POST /console/v1/users/invite). |
+| `users.invite` | `statsig.api.users.invite` | `destructive` | Invite users (POST /console/v1/users/invite). |
 | `users.list` | `statsig.api.users.list` | `read` | List Users (GET /console/v1/users). |
 | `users.teams.create` | `statsig.api.users.teams.create` | `write` | Create Team (POST /console/v1/users/teams). |
 | `users.teams.delete` | `statsig.api.users.teams.delete` | `destructive` | Delete Team (DELETE /console/v1/users/teams/{id}). |
