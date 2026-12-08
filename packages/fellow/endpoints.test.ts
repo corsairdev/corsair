@@ -394,6 +394,46 @@ describe('errors', () => {
 		});
 	});
 
+	it('redacts an address next to punctuation or after a key= prefix, and keeps the punctuation', () => {
+		const error = new ApiError(
+			{ method: 'GET', url: '/forms' },
+			{
+				url: `${FELLOW_API_BASE}/forms`,
+				ok: false,
+				status: 403,
+				statusText: 'Forbidden',
+				body: {
+					detail:
+						'email=sam.k@acme.test! (ops@acme.test). Not x@y or z@@, but a@b.test.',
+				},
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, FELLOW_API_BASE);
+		expect(clean.message).toContain(
+			'email=[email]! ([email]). Not x@y or z@@, but [email].',
+		);
+		expect(JSON.stringify(clean.body)).not.toContain('acme.test');
+	});
+
+	it('scans long text with many @ signs in one pass', () => {
+		const noise = `${'a'.repeat(50_000)}${'@'.repeat(50_000)}${'b.'.repeat(50_000)}`;
+		const error = new ApiError(
+			{ method: 'GET', url: '/forms' },
+			{
+				url: `${FELLOW_API_BASE}/forms`,
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: { detail: `${noise} sam@acme.test` },
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, FELLOW_API_BASE);
+		expect(JSON.stringify(clean.body)).toContain('[email]');
+		expect(JSON.stringify(clean.body)).not.toContain('sam@acme.test');
+	});
+
 	it('masks thousands of keys that hold a sent value without rescanning the body', () => {
 		const fields: Record<string, number> = {};
 		for (let i = 0; i < 20_000; i += 1) fields[`k${i}-${KEY}`] = i;
