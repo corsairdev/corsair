@@ -270,3 +270,25 @@ it('recognizes the documented v4 expired-key body as an auth error', async () =>
 		'X-ElasticEmail-ApiKey',
 	);
 });
+
+it('keeps provider codes and redacts the impersonation header echoed in an error', async () => {
+	const email = 'account@northwind.test';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			reply(403, {
+				code: 'account_access_denied',
+				detail: `No access to ${email}`,
+			}),
+		);
+	const error = await createElasticEmailOperation('domains.list')(ctx, {
+		impersonateAs: email,
+	}).catch((value: unknown) => value);
+	expect(error).toMatchObject({
+		status: 403,
+		message:
+			'Elastic Email 403 [account_access_denied]: No access to [REDACTED]',
+		body: { code: 'account_access_denied', detail: 'No access to [REDACTED]' },
+	});
+	expect(JSON.stringify(error)).not.toContain(email);
+});

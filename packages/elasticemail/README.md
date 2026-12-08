@@ -27,7 +27,7 @@ pnpm add @corsair-dev/elasticemail
 | `campaigns.delete` | `elasticemail.api.campaigns.delete` | `destructive` | Delete the specific campaign.  This does not cancel in progress email, see Cancel In Progress. Required Access Level: ModifyCampaigns. |
 | `campaigns.get` | `elasticemail.api.campaigns.get` | `read` | Returns the specified campaign details. Required Access Level: ViewCampaigns. |
 | `campaigns.list` | `elasticemail.api.campaigns.list` | `read` | Returns a list all of your campaigns. Limited to 1000 results. Required Access Level: ViewCampaigns. |
-| `campaigns.pause` | `elasticemail.api.campaigns.pause` | `write` | Pauses the specific campaign, cancelling emails that are waiting to be sent. Required Access Level: ModifyCampaigns. |
+| `campaigns.pause` | `elasticemail.api.campaigns.pause` | `destructive` | Pauses the specific campaign, cancelling emails that are waiting to be sent. Required Access Level: ModifyCampaigns. |
 | `campaigns.update` | `elasticemail.api.campaigns.update` | `destructive` | Updates a previously added campaign.  Only Active and Paused campaigns can be updated. Required Access Level: ModifyCampaigns. |
 | `complaints.addMany` | `elasticemail.api.complaints.addMany` | `write` | Suppresses up to 1,000 recipients who reported email as spam or abuse. Required Access Level: ModifyContacts, ModifySuppressions. |
 | `complaints.import` | `elasticemail.api.complaints.import` | `write` | Imports a file of recipients who reported email as spam or abuse. Send the file as the raw request body. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts, ModifySuppressions. |
@@ -102,10 +102,10 @@ pnpm add @corsair-dev/elasticemail
 | `subAccounts.create` | `elasticemail.api.subAccounts.create` | `destructive` | Add a new SubAccount to your Account. To receive an access token for this SubAccount, make a POST security/apikeys request using the 'subaccount' parameter. |
 | `subAccounts.delete` | `elasticemail.api.subAccounts.delete` | `destructive` | Deletes specified SubAccount. An email will be sent to confirm this change. Required Access Level: ModifySubAccounts. |
 | `subAccounts.get` | `elasticemail.api.subAccounts.get` | `read` | Returns details for the specified SubAccount. Required Access Level: ViewSubAccounts. |
-| `subAccounts.getApiKey` | `elasticemail.api.subAccounts.getApiKey` | `read` | Returns API key token for the specified SubAccount. |
+| `subAccounts.getApiKey` | `elasticemail.api.subAccounts.getApiKey` | `destructive` | Returns API key token for the specified SubAccount. |
 | `subAccounts.list` | `elasticemail.api.subAccounts.list` | `read` | Returns a list of all your SubAccounts. Required Access Level: ViewSubAccounts. |
 | `subAccounts.updateCredits` | `elasticemail.api.subAccounts.updateCredits` | `destructive` | Update email credits of a subaccount by the given amount. Required Access Level: ModifySubAccounts. |
-| `subAccounts.updateEmailSettings` | `elasticemail.api.subAccounts.updateEmailSettings` | `write` | Update SubAccount email settings. Required Access Level: ModifySubAccounts. |
+| `subAccounts.updateEmailSettings` | `elasticemail.api.subAccounts.updateEmailSettings` | `destructive` | Update SubAccount email settings. Required Access Level: ModifySubAccounts. |
 | `suppressions.addMany` | `elasticemail.api.suppressions.addMany` | `write` | Suppresses up to 1,000 recipients for one specified reason. Required Access Level: ModifyContacts, ModifySuppressions. |
 | `suppressions.delete` | `elasticemail.api.suppressions.delete` | `destructive` | Removes one suppressed recipient after the caller confirms a person has approved removal for its particular reason. Required Access Level: ModifyContacts, ModifySuppressions. |
 | `suppressions.get` | `elasticemail.api.suppressions.get` | `read` | Returns why one recipient is suppressed and whether a person may decide to remove it. Required Access Level: ViewContacts, ViewSuppressions. |

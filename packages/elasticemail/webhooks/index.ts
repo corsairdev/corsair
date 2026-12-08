@@ -118,7 +118,9 @@ export function verifyElasticEmailSignature(
 async function verified(ctx: ElasticEmailContext, request: WebhookRequest) {
 	if (request.hubVerified === true) return true;
 	const target =
-		ctx.options.webhookRequestTarget ??
+		(ctx.tenantId === 'default'
+			? ctx.options.webhookRequestTarget
+			: undefined) ??
 		(await tryGetStoredKey(() => ctx.keys.get_webhook_request_target()));
 	return Boolean(
 		target &&
@@ -134,7 +136,15 @@ async function verified(ctx: ElasticEmailContext, request: WebhookRequest) {
 }
 
 function schemaFor<T extends Status>(status: T) {
-	return fields.extend({ status: z.literal(status) });
+	return z.object({
+		status: z.literal(status),
+		transaction: fields.shape.transaction,
+		messageid: fields.shape.messageid,
+		date: fields.shape.date,
+		channel: fields.shape.channel,
+		category: fields.shape.category,
+		country: fields.shape.country,
+	});
 }
 type Event<T extends Status> = z.output<ReturnType<typeof schemaFor<T>>>;
 
@@ -143,7 +153,6 @@ function eventFor<T extends Status>(
 ): CorsairWebhook<ElasticEmailContext, unknown, Event<T>> {
 	return {
 		match: (request) =>
-			matchElasticEmailWebhook(request) &&
 			!isRegistration(request.body) &&
 			fields.safeParse(decode(request.body)).data?.status === status,
 		handler: async (ctx, request) => {
@@ -154,7 +163,9 @@ function eventFor<T extends Status>(
 					error: 'Invalid Elastic Email signature',
 				};
 			}
-			const parsed = schemaFor(status).safeParse(decode(request.rawBody));
+			const parsed = schemaFor(status).safeParse(
+				decode(request.rawBody ?? request.payload),
+			);
 			if (!parsed.success || isRegistration(parsed.data)) {
 				return {
 					success: false,
@@ -168,8 +179,7 @@ function eventFor<T extends Status>(
 }
 
 const testDelivery: CorsairWebhook<ElasticEmailContext, unknown, undefined> = {
-	match: (request) =>
-		matchElasticEmailWebhook(request) && isRegistration(request.body),
+	match: (request) => isRegistration(request.body),
 	handler: async (ctx, request) => {
 		if (!(await verified(ctx, request))) {
 			return {
@@ -178,7 +188,7 @@ const testDelivery: CorsairWebhook<ElasticEmailContext, unknown, undefined> = {
 				error: 'Invalid Elastic Email signature',
 			};
 		}
-		if (!isRegistration(request.rawBody)) {
+		if (!isRegistration(request.rawBody ?? request.payload)) {
 			return {
 				success: false,
 				statusCode: 400,

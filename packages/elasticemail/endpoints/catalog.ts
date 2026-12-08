@@ -423,7 +423,7 @@ export const elasticemailEndpointMeta = {
 			'Returns a list all of your campaigns. Limited to 1000 results. Required Access Level: ViewCampaigns.',
 	},
 	'campaigns.pause': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Pauses the specific campaign, cancelling emails that are waiting to be sent. Required Access Level: ModifyCampaigns.',
 	},
@@ -803,7 +803,7 @@ export const elasticemailEndpointMeta = {
 			'Returns details for the specified SubAccount. Required Access Level: ViewSubAccounts.',
 	},
 	'subAccounts.getApiKey': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Returns API key token for the specified SubAccount.',
 	},
 	'subAccounts.list': {
@@ -817,7 +817,7 @@ export const elasticemailEndpointMeta = {
 			'Update email credits of a subaccount by the given amount. Required Access Level: ModifySubAccounts.',
 	},
 	'subAccounts.updateEmailSettings': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update SubAccount email settings. Required Access Level: ModifySubAccounts.',
 	},

@@ -11,6 +11,7 @@ const secret = 'whsec_test';
 const target = '/hooks/elastic?v=2';
 const context = {
 	key: secret,
+	tenantId: 'default',
 	options: { webhookRequestTarget: target },
 } as ElasticEmailContext;
 
@@ -92,7 +93,7 @@ it.each([
 	['bounced', 'Error'],
 	['abuseReported', 'AbuseReport'],
 	['unsubscribed', 'Unsubscribed'],
-] as const)('verifies and preserves the %s payload', async (name, status) => {
+] as const)('verifies %s and excludes recipient data', async (name, status) => {
 	const body = {
 		transaction: 'd4f5',
 		to: 'jane@example.com',
@@ -115,7 +116,14 @@ it.each([
 	await expect(handler.handler(context, request)).resolves.toEqual({
 		success: true,
 		statusCode: 200,
-		data: body,
+		data: {
+			transaction: body.transaction,
+			date: body.date,
+			status,
+			channel: body.channel,
+			category: body.category,
+			messageid: body.messageid,
+		},
 	});
 	await expect(
 		handler.handler(context, { ...request, rawBody: '{}' }),
@@ -137,6 +145,25 @@ it('authenticates the setup probe and acknowledges it without delivering an even
 	const handler = elasticemailWebhooksNested.registration.testDelivery;
 	expect(handler.match(request)).toBe(true);
 	await expect(handler.handler(context, request)).resolves.toEqual({
+		success: true,
+		statusCode: 200,
+	});
+	await expect(
+		handler.handler({ key: undefined } as unknown as ElasticEmailContext, {
+			...request,
+			rawBody: undefined,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, statusCode: 200 });
+	const namedTenant = {
+		...context,
+		tenantId: 'campaigns',
+		keys: {
+			get_webhook_request_target: async () => target,
+		},
+	} as ElasticEmailContext;
+	await expect(handler.handler(namedTenant, request)).resolves.toEqual({
 		success: true,
 		statusCode: 200,
 	});
