@@ -45,6 +45,7 @@ export type InfluxdbCallContext = {
 	key: string;
 	options: InfluxdbAuthOptions;
 	tenantId?: string;
+	resolvedInfluxdbBase?: string;
 	keys?: InfluxdbStoredKeys;
 };
 
@@ -159,7 +160,14 @@ export async function makeInfluxdbRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('influxdb', 'api_key');
 	}
-	const target = await resolveInfluxdbTarget(ctx, options.host);
+	const target = ctx.resolvedInfluxdbBase
+		? {
+				base: ctx.resolvedInfluxdbBase,
+				headers: { Authorization: `Token ${ctx.key}` },
+				query: {},
+				secrets: [],
+			}
+		: await resolveInfluxdbTarget(ctx, options.host);
 	const base = target.base;
 	const config = configFor(
 		base,

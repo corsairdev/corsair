@@ -131,3 +131,23 @@ describe('error handlers', () => {
 		}
 	});
 });
+
+it('rejects a stored InfluxDB instance change during token resolution', async () => {
+	const plugin = influxdb();
+	const getInstance = jest
+		.fn()
+		.mockResolvedValueOnce('https://us-west-2-1.aws.cloud2.influxdata.com')
+		.mockResolvedValueOnce('https://us-east-1-1.aws.cloud2.influxdata.com');
+	const getApiKey = jest.fn().mockResolvedValue('mock-stored-influx-token');
+	await expect(
+		keyBuilderOf(plugin)(
+			{
+				tenantId: 'warehouse',
+				keys: { get_instance_url: getInstance, get_api_key: getApiKey },
+			},
+			'endpoint',
+		),
+	).rejects.toThrow(/instance changed during credential resolution/);
+	expect(getInstance).toHaveBeenCalledTimes(2);
+	expect(getApiKey).toHaveBeenCalledTimes(1);
+});

@@ -167,25 +167,31 @@ export function influxdb<const T extends InfluxdbPluginOptions>(
 						'api_key',
 						'Set instanceUrl with the configured InfluxDB token',
 					);
-				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
-				await resolveInfluxdbTarget({
+				const { base } = await resolveInfluxdbTarget({
 					key: tenantOptions.key,
 					options: tenantOptions,
 				});
+				(ctx as Record<string, unknown>).resolvedInfluxdbBase = base;
 				return tenantOptions.key;
 			}
 
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
+			const readOrigin = () =>
+				resolveInfluxdbTarget({ key: '', options: {}, keys: ctx.keys });
+			const before = await readOrigin();
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('influxdb', 'api_key');
-			// A stored key belongs to the stored site: a site option pointing
-			// elsewhere would hand it to another host, so that needs its own key.
-			await checkInfluxdbStoredPairing(tenantOptions, ctx.keys);
-			await resolveInfluxdbTarget({
-				key: storedKey,
-				options: tenantOptions,
-				keys: ctx.keys,
+			const after = await readOrigin();
+			if (before.base !== after.base) {
+				throw new AuthMissingError(
+					'influxdb',
+					'api_key',
+					'The stored InfluxDB instance changed during credential resolution',
+				);
+			}
+			await checkInfluxdbStoredPairing(tenantOptions, {
+				get_instance_url: async () => before.base,
 			});
+			(ctx as Record<string, unknown>).resolvedInfluxdbBase = before.base;
 			return storedKey;
 		},
 	} satisfies InternalInfluxdbPlugin;

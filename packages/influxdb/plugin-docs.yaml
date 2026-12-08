@@ -216,7 +216,7 @@ apiExamples:
   organizations.update:
     args: {"orgID": "1a2b3c4d5e6f7a8b"}
   points.deleteMany:
-    args: {"start": "2022-01-01T00:00:00Z", "stop": "2022-01-02T00:00:00Z"}
+    args: {"org": "demo-org", "bucket": "get-started", "start": "2022-01-01T00:00:00Z", "stop": "2022-01-02T00:00:00Z", "predicate": "_measurement=\"home\""}
   points.write:
     args: {"org": "demo-org", "bucket": "get-started", "precision": "s", "lineProtocol": "home,room=Kitchen temp=21.0 1641024000"}
   profile.get:
@@ -232,7 +232,7 @@ apiExamples:
   query.suggestions.list:
     args: {}
   remotes.create:
-    args: {"name": "get-started", "orgID": "1a2b3c4d5e6f7a8b", "remoteURL": "https://us-west-2-1.aws.cloud2.influxdata.com", "remoteAPIToken": "INFLUXDB_REMOTE_API_TOKEN", "allowInsecureTLS": true}
+    args: {"name": "get-started", "orgID": "1a2b3c4d5e6f7a8b", "remoteURL": "https://us-west-2-1.aws.cloud2.influxdata.com", "remoteAPIToken": "INFLUXDB_REMOTE_API_TOKEN", "allowInsecureTLS": false}
   remotes.delete:
     args: {"remoteID": "09cfb87051cbe000"}
   remotes.get:
@@ -342,7 +342,7 @@ apiExamples:
   stacks.update:
     args: {"stack_id": "09cfb87051cbe000"}
   tasks.create:
-    args: {"flux": "from(bucket: \"get-started\") |> range(start: -1h)"}
+    args: {"org": "demo-org", "flux": "option task = {name: \"Hourly temperature\", every: 1h}\nfrom(bucket: \"get-started\") |> range(start: -task.every)"}
   tasks.delete:
     args: {"taskID": "09cfb87051cbe000"}
   tasks.get:

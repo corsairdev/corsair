@@ -13599,7 +13599,13 @@ Delete data in the connected InfluxDB instance.
 **Risk:** `destructive`
 
 ```ts
-await corsair.influxdb.api.points.deleteMany({ start: '2022-01-01T00:00:00Z', stop: '2022-01-02T00:00:00Z' });
+await corsair.influxdb.api.points.deleteMany({
+	org: 'demo-org',
+	bucket: 'get-started',
+	start: '2022-01-01T00:00:00Z',
+	stop: '2022-01-02T00:00:00Z',
+	predicate: '_measurement="home"',
+});
 ```
 
 **Input**
@@ -14020,7 +14026,7 @@ await corsair.influxdb.api.remotes.create({
 	orgID: '1a2b3c4d5e6f7a8b',
 	remoteURL: 'https://us-west-2-1.aws.cloud2.influxdata.com',
 	remoteAPIToken: 'INFLUXDB_REMOTE_API_TOKEN',
-	allowInsecureTLS: true,
+	allowInsecureTLS: false,
 });
 ```
 
@@ -16893,7 +16899,7 @@ Create a task in the connected InfluxDB instance.
 **Risk:** `destructive`
 
 ```ts
-await corsair.influxdb.api.tasks.create({ flux: 'from(bucket: "get-started") |> range(start: -1h)' });
+await corsair.influxdb.api.tasks.create({ org: 'demo-org', flux: 'option task = {name: "Hourly temperature", every: 1h}\nfrom(bucket: "get-started") |> range(start: -task.every)' });
 ```
 
 **Input**
