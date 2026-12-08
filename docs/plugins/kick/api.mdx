@@ -1,0 +1,1286 @@
+---
+title: "Kick API reference"
+sidebarTitle: "API"
+description: "API reference for the Kick plugin in Corsair: every `kick.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Ads
+
+### enroll
+
+`ads.enroll`
+
+Enroll the broadcaster in Kick ads.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.ads.enroll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### getBreakStatus
+
+`ads.getBreakStatus`
+
+Get Ad Break Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.ads.getBreakStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  ad_breaks?: {
+    ad_break_id?: string | null,
+    break_duration_seconds?: number | null,
+    created_at?: string | null,
+    id?: string | null,
+    source?: string | null,
+    status?: string | null
+  }[] | null,
+  ads_blocked?: boolean | null,
+  auto_ads_active?: boolean | null,
+  limits?: {
+    max?: number | null,
+    period_seconds?: number | null
+  } | null,
+  opted_in?: boolean | null,
+  remaining_ad_breaks?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### startBreak
+
+`ads.startBreak`
+
+Start an ad break on the signed-in channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.ads.startBreak({ id: '123e4567-e89b-12d3-a456-426614174000', break_duration_seconds: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `break_duration_seconds` | `number` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  ad_break_id?: string | null,
+  id?: string | null,
+  remaining_ad_breaks?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Bans
+
+### create
+
+`bans.create`
+
+Post Moderation Bans.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.bans.create({ broadcaster_user_id: 114, user_id: 114 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_user_id` | `number` | Yes | — |
+| `duration` | `number` | No | To ban a user, don't include this field. To put a user in a timeout, include the timeout period in minutes. |
+| `reason` | `string` | No | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`bans.delete`
+
+Delete Moderation Bans.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.bans.delete({ broadcaster_user_id: 114, user_id: 114 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_user_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Categories
+
+### list
+
+`categories.list`
+
+Find Kick categories by name, tags or IDs, and follow the returned cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.categories.list({
+	limit: 20,
+	name: ['Just Chatting'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor |
+| `limit` | `number` | No | Limit |
+| `name` | `string[]` | No | Category names |
+| `tag` | `string[]` | No | Category tags |
+| `id` | `number[]` | No | Category IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  tags?: string[] | null,
+  thumbnail?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Channels
+
+### list
+
+`channels.list`
+
+Find Kick channels by slug or broadcaster ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.channels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_user_id` | `number[]` | No | Broadcaster User IDs (cannot be used with slug) |
+| `slug` | `string[]` | No | Channel slugs (cannot be used with broadcaster_user_id) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  active_gifted_subscribers_count?: number | null,
+  active_subscribers_count?: number | null,
+  banner_picture?: string | null,
+  broadcaster_user_id?: number | null,
+  canceled_subscribers_count?: number | null,
+  category?: {
+    id?: number | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null,
+  channel_description?: string | null,
+  slug?: string | null,
+  stream?: {
+    custom_tags?: string[] | null,
+    is_live?: boolean | null,
+    is_mature?: boolean | null,
+    key?: string | null,
+    language?: string | null,
+    start_time?: string | null,
+    thumbnail?: string | null,
+    url?: string | null,
+    viewer_count?: number | null
+  } | null,
+  stream_title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`channels.update`
+
+Update the signed-in channel metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.kick.api.channels.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number` | No | — |
+| `custom_tags` | `string[]` | No | — |
+| `stream_title` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kick accepted the call; it answered with no body. |
+
+
+
+---
+
+## Chat
+
+### delete
+
+`chat.delete`
+
+Delete Chat Message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.chat.delete({ message_id: '01JBPWBS1CM7DQ1F1T4G6T37SF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | Message ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kick accepted the call; it answered with no body. |
+
+
+
+---
+
+### send
+
+`chat.send`
+
+Send a message to a Kick channel chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.chat.send({ content: 'Hello from the channel!', type: 'user', broadcaster_user_id: 114 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_user_id` | `number` | No | — |
+| `content` | `string` | Yes | — |
+| `reply_to_message_id` | `string` | No | — |
+| `type` | `user \| bot` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  is_sent?: boolean | null,
+  message_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Kicks
+
+### listLeaderboard
+
+`kicks.listLeaderboard`
+
+Get KICKs Leaderboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.kicks.listLeaderboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `number` | No | The number of entries from the top of the leaderboard to return. For example, 10 will fetch the top 10 entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  lifetime?: {
+    gifted_amount?: number | null,
+    rank?: number | null,
+    user_id?: number | null,
+    username?: string | null
+  }[] | null,
+  month?: {
+    gifted_amount?: number | null,
+    rank?: number | null,
+    user_id?: number | null,
+    username?: string | null
+  }[] | null,
+  week?: {
+    gifted_amount?: number | null,
+    rank?: number | null,
+    user_id?: number | null,
+    username?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Livestreams
+
+### getStats
+
+`livestreams.getStats`
+
+Get Livestreams Stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.livestreams.getStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  total_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`livestreams.list`
+
+List Kick livestreams by category or language, with cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.livestreams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number[]` | No | Filter for livestreams in a specific category. A maximum of 25 category IDs can be provided. |
+| `language_code` | `string[]` | No | Filter for livestreams in a specific language. Language code must be a valid BCP 47 language tag. A maximum of 25 languages can be provided. |
+| `limit` | `number` | No | Limit the number of results per page |
+| `cursor` | `string` | No | Pagination cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  broadcaster_user?: {
+    id?: number | null,
+    profile_picture?: string | null,
+    username?: string | null
+  } | null,
+  category?: {
+    id?: number | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null,
+  channel?: {
+    slug?: string | null
+  } | null,
+  has_mature_content?: boolean | null,
+  id?: string | null,
+  language_code?: string | null,
+  started_at?: string | null,
+  tags?: string[] | null,
+  thumbnail?: string | null,
+  title?: string | null,
+  viewer_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Rewards
+
+### create
+
+`rewards.create`
+
+Create Channel Reward.
+
+**Risk:** `write`
+
+```ts
+await corsair.kick.api.rewards.create({ cost: 500, title: 'Hydrate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background_color` | `string` | No | — |
+| `cost` | `number` | Yes | — |
+| `description` | `string` | No | — |
+| `is_enabled` | `boolean` | No | — |
+| `is_user_input_required` | `boolean` | No | — |
+| `should_redemptions_skip_request_queue` | `boolean` | No | — |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  background_color?: string | null,
+  cost?: number | null,
+  description?: string | null,
+  id?: string | null,
+  is_enabled?: boolean | null,
+  is_paused?: boolean | null,
+  is_user_input_required?: boolean | null,
+  should_redemptions_skip_request_queue?: boolean | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`rewards.delete`
+
+Delete Channel Reward.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.rewards.delete({ id: '01JBPWBS1CM7DQ1F1T4G6T37SF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Reward ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kick accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`rewards.list`
+
+Get Channel Rewards.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.rewards.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  background_color?: string | null,
+  cost?: number | null,
+  description?: string | null,
+  id?: string | null,
+  is_enabled?: boolean | null,
+  is_paused?: boolean | null,
+  is_user_input_required?: boolean | null,
+  should_redemptions_skip_request_queue?: boolean | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### redemptions.acceptMany
+
+`rewards.redemptions.acceptMany`
+
+Accept Channel Reward Redemptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.rewards.redemptions.acceptMany({
+	ids: ['01JBPWBS1CM7DQ1F1T4G6T37SF'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of redemption IDs to accept. A maximum of 25 redemptions can be accepted per request. IDs must be unique. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  id?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### redemptions.list
+
+`rewards.redemptions.list`
+
+Get Channel Reward Redemptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.rewards.redemptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reward_id` | `string` | No | Optionally provide a reward ID to list redemptions for that specific reward. |
+| `status` | `pending \| accepted \| rejected` | No | Optionally provide a specific status to filter by. Defaults to pending. |
+| `id` | `string[]` | No | Optionally provide a list of redemption IDs to filter by. You cannot provide any other filters if you filter by redemption IDs. |
+| `cursor` | `string` | No | Optionally provide a cursor to paginate through the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  redemptions?: {
+    id?: string | null,
+    redeemed_at?: string | null,
+    redeemer?: {
+      user_id?: number | null
+    } | null,
+    status?: string | null,
+    user_input?: string | null
+  }[] | null,
+  reward?: {
+    can_manage?: boolean | null,
+    cost?: number | null,
+    description?: string | null,
+    id?: string | null,
+    is_deleted?: boolean | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### redemptions.rejectMany
+
+`rewards.redemptions.rejectMany`
+
+Reject Channel Reward Redemptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.rewards.redemptions.rejectMany({
+	ids: ['01JBPWBS1CM7DQ1F1T4G6T37SF'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of redemption IDs to reject. A maximum of 25 redemptions can be rejected per request. IDs must be unique. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  id?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`rewards.update`
+
+Update Channel Reward.
+
+**Risk:** `write`
+
+```ts
+await corsair.kick.api.rewards.update({ id: '01JBPWBS1CM7DQ1F1T4G6T37SF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Reward ID |
+| `background_color` | `string` | No | — |
+| `cost` | `number` | No | — |
+| `description` | `string` | No | — |
+| `is_enabled` | `boolean` | No | — |
+| `is_paused` | `boolean` | No | — |
+| `is_user_input_required` | `boolean` | No | — |
+| `should_redemptions_skip_request_queue` | `boolean` | No | — |
+| `title` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  background_color?: string | null,
+  cost?: number | null,
+  description?: string | null,
+  id?: string | null,
+  is_enabled?: boolean | null,
+  is_paused?: boolean | null,
+  is_user_input_required?: boolean | null,
+  should_redemptions_skip_request_queue?: boolean | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### createMany
+
+`subscriptions.createMany`
+
+Post Events Subscriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.kick.api.subscriptions.createMany({
+	method: 'webhook',
+	events: [{ name: 'chat.message.sent', version: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_user_id` | `number` | No | When using a user access token, this field will be ignored and the broadcaster user ID will be inferred from the user access token. When using an app access token, this field is required. |
+| `events` | `object[]` | Yes | — |
+| `method` | `webhook` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```ts
+{
+  name: string,
+  version: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  error?: string | null,
+  name?: string | null,
+  subscription_id?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteMany
+
+`subscriptions.deleteMany`
+
+Delete the specified event subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kick.api.subscriptions.deleteMany({
+	id: ['01JBPWBS1CM7DQ1F1T4G6T37SF'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | Yes | Event subscription IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kick accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+Get Events Subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_user_id` | `number` | No | Broadcaster User ID to filter by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  app_id?: string | null,
+  broadcaster_user_id?: number | null,
+  created_at?: string | null,
+  event?: string | null,
+  id?: string | null,
+  method?: string | null,
+  updated_at?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+Get Kick users by ID, or the signed-in user when no ID is supplied.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number[]` | No | User IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  email?: string | null,
+  name?: string | null,
+  profile_picture?: string | null,
+  user_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### livestreams.list
+
+`users.livestreams.list`
+
+Get Livestreams for Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.users.livestreams.list({
+	user_id: [114],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number[]` | Yes | Broadcaster User IDs. A maximum of 100 user IDs can be provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+any & {
+  broadcaster_user?: {
+    id?: number | null,
+    profile_picture?: string | null,
+    username?: string | null
+  } | null,
+  category?: {
+    id?: number | null,
+    name?: string | null,
+    thumbnail?: string | null
+  } | null,
+  channel?: {
+    slug?: string | null
+  } | null,
+  has_mature_content?: boolean | null,
+  id?: string | null,
+  language_code?: string | null,
+  started_at?: string | null,
+  tags?: string[] | null,
+  thumbnail?: string | null,
+  title?: string | null,
+  viewer_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhook Keys
+
+### get
+
+`webhookKeys.get`
+
+Read the current Kick webhook signature public key.
+
+**Risk:** `read`
+
+```ts
+await corsair.kick.api.webhookKeys.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  public_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

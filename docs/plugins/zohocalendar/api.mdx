@@ -1,0 +1,1301 @@
+---
+title: "Zoho Calendar API reference"
+sidebarTitle: "API"
+description: "API reference for Zoho Calendar: every `zohocalendar.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Activity
+
+### list
+
+`activity.list`
+
+List organization activity logs as a Calendar administrator.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.activity.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `startTime` | `number` | No | — |
+| `endTime` | `number` | No | — |
+| `lastEntityId` | `string` | No | — |
+| `lastIndexTime` | `string` | No | — |
+| `searchKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  lastEntityId?: string | null,
+  lastIndexTime?: string | null,
+  audit?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Attachments
+
+### download
+
+`attachments.download`
+
+Download an attachment from a calendar event.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.attachments.download({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	event_uid: '08cfc73476024a75a957c0524691a250@zoho.com',
+	file_id: '1669355735483000001',
+	apimode: 'download',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `event_uid` | `string` | Yes | — |
+| `file_id` | `string` | Yes | — |
+| `apimode` | `download` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### upload
+
+`attachments.upload`
+
+Upload a file to attach to a calendar event.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocalendar.api.attachments.upload({
+	zcl_attachFile: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zcl_attachFile` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="zcl_attachFile full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## Availability
+
+### get
+
+`availability.get`
+
+Check free and busy times for a calendar user.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.availability.get({ uemail: 'user@example.test', sdate: '20170419T080000', edate: '20170420T180000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uemail` | `string` | Yes | — |
+| `sdate` | `string` | Yes | — |
+| `edate` | `string` | Yes | — |
+| `ftype` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `freebusy` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="freebusy full type">
+
+```ts
+{
+  startTime?: string | null,
+  endTime?: string | null,
+  fbtype?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Calendars
+
+### create
+
+`calendars.create`
+
+Create a new personal calendar.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocalendar.api.calendars.create({
+	calendarData: { name: 'New Calendar', color: '#101010' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="calendarData full type">
+
+```ts
+{
+  name: string,
+  color: string,
+  timezone?: string,
+  textcolor?: string,
+  description?: string,
+  visibility?: boolean | true | false,
+  include_infreebusy?: boolean | true | false,
+  public?: freebusy | view | disable,
+  private?: enable | disable,
+  reminders?: {
+    action: string,
+    minutes: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendars` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`calendars.delete`
+
+Delete a calendar and its data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocalendar.api.calendars.delete({ calendar_uid: '849d6badb4e04acc91860c43db0fb109' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendars` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### get
+
+`calendars.get`
+
+Get the configuration and access privileges of a calendar.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.calendars.get({ calendar_uid: '849d6badb4e04acc91860c43db0fb109' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendars` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`calendars.list`
+
+List the calendars accessible to the connected user.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.calendars.list({ category: 'own', showhiddencal: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | — |
+| `showhiddencal` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendars` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### update
+
+`calendars.update`
+
+Update the calendar configuration and visibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocalendar.api.calendars.update({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	calendarData: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `calendarData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="calendarData full type">
+
+```ts
+{
+  name?: string,
+  color?: string,
+  timezone?: string,
+  textcolor?: string,
+  description?: string,
+  visibility?: boolean | true | false,
+  include_infreebusy?: boolean | true | false,
+  public?: freebusy | view | disable,
+  private?: enable | disable,
+  reminders?: {
+    action: string,
+    minutes: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendars` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## Events
+
+### create
+
+`events.create`
+
+Create an event and notify attendees when requested.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocalendar.api.events.create({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	eventdata: {
+		title: 'Planning',
+		dateandtime: { start: '20261210T090000Z', end: '20261210T100000Z' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `eventdata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventdata full type">
+
+```ts
+{
+  title?: string,
+  dateandtime: {
+    start: string,
+    end: string,
+    timezone?: string
+  },
+  description?: string,
+  location?: string,
+  etag?: string | number,
+  uid?: string,
+  recurrenceid?: string,
+  isallday?: boolean | true | false,
+  isprivate?: boolean | true | false,
+  issendnotification?: boolean | true | false,
+  transparency?: string,
+  color?: string,
+  attendees?: {
+    email: string,
+    name?: string,
+    status?: string,
+    permission?: string
+  }[],
+  reminders?: {
+    action: string,
+    minutes: number | string
+  }[],
+  attach?: {
+    rmAttachId?: string,
+    fileId?: string
+  },
+  conference?: string,
+  conference_type?: string,
+  notifytype?: string,
+  rrule?: string,
+  notify_attendee?: 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`events.delete`
+
+Delete an event or one of its recurring instances.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocalendar.api.events.delete({ calendar_uid: '849d6badb4e04acc91860c43db0fb109', event_uid: '08cfc73476024a75a957c0524691a250@zoho.com', etag: '1669355735290' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `event_uid` | `string` | Yes | — |
+| `eventdata` | `object` | No | — |
+| `etag` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventdata full type">
+
+```ts
+{
+  uid?: string,
+  recurrenceid?: string,
+  etag?: string | number,
+  notifytype?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### get
+
+`events.get`
+
+Get a calendar event by its unique ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.events.get({ calendar_uid: '849d6badb4e04acc91860c43db0fb109', event_uid: '08cfc73476024a75a957c0524691a250@zoho.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `event_uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`events.list`
+
+List events in a date range of up to 31 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.events.list({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	range: { start: '20170717', end: '20170723' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `range` | `object` | Yes | — |
+| `byinstance` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="range full type">
+
+```ts
+{
+  start: string,
+  end: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### listGroupAttendees
+
+`events.listGroupAttendees`
+
+List attendance responses for the members of an invited group.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.events.listGroupAttendees({ calendar_uid: '849d6badb4e04acc91860c43db0fb109', event_uid: '08cfc73476024a75a957c0524691a250@zoho.com', groupId: '61234527' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `event_uid` | `string` | Yes | — |
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendees` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### listInstances
+
+`events.listInstances`
+
+List occurrences of a recurring event in a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.events.listInstances({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	event_uid: '08cfc73476024a75a957c0524691a250@zoho.com',
+	range: { start: '20170717', end: '20170723' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `event_uid` | `string` | Yes | — |
+| `range` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="range full type">
+
+```ts
+{
+  start: string,
+  end: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### move
+
+`events.move`
+
+Move an existing event into another calendar.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocalendar.api.events.move({ calendar_uid: '849d6badb4e04acc91860c43db0fb109', event_uid: '08cfc73476024a75a957c0524691a250@zoho.com', destinationcaluid: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `event_uid` | `string` | Yes | — |
+| `destinationcaluid` | `string` | Yes | — |
+| `eventdata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventdata full type">
+
+```ts
+{
+  title?: string,
+  dateandtime?: {
+    start: string,
+    end: string,
+    timezone?: string
+  },
+  description?: string,
+  location?: string,
+  etag?: string | number,
+  uid?: string,
+  recurrenceid?: string,
+  isallday?: boolean | true | false,
+  isprivate?: boolean | true | false,
+  issendnotification?: boolean | true | false,
+  transparency?: string,
+  color?: string,
+  attendees?: {
+    email: string,
+    name?: string,
+    status?: string,
+    permission?: string
+  }[],
+  reminders?: {
+    action: string,
+    minutes: number | string
+  }[],
+  attach?: {
+    rmAttachId?: string,
+    fileId?: string
+  },
+  conference?: string,
+  conference_type?: string,
+  notifytype?: string,
+  rrule?: string,
+  notify_attendee?: 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### patch
+
+`events.patch`
+
+Update event fields or submit an attendee-only change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocalendar.api.events.patch({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	event_uid: '08cfc73476024a75a957c0524691a250@zoho.com',
+	etag: '1669355735290',
+	eventdata: { title: 'New title' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `event_uid` | `string` | Yes | — |
+| `eventdata` | `object` | No | — |
+| `attendeedata` | `object` | No | Attendee-only updates. Supply this field or eventdata. |
+| `etag` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventdata full type">
+
+```ts
+{
+  title?: string,
+  dateandtime?: {
+    start: string,
+    end: string,
+    timezone?: string
+  },
+  description?: string,
+  location?: string,
+  etag?: string | number,
+  uid?: string,
+  recurrence_edittype?: only | following | all,
+  recurrenceid?: string,
+  isallday?: boolean | true | false,
+  isprivate?: boolean | true | false,
+  issendnotification?: boolean | true | false,
+  transparency?: string,
+  color?: string,
+  attendees?: {
+    email: string,
+    name?: string,
+    status?: string,
+    permission?: string
+  }[],
+  reminders?: {
+    action: string,
+    minutes: number | string
+  }[],
+  attach?: {
+    rmAttachId?: string,
+    fileId?: string
+  },
+  conference?: string,
+  conference_type?: string,
+  notifytype?: string,
+  rrule?: string,
+  notify_attendee?: 0 | 1 | 2
+}
+```
+</Accordion>
+
+<Accordion title="attendeedata full type">
+
+```ts
+{
+  attendees: {
+    email: string,
+    zid?: string | number,
+    permission?: string | number,
+    attendance?: 0 | 1 | 2,
+    status?: NEEDS-ACTION | ACCEPTED | DECLINED | TENTATIVE
+  }[],
+  notify_attendee?: 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### search
+
+`events.search`
+
+Search for calendar events over a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.events.search({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	searchtext: 'planning',
+	start: '20170717',
+	end: '20170723',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `searchtext` | `string` | Yes | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### smartAdd
+
+`events.smartAdd`
+
+Create an event from a natural language title.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocalendar.api.events.smartAdd({ title: 'Team meeting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### update
+
+`events.update`
+
+Replace event details, including attachment removals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocalendar.api.events.update({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	event_uid: '08cfc73476024a75a957c0524691a250@zoho.com',
+	etag: '1669355735290',
+	eventdata: {
+		title: 'Planning',
+		dateandtime: { start: '20261210T090000Z', end: '20261210T100000Z' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `event_uid` | `string` | Yes | — |
+| `eventdata` | `object` | Yes | — |
+| `etag` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventdata full type">
+
+```ts
+{
+  title?: string,
+  dateandtime: {
+    start: string,
+    end: string,
+    timezone?: string
+  },
+  description?: string,
+  location?: string,
+  etag?: string | number,
+  uid?: string,
+  recurrence_edittype?: only | following | all,
+  recurrenceid?: string,
+  isallday?: boolean | true | false,
+  isprivate?: boolean | true | false,
+  issendnotification?: boolean | true | false,
+  transparency?: string,
+  color?: string,
+  attendees?: {
+    email: string,
+    name?: string,
+    status?: string,
+    permission?: string
+  }[],
+  reminders?: {
+    action: string,
+    minutes: number | string
+  }[],
+  attach?: {
+    rmAttachId?: string,
+    fileId?: string
+  },
+  conference?: string,
+  conference_type?: string,
+  notifytype?: string,
+  rrule?: string,
+  notify_attendee?: 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## Groups
+
+### list
+
+`groups.list`
+
+List group calendars available to the connected user.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.groups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## Notifications
+
+### get
+
+`notifications.get`
+
+Get the current calendar notification settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.notifications.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### update
+
+`notifications.update`
+
+Set notification recipients and reminder preferences.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocalendar.api.notifications.update({
+	notification: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notification full type">
+
+```ts
+{
+  notifyemail?: string,
+  emailformat?: string,
+  agendanotify?: string,
+  remindernotify?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## Settings
+
+### get
+
+`settings.get`
+
+Get the current user calendar settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### update
+
+`settings.update`
+
+Update display and invitation preferences.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocalendar.api.settings.update({
+	settingsdata: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingsdata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settingsdata full type">
+
+```ts
+{
+  allow_eventinvite?: string,
+  default_view?: string,
+  workweek_start?: string,
+  theme?: string,
+  workweek_end?: string,
+  timezone?: string,
+  weekstart?: string,
+  dateformat?: string,
+  fontsize?: string,
+  allow_groupinvite?: string,
+  event_duration?: string,
+  hourstart?: number,
+  hourend?: number,
+  timeformat?: number,
+  nonworkinghours_busy?: boolean,
+  display_deniedevents?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## Shares
+
+### list
+
+`shares.list`
+
+List how the calendar is shared.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocalendar.api.shares.list({ calendar_uid: '849d6badb4e04acc91860c43db0fb109' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### update
+
+`shares.update`
+
+Add, edit, or revoke calendar access for a user or group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocalendar.api.shares.update({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	shareData: {
+		mailid: 'user@example.test',
+		privilege: 'view',
+		type: 'user',
+		mode: 'edit',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_uid` | `string` | Yes | — |
+| `shareData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shareData full type">
+
+```ts
+{
+  mailid?: string,
+  zgid?: string,
+  privilege?: string,
+  type: user | group,
+  mode: add | edit | delete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
