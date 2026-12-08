@@ -6,7 +6,7 @@ domain: ads.tiktok.com
 description: "Manage TikTok ad accounts, campaigns, ad groups, ads, creatives, audiences, catalogs and reports through TikTok's Marketing API (TikTok API for Business)."
 recommendedAuth: oauth_2
 overviewNote: |
-  Covers TikTok's Marketing API v1.3 (TikTok API for Business) for ad accounts you are authorized on: campaigns, ad groups and ads (manual, Smart+ and GMV Max), creatives, images, videos and music, custom audiences, pixels and offline event sets, catalogs, Business Center assets, members, payments and invoices, automated rules, split tests, reach and frequency, leads, ad comments, targeting tools and synchronous or async reports. Each call sends the long-term access token in TikTok's `Access-Token` header; TikTok answers HTTP 200 with a `code` field, and the plugin raises any code other than 0 as an error that keeps TikTok's code and message. Rate-limited calls (codes 40100 and 40133) are not retried: TikTok asks for a 5-minute pause after a per-minute limit and the next UTC day after a daily one.
+  Covers TikTok's Marketing API v1.3 (TikTok API for Business) for ad accounts you are authorized on: campaigns, ad groups and ads (manual, Smart+ and GMV Max), creatives, images, videos and music, custom audiences, pixels and offline event sets, catalogs, Business Center assets, members, payments and invoices, automated rules, split tests, reach and frequency, leads, ad comments, targeting tools and synchronous or async reports. The default auth is `api_key`: a long-term access token, sent in TikTok's `Access-Token` header on every call. `oauth_2` is wired for your own TikTok for Business app but doesn't work yet: TikTok's sign-in link reads the app id as `app_id`, and core sends `client_id`. TikTok answers HTTP 200 with a `code` field, and the plugin raises any code other than 0 as an error that keeps TikTok's code and message. Rate-limited calls (codes 40100 and 40133) are not retried: TikTok asks for a 5-minute pause after a per-minute limit and the next UTC day after a daily one.
 examples:
   read:
     path: campaigns.list
@@ -67,8 +67,6 @@ apiExamples:
     args: {"bc_id": "7023456789012345678"}
   advertisers.update:
     args: {"advertiser_id": "7012345678901234567", "advertiser_name": "Northwind Outfitters", "address": "500 Market St, San Francisco, CA 94105"}
-  apps.batch:
-    args: {"tiktok_app_id": "ca0b57fb-bc88-5b1a-b3f4-552209e55671", "batch": [{"type": "ONLY_ONCE", "context": {}}]}
   apps.create:
     args: {"advertiser_id": "7012345678901234567", "download_url": "https://www.northwind-outfitters.com/trail-gear", "partner": "AdBrix", "tracking_url": {"click_url": "https://www.northwind-outfitters.com/trail-gear"}}
   apps.getInfo:
@@ -81,6 +79,8 @@ apiExamples:
     args: {"advertiser_id": "7012345678901234567"}
   apps.track:
     args: {"tiktok_app_id": "ca0b57fb-bc88-5b1a-b3f4-552209e55671", "context": {}}
+  apps.trackBatch:
+    args: {"tiktok_app_id": "ca0b57fb-bc88-5b1a-b3f4-552209e55671", "batch": [{"type": "ONLY_ONCE", "context": {}}]}
   apps.update:
     args: {"advertiser_id": "7012345678901234567", "app_id": "9c0f9cff-952a-5cf2-a330-3dc1ab995191"}
   assets.getBindQuota:
@@ -535,8 +535,6 @@ apiExamples:
     args: {"advertiser_id": "7012345678901234567", "messaging_app_type": "WHATSAPP", "messaging_app_account_id": "7012345678901230000"}
   minis.list:
     args: {"advertiser_id": "7012345678901234567"}
-  offlineEventSets.batch:
-    args: {"event_set_id": "963ca61a-5690-524e-8359-cac2e8783a5a"}
   offlineEventSets.create:
     args: {"advertiser_id": "123456", "name": "EVENT_SET_NAME", "description": "In_store_purchases_blackfriday_2021", "auto_tracking": true}
   offlineEventSets.delete:
@@ -545,6 +543,8 @@ apiExamples:
     args: {"advertiser_id": "7012345678901234567"}
   offlineEventSets.track:
     args: {"event": "INSTALLAPP", "event_set_id": "963ca61a-5690-524e-8359-cac2e8783a5a", "context": {}, "properties": {}, "timestamp": "2026-04-10T09:30:00Z"}
+  offlineEventSets.trackBatch:
+    args: {"event_set_id": "963ca61a-5690-524e-8359-cac2e8783a5a"}
   offlineEventSets.update:
     args: {"advertiser_id": "7012345678901234567", "event_set_id": "963ca61a-5690-524e-8359-cac2e8783a5a"}
   pages.createLeadMock:
@@ -573,8 +573,6 @@ apiExamples:
     args: {"payment_portfolio_id": "7012345678901230000", "advertiser_ids": ["7012345678901234567"]}
   paymentPortfolios.updateCreditLine:
     args: {"allocation_details": [{"payment_portfolio_id": "7012345678901230000", "allocation_percentage": 1}, {"payment_portfolio_id": "7012345678901230000", "allocation_percentage": 1}]}
-  pixels.batch:
-    args: {"pixel_code": "BU35TSQHT2A1QT375GMG"}
   pixels.create:
     args: {"advertiser_id": "7012345678901234567", "pixel_name": "Northwind storefront pixel"}
   pixels.createEvent:
@@ -589,6 +587,8 @@ apiExamples:
     args: {"advertiser_id": "7012345678901234567", "pixel_ids": ["7045678901234567890"], "date_range": {"start_date": "2024-03-31", "end_date": "2024-04-06"}}
   pixels.track:
     args: {"pixel_code": "BU35TSQHT2A1QT375GMG", "event": "INSTALLAPP", "context": {}}
+  pixels.trackBatch:
+    args: {"pixel_code": "BU35TSQHT2A1QT375GMG"}
   pixels.update:
     args: {"advertiser_id": "7012345678901234567", "pixel_name": "Northwind storefront pixel", "pixel_id": "d8cc5b67-9a7f-5e09-b369-eaef3325edba"}
   pixels.updateEvent:

@@ -106,6 +106,72 @@ it("creates a campaign with the reference page's example body", async () => {
 	expect(JSON.parse(calls[0]?.body ?? '')).toEqual(body);
 });
 
+it('reads page 2 of a list with page and page_size', async () => {
+	const calls = record(() =>
+		Response.json(
+			envelope({
+				list: [{ campaign_id: '1790123456789013' }],
+				page_info: { page: 2, page_size: 1, total_number: 2, total_page: 2 },
+			}),
+		),
+	);
+	const page = await api().campaigns.list({
+		advertiser_id: '7012345678901234567',
+		page: 2,
+		page_size: 1,
+	});
+	expect(page.data).toMatchObject({
+		list: [{ campaign_id: '1790123456789013' }],
+		page_info: { page: 2, total_page: 2 },
+	});
+	const url = new URL(calls[0]?.url ?? '');
+	expect(url.searchParams.get('page')).toBe('2');
+	expect(url.searchParams.get('page_size')).toBe('1');
+});
+
+it('deletes custom audiences with a POST of their ids', async () => {
+	const calls = record(() => Response.json(envelope({})));
+	const body = {
+		advertiser_id: '7012345678901234567',
+		custom_audience_ids: ['194567890123'],
+	};
+	await expect(
+		api().audiences.deleteCustomAudience(body),
+	).resolves.toMatchObject({ code: 0 });
+	expect(calls[0]?.url).toBe(
+		'https://business-api.tiktok.com/open_api/v1.3/dmp/custom_audience/delete/',
+	);
+	expect(calls[0]?.method).toBe('POST');
+	expect(JSON.parse(calls[0]?.body ?? '')).toEqual(body);
+});
+
+it("rates spend, people's data, messages and access changes destructive", () => {
+	const meta = tiktokads().endpointMeta as Record<
+		string,
+		{ riskLevel?: string }
+	>;
+	const risk = (id: string) => meta[id]?.riskLevel;
+	for (const id of [
+		'advertisers.update',
+		'businessCenters.createAdvertiser',
+		'businessCenters.transferPixel',
+		'audiences.createCustomAudience',
+		'audiences.uploadCustomAudienceFile',
+		'audiences.updateCustomAudience',
+		'segments.addMapping',
+		'pixels.track',
+		'pixels.trackBatch',
+		'apps.track',
+		'apps.trackBatch',
+		'offlineEventSets.track',
+		'offlineEventSets.trackBatch',
+		'creatives.createAutoMessage',
+		'audiences.deleteCustomAudience',
+	]) {
+		expect([id, risk(id)]).toEqual([id, 'destructive']);
+	}
+});
+
 it('sends report dimensions and metrics as JSON lists', async () => {
 	const calls = record(() =>
 		Response.json(

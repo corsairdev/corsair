@@ -77,7 +77,7 @@ const tiktokadsEndpointMeta =
 		typeof tiktokadsEndpointsNested
 	>;
 
-const defaultAuthType = 'oauth_2' as const;
+const defaultAuthType = 'api_key' as const;
 const tokenUrl = 'https://business-api.tiktok.com/open_api/v1.3/oauth/token/';
 /** TikTok for Business sets scopes on the developer app (Scope of permission), not in the sign-in link; the token carries the app's approved scopes. */
 export const TIKTOKADS_DEFAULT_SCOPES: readonly string[] = [];

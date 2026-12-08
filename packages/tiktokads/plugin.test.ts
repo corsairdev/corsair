@@ -37,7 +37,7 @@ describe('tiktokads plugin', () => {
 		const ids = tiktokadsOperations.map((o) => o.id).sort();
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
-		expect(plugin.options?.authType).toBe('oauth_2');
+		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({ api_key: {}, oauth_2: {} });
 	});
 
@@ -131,8 +131,8 @@ describe('tiktokads auth type', () => {
 		const withKey: 'api_key' | undefined = tiktokads({ key: 'k3y-for-tests' })
 			.options?.authType;
 		expect(withKey).toBe('api_key');
-		const byDefault: 'oauth_2' | undefined = tiktokads().options?.authType;
-		expect(byDefault).toBe('oauth_2');
+		const byDefault: 'api_key' | undefined = tiktokads().options?.authType;
+		expect(byDefault).toBe('api_key');
 		const chosen: 'oauth_2' | undefined = tiktokads({
 			key: 'k3y-for-tests',
 			authType: 'oauth_2',

@@ -41,13 +41,13 @@ export const tiktokadsEndpointsNested = {
 		update: op('advertisers.update'),
 	},
 	apps: {
-		batch: op('apps.batch'),
 		create: op('apps.create'),
 		getInfo: op('apps.getInfo'),
 		getOptimizationEvent: op('apps.getOptimizationEvent'),
 		getOptimizationEventRetargeting: op('apps.getOptimizationEventRetargeting'),
 		list: op('apps.list'),
 		track: op('apps.track'),
+		trackBatch: op('apps.trackBatch'),
 		update: op('apps.update'),
 	},
 	assets: {
@@ -339,11 +339,11 @@ export const tiktokadsEndpointsNested = {
 		list: op('minis.list'),
 	},
 	offlineEventSets: {
-		batch: op('offlineEventSets.batch'),
 		create: op('offlineEventSets.create'),
 		delete: op('offlineEventSets.delete'),
 		list: op('offlineEventSets.list'),
 		track: op('offlineEventSets.track'),
+		trackBatch: op('offlineEventSets.trackBatch'),
 		update: op('offlineEventSets.update'),
 	},
 	pages: {
@@ -364,7 +364,6 @@ export const tiktokadsEndpointsNested = {
 		updateCreditLine: op('paymentPortfolios.updateCreditLine'),
 	},
 	pixels: {
-		batch: op('pixels.batch'),
 		create: op('pixels.create'),
 		createEvent: op('pixels.createEvent'),
 		deleteEvent: op('pixels.deleteEvent'),
@@ -372,6 +371,7 @@ export const tiktokadsEndpointsNested = {
 		list: op('pixels.list'),
 		statsEvent: op('pixels.statsEvent'),
 		track: op('pixels.track'),
+		trackBatch: op('pixels.trackBatch'),
 		update: op('pixels.update'),
 		updateEvent: op('pixels.updateEvent'),
 	},
@@ -536,7 +536,6 @@ export const tiktokadsEndpointSchemas = {
 		'advertisers.getTransaction',
 	),
 	'advertisers.update': tiktokadsSchemaEntry('advertisers.update'),
-	'apps.batch': tiktokadsSchemaEntry('apps.batch'),
 	'apps.create': tiktokadsSchemaEntry('apps.create'),
 	'apps.getInfo': tiktokadsSchemaEntry('apps.getInfo'),
 	'apps.getOptimizationEvent': tiktokadsSchemaEntry(
@@ -547,6 +546,7 @@ export const tiktokadsEndpointSchemas = {
 	),
 	'apps.list': tiktokadsSchemaEntry('apps.list'),
 	'apps.track': tiktokadsSchemaEntry('apps.track'),
+	'apps.trackBatch': tiktokadsSchemaEntry('apps.trackBatch'),
 	'apps.update': tiktokadsSchemaEntry('apps.update'),
 	'assets.getBindQuota': tiktokadsSchemaEntry('assets.getBindQuota'),
 	'audienceInsights.getInsight': tiktokadsSchemaEntry(
@@ -1000,11 +1000,13 @@ export const tiktokadsEndpointSchemas = {
 		'messageEvents.getMessageEventSet',
 	),
 	'minis.list': tiktokadsSchemaEntry('minis.list'),
-	'offlineEventSets.batch': tiktokadsSchemaEntry('offlineEventSets.batch'),
 	'offlineEventSets.create': tiktokadsSchemaEntry('offlineEventSets.create'),
 	'offlineEventSets.delete': tiktokadsSchemaEntry('offlineEventSets.delete'),
 	'offlineEventSets.list': tiktokadsSchemaEntry('offlineEventSets.list'),
 	'offlineEventSets.track': tiktokadsSchemaEntry('offlineEventSets.track'),
+	'offlineEventSets.trackBatch': tiktokadsSchemaEntry(
+		'offlineEventSets.trackBatch',
+	),
 	'offlineEventSets.update': tiktokadsSchemaEntry('offlineEventSets.update'),
 	'pages.createLeadMock': tiktokadsSchemaEntry('pages.createLeadMock'),
 	'pages.deleteLeadMock': tiktokadsSchemaEntry('pages.deleteLeadMock'),
@@ -1027,7 +1029,6 @@ export const tiktokadsEndpointSchemas = {
 	'paymentPortfolios.updateCreditLine': tiktokadsSchemaEntry(
 		'paymentPortfolios.updateCreditLine',
 	),
-	'pixels.batch': tiktokadsSchemaEntry('pixels.batch'),
 	'pixels.create': tiktokadsSchemaEntry('pixels.create'),
 	'pixels.createEvent': tiktokadsSchemaEntry('pixels.createEvent'),
 	'pixels.deleteEvent': tiktokadsSchemaEntry('pixels.deleteEvent'),
@@ -1037,6 +1038,7 @@ export const tiktokadsEndpointSchemas = {
 	'pixels.list': tiktokadsSchemaEntry('pixels.list'),
 	'pixels.statsEvent': tiktokadsSchemaEntry('pixels.statsEvent'),
 	'pixels.track': tiktokadsSchemaEntry('pixels.track'),
+	'pixels.trackBatch': tiktokadsSchemaEntry('pixels.trackBatch'),
 	'pixels.update': tiktokadsSchemaEntry('pixels.update'),
 	'pixels.updateEvent': tiktokadsSchemaEntry('pixels.updateEvent'),
 	'playables.delete': tiktokadsSchemaEntry('playables.delete'),
@@ -1331,14 +1333,10 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to get the transaction records of ad accounts in the Business Center. This endpoint only returns the transaction records of ad accounts that the Business Center has administrator rights over. Both Agency and Direct Business Centers are able to perform payment-related operations. Permission scope: Ad Account Management > Business Center > Ad Account Balance and Transaction.',
 	},
 	'advertisers.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to update ad accounts that were created in the Business Centers. You can also use this endpoint to update the budget of the ad accounts owned by a Business Center in auto-allocation mode. Incremental update is supported. You need to be an Admin user of the Business Center. Permission scope: Ad Account Management > Business Center > Create Ad Account.',
-	},
-	'apps.batch': {
-		riskLevel: 'write',
-		description:
-			'Use this endpoint to report app events in bulk to reduce traffic to the Marketing API. You can report up to 1000 events in one request. If a request contains more than 1000 events, the entire request will be rejected. Permission scope: Measurement > Report App Event.',
 	},
 	'apps.create': {
 		riskLevel: 'write',
@@ -1366,9 +1364,16 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to obtain the list of apps under your account. > Important > By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: App Management > Read Apps.',
 	},
 	'apps.track': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to report a mobile (i.e. Android/iOS) app event (e.g. Launch APP, Purchase) to TikTok. > Important > By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Measurement > Report App Event.',
+	},
+	'apps.trackBatch': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Use this endpoint to report app events in bulk to reduce traffic to the Marketing API. You can report up to 1000 events in one request. If a request contains more than 1000 events, the entire request will be rejected. Permission scope: Measurement > Report App Event.',
 	},
 	'apps.update': {
 		riskLevel: 'write',
@@ -1402,7 +1407,8 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to stop the sharing of an audience with advertisers. Permission scope: Audience Management > Share Custom Audiences.',
 	},
 	'audiences.createCustomAudience': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to create an audience by file. You must first upload the data file and obtain a globally unique `file_path`. The obtained `file_path` is used to create a corresponding audience. Refer to Guidelines for identifier normalization to learn about how to normalize your identifiers. Permission scope: Audience Management > Create and Update Custom Audiences.',
 	},
@@ -1465,7 +1471,8 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to start sharing audiences. Ad account owners, or users in Admin or Operator roles can share a Custom Audience (only created from Customer file, Segment, Engagement, App Activity or Website Traffic) or a Lookalike Audience with specified ad accounts within the same Business Center. Permission scope: Audience Management > Share Custom Audiences.',
 	},
 	'audiences.updateCustomAudience': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to update the details of an audience, like audience name and audience file. The TikTok API for Business supports three types of audience modifications for customer file audience: 1. `REPLACE` (Replace)：Replace previous (all) data files. 2. `APPEND` (New): Add new data files. 3. `REMOVE` (Remove): Remove specified data files. Permission scope: Audience Management > Create and Update Custom Audiences.',
 	},
@@ -1475,7 +1482,8 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to manually refresh a Lookalike Audience. Permission scope: Audience Management > Create and Update Custom Audiences.',
 	},
 	'audiences.uploadCustomAudienceFile': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to upload a data file. After the data file has been uploaded, a unique file path is provided to you. This file path can be used to create or update an audience. Refer to Guidelines for identifier normalization to learn about how to normalize your identifiers. Permission scope: Audience Management > Create and Update Custom Audiences.',
 	},
@@ -1588,7 +1596,8 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to check whether UnionPay verification is required for your business license. For ad accounts registered in the Chinese Mainland and belonging to one of the following types, you need to complete UnionPay verification for the associated business licenses after creating an ad account with the same business license using /bc/advertiser/create/... Permission scope: Ad Account Management > Business Center > Create Ad Account.',
 	},
 	'businessCenters.createAdvertiser': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to create an auction ad account in the Agency or Direct Business Center. You need to be an Admin user of the Business Center. To create auction ad accounts, fill in `AUCTION` in the `type` field under `advertiser_info`. Permission scope: Ad Account Management > Business Center > Create Ad Account.',
 	},
@@ -2212,7 +2221,8 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to preview an ad or a creative. Permission scope: Creative Management > Creative tool.',
 	},
 	'creatives.createAutoMessage': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to create a welcome message in your ad account. Each welcome message will be saved in the welcome message library of the ad account for future use in TikTok Direct Messaging Ads. Permission scope: Creative Management > TikTok Message Management.',
 	},
@@ -2560,11 +2570,6 @@ export const tiktokadsEndpointMeta = {
 		description:
 			'Use this endpoint to retrieve the list of TikTok Minis within an ad account. To learn more about the campaign type where you can promote a TikTok Mini, see Create an Upgraded Smart+ TikTok Growth Max: Mini Games campaign and Create an Upgraded Smart+ TikTok Growth Max: Mini Dramas campaign. Permission scope: Minis Management > Read > Get Minis.',
 	},
-	'offlineEventSets.batch': {
-		riskLevel: 'write',
-		description:
-			'Use this endpoint to report offline events in bulk to reduce traffic to the TikTok API for Business. We recommend that you report no more than 100 events in one request, with the total size less than 10 MBs. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management > Report Offline Events in Bulk.',
-	},
 	'offlineEventSets.create': {
 		riskLevel: 'write',
 		description:
@@ -2582,9 +2587,16 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to get a list of Offline Event sets under an advertiser account. You can filter results by Offline Event set ID or name. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management > Read Offline Events.',
 	},
 	'offlineEventSets.track': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to report an offline event. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management > Report Offline Events One by One.',
+	},
+	'offlineEventSets.trackBatch': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Use this endpoint to report offline events in bulk to reduce traffic to the TikTok API for Business. We recommend that you report no more than 100 events in one request, with the total size less than 10 MBs. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management > Report Offline Events in Bulk.',
 	},
 	'offlineEventSets.update': {
 		riskLevel: 'write',
@@ -2661,11 +2673,6 @@ export const tiktokadsEndpointMeta = {
 		description:
 			'Use this endpoint to allocate the credit line of a client to one or more Payment Portfolios. Permission scope: Payment Portfolio > Write.',
 	},
-	'pixels.batch': {
-		riskLevel: 'write',
-		description:
-			'Use this endpoint to report Web Events in bulk to reduce traffic to the TikTok API for Business. You can report up to 1000 events in one request. If a request contains more than 1000 events, the entire request will be rejected. Permission scope: Measurement > Report Pixel Event.',
-	},
 	'pixels.create': {
 		riskLevel: 'write',
 		description:
@@ -2698,9 +2705,16 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to view statistics of event data over a period of time. Statistics returned include the number of attributed events (the number of events attributed to your ads), the number of preview events (the number of events generated by the ad preview), and the total number of events received from all data sources. Permission scope: Pixel Management > Pixel Level Reporting.',
 	},
 	'pixels.track': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to report a Web Event. > Important > By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Measurement > Report Pixel Event.',
+	},
+	'pixels.trackBatch': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Use this endpoint to report Web Events in bulk to reduce traffic to the TikTok API for Business. You can report up to 1000 events in one request. If a request contains more than 1000 events, the entire request will be rejected. Permission scope: Measurement > Report Pixel Event.',
 	},
 	'pixels.update': {
 		riskLevel: 'write',
@@ -2826,7 +2840,8 @@ export const tiktokadsEndpointMeta = {
 			'Use this endpoint to update a negative keyword for Search Ads Campaigns. Permission scope: Ads Management > Search Ads > Negative Keywords.',
 	},
 	'segments.addMapping': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this endpoint to add mappings to audience segments, or delete existing mappings from audience segments. The mapping can be single ID mapping (one audience ID per user or device) or multiple ID mapping (multiple audience IDs per user or device ). Permission scope: Audience Management > Create and Update Custom Audiences.',
 	},
