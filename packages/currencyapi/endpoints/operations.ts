@@ -505,7 +505,11 @@ export function createCurrencyapiOperation<Id extends CurrencyapiOperationId>(
 		const parsedOutput = getCurrencyapiOutputSchema(
 			id,
 			format !== undefined,
-			Array.isArray(parsedInput.data.dates),
+			Array.isArray(
+				id === 'rates.convert'
+					? parsedInput.data.values
+					: parsedInput.data.dates,
+			),
 		).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(

@@ -500,6 +500,13 @@ function validateInput(
 	if (id === 'rates.getHistorical' && present('date') === present('dates')) {
 		issue('date', 'Supply exactly one of date or dates');
 	}
+	if (
+		(id === 'rates.convert' || id === 'rates.getPair') &&
+		present('date') &&
+		present('datetime')
+	) {
+		issue('datetime', 'Use only one of date or datetime');
+	}
 	if (id !== 'rates.convert') return;
 	if (present('value') === present('values'))
 		issue('value', 'Supply exactly one of value or values');
@@ -528,7 +535,9 @@ export function getCurrencyapiInputSchema(
 			Record<string, unknown>
 		>;
 		schema =
-			id === 'rates.convert' || id === 'rates.getHistorical'
+			id === 'rates.convert' ||
+			id === 'rates.getHistorical' ||
+			id === 'rates.getPair'
 				? input.superRefine((value, context) =>
 						validateInput(id, value, context),
 					)
@@ -599,17 +608,19 @@ const jsonOutputSchemaCache = new Map<string, z.ZodType>();
 export function getCurrencyapiOutputSchema(
 	id: string,
 	includeExports = true,
-	historicalDates?: boolean,
+	multiple?: boolean,
 ): z.ZodType {
 	if (
-		id === 'rates.getHistorical' &&
+		(id === 'rates.getHistorical' || id === 'rates.convert') &&
 		!includeExports &&
-		historicalDates !== undefined
+		multiple !== undefined
 	) {
 		return schemaFromOpenApi(
 			{
-				$ref: historicalDates
-					? 'HistoricalDatesResponse'
+				$ref: multiple
+					? id === 'rates.convert'
+						? 'ConvertValuesResponse'
+						: 'HistoricalDatesResponse'
 					: 'ExchangeRatesResponse',
 			},
 			'response',

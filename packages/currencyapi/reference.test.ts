@@ -267,3 +267,67 @@ it('preserves an exact account ID string and quota when the numeric ID is unsafe
 		quotas,
 	});
 });
+
+it('rejects conflicting date selectors for conversion and pair rates', () => {
+	const selectors = { date: '2022-01-31', datetime: '2022-01-31T12:00:00Z' };
+	expect(
+		getCurrencyapiInputSchema('rates.convert').safeParse({
+			value: 10,
+			...selectors,
+		}).success,
+	).toBe(false);
+	expect(
+		getCurrencyapiInputSchema('rates.getPair').safeParse({
+			from: 'EUR',
+			to: 'USD',
+			...selectors,
+		}).success,
+	).toBe(false);
+});
+
+it('rejects a single-value response from a multi-value conversion', async () => {
+	expectGet(
+		'/v3/convert',
+		{ values: '10,20' },
+		Response.json({ data: { EUR: { code: 'EUR', value: 9 } } }),
+	);
+	await expect(api.rates.convert({ values: [10, 20] })).rejects.toThrow(
+		'documented schema',
+	);
+});
+
+it('retries a temporary quota code even when it matches a sent source', async () => {
+	const query = {
+		base_currency: 'EUR',
+		currency: 'USD',
+		sources: 'rate_limit_exceeded',
+	};
+	const request = expectGet(
+		'/v3/official/compare',
+		query,
+		Response.json(
+			{ error: { code: 'rate_limit_exceeded' } },
+			{ status: 429, headers: { 'retry-after': '0' } },
+		),
+	);
+	expectGet('/v3/official/compare', query, Response.json({}));
+	await expect(
+		api.official.compare({ ...query, sources: ['rate_limit_exceeded'] }),
+	).resolves.toEqual({});
+	expect(request).toHaveBeenCalledTimes(2);
+});
+
+it('uses normal backoff for a negative Retry-After header', async () => {
+	const timeouts = jest.spyOn(globalThis, 'setTimeout');
+	expectGet(
+		'/v3/latest',
+		{},
+		Response.json(
+			{ error: { code: 'rate_limit_exceeded' } },
+			{ status: 429, headers: { 'retry-after': '-1' } },
+		),
+	);
+	expectGet('/v3/latest', {}, Response.json({ data: {} }));
+	await expect(api.rates.getLatest({})).resolves.toEqual({ data: {} });
+	expect(timeouts).toHaveBeenCalledWith(expect.any(Function), 1000);
+});

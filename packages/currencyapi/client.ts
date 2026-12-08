@@ -208,13 +208,13 @@ export async function makeCurrencyapiRequest(
 			});
 		} catch (error) {
 			if (!(error instanceof ApiError)) throw error;
-			const clean = withoutRequestData(error, base, ctx.key, options.sensitive);
 			const delay = currencyapiRetryDelay(
-				clean,
+				error,
 				attempt,
 				options.singleAttempt,
 			);
-			if (delay === undefined) throw clean;
+			if (delay === undefined)
+				throw withoutRequestData(error, base, ctx.key, options.sensitive);
 			await new Promise<void>((resolve) => setTimeout(resolve, delay));
 		}
 	}
@@ -255,6 +255,24 @@ function errorText(...values: unknown[]): string | undefined {
 		?.trim();
 }
 
+function currencyapiErrorCode(body: unknown): unknown {
+	const fields = errorFields(body);
+	const detail = errorFields(fields.error);
+	const providerStatus = errorFields(fields.status);
+	return (
+		detail.code ??
+		detail.error_code ??
+		fields.code ??
+		fields.Code ??
+		fields.error_code ??
+		providerStatus.code ??
+		(typeof fields.error === 'string' &&
+		Object.hasOwn(documentedReasons, fields.error)
+			? fields.error
+			: undefined)
+	);
+}
+
 /** Retain the provider's message and code without returning the raw request or error body. */
 export function withoutRequestData(
 	error: ApiError,
@@ -285,17 +303,7 @@ export function withoutRequestData(
 	const fields = errorFields(error.body);
 	const detail = errorFields(fields.error);
 	const providerStatus = errorFields(fields.status);
-	const rawCode =
-		detail.code ??
-		detail.error_code ??
-		fields.code ??
-		fields.Code ??
-		fields.error_code ??
-		providerStatus.code ??
-		(typeof fields.error === 'string' &&
-		Object.hasOwn(documentedReasons, fields.error)
-			? fields.error
-			: undefined);
+	const rawCode = currencyapiErrorCode(error.body);
 	const code =
 		typeof rawCode === 'number' ||
 		(typeof rawCode === 'string' && /^[A-Za-z0-9_-]+$/.test(rawCode))
@@ -492,14 +500,16 @@ function currencyapiRetryDelay(
 	if (
 		singleAttempt ||
 		error.status !== 429 ||
-		errorFields(error.body).code !== 'rate_limit_exceeded' ||
+		currencyapiErrorCode(error.body) !== 'rate_limit_exceeded' ||
 		attempt >= CURRENCYAPI_RATE_LIMIT_CONFIG.maxRetries
 	)
 		return undefined;
+	const retryAfter = error.retryAfter;
 	const delay =
-		error.retryAfter ??
-		CURRENCYAPI_RATE_LIMIT_CONFIG.initialRetryDelay *
-			CURRENCYAPI_RATE_LIMIT_CONFIG.backoffMultiplier ** attempt;
+		retryAfter !== undefined && Number.isFinite(retryAfter) && retryAfter >= 0
+			? retryAfter
+			: CURRENCYAPI_RATE_LIMIT_CONFIG.initialRetryDelay *
+				CURRENCYAPI_RATE_LIMIT_CONFIG.backoffMultiplier ** attempt;
 	return delay <= MAX_RETRY_DELAY_MS ? delay : undefined;
 }
 
@@ -543,6 +553,7 @@ export function currencyapiRequestUrl(
 function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
 	if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
+	if (/^-\d+$/.test(value.trim())) return undefined;
 	const date = Date.parse(value);
 	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
@@ -596,29 +607,25 @@ export async function makeCurrencyapiHeaderPagedRequest(
 			} catch {
 				// Not JSON: keep the text.
 			}
-			const clean = withoutRequestData(
-				new ApiError(
-					requestOptions,
-					{
-						url,
-						ok: false,
-						status: response.status,
-						statusText: response.statusText,
-						body: errorBody,
-					},
-					response.statusText || `HTTP ${response.status}`,
-					retryAfter === undefined ? undefined : { retryAfter },
-				),
-				base,
-				ctx.key,
-				options.sensitive,
+			const error = new ApiError(
+				requestOptions,
+				{
+					url,
+					ok: false,
+					status: response.status,
+					statusText: response.statusText,
+					body: errorBody,
+				},
+				response.statusText || `HTTP ${response.status}`,
+				retryAfter === undefined ? undefined : { retryAfter },
 			);
 			const delay = currencyapiRetryDelay(
-				clean,
+				error,
 				attempt,
 				options.singleAttempt,
 			);
-			if (delay === undefined) throw clean;
+			if (delay === undefined)
+				throw withoutRequestData(error, base, ctx.key, options.sensitive);
 			await new Promise<void>((resolve) => setTimeout(resolve, delay));
 			continue;
 		}
