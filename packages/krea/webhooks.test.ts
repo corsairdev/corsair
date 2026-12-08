@@ -367,3 +367,56 @@ describe('webhooks', () => {
 		});
 	});
 });
+
+// Rule 21: Hub stores a delivery's headers for retries without those matching this
+// (corsairdev/hub deliver-and-record.ts UNSTORED_HEADER) and names the plugin when it
+// replays one, so a retry has to route on the body alone.
+const HUB_UNSTORED_HEADER = /authorization|cookie|signature|secret|token|key/i;
+
+describe('Hub retries', () => {
+	it('drops the signature header and keeps the timestamp and URL', () => {
+		const retry = Object.fromEntries(
+			Object.entries(signed(documented).headers).filter(
+				([name]) => !HUB_UNSTORED_HEADER.test(name),
+			),
+		);
+		expect(Object.keys(retry)).toEqual([
+			'content-type',
+			'X-Krea-Webhook-Timestamp',
+			'X-Krea-Webhook-Url',
+		]);
+	});
+
+	it.each([
+		['jobs.completed', 'completed'],
+		['jobs.failed', 'failed'],
+		['jobs.cancelled', 'cancelled'],
+	])(
+		'routes a Hub retry of %s that carries no signature header',
+		async (action, status) => {
+			const fetchSpy = jest.spyOn(globalThis, 'fetch');
+			const body = { ...documented, status };
+			const retry = Object.fromEntries(
+				Object.entries(signed(body).headers).filter(
+					([name]) => !HUB_UNSTORED_HEADER.test(name),
+				),
+			);
+			const result = await processWebhook(
+				createCorsair({ plugins: [krea({ webhookUrl: URL })] }),
+				retry,
+				JSON.stringify(body),
+				undefined,
+				{ plugin: 'krea', hubVerified: true },
+			);
+			expect(result).toMatchObject({
+				plugin: 'krea',
+				action,
+				response: { success: true },
+			});
+			// Hub verified the first delivery: no signing keys are fetched for the retry.
+			expect(fetchSpy).not.toHaveBeenCalled();
+			fetchSpy.mockRestore();
+		},
+	);
+});
+
