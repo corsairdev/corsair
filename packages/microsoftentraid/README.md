@@ -59,14 +59,14 @@ pnpm add @corsair-dev/microsoftentraid
 | `servicePrincipals.listTransitiveMemberships` | `microsoftentraid.api.servicePrincipals.listTransitiveMemberships` | `read` | List servicePrincipal transitive memberOf. |
 | `servicePrincipals.removeOwner` | `microsoftentraid.api.servicePrincipals.removeOwner` | `destructive` | Remove service principal owner. |
 | `servicePrincipals.update` | `microsoftentraid.api.servicePrincipals.update` | `write` | Upsert servicePrincipal. |
-| `users.create` | `microsoftentraid.api.users.create` | `write` | Create User in Microsoft Entra ID using the documented API. |
+| `users.create` | `microsoftentraid.api.users.create` | `destructive` | Create User in Microsoft Entra ID using the documented API. |
 | `users.delete` | `microsoftentraid.api.users.delete` | `destructive` | Delete a user in Microsoft Entra ID using the documented API. |
 | `users.delta` | `microsoftentraid.api.users.delta` | `read` | Invoke function delta. |
 | `users.get` | `microsoftentraid.api.users.get` | `read` | Get a user in Microsoft Entra ID using the documented API. |
 | `users.list` | `microsoftentraid.api.users.list` | `read` | List users in Microsoft Entra ID using the documented API. |
 | `users.listMemberships` | `microsoftentraid.api.users.listMemberships` | `read` | List agentUser direct memberships. |
 | `users.listTransitiveMemberships` | `microsoftentraid.api.users.listTransitiveMemberships` | `read` | List transitiveMemberOf. |
-| `users.update` | `microsoftentraid.api.users.update` | `write` | Update user in Microsoft Entra ID using the documented API. |
+| `users.update` | `microsoftentraid.api.users.update` | `destructive` | Update user in Microsoft Entra ID using the documented API. |
 
 ## Auth
 

@@ -409,7 +409,8 @@ export const microsoftentraidEndpointMeta = {
 		description: 'Upsert servicePrincipal.',
 	},
 	'users.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Create User in Microsoft Entra ID using the documented API.',
 	},
 	'users.delete': {
@@ -439,7 +440,8 @@ export const microsoftentraidEndpointMeta = {
 		description: 'List transitiveMemberOf.',
 	},
 	'users.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Update user in Microsoft Entra ID using the documented API.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
