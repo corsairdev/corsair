@@ -1,0 +1,534 @@
+---
+title: "IPLocate API reference"
+sidebarTitle: "API"
+description: "API reference for the IPLocate plugin in Corsair: every `iplocate.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Ip
+
+### filter
+
+`ip.filter`
+
+Returns filtered information about the provided IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.iplocate.api.ip.filter({ ip: '8.8.8.8', filter: 'country_code' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | A single IPv4 or IPv6 IP address. |
+| `filter` | `string` | Yes | A single filter to apply to the response. **Examples**: `ip`, `asn.asn`, `privacy.is_vpn`, `asn` |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ip?: string | null,
+  country?: string | null | null,
+  country_code?: string | null | null,
+  is_eu?: boolean | null,
+  city?: string | null | null,
+  continent?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  time_zone?: string | null | null,
+  postal_code?: string | null | null,
+  subdivision?: string | null | null,
+  currency_code?: string | null | null,
+  calling_code?: string | null | null,
+  is_anycast?: boolean | null,
+  is_satellite?: boolean | null,
+  asn?: {
+    asn?: string | null,
+    route?: string | null,
+    netname?: string | null,
+    name?: string | null,
+    country_code?: string | null,
+    domain?: string | null,
+    type?: string | null,
+    rir?: string | null
+  } | null | null,
+  privacy?: {
+    is_abuser?: boolean | null,
+    is_anonymous?: boolean | null,
+    is_bogon?: boolean | null,
+    is_hosting?: boolean | null,
+    is_icloud_relay?: boolean | null,
+    is_proxy?: boolean | null,
+    is_tor?: boolean | null,
+    is_vpn?: boolean | null
+  } | null,
+  company?: {
+    name?: string | null,
+    domain?: string | null,
+    country_code?: string | null,
+    type?: string | null
+  } | null | null,
+  hosting?: {
+    provider?: string | null | null,
+    domain?: string | null | null,
+    network?: string | null | null,
+    region?: string | null | null,
+    service?: string | null | null
+  } | null | null,
+  abuse?: {
+    address?: string | null | null,
+    country_code?: string | null | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    network?: string | null | null,
+    phone?: string | null | null
+  } | null | null
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### filterSelf
+
+`ip.filterSelf`
+
+Returns filtered information about the current IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.iplocate.api.ip.filterSelf({ filter: 'country_code' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | Yes | A single filter to apply to the response. **Examples**: `ip`, `asn.asn`, `privacy.is_vpn`, `asn` |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ip?: string | null,
+  country?: string | null | null,
+  country_code?: string | null | null,
+  is_eu?: boolean | null,
+  city?: string | null | null,
+  continent?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  time_zone?: string | null | null,
+  postal_code?: string | null | null,
+  subdivision?: string | null | null,
+  currency_code?: string | null | null,
+  calling_code?: string | null | null,
+  is_anycast?: boolean | null,
+  is_satellite?: boolean | null,
+  asn?: {
+    asn?: string | null,
+    route?: string | null,
+    netname?: string | null,
+    name?: string | null,
+    country_code?: string | null,
+    domain?: string | null,
+    type?: string | null,
+    rir?: string | null
+  } | null | null,
+  privacy?: {
+    is_abuser?: boolean | null,
+    is_anonymous?: boolean | null,
+    is_bogon?: boolean | null,
+    is_hosting?: boolean | null,
+    is_icloud_relay?: boolean | null,
+    is_proxy?: boolean | null,
+    is_tor?: boolean | null,
+    is_vpn?: boolean | null
+  } | null,
+  company?: {
+    name?: string | null,
+    domain?: string | null,
+    country_code?: string | null,
+    type?: string | null
+  } | null | null,
+  hosting?: {
+    provider?: string | null | null,
+    domain?: string | null | null,
+    network?: string | null | null,
+    region?: string | null | null,
+    service?: string | null | null
+  } | null | null,
+  abuse?: {
+    address?: string | null | null,
+    country_code?: string | null | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    network?: string | null | null,
+    phone?: string | null | null
+  } | null | null
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### lookup
+
+`ip.lookup`
+
+Returns information about the provided IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.iplocate.api.ip.lookup({ ip: '8.8.8.8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | A single IPv4 or IPv6 IP address. |
+| `include` | `string` | No | Comma-separated list of fields to include in the response. Always returns JSON format. **Examples**: `ip`, `asn.asn,privacy.is_vpn`, `asn,company.name` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string \| null` | No | — |
+| `country` | `string \| null \| null` | No | — |
+| `country_code` | `string \| null \| null` | No | — |
+| `is_eu` | `boolean \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `continent` | `string \| null \| null` | No | — |
+| `latitude` | `number \| null \| null` | No | — |
+| `longitude` | `number \| null \| null` | No | — |
+| `time_zone` | `string \| null \| null` | No | — |
+| `postal_code` | `string \| null \| null` | No | — |
+| `subdivision` | `string \| null \| null` | No | — |
+| `currency_code` | `string \| null \| null` | No | — |
+| `calling_code` | `string \| null \| null` | No | — |
+| `is_anycast` | `boolean \| null` | No | — |
+| `is_satellite` | `boolean \| null` | No | — |
+| `asn` | `object \| null` | No | — |
+| `privacy` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `hosting` | `object \| null` | No | — |
+| `abuse` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asn full type">
+
+```ts
+{
+  asn?: string | null,
+  route?: string | null,
+  netname?: string | null,
+  name?: string | null,
+  country_code?: string | null,
+  domain?: string | null,
+  type?: string | null,
+  rir?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="privacy full type">
+
+```ts
+{
+  is_abuser?: boolean | null,
+  is_anonymous?: boolean | null,
+  is_bogon?: boolean | null,
+  is_hosting?: boolean | null,
+  is_icloud_relay?: boolean | null,
+  is_proxy?: boolean | null,
+  is_tor?: boolean | null,
+  is_vpn?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```ts
+{
+  name?: string | null,
+  domain?: string | null,
+  country_code?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="hosting full type">
+
+```ts
+{
+  provider?: string | null | null,
+  domain?: string | null | null,
+  network?: string | null | null,
+  region?: string | null | null,
+  service?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="abuse full type">
+
+```ts
+{
+  address?: string | null | null,
+  country_code?: string | null | null,
+  email?: string | null | null,
+  name?: string | null | null,
+  network?: string | null | null,
+  phone?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookupBatch
+
+`ip.lookupBatch`
+
+Performs bulk IP address lookups.
+
+**Risk:** `read`
+
+```ts
+await corsair.iplocate.api.ip.lookupBatch({
+	ips: ['8.8.8.8', '1.1.1.1', '2001:4860:4860::8888'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ips` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+Record<string, {
+  ip?: string | null,
+  country?: string | null | null,
+  country_code?: string | null | null,
+  is_eu?: boolean | null,
+  city?: string | null | null,
+  continent?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  time_zone?: string | null | null,
+  postal_code?: string | null | null,
+  subdivision?: string | null | null,
+  currency_code?: string | null | null,
+  calling_code?: string | null | null,
+  is_anycast?: boolean | null,
+  is_satellite?: boolean | null,
+  asn?: {
+    asn?: string | null,
+    route?: string | null,
+    netname?: string | null,
+    name?: string | null,
+    country_code?: string | null,
+    domain?: string | null,
+    type?: string | null,
+    rir?: string | null
+  } | null | null,
+  privacy?: {
+    is_abuser?: boolean | null,
+    is_anonymous?: boolean | null,
+    is_bogon?: boolean | null,
+    is_hosting?: boolean | null,
+    is_icloud_relay?: boolean | null,
+    is_proxy?: boolean | null,
+    is_tor?: boolean | null,
+    is_vpn?: boolean | null
+  } | null,
+  company?: {
+    name?: string | null,
+    domain?: string | null,
+    country_code?: string | null,
+    type?: string | null
+  } | null | null,
+  hosting?: {
+    provider?: string | null | null,
+    domain?: string | null | null,
+    network?: string | null | null,
+    region?: string | null | null,
+    service?: string | null | null
+  } | null | null,
+  abuse?: {
+    address?: string | null | null,
+    country_code?: string | null | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    network?: string | null | null,
+    phone?: string | null | null
+  } | null | null
+} | {
+  error?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### lookupSelf
+
+`ip.lookupSelf`
+
+Returns IP inforomation about the current IP.
+
+**Risk:** `read`
+
+```ts
+await corsair.iplocate.api.ip.lookupSelf({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Comma-separated list of fields to include in the response. Always returns JSON format. **Examples**: `ip`, `asn.asn,privacy.is_vpn`, `asn,company.name` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string \| null` | No | — |
+| `country` | `string \| null \| null` | No | — |
+| `country_code` | `string \| null \| null` | No | — |
+| `is_eu` | `boolean \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `continent` | `string \| null \| null` | No | — |
+| `latitude` | `number \| null \| null` | No | — |
+| `longitude` | `number \| null \| null` | No | — |
+| `time_zone` | `string \| null \| null` | No | — |
+| `postal_code` | `string \| null \| null` | No | — |
+| `subdivision` | `string \| null \| null` | No | — |
+| `currency_code` | `string \| null \| null` | No | — |
+| `calling_code` | `string \| null \| null` | No | — |
+| `is_anycast` | `boolean \| null` | No | — |
+| `is_satellite` | `boolean \| null` | No | — |
+| `asn` | `object \| null` | No | — |
+| `privacy` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `hosting` | `object \| null` | No | — |
+| `abuse` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asn full type">
+
+```ts
+{
+  asn?: string | null,
+  route?: string | null,
+  netname?: string | null,
+  name?: string | null,
+  country_code?: string | null,
+  domain?: string | null,
+  type?: string | null,
+  rir?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="privacy full type">
+
+```ts
+{
+  is_abuser?: boolean | null,
+  is_anonymous?: boolean | null,
+  is_bogon?: boolean | null,
+  is_hosting?: boolean | null,
+  is_icloud_relay?: boolean | null,
+  is_proxy?: boolean | null,
+  is_tor?: boolean | null,
+  is_vpn?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```ts
+{
+  name?: string | null,
+  domain?: string | null,
+  country_code?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="hosting full type">
+
+```ts
+{
+  provider?: string | null | null,
+  domain?: string | null | null,
+  network?: string | null | null,
+  region?: string | null | null,
+  service?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="abuse full type">
+
+```ts
+{
+  address?: string | null | null,
+  country_code?: string | null | null,
+  email?: string | null | null,
+  name?: string | null | null,
+  network?: string | null | null,
+  phone?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
