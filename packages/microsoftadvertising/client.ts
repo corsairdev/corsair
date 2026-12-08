@@ -1,0 +1,559 @@
+import { AuthMissingError } from 'corsair/core';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+
+/**
+ * Microsoft Advertising's Bing Ads API v13 (REST). Each service has its own
+ * host (see {@link serviceBaseUrl}). Every call sends the user's Microsoft
+ * OAuth access token as a Bearer token in the `Authorization` header, plus the
+ * `DeveloperToken`, `CustomerId` and `CustomerAccountId` headers (account.ts).
+ */
+export const MICROSOFTADVERTISING_API_BASE =
+	'https://campaign.api.bingads.microsoft.com';
+
+export const MICROSOFTADVERTISING_DEFAULT_TIMEOUT_MS = 60_000;
+
+const NO_DEK_ERROR_PATTERN = /no dek found/i;
+
+/**
+ * Reads a stored value. `ctx.keys.get_*()` throws, rather than returning
+ * null, when the account has no DEK at all: a valid state for an account that
+ * passes the key in plugin options. Anything else thrown is a real failure
+ * and propagates.
+ */
+export async function tryGetStoredKey(
+	getter: () => Promise<string | null | undefined>,
+): Promise<string | undefined> {
+	try {
+		const value = await getter();
+		return value ?? undefined;
+	} catch (error) {
+		if (error instanceof Error && NO_DEK_ERROR_PATTERN.test(error.message)) {
+			return undefined;
+		}
+		throw error;
+	}
+}
+
+/** What a call needs from the endpoint context. */
+export type MicrosoftAdvertisingCallContext = {
+	tenantId?: string;
+	key: string;
+	options: { baseUrl?: string; sandbox?: boolean };
+};
+
+/**
+ * Path values are ids and names. Core's default encodeURI keeps `/` and `..`,
+ * so a value like `../keys` would reach a different route than the one whose
+ * permission was checked.
+ */
+export function encodeMicrosoftAdvertisingPathValue(value: string): string {
+	if (value === '' || value === '.' || value === '..') {
+		throw new Error('Invalid MicrosoftAdvertising path value');
+	}
+	return encodeURIComponent(value);
+}
+
+export type MicrosoftAdvertisingHttpMethod =
+	| 'GET'
+	| 'POST'
+	| 'PUT'
+	| 'PATCH'
+	| 'DELETE';
+
+export type MicrosoftAdvertisingRequest = {
+	method: MicrosoftAdvertisingHttpMethod;
+	/** The route with `{name}` placeholders, filled from `pathParameters`. */
+	path: string;
+	pathParameters?: Record<string, string>;
+	// `unknown` because query values are validated scalars or lists.
+	query?: Record<string, unknown>;
+	headers?: Record<string, string>;
+	/** A JSON value. */
+	// `unknown` because a JSON body is any validated value (an object or a list).
+	body?: unknown;
+	timeoutMs?: number;
+	/**
+	 * Caller strings that aren't values the transport can see: map keys
+	 * (metadata keys). Scrubbed from error bodies like the values sent.
+	 */
+	sensitive?: string[];
+};
+
+function configuredBaseUrl(
+	ctx: MicrosoftAdvertisingCallContext,
+): string | undefined {
+	return (ctx.tenantId ?? 'default') === 'default'
+		? ctx.options.baseUrl?.trim()
+		: undefined;
+}
+
+/**
+ * The host of each service, from the "Request Url" of its operations: Customer
+ * Billing and Customer Management share `clientcenter`.
+ */
+const SERVICE_HOSTS: Readonly<Record<string, string>> = {
+	CampaignManagement: 'campaign',
+	AdInsight: 'adinsight',
+	Bulk: 'bulk',
+	CustomerBilling: 'clientcenter',
+	CustomerManagement: 'clientcenter',
+	Reporting: 'reporting',
+};
+
+/**
+ * The base a route goes to: its service's host (the route's first segment
+ * names the service), or the sandbox host (`<service>.api.sandbox.bingads.microsoft.com`).
+ */
+export function serviceBaseUrl(path: string, sandbox = false): string {
+	const service = path.split('/')[1] ?? '';
+	const host = Object.hasOwn(SERVICE_HOSTS, service)
+		? SERVICE_HOSTS[service]
+		: undefined;
+	if (!host) {
+		throw new Error(`Microsoft Advertising has no service for route ${path}`);
+	}
+	return `https://${host}.api.${sandbox ? 'sandbox.' : ''}bingads.microsoft.com`;
+}
+
+/**
+ * The API base: the plugin's `baseUrl` option (a proxy in front of every
+ * service), else the route's service host, in the sandbox with `sandbox`.
+ */
+export function baseUrlOf(
+	ctx: MicrosoftAdvertisingCallContext,
+	path?: string,
+): string {
+	const configured = configuredBaseUrl(ctx);
+	if (!configured) {
+		return path
+			? serviceBaseUrl(path, ctx.options.sandbox === true)
+			: MICROSOFTADVERTISING_API_BASE;
+	}
+	const url = new URL(configured);
+	if (url.href.includes('?') || url.href.includes('#')) {
+		throw new Error(
+			'MicrosoftAdvertising baseUrl cannot include a query or fragment',
+		);
+	}
+	// The key travels in a header: plain http only to this machine (a local proxy).
+	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
+		throw new Error(
+			'MicrosoftAdvertising baseUrl must be an https URL (plain http only for localhost)',
+		);
+	}
+	return configured.replace(/\/+$/, '');
+}
+
+function configFor(base: string, key: string, timeoutMs?: number) {
+	return {
+		BASE: base,
+		VERSION: '1',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		ENCODE_PATH: encodeMicrosoftAdvertisingPathValue,
+		TIMEOUT: Math.ceil(timeoutMs ?? MICROSOFTADVERTISING_DEFAULT_TIMEOUT_MS),
+		HEADERS: {
+			Accept: 'application/json',
+			Authorization: `Bearer ${key}`,
+		},
+	} satisfies OpenAPIConfig;
+}
+
+export const MICROSOFTADVERTISING_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: {
+		retryAfter: 'retry-after',
+	},
+};
+
+function mediaTypeFor(
+	options: MicrosoftAdvertisingRequest,
+): string | undefined {
+	const body = options.body;
+	if (body === undefined) return undefined;
+	return 'application/json';
+}
+
+export async function makeMicrosoftAdvertisingRequest(
+	ctx: MicrosoftAdvertisingCallContext,
+	options: MicrosoftAdvertisingRequest,
+): Promise<unknown> {
+	if (!ctx.key) {
+		throw new AuthMissingError('microsoftadvertising', 'api_key');
+	}
+	const base = baseUrlOf(ctx, options.path);
+	const config = configFor(base, ctx.key, options.timeoutMs);
+	const requestOptions: ApiRequestOptions = {
+		method: options.method,
+		url: options.path,
+		path: options.pathParameters,
+		query: options.query,
+		headers: options.headers,
+		body: options.body,
+		mediaType: mediaTypeFor(options),
+	};
+	try {
+		return await request<unknown>(config, requestOptions, {
+			rateLimitConfig: MICROSOFTADVERTISING_RATE_LIMIT_CONFIG,
+		});
+	} catch (error) {
+		if (error instanceof ApiError) {
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				options.query,
+			);
+		}
+		throw error;
+	}
+}
+
+const REDACTED = '[REDACTED]';
+
+/** How deep into an error body values are checked; anything deeper is replaced. */
+const MAX_ERROR_DEPTH = 6;
+
+/**
+ * An email address anywhere in a string (the shape core masks in its own
+ * messages). A match only starts where a run of address characters starts,
+ * so a long run without `@` is scanned once, not once per character.
+ */
+const EMAIL_ADDRESS =
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/** Strings (and keys) longer than this are replaced whole, before any matching. */
+const MAX_MASKED_LENGTH = 4_096;
+
+function maskText(text: string): string {
+	if (text.length > MAX_MASKED_LENGTH) return REDACTED;
+	return text.replace(EMAIL_ADDRESS, '[email]');
+}
+
+/**
+ * Masks every email address left in an error body, keys included. A call can
+ * send several addresses in one string, and the provider may quote back just
+ * one of them, which the scrub of sent values can't match.
+ */
+// `unknown` because error bodies are untrusted provider JSON.
+function maskEmails(value: unknown, depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') return maskText(value);
+	if (Array.isArray(value)) {
+		return value.map((item) => maskEmails(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is masked by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			const name = maskText(key);
+			result[name === key ? key : `${name}#${Object.keys(result).length}`] =
+				maskEmails(inner, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
+/**
+ * Core keeps the sent body on `ApiError.request`. A Microsoft Advertising request can contain customer data, so the error
+ * is rebuilt without it (and without request headers, which carry the API
+ * key), keeping the status and rate-limit fields the error handlers and
+ * core's retries read. Strings the call sent are also scrubbed from the error
+ * body, in case MicrosoftAdvertising quotes them back.
+ *
+ * Core also writes a bare status text ("Not Found") for the common statuses,
+ * which hides MicrosoftAdvertising's reason. The message is rebuilt from the error body.
+ */
+export function withoutRequestData(
+	error: ApiError,
+	key?: string,
+	base: string = MICROSOFTADVERTISING_API_BASE,
+	sensitive: readonly string[] = [],
+	originalQuery?: Record<string, unknown>,
+): ApiError {
+	const sent = [
+		...(key ? [{ text: key, wholeWord: false }] : []),
+		...sensitive
+			.filter((text) => text.length >= 2)
+			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		...sentStrings({
+			...error.request,
+			query: originalQuery ?? error.request.query,
+		}),
+	].sort((a, b) => b.text.length - a.text.length);
+	const body = maskEmails(scrubSent(withoutEchoedValues(error.body), sent));
+	const message = microsoftadvertisingErrorMessage(
+		error.status,
+		error.statusText,
+		body,
+	);
+	return new ApiError(
+		{
+			...error.request,
+			body: error.request.body === undefined ? undefined : REDACTED,
+			formData: undefined,
+			headers: undefined,
+			path: redactedValues(error.request.path),
+			query: redactedValues(error.request.query),
+		},
+		{
+			url: routeUrl(error.url, error.request.url, base),
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body,
+		},
+		message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+// `unknown` because error bodies are untrusted provider JSON, narrowed below.
+function textOf(value: unknown): string | undefined {
+	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
+	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+		// `unknown` because the nested error object's fields are narrowed one by one.
+		const inner = value as Record<string, unknown>;
+		return textOf(inner.message) ?? textOf(inner.msg) ?? textOf(inner.detail);
+	}
+	if (Array.isArray(value)) {
+		const parts = value
+			.map((item) => {
+				if (typeof item === 'string') return item;
+				if (typeof item !== 'object' || item === null) return undefined;
+				// `unknown` because a validation entry's fields are narrowed one by one.
+				const entry = item as Record<string, unknown>;
+				const text = textOf(entry.msg) ?? textOf(entry.message);
+				const where = Array.isArray(entry.loc)
+					? entry.loc.filter((part) => part !== 'body').join('.')
+					: typeof entry.path === 'string'
+						? entry.path
+						: Array.isArray(entry.path)
+							? entry.path.join('.')
+							: undefined;
+				return text && where ? `${where}: ${text}` : text;
+			})
+			.filter((part): part is string => typeof part === 'string')
+			.slice(0, 5);
+		return parts.length > 0 ? parts.join('; ') : undefined;
+	}
+	return undefined;
+}
+
+/**
+ * The reason in a Microsoft fault body (AdApiFaultDetail or ApiFaultDetail):
+ * up to five `ErrorCode: Message` entries from `Errors`, `OperationErrors` and
+ * `BatchErrors`, else its `Message`, with the `TrackingId` Microsoft support
+ * asks for.
+ */
+// `unknown` because the fault's fields are untrusted provider JSON.
+function faultReason(fields: Record<string, unknown>): string | undefined {
+	const entries = [fields.Errors, fields.OperationErrors, fields.BatchErrors]
+		.flatMap((list) => (Array.isArray(list) ? list : []))
+		.map((entry) => {
+			if (typeof entry !== 'object' || entry === null) return undefined;
+			// `unknown` because each fault entry's fields are narrowed one by one.
+			const error = entry as Record<string, unknown>;
+			const message = textOf(error.Message);
+			const code = textOf(error.ErrorCode);
+			return message && code ? `${code}: ${message}` : (message ?? code);
+		})
+		.filter((part): part is string => typeof part === 'string')
+		.slice(0, 5);
+	const reason =
+		entries.length > 0 ? entries.join('; ') : textOf(fields.Message);
+	const tracking = textOf(fields.TrackingId);
+	return reason && tracking ? `${reason} (TrackingId ${tracking})` : reason;
+}
+
+/**
+ * The reason in a Microsoft Advertising error: a REST fault's `Errors`,
+ * `OperationErrors` or `BatchErrors` (`ErrorCode: Message`, with the
+ * `TrackingId` Microsoft support asks for), else `message`, `error`, `detail`
+ * or `errors`. A bare text body counts unless it is an HTML page.
+ */
+// `unknown` because the body is untrusted provider JSON or text.
+export function microsoftadvertisingErrorMessage(
+	status: number,
+	statusText: string,
+	body: unknown,
+): string {
+	const fields =
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? // `unknown` because an error body's fields are narrowed one by one below.
+				(body as Record<string, unknown>)
+			: {};
+	let reason =
+		faultReason(fields) ??
+		textOf(fields.message) ??
+		textOf(fields.error) ??
+		textOf(fields.detail) ??
+		textOf(fields.errors) ??
+		textOf(fields.details);
+	if (!reason && typeof body === 'string') {
+		const text = body.trim();
+		if (text.length > 0 && !text.startsWith('<')) reason = text;
+	}
+	const text = `MicrosoftAdvertising ${status}: ${reason || statusText || 'request failed'}`;
+	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
+}
+
+/** Strings shorter than this are matched as whole words only... */
+const WHOLE_WORD_BELOW = 6;
+/**
+ * ...and one-character strings are left alone, unless they sit under a key
+ * like these (a password, a token, a code, a phone number), where every
+ * length counts.
+ */
+const SECRET_KEY =
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+
+type SentString = { text: string; wholeWord: boolean };
+
+/**
+ * Every string this call sent (JSON body, query values, path values), longest
+ * first, so a message that quotes one back loses it while keeping its reason.
+ * Any of them can be user data (a name, a note), so length doesn't exempt
+ * one; short ones are matched as whole words, so they can't take out letters
+ * or digits inside other words.
+ */
+function sentStrings(request: ApiError['request']): SentString[] {
+	const found = new Map<string, boolean>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, secret: boolean) => {
+		// Deep enough for any request body a route takes; still bounded.
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
+				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			return;
+		}
+		if (typeof value === 'number' && secret) {
+			const text = String(value);
+			if (!found.has(text)) found.set(text, true);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, secret);
+			return;
+		}
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+			}
+		}
+	};
+	visit(request.body, 0, false);
+	visit(request.query, 0, false);
+	visit(request.path, 0, true);
+	return [...found]
+		.map(([text, wholeWord]) => ({ text, wholeWord }))
+		.sort((a, b) => b.text.length - a.text.length);
+}
+
+function escapeRegExp(text: string): string {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Replaces every sent string inside an error body with [REDACTED]. */
+// `unknown` because the error body is untrusted provider JSON.
+function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
+	if (sent.length === 0) return value;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		let text = value;
+		for (const item of sent) {
+			text = item.wholeWord
+				? text.replace(
+						new RegExp(
+							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+							'g',
+						),
+						REDACTED,
+					)
+				: text.split(item.text).join(REDACTED);
+		}
+		return text;
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubSent(item, sent, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			// A key can be caller data too (a field error keyed by an email).
+			const name = scrubSent(key, sent, depth + 1) as string;
+			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
+				scrubSent(inner, sent, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
+function redactedValues(
+	// `unknown` because path and query values are validated scalars or lists.
+	values: Record<string, unknown> | undefined,
+): Record<string, string> | undefined {
+	if (values === undefined) return undefined;
+	return Object.fromEntries(Object.keys(values).map((key) => [key, REDACTED]));
+}
+
+/**
+ * The route the call took, without the caller's values:
+ * `<base>/CampaignManagement/v13/AnnotationOptOut/Query?limit=5` → `<base>/CampaignManagement/v13/AnnotationOptOut/Query?[REDACTED]`.
+ */
+export function routeUrl(
+	url: string,
+	route: string | undefined,
+	base: string = MICROSOFTADVERTISING_API_BASE,
+): string {
+	if (typeof route !== 'string' || !route.startsWith('/')) {
+		return withoutQuery(url);
+	}
+	return `${base}${route}${url.includes('?') ? `?${REDACTED}` : ''}`;
+}
+
+/** `https://…/route?query=…` → `https://…/route?[REDACTED]`. */
+export function withoutQuery(url: string): string {
+	const mark = url.indexOf('?');
+	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
+}
+
+/** Fields an error body may use to echo back what was sent. */
+const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+
+/** Drops fields a validation error may use to echo back what was sent. */
+// `unknown` because the error body is untrusted provider JSON.
+function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	if (typeof body !== 'object' || body === null) return body;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (Array.isArray(body)) {
+		return body.map((item) => withoutEchoedValues(item, depth + 1));
+	}
+	// `unknown` because each field keeps its own type.
+	const result: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(body)) {
+		if (ECHO_KEYS.has(key)) continue;
+		result[key] = withoutEchoedValues(value, depth + 1);
+	}
+	return result;
+}

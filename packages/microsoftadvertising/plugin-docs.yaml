@@ -1,0 +1,579 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from MicrosoftAdvertising's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Microsoft Advertising
+domain: ads.microsoft.com
+description: "Manage Microsoft Advertising (Bing Ads) accounts, campaigns, ad groups, ads, keywords, audiences, conversion goals, bulk files, reports, billing and users through the Bing Ads API v13."
+recommendedAuth: oauth_2
+overviewNote: |
+  Covers the Bing Ads API v13 REST services for Microsoft Advertising accounts you can sign in to: Campaign Management (campaigns, ad groups, ads, keywords, assets, extensions, audiences, conversion goals, UET tags, labels, experiments, recommendations, imports), Ad Insight (keyword ideas, bid and traffic estimates, auction insights), Bulk (download and upload of bulk files), Reporting (submit and poll reports), Customer Management (accounts, customers, users, client links) and Customer Billing (insertion orders, billing documents, coupons). Each route goes to its own service host (`campaign`, `adinsight`, `bulk`, `clientcenter` or `reporting.api.bingads.microsoft.com`); the `sandbox` option sends every call to `*.api.sandbox.bingads.microsoft.com`. The default auth is `oauth_2` with your own Microsoft Entra app (scopes `https://ads.microsoft.com/msads.manage` and `offline_access`; refreshes send `scope`, which Microsoft requires). Every call also sends a `DeveloperToken` header: the `developerToken` option or a stored `developer_token` (an integration field for `oauth_2`, an account field for `api_key`), and with `sandbox` Microsoft's universal sandbox token when neither is set. `CustomerId` and `CustomerAccountId` come from the `customerId` and `accountId` options or the account's stored `customer_id` and `account_id`, and a call's own `customerId` or `customerAccountId` wins. Microsoft's fault bodies become errors that keep each `ErrorCode`, message and `TrackingId`; batch operations report per-item failures in `PartialErrors` on a successful response. Throttled calls (`CallRateExceeded`, bulk error 4204) are not retried: Microsoft asks for a 60-second wait, and up to 15 minutes for bulk.
+examples:
+  read:
+    path: campaigns.listByAccountId
+    title: List an account's search campaigns
+    args: {"AccountId": "149123456", "CampaignType": "Search"}
+  write:
+    path: labels.add
+    title: Create a label
+    args: {"Labels": [{"Name": "Spring trail gear", "ColorCode": "#0078D4", "Description": "Spring 2027 push"}]}
+apiExamples:
+  account.getAnnotationOptOut:
+    args: {"customerAccountId": "180512345"}
+  account.getGeoLocationsFileUrl:
+    args: {"Version": "2.0", "LanguageLocale": "en-US"}
+  account.getHealthCheck:
+    args: {"HealthCheckEntities": [{"HealthCheckEntityId": "180512345", "HealthCheckEntityLevel": "Account"}], "HealthCheckTypes": ["All"]}
+  account.getProfileDataFileUrl:
+    args: {"ProfileType": "CompanyName", "LanguageLocale": "en-US"}
+  account.listBmcStores:
+    args: {"ReturnAdditionalFields": "GlobalStore"}
+  account.listBscCountries:
+    args: {"customerId": "251873421"}
+  account.listDiagnostics:
+    args: {"Entities": [{"Type": "Campaign", "SubType": "Search"}], "Checks": [{"Key": "season", "Values": ["Contoso Outdoor"]}], "Settings": {"EnableCache": true, "LastCheckTimeUTC": "2027-03-01T00:00:00Z", "EnablePilot": true}, "CallerName": "corsair-plugin-test"}
+  account.listMigrationStatuses:
+    args: {"AccountIds": ["180512345"], "MigrationType": "UrlUpgrade"}
+  account.listProperties:
+    args: {"AccountPropertyNames": ["TrackingUrlTemplate"]}
+  account.setProperties:
+    args: {"AccountProperties": [{"Name": "TrackingUrlTemplate", "Value": "Contoso Outdoor"}]}
+  account.updateAnnotationOptOut:
+    args: {"Justification": "Annotations on our trail shoe ads misstate our return policy", "AnnotationOptOuts": [{"CustomerId": "251873421", "AccountId": "180512345", "IsOptOut": true, "AnnotationGroupId": "295318426"}]}
+  adExtensions.add:
+    args: {"AccountId": "180512345", "AdExtensions": [{"Type": "CalloutAdExtension", "Text": "Free shipping on orders over $50"}]}
+  adExtensions.deleteMany:
+    args: {"AccountId": "180512345", "AdExtensionIds": ["965432100"]}
+  adExtensions.deleteManyAssociations:
+    args: {"AccountId": "180512345", "AdExtensionIdToEntityIdAssociations": [{"AdExtensionId": "965432100", "EntityId": "930201736"}], "AssociationType": "Campaign"}
+  adExtensions.listAssociations:
+    args: {"AccountId": "180512345", "EntityIds": ["930201736"], "AdExtensionType": "LocationAdExtension", "AssociationType": "Campaign", "ReturnAdditionalFields": "Images"}
+  adExtensions.listByIds:
+    args: {"AccountId": "180512345", "AdExtensionIds": ["965432100"], "AdExtensionType": "LocationAdExtension", "ReturnAdditionalFields": "Images"}
+  adExtensions.listEditorialReasons:
+    args: {"AccountId": "180512345", "AdExtensionIdToEntityIdAssociations": [{"AdExtensionId": "965432100", "EntityId": "930201736"}], "AssociationType": "Campaign"}
+  adExtensions.listIdsByAccountId:
+    args: {"AccountId": "180512345", "AssociationType": "Campaign", "AdExtensionType": "LocationAdExtension"}
+  adExtensions.setAssociations:
+    args: {"AccountId": "180512345", "AdExtensionIdToEntityIdAssociations": [{"AdExtensionId": "965432100", "EntityId": "930201736"}], "AssociationType": "Campaign"}
+  adExtensions.update:
+    args: {"AccountId": "180512345", "AdExtensions": [{"Type": "CalloutAdExtension", "Text": "Free shipping on orders over $50"}]}
+  adGroupCriterions.add:
+    args: {"CriterionType": "ProductPartition", "AdGroupCriterions": [{"Type": "BiddableAdGroupCriterion", "AdGroupId": "1351079986"}]}
+  adGroupCriterions.applyHotelGroupActions:
+    args: {"CriterionActions": [{"Action": "Add", "AdGroupCriterion": {"Type": "BiddableAdGroupCriterion", "AdGroupId": "1351079986", "Criterion": {"Type": "HotelGroup", "ListingType": "Unit", "Listing": {"Operand": "All"}}, "CriterionBid": {"Type": "BidMultiplier", "Multiplier": 10.0}}}]}
+  adGroupCriterions.applyProductPartitionActions:
+    args: {"CriterionActions": [{"Action": "Add", "AdGroupCriterion": {"Type": "BiddableAdGroupCriterion", "AdGroupId": "1351079986", "Criterion": {"Type": "ProductPartition", "PartitionType": "Unit", "Condition": {"Operand": "All"}}, "CriterionBid": {"Type": "FixedBid", "Amount": 0.35}}}]}
+  adGroupCriterions.deleteMany:
+    args: {"AdGroupId": "1351079986", "CriterionType": "ProductPartition", "AdGroupCriterionIds": ["128633159"]}
+  adGroupCriterions.listByIds:
+    args: {"AdGroupId": "1351079986", "CriterionType": "ProductPartition", "AdGroupCriterionIds": ["128633159"]}
+  adGroupCriterions.update:
+    args: {"CriterionType": "ProductPartition", "AdGroupCriterions": [{"Type": "BiddableAdGroupCriterion", "AdGroupId": "1351079986", "Id": "265921421"}]}
+  adGroups.add:
+    args: {"CampaignId": "804003141", "AdGroups": [{"Name": "Waterproof trail shoes", "CpcBid": {"Amount": 1.25}, "Status": "Paused"}]}
+  adGroups.deleteMany:
+    args: {"CampaignId": "804003141", "AdGroupIds": ["1351079986"]}
+  adGroups.listByCampaignId:
+    args: {"CampaignId": "804003141"}
+  adGroups.listByIds:
+    args: {"CampaignId": "804003141", "AdGroupIds": ["1351079986"]}
+  adGroups.update:
+    args: {"CampaignId": "804003141", "AdGroups": [{"Id": "1351079986", "CpcBid": {"Amount": 1.4}}]}
+  adInsight.applyRecommendations:
+    args: {"Entities": [{"RecommendationId": "430664624", "RecommendationType": "RESPONSIVE_SEARCH_AD"}]}
+  adInsight.dismissRecommendations:
+    args: {"Entities": [{"RecommendationId": "430664624", "RecommendationType": "RESPONSIVE_SEARCH_AD"}]}
+  adInsight.getAuctionInsightData:
+    args: {"EntityType": "Campaign", "SearchParameters": [{"Type": "QuerySearchParameter", "Queries": ["trail running shoes"]}]}
+  adInsight.getAudienceBreakdown:
+    args: {"Device": {"Includes": ["Desktop"], "Excludes": ["Desktop"]}, "JobSeniority": {"Includes": ["1012345"], "Excludes": ["1012399"]}, "Genre": {"Includes": ["1012345"], "Excludes": ["1012399"]}, "Channel": {"Includes": ["1012345"], "Excludes": ["1012399"]}, "ChannelPlacement": {"Includes": ["1012345"], "Excludes": ["1012399"]}, "SubChannel": {"Includes": ["1012345"], "Excludes": ["1012399"]}}
+  adInsight.getAudienceFullEstimation:
+    args: {"Device": {"Includes": ["Desktop"], "Excludes": ["Desktop"]}, "StartDate": "2027-03-01T00:00:00Z", "EndDate": "2027-03-01T00:00:00Z", "TotalBudget": 1.5, "IncludeImpressionsBreakdown": true, "AutoTargeting": true, "JobSeniority": {"Includes": ["1012345"], "Excludes": ["1012399"]}, "Genre": {"Includes": ["1012345"], "Excludes": ["1012399"]}, "Channel": {"Includes": ["1012345"], "Excludes": ["1012399"]}, "ChannelPlacement": {"Includes": ["1012345"], "Excludes": ["1012399"]}, "SubChannel": {"Includes": ["1012345"], "Excludes": ["1012399"]}}
+  adInsight.getAutoApplyOptInStatus:
+    args: {"RecommendationTypesInputs": ["ResponsiveSearchAd"]}
+  adInsight.getHistoricalKeywordPerformance:
+    args: {"Keywords": ["waterproof trail running shoes"], "TimeInterval": "LastMonth", "TargetAdPosition": "All", "MatchTypes": ["Exact"], "Language": "English", "PublisherCountries": ["US"], "Devices": ["Smartphones"]}
+  adInsight.getHistoricalSearchCount:
+    args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountries": ["US"], "StartDate": {"Day": 1, "Month": 3, "Year": 2027}, "EndDate": {"Day": 1, "Month": 3, "Year": 2027}, "TimePeriodRollup": "Monthly", "Devices": ["Smartphones"]}
+  adInsight.getPerformanceInsightsDetailDataByAccountId:
+    args: {"EntityType": "Campaign", "StartDate": {"Day": 1, "Month": 3, "Year": 2027}, "EndDate": {"Day": 1, "Month": 3, "Year": 2027}}
+  adInsight.listBidLandscapeByAdGroupIds:
+    args: {"AdGroupBidLandscapeInputs": [{"AdGroupId": "1351079986", "AdGroupBidLandscapeType": "Uniform"}]}
+  adInsight.listBidLandscapeByCampaignIds:
+    args: {"CampaignIds": ["804003141"]}
+  adInsight.listBidLandscapeByKeywordIds:
+    args: {"KeywordIds": ["844560123"], "IncludeCurrentBid": true}
+  adInsight.listBidOpportunities:
+    args: {"AdGroupId": "1351079986", "CampaignId": "804003141", "OpportunityType": "FirstPage"}
+  adInsight.listBudgetOpportunities:
+    args: {"CampaignId": "804003141"}
+  adInsight.listDomainCategories:
+    args: {"DomainName": "contoso.com", "Language": "English", "CategoryName": "Sports & Outdoors"}
+  adInsight.listEstimatedBidByKeywordIds:
+    args: {"KeywordIds": ["844560123"], "TargetPositionForAds": "MainLine1"}
+  adInsight.listEstimatedBidByKeywords:
+    args: {"Keywords": [{"KeywordText": "waterproof trail running shoes", "MatchTypes": ["Exact"]}], "TargetPositionForAds": "MainLine1", "Language": "English", "LocationIds": ["995001115"], "CurrencyCode": "USD", "CampaignId": "804003141", "AdGroupId": "1351079986", "EntityLevelBid": "Keyword"}
+  adInsight.listEstimatedPositionByKeywordIds:
+    args: {"KeywordIds": ["844560123"], "MaxBid": 1.5}
+  adInsight.listEstimatedPositionByKeywords:
+    args: {"Keywords": ["waterproof trail running shoes"], "MaxBid": 1.5, "Language": "English", "LocationIds": ["995001115"], "CurrencyCode": "USD", "MatchTypes": ["Exact"], "CampaignId": "804003141", "AdGroupId": "1351079986"}
+  adInsight.listKeywordCategories:
+    args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountry": "US", "MaxCategories": 10}
+  adInsight.listKeywordDemographics:
+    args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountry": "US", "Device": ["Smartphones"]}
+  adInsight.listKeywordIdeaCategories:
+    args: {"customerId": "251873421"}
+  adInsight.listKeywordIdeas:
+    args: {"ExpandIdeas": true, "IdeaAttributes": ["Keyword", "Competition", "MonthlySearchCounts", "SuggestedBid"], "SearchParameters": [{"Type": "QuerySearchParameter", "Queries": ["trail running shoes"]}, {"Type": "LanguageSearchParameter", "Languages": [{"Type": "LanguageCriterion", "Language": "English"}]}]}
+  adInsight.listKeywordLocations:
+    args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountry": "US", "Device": ["Smartphones"], "Level": 10, "ParentCountry": "US", "MaxLocations": 10}
+  adInsight.listKeywordOpportunities:
+    args: {"AdGroupId": "1351079986", "CampaignId": "804003141", "OpportunityType": "BroadMatch"}
+  adInsight.listKeywordTrafficEstimates:
+    args: {"CampaignEstimators": [{"DailyBudget": 50.0, "Criteria": [{"Type": "LocationCriterion"}], "AdGroupEstimators": [{"MaxCpc": 1.5, "KeywordEstimators": [{"Keyword": {"Text": "waterproof trail running shoes", "MatchType": "Exact"}, "MaxCpc": 1.5}]}], "NegativeKeywords": [{"Text": "free", "MatchType": "Exact"}]}]}
+  adInsight.listRecommendations:
+    args: {"CampaignId": "804003141", "AdGroupId": "1351079986", "RecommendationType": "RESPONSIVE_SEARCH_AD"}
+  adInsight.listTextAssetSuggestionsByFinalUrls:
+    args: {"FinalUrls": ["https://www.contoso.com/trail-running-shoes"]}
+  adInsight.retrieveRecommendations:
+    args: {"RecommendationTypes": ["RESPONSIVE_SEARCH_AD"]}
+  adInsight.setAutoApplyOptInStatus:
+    args: {"AutoApplyOptInStatusInputs": ["OptIn"]}
+  adInsight.suggestKeywordsForUrl:
+    args: {"Url": "https://www.contoso.com/trail-running-shoes", "Language": "English", "MaxKeywords": 10, "MinConfidenceScore": 1.5, "ExcludeBrand": true}
+  adInsight.suggestKeywordsFromExistingKeywords:
+    args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountries": ["US"], "MaxSuggestionsPerKeyword": 10, "SuggestionType": 10, "RemoveDuplicates": true, "ExcludeBrand": true, "AdGroupId": "1351079986", "CampaignId": "804003141"}
+  adInsight.tagRecommendations:
+    args: {"RecommendationType": "RESPONSIVE_SEARCH_AD", "RecommendationsInfo": [{"Type": "RSARecommendationInfo", "RecommendationId": "430664624", "RecommendationHash": "5b1f0c6a2e9d4c3b"}], "Lable": "applied"}
+  adRecommendations.createResponsive:
+    args: {"FinalUrls": ["https://www.contoso.com/trail-running-shoes"], "VideoType": "OLV", "ReturnAdditionalFields": "ImageSuggestionMetadata"}
+  adRecommendations.createResponsiveSearch:
+    args: {"FinalUrls": ["https://www.contoso.com/trail-running-shoes"]}
+  adRecommendations.getResponsiveJob:
+    args: {"JobId": "316654432"}
+  adRecommendations.refineResponsive:
+    args: {"ResponsiveAd": {"Type": "ResponsiveAd", "FinalUrls": ["https://www.contoso.com/trail-running-shoes"], "Headline": "Waterproof Trail Running Shoes", "Text": "Free shipping on orders over $50", "BusinessName": "Contoso Outdoor", "Images": [{"Asset": {"Type": "TextAsset", "Text": "Free shipping on orders over $50"}}], "Videos": [{"Asset": {"Type": "TextAsset", "Text": "Free shipping on orders over $50"}}], "Headlines": [{"Asset": {"Type": "TextAsset", "Text": "Waterproof Trail Running Shoes"}}], "Descriptions": [{"Asset": {"Type": "TextAsset", "Text": "Grip and comfort for muddy spring trails. Free returns for 60 days."}}]}, "TextRefineOperations": [{"TextField": "Headline", "TextFieldIndex": 10, "TextTone": "Friendly"}], "ImageRefineOperations": [{"ImageRefineType": "BackgroundChange", "ImageIndex": 10, "Prompt": "Swap the studio backdrop for a misty mountain trail at sunrise"}], "ImageSuggestions": [{"Image": {"Type": "Image", "MediaType": "Image"}, "ImageUrl": "https://www.contoso.com/trail-running-shoes", "AssetLink": {"Asset": {"Type": "TextAsset", "Text": "Free shipping on orders over $50"}}, "ImageMetadata": {"TemplateId": "409358034", "TemplateVersion": "1.0", "TextAssetProperties": [{"TextField": "Headline", "Text": "Free shipping on orders over $50"}], "ImageAssetProperties": [{"ImageField": "Image", "ImageUrl": "https://www.contoso.com/trail-running-shoes", "CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10}], "CustomizedProperties": [{"AssetTypeName": "Headline", "PropertyName": "TrackingTemplate", "PropertyValue": "Waterproof trail running shoes"}]}}], "ReturnAdditionalFields": "ImageSuggestionMetadata"}
+  adRecommendations.refineResponsiveSearch:
+    args: {"ResponsiveSearchAd": {"Type": "ResponsiveSearch", "FinalUrls": ["https://www.contoso.com/trail-running-shoes"], "Headlines": [{"Asset": {"Type": "TextAsset", "Text": "Waterproof Trail Running Shoes"}}], "Descriptions": [{"Asset": {"Type": "TextAsset", "Text": "Grip and comfort for muddy spring trails. Free returns for 60 days."}}]}, "TextRefineOperations": [{"TextField": "Headline", "TextFieldIndex": 10, "TextTone": "Friendly"}]}
+  ads.add:
+    args: {"AdGroupId": "1351079986", "Ads": [{"Type": "ResponsiveSearch", "FinalUrls": ["https://www.contoso.com/trail-running-shoes"], "Path1": "trail", "Path2": "shoes", "Headlines": [{"Asset": {"Type": "TextAsset", "Text": "Waterproof Trail Running Shoes"}}, {"Asset": {"Type": "TextAsset", "Text": "Free Shipping Over $50"}}, {"Asset": {"Type": "TextAsset", "Text": "Contoso Outdoor Official Store"}}], "Descriptions": [{"Asset": {"Type": "TextAsset", "Text": "Grip and comfort for muddy spring trails. Shop the new range today."}}, {"Asset": {"Type": "TextAsset", "Text": "Free returns for 60 days on every pair of trail shoes."}}]}]}
+  ads.deleteMany:
+    args: {"AdGroupId": "1351079986", "AdIds": ["844567890"]}
+  ads.listByAdGroupId:
+    args: {"AdGroupId": "1351079986", "AdTypes": ["Text"]}
+  ads.listByEditorialStatus:
+    args: {"AdGroupId": "1351079986", "EditorialStatus": "Active", "AdTypes": ["Text"]}
+  ads.listByIds:
+    args: {"AdGroupId": "1351079986", "AdIds": ["844567890"], "AdTypes": ["Text"]}
+  ads.update:
+    args: {"AdGroupId": "1351079986", "Ads": [{"Type": "ResponsiveSearch", "Id": "159475377"}]}
+  assetGroups.add:
+    args: {"CampaignId": "804003141", "AssetGroups": [{"Name": "Trail shoes - spring creatives", "FinalUrls": ["https://www.contoso.com/trail-running-shoes"], "BusinessName": "Contoso Outdoor", "Status": "Paused", "Headlines": [{"Asset": {"Type": "TextAsset", "Text": "Waterproof Trail Shoes"}}, {"Asset": {"Type": "TextAsset", "Text": "Free Shipping Over $50"}}, {"Asset": {"Type": "TextAsset", "Text": "New Spring Trail Range"}}], "LongHeadlines": [{"Asset": {"Type": "TextAsset", "Text": "Grip and comfort for every muddy spring trail"}}], "Descriptions": [{"Asset": {"Type": "TextAsset", "Text": "Shop waterproof trail running shoes with free 60-day returns."}}, {"Asset": {"Type": "TextAsset", "Text": "Lightweight, grippy and built for wet spring trails."}}], "Images": [{"Asset": {"Type": "ImageAsset", "Id": "773456120", "SubType": "LandscapeImageMedia"}}, {"Asset": {"Type": "ImageAsset", "Id": "773456121", "SubType": "SquareImageMedia"}}]}]}
+  assetGroups.applyListingGroupActions:
+    args: {"ListingGroupActions": [{"Action": "Add"}]}
+  assetGroups.createRecommendation:
+    args: {"FinalUrls": ["https://www.contoso.com/trail-running-shoes"], "ReturnAdditionalFields": "ImageSuggestionMetadata"}
+  assetGroups.deleteMany:
+    args: {"CampaignId": "804003141", "AssetGroupIds": ["123450987"]}
+  assetGroups.listByCampaignId:
+    args: {"CampaignId": "804003141"}
+  assetGroups.listByIds:
+    args: {"CampaignId": "804003141", "AssetGroupIds": ["123450987"]}
+  assetGroups.listEditorialReasons:
+    args: {"AccountId": "180512345", "AssetGroupIdToCampaignIdAssociations": [{"EntityId": "930201736", "ParentId": "440205917"}]}
+  assetGroups.listListingGroupsByIds:
+    args: {"AssetGroupListingGroupIds": ["160845272"], "AssetGroupId": "123450987", "ReturnAdditionalFields": "ListingGroupPath"}
+  assetGroups.refineRecommendation:
+    args: {"AssetGroup": {"Name": "Trail shoes - spring creatives", "BusinessName": "Contoso Outdoor", "CallToAction": "ActNow", "FinalUrls": ["https://www.contoso.com/trail-running-shoes"]}, "TextRefineOperations": [{"TextField": "Headline", "TextFieldIndex": 10, "TextTone": "Friendly"}], "ImageSuggestions": [{"Image": {"Type": "Image", "MediaType": "Image"}, "ImageUrl": "https://www.contoso.com/trail-running-shoes", "AssetLink": {"Asset": {"Type": "TextAsset", "Text": "Free shipping on orders over $50"}}, "ImageMetadata": {"TemplateId": "409358034", "TemplateVersion": "1.0", "TextAssetProperties": [{"TextField": "Headline", "Text": "Free shipping on orders over $50"}], "ImageAssetProperties": [{"ImageField": "Image", "ImageUrl": "https://www.contoso.com/trail-running-shoes", "CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10}], "CustomizedProperties": [{"AssetTypeName": "Headline", "PropertyName": "TrackingTemplate", "PropertyValue": "Waterproof trail running shoes"}]}}], "ImageRefineOperations": [{"ImageRefineType": "BackgroundChange", "ImageIndex": 10, "Prompt": "Swap the studio backdrop for a misty mountain trail at sunrise"}], "ReturnAdditionalFields": "ImageSuggestionMetadata"}
+  assetGroups.update:
+    args: {"CampaignId": "804003141", "AssetGroups": [{"BusinessName": "Contoso Outdoor", "CallToAction": "ActNow"}]}
+  audienceGroups.add:
+    args: {"AudienceGroups": [{"Name": "In-market trail runners", "Dimensions": [{"Type": "Age", "AgeRanges": ["EighteenToTwentyFour"]}]}]}
+  audienceGroups.deleteMany:
+    args: {"AudienceGroupIds": ["480955612"]}
+  audienceGroups.deleteManyAssetGroupAssociations:
+    args: {"AudienceGroupAssetGroupAssociations": [{"AssetGroupId": "123450987", "AudienceGroupId": "480955612"}]}
+  audienceGroups.listAssetGroupAssociationsByAssetGroupIds:
+    args: {"AssetGroupIds": ["123450987"]}
+  audienceGroups.listAssetGroupAssociationsByAudienceGroupIds:
+    args: {"AudienceGroupIds": ["480955612"]}
+  audienceGroups.listByIds:
+    args: {"ReturnAdditionalFields": "ProfileDimension", "AudienceGroupIds": ["480955612"]}
+  audienceGroups.setAssetGroupAssociations:
+    args: {"AudienceGroupAssetGroupAssociations": [{"AssetGroupId": "123450987", "AudienceGroupId": "480955612"}]}
+  audienceGroups.update:
+    args: {"AudienceGroups": [{"Id": "480955612"}]}
+  audiences.add:
+    args: {"Audiences": [{"Type": "RemarketingList", "Name": "Cart abandoners - 30 days", "Description": "Visited the cart page but did not check out", "Scope": "Account", "ParentId": "180512345", "MembershipDuration": 30, "TagId": "260987650", "Rule": {"Type": "PageVisitors", "RuleItemGroups": [{"Items": [{"Type": "String", "Operand": "Url", "Operator": "Contains", "Value": "/cart"}]}]}}]}
+  audiences.addLinkedInSegments:
+    args: {"LinkedInSegments": [{"Type": "CompanyName", "Name": "Outdoor retail target accounts", "Status": "Building", "Reach": "250000", "CompanyNames": [{"Name": "Contoso Outdoor", "Status": "NotProcessed", "LinkedInCompany": {"CompanyId": "934133163", "CompanyName": "Contoso Outdoor", "CompanyLogo": "https://www.contoso.com/brand/logo.png", "Industry": "Retail", "CompanySize": "201-500", "CompanySizeCategory": "MyselfOnly", "CompanyUrl": "https://www.contoso.com/trail-running-shoes"}}], "Total": 10, "Matched": 10}]}
+  audiences.applyCustomerListItems:
+    args: {"CustomerListAudience": {"Type": "CustomerList", "Scope": "Customer", "Name": "Loyalty members - 2026"}}
+  audiences.applyCustomerListUserData:
+    args: {"CustomerListUserData": {"AudienceId": "421987654", "CustomerListItems": ["a8a1e8ac52175baa9d80d4b0c9f1c47f86493b68b083d9023e3ee42cd6697ff2"], "CustomerListItemSubType": "Email", "ActionType": "Add"}}
+  audiences.deleteMany:
+    args: {"AudienceIds": ["421987654"]}
+  audiences.deleteManyLinkedInSegments:
+    args: {"LinkedInSegmentIds": ["129629912"]}
+  audiences.listByIds:
+    args: {"Type": "RemarketingList"}
+  audiences.listCompanyListDetails:
+    args: {"CompanyListId": "547873983"}
+  audiences.listLinkedInSegments:
+    args: {"Type": "CompanyList", "LinkedInSegmentIds": ["129629912"]}
+  audiences.searchCompanies:
+    args: {"CompanyNameFilter": "Contoso", "LanguageLocale": "en-US"}
+  audiences.update:
+    args: {"Audiences": [{"Type": "RemarketingList", "Id": "751113526"}]}
+  audiences.updateLinkedInSegments:
+    args: {"LinkedInSegments": [{"Type": "CompanyName", "Name": "Outdoor retail target accounts", "Status": "Building", "Reach": "250000", "CompanyNames": [{"Name": "Contoso Outdoor", "Status": "NotProcessed", "LinkedInCompany": {"CompanyId": "934133163", "CompanyName": "Contoso Outdoor", "CompanyLogo": "https://www.contoso.com/brand/logo.png", "Industry": "Retail", "CompanySize": "201-500", "CompanySizeCategory": "MyselfOnly", "CompanyUrl": "https://www.contoso.com/trail-running-shoes"}}], "Total": 10, "Matched": 10}]}
+  bidStrategies.add:
+    args: {"BidStrategies": [{"Name": "Target CPA $25 - trail shoes", "BiddingScheme": {"Type": "EnhancedCpc"}}]}
+  bidStrategies.deleteMany:
+    args: {"BidStrategyIds": ["456712300"], "Scope": "Customer"}
+  bidStrategies.listByIds:
+    args: {"BidStrategyIds": ["456712300"], "Scope": "Customer"}
+  bidStrategies.update:
+    args: {"BidStrategies": [{"Id": "456712300"}]}
+  billing.addInsertionOrder:
+    args: {"InsertionOrder": {"AccountId": "180512345", "EndDate": "2027-03-01T00:00:00Z", "SpendCapAmount": 1.5, "StartDate": "2027-03-01T00:00:00Z"}}
+  billing.checkFeatureAdoptionCouponEligibility:
+    args: {"FeatureId": 986114022, "AccountIds": ["180512345"]}
+  billing.claimFeatureAdoptionCoupons:
+    args: {"AccountCouponPairs": [{"Key": "season", "Value": "Contoso Outdoor"}]}
+  billing.dispatchCoupons:
+    args: {"SendToEmails": ["corsair-tests@inkboxmail.com"], "CustomerId": "251873421", "CouponClassName": "Spring2027Welcome"}
+  billing.distributeCoupons:
+    args: {"AccountIds": [180512345], "ClassName": "Spring2027Welcome", "FeatureId": 986114022, "SendNotification": true}
+  billing.getAccountMonthlySpend:
+    args: {"AccountId": "180512345", "MonthYear": "2027-02-01T00:00:00Z"}
+  billing.getCouponInfo:
+    args: {"CustomerId": "251873421"}
+  billing.getDocumentsInfo:
+    args: {"AccountIds": ["180512345"], "StartDate": "2027-03-01T00:00:00Z", "EndDate": "2027-03-01T00:00:00Z", "ReturnInvoiceNumber": true}
+  billing.listDocuments:
+    args: {"BillingDocumentsInfo": [{"AccountId": "180512345", "AccountName": "Contoso Outdoor - US Search", "AccountNumber": "X7123456", "Amount": 50.0, "CurrencyCode": "USD", "DocumentDate": "2027-03-01T00:00:00Z", "DocumentId": "645351490", "CustomerId": 251873421, "CampaignId": "804003141", "DocumentNumber": "2027030001234"}], "Type": "Xml"}
+  billing.listGroups:
+    args: {"CustomerId": "251873421"}
+  billing.listUngroupedAccounts:
+    args: {"CustomerId": "251873421"}
+  billing.redeemCoupon:
+    args: {"AccountId": "180512345", "CouponCode": "CORSAIRTEST27"}
+  billing.searchCoupons:
+    args: {"Predicates": [{"Field": "AccountId", "Operator": "Equals", "Value": "Contoso Outdoor"}], "Ordering": [{"Field": "Id", "Order": "Ascending"}], "PageInfo": {"Index": 0, "Size": 100}, "ReturnAdditionalFields": "TaxCertificate"}
+  billing.searchInsertionOrders:
+    args: {"Predicates": [{"Field": "AccountId", "Operator": "Equals", "Value": "180512345"}], "Ordering": [{"Field": "Id", "Order": "Ascending"}], "PageInfo": {"Index": 0, "Size": 25}}
+  billing.updateGroupAccounts:
+    args: {"CustomerId": "251873421", "BillingGroupId": "202611011", "AccountsToAdd": ["180512345"]}
+  billing.updateInsertionOrder:
+    args: {"InsertionOrder": {"Status": "PendingUserReview"}}
+  brandKits.add:
+    args: {"AccountId": "180512345", "BrandKits": [{"Name": "Contoso Outdoor brand kit", "BusinessName": "Contoso Outdoor", "Images": [{"CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10, "Url": "https://www.contoso.com/trail-running-shoes", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes"}], "SquareLogos": [{"CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10, "Url": "https://www.contoso.com/trail-running-shoes", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes"}], "LandscapeLogos": [{"CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10, "Url": "https://www.contoso.com/trail-running-shoes", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes"}], "Palettes": [{"Colors": [{"Name": "Contoso blue", "HexCode": "#0078D4"}], "ColorType": "Primary", "Name": "Primary blue"}], "Fonts": [{"Typeface": "Segoe UI", "Weight": "Bold", "TextAssetType": "Headlines"}], "BrandVoice": {"Personality": "Adventurous", "Tones": ["Friendly"]}, "TermExclusions": ["cheap"], "MessagingRestrictions": ["Never promise next-day delivery"]}]}
+  brandKits.createRecommendation:
+    args: {"AccountId": "180512345", "FinalUrl": "https://www.contoso.com/trail-running-shoes"}
+  brandKits.deleteMany:
+    args: {"AccountId": "180512345", "BrandKitIds": ["215571078"]}
+  brandKits.listByAccountId:
+    args: {"AccountId": "180512345"}
+  brandKits.listByIds:
+    args: {"AccountId": "180512345", "BrandKitIds": ["215571078"]}
+  brandKits.update:
+    args: {"AccountId": "180512345", "BrandKits": [{"Name": "Contoso Outdoor brand kit", "BusinessName": "Contoso Outdoor", "Images": [{"CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10, "Url": "https://www.contoso.com/trail-running-shoes", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes"}], "SquareLogos": [{"CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10, "Url": "https://www.contoso.com/trail-running-shoes", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes"}], "LandscapeLogos": [{"CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10, "Url": "https://www.contoso.com/trail-running-shoes", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes"}], "Palettes": [{"Colors": [{"Name": "Contoso blue", "HexCode": "#0078D4"}], "ColorType": "Primary", "Name": "Primary blue"}], "Fonts": [{"Typeface": "Segoe UI", "Weight": "Bold", "TextAssetType": "Headlines"}], "BrandVoice": {"Personality": "Adventurous", "Tones": ["Friendly"]}, "TermExclusions": ["cheap"], "MessagingRestrictions": ["Never promise next-day delivery"]}]}
+  budgets.add:
+    args: {"Budgets": [{"Name": "Q2 shared trail budget", "Amount": 50.0, "BudgetType": "DailyBudgetStandard"}]}
+  budgets.deleteMany:
+    args: {"BudgetIds": ["131024300"]}
+  budgets.listByIds:
+    args: {"BudgetIds": ["131024300"]}
+  budgets.update:
+    args: {"Budgets": [{"Id": "131024300"}]}
+  bulk.downloadCampaignsByAccountIds:
+    args: {"AccountIds": ["180512345"], "DataScope": "EntityData", "DownloadEntities": ["Campaigns", "AdGroups", "Keywords"], "DownloadFileType": "Csv", "FormatVersion": "6.0", "CompressionType": "Zip"}
+  bulk.downloadCampaignsByCampaignIds:
+    args: {"Campaigns": [{"CampaignId": "804003141", "ParentAccountId": "180512345"}], "DataScope": "EntityData", "DownloadEntities": ["Campaigns", "AdGroups", "Keywords"], "DownloadFileType": "Csv", "FormatVersion": "6.0", "CompressionType": "Zip"}
+  bulk.getDownloadStatus:
+    args: {"RequestId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"}
+  bulk.getUploadStatus:
+    args: {"RequestId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"}
+  bulk.getUploadUrl:
+    args: {"ResponseMode": "ErrorsOnly", "AccountId": "180512345"}
+  campaignCriterions.add:
+    args: {"CriterionType": "ProductScope", "CampaignCriterions": [{"Type": "BiddableCampaignCriterion", "CampaignId": "804003141", "Criterion": {"Type": "Webpage", "Parameter": {"CriterionName": "Trail shoe pages"}}}]}
+  campaignCriterions.deleteMany:
+    args: {"CampaignId": "804003141", "CriterionType": "ProductScope", "CampaignCriterionIds": ["450392953"]}
+  campaignCriterions.listByIds:
+    args: {"CampaignId": "804003141", "CriterionType": "ProductScope", "CampaignCriterionIds": ["450392953"]}
+  campaignCriterions.update:
+    args: {"CriterionType": "ProductScope", "CampaignCriterions": [{"Type": "BiddableCampaignCriterion", "CampaignId": "804003141", "Id": "502015666"}]}
+  campaigns.add:
+    args: {"AccountId": "180512345", "Campaigns": [{"Name": "Trail running - Search US", "CampaignType": "Search", "BudgetType": "DailyBudgetStandard", "DailyBudget": 50.0, "TimeZone": "PacificTimeUSCanadaTijuana", "Languages": ["All"], "Status": "Paused"}]}
+  campaigns.deleteMany:
+    args: {"AccountId": "180512345", "CampaignIds": ["804003141"]}
+  campaigns.listByAccountId:
+    args: {"AccountId": "180512345"}
+  campaigns.listByIds:
+    args: {"AccountId": "180512345", "CampaignIds": ["804003141"]}
+  campaigns.listIdsByBidStrategyIds:
+    args: {"BidStrategyIds": ["456712300"], "Scope": "Customer"}
+  campaigns.listIdsByBudgetIds:
+    args: {"BudgetIds": ["131024300"]}
+  campaigns.update:
+    args: {"AccountId": "180512345", "Campaigns": [{"Id": "804003141", "DailyBudget": 75.0}]}
+  conversionGoals.add:
+    args: {"ConversionGoals": [{"Type": "Url", "Name": "Checkout complete", "TagId": "260987650", "UrlOperator": "Contains", "UrlExpression": "contoso.com/checkout/thank-you", "Revenue": {"Type": "FixedValue", "Value": 25.0, "CurrencyCode": "USD"}, "Scope": "Account", "CountType": "All", "ConversionWindowInMinutes": 43200}]}
+  conversionGoals.addNewCustomerAcquisitionGoals:
+    args: {"NewCustomerAcquisitionGoals": [{"AdditionalValue": 1.5, "Audiences": [{"Name": "Cart abandoners - 30 days"}]}]}
+  conversionGoals.addToCampaigns:
+    args: {"CampaignConversionGoal": [{"CampaignId": "804003141", "GoalId": "702222608"}]}
+  conversionGoals.deleteFromCampaigns:
+    args: {"CampaignConversionGoal": [{"CampaignId": "804003141", "GoalId": "702222608"}]}
+  conversionGoals.listByIds:
+    args: {"ConversionGoalTypes": "Url", "ConversionGoalIds": ["481234560"]}
+  conversionGoals.listByTagIds:
+    args: {"ConversionGoalTypes": "Url", "TagIds": ["260987650"]}
+  conversionGoals.listNewCustomerAcquisitionGoals:
+    args: {"AccountId": "180512345"}
+  conversionGoals.update:
+    args: {"ConversionGoals": [{"Type": "Url", "Id": "408679394"}]}
+  conversionGoals.updateNewCustomerAcquisitionGoals:
+    args: {"NewCustomerAcquisitionGoals": [{"AdditionalValue": 1.5, "Audiences": [{"Name": "Cart abandoners - 30 days"}]}]}
+  conversionValueRules.add:
+    args: {"ConversionValueRules": [{"Value": 1.5}], "Lcid": 10}
+  conversionValueRules.listByAccountId:
+    args: {"AccountId": "180512345", "Lcid": 10}
+  conversionValueRules.listByIds:
+    args: {"RuleIds": ["846307207"], "Lcid": 10}
+  conversionValueRules.update:
+    args: {"ConversionValueRules": [{"Id": "309592528"}], "Lcid": 10}
+  conversionValueRules.updateStatus:
+    args: {"RuleIds": ["846307207"], "Status": "Active"}
+  conversions.applyOffline:
+    args: {"OfflineConversions": [{"MicrosoftClickId": "f894f652ea334e739002f7167ab8f8e3", "ConversionName": "Checkout complete", "ConversionTime": "2027-03-01T18:24:00Z", "ConversionValue": 89.99, "ConversionCurrencyCode": "USD"}]}
+  conversions.applyOfflineConversionAdjustments:
+    args: {"OfflineConversionAdjustments": [{"ConversionName": "Checkout complete", "ConversionTime": "2027-03-01T00:00:00Z", "AdjustmentTime": "2027-03-01T00:00:00Z", "AdjustmentType": "Restate", "AdjustmentValue": 1.5, "AdjustmentCurrencyCode": "USD"}]}
+  conversions.applyOnlineConversionAdjustments:
+    args: {"OnlineConversionAdjustments": [{"ConversionName": "Checkout complete", "AdjustmentTime": "2027-03-01T00:00:00Z", "AdjustmentType": "Restate", "AdjustmentValue": 1.5, "AdjustmentCurrencyCode": "USD"}]}
+  conversions.listOfflineConversionReportByGoalIds:
+    args: {"StartDateUtc": "2027-03-01T00:00:00Z", "EndDateUtc": "2027-03-07T00:00:00Z", "GoalIds": ["702222608"], "UploadChannelFilter": "CampaignManagementAPI"}
+  conversions.listOfflineConversionReports:
+    args: {"StartDateUtc": "2027-03-01T00:00:00Z", "EndDateUtc": "2027-03-07T00:00:00Z"}
+  customerManagement.addAccount:
+    args: {"Account": {"CurrencyCode": "USD", "Name": "Contoso Outdoor - US Search", "ParentCustomerId": "251873421", "BusinessAddress": {"City": "Redmond", "CountryCode": "US", "Line1": "1 Microsoft Way", "PostalCode": "98052", "StateOrProvince": "WA", "BusinessName": "Contoso Outdoor"}, "SoldToPaymentInstrumentId": "951607088"}}
+  customerManagement.addClientLinks:
+    args: {"ClientLinks": [{"Type": "AccountLink", "ClientEntityId": "180512345", "ManagingCustomerId": "251873421", "IsBillToClient": true, "Note": "Contoso Outdoor search account managed by our agency"}]}
+  customerManagement.deleteAccount:
+    args: {"AccountId": "180512345", "TimeStamp": "AAAAAE0YVgk="}
+  customerManagement.deleteCustomer:
+    args: {"CustomerId": "251873421", "TimeStamp": "AAAAAE0YVgk="}
+  customerManagement.deleteUser:
+    args: {"UserId": "712345670", "TimeStamp": "AAAAAE0YVgk="}
+  customerManagement.dismissNotifications:
+    args: {"NotificationTypePairs": [{"Key": "season", "Value": 10}], "UserId": 712345670}
+  customerManagement.findAccounts:
+    args: {"CustomerId": "251873421", "AccountFilter": "Contoso", "TopN": 10}
+  customerManagement.findAccountsOrCustomersInfo:
+    args: {"Filter": "Contoso", "TopN": 10}
+  customerManagement.getAccount:
+    args: {"AccountId": "180512345"}
+  customerManagement.getAccountsInfo:
+    args: {"OnlyParentAccounts": true}
+  customerManagement.getCustomer:
+    args: {"CustomerId": "251873421"}
+  customerManagement.getCustomersInfo:
+    args: {"TopN": 10}
+  customerManagement.getLinkedAccountsAndCustomersInfo:
+    args: {"CustomerId": "251873421", "OnlyParentAccounts": true}
+  customerManagement.getUser:
+    args: {"UserId": "712345670"}
+  customerManagement.getUserMfaStatus:
+    args: {"customerId": "251873421"}
+  customerManagement.getUsersInfo:
+    args: {"CustomerId": "251873421", "StatusFilter": "Pending"}
+  customerManagement.listAccountPilotFeatures:
+    args: {"AccountId": "180512345"}
+  customerManagement.listCustomerPilotFeatures:
+    args: {"CustomerId": "251873421"}
+  customerManagement.listNotifications:
+    args: {"Locale": "en-US", "UserId": 712345670, "TypeIds": [217882169]}
+  customerManagement.searchAccounts:
+    args: {"Predicates": [{"Field": "UserId", "Operator": "Equals", "Value": "712345670"}], "Ordering": [{"Field": "Name", "Order": "Ascending"}], "PageInfo": {"Index": 0, "Size": 25}}
+  customerManagement.searchClientLinks:
+    args: {"Predicates": [{"Field": "AccountId", "Operator": "Equals", "Value": "Contoso Outdoor"}], "PageInfo": {"Index": 0, "Size": 100}}
+  customerManagement.searchCustomers:
+    args: {"Predicates": [{"Field": "AccountId", "Operator": "Equals", "Value": "Contoso Outdoor"}], "PageInfo": {"Index": 0, "Size": 100}}
+  customerManagement.searchUserInvitations:
+    args: {"Predicates": [{"Field": "AccountId", "Operator": "Equals", "Value": "Contoso Outdoor"}]}
+  customerManagement.sendUserInvitation:
+    args: {"UserInvitation": {"FirstName": "Jordan", "LastName": "Rivera", "Email": "corsair-tests@inkboxmail.com", "RoleId": 41, "Lcid": "EnglishUS"}}
+  customerManagement.signupCustomer:
+    args: {"Customer": {"Industry": "Retail", "MarketCountry": "US", "MarketLanguage": "English", "Name": "Contoso Outdoor"}, "Account": {"CurrencyCode": "USD", "Name": "Contoso Outdoor - US Search", "ParentCustomerId": "251873421", "BusinessAddress": {"City": "Redmond", "CountryCode": "US", "Line1": "1 Microsoft Way", "PostalCode": "98052", "StateOrProvince": "WA", "BusinessName": "Contoso Outdoor"}, "SoldToPaymentInstrumentId": "951607088"}, "ParentCustomerId": "251873421", "UserId": "712345670", "User": {"TimeStamp": "AAAAAE0YVgk="}}
+  customerManagement.updateAccount:
+    args: {"Account": {"Id": "362503115", "Name": "Contoso Outdoor - US Search", "TimeStamp": "AAAAAE0YVgk="}}
+  customerManagement.updateClientLinks:
+    args: {"ClientLinks": [{"Status": "LinkPending"}]}
+  customerManagement.updateCustomer:
+    args: {"Customer": {"Id": "251873421", "Industry": "Retail", "Name": "Contoso Outdoor", "TimeStamp": "AAAAAE0YVgk="}}
+  customerManagement.updateUser:
+    args: {"User": {"Id": "712345670", "TimeStamp": "AAAAAE0YVgk="}}
+  customerManagement.updateUserRoles:
+    args: {"CustomerId": "251873421", "UserId": "712345670", "NewRoleId": 591999923, "NewAccountIds": ["457071822"], "NewCustomerIds": ["760373589"], "DeleteRoleId": 466420374, "DeleteAccountIds": ["896856791"], "DeleteCustomerIds": ["198175807"]}
+  customerManagement.validateAddress:
+    args: {"Address": {"City": "Redmond", "CountryCode": "US", "Line1": "1 Microsoft Way", "PostalCode": "98052", "StateOrProvince": "WA", "BusinessName": "Contoso Outdoor"}}
+  dataExclusions.add:
+    args: {"AccountId": "180512345", "DataExclusions": [{"Name": "Site outage 2027-03-14", "Description": "Spring 2027 trail running push", "StartDate": "2027-03-01T00:00:00Z", "EndDate": "2027-03-01T00:00:00Z", "DeviceTypeFilter": "Computers", "CampaignTypeFilter": "Search", "CampaignAssociations": [{"CampaignId": "804003141"}]}]}
+  dataExclusions.deleteMany:
+    args: {"AccountId": "180512345", "DataExclusionIds": ["951356545"]}
+  dataExclusions.listByAccountId:
+    args: {"AccountId": "180512345"}
+  dataExclusions.listByIds:
+    args: {"AccountId": "180512345", "DataExclusionIds": ["951356545"]}
+  dataExclusions.update:
+    args: {"AccountId": "180512345", "DataExclusions": [{"Name": "Site outage 2027-03-14", "Description": "Spring 2027 trail running push", "StartDate": "2027-03-01T00:00:00Z", "EndDate": "2027-03-01T00:00:00Z", "DeviceTypeFilter": "Computers", "CampaignTypeFilter": "Search", "CampaignAssociations": [{"CampaignId": "804003141"}]}]}
+  editorial.appealRejections:
+    args: {"EntityIdToParentIdAssociations": [{"EntityId": "930201736", "ParentId": "440205917"}], "EntityType": "Campaign", "JustificationText": "Our trail shoe ads describe products we sell and link to their product pages."}
+  editorial.listReasonsByIds:
+    args: {"AccountId": "180512345", "EntityIdToParentIdAssociations": [{"EntityId": "930201736", "ParentId": "440205917"}], "EntityType": "Campaign"}
+  experiments.add:
+    args: {"Experiments": [{"Name": "Bid strategy test - trail shoes", "BaseCampaignId": "804003141", "TrafficSplitPercent": 50, "StartDate": {"Year": 2027, "Month": 3, "Day": 1}, "EndDate": {"Year": 2027, "Month": 3, "Day": 31}, "ExperimentStatus": "Active"}]}
+  experiments.deleteMany:
+    args: {"ExperimentIds": ["678912300"]}
+  experiments.listByIds:
+    args: {"ReturnAdditionalFields": "ExperimentSubType", "ExperimentIds": ["678912300"], "PageInfo": {"Index": 0, "Size": 100}}
+  experiments.update:
+    args: {"Experiments": [{"Id": "678912300"}]}
+  imports.addJobs:
+    args: {"ImportJobs": [{"Type": "GoogleImportJob", "Name": "Google Ads weekly import", "CredentialId": "934476792", "GoogleAccountId": "656109677"}]}
+  imports.deleteManyJobs:
+    args: {"ImportJobIds": ["558812340"], "ImportType": "GoogleImportJob"}
+  imports.getEntityIdsMapping:
+    args: {"ImportType": "GoogleImportJob", "SourceEntityIds": ["712117676"], "ImportEntityType": "Campaign", "SourceParentId": "928089328"}
+  imports.getUploadUrl:
+    args: {"customerAccountId": "180512345"}
+  imports.listJobsByIds:
+    args: {"ImportJobIds": ["558812340"], "ImportType": "GoogleImportJob"}
+  imports.listResults:
+    args: {"ImportType": "GoogleImportJob", "ImportJobIds": ["558812340"]}
+  imports.updateJobs:
+    args: {"ImportJobs": [{"Type": "GoogleImportJob", "CampaignTypes": ["Search"]}]}
+  keywords.add:
+    args: {"AdGroupId": "1351079986", "Keywords": [{"Text": "waterproof trail running shoes", "MatchType": "Phrase", "Bid": {"Amount": 1.25}}]}
+  keywords.deleteMany:
+    args: {"AdGroupId": "1351079986", "AssetGroupId": "123450987", "KeywordIds": ["844560123"]}
+  keywords.listByAdGroupId:
+    args: {"AdGroupId": "1351079986"}
+  keywords.listByAssetGroupId:
+    args: {"AssetGroupId": "123450987"}
+  keywords.listByEditorialStatus:
+    args: {"EditorialStatus": "Active", "AdGroupId": "1351079986"}
+  keywords.listByIds:
+    args: {"AdGroupId": "1351079986", "AssetGroupId": "123450987", "KeywordIds": ["844560123"]}
+  keywords.update:
+    args: {"AdGroupId": "1351079986", "Keywords": [{"Id": "844560123", "Bid": {"Amount": 1.5}}]}
+  labels.add:
+    args: {"Labels": [{"Name": "Spring trail gear"}]}
+  labels.deleteMany:
+    args: {"LabelIds": ["881234500"]}
+  labels.deleteManyAssociations:
+    args: {"EntityType": "Campaign", "LabelAssociations": [{"LabelId": "881234500", "EntityId": "930201736"}]}
+  labels.listAssociationsByEntityIds:
+    args: {"EntityType": "Campaign", "EntityIds": ["930201736"]}
+  labels.listAssociationsByLabelIds:
+    args: {"EntityType": "Campaign", "LabelIds": ["881234500"], "PageInfo": {"Index": 0, "Size": 100}}
+  labels.listByIds:
+    args: {"LabelIds": ["881234500"]}
+  labels.setAssociations:
+    args: {"EntityType": "Campaign", "LabelAssociations": [{"LabelId": "881234500", "EntityId": "930201736"}]}
+  labels.update:
+    args: {"Labels": [{"Id": "881234500"}]}
+  media.add:
+    args: {"AccountId": "180512345", "Media": [{"Type": "Image", "MediaType": "Image", "Data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "Text": "Trail shoe on a muddy forest path"}]}
+  media.addHtml5:
+    args: {"HTML5Assets": [{"Name": "spring-trail-banner.zip", "Url": "https://www.contoso.com/creatives/spring-trail-banner.zip", "DestinationUrl": "https://www.contoso.com/trail-running-shoes", "Width": 300, "Height": 250}]}
+  media.addVideos:
+    args: {"Videos": [{"SourceUrl": "https://www.contoso.com/creatives/trail-shoes-15s.mp4", "Description": "Trail shoes - 15 second spot"}]}
+  media.deleteHtml5:
+    args: {"HTML5AssetIds": ["723907024"]}
+  media.deleteMany:
+    args: {"AccountId": "180512345", "MediaIds": ["773456120"]}
+  media.deleteManyVideos:
+    args: {"VideoIds": ["700491382"]}
+  media.getSupportedClipchampAudio:
+    args: {"AudioFilter": {"Categories": ["Upbeat"], "AudioNames": ["Upbeat acoustic"]}}
+  media.listAssociations:
+    args: {"MediaIds": ["773456120"], "MediaEnabledEntities": "ImageAdExtension"}
+  media.listClipchampTemplates:
+    args: {"Mock": true, "MaxAdsCount": 10, "TemplateFilter": {"Themes": ["Outdoor"], "AspectRatios": ["16:9"], "TemplateIds": ["409358034"], "Durations": [10]}, "Locale": "en-US"}
+  media.listHtml5ByIds:
+    args: {"HTML5AssetIds": ["723907024"]}
+  media.listMetaDataByAccountId:
+    args: {"MediaEnabledEntities": "ImageAdExtension", "PageInfo": {"Index": 0, "Size": 100}}
+  media.listMetaDataByIds:
+    args: {"MediaIds": ["773456120"]}
+  media.listSupportedFonts:
+    args: {"AdSubType": "Video"}
+  media.listVideosByIds:
+    args: {"VideoIds": ["700491382"]}
+  media.update:
+    args: {"AccountId": "180512345", "Media": [{"Type": "Image", "Id": "244655793"}]}
+  media.updateVideos:
+    args: {"Videos": [{"Description": "Spring 2027 trail running push", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes", "SourceUrl": "https://www.contoso.com/trail-running-shoes", "Url": "https://www.contoso.com/trail-running-shoes", "AspectRatio": "16:9", "DurationInMilliseconds": 10, "Status": "Active", "AdvertiserAILabel": "NotSupportedForGivenRevision"}]}
+  negativeKeywords.addToEntities:
+    args: {"EntityNegativeKeywords": [{"EntityId": "930201736", "EntityType": "Campaign", "NegativeKeywords": [{"Type": "NegativeKeyword", "Text": "free", "MatchType": "Exact"}]}]}
+  negativeKeywords.deleteFromEntities:
+    args: {"EntityNegativeKeywords": [{"EntityId": "930201736", "EntityType": "Campaign", "NegativeKeywords": [{"Type": "NegativeKeyword", "Text": "free", "MatchType": "Exact"}]}]}
+  negativeKeywords.listByEntityIds:
+    args: {"EntityType": "Campaign", "EntityIds": ["930201736"], "ParentEntityId": "931357842"}
+  negativeSites.listByAdGroupIds:
+    args: {"CampaignId": "804003141", "AdGroupIds": ["1351079986"]}
+  negativeSites.listByCampaignIds:
+    args: {"AccountId": "180512345", "CampaignIds": ["804003141"]}
+  negativeSites.setToAdGroups:
+    args: {"CampaignId": "804003141", "AdGroupNegativeSites": [{"AdGroupId": "1351079986", "NegativeSites": ["fabrikam.com"]}]}
+  negativeSites.setToCampaigns:
+    args: {"AccountId": "180512345", "CampaignNegativeSites": [{"CampaignId": "804003141", "NegativeSites": ["fabrikam.com"]}]}
+  reports.poll:
+    args: {"ReportRequestId": "30000001234567890"}
+  reports.submit:
+    args: {"ReportRequest": {"Type": "CampaignPerformanceReportRequest", "ReportName": "Trail campaigns - last 7 days", "Format": "Csv", "ExcludeReportHeader": true, "ExcludeReportFooter": true, "ReturnOnlyCompleteData": false, "Aggregation": "Daily", "Columns": ["TimePeriod", "CampaignName", "Impressions", "Clicks", "Spend"], "Scope": {"AccountIds": ["180512345"]}, "Time": {"PredefinedTime": "LastSevenDays", "ReportTimeZone": "PacificTimeUSCanadaTijuana"}}}
+  seasonalityAdjustments.add:
+    args: {"AccountId": "180512345", "SeasonalityAdjustments": [{"Name": "Spring sale weekend", "Description": "Spring 2027 trail running push", "AdjustmentPercentage": 1.5, "StartDate": "2027-03-01T00:00:00Z", "EndDate": "2027-03-01T00:00:00Z", "DeviceTypeFilter": "Computers", "CampaignTypeFilter": "Search", "CampaignAssociations": [{"CampaignId": "804003141"}]}]}
+  seasonalityAdjustments.deleteMany:
+    args: {"AccountId": "180512345", "SeasonalityAdjustmentIds": ["648569848"]}
+  seasonalityAdjustments.listByAccountId:
+    args: {"AccountId": "180512345"}
+  seasonalityAdjustments.listByIds:
+    args: {"AccountId": "180512345", "SeasonalityAdjustmentIds": ["648569848"]}
+  seasonalityAdjustments.update:
+    args: {"AccountId": "180512345", "SeasonalityAdjustments": [{"Name": "Spring sale weekend", "Description": "Spring 2027 trail running push", "AdjustmentPercentage": 1.5, "StartDate": "2027-03-01T00:00:00Z", "EndDate": "2027-03-01T00:00:00Z", "DeviceTypeFilter": "Computers", "CampaignTypeFilter": "Search", "CampaignAssociations": [{"CampaignId": "804003141"}]}]}
+  sharedEntities.add:
+    args: {"SharedEntity": {"Type": "NegativeKeywordList", "Name": "Exclude free and cheap queries"}, "ListItems": [{"Type": "NegativeKeyword", "Text": "free", "MatchType": "Phrase"}]}
+  sharedEntities.addListItems:
+    args: {"ListItems": [{"Type": "NegativeKeyword", "Text": "free", "MatchType": "Exact"}], "SharedList": {"Type": "NegativeKeywordList", "Name": "Exclude free and cheap queries"}}
+  sharedEntities.deleteListItems:
+    args: {"ListItemIds": ["843785086"], "SharedList": {"Type": "NegativeKeywordList", "Name": "Exclude free and cheap queries"}}
+  sharedEntities.deleteMany:
+    args: {"SharedEntities": [{"Type": "NegativeKeywordList", "Id": "617283940"}]}
+  sharedEntities.deleteManyAssociations:
+    args: {"Associations": [{"SharedEntityId": "617283940", "SharedEntityType": "NegativeKeywordList", "EntityId": "930201736", "EntityType": "Campaign", "IsExclusion": true, "Status": "Active"}]}
+  sharedEntities.list:
+    args: {"SharedEntityType": "NegativeKeywordList"}
+  sharedEntities.listAssociationsByEntityIds:
+    args: {"EntityIds": ["930201736"], "EntityType": "Campaign", "SharedEntityType": "NegativeKeywordList", "ReturnAdditionalFields": "BrandListFields"}
+  sharedEntities.listAssociationsBySharedEntityIds:
+    args: {"EntityType": "Campaign", "SharedEntityIds": ["617283940"], "SharedEntityType": "NegativeKeywordList", "ReturnAdditionalFields": "BrandListFields"}
+  sharedEntities.listByAccountId:
+    args: {"SharedEntityType": "NegativeKeywordList"}
+  sharedEntities.listListItems:
+    args: {"SharedList": {"Type": "NegativeKeywordList", "Name": "Exclude free and cheap queries"}}
+  sharedEntities.setAssociations:
+    args: {"Associations": [{"SharedEntityId": "617283940", "SharedEntityType": "NegativeKeywordList", "EntityId": "930201736", "EntityType": "Campaign", "IsExclusion": true, "Status": "Active"}]}
+  sharedEntities.update:
+    args: {"SharedEntities": [{"Type": "NegativeKeywordList", "Id": "617283940", "Name": "Exclude free, cheap and used queries"}]}
+  uetTags.add:
+    args: {"UetTags": [{"Name": "contoso.com storewide tag", "Description": "Universal Event Tracking for contoso.com"}]}
+  uetTags.getAuthKey:
+    args: {"UetTagId": "121827959"}
+  uetTags.listByIds:
+    args: {"ReturnAdditionalFields": "Industry", "TagIds": ["260987650"]}
+  uetTags.update:
+    args: {"UetTags": [{"Id": "121827959"}]}
