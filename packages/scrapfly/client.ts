@@ -151,6 +151,26 @@ export async function makeScrapflyRequest(
 
 const REDACTED = '[REDACTED]';
 
+/** Most sent strings an error body is checked against... */
+const MAX_SCRUB_STRINGS = 2_000;
+/** ...and most sent strings times error-body characters. */
+const MAX_SCRUB_WORK = 20_000_000;
+
+/** Characters in an error body's strings and keys, counted up to `cap`. */
+// `unknown` because the error body is untrusted provider JSON.
+function textLength(value: unknown, cap: number, depth = 0): number {
+	if (typeof value === 'string') return value.length;
+	if (typeof value !== 'object' || value === null || depth > MAX_ERROR_DEPTH) {
+		return 0;
+	}
+	let total = 0;
+	for (const [key, inner] of Object.entries(value)) {
+		total += key.length + textLength(inner, cap, depth + 1);
+		if (total > cap) break;
+	}
+	return total;
+}
+
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
@@ -176,9 +196,24 @@ export function withoutRequestData(
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
-	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = scrapflyErrorMessage(error.status, error.statusText, body);
+	];
+	const echoed = withoutEchoedValues(error.body);
+	// Each sent string is one pass over the error body (a short one builds a
+	// regular expression), so a large forwarded body could block the event
+	// loop for seconds. Past the budget the provider's text is withheld rather
+	// than shown unchecked; the status and retry fields stay.
+	const withheld =
+		sent.length > MAX_SCRUB_STRINGS ||
+		sent.length * textLength(echoed, MAX_SCRUB_WORK) > MAX_SCRUB_WORK;
+	const body = withheld
+		? REDACTED
+		: scrubSent(
+				echoed,
+				sent.sort((a, b) => b.text.length - a.text.length),
+			);
+	const message = withheld
+		? `Scrapfly ${error.status}: error details withheld (the request sent more values than an error is checked against)`
+		: scrapflyErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{
 			...error.request,

@@ -580,6 +580,39 @@ it('sends a forwarded body of 200,000 words', async () => {
 	await expect(bodyText(only(seen))).resolves.toBe(body);
 });
 
+// Checking a 200,000-word body's words against an error took seconds and
+// blocked the event loop (CodeRabbit #3177): past the budget the provider's
+// text is withheld, never shown unchecked.
+it('withholds the error text when a forwarded body is too large to check', async () => {
+	respond(
+		Response.json(
+			{
+				http_code: 422,
+				code: 'ERR::SCRAPE::BAD_UPSTREAM_RESPONSE',
+				message: 'upstream refused w17 and w199999',
+				error_id: 'e6',
+			},
+			{ status: 422 },
+		),
+	);
+	const body = Array.from({ length: 200_000 }, (_, i) => `w${i}`).join(' ');
+	const started = Date.now();
+	const error = await rejection(
+		api.scrape.post({
+			url: 'https://httpbin.dev/anything',
+			body,
+			content_type: 'text/plain',
+		}),
+	);
+	expect(Date.now() - started).toBeLessThan(5_000);
+	expect(error).toBeInstanceOf(ApiError);
+	expect((error as ApiError).status).toBe(422);
+	expect(error.message).toBe(
+		'Scrapfly 422: error details withheld (the request sent more values than an error is checked against)',
+	);
+	expect(JSON.stringify((error as ApiError).body)).not.toContain('w17');
+});
+
 it('scrubs one forwarded field or header value quoted alone in an error', async () => {
 	respond(
 		Response.json(
