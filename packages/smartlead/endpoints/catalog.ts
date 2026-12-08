@@ -1043,7 +1043,7 @@ export const smartleadEndpointMeta = {
 		description: 'Retrieve all client sub-accounts under your main account.',
 	},
 	'clients.listApiKeys': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List Client API Keys.',
 	},
 	'clients.resetApiKey': {
@@ -1052,7 +1052,7 @@ export const smartleadEndpointMeta = {
 		description: 'Reset Client API Key.',
 	},
 	'clients.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update an existing client sub-account by providing the client ID.',
 	},

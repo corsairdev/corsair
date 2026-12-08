@@ -226,7 +226,7 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
-	const message = smartleadErrorMessage(error.status, error.statusText, body);
+	const message = smartleadErrorMessage(error.status, '', body);
 	return new ApiError(
 		{
 			...error.request,
@@ -240,7 +240,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: '',
 			body,
 		},
 		message,
@@ -307,6 +307,8 @@ export function smartleadErrorMessage(
 				(body as Record<string, unknown>)
 			: {};
 	let reason =
+		textOf(fields.errorMessage) ??
+		textOf(fields.reason) ??
 		textOf(fields.message) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
@@ -317,7 +319,19 @@ export function smartleadErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Smartlead ${status}: ${reason || statusText || 'request failed'}`;
+	const codeValue =
+		fields.code ??
+		fields.errorCode ??
+		fields.error_code ??
+		(typeof fields.error === 'object' &&
+		fields.error !== null &&
+		'code' in fields.error
+			? fields.error.code
+			: undefined);
+	const code =
+		typeof codeValue === 'number' ? String(codeValue) : textOf(codeValue);
+	const detail = reason || statusText;
+	const text = `Smartlead ${status}${code && code !== detail ? ` [${code}]` : ''}${detail ? `: ${detail}` : ''}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -408,6 +422,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -435,7 +450,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return text.replace(
+			/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
+			REDACTED,
+		);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));

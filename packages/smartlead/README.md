@@ -105,9 +105,9 @@ pnpm add @corsair-dev/smartlead
 | `clients.deleteApiKey` | `smartlead.api.clients.deleteApiKey` | `destructive` | Delete Client API Key. |
 | `clients.get` | `smartlead.api.clients.get` | `read` | Fetch a client, optionally with its permissions, credits, code integrations and whitelabel details. |
 | `clients.list` | `smartlead.api.clients.list` | `read` | Retrieve all client sub-accounts under your main account. |
-| `clients.listApiKeys` | `smartlead.api.clients.listApiKeys` | `read` | List Client API Keys. |
+| `clients.listApiKeys` | `smartlead.api.clients.listApiKeys` | `destructive` | List Client API Keys. |
 | `clients.resetApiKey` | `smartlead.api.clients.resetApiKey` | `destructive` | Reset Client API Key. |
-| `clients.update` | `smartlead.api.clients.update` | `write` | Update an existing client sub-account by providing the client ID. |
+| `clients.update` | `smartlead.api.clients.update` | `destructive` | Update an existing client sub-account by providing the client ID. |
 | `emailAccounts.addOauth` | `smartlead.api.emailAccounts.addOauth` | `destructive` | Connect Gmail or Outlook account using OAuth 2.0 with automatic token refresh. |
 | `emailAccounts.addSmtp` | `smartlead.api.emailAccounts.addSmtp` | `destructive` | Add new SMTP/IMAP email account with connection validation and optional warmup configuration. |
 | `emailAccounts.bulkUpdateConfig` | `smartlead.api.emailAccounts.bulkUpdateConfig` | `destructive` | Update sending settings, warmup settings, tags and client for many email accounts in one call. |

@@ -201,6 +201,14 @@ const signedSample = {
 	custom_email_message: '<html>Email body content...</html>',
 	message_id: 'abc123def456',
 };
+const {
+	from_email: _from,
+	to_email: _to,
+	to_name: _name,
+	custom_subject: _subject,
+	custom_email_message: _message,
+	...publicSample
+} = signedSample;
 const webhookKey = Buffer.alloc(32, 17);
 const webhookSecret = `whsec_${webhookKey.toString('base64')}`;
 
@@ -240,7 +248,7 @@ it.each(
 		).resolves.toEqual({
 			success: true,
 			statusCode: 200,
-			data: body,
+			data: { ...publicSample, event_type: eventType },
 		});
 		await expect(
 			webhook.handler(context, { ...request, rawBody: '{}' } as WebhookRequest),
@@ -313,7 +321,7 @@ it('accepts verified Hub deliveries without the provider secret', async () => {
 			headers: {},
 			hubVerified: true,
 		} as WebhookRequest),
-	).resolves.toMatchObject({ success: true, data: signedSample });
+	).resolves.toMatchObject({ success: true, data: publicSample });
 });
 
 it.each([

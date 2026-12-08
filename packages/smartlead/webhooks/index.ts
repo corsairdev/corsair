@@ -113,13 +113,27 @@ export function verifySmartleadWebhook(
 	});
 }
 
+const privateField =
+	/^(?:(?:[a-z]+_)?email(?:_address|_body)?|(?:[a-z]+_)?name|secret_key|from|to|(?:[a-z]+_)?subject|body|(?:custom_email_)?message|reply_text|phone(?:_number)?)$/i;
+
+function redactCampaignEvent(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(redactCampaignEvent);
+	if (value && typeof value === 'object') {
+		return Object.fromEntries(
+			Object.entries(value)
+				.filter(([key]) => key === 'campaign_name' || !privateField.test(key))
+				.map(([key, inner]) => [key, redactCampaignEvent(inner)]),
+		);
+	}
+	return value;
+}
+
 function handlerFor<T extends EventType>(
 	type: T,
 ): CorsairWebhook<SmartleadContext, unknown, Event<T>> {
 	const payload = schemaFor(type);
 	return {
 		match: (request) =>
-			matchSmartleadWebhook(request) &&
 			routingSchema.safeParse(decoded(request.body)).data?.event_type === type,
 		handler: async (ctx, request) => {
 			if (
@@ -132,7 +146,9 @@ function handlerFor<T extends EventType>(
 					error: 'Invalid Smartlead signature',
 				};
 			}
-			const parsed = payload.safeParse(decoded(request.rawBody));
+			const parsed = payload.safeParse(
+				decoded(request.rawBody ?? request.payload),
+			);
 			if (!parsed.success) {
 				return {
 					success: false,
@@ -140,7 +156,7 @@ function handlerFor<T extends EventType>(
 					error: 'Invalid Smartlead event',
 				};
 			}
-			const { secret_key: _secret, ...data } = parsed.data;
+			const data = redactCampaignEvent(parsed.data);
 			return { success: true, statusCode: 200, data: data as Event<T> };
 		},
 	};
