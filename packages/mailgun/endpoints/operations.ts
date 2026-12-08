@@ -321,6 +321,16 @@ export function createMailgunOperation<Id extends MailgunOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (
+			id === 'messages.send' &&
+			!valid.template &&
+			(!valid.from || !valid.subject)
+		) {
+			throw new Error(
+				'Invalid Mailgun message input: supply from and subject when sending without a template',
+			);
+		}
+
 		const fields = mailgunInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;

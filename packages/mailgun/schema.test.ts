@@ -13,7 +13,7 @@ import {
 import { MAILGUN_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = mailgunOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 240;
+const OPERATION_COUNT = 239;
 
 describe('mailgun-manifest.json', () => {
 	it('matches the manifest schema', () => {

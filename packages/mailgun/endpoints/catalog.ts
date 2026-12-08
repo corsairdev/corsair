@@ -155,11 +155,6 @@ export const mailgunEndpointsNested = {
 			update: op('customMessageLimit.limitCustomMonthly.update'),
 		},
 	},
-	delegatedDipps: {
-		subaccountsIpPools: {
-			list: op('delegatedDipps.subaccountsIpPools.list'),
-		},
-	},
 	dkimSecurity: {
 		domains: {
 			rotate: op('dkimSecurity.domains.rotate'),
@@ -643,9 +638,6 @@ export const mailgunEndpointSchemas = {
 	),
 	'customMessageLimit.limitCustomMonthly.update': mailgunSchemaEntry(
 		'customMessageLimit.limitCustomMonthly.update',
-	),
-	'delegatedDipps.subaccountsIpPools.list': mailgunSchemaEntry(
-		'delegatedDipps.subaccountsIpPools.list',
 	),
 	'dkimSecurity.domains.rotate': mailgunSchemaEntry(
 		'dkimSecurity.domains.rotate',
@@ -1266,10 +1258,6 @@ export const mailgunEndpointMeta = {
 	'customMessageLimit.limitCustomMonthly.update': {
 		riskLevel: 'write',
 		description: 'Set a custom sending limit.',
-	},
-	'delegatedDipps.subaccountsIpPools.list': {
-		riskLevel: 'read',
-		description: 'List DIPPs delegated to subaccounts.',
 	},
 	'dkimSecurity.domains.rotate': {
 		riskLevel: 'destructive',

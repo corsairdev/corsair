@@ -85,7 +85,6 @@ export const MAILGUN_OPERATION_IDS = [
 	'customMessageLimit.limitCustomMonthly.delete',
 	'customMessageLimit.limitCustomMonthly.get',
 	'customMessageLimit.limitCustomMonthly.update',
-	'delegatedDipps.subaccountsIpPools.list',
 	'dkimSecurity.domains.rotate',
 	'dkimSecurity.domainsRotation.update',
 	'domainKeys.dkimAuthority.update',
@@ -2672,18 +2671,6 @@ export type MailgunGithubComMailgunTowerApiIpPoolsListSuccessResponse = {
 	message?: string | null;
 };
 
-export type MailgunGithubComMailgunTowerApiSubaccountsListSubaccountDIPPsResponse =
-	{
-		items?: Array<MailgunGithubComMailgunTowerApiSubaccountsListSubaccountDIPPsResponseItem> | null;
-		total_count?: number | null;
-	};
-
-export type MailgunGithubComMailgunTowerApiSubaccountsListSubaccountDIPPsResponseItem =
-	{
-		pool_id?: string | null;
-		subaccount_id?: string | null;
-	};
-
 export type MailgunGithubComMailgunUsersApiUserAuthResponse = {
 	/** The user-level auth method */
 	method?: string | null;
@@ -3199,7 +3186,6 @@ export type MailgunOperationInputs = {
 		/** The limit to set */
 		limit: number;
 	};
-	'delegatedDipps.subaccountsIpPools.list': Record<string, never>;
 	'dkimSecurity.domains.rotate': {
 		/** The Domain name */
 		name: string;
@@ -4221,7 +4207,7 @@ export type MailgunOperationInputs = {
 		/** Domain name used to send the message */
 		domain_name: string;
 		/** Email address of the `From` header. Can include a friendly name using the format `Friendly Name <email@domain.com>`. Note: not required if sending with a template that has a pre-set From header, but will override the template's From header if provided. Friendly names (display names) with special… */
-		from: string;
+		from?: string;
 		/** Email address of the recipient(s). Supports friendly name format. Example: `Bob <bob@host.com>`. If a friendly name contains a comma, we recommend submitting each recipient in a separate `to` field. Alternatively, use commas to separate multiple recipients. Duplicate addresses are automatically… */
 		to: Array<string>;
 		/** Same as `to` but for carbon copy recipients. Supports friendly name format. See `to` for guidance on quoting friendly names. */
@@ -4229,7 +4215,7 @@ export type MailgunOperationInputs = {
 		/** Same as `to` but for blind carbon copy recipients. Supports friendly name format. See `to` for guidance on quoting friendly names. */
 		bcc?: Array<string>;
 		/** Message subject. Note: not required if sending with a template that has a pre-set Subject header, but it will override it if provided. */
-		subject: string;
+		subject?: string;
 		/** Body of the message (text version) */
 		text?: string;
 		/** Body of the message (HTML version) */
@@ -4734,7 +4720,6 @@ export type MailgunOperationOutputs = {
 	'customMessageLimit.limitCustomMonthly.delete': MailgunGithubComMailgunAccountsApiGenericSuccess;
 	'customMessageLimit.limitCustomMonthly.get': MailgunGithubComMailgunAccountsApiCustomMessageLimitResponse;
 	'customMessageLimit.limitCustomMonthly.update': MailgunGithubComMailgunAccountsApiGenericSuccess;
-	'delegatedDipps.subaccountsIpPools.list': MailgunGithubComMailgunTowerApiSubaccountsListSubaccountDIPPsResponse;
 	'dkimSecurity.domains.rotate': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
 	'dkimSecurity.domainsRotation.update': MailgunGithubComMailgunPendulumApiDomainResponse;
 	'domainKeys.dkimAuthority.update': MailgunGithubComMailgunDomainsHttpapiReassignDkimAuthorityResp;
