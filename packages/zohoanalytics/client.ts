@@ -101,6 +101,7 @@ export type ZohoAnalyticsRequest = {
 	 * values sent.
 	 */
 	sensitive?: string[];
+	sensitiveInput?: Record<string, unknown>;
 };
 
 export async function baseUrlOf(
@@ -196,7 +197,13 @@ export async function makeZohoAnalyticsRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				options.sensitiveInput,
+			);
 		}
 		throw error;
 	}
@@ -222,13 +229,14 @@ export function withoutRequestData(
 	key?: string,
 	base: string = ZOHOANALYTICS_API_BASE,
 	sensitive: readonly string[] = [],
+	input?: Record<string, unknown>,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(error.request, input),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = zohoanalyticsErrorMessage(
@@ -351,7 +359,10 @@ type SentString = { text: string; wholeWord: boolean };
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
-function sentStrings(request: ApiError['request']): SentString[] {
+function sentStrings(
+	request: ApiError['request'],
+	input?: Record<string, unknown>,
+): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
 	const visit = (value: unknown, depth: number, secret: boolean) => {
@@ -389,6 +400,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 		}
 	};
+	visit(input, 0, false);
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
@@ -627,6 +639,7 @@ export async function makeZohoAnalyticsHeaderPagedRequest(
 				ctx.key,
 				base,
 				options.sensitive,
+				options.sensitiveInput,
 			);
 		}
 		// `unknown` because the page body is validated by the operation's output schema.

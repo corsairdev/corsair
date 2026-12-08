@@ -1534,7 +1534,8 @@ export const zohoanalyticsEndpointMeta = {
 	},
 	'workspaces.revealSecretKey': {
 		riskLevel: 'destructive',
-		description: 'Get Workspace Secret Key.',
+		description:
+			'Reveal a workspace secret key. Regeneration disables the previous key.',
 	},
 	'workspaces.update': {
 		riskLevel: 'write',
