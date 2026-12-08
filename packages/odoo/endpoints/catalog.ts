@@ -302,13 +302,13 @@ export const odooEndpointMeta = {
 	'employees.createMany': {
 		riskLevel: 'write',
 		description:
-			"Creates new employees (`hr.employee`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order.",
+			"Creates new employees (`hr.employee`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Odoo also creates a work contact (`res.partner`, the employee's `work_contact_id`) for each new employee (seen live).",
 	},
 	'employees.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the given employees (`hr.employee`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{"active": false}`) keeps the record where the model has `active`.',
+			'Deletes the given employees (`hr.employee`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{"active": false}`) keeps the record where the model has `active`. The work contact Odoo made for each employee (`work_contact_id`, a `res.partner`) stays after the employee is deleted (seen live); delete it with contacts.deleteMany if it is not needed.',
 	},
 	'employees.getMany': {
 		riskLevel: 'read',
@@ -436,7 +436,7 @@ export const odooEndpointMeta = {
 	'projects.createMany': {
 		riskLevel: 'destructive',
 		description:
-			"Creates new projects (`project.project`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Setting `user_id` (the project manager) to another user makes Odoo notify that user by email or in Odoo (seen live).",
+			"Creates new projects (`project.project`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Setting `user_id` (the project manager) to another user makes Odoo notify that user by email or in Odoo (seen live). Odoo keeps the end date (`date`) only with a start date (`date_start`): written alone it stays empty (seen live), so set both.",
 	},
 	'projects.deleteMany': {
 		riskLevel: 'destructive',
@@ -457,7 +457,7 @@ export const odooEndpointMeta = {
 	'projects.updateMany': {
 		riskLevel: 'destructive',
 		description:
-			'Updates all the given projects (`project.project`) with the same `vals` (`write`). Returns true. Setting `user_id` (the project manager) to another user makes Odoo notify that user by email or in Odoo (seen live).',
+			'Updates all the given projects (`project.project`) with the same `vals` (`write`). Returns true. Setting `user_id` (the project manager) to another user makes Odoo notify that user by email or in Odoo (seen live). Odoo keeps the end date (`date`) only with a start date (`date_start`): written alone it stays empty (seen live), so set both.',
 	},
 	'purchaseOrders.cancelMany': {
 		riskLevel: 'destructive',
