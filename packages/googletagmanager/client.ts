@@ -132,7 +132,11 @@ function diagnosticMessage(value: unknown, sent: unknown[]) {
 
 	const echoes = new Set<string>();
 	function collect(input: unknown) {
-		if (typeof input === 'string' && input.length > 1) {
+		if (
+			typeof input === 'string' &&
+			input.length > 1 &&
+			input.length <= message.length
+		) {
 			echoes.add(input);
 			echoes.add(JSON.stringify(input).slice(1, -1));
 			echoes.add(encodeURIComponent(input.toWellFormed()));
@@ -148,14 +152,35 @@ function diagnosticMessage(value: unknown, sent: unknown[]) {
 		.filter((echo) => echo.length <= message.length)
 		.sort((a, b) => b.length - a.length)
 		.map((echo) => echo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-	const privateValues = [
-		String.raw`[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}`,
-		String.raw`\bBearer\s+[\w.~+/-]+=*`,
-		...escaped,
-	];
+	const spans: Array<{ start: number; end: number }> = [];
+	for (const pattern of [
+		/[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}/gi,
+		/\bBearer\s+[\w.~+/-]+=*/gi,
+	]) {
+		for (const match of message.matchAll(pattern)) {
+			spans.push({ start: match.index, end: match.index + match[0].length });
+		}
+	}
+	if (escaped.length > 0) {
+		// The lookahead finds overlapping echoes at distinct positions.
+		const pattern = new RegExp(`(?=(${escaped.join('|')}))`, 'gi');
+		for (const match of message.matchAll(pattern)) {
+			spans.push({
+				start: match.index,
+				end: match.index + (match[1]?.length ?? 0),
+			});
+		}
+	}
+	spans.sort((a, b) => a.start - b.start);
+	let offset = 0;
+	let redacted = '';
+	for (const { start, end } of spans) {
+		if (start >= offset)
+			redacted += message.slice(offset, start) + '[redacted]';
+		offset = Math.max(offset, end);
+	}
 	return (
-		message
-			.replace(new RegExp(privateValues.join('|'), 'gi'), '[redacted]')
+		(redacted + message.slice(offset))
 			.replace(/[\u0000-\u001f\u007f]/g, ' ')
 			.trim()
 			.slice(0, 500) || undefined
