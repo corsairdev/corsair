@@ -114,6 +114,22 @@ describe('requests', () => {
 	});
 });
 
+describe('responses', () => {
+	it('refuses an object route that answers a list', async () => {
+		const operation = zyteOperations.find(
+			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
+		);
+		assert.ok(operation);
+		reply(200, [1, 2]);
+		await expect(
+			endpointFor(operation.id)(
+				ctx(),
+				docs.apiExamples[operation.id]?.args ?? {},
+			),
+		).rejects.toThrow(/did not match its documented schema/);
+	});
+});
+
 describe('errors', () => {
 	it('keeps the status and reason and drops the request data', async () => {
 		const operation = zyteOperations.find((o) => o.request === 'json');

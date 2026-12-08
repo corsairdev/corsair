@@ -85,6 +85,7 @@ describe('schemas', () => {
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
+		let checked = 0;
 		for (const operation of zyteOperations) {
 			const output = operation.output ?? {};
 			const resolved =
@@ -92,7 +93,9 @@ describe('schemas', () => {
 					? (zyteDefinitions[output.$ref] ?? {})
 					: output;
 			if (resolved.type !== 'object' || !resolved.properties) continue;
+			checked += 1;
 			const parsed = getZyteOutputSchema(operation.id).safeParse({
+				url: 'https://toscrape.com/',
 				__added_later__: { nested: true },
 			});
 			if (!parsed.success) failed.push(operation.id);
@@ -102,6 +105,8 @@ describe('schemas', () => {
 				});
 		}
 		expect(failed).toEqual([]);
+		// Every operation answers Response200, an object: none is skipped.
+		expect(checked).toBe(zyteOperations.length);
 	});
 });
 

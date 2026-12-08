@@ -1247,7 +1247,7 @@ export type ZyteResponse200 = {
 		} | null;
 	} | null;
 	/** Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). */
-	echoData?: Record<string, ZyteJsonValue> | null;
+	echoData?: ZyteJsonValue | null;
 	/** [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). */
 	jobId?: string | null;
 	/** Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. */
@@ -1312,7 +1312,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1337,7 +1337,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1362,7 +1362,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1385,7 +1385,7 @@ export type ZyteOperationInputs = {
 		url: string;
 		requestHeaders?: ZyteRequestHeadersInput;
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Request [HTTP method](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods). Can only be used in combination with [httpResponseBody](#operation/extract/request/httpResponseBody). [See an example](http.html#zapi-set-method). See also:… */
@@ -1513,7 +1513,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1538,7 +1538,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1563,7 +1563,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1588,7 +1588,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1613,7 +1613,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1641,7 +1641,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1669,7 +1669,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1699,7 +1699,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1728,7 +1728,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1753,7 +1753,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1778,7 +1778,7 @@ export type ZyteOperationInputs = {
 		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
 		ipType?: 'datacenter' | 'residential';
 		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
+		tags?: Record<string, string | null> | null;
 		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
 		echoData?: ZyteJsonValue;
 		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
@@ -1804,24 +1804,6 @@ export type ZyteOperationInputs = {
 	'serp.extract': {
 		/** An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. */
 		url: string;
-		geolocation?: ZyteCountryCodeInput;
-		/** [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please… */
-		ipType?: 'datacenter' | 'residential';
-		/** Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. */
-		tags?: Record<string, string> | null;
-		/** This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected… */
-		echoData?: ZyteJsonValue;
-		/** ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking.… */
-		jobId?: string;
-		session?: ZyteSessionInput;
-		sessionContext?: ZyteSessionContextInput;
-		sessionContextParameters?: ZyteSessionContextParametersInput;
-		/** Cookie management method It determines how to handle user cookies, defined through [requestCookies](#operation/extract/request/requestCookies), and automatic cookies, cookies automatically generated by Zyte API. `auto` (default) uses user cookies if defined, or automatic cookies otherwise.… */
-		cookieManagement?: 'auto' | 'discard';
-		/** A list of cookies to be sent with a request. You can use the contents of the [responseCookies](#operation/extract/response/200/responseCookies) response field as a value for this request field. [See an example](features.html#zapi-cookies). */
-		requestCookies?: Array<ZyteCookieInput>;
-		/** Set to `true` to get the list of cookies set during a request in the [responseCookies](#operation/extract/response/200/responseCookies) response field. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). */
-		responseCookies?: boolean;
 		serpOptions?: ZyteSerpOptionsInput;
 	};
 };

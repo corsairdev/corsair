@@ -92,6 +92,22 @@ export const ZYTE_RATE_LIMIT_CONFIG: RateLimitConfig = {
  * overloaded) is a rate limit: Zyte charges nothing for it and asks for a
  * retry (https://docs.zyte.com/zyte-api/usage/errors.html).
  */
+/** The overload types Zyte documents, most specific first. */
+const OVERLOAD_TYPES = [
+	'/extractor/over-global-limit',
+	'/limits/over-global-limit',
+] as const;
+
+/** The overload type of a 503, as one of Zyte's fixed values, or undefined. */
+// `unknown` because the body is the provider's raw error JSON.
+function overloadType(status: number, body: unknown): string | undefined {
+	if (!isZyteOverload(status, body)) return undefined;
+	const type = String((body as { type: unknown }).type);
+	return (
+		OVERLOAD_TYPES.find((known) => type.endsWith(known)) ?? '/over-global-limit'
+	);
+}
+
 export function isZyteOverload(status: number, body: unknown): boolean {
 	if (status !== 503 || typeof body !== 'object' || body === null) {
 		return false;
@@ -140,6 +156,35 @@ export async function makeZyteRequest(
 
 const REDACTED = '[REDACTED]';
 
+/** Most sent strings an error body is checked against... */
+const MAX_SCRUB_STRINGS = 2_000;
+/** ...and most sent strings times error-body characters. */
+const MAX_SCRUB_WORK = 20_000_000;
+
+/**
+ * Characters the running scrub may still scan. Replacements can make the text
+ * longer than the estimate above, so every pass is counted.
+ */
+let scrubWorkLeft = 0;
+
+/** The scrub reached MAX_SCRUB_WORK; the provider's text is withheld. */
+class ScrubBudgetSpent extends Error {}
+
+/** Characters in an error body's strings and keys, counted up to `cap`. */
+// `unknown` because the error body is untrusted provider JSON.
+function textLength(value: unknown, cap: number, depth = 0): number {
+	if (typeof value === 'string') return value.length;
+	if (typeof value !== 'object' || value === null || depth > MAX_ERROR_DEPTH) {
+		return 0;
+	}
+	let total = 0;
+	for (const [key, inner] of Object.entries(value)) {
+		total += key.length + textLength(inner, cap, depth + 1);
+		if (total > cap) break;
+	}
+	return total;
+}
+
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
@@ -165,9 +210,50 @@ export function withoutRequestData(
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
-	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = zyteErrorMessage(error.status, error.statusText, body);
+	];
+	// The copy that drops echoed fields is counted against the same budget, so
+	// an oversized body is withheld before it is copied or measured in full.
+	const echoed = boundedCopy(error.body);
+	// Each sent string is one pass over the error body (a short one builds a
+	// regular expression), so a large forwarded body could block the event
+	// loop for seconds. Past the budget the provider's text is withheld rather
+	// than shown unchecked; the status and retry fields stay.
+	let withheld =
+		echoed === TOO_LARGE ||
+		sent.length > MAX_SCRUB_STRINGS ||
+		sent.length * textLength(echoed, MAX_SCRUB_WORK) > MAX_SCRUB_WORK;
+	// `unknown` because the scrubbed body keeps the provider's JSON shape.
+	let body: unknown = REDACTED;
+	if (!withheld) {
+		scrubWorkLeft = MAX_SCRUB_WORK;
+		try {
+			body = scrubSent(
+				echoed,
+				sent.sort((a, b) => b.text.length - a.text.length),
+			);
+		} catch (scrubError) {
+			if (!(scrubError instanceof ScrubBudgetSpent)) throw scrubError;
+			body = REDACTED;
+			withheld = true;
+		}
+	}
+	// Zyte's overload types are fixed URIs. A sent string (a tag value like
+	// `global`) can match part of one, so the type is put back after the
+	// scrub and the error handlers still see an overload.
+	const overload = overloadType(error.status, error.body);
+	if (overload) {
+		body =
+			typeof body === 'object' && body !== null && !Array.isArray(body)
+				? { ...body, type: overload }
+				: { type: overload };
+	}
+	const message = withheld
+		? `Zyte ${error.status}: error details withheld (${
+				echoed === TOO_LARGE
+					? 'the error body is too large to check'
+					: 'the request sent more values than an error is checked against'
+			})`
+		: zyteErrorMessage(error.status, statusLabel(error.status), body);
 	return new ApiError(
 		{
 			...error.request,
@@ -181,7 +267,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: statusLabel(error.status),
 			body,
 		},
 		message,
@@ -211,11 +297,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? locationText(entry.loc.filter((part) => part !== 'body'))
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? locationText(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -224,6 +310,16 @@ function textOf(value: unknown): string | undefined {
 		return parts.length > 0 ? parts.join('; ') : undefined;
 	}
 	return undefined;
+}
+
+/** A validation entry's location from string and number segments; anything else is [REDACTED]. */
+// `unknown` because location segments are untrusted provider JSON.
+function locationText(parts: unknown[]): string {
+	return parts.every(
+		(part) => typeof part === 'string' || typeof part === 'number',
+	)
+		? parts.join('.')
+		: REDACTED;
 }
 
 /**
@@ -323,6 +419,8 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
+			scrubWorkLeft -= text.length;
+			if (scrubWorkLeft < 0) throw new ScrubBudgetSpent();
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(
@@ -341,11 +439,20 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		// Counted, not taken from the result: a count of its keys per renamed key
+		// is quadratic in the number of keys.
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			let target = key;
+			if (name !== key) {
+				// Never over an existing field of the same object.
+				do {
+					target = `${REDACTED}#${renamed++}`;
+				} while (Object.hasOwn(value, target) || Object.hasOwn(result, target));
+			}
+			result[target] = scrubSent(inner, sent, depth + 1);
 		}
 		return result;
 	}
@@ -387,16 +494,81 @@ const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
 function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	copyValuesLeft -= 1;
+	if (copyValuesLeft < 0) throw new ScrubBudgetSpent();
+	if (typeof body === 'string') {
+		scrubWorkLeft -= body.length;
+		if (scrubWorkLeft < 0) throw new ScrubBudgetSpent();
+		return body;
+	}
 	if (typeof body !== 'object' || body === null) return body;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(body)) {
-		return body.map((item) => withoutEchoedValues(item, depth + 1));
+		// `unknown` because each item keeps its own type.
+		const copy: unknown[] = [];
+		for (const item of body) copy.push(withoutEchoedValues(item, depth + 1));
+		return copy;
 	}
 	// `unknown` because each field keeps its own type.
+	const fields = body as Record<string, unknown>;
+	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
-	for (const [key, value] of Object.entries(body)) {
-		if (ECHO_KEYS.has(key)) continue;
-		result[key] = withoutEchoedValues(value, depth + 1);
+	for (const key in fields) {
+		if (!Object.hasOwn(fields, key) || ECHO_KEYS.has(key)) continue;
+		scrubWorkLeft -= key.length;
+		result[key] = withoutEchoedValues(fields[key], depth + 1);
 	}
 	return result;
+}
+
+/** Most values copied out of one error body; a larger body is withheld. */
+const MAX_ERROR_VALUES = 10_000;
+
+/** Values the running copy may still take. */
+let copyValuesLeft = 0;
+
+/** Stands for an error body past the copy budget. */
+const TOO_LARGE = Symbol('error body too large');
+
+/** The error body without echoed fields, or TOO_LARGE once the copy passes its budget. */
+// `unknown` because the error body is untrusted provider JSON.
+function boundedCopy(body: unknown): unknown {
+	copyValuesLeft = MAX_ERROR_VALUES;
+	scrubWorkLeft = MAX_SCRUB_WORK;
+	try {
+		return withoutEchoedValues(body);
+	} catch (copyError) {
+		if (!(copyError instanceof ScrubBudgetSpent)) throw copyError;
+		return TOO_LARGE;
+	}
+}
+
+/**
+ * A fixed reason phrase per status. The transport's own phrase is provider
+ * text the scrub does not cover, so it is not forwarded.
+ */
+const STATUS_LABELS: Readonly<Record<number, string>> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	402: 'Payment Required',
+	403: 'Forbidden',
+	404: 'Not Found',
+	405: 'Method Not Allowed',
+	408: 'Request Timeout',
+	409: 'Conflict',
+	410: 'Gone',
+	413: 'Payload Too Large',
+	415: 'Unsupported Media Type',
+	422: 'Unprocessable Entity',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+	504: 'Gateway Timeout',
+};
+
+function statusLabel(status: number): string {
+	return (
+		STATUS_LABELS[status] ?? (status >= 500 ? 'Server Error' : 'Request Failed')
+	);
 }

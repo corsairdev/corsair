@@ -122,7 +122,10 @@ export function zyte<const T extends ZytePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ZyteKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			// The key option is the default tenant's; any other tenant uses the key it stored.
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key) {
+				return options.key;
+			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

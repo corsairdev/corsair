@@ -28,6 +28,21 @@ function isReadOperation(operation: string): boolean {
 	);
 }
 
+/**
+ * Session actions run when Zyte creates a session, and a retried request can
+ * create a new one from the same parameters: an action that submits a form
+ * would run again, so such a request is not retried after a 5xx.
+ */
+// `unknown` because the input is the caller's validated request body.
+function hasSessionActions(input: unknown): boolean {
+	if (typeof input !== 'object' || input === null) return false;
+	const parameters = (input as { sessionContextParameters?: unknown })
+		.sessionContextParameters;
+	if (typeof parameters !== 'object' || parameters === null) return false;
+	const actions = (parameters as { actions?: unknown }).actions;
+	return Array.isArray(actions) && actions.length > 0;
+}
+
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
@@ -91,7 +106,7 @@ export const errorHandlers = {
 		// Only reads are retried: a write may already have happened, and
 		// Zyte documents no idempotency keys.
 		handler: async (_error: Error, context: ErrorContext) =>
-			isReadOperation(context.operation)
+			isReadOperation(context.operation) && !hasSessionActions(context.input)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

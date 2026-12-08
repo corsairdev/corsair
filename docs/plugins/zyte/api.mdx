@@ -29,7 +29,7 @@ await corsair.zyte.api.articleLists.extract({ url: 'https://www.zyte.com/blog/',
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -268,7 +268,7 @@ await corsair.zyte.api.articleLists.extract({ url: 'https://www.zyte.com/blog/',
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -705,14 +705,6 @@ await corsair.zyte.api.articleLists.extract({ url: 'https://www.zyte.com/blog/',
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -823,7 +815,7 @@ await corsair.zyte.api.articleNavigation.extract({ url: 'https://www.zyte.com/bl
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -1062,7 +1054,7 @@ await corsair.zyte.api.articleNavigation.extract({ url: 'https://www.zyte.com/bl
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -1499,14 +1491,6 @@ await corsair.zyte.api.articleNavigation.extract({ url: 'https://www.zyte.com/bl
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -1617,7 +1601,7 @@ await corsair.zyte.api.articles.extract({ url: 'https://www.zyte.com/blog/web-sc
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -1856,7 +1840,7 @@ await corsair.zyte.api.articles.extract({ url: 'https://www.zyte.com/blog/web-sc
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -2293,14 +2277,6 @@ await corsair.zyte.api.articles.extract({ url: 'https://www.zyte.com/blog/web-sc
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -2414,7 +2390,7 @@ await corsair.zyte.api.extract.run({
 |------|------|----------|-------------|
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `requestHeaders` | `object` | No | HTTP request headers. Can only be used in a [browser request](browser.html). For [HTTP requests](http.html), see [customHttpRequestHeaders](#operation/extract/request/customHttpRequestHeaders). At the moment it only supports the [Referer header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referer). [See an example](browser.html#zapi-set-browser-headers). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
 | `httpRequestMethod` | `GET \| POST \| PUT \| DELETE \| OPTIONS \| TRACE \| PATCH \| HEAD` | No | Request [HTTP method](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods). Can only be used in combination with [httpResponseBody](#operation/extract/request/httpResponseBody). [See an example](http.html#zapi-set-method). See also: [httpRequestText](#operation/extract/request/httpRequestText), [httpRequestBody](#operation/extract/request/httpRequestBody), [customHttpRequestHeaders](#operation/extract/request/customHttpRequestHeaders), [httpResponseHeaders](#operation/extract/response/200/httpResponseHeaders). |
 | `httpRequestBody` | `string` | No | [Base64](https://en.wikipedia.org/wiki/Base64)-encoded data to send as request body. Can only be used in combination with [httpResponseBody](#operation/extract/request/httpResponseBody). It usually needs to be used in combination with [httpRequestMethod](#operation/extract/request/httpRequestMethod). If you only need to send UTF-8-encoded text, use [httpRequestText](#operation/extract/request/httpRequestText) instead to skip Base64-encoding. Note that you cannot combine both fields on the same request. [See an example](http.html#zapi-set-body). See also: [customHttpRequestHeaders](#operation/extract/request/customHttpRequestHeaders). |
@@ -3028,7 +3004,7 @@ Record<string, {
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -3465,14 +3441,6 @@ Record<string, {
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -3583,7 +3551,7 @@ await corsair.zyte.api.forumThreads.extract({ url: 'https://news.ycombinator.com
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -3822,7 +3790,7 @@ await corsair.zyte.api.forumThreads.extract({ url: 'https://news.ycombinator.com
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -4259,14 +4227,6 @@ await corsair.zyte.api.forumThreads.extract({ url: 'https://news.ycombinator.com
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -4377,7 +4337,7 @@ await corsair.zyte.api.jobPostingNavigation.extract({ url: 'https://www.python.o
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -4616,7 +4576,7 @@ await corsair.zyte.api.jobPostingNavigation.extract({ url: 'https://www.python.o
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -5053,14 +5013,6 @@ await corsair.zyte.api.jobPostingNavigation.extract({ url: 'https://www.python.o
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -5171,7 +5123,7 @@ await corsair.zyte.api.jobPostings.extract({ url: 'https://www.python.org/jobs/7
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -5410,7 +5362,7 @@ await corsair.zyte.api.jobPostings.extract({ url: 'https://www.python.org/jobs/7
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -5847,14 +5799,6 @@ await corsair.zyte.api.jobPostings.extract({ url: 'https://www.python.org/jobs/7
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -5965,7 +5909,7 @@ await corsair.zyte.api.pageContent.extract({ url: 'https://toscrape.com/', extra
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -6204,7 +6148,7 @@ await corsair.zyte.api.pageContent.extract({ url: 'https://toscrape.com/', extra
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -6641,14 +6585,6 @@ await corsair.zyte.api.pageContent.extract({ url: 'https://toscrape.com/', extra
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -6759,7 +6695,7 @@ await corsair.zyte.api.pages.getBrowserHtml({ url: 'https://quotes.toscrape.com/
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -7009,7 +6945,7 @@ await corsair.zyte.api.pages.getBrowserHtml({ url: 'https://quotes.toscrape.com/
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -7446,14 +7382,6 @@ await corsair.zyte.api.pages.getBrowserHtml({ url: 'https://quotes.toscrape.com/
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -7562,7 +7490,7 @@ await corsair.zyte.api.pages.getHttpResponse({ url: 'https://toscrape.com/' });
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -7802,7 +7730,7 @@ await corsair.zyte.api.pages.getHttpResponse({ url: 'https://toscrape.com/' });
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -8239,14 +8167,6 @@ await corsair.zyte.api.pages.getHttpResponse({ url: 'https://toscrape.com/' });
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -8355,7 +8275,7 @@ await corsair.zyte.api.pages.getMarkdown({ url: 'https://books.toscrape.com/cata
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -8594,7 +8514,7 @@ await corsair.zyte.api.pages.getMarkdown({ url: 'https://books.toscrape.com/cata
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -9031,14 +8951,6 @@ await corsair.zyte.api.pages.getMarkdown({ url: 'https://books.toscrape.com/cata
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -9150,7 +9062,7 @@ await corsair.zyte.api.pages.takeScreenshot({
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -9411,7 +9323,7 @@ await corsair.zyte.api.pages.takeScreenshot({
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -9848,14 +9760,6 @@ await corsair.zyte.api.pages.takeScreenshot({
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -9966,7 +9870,7 @@ await corsair.zyte.api.productLists.extract({ url: 'https://books.toscrape.com/c
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -10205,7 +10109,7 @@ await corsair.zyte.api.productLists.extract({ url: 'https://books.toscrape.com/c
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -10642,14 +10546,6 @@ await corsair.zyte.api.productLists.extract({ url: 'https://books.toscrape.com/c
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -10760,7 +10656,7 @@ await corsair.zyte.api.productNavigation.extract({ url: 'https://books.toscrape.
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -10999,7 +10895,7 @@ await corsair.zyte.api.productNavigation.extract({ url: 'https://books.toscrape.
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -11436,14 +11332,6 @@ await corsair.zyte.api.productNavigation.extract({ url: 'https://books.toscrape.
 ```
 </Accordion>
 
-<Accordion title="echoData full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
 <Accordion title="actions full type">
 
 ```ts
@@ -11554,7 +11442,7 @@ await corsair.zyte.api.products.extract({ url: 'https://books.toscrape.com/catal
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
 | `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
 | `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
 | `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
 | `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
 | `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
@@ -11793,7 +11681,7 @@ await corsair.zyte.api.products.extract({ url: 'https://books.toscrape.com/catal
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -12226,14 +12114,6 @@ await corsair.zyte.api.products.extract({ url: 'https://books.toscrape.com/catal
     excludedPIIAttributes?: string[] | null,
     error?: string | null
   } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="echoData full type">
-
-```ts
-{
 } | null
 ```
 </Accordion>
@@ -12346,210 +12226,9 @@ await corsair.zyte.api.serp.extract({ url: 'https://www.google.com/search?q=web+
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
-| `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
-| `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
-| `tags` | `Record<string, string> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
-| `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
-| `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
-| `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
-| `sessionContext` | `object[]` | No | User-defined name-value pairs to [request a server-managed session](features.html#zapi-session-contexts) initialized with [sessionContextParameters](#operation/extract/request/sessionContextParameters)). For every subsequent request with the same session context, Zyte API will either reuse an available session created for the same session context or create a new session using [sessionContextParameters](#operation/extract/request/sessionContextParameters)). Server-managed sessions expire after 4 hours or 3 ban responses. If you are targeting websites that silently expire their sessions before the 4-hour mark, i.e. they revert the effects of your [sessionContextParameters](#operation/extract/request/sessionContextParameters) but requests continue working as expected otherwise, consider using [client-managed sessions](features.html#client-managed-sessions) for higher session control. [See an example](features.html#zapi-session-contexts). See also: [requestCookies](#operation/extract/request/requestCookies), [responseCookies](#operation/extract/request/responseCookies). |
-| `sessionContextParameters` | `object` | No | Parameters to create a server-managed session for a given [sessionContext](#operation/extract/request/sessionContext)). [See an example](features.html#zapi-session-contexts). See also: [actions](#operation/extract/request/actions). |
-| `cookieManagement` | `auto \| discard` | No | Cookie management method It determines how to handle user cookies, defined through [requestCookies](#operation/extract/request/requestCookies), and automatic cookies, cookies automatically generated by Zyte API. `auto` (default) uses user cookies if defined, or automatic cookies otherwise. `discard` uses user cookies if defined, or no cookies otherwise. |
-| `requestCookies` | `object[]` | No | A list of cookies to be sent with a request. You can use the contents of the [responseCookies](#operation/extract/response/200/responseCookies) response field as a value for this request field. [See an example](features.html#zapi-cookies). |
-| `responseCookies` | `boolean` | No | Set to `true` to get the list of cookies set during a request in the [responseCookies](#operation/extract/response/200/responseCookies) response field. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
 | `serpOptions` | `object` | No | Options for SERP extraction. |
 
 <AccordionGroup>
-<Accordion title="session full type">
-
-```ts
-{
-  id?: string
-}
-```
-</Accordion>
-
-<Accordion title="sessionContext full type">
-
-```ts
-{
-  name: string,
-  value: string
-}[]
-```
-</Accordion>
-
-<Accordion title="sessionContextParameters full type">
-
-```ts
-{
-  actions?: (
-    {
-      action: click,
-      selector: {
-        type: css | xpath,
-        value: string,
-        state?: attached | visible | hidden
-      },
-      button?: left | right | middle,
-      delay?: number,
-      waitForNavigationTimeout?: number,
-      onError?: continue | return
-    } | {
-      action: doubleClick,
-      selector: {
-        type: css | xpath,
-        value: string,
-        state?: attached | visible | hidden
-      },
-      onError?: continue | return
-    } | {
-      action: evaluate,
-      source: string,
-      onError?: continue | return
-    } | {
-      action: goto,
-      url: string,
-      options?: {
-        waitUntil?: load | networkidle0 | domcontentloaded,
-        timeout?: number
-      },
-      onError?: continue | return
-    } | {
-      action: hide,
-      selector: {
-        type: css | xpath,
-        value: string,
-        state?: attached | visible | hidden
-      },
-      onError?: continue | return
-    } | {
-      action: hover,
-      selector: {
-        type: css | xpath,
-        value: string,
-        state?: attached | visible | hidden
-      },
-      onError?: continue | return
-    } | {
-      action: interaction,
-      id: string,
-      args?: {
-      },
-      onError?: continue | return
-    } | {
-      action: keyPress,
-      key: string,
-      onError?: continue | return
-    } | {
-      action: reload,
-      options?: {
-        waitUntil?: load | networkidle0 | domcontentloaded,
-        timeout?: number
-      },
-      onError?: continue | return
-    } | {
-      action: scrollBottom,
-      timeout?: number,
-      maxScrollDelay?: number,
-      maxPageHeight?: number,
-      maxScrollCount?: number,
-      scrollStep?: number,
-      onError?: continue | return
-    } | {
-      action: scrollTo,
-      top?: number,
-      left?: number,
-      selector?: {
-        type: css | xpath,
-        value: string,
-        state?: attached | visible | hidden
-      }& any,
-      onError?: continue | return
-    } | {
-      action: searchKeyword,
-      keyword: string,
-      onError?: continue | return
-    } | {
-      action: select,
-      selector: {
-        type: css | xpath,
-        value: string,
-        state?: attached | visible | hidden
-      },
-      values: string[],
-      onError?: continue | return
-    } | {
-      action: setLocation,
-      address?: {
-        addressCountry?: string,
-        addressRegion?: string,
-        streetAddress?: string,
-        postalCode?: string
-      },
-      onError?: continue | return
-    } | {
-      action: type,
-      selector: {
-        type: css | xpath,
-        value: string,
-        state?: attached | visible | hidden
-      },
-      text: string,
-      delay?: number,
-      onError?: continue | return
-    } | {
-      action: waitForNavigation,
-      timeout: number,
-      waitUntil?: load | domcontentloaded | networkidle0,
-      onError?: continue | return
-    } | {
-      action: waitForRequest,
-      urlPattern: string,
-      urlMatchingOptions?: startsWith | endsWith | contains | exact,
-      timeout?: number,
-      onError?: continue | return
-    } | {
-      action: waitForResponse,
-      urlPattern: string,
-      urlMatchingOptions?: startsWith | endsWith | contains | exact,
-      timeout?: number,
-      onError?: continue | return
-    } | {
-      action: waitForSelector,
-      selector: {
-        type: css | xpath,
-        value: string,
-        state?: attached | visible | hidden
-      },
-      timeout?: number,
-      onError?: continue | return
-    } | {
-      action: waitForTimeout,
-      timeout?: number,
-      onError?: continue | return
-    }
-  )[]
-}
-```
-</Accordion>
-
-<Accordion title="requestCookies full type">
-
-```ts
-{
-  name: string,
-  value: string,
-  domain: string,
-  path?: string,
-  expires?: number,
-  httpOnly?: boolean,
-  secure?: boolean,
-  sameSite?: Strict | Lax | Extended | None
-}[]
-```
-</Accordion>
-
 <Accordion title="serpOptions full type">
 
 ```ts
@@ -12586,7 +12265,7 @@ await corsair.zyte.api.serp.extract({ url: 'https://www.google.com/search?q=web+
 | `productList` | `object \| null` | No | — |
 | `productNavigation` | `object \| null` | No | — |
 | `customAttributes` | `object \| null` | No | — |
-| `echoData` | `object \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
 | `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
 | `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
 | `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
@@ -13019,14 +12698,6 @@ await corsair.zyte.api.serp.extract({ url: 'https://www.google.com/search?q=web+
     excludedPIIAttributes?: string[] | null,
     error?: string | null
   } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="echoData full type">
-
-```ts
-{
 } | null
 ```
 </Accordion>

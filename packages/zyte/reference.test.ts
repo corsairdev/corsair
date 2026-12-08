@@ -424,3 +424,133 @@ it('rejects another output flag on a preset before any request', async () => {
 	).rejects.toThrow('Invalid input for zyte pages.getBrowserHtml');
 	expect(fetchSpy).not.toHaveBeenCalled();
 });
+
+describe('review round 2', () => {
+	it('sends tags with null values, and refuses fields Zyte does not take with serp', async () => {
+		const seen = respond(
+			Response.json({ url: 'https://toscrape.com/', statusCode: 200 }),
+		);
+		await api.pages.getMarkdown({
+			url: 'https://toscrape.com/',
+			tags: { batch: null, job: 'nightly' },
+		});
+		expect(jsonBody(only(seen))).toEqual({
+			url: 'https://toscrape.com/',
+			tags: { batch: null, job: 'nightly' },
+			markdown: true,
+		});
+		jest.restoreAllMocks();
+		const fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('no request expected'));
+		await expect(
+			api.serp.extract({
+				url: 'https://www.google.com/search?q=web+scraping',
+				tags: { batch: 'x' },
+			} as never),
+		).rejects.toThrow('Invalid input for zyte serp.extract');
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it('refuses a misspelled field in a fixed option object, with no call', async () => {
+		const fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('no request expected'));
+		await expect(
+			api.pages.takeScreenshot({
+				url: 'https://toscrape.com/',
+				screenshotOptions: { formatt: 'png' },
+			} as never),
+		).rejects.toThrow('Invalid input for zyte pages.takeScreenshot');
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it('returns a scalar echoData verbatim', async () => {
+		const seen = respond(
+			Response.json({
+				url: 'https://toscrape.com/',
+				statusCode: 200,
+				echoData: 1,
+			}),
+		);
+		const result = await api.pages.getHttpResponse({
+			url: 'https://toscrape.com/',
+			echoData: 1,
+		});
+		expect(result.echoData).toBe(1);
+		expect(jsonBody(only(seen))).toMatchObject({ echoData: 1 });
+	});
+
+	it('does not retry a 5xx for a read that runs session actions', async () => {
+		const context = (input: Record<string, unknown>) => ({
+			pluginId: 'zyte',
+			operation: 'pages.getBrowserHtml',
+			input,
+			originalError: new Error('x'),
+		});
+		const error = new ApiError(
+			{ method: 'POST', url: '/extract' },
+			{ url: EXTRACT, ok: false, status: 500, statusText: 'x', body: {} },
+			'Zyte 500',
+		);
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				error,
+				context({ url: 'https://toscrape.com/' }),
+			),
+		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				error,
+				context({
+					url: 'https://toscrape.com/',
+					sessionContextParameters: {
+						actions: [
+							{ action: 'click', selector: { type: 'css', value: 'button' } },
+						],
+					},
+				}),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
+	});
+
+	it('still sees an overload when a sent tag value matches part of its type', async () => {
+		const overload = {
+			type: '/limits/over-global-limit',
+			title: 'Global Concurrent Request Limit Exceeded',
+			status: 503,
+		};
+		respond(
+			problem(overload),
+			problem(overload),
+			problem(overload),
+			problem(overload),
+		);
+		const error = await settled(() =>
+			rejection(
+				api.pages.getMarkdown({
+					url: 'https://toscrape.com/',
+					tags: { batch: 'global' },
+				}),
+			),
+		);
+		expect(error.status).toBe(503);
+		expect(error.body).toMatchObject({ type: '/limits/over-global-limit' });
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+	});
+
+	it('uses a fixed status phrase, not the one the response carried', async () => {
+		respond(
+			new Response('', {
+				status: 400,
+				statusText: 'Rejected private@example.test',
+			}),
+		);
+		const error = await rejection(
+			api.pages.getMarkdown({ url: 'https://toscrape.com/' }),
+		);
+		expect(error.status).toBe(400);
+		expect(error.statusText).toBe('Bad Request');
+		expect(JSON.stringify(error)).not.toContain('private@example.test');
+	});
+});
