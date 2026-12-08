@@ -2,7 +2,8 @@
 // fetched 2026-12-08); seranking-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
-// response fields at runtime. Regenerate rather than edit.
+// response fields at runtime. The generator is kept outside this repository:
+// change seranking-manifest.json, this file and endpoints/catalog.ts together.
 
 import type { FileOutput } from 'corsair/http';
 
@@ -143,8 +144,13 @@ export type SeRankingOperationInputs = {
 		limit?: number;
 		/** Starting position for the paginated list. Defaults to 0. */
 		offset?: number;
-		/** Object for filtering results. See the Filtering results section for details. */
-		filter?: Record<string, SeRankingJsonValue>;
+		/** Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking. */
+		filter?: {
+			/** JSON string of keywords the prompt must contain (the Text search JSON structure in the domain analysis docs). */
+			multi_keyword_included?: string;
+			/** JSON string of keywords the prompt must not contain (the Text search JSON structure in the domain analysis docs). */
+			multi_keyword_excluded?: string;
+		};
 	};
 	'aiSearch.listPromptsByTarget': {
 		/** LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode). */
@@ -163,8 +169,13 @@ export type SeRankingOperationInputs = {
 		limit?: number;
 		/** Starting position for the paginated list. Defaults to 0. */
 		offset?: number;
-		/** Object for filtering results. See the Filtering results section for details. */
-		filter?: Record<string, SeRankingJsonValue>;
+		/** Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking. */
+		filter?: {
+			/** JSON string of keywords the prompt must contain (the Text search JSON structure in the domain analysis docs). */
+			multi_keyword_included?: string;
+			/** JSON string of keywords the prompt must not contain (the Text search JSON structure in the domain analysis docs). */
+			multi_keyword_excluded?: string;
+		};
 	};
 	'audits.create': {
 		/** Domain to be audited (e.g., domain.com). */
@@ -738,7 +749,7 @@ export type SeRankingOperationInputs = {
 		url?: string;
 		/** Search-traffic type. adv returns paid-search keywords with snippet fields populated. Defaults to organic. */
 		type?: 'organic' | 'adv';
-		/** When true, include keywords ranking for any subdomain of domain. When false, restrict to the exact domain. Ignored when url is used. Also accepts 1/0. Defaults to true. */
+		/** When true, include keywords ranking for any subdomain of domain. When false, restrict to the exact domain. Ignored when url is used. Pass true or false. Defaults to true. */
 		with_subdomains?: boolean;
 		/** Page number for paginated results. Defaults to 1. */
 		page?: number;
@@ -750,12 +761,12 @@ export type SeRankingOperationInputs = {
 		order_type?: 'asc' | 'desc';
 		/** Comma-separated list of fields to return. See Default response columns. Invalid column names are silently dropped. */
 		cols?: string;
-		/** Year of the historical snapshot to retrieve. Must be supplied together with month. Defaults to current. */
+		/** Year of the historical snapshot to retrieve. Must be supplied together with month. Leave both out for current rankings. */
 		year?: number;
-		/** Month of the historical snapshot. Must be supplied together with year. Out-of-range values return HTTP 400 invalid month. Defaults to current. */
+		/** Month of the historical snapshot. Must be supplied together with year. Out-of-range values return HTTP 400 invalid month. Leave both out for current rankings. */
 		month?: number;
-		/** Selects keywords by how their position changed vs. the previous snapshot. Values: up (improved), down (worsened), new (prev_pos: null), lost (dropped from SERP), diff (any change — equivalent to up ∪ down), same (unchanged). Unknown values are silently ignored (filter does not apply). */
-		pos_change?: 'up' | 'down' | 'new' | 'lost';
+		/** Selects keywords by how their position changed vs. the previous snapshot. Values: up (improved), down (worsened), new (prev_pos: null), lost (dropped from SERP), diff (any change — equivalent to up ∪ down), same (unchanged). */
+		pos_change?: 'up' | 'down' | 'new' | 'lost' | 'diff' | 'same';
 		/** Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND. */
 		filter?: {
 			/** Monthly search volume. */
@@ -1158,11 +1169,18 @@ export type SeRankingOperationInputs = {
 export type SeRankingOperationOutputs = {
 	'account.getSubscription': {
 		subscription_info?: {
-			status?: SeRankingJsonValue | null;
-			start_date?: SeRankingJsonValue | null;
-			expiration_date?: SeRankingJsonValue | null;
-			units_limit?: SeRankingJsonValue | null;
-			units_left?: SeRankingJsonValue | null;
+			/** Subscription status (e.g., active). */
+			status?: string | null;
+			/** Start date (YYYY-MM-DD). */
+			start_date?: string | null;
+			/** Expiry date (YYYY-MM-DD), as the API spells it (live 2026-12-08). */
+			expiraton_date?: string | null;
+			/** Expiry date (YYYY-MM-DD), as SE Ranking's reference spells it. */
+			expiration_date?: string | null;
+			/** Credits in the subscription. */
+			units_limit?: number | null;
+			/** Credits left. */
+			units_left?: number | null;
 		} | null;
 	};
 	'aiSearch.discoverBrands': {
@@ -1740,7 +1758,8 @@ export type SeRankingOperationOutputs = {
 			first_seen?: SeRankingJsonValue | null;
 			last_visited?: SeRankingJsonValue | null;
 		}> | null;
-		next?: SeRankingJsonValue | null;
+		/** Cursor for the next page, passed back as next; absent on the last page. */
+		next?: string | null;
 	};
 	'backlinks.listAnchors': {
 		anchors?: Array<{

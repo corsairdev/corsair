@@ -173,6 +173,10 @@ export function createSeRankingOperation<Id extends SeRankingOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		const conflict = inputConflict(id, valid);
+		if (conflict) {
+			throw new Error(`Invalid input for seranking ${id}: ${conflict}`);
+		}
 		const fields = serankingInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -221,6 +225,13 @@ export function createSeRankingOperation<Id extends SeRankingOperationId>(
 				throw new Error('SE Ranking returned no file');
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`SE Ranking ${id} answered without a file`);
+			}
+			// A JSON status (a task still running) or an empty body is not the
+			// archive, whatever its content type says.
+			if (!isZipArchive(binary.bytes)) {
+				throw new Error(
+					`SE Ranking ${id} answered without a ZIP archive; check the task with serp.getResults`,
+				);
 			}
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
@@ -281,4 +292,46 @@ export function withoutSitePassword(result: unknown): unknown {
 		return result;
 	}
 	return { ...snapshot, settings: { ...rest, password: REDACTED_PASSWORD } };
+}
+
+/** Selectors SE Ranking documents as mutually exclusive: both would run one lookup. */
+const EXACTLY_ONE: Readonly<Record<string, readonly string[]>> = {
+	'domain.listKeywords': ['domain', 'url'],
+	'domain.compareKeywords': ['domain', 'url'],
+	'domain.listPaidAds': ['keyword', 'domain'],
+};
+
+/** Fields SE Ranking reads only as a pair: a lone year returns current rankings. */
+const TOGETHER: Readonly<Record<string, readonly string[]>> = {
+	'domain.listKeywords': ['year', 'month'],
+};
+
+/** Why an input breaks a rule the schema can't express, or undefined. */
+// `unknown` because each field was just validated by the operation's schema.
+export function inputConflict(
+	id: string,
+	input: Record<string, unknown>,
+): string | undefined {
+	const given = (name: string) =>
+		input[name] !== undefined && input[name] !== null;
+	const one = EXACTLY_ONE[id];
+	if (one && one.filter(given).length !== 1) {
+		return `pass exactly one of ${one.join(' and ')}`;
+	}
+	const pair = TOGETHER[id];
+	if (pair && pair.filter(given).length === 1) {
+		return `pass ${pair.join(' and ')} together, or neither`;
+	}
+	return undefined;
+}
+
+/** A ZIP archive starts with a local file header, or is an empty archive's end record. */
+export function isZipArchive(bytes: Uint8Array): boolean {
+	if (bytes.byteLength < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+		return false;
+	}
+	return (
+		(bytes[2] === 0x03 && bytes[3] === 0x04) ||
+		(bytes[2] === 0x05 && bytes[3] === 0x06)
+	);
 }

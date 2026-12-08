@@ -81,9 +81,45 @@ describe('account.getSubscription', () => {
 		expect(call.headers.get('authorization')).toBe(`Token ${KEY}`);
 		expect(call.body).toBeUndefined();
 	});
+
+	it('refuses a balance that is not a number', async () => {
+		respond(
+			json(200, {
+				subscription_info: { status: 'active', units_left: {} },
+			}),
+		);
+		await expect(api.account.getSubscription({})).rejects.toThrow();
+	});
+
+	it('refuses a key a header cannot carry, without sending or showing it', async () => {
+		const badKey = `${KEY}\nX-Other: 1`;
+		const bad = createCorsair({ plugins: [seranking({ key: badKey })] })
+			.seranking.api;
+		const seen = respond(json(200, {}));
+		const error = await rejection(bad.account.getSubscription({}));
+		expect(error.message).toContain('SE Ranking api_key has a space');
+		expect(error.message).not.toContain(KEY);
+		expect(seen).toHaveLength(0);
+	});
 });
 
 describe('backlinks', () => {
+	it('passes the next cursor of one page to the next call', async () => {
+		const seen = respond(json(200, { backlinks: [], next: 'c2Vjb25k' }));
+		const page = await api.backlinks.listAll({
+			target: 'books.toscrape.com',
+			limit: 5,
+		});
+		if (typeof page.next !== 'string') throw new Error('no cursor');
+		await api.backlinks.listAll({
+			target: 'books.toscrape.com',
+			next: page.next,
+		});
+		expect(new URL(seen[1]?.url ?? '').searchParams.get('next')).toBe(
+			'c2Vjb25k',
+		);
+	});
+
 	it('sends a list of targets as repeated target= (the docs batching form)', async () => {
 		const body = {
 			metrics: [
@@ -210,6 +246,59 @@ describe('keywords', () => {
 });
 
 describe('domain', () => {
+	it('refuses both selectors, or a year without a month, with no call', async () => {
+		const seen = respond(json(200, []));
+		const calls = [
+			api.domain.listKeywords({
+				source: 'us',
+				domain: 'seranking.com',
+				url: 'https://seranking.com/api.html',
+			}),
+			api.domain.listKeywords({
+				source: 'us',
+				domain: 'seranking.com',
+				year: 2025,
+			}),
+			api.domain.compareKeywords({
+				source: 'us',
+				domain: 'seranking.com',
+				url: 'https://seranking.com/api.html',
+				compare: 'semrush.com',
+			}),
+			api.domain.listPaidAds({
+				source: 'us',
+				domain: 'booking.com',
+				keyword: 'boots',
+			}),
+		];
+		const messages = [];
+		for (const call of calls) messages.push((await rejection(call)).message);
+		expect(messages).toEqual([
+			'Invalid input for seranking domain.listKeywords: pass exactly one of domain and url',
+			'Invalid input for seranking domain.listKeywords: pass year and month together, or neither',
+			'Invalid input for seranking domain.compareKeywords: pass exactly one of domain and url',
+			'Invalid input for seranking domain.listPaidAds: pass exactly one of keyword and domain',
+		]);
+		expect(seen).toHaveLength(0);
+	});
+
+	it('sends a historical snapshot with year and month, and pos_change=diff', async () => {
+		const seen = respond(json(200, []));
+		await api.domain.listKeywords({
+			source: 'us',
+			domain: 'seranking.com',
+			year: 2025,
+			month: 6,
+			pos_change: 'diff',
+			with_subdomains: false,
+		});
+		const query = new URL(only(seen).url).searchParams;
+		expect(query.get('year')).toBe('2025');
+		expect(query.get('month')).toBe('6');
+		expect(query.get('pos_change')).toBe('diff');
+		expect(query.get('with_subdomains')).toBe('false');
+	});
+
 	it('needs a keyword or a domain for paid ads, refused with no call', async () => {
 		const seen = respond(json(200, []));
 		await expect(
@@ -326,6 +415,56 @@ describe('serp', () => {
 			contentType: 'application/zip',
 			byteLength: 8,
 		});
+	});
+
+	it('refuses a JSON status or an empty body in place of the ZIP', async () => {
+		respond(json(200, { status: 'processing' }));
+		const status = await rejection(api.serp.getHtml({ task_id: 342666022 }));
+		expect(status.message).toBe(
+			'SE Ranking serp.getHtml answered without a ZIP archive; check the task with serp.getResults',
+		);
+		jest.restoreAllMocks();
+		respond(
+			new Response(new Uint8Array(0), {
+				headers: { 'Content-Type': 'application/zip' },
+			}),
+		);
+		await expect(api.serp.getHtml({ task_id: 342666022 })).rejects.toThrow(
+			'without a ZIP archive',
+		);
+	});
+});
+
+describe('aiSearch', () => {
+	it('sends a text filter and refuses the retired range filters, with no call', async () => {
+		const included = JSON.stringify([[{ type: 'contains', value: 'seo' }]]);
+		const seen = respond(json(200, { total: 0, prompts: [] }));
+		await api.aiSearch.listPromptsByTarget({
+			engine: 'chatgpt',
+			target: 'seranking.com',
+			source: 'us',
+			scope: 'base_domain',
+			filter: { multi_keyword_included: included },
+		});
+		expect(
+			new URL(only(seen).url).searchParams.get(
+				'filter[multi_keyword_included]',
+			),
+		).toBe(included);
+		jest.restoreAllMocks();
+		const none = respond(json(200, { total: 0, prompts: [] }));
+		await expect(
+			api.aiSearch.listPromptsByBrand({
+				engine: 'chatgpt',
+				brand: 'SE Ranking',
+				source: 'us',
+				// Live (2026-12-08): 400 "Unsupported filter: filter[volume]".
+				filter: { volume: { from: 100 } } as never,
+			}),
+		).rejects.toThrow(
+			'Invalid input for seranking aiSearch.listPromptsByBrand',
+		);
+		expect(none).toHaveLength(0);
 	});
 });
 

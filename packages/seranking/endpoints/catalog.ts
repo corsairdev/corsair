@@ -206,7 +206,7 @@ export const serankingEndpointMeta = {
 	'account.getSubscription': {
 		riskLevel: 'read',
 		description:
-			'Returns information about your current subscription and the remaining API balance for the authenticated API key. Cost: 0 credits. Live (2026-12-08) the expiry field is spelled expiraton_date.',
+			'Returns information about your current subscription and the remaining API balance for the authenticated API key. Cost: 0 credits. Live (2026-12-08) the expiry field is spelled expiraton_date; the reference spells it expiration_date, so both are declared.',
 	},
 	'aiSearch.discoverBrands': {
 		riskLevel: 'read',
@@ -236,7 +236,7 @@ export const serankingEndpointMeta = {
 	'audits.create': {
 		riskLevel: 'destructive',
 		description:
-			'There are two endpoints for launching a new website audit. Use the Standard endpoint for most websites, and the Advanced endpoint for sites that rely heavily on JavaScript to render content, such as Single-Page Applications (SPAs). Launches a standard audit that crawls the HTML of a website. This is suitable for most static and server-side rendered sites. Launches an advanced audit that renders JavaScript before analyzing the page. Use this for single-page applications (SPAs) or any site where content is loaded dynamically. Cost: 2 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (max_pages defaults to 1,000), so it is destructive: cautious mode asks first. Returns the audit id; poll audits.getStatus, then read audits.getReport. The settings login, password and report_emails are left out.',
+			'Launches a standard audit that crawls the HTML of a website, for most static and server-side rendered sites. For a site that renders its content with JavaScript (a single-page application), use audits.createAdvanced. Cost: 2 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (max_pages defaults to 1,000), so it is destructive: cautious mode asks first. Returns the audit id; poll audits.getStatus, then read audits.getReport. The settings login, password and report_emails are left out.',
 	},
 	'audits.createAdvanced': {
 		riskLevel: 'destructive',
@@ -291,7 +291,7 @@ export const serankingEndpointMeta = {
 	'audits.recheck': {
 		riskLevel: 'destructive',
 		description:
-			"There are two endpoints for initiating a new crawl of a previously completed audit, using the same settings as the original run. This is useful for tracking changes and confirming that issues have been resolved. Launches a new standard crawl for an existing audit. Launches a new advanced crawl with JavaScript rendering for an existing audit. Cost: 2 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (the audit's max_pages), so it is destructive: cautious mode asks first.",
+			"Launches a new standard crawl (HTML only) of an existing audit with the settings of its first run, to track changes and confirm that issues are fixed. For JavaScript rendering, use audits.recheckAdvanced. Cost: 2 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (the audit's max_pages), so it is destructive: cautious mode asks first.",
 	},
 	'audits.recheckAdvanced': {
 		riskLevel: 'destructive',
@@ -306,22 +306,22 @@ export const serankingEndpointMeta = {
 	'backlinks.count': {
 		riskLevel: 'read',
 		description:
-			'Returns the total number of backlinks for a target. This endpoint supports GET and POST requests and allows batching of up to 100 targets per request. Pass multiple targets as GET parameters separated by & or in the POST body (JSON format). Cost: 2 credits per target.',
+			'Returns the total number of backlinks for a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.',
 	},
 	'backlinks.countReferringDomains': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of unique domains linking to a target. This endpoint supports GET and POST requests and allows batching of up to 100 targets per request. Pass multiple targets as GET parameters separated by & or in the POST body (JSON format). Cost: 2 credits per target.',
+			'Returns the number of unique domains linking to a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.',
 	},
 	'backlinks.countReferringIps': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of unique IPs linking to a target. This endpoint supports GET and POST requests and allows batching of up to 100 targets per request. Pass multiple targets as GET parameters separated by & or in the POST body (JSON format). Cost: 2 credits per target.',
+			'Returns the number of unique IPs linking to a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.',
 	},
 	'backlinks.countReferringSubnets': {
 		riskLevel: 'read',
 		description:
-			'Returns the number of unique subnets (C-blocks) linking to a target. This endpoint supports GET and POST requests and allows batching of up to 100 targets per request. Pass multiple targets as GET parameters separated by & or in the POST body (JSON format). Cost: 2 credits per target.',
+			'Returns the number of unique subnets (C-blocks) linking to a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.',
 	},
 	'backlinks.export': {
 		riskLevel: 'read',
@@ -331,7 +331,7 @@ export const serankingEndpointMeta = {
 	'backlinks.getAuthority': {
 		riskLevel: 'read',
 		description:
-			'Returns the InLink Rank (Page Authority) and Domain InLink Rank (Domain Authority) for a target. This endpoint supports GET and POST requests and allows batching of up to 100 targets per request. Pass multiple targets as GET parameters separated by & or in the POST body (JSON format). Cost: 10 credits per target.',
+			'Returns the InLink Rank (Page Authority) and Domain InLink Rank (Domain Authority) for a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 10 credits per target.',
 	},
 	'backlinks.getCumulativeHistory': {
 		riskLevel: 'read',
@@ -341,7 +341,7 @@ export const serankingEndpointMeta = {
 	'backlinks.getDomainAuthority': {
 		riskLevel: 'read',
 		description:
-			"Returns the Domain InLink Rank value of the target page's root domain. This endpoint supports GET and POST requests and allows batching of up to 100 targets per request. Pass multiple targets as GET parameters separated by & or in the POST body (JSON format). Cost: 5 credits per target.",
+			"Returns the Domain InLink Rank value of the target page's root domain. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 5 credits per target.",
 	},
 	'backlinks.getDomainAuthorityDistribution': {
 		riskLevel: 'read',
@@ -366,12 +366,12 @@ export const serankingEndpointMeta = {
 	'backlinks.getMetrics': {
 		riskLevel: 'read',
 		description:
-			'Returns key statistics for a target, including the number of backlinks and referring domains. This endpoint supports GET and POST requests and allows batching of up to 100 targets per request. Pass multiple targets as GET parameters separated by & or in the POST body (JSON format). Cost: 10 credits per target.',
+			'Returns key statistics for a target, including the number of backlinks and referring domains. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 10 credits per target.',
 	},
 	'backlinks.getPageAuthority': {
 		riskLevel: 'read',
 		description:
-			'Returns the InLink Rank value for a target URL. This endpoint supports GET and POST requests and allows batching of up to 100 targets per request. Pass multiple targets as GET parameters separated by & or in the POST body (JSON format). Cost: 5 credits per target.',
+			'Returns the InLink Rank value for a target URL. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 5 credits per target.',
 	},
 	'backlinks.getPageAuthorityHistory': {
 		riskLevel: 'read',
@@ -386,7 +386,7 @@ export const serankingEndpointMeta = {
 	'backlinks.getSummary': {
 		riskLevel: 'read',
 		description:
-			'Returns extended statistics for a target, including the number of backlinks, referring domains, subnets, IPs, top anchors, top TLDs, and more. This endpoint supports GET and POST requests and allows batching of up to 100 targets per request. Pass multiple targets as GET parameters separated by & or in the POST body (JSON format). Cost: 100 credits per target.',
+			'Returns extended statistics for a target, including the number of backlinks, referring domains, subnets, IPs, top anchors, top TLDs, and more. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 100 credits per target.',
 	},
 	'backlinks.list': {
 		riskLevel: 'read',
@@ -461,7 +461,7 @@ export const serankingEndpointMeta = {
 	'domain.listKeywords': {
 		riskLevel: 'read',
 		description:
-			'Returns the keywords a domain (or a specific URL) ranks for in a regional database, organic or paid. Supports historical month-by-month snapshots, advanced filtering across keyword properties, SERP-feature presence, search intent, and traffic share. Cost: current snapshot (no year / month) — 100 credits per request; keyword history (past year + month) — 5 credits per returned keyword, no per-request charge. See Historical snapshots (year / month) below.. Pass exactly one of domain and url. With year and month the answer comes from the historical store: prev_pos becomes previous_position, volume and traffic are strings, intents are long names, and total_sites and block_type are absent.',
+			'Returns the keywords a domain (or a specific URL) ranks for in a regional database, organic or paid. Supports historical month-by-month snapshots, advanced filtering across keyword properties, SERP-feature presence, search intent, and traffic share. Cost: current snapshot (no year / month) — 100 credits per request; keyword history (past year + month) — 5 credits per returned keyword, no per-request charge. See Historical snapshots (year / month) below.. Pass exactly one of domain and url, and year and month together or neither (a lone year returns current rankings). With year and month the answer comes from the historical store: prev_pos becomes previous_position, volume and traffic are strings, intents are long names, and total_sites and block_type are absent.',
 	},
 	'domain.listPages': {
 		riskLevel: 'read',
@@ -501,7 +501,7 @@ export const serankingEndpointMeta = {
 	'serp.addTasks': {
 		riskLevel: 'read',
 		description:
-			'Adds one or more search queries to the queue for SERP collection. Each task returns SERP results for the specified keywords, retrievable via the Get standard SERP results or Get advanced SERP results endpoints. When tasks are complete, the system automatically sends webhook notifications if the pingback_url parameter is set. This allows you to avoid repeatedly checking for task status (for more information, see Pingback notifications). Cost: 10 credits per keyword. Pass location_id or google_ads_location_id (serp.listLocations). The answer is one task per keyword; read results with serp.getResults once is_completed is true. Results are kept for 24 hours.',
+			'Adds one or more search queries to the queue for SERP collection. Each task returns SERP results for the specified keywords, retrievable via the Get standard SERP results or Get advanced SERP results endpoints. Cost: 10 credits per keyword. Pass location_id or google_ads_location_id (serp.listLocations). The answer is one task per keyword; read results with serp.getResults once is_completed is true. Results are kept for 24 hours.',
 	},
 	'serp.getAdvancedResults': {
 		riskLevel: 'read',

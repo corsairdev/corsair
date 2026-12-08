@@ -21,11 +21,30 @@
           "subscription_info": {
             "type": "object",
             "properties": {
-              "status": {},
-              "start_date": {},
-              "expiration_date": {},
-              "units_limit": {},
-              "units_left": {}
+              "status": {
+                "type": "string",
+                "description": "Subscription status (e.g., active)."
+              },
+              "start_date": {
+                "type": "string",
+                "description": "Start date (YYYY-MM-DD)."
+              },
+              "expiraton_date": {
+                "type": "string",
+                "description": "Expiry date (YYYY-MM-DD), as the API spells it (live 2026-12-08)."
+              },
+              "expiration_date": {
+                "type": "string",
+                "description": "Expiry date (YYYY-MM-DD), as SE Ranking's reference spells it."
+              },
+              "units_limit": {
+                "type": "number",
+                "description": "Credits in the subscription."
+              },
+              "units_left": {
+                "type": "number",
+                "description": "Credits left."
+              }
             }
           }
         }
@@ -402,7 +421,20 @@
           },
           "filter": {
             "type": "object",
-            "description": "Object for filtering results. See the Filtering results section for details.",
+            "additionalProperties": false,
+            "description": "Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking.",
+            "properties": {
+              "multi_keyword_included": {
+                "type": "string",
+                "minLength": 1,
+                "description": "JSON string of keywords the prompt must contain (the Text search JSON structure in the domain analysis docs)."
+              },
+              "multi_keyword_excluded": {
+                "type": "string",
+                "minLength": 1,
+                "description": "JSON string of keywords the prompt must not contain (the Text search JSON structure in the domain analysis docs)."
+              }
+            },
             "x-corsair-in": "query"
           }
         },
@@ -497,7 +529,20 @@
           },
           "filter": {
             "type": "object",
-            "description": "Object for filtering results. See the Filtering results section for details.",
+            "additionalProperties": false,
+            "description": "Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking.",
+            "properties": {
+              "multi_keyword_included": {
+                "type": "string",
+                "minLength": 1,
+                "description": "JSON string of keywords the prompt must contain (the Text search JSON structure in the domain analysis docs)."
+              },
+              "multi_keyword_excluded": {
+                "type": "string",
+                "minLength": 1,
+                "description": "JSON string of keywords the prompt must not contain (the Text search JSON structure in the domain analysis docs)."
+              }
+            },
             "x-corsair-in": "query"
           }
         },
@@ -2720,7 +2765,10 @@
               }
             }
           },
-          "next": {}
+          "next": {
+            "type": "string",
+            "description": "Cursor for the next page, passed back as next; absent on the last page."
+          }
         }
       }
     },
@@ -3724,7 +3772,7 @@
           },
           "with_subdomains": {
             "type": "boolean",
-            "description": "When true, include keywords ranking for any subdomain of domain. When false, restrict to the exact domain. Ignored when url is used. Also accepts 1/0. Defaults to true.",
+            "description": "When true, include keywords ranking for any subdomain of domain. When false, restrict to the exact domain. Ignored when url is used. Pass true or false. Defaults to true.",
             "x-corsair-in": "query"
           },
           "page": {
@@ -3755,18 +3803,18 @@
           },
           "year": {
             "type": "integer",
-            "description": "Year of the historical snapshot to retrieve. Must be supplied together with month. Defaults to current.",
+            "description": "Year of the historical snapshot to retrieve. Must be supplied together with month. Leave both out for current rankings.",
             "x-corsair-in": "query"
           },
           "month": {
             "type": "integer",
-            "description": "Month of the historical snapshot. Must be supplied together with year. Out-of-range values return HTTP 400 invalid month. Defaults to current.",
+            "description": "Month of the historical snapshot. Must be supplied together with year. Out-of-range values return HTTP 400 invalid month. Leave both out for current rankings.",
             "x-corsair-in": "query"
           },
           "pos_change": {
             "type": "string",
-            "enum": ["up", "down", "new", "lost"],
-            "description": "Selects keywords by how their position changed vs. the previous snapshot. Values: up (improved), down (worsened), new (prev_pos: null), lost (dropped from SERP), diff (any change \u2014 equivalent to up \u222a down), same (unchanged). Unknown values are silently ignored (filter does not apply).",
+            "enum": ["up", "down", "new", "lost", "diff", "same"],
+            "description": "Selects keywords by how their position changed vs. the previous snapshot. Values: up (improved), down (worsened), new (prev_pos: null), lost (dropped from SERP), diff (any change \u2014 equivalent to up \u222a down), same (unchanged).",
             "x-corsair-in": "query"
           },
           "filter": {

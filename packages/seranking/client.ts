@@ -123,6 +123,13 @@ export async function makeSeRankingRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('seranking', 'api_key');
 	}
+	// A header can't carry a space, a line break or a non-ASCII character, and
+	// the runtime's error for one quotes the whole value: refuse the key here.
+	if (/[^\x21-\x7e]/.test(ctx.key)) {
+		throw new Error(
+			'SE Ranking api_key has a space, line break or non-ASCII character; copy the key again from the API dashboard.',
+		);
+	}
 	const base = SERANKING_API_BASE;
 	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
