@@ -346,6 +346,31 @@ describe('several webhooks per tenant', () => {
 		expect(calls).toHaveLength(1);
 	});
 
+	it('looks up at most 10 unknown webhook ids a minute per tenant', async () => {
+		// Forged callbacks naming random webhook ids, each a different id.
+		for (let i = 0; i < 12; i++) {
+			const forged = callbackFor(String(5000000000000000 + i));
+			const result = await deliverWithToken(forged, 'anything');
+			expect(result.response).toMatchObject({
+				success: false,
+				statusCode: 401,
+			});
+		}
+		expect(calls).toHaveLength(10);
+		// A cached secret still verifies after the cap is reached.
+		clearSmartsheetWebhookSecrets();
+		calls = [];
+		const first = callbackFor('8444254503626628');
+		await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b');
+		for (let i = 0; i < 10; i++) {
+			await deliverWithToken(callbackFor(String(6000000000000000 + i)), 'x');
+		}
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toMatchObject({ success: true });
+		expect(calls).toHaveLength(10);
+	});
+
 	it("reads a tenant's webhook with that tenant's stored token, not the default key", async () => {
 		const body = callbackFor('1234567890123456');
 		const ctx = {

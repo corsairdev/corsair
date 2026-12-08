@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
-import type { BinaryResponse, FileInput } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import type { SmartsheetRequest } from '../client';
 import { makeSmartsheetRequest, SMARTSHEET_UPLOAD_MAX_BYTES } from '../client';
@@ -113,37 +113,6 @@ async function bytesOf(value: unknown, maxBytes = SMARTSHEET_UPLOAD_MAX_BYTES) {
 	});
 }
 
-/** Marks a 2xx that came back without a body. */
-const EMPTY = Symbol('empty');
-
-/**
- * The body of a route the spec documents as JSON or no body at all, read as
- * bytes: nothing (or whitespace) is a bodiless success, anything else must
- * be JSON. A body that isn't is an error, never a made-up success.
- */
-// `unknown` because the value came from core's binary transport and is parsed by the output schema next.
-export function decodeMaybeEmpty(id: string, value: unknown): unknown {
-	if (!isBinaryResponse(value)) return value;
-	const text = new TextDecoder().decode(value.bytes);
-	if (text.trim().length === 0) return EMPTY;
-	try {
-		return JSON.parse(text);
-	} catch {
-		// The body itself stays out of the message: it can hold user data.
-		throw new Error(`Smartsheet ${id} answered with a body that is not JSON`);
-	}
-}
-
-// `unknown` because the value came from core's binary transport.
-function isBinaryResponse(value: unknown): value is BinaryResponse {
-	return (
-		typeof value === 'object' &&
-		value !== null &&
-		'bytes' in value &&
-		value.bytes instanceof Uint8Array
-	);
-}
-
 /**
  * Query values: lists repeat the key (or go out as one joined value where
  * the spec says `explode: false`), maps go out as `name[key]=value`.
@@ -160,19 +129,6 @@ export function queryValue(value: unknown, join?: string): unknown {
 	}
 	// A map goes through as is: core writes it as `name[key]=value` (deepObject).
 	return value;
-}
-
-/**
- * A path value that may hold slashes (`downloads/report.pdf`): each segment is
- * encoded on its own, so the slashes stay and nothing else can change the
- * route. Empty, `.` and `..` segments are refused.
- */
-export function encodeSlashPath(value: string): string {
-	const segments = value.replace(/^\/+/, '').split('/');
-	if (segments.some((part) => part === '' || part === '.' || part === '..')) {
-		throw new Error('Invalid Smartsheet file path');
-	}
-	return segments.map(encodeURIComponent).join('/');
 }
 
 /**
@@ -236,29 +192,12 @@ export function createSmartsheetOperation<Id extends SmartsheetOperationId>(
 			}
 		}
 
-		// Slash-keeping values are encoded here, segment by segment, and sent
-		// as they are; the route keeps its placeholder for error URLs.
-		const rawPathValues = new Set<string>();
-		for (const field of fields) {
-			const value = pathParameters[field.wire];
-			if (!field.slashes || value === undefined) continue;
-			pathParameters[field.wire] = encodeSlashPath(value);
-			rawPathValues.add(pathParameters[field.wire] as string);
-		}
-
 		const request: SmartsheetRequest = {
 			method: operation.method,
 			path: operation.path,
-			...(rawPathValues.size > 0 ? { rawPathValues } : {}),
 			pathParameters,
 			query,
 			headers,
-			// A route that may answer with no body is read as bytes: core turns
-			// both an empty body and JSON it can't decode into `undefined`, and
-			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
-				? { responseType: 'binary' as const }
-				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
@@ -285,33 +224,22 @@ export function createSmartsheetOperation<Id extends SmartsheetOperationId>(
 				...request.headers,
 				'Content-Disposition': contentDisposition(resolved.filename),
 			};
+			// The name of the uploaded file is the caller's: scrubbed from errors too.
+			request.sensitive = [...(request.sensitive ?? []), resolved.filename];
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
-		let response: unknown;
-		if (operation.response === 'empty') {
-			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: JSON is fine, but bytes that aren't JSON point at
-			// something other than Smartsheet (a proxy page) and throw instead of
-			// counting as a success.
-			decodeMaybeEmpty(id, await makeSmartsheetRequest(ctx, request));
-			response = { success: true };
-		} else {
-			let result = await makeSmartsheetRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Smartsheet answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(
-					`Smartsheet ${id} answered with an HTML page, not JSON`,
-				);
-			}
-			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
-			}
-			if (result === undefined) {
-				throw new Error(`Smartsheet ${id} answered without a valid JSON body`);
-			}
-			response = result === EMPTY ? { success: true } : result;
+		const response: unknown = await makeSmartsheetRequest(ctx, request);
+		// Core hands back a non-JSON body as a string; an HTML page there is a
+		// proxy or login page, never a Smartsheet answer.
+		if (
+			typeof response === 'string' &&
+			/^\s*<(!doctype|html)/i.test(response)
+		) {
+			throw new Error(`Smartsheet ${id} answered with an HTML page, not JSON`);
+		}
+		if (response === undefined) {
+			throw new Error(`Smartsheet ${id} answered without a valid JSON body`);
 		}
 
 		// The output schema is built from the documented response; a body that

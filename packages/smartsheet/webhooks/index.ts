@@ -144,13 +144,36 @@ const MISSING_TTL_MS = 60_000;
 /** A cached secret that fails is read again at most this often. */
 const REFRESH_AFTER_MS = 30_000;
 const MAX_CACHED = 1_000;
+/**
+ * Secret lookups (API calls) per tenant per minute. A callback names any
+ * webhook id it likes, so forged callbacks with random ids would otherwise
+ * spend the tenant's 300 requests a minute; past this, a callback whose
+ * secret isn't cached is refused (Smartsheet retries real ones later).
+ */
+const MAX_LOOKUPS_PER_MINUTE = 10;
+const LOOKUP_WINDOW_MS = 60_000;
 
 type CachedSecret = { secret?: string; fetchedAt: number };
 const secretCache = new Map<string, CachedSecret>();
+const lookupTimes = new Map<string, number[]>();
 
-/** Drops every looked-up webhook secret (tests). */
+/** Drops every looked-up webhook secret and lookup count (tests). */
 export function clearSmartsheetWebhookSecrets(): void {
 	secretCache.clear();
+	lookupTimes.clear();
+}
+
+/** Counts one lookup for the tenant; false when it has used its minute's lookups. */
+function takeLookup(tenant: string): boolean {
+	const now = Date.now();
+	const recent = (lookupTimes.get(tenant) ?? []).filter(
+		(time) => now - time < LOOKUP_WINDOW_MS,
+	);
+	const allowed = recent.length < MAX_LOOKUPS_PER_MINUTE;
+	if (allowed) recent.push(now);
+	if (lookupTimes.size >= MAX_CACHED) lookupTimes.clear();
+	lookupTimes.set(tenant, recent);
+	return allowed;
 }
 
 /**
@@ -178,7 +201,8 @@ async function secretFor(
 	webhookId: string,
 	refresh: boolean,
 ): Promise<string | undefined> {
-	const cacheKey = `${ctx.tenantId ?? 'default'}:${webhookId}`;
+	const tenant = ctx.tenantId ?? 'default';
+	const cacheKey = `${tenant}:${webhookId}`;
 	const cached = secretCache.get(cacheKey);
 	const age = cached ? Date.now() - cached.fetchedAt : Number.POSITIVE_INFINITY;
 	const fresh = cached?.secret ? age < SECRET_TTL_MS : age < MISSING_TTL_MS;
@@ -187,6 +211,8 @@ async function secretFor(
 	}
 	const token = await apiTokenOf(ctx);
 	if (!token) return undefined;
+	// Over the tenant's lookups for this minute: answer from the cache only.
+	if (!takeLookup(tenant)) return cached?.secret;
 	let secret: string | undefined;
 	try {
 		// `unknown` fields because the body is untrusted provider JSON, narrowed below.

@@ -20,7 +20,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is a JSON string or the uploaded bytes.
 	body: unknown;
 };
 
@@ -117,8 +117,6 @@ describe('every operation', () => {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
 			} else if (operation.response === 'text') {
 				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
-				reply(204, undefined);
 			} else {
 				reply(
 					200,
@@ -134,11 +132,8 @@ describe('every operation', () => {
 				);
 			}
 			const args = docs.apiExamples[id]?.args ?? {};
-			const result = await endpointFor(id)(ctx(), args);
+			await endpointFor(id)(ctx(), args);
 			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
 			const url = new URL(String(calls[0]?.url));
 			const base = new URL(SMARTSHEET_API_BASE);
 			const properties = (operation.input.properties ?? {}) as Record<
@@ -179,9 +174,6 @@ describe('every operation', () => {
 			if (operation.request === 'json' && operation.bodyField) {
 				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
 				expect(body).toEqual(args[operation.bodyField]);
-			}
-			if (operation.request === 'multipart') {
-				expect(calls[0]?.body).toBeInstanceOf(FormData);
 			}
 			// Every query field of the example reaches the URL.
 			for (const [name, value] of Object.entries(args)) {
@@ -286,10 +278,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = smartsheetOperations.find(
-			(o) =>
-				o.response === 'json' &&
-				!o.emptyOk &&
-				resolveSchema(o.output).type === 'object',
+			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
 		);
 		expect(operation).toBeDefined();
 		if (!operation) throw new Error('no operation of this kind');
@@ -350,17 +339,17 @@ describe('errors', () => {
 		expect(clean.status).toBe(422);
 	});
 
-	it('scrubs file names and map keys the caller chose', () => {
-		const form = new FormData();
-		form.append('note', 'quarterly plan');
-		form.append(
-			'file',
-			new File([new Uint8Array([1])], 'alice@example.test.pdf'),
-		);
+	it('scrubs the uploaded file name and map keys the caller chose', () => {
 		const error = new ApiError(
-			{ method: 'POST', url: '/upload', formData: undefined, body: form },
 			{
-				url: `${SMARTSHEET_API_BASE}/upload`,
+				method: 'POST',
+				url: '/sheets/{sheetId}/attachments',
+				path: { sheetId: '4583173393803140' },
+				body: new Uint8Array([1]),
+				query: { note: 'quarterly plan' },
+			},
+			{
+				url: `${SMARTSHEET_API_BASE}/sheets/4583173393803140/attachments`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad',
@@ -372,6 +361,7 @@ describe('errors', () => {
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY, SMARTSHEET_API_BASE, [
+			'alice@example.test.pdf',
 			'bob@example.test',
 		]);
 		expect(clean.message).not.toContain('alice@example.test');
