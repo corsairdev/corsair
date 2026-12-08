@@ -103,3 +103,21 @@ it('accepts the Hub-verified registration probe without a local key', async () =
 		),
 	).resolves.toEqual({ success: true, statusCode: 200 });
 });
+
+it('removes the phone number from a preference revocation event', async () => {
+	const data = {
+		workspace_id: workspace,
+		contact_id: 'ct_01krdgeqcxet5s7t44vh8rt9mg',
+	};
+	const request = delivery({
+		type: 'preference.revoked',
+		data: { ...data, handle: '+15550001234' },
+	});
+	await expect(
+		birdWebhooksNested.events.preferenceRevoked.handler(ctx, request),
+	).resolves.toEqual({
+		success: true,
+		statusCode: 200,
+		data: { type: 'preference.revoked', data },
+	});
+});

@@ -88,7 +88,7 @@ function removeContactData<T>(value: T): T {
 			Object.entries(value)
 				.filter(
 					([key]) =>
-						!/^(?:e-?mail|email_address|(?:from|to)_address|recipient|sender|phone_number|contact|recording_url|transcript|content|body)$/i.test(
+						!/^(?:e-?mail|email_address|(?:from|to)_address|recipient|sender|handle|phone_number|contact|recording_url|transcript|content|body)$/i.test(
 							key,
 						),
 				)
