@@ -95,11 +95,11 @@ it('routes JSON text and accepts the payload of a Hub-verified webhook', async (
 		id: '123456789',
 		portal_id: '26828068',
 	};
-	const request = signed(JSON.stringify(event));
+	const rawBody = JSON.stringify(event);
 	expect(
 		matchZohoProjectsTenantWebhook({
-			headers: request.headers,
-			body: request.rawBody,
+			headers: {},
+			body: rawBody,
 		}),
 	).toEqual({ linkType: 'portal_id', externalId: '26828068' });
 	const ctx = {} as ZohoProjectsContext;

@@ -105,7 +105,6 @@ export function matchZohoProjectsWebhook(request: RawWebhookRequest): boolean {
 export function matchZohoProjectsTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
-	if (!matchZohoProjectsWebhook(request)) return null;
 	const portalId = asRecord(
 		typeof request.body === 'string' ? payload(request.body) : request.body,
 	)?.portal_id;
