@@ -37,6 +37,14 @@ it.each([
 			payload: {},
 		}),
 	).resolves.toEqual({ success: true, data: payload });
+	await expect(
+		workflowEvent.handler({} as typeof ctx, {
+			payload,
+			rawBody,
+			headers: { 'content-type': mediaType },
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
 });
 
 it('rejects a webhook whose body changed after signing', async () => {

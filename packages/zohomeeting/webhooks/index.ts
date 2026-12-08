@@ -69,7 +69,7 @@ export const workflowEvent: CorsairWebhook<
 				statusCode: 400,
 				error: 'Webhook body required',
 			};
-		if (!request.hubVerified) {
+		if (request.hubVerified !== true) {
 			if (!ctx.key || !signature || !/^[0-9a-f]{64}$/i.test(signature)) {
 				return {
 					success: false,
