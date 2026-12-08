@@ -44,7 +44,9 @@ async function fetchToken(clientId: string, clientSecret: string) {
 }
 
 export function createTokenResolver() {
-	const cache = new Map<string, ReturnType<typeof fetchToken>>();
+	type Token = Awaited<ReturnType<typeof fetchToken>>;
+	type CacheEntry = { token?: Token; pending?: Promise<Token> };
+	const cache = new Map<string, CacheEntry>();
 
 	return async (
 		clientId: string,
@@ -54,26 +56,31 @@ export function createTokenResolver() {
 		const key = createHash('sha256')
 			.update(JSON.stringify([clientId, clientSecret]))
 			.digest('hex');
-		const saved = cache.get(key);
-		if (saved && !refresh) {
-			const token = await saved;
-			if (token.until > Date.now() + 30_000)
-				return JSON.stringify({ authorization: token.authorization });
+		let entry = cache.get(key);
+		if (!entry) {
+			if (cache.size >= 128) {
+				const oldest = cache.keys().next().value;
+				if (oldest !== undefined) cache.delete(oldest);
+			}
+			entry = {};
+			cache.set(key, entry);
 		}
-		const newest = cache.get(key);
-		const pending =
-			newest && newest !== saved ? newest : fetchToken(clientId, clientSecret);
-		if (!cache.has(key) && cache.size >= 128) {
-			const oldest = cache.keys().next().value;
-			if (oldest !== undefined) cache.delete(oldest);
+		if (
+			!entry.pending &&
+			(refresh || !entry.token || entry.token.until <= Date.now() + 30_000)
+		) {
+			entry.pending = fetchToken(clientId, clientSecret);
 		}
-		cache.set(key, pending);
-		try {
-			const token = await pending;
-			return JSON.stringify({ authorization: token.authorization });
-		} catch (error) {
-			if (cache.get(key) === pending) cache.delete(key);
-			throw error;
+		if (entry.pending) {
+			try {
+				entry.token = await entry.pending;
+			} catch (error) {
+				if (cache.get(key) === entry) cache.delete(key);
+				throw error;
+			} finally {
+				entry.pending = undefined;
+			}
 		}
+		return JSON.stringify({ authorization: entry.token?.authorization });
 	};
 }

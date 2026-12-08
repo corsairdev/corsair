@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { createTokenResolver } from './auth';
 import { errorHandlers } from './error-handlers';
 import { addressfinder } from './index';
 
@@ -154,4 +155,74 @@ it('exchanges client credentials and reuses the scoped bearer token until expiry
 		oauth.nzAddresses.autocomplete({ q: '184 will' }),
 	).resolves.toEqual(body);
 	expect(fetchMock).toHaveBeenCalledTimes(5);
+});
+
+it('passes a monitoring domain and comma-separated state filters on the wire', async () => {
+	const body = { success: true, completions: [] };
+	expectGet(
+		'https://api.addressfinder.io/api/nz/address/autocomplete?key=fixture-key&q=184+will&format=json&domain=addressfinder.com',
+		body,
+	);
+	await expect(
+		api.nzAddresses.autocomplete({
+			q: '184 will',
+			domain: 'addressfinder.com',
+		}),
+	).resolves.toEqual(body);
+	expectGet(
+		'https://api.addressfinder.io/api/au/address/v2/verification?key=fixture-key&q=100+Harris+Street&format=json&state_codes=NSW%2CVIC',
+		body,
+	);
+	await expect(
+		api.auAddresses.verify({ q: '100 Harris Street', state_codes: 'NSW,VIC' }),
+	).resolves.toEqual(body);
+	await expect(
+		api.auAddresses.verify({ q: '100 Harris Street', state_codes: 'NSW,NZ' }),
+	).rejects.toThrow('state_codes');
+});
+
+it('validates international autocomplete length and accepts a monitoring domain', async () => {
+	const body = { success: true, completions: [] };
+	const query = '10 Downing Street';
+	expectGet(
+		'https://api.addressfinder.io/api/gb/address/v2/autocomplete?key=fixture-key&q=10+Downing+Street&format=json&domain=addressfinder.com',
+		body,
+	);
+	await expect(
+		api.internationalAddresses.autocomplete({
+			country: 'gb',
+			q: query,
+			domain: 'addressfinder.com',
+		}),
+	).resolves.toEqual(body);
+	await expect(
+		api.internationalAddresses.autocomplete({
+			country: 'gb',
+			q: 'a'.repeat(201),
+		}),
+	).rejects.toThrow('q');
+});
+
+it('shares a single forced token exchange between concurrent refreshes', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'first-token', expires_in: 900 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'second-token', expires_in: 900 }),
+		);
+	const resolve = createTokenResolver();
+	await expect(resolve('client', 'client-secret')).resolves.toContain(
+		'first-token',
+	);
+	await expect(
+		Promise.all([
+			resolve('client', 'client-secret', true),
+			resolve('client', 'client-secret', true),
+		]),
+	).resolves.toEqual(
+		Array(2).fill(JSON.stringify({ authorization: 'Bearer second-token' })),
+	);
+	expect(fetchMock).toHaveBeenCalledTimes(2);
 });

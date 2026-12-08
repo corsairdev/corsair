@@ -520,6 +520,9 @@ export type AddressfinderPhoneVerification = {
 	success?: boolean | null;
 };
 
+type RequireOne<T, K extends keyof T> = T &
+	{ [P in K]-?: Required<Pick<T, P>> }[K];
+
 export type AddressfinderOperationInputs = {
 	'auAddresses.autocomplete': {
 		/** The partial address being searched */
@@ -539,22 +542,25 @@ export type AddressfinderOperationInputs = {
 		/** Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). */
 		ascii?: '1';
 	};
-	'auAddresses.get': {
-		/** Unique address identifier obtained from the Address Autocomplete API. You must supply either an id, or a gnaf_id, or a dpid field. */
-		id?: string;
-		/** Unique id from the G-NAF dataset. You must supply either an id, or a gnaf_id, or a dpid field. */
-		gnaf_id?: string;
-		/** Australia Post delivery point identifier. You must supply either an id, or a gnaf_id, or a dpid field. */
-		dpid?: string;
-		/** Determines the source of the address and metadata returned.. * `GNAF` - Returns physical addresses from the GNAF address dataset. * `PAF` - Returns postal addresses, including PO Box type addresses, from the Australia Post postal address file. * `GNAF,PAF` - Returns addresses from either of the… */
-		source?: 'GNAF,PAF' | 'GNAF' | 'PAF';
-		/** Request GPS coordinates for `latitude` and `longitude` be returned when available: * `1` - GPS coordinates wil be included in the response * Omit to GPS coordinates */
-		gps?: '1';
-		/** Used to determine which census year’s statistical area identifiers (Meshblock, SA1 & SA2) will be returned in the response. Defaults to `2016` if omitted. */
-		census?: 2016 | 2021;
-		/** Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). */
-		ascii?: '1';
-	};
+	'auAddresses.get': RequireOne<
+		{
+			/** Unique address identifier obtained from the Address Autocomplete API. You must supply either an id, or a gnaf_id, or a dpid field. */
+			id?: string;
+			/** Unique id from the G-NAF dataset. You must supply either an id, or a gnaf_id, or a dpid field. */
+			gnaf_id?: string;
+			/** Australia Post delivery point identifier. You must supply either an id, or a gnaf_id, or a dpid field. */
+			dpid?: string;
+			/** Determines the source of the address and metadata returned.. * `GNAF` - Returns physical addresses from the GNAF address dataset. * `PAF` - Returns postal addresses, including PO Box type addresses, from the Australia Post postal address file. * `GNAF,PAF` - Returns addresses from either of the… */
+			source?: 'GNAF,PAF' | 'GNAF' | 'PAF';
+			/** Request GPS coordinates for `latitude` and `longitude` be returned when available: * `1` - GPS coordinates wil be included in the response * Omit to GPS coordinates */
+			gps?: '1';
+			/** Used to determine which census year’s statistical area identifiers (Meshblock, SA1 & SA2) will be returned in the response. Defaults to `2016` if omitted. */
+			census?: 2016 | 2021;
+			/** Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). */
+			ascii?: '1';
+		},
+		'id' | 'gnaf_id' | 'dpid'
+	>;
 	'auAddresses.verify': {
 		/** The address to be verified. */
 		q: string;
@@ -571,16 +577,7 @@ export type AddressfinderOperationInputs = {
 		/** Returns statistical area identifiers (Meshblock, SA1 & SA2) from the specified census year. These attributes are only available from the GNAF database and are not returned if census is omitted. */
 		census?: 2016 | 2021;
 		/** Filter the results according to the states or territories. Use a comma to separate multiple values: * `ACT` - Only returns addresses from Australian Capital Territory * `NSW` - Only returns addresses from New South Wales * `NT` - Only returns addresses from Northern Territory * `QLD` - Only… */
-		state_codes?:
-			| 'ACT'
-			| 'NSW'
-			| 'NT'
-			| 'QLD'
-			| 'SA'
-			| 'TAS'
-			| 'VIC'
-			| 'WA'
-			| 'OT';
+		state_codes?: string;
 		/** Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). */
 		ascii?: '1';
 	};
@@ -607,6 +604,8 @@ export type AddressfinderOperationInputs = {
 		features?: string;
 	};
 	'internationalAddresses.autocomplete': {
+		/** Identifies the calling service in the Addressfinder portal. */
+		domain?: string;
 		/** ISO 3166 alpha-2 country code. */
 		country: string;
 		/** The partial address being searched. Max length 200 characters. */
@@ -623,6 +622,8 @@ export type AddressfinderOperationInputs = {
 		gps?: 0 | 1;
 	};
 	'nzAddresses.autocomplete': {
+		/** Identifies the calling service in the Addressfinder portal. */
+		domain?: string;
 		/** The partial address being searched */
 		q: string;
 		/** This filter determines if the results are either delivered or not delivered by NZ Post: * `0` A rarely used option that excludes addresses that NZ Post deliver to. * `1` - Only returns addresses that are delivered to by NZ Post. * Omit to not filter. Returns delivered and non-delivered addresses… */
@@ -659,16 +660,19 @@ export type AddressfinderOperationInputs = {
 		/** Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). */
 		ascii?: '1';
 	};
-	'nzAddresses.get': {
-		/** Unique address identifier obtained from the NZ Address Autocomplete or NZ Address Bounding Box APIs. You must supply either a pxid or dpid field. */
-		pxid?: string;
-		/** Unique reference number assigned to a delivery address by NZ Post. You must supply either a pxid or dpid field. */
-		dpid?: string;
-		/** Desired data source for Statistics NZ metadata. */
-		census?: 2018 | 2023;
-		/** Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). */
-		ascii?: '1';
-	};
+	'nzAddresses.get': RequireOne<
+		{
+			/** Unique address identifier obtained from the NZ Address Autocomplete or NZ Address Bounding Box APIs. You must supply either a pxid or dpid field. */
+			pxid?: string;
+			/** Unique reference number assigned to a delivery address by NZ Post. You must supply either a pxid or dpid field. */
+			dpid?: string;
+			/** Desired data source for Statistics NZ metadata. */
+			census?: 2018 | 2023;
+			/** Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). */
+			ascii?: '1';
+		},
+		'pxid' | 'dpid'
+	>;
 	'nzAddresses.reverseGeocode': {
 		/** Longitude in WGS84 format. */
 		x: string;

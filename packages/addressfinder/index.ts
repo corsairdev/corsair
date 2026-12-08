@@ -137,7 +137,7 @@ export function addressfinder<const T extends AddressfinderPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: AddressfinderKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key || options.apiSecret) {
+			if (ctx.tenantId === 'default' && (options.key || options.apiSecret)) {
 				if (!options.key || !options.apiSecret)
 					throw new AuthMissingError('addressfinder', 'api_key');
 				return JSON.stringify({
@@ -145,8 +145,9 @@ export function addressfinder<const T extends AddressfinderPluginOptions>(
 					authorization: options.apiSecret,
 				});
 			}
-			let clientId = options.clientId;
-			let clientSecret = options.clientSecret;
+			let clientId = ctx.tenantId === 'default' ? options.clientId : undefined;
+			let clientSecret =
+				ctx.tenantId === 'default' ? options.clientSecret : undefined;
 			if (!clientId && !clientSecret) {
 				const [key, secret] = await Promise.all([
 					tryGetStoredKey(() => ctx.keys?.get_api_key()),
