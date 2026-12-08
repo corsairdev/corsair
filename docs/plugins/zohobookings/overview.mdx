@@ -1,0 +1,146 @@
+---
+title: "Zoho Bookings plugin"
+sidebarTitle: "Overview"
+description: "Manage appointments, services, customers, staff, workspaces, resources, and availability in Zoho Bookings."
+---
+
+Use **Zoho Bookings** through Corsair: one client, typed API calls.
+
+The V1 Bookings API uses custom or managed Zoho OAuth. Appointment searches use the documented page parameter. Booking and rescheduling can send appointment notifications. Configure the connection with the data center that hosts your Bookings account.
+
+Zoho Bookings documents Deluge custom functions for reacting to appointment events. This plugin implements the product's REST API routes.
+
+**What you get:**
+
+- 27 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohobookings better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohobookings better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohobookings better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohobookings better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohobookings } from '@corsair-dev/zohobookings';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohobookings(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Bookings OAuth app.
+
+```ts
+zohobookings()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Bookings** — your tenants connect through Hub when they sign in.
+
+```ts
+zohobookings({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohobookings',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List workspaces**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohobookings.api.workspaces.list({});
+```
+
+
+**Create a customer**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohobookings.api.customers.create({
+	customerMap: { name: 'Peter John', email: 'customer@example.test', contact_number: '+12025550100' },
+});
+```
+
+
+See the full list on the [API](/plugins/zohobookings/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohobookings/api">
+    Every `zohobookings.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
