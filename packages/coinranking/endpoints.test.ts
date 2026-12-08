@@ -163,7 +163,7 @@ describe('every operation', () => {
 				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
 			);
 			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['x-access-token']).toBe(`${KEY}`);
+			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
 			if (operation.request === 'json' && !operation.bodyField) {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {

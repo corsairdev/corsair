@@ -8,7 +8,7 @@ import { ApiError, request } from 'corsair/http';
 
 /**
  * Coinranking's HTTP API (https://coinranking.com/api/documentation). Every route takes the account's API key in
- * the `x-access-token` header.
+ * the `Authorization` header.
  */
 export const COINRANKING_API_BASE = 'https://api.coinranking.com/v2';
 
@@ -128,7 +128,7 @@ function configFor(
 		TIMEOUT: Math.ceil(timeoutMs ?? COINRANKING_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
-			'x-access-token': `${key}`,
+			Authorization: `Bearer ${key}`,
 		},
 	} satisfies OpenAPIConfig;
 }

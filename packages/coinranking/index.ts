@@ -37,7 +37,7 @@ export type CoinrankingPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof coinrankingEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `x-access-token` header. */
+/** One API key per connected account, sent in the `Authorization` header. */
 export const coinrankingAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;

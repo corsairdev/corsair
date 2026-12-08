@@ -18,7 +18,7 @@ function expectGet(
 	url: string,
 	body: object,
 	status = 200,
-	headers?: HeadersInit,
+	headers?: Record<string, string>,
 ) {
 	return jest
 		.spyOn(globalThis, 'fetch')
@@ -30,8 +30,8 @@ function expectGet(
 			expect(actual.href).toBe(expected.href);
 			expect(init?.method).toBe('GET');
 			expect(init?.body).toBeUndefined();
-			expect(new Headers(init?.headers).get('x-access-token')).toBe(
-				'fixture-access-token',
+			expect(new Headers(init?.headers).get('Authorization')).toBe(
+				'Bearer fixture-access-token',
 			);
 			return Response.json(body, { status, headers });
 		});
