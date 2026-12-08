@@ -140,15 +140,16 @@ export function deepgram<const T extends DeepgramPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: DeepgramKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				const secret =
-					options.webhookSecret ??
+					(isDefaultTenant ? options.webhookSecret?.trim() : undefined) ||
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature()));
 				if (!secret)
 					throw new AuthMissingError('deepgram', 'webhook_signature');
 				return secret;
 			}
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

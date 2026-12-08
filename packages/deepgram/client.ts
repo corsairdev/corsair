@@ -47,6 +47,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type DeepgramCallContext = {
+	tenantId?: string;
 	key: string;
 	options: { baseUrl?: string };
 };
@@ -100,9 +101,15 @@ export type DeepgramRequest = {
 	sensitive?: string[];
 };
 
+function configuredBaseUrl(ctx: DeepgramCallContext): string | undefined {
+	return (ctx.tenantId ?? 'default') === 'default'
+		? ctx.options.baseUrl?.trim()
+		: undefined;
+}
+
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Deepgram's own. */
 export function baseUrlOf(ctx: DeepgramCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured = configuredBaseUrl(ctx);
 	if (!configured) return DEEPGRAM_API_BASE;
 	const url = new URL(configured);
 	// The key travels in a header: plain http only to this machine (a local proxy).
@@ -181,7 +188,7 @@ export async function makeDeepgramRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('deepgram', 'api_key');
 	}
-	const base = ctx.options.baseUrl?.trim()
+	const base = configuredBaseUrl(ctx)
 		? baseUrlOf(ctx)
 		: (DEEPGRAM_OPERATION_HOSTS[options.path] ?? DEEPGRAM_API_BASE);
 	const config = configFor(
@@ -578,7 +585,7 @@ export async function makeDeepgramHeaderPagedRequest(
 	if (options.method !== 'GET' || options.body !== undefined) {
 		throw new Error('Deepgram header paging is for GET routes only');
 	}
-	const base = ctx.options.baseUrl?.trim()
+	const base = configuredBaseUrl(ctx)
 		? baseUrlOf(ctx)
 		: (DEEPGRAM_OPERATION_HOSTS[options.path] ?? DEEPGRAM_API_BASE);
 	const config = configFor(

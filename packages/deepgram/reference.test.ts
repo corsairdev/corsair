@@ -127,6 +127,19 @@ it('validates Deepgram callback Basic Auth and returns the full response', async
 	await expect(
 		deepgramCallback.handler(ctx, { headers, payload: transcription }),
 	).resolves.toEqual({ success: true, data: transcription });
+	const deliveredFromHub = await deepgramCallback.handler(
+		{} as DeepgramContext,
+		{
+			hubVerified: true,
+			headers: {},
+			payload: transcription,
+		},
+	);
+	expect(deliveredFromHub).toMatchObject({
+		success: true,
+		data: transcription,
+	});
+	expect(deliveredFromHub?.statusCode ?? 200).toBe(200);
 	await expect(
 		deepgramCallback.handler(ctx, {
 			headers: { Authorization: 'Basic d3Jvbmc6d3Jvbmc=' },
