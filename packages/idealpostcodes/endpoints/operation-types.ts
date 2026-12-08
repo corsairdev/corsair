@@ -1381,7 +1381,7 @@ export type IdealPostcodesGbrCleanseNoMatch = {
 	/** Originally submitted query */
 	query?: string | null;
 	/** Nearest matching address */
-	match?: IdealPostcodesJsonValue | null;
+	match?: null;
 	count?: number | null;
 	fit?: number | null;
 	confidence?: number | null;
@@ -3063,7 +3063,7 @@ export type IdealPostcodesOperationInputs = {
 		dataset?: Array<IdealPostcodesDatasetInput>;
 		/** **Context** Limits search results, typically within a country. */
 		context?: string;
-		/** **Limit** Specifies the maximum number of records to retrieve. By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error. */
+		/** **Limit** Specifies the maximum number of records to retrieve. By default the limit is 10. Requesting a larger result set adds latency. The SDK accepts values from 1 to 100. */
 		limit?: number;
 		/** **Bias by Geolocation** Bias search to a geospatial circle determined by an origin and radius in metres. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in metres]. Only one geospatial bias may be provided. */
 		bias_lonlat?: string;
@@ -3175,7 +3175,7 @@ export type IdealPostcodesOperationInputs = {
 	'addresses.search': {
 		/** Specifies the address to query. */
 		query?: string;
-		/** **Limit** Specifies the maximum number of records to retrieve. By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error. */
+		/** **Limit** Specifies the maximum number of records to retrieve. By default the limit is 10. Requesting a larger result set adds latency. The SDK accepts values from 1 to 100. */
 		limit?: number;
 		/** **Page** 0-indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0. A small number of Multiple Residence postcodes may need pagination (i.e. have more than 100 premises). */
 		page?: number;
@@ -3393,7 +3393,7 @@ export type IdealPostcodesOperationInputs = {
 		tags?: string;
 	};
 	'places.search': {
-		/** Specifies the place to query. `q` is accepted as an alias. */
+		/** Specifies the place to query. */
 		query?: string;
 		/** **Filter by Country** Filter by country ISO code. Uses 3 letter country code (ISO 3166-1) standard. Filter by multiple countries with a comma separated list. E.g. `GBR,IRL` */
 		country_iso?: string;

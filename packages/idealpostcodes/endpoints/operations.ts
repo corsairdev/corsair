@@ -435,15 +435,17 @@ export function createIdealPostcodesOperation<
 				throw new Error('IdealPostcodes returned no body');
 			// A text route answers text; an HTML page is a proxy or login page.
 			const type = (binary.contentType ?? '').toLowerCase();
-			if (!type.startsWith('text/') || type.startsWith('text/html')) {
+			const text = new TextDecoder().decode(binary.bytes);
+			if (
+				!type.startsWith('text/') ||
+				type.startsWith('text/html') ||
+				/^\s*<(!doctype|html)/i.test(text)
+			) {
 				throw new Error(
-					`IdealPostcodes ${id} answered with ${type || 'no content type'}, not text`,
+					`IdealPostcodes ${id} answered with an unexpected body, not text`,
 				);
 			}
-			response = {
-				text: new TextDecoder().decode(binary.bytes),
-				contentType: binary.contentType ?? null,
-			};
+			response = { text, contentType: binary.contentType ?? null };
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: JSON is fine, but bytes that aren't JSON point at

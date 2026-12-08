@@ -1,5 +1,9 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import {
+	getIdealPostcodesInputSchema,
+	getIdealPostcodesOutputSchema,
+} from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import { idealpostcodes } from './index';
 
@@ -156,4 +160,54 @@ it('gets the client configuration with the connected API key only', async () => 
 	await expect(api.configs.get({ config: 'woocommerce' })).resolves.toEqual(
 		body,
 	);
+});
+
+it('validates a known phone or native address against its own variant', () => {
+	const phone = getIdealPostcodesOutputSchema('phones.validate');
+	expect(
+		phone.safeParse({ result: { valid: true, current_carrier: 'unavailable' } })
+			.success,
+	).toBe(false);
+	expect(
+		phone.safeParse({ result: { valid: true, current_carrier: null } }).success,
+	).toBe(true);
+
+	const address = getIdealPostcodesOutputSchema('addresses.resolve');
+	expect(
+		address.safeParse({
+			result: { native: { dataset: 'mr', udprn: 123, umprn: 'invalid' } },
+		}).success,
+	).toBe(false);
+	expect(
+		address.safeParse({
+			result: { native: { dataset: 'mr', udprn: 123, umprn: 456 } },
+		}).success,
+	).toBe(true);
+	expect(
+		address.safeParse({
+			result: { native: { dataset: 'new_dataset', added: true } },
+		}).success,
+	).toBe(true);
+
+	const cleanse = getIdealPostcodesOutputSchema('addresses.cleanse');
+	expect(cleanse.safeParse({ result: { match: 17 } }).success).toBe(false);
+	expect(cleanse.safeParse({ result: { match: null } }).success).toBe(true);
+});
+
+it('requires a complete reverse-geocoding coordinate and bounds key lists', () => {
+	const search = getIdealPostcodesInputSchema('addresses.search');
+	expect(search.safeParse({ lon: 0 }).success).toBe(false);
+	expect(search.safeParse({ lon: 0, lat: 51 }).success).toBe(true);
+	expect(search.safeParse({ uprn: 100 }).success).toBe(true);
+	const update = getIdealPostcodesInputSchema('keys.update');
+	expect(update.safeParse({ allowed_urls: [] }).success).toBe(true);
+	expect(
+		update.safeParse({ allowed_urls: Array(11).fill('https://example.test') })
+			.success,
+	).toBe(false);
+	expect(
+		update.safeParse({
+			notifications: { emails: Array(6).fill('owner@example.test') },
+		}).success,
+	).toBe(false);
 });

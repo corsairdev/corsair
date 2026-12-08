@@ -29,7 +29,7 @@ await corsair.idealpostcodes.api.addresses.autocomplete({ query: '10 Downing Str
 | `query` | `string` | No | **Address Query** The partial address string entered by the user to autocomplete. |
 | `dataset` | `(paf \| pafw \| pafa \| mr \| nyb \| usps \| ecaf \| ecad \| ab \| abp \| herewe \| heret \| heresa \| hereo \| herena \| heremeas \| heremea \| herem \| herei \| herehk \| hereee \| hereap \| gnaf \| kadaster \| kartverket \| sdfi \| cannar \| fodbosa \| mois \| upujp \| bev \| ban \| swt)[]` | No | **Filter by Dataset** Comma-separated list of datasets to search within. Filters results to only include addresses from the specified datasets. Useful for keys with multiple overlapping datasets enabled (e.g. `paf` and `abp`). |
 | `context` | `string` | No | **Context** Limits search results, typically within a country. |
-| `limit` | `number` | No | **Limit** Specifies the maximum number of records to retrieve. By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error. |
+| `limit` | `number` | No | **Limit** Specifies the maximum number of records to retrieve. By default the limit is 10. Requesting a larger result set adds latency. The SDK accepts values from 1 to 100. |
 | `bias_lonlat` | `string` | No | **Bias by Geolocation** Bias search to a geospatial circle determined by an origin and radius in metres. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in metres]. Only one geospatial bias may be provided. |
 | `bias_ip` | `true` | No | **Bias by Geolocation of IP** Biases search based on approximate geolocation of IP address. Set to `true` to enable. |
 | `box` | `string` | No | **Filter by Bounding Box** Restrict search to a geospatial box determined by the "top-left" and "bottom-right" geolocations. Supply 4 comma separated values ordered `top_left_lon,top_left_lat,bottom_right_lon,bottom_right_lat`. The top-left longitude must be less than the bottom-right longitude, and the top-left latitude greater than the bottom-right latitude. A box which fails either check is ignored. Only one geospatial box can be provided. |
@@ -1402,7 +1402,7 @@ await corsair.idealpostcodes.api.addresses.cleanse({ query: '10 Downing Street, 
   post_town_match?: string | null
 } | {
   query?: string | null,
-  match?: any | null | null,
+  match?: null | null | null,
   count?: number | null,
   fit?: number | null,
   confidence?: number | null,
@@ -5302,7 +5302,7 @@ await corsair.idealpostcodes.api.addresses.search({ query: '10 Downing Street', 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `query` | `string` | No | Specifies the address to query. |
-| `limit` | `number` | No | **Limit** Specifies the maximum number of records to retrieve. By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error. |
+| `limit` | `number` | No | **Limit** Specifies the maximum number of records to retrieve. By default the limit is 10. Requesting a larger result set adds latency. The SDK accepts values from 1 to 100. |
 | `page` | `number` | No | **Page** 0-indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0. A small number of Multiple Residence postcodes may need pagination (i.e. have more than 100 premises). |
 | `filter` | `string` | No | **Restrict Result Fields** Comma separated whitelist of address elements to return. E.g. `filter=line_1,line_2,line_3` returns only the `line_1`, `line_2` and `line_3` address elements in your response. |
 | `lon` | `number` | No | **Longitude** Longitude query for reverse geocoding. A valid reverse geocode query also needs a latitude (lat=) query. |
@@ -6785,11 +6785,11 @@ await corsair.idealpostcodes.api.emails.validate({ query: 'sample@example.test' 
   suggestions?: string[] | null
 } | {
   result?: string | null,
-  deliverable?: boolean | null | null,
-  disposable?: boolean | null | null,
-  free?: boolean | null | null,
-  role?: boolean | null | null,
-  catchall?: boolean | null | null,
+  deliverable?: null | null | null,
+  disposable?: null | null | null,
+  free?: null | null | null,
+  role?: null | null | null,
+  catchall?: null | null | null,
   suggestions?: string[] | null
 } | null
 ```
@@ -7318,13 +7318,13 @@ await corsair.idealpostcodes.api.phones.validate({ query: '+447700900000' });
   } | null | null
 } | {
   valid?: boolean | null,
-  national_format?: string | null | null,
-  international_format?: string | null | null,
-  iso_country?: string | null | null,
-  iso_country_2?: string | null | null,
-  country?: string | null | null,
-  current_carrier?: string | null | null,
-  original_carrier?: string | null | null
+  national_format?: null | null | null,
+  international_format?: null | null | null,
+  iso_country?: null | null | null,
+  iso_country_2?: null | null | null,
+  country?: null | null | null,
+  current_carrier?: null | null | null,
+  original_carrier?: null | null | null
 } | null
 ```
 </Accordion>
@@ -7432,7 +7432,7 @@ await corsair.idealpostcodes.api.places.search({ query: 'London' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | No | Specifies the place to query. `q` is accepted as an alias. |
+| `query` | `string` | No | Specifies the place to query. |
 | `country_iso` | `string` | No | **Filter by Country** Filter by country ISO code. Uses 3 letter country code (ISO 3166-1) standard. Filter by multiple countries with a comma separated list. E.g. `GBR,IRL` |
 | `bias_country_iso` | `string` | No | **Bias by country ISO code** Boost addresses in the given country, as a 3 letter ISO 3166-1 code. Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`. |
 | `bias_lonlat` | `string` | No | **Bias by Geolocation** Bias search to a geospatial circle determined by an origin and radius in metres. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in metres]. Only one geospatial bias may be provided. |
@@ -7474,7 +7474,7 @@ await corsair.idealpostcodes.api.places.search({ query: 'London' });
 
 `postcodes.lookup`
 
-Returns the complete list of addresses for a postcode. Postcode searches are space and case insensitive.
+Returns one page of addresses for a postcode. Increment the zero-based page to see more results. Postcode searches are space and case insensitive.
 
 **Risk:** `read`
 

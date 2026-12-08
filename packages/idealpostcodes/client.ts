@@ -104,6 +104,16 @@ export function baseUrlOf(ctx: IdealPostcodesCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return IDEALPOSTCODES_API_BASE;
 	const url = new URL(configured);
+	if (
+		url.username ||
+		url.password ||
+		url.href.includes('?') ||
+		url.href.includes('#')
+	) {
+		throw new Error(
+			'IdealPostcodes baseUrl cannot include credentials, a query or a fragment',
+		);
+	}
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -187,6 +197,9 @@ export async function makeIdealPostcodesRequest(
 	if (management && !managementKey) {
 		throw new Error('This Ideal Postcodes operation requires a management key');
 	}
+	if (management && managementKey && !/^[\x21-\x7e]+$/.test(managementKey)) {
+		throw new Error('Invalid Ideal Postcodes management key');
+	}
 	const base = baseUrlOf(ctx);
 	const config = configFor(base, options.timeoutMs, options.rawPathValues);
 	const requestOptions: ApiRequestOptions = {
@@ -222,6 +235,9 @@ const REDACTED = '[REDACTED]';
 const documentedReasons: Readonly<Record<string, string>> = {
 	'Invalid Key. For more information see https://docs.ideal-postcodes.co.uk/docs/guides/error-codes#4010':
 		'Invalid Key. For more information see https://docs.ideal-postcodes.co.uk/docs/guides/error-codes#4010',
+	'4010': 'Invalid Key',
+	'4020': 'Balance depleted',
+	'4021': 'Lookup limit reached',
 	'Invalid request': 'Invalid request',
 	'Invalid Key': 'Invalid Key',
 	'Balance depleted': 'Balance depleted',
@@ -233,7 +249,15 @@ const documentedReasons: Readonly<Record<string, string>> = {
 export function withoutRequestData(error: ApiError, base: string): ApiError {
 	const body: unknown = error.body;
 	const fields = body && typeof body === 'object' ? body : {};
+	const envelope: unknown = Reflect.get(fields, 'error');
+	const nestedCode: unknown =
+		envelope && typeof envelope === 'object'
+			? (Reflect.get(envelope, 'code') ?? Reflect.get(envelope, 'error_code'))
+			: undefined;
 	const values = [
+		Reflect.get(fields, 'message'),
+		Reflect.get(fields, 'code'),
+		nestedCode,
 		body,
 		...[
 			'message',
@@ -247,7 +271,11 @@ export function withoutRequestData(error: ApiError, base: string): ApiError {
 		].map((field) => Reflect.get(fields, field)),
 	];
 	const reason = values
-		.filter((value): value is string => typeof value === 'string')
+		.flatMap((value) =>
+			typeof value === 'string' || typeof value === 'number'
+				? [String(value)]
+				: [],
+		)
 		.map((value) =>
 			Object.hasOwn(documentedReasons, value)
 				? documentedReasons[value]

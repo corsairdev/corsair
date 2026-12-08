@@ -171,7 +171,7 @@ export const idealpostcodesEndpointMeta = {
 	'postcodes.lookup': {
 		riskLevel: 'read',
 		description:
-			'Returns the complete list of addresses for a postcode. Postcode searches are space and case insensitive.',
+			'Returns one page of addresses for a postcode. Increment the zero-based page to see more results. Postcode searches are space and case insensitive.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof idealpostcodesEndpointsNested

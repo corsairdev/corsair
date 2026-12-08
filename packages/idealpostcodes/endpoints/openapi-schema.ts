@@ -185,6 +185,44 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 const building = new Set<string>();
 
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
+/**
+ * Each documented phone or native address variant can be selected by its tag.
+ * Missing, null and new tags fall back to the lenient union.
+ */
+function responseUnion(members: unknown[], branches: z.ZodType[]): z.ZodType {
+	for (const tag of ['valid', 'dataset'] as const) {
+		const labels = members.map((member) => {
+			const def =
+				isRecord(member) && typeof member.$ref === 'string'
+					? idealpostcodesDefinitions[member.$ref]
+					: member;
+			const merged =
+				isRecord(def) && Array.isArray(def.allOf) ? mergeAllOf(def.allOf) : def;
+			const field =
+				isRecord(merged) && isRecord(merged.properties)
+					? merged.properties[tag]
+					: undefined;
+			return isRecord(field) && Array.isArray(field.enum)
+				? field.enum
+				: undefined;
+		});
+		if (labels.length < 2 || labels.some((values) => !values?.length)) continue;
+		const known = new Set(labels.flat());
+		return unionOf(
+			branches.map((branch, index) =>
+				branch.refine(
+					(result) => {
+						const label = isRecord(result) ? result[tag] : undefined;
+						return !known.has(label) || labels[index]?.includes(label);
+					},
+					{ path: [tag], message: 'Unexpected response variant' },
+				),
+			),
+		);
+	}
+	return unionOf(branches);
+}
+
 function schemaFromOpenApi(
 	value: unknown,
 	mode: SchemaMode,
@@ -251,9 +289,12 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+		const branches = members.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
 		);
+		const schema = strict
+			? unionOf(branches)
+			: responseUnion(members, branches);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}
@@ -288,7 +329,12 @@ function schemaFromOpenApi(
 	} else if (Array.isArray(value.enum)) {
 		if (value.enum.includes(null)) nullable = true;
 		const members = value.enum.filter((member) => member !== null);
-		schema = strict ? enumSchema(members) : openScalarSchema(type, members);
+		schema =
+			members.length === 0 && nullable
+				? z.null()
+				: strict
+					? enumSchema(members)
+					: openScalarSchema(type, members);
 	} else if (type === 'string') {
 		let stringSchema = z.string();
 		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is one.
@@ -474,9 +520,21 @@ function buildInputSchema(
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const input =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	if (operation.id !== 'addresses.search') return input;
+	return input.refine(
+		(args) =>
+			isRecord(args) &&
+			(args.query !== undefined ||
+				(args.lon === undefined) === (args.lat === undefined)),
+		{
+			path: ['lat'],
+			message: 'Reverse geocoding requires both latitude and longitude',
+		},
+	);
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

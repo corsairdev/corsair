@@ -313,17 +313,11 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = idealpostcodesOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
+			endpointFor('postcodes.lookup')(ctx(), { postcode: 'SW1A2AA' }),
 		).rejects.toThrow(/not JSON/);
+		expect(calls).toHaveLength(1);
 	});
 
 	it('refuses an object route that answers a list', async () => {
@@ -423,7 +417,7 @@ describe('errors', () => {
 			(o) => o.response === 'text',
 		);
 		if (!operation) return;
-		reply(200, '<html>login</html>', 'text/html');
+		reply(200, '<html>login</html>', 'text/csv');
 		await expect(
 			endpointFor(operation.id)(
 				ctx(),

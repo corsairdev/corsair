@@ -32,7 +32,7 @@ pnpm add @corsair-dev/idealpostcodes
 | `phones.validate` | `idealpostcodes.api.phones.validate` | `read` | Phone Number Validation. |
 | `places.resolve` | `idealpostcodes.api.places.resolve` | `read` | Returns the full place for a place ID taken from a `/places` suggestion. |
 | `places.search` | `idealpostcodes.api.places.search` | `read` | Returns place suggestions for a query, ranked by relevance. Places cover countries, administrative areas, capitals and other administrative seats. |
-| `postcodes.lookup` | `idealpostcodes.api.postcodes.lookup` | `read` | Returns the complete list of addresses for a postcode. Postcode searches are space and case insensitive. |
+| `postcodes.lookup` | `idealpostcodes.api.postcodes.lookup` | `read` | Returns one page of addresses for a postcode. Increment the zero-based page to see more results. Postcode searches are space and case insensitive. |
 
 ## Auth
 
