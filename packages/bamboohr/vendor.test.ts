@@ -10,6 +10,7 @@ const timestamp = '2026-01-31T18:42:00+0000';
 const apiContext = {
 	key: 'fixture-key',
 	options: { companyDomain: 'example-company' },
+	$getAccountId: async () => '',
 } as BambooHRContext;
 
 afterEach(() => jest.restoreAllMocks());
@@ -20,10 +21,7 @@ it('uses BambooHR bracket parameters for employee filters and cursor pagination'
 		.mockResolvedValue(Response.json({ data: [] }));
 	try {
 		await createBambooHROperation('employees.list')(
-			{
-				key: 'fixture-key',
-				options: { companyDomain: 'example-company' },
-			} as BambooHRContext,
+			apiContext,
 			{
 				filter: { ids: [123, 124], firstName: 'Taylor' },
 				page: { after: 'opaque', limit: 3 },
