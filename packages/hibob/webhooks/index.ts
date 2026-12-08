@@ -100,7 +100,7 @@ export function matchHiBobTenant(request: RawWebhookRequest) {
 		: { linkType: 'company_id', externalId: String(companyId) };
 }
 
-function verify(request: WebhookRequest, secret: string) {
+export function verify(request: WebhookRequest, secret: string) {
 	const signature = header(request.headers);
 	if (
 		!signature ||
@@ -120,7 +120,6 @@ function handlerFor<T extends EventName>(
 	let schema: ReturnType<typeof schemaFor<T>> | undefined;
 	return {
 		match: (request) =>
-			Boolean(header(request.headers)) &&
 			eventType.safeParse(decode(request.body)).data?.type === type,
 		handler: async (ctx, request) => {
 			if (request.hubVerified !== true && !verify(request, ctx.key)) {

@@ -1,7 +1,10 @@
 import { createHmac } from 'node:crypto';
+import type { WebhookRequest } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
 import { createHiBobOperation } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { HiBobContext } from './index';
+import { hibob } from './index';
 import {
 	bobEvents,
 	hibobWebhooksNested,
@@ -174,4 +177,31 @@ describe('Bob webhooks', () => {
 			).toEqual({ success: true, statusCode: 200 });
 		},
 	);
+});
+
+it('authenticates Bob events before the caller hook and accepts Hub verification', async () => {
+	const before = jest.fn(
+		(hookContext: HiBobContext, request: WebhookRequest) => ({
+			ctx: hookContext,
+			args: request,
+			continue: true as const,
+		}),
+	);
+	const plugin = hibob({
+		webhookSecret,
+		webhookHooks: { events: { employeeCreated: { before } } },
+	});
+	const webhook = createCorsair({ plugins: [plugin] }).hibob.webhooks.events
+		.employeeCreated;
+	const payload = { type: 'employee.created' };
+	const rawBody = JSON.stringify(payload);
+	await expect(
+		webhook.handler({ payload, rawBody, headers: {} }),
+	).resolves.toMatchObject({ statusCode: 401 });
+	expect(before).not.toHaveBeenCalled();
+	expect(webhook.match({ body: payload, headers: {} })).toBe(true);
+	await expect(
+		webhook.handler({ payload, rawBody, headers: {}, hubVerified: true }),
+	).resolves.toMatchObject({ success: true });
+	expect(before).toHaveBeenCalledTimes(1);
 });

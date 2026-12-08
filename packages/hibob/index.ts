@@ -28,6 +28,7 @@ import {
 	hibobWebhooksNested,
 	matchHiBobTenant,
 	matchHiBobWebhook,
+	verify,
 } from './webhooks';
 
 export type HiBobPluginOptions = {
@@ -97,6 +98,29 @@ export type InternalHiBobPlugin = BaseHiBobPlugin<HiBobPluginOptions>;
 export type ExternalHiBobPlugin<T extends HiBobPluginOptions> =
 	BaseHiBobPlugin<T>;
 
+function authenticatedWebhookHooks(
+	hooks: HiBobPluginOptions['webhookHooks'],
+): HiBobPluginOptions['webhookHooks'] {
+	if (!hooks?.events) return hooks;
+	type EventHooks = NonNullable<
+		NonNullable<HiBobPluginOptions['webhookHooks']>['events']
+	>;
+	const events = Object.fromEntries(
+		Object.entries(hooks.events).map(([name, event]) => {
+			const before = event?.before;
+			if (!before) return [name, event];
+			const verified: typeof before = (ctx, request) => {
+				if (request.hubVerified !== true && !verify(request, ctx.key)) {
+					return { ctx, args: request, continue: true as const };
+				}
+				return before(ctx, request);
+			};
+			return [name, { ...event, before: verified }];
+		}),
+	) as EventHooks;
+	return { ...hooks, events };
+}
+
 export function hibob<const T extends HiBobPluginOptions>(
 	// Safe: every HiBobPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: HiBobPluginOptions & T = {} as HiBobPluginOptions & T,
@@ -113,7 +137,7 @@ export function hibob<const T extends HiBobPluginOptions>(
 		endpoints: hibobEndpointsNested,
 		webhooks: hibobWebhooksNested,
 		webhookSchemas: hibobWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: authenticatedWebhookHooks(options.webhookHooks),
 		authConfig: hibobAuthConfig,
 		endpointMeta: hibobEndpointMeta,
 		endpointSchemas: hibobEndpointSchemas,
