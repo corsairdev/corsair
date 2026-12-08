@@ -1,5 +1,8 @@
 import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
 import type { PrintfulContext } from '../index';
+import { printful } from '../index';
 import { eventData } from './event-data';
 import {
 	matchPrintfulWebhook,
@@ -115,3 +118,40 @@ it('preserves after methods inherited from a class', () => {
 	Reflect.apply(hook!.after!, undefined, []);
 	expect(original.called).toHaveBeenCalledTimes(1);
 });
+
+// Hub stores a delivery's headers for retries and replays without these
+// (corsairdev/hub deliver-and-record.ts UNSTORED_HEADER), so the retry has to
+// route without them.
+const HUB_UNSTORED_HEADER = /authorization|cookie|signature|secret|token|key/i;
+
+it.each(Object.keys(eventData) as (keyof typeof eventData)[])(
+	'routes a Hub retry of events.%s that carries no signature headers',
+	async (name) => {
+		const payload = {
+			type: name,
+			occurred_at: '2026-12-08T12:00:00Z',
+			retries: 0,
+			store_id: 42,
+			data: sample(eventData[name] as Schema),
+		};
+		const headers = Object.fromEntries(
+			Object.entries({
+				'content-type': 'application/json',
+				'x-pf-webhook-public-key': 'fixture-public-key',
+				'x-pf-webhook-signature': 'a'.repeat(64),
+			}).filter(([header]) => !HUB_UNSTORED_HEADER.test(header)),
+		);
+		const result = await processWebhook(
+			createCorsair({ plugins: [printful()] }),
+			headers,
+			JSON.stringify(payload),
+			undefined,
+			{ plugin: 'printful', hubVerified: true },
+		);
+		expect(result).toMatchObject({
+			plugin: 'printful',
+			action: `events.${name}`,
+			response: { success: true },
+		});
+	},
+);

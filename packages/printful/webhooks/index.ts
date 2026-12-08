@@ -47,6 +47,11 @@ function parseBody(body: unknown): unknown {
 
 function eventName(request: RawWebhookRequest): Event | undefined {
 	if (!signatureHeader(request)) return undefined;
+	return eventFromBody(request);
+}
+
+// Per-event routing reads the body only: Hub retries and replays drop signature headers.
+function eventFromBody(request: RawWebhookRequest): Event | undefined {
 	const body = parseBody(request.body);
 	if (
 		typeof body !== 'object' ||
@@ -95,7 +100,7 @@ function webhookFor(
 	name: Event,
 ): CorsairWebhook<PrintfulContext, Payload, Payload> {
 	return {
-		match: (request) => eventName(request) === name,
+		match: (request) => eventFromBody(request) === name,
 		handler: async (ctx, request) => {
 			if (
 				request.hubVerified !== true &&
