@@ -1844,6 +1844,10 @@ export type BreezyHROperationInputs = {
 		companyId: string;
 		positionId: string;
 		candidateId: string;
+		/** Number of messages to skip. */
+		skip?: number;
+		/** Send 1 to include pending delayed messages. */
+		include_delayed?: 0 | 1;
 	};
 	'candidates.getCustomFields': {
 		companyId: string;

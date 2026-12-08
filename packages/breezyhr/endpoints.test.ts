@@ -406,3 +406,20 @@ describe('errors', () => {
 		).rejects.toThrow(/not text/);
 	});
 });
+
+it('sends conversation pagination and pending-message options', async () => {
+	reply(200, []);
+	await endpointFor('candidates.getConversation')(ctx(), {
+		companyId: 'company',
+		positionId: 'position',
+		candidateId: 'candidate',
+		skip: 50,
+		include_delayed: 1,
+	});
+	const url = new URL(calls[0]?.url ?? '');
+	expect(url.pathname).toBe(
+		'/v3/company/company/position/position/candidate/candidate/conversation',
+	);
+	expect(url.searchParams.get('skip')).toBe('50');
+	expect(url.searchParams.get('include_delayed')).toBe('1');
+});
