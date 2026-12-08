@@ -41,7 +41,7 @@ describe('readwise plugin', () => {
 		expect(plugin.authConfig).toEqual({ api_key: {} });
 	});
 
-	it('registers the documented webhook events', () => {
+	it('registers the documented webhook events and the endpoint test', () => {
 		const plugin = readwise();
 		expect(Object.keys(plugin.webhookSchemas ?? {}).sort()).toEqual([
 			'documents.anyCreated',
@@ -53,6 +53,7 @@ describe('readwise plugin', () => {
 			'documents.nonFeedCreated',
 			'documents.shortlisted',
 			'documents.tagsUpdated',
+			'endpoint.tested',
 			'highlights.created',
 		]);
 	});

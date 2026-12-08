@@ -64,6 +64,221 @@ const highlightCreated = {
 	secret: HIGHLIGHT_SECRET,
 };
 
+// Deliveries Readwise sent to a test webhook on 2026-12-08 (batch X live run), one per
+// event type, as received; only the secret is replaced.
+const LIVE_SECRET = 'liveTestSecret0123456789abcdefgh';
+const liveDeliveries = {
+	'readwise.highlight.created': {
+		id: 1080748005,
+		text: 'corsair-plugin-test: webhook highlight',
+		note: '',
+		location: 1,
+		location_type: 'order',
+		highlighted_at: '2026-12-08T20:15:46.649755Z',
+		created_at: '2026-12-08T20:15:46.649755Z',
+		url: null,
+		color: '',
+		updated: '2026-12-08T20:15:46.649766Z',
+		book_id: 65835468,
+		external_id: null,
+		tags: [],
+		end_location: null,
+		readwise_url: 'https://readwise.io/open/1080748005',
+		event_type: 'readwise.highlight.created',
+		secret: LIVE_SECRET,
+	},
+	'reader.document.tags_updated': {
+		id: '01m9bmrp5r0ejm4p35y5wyf4mq',
+		url: 'https://read.readwise.io/read/01m9bmrp5r0ejm4p35y5wyf4mq',
+		title: 'corsair-plugin-test webhooks',
+		author: '',
+		source: 'corsair-plugin-test',
+		category: 'article',
+		location: 'new',
+		tags: {
+			'corsair-plugin-test': {
+				name: 'corsair-plugin-test',
+				type: 'public_api',
+				created: 1796760959434,
+			},
+		},
+		site_name: null,
+		word_count: 3,
+		reading_time: '1 min',
+		listening_time: null,
+		created_at: '2026-12-08T20:15:50.980467+00:00',
+		updated_at: '2026-12-08T20:15:59.438406+00:00',
+		published_date: null,
+		summary: '',
+		image_url: '',
+		content: null,
+		source_url: 'https://corsair.dev/#corsair-plugin-test-webhooks',
+		notes: '',
+		parent_id: null,
+		highlight_offset: null,
+		highlight_location: null,
+		reading_progress: 0,
+		first_opened_at: null,
+		last_opened_at: null,
+		saved_at: '2026-12-08T20:15:50.968000+00:00',
+		last_moved_at: '2026-12-08T20:15:50.968000+00:00',
+		event_type: 'reader.document.tags_updated',
+		secret: LIVE_SECRET,
+	},
+	'reader.document.moved_to_later': {
+		id: '01m9bmrp5r0ejm4p35y5wyf4mq',
+		url: 'https://read.readwise.io/read/01m9bmrp5r0ejm4p35y5wyf4mq',
+		title: 'corsair-plugin-test webhooks',
+		author: '',
+		source: 'corsair-plugin-test',
+		category: 'article',
+		location: 'later',
+		tags: {
+			'corsair-plugin-test': {
+				name: 'corsair-plugin-test',
+				type: 'public_api',
+				created: 1796760959434,
+			},
+		},
+		site_name: null,
+		word_count: 3,
+		reading_time: '1 min',
+		listening_time: null,
+		created_at: '2026-12-08T20:15:50.980467+00:00',
+		updated_at: '2026-12-08T20:16:02.597406+00:00',
+		published_date: null,
+		summary: '',
+		image_url: '',
+		content: null,
+		source_url: 'https://corsair.dev/#corsair-plugin-test-webhooks',
+		notes: '',
+		parent_id: null,
+		highlight_offset: null,
+		highlight_location: null,
+		reading_progress: 0,
+		first_opened_at: null,
+		last_opened_at: null,
+		saved_at: '2026-12-08T20:15:50.968000+00:00',
+		last_moved_at: '2026-12-08T20:16:02.590000+00:00',
+		event_type: 'reader.document.moved_to_later',
+		secret: LIVE_SECRET,
+	},
+	'reader.document.moved_to_inbox': {
+		id: '01m9bmrp5r0ejm4p35y5wyf4mq',
+		url: 'https://read.readwise.io/read/01m9bmrp5r0ejm4p35y5wyf4mq',
+		title: 'corsair-plugin-test webhooks',
+		author: '',
+		source: 'corsair-plugin-test',
+		category: 'article',
+		location: 'new',
+		tags: {
+			'corsair-plugin-test': {
+				name: 'corsair-plugin-test',
+				type: 'public_api',
+				created: 1796760959434,
+			},
+		},
+		site_name: null,
+		word_count: 3,
+		reading_time: '1 min',
+		listening_time: null,
+		created_at: '2026-12-08T20:15:50.980467+00:00',
+		updated_at: '2026-12-08T20:16:05.752383+00:00',
+		published_date: null,
+		summary: '',
+		image_url: '',
+		content: null,
+		source_url: 'https://corsair.dev/#corsair-plugin-test-webhooks',
+		notes: '',
+		parent_id: null,
+		highlight_offset: null,
+		highlight_location: null,
+		reading_progress: 0,
+		first_opened_at: null,
+		last_opened_at: null,
+		saved_at: '2026-12-08T20:15:50.968000+00:00',
+		last_moved_at: '2026-12-08T20:16:05.748000+00:00',
+		event_type: 'reader.document.moved_to_inbox',
+		secret: LIVE_SECRET,
+	},
+	'reader.document.finished': {
+		id: '01m9bmrp5r0ejm4p35y5wyf4mq',
+		url: 'https://read.readwise.io/read/01m9bmrp5r0ejm4p35y5wyf4mq',
+		title: 'corsair-plugin-test webhooks',
+		author: '',
+		source: 'corsair-plugin-test',
+		category: 'article',
+		location: 'new',
+		tags: {
+			'corsair-plugin-test': {
+				name: 'corsair-plugin-test',
+				type: 'public_api',
+				created: 1796760959434,
+			},
+		},
+		site_name: null,
+		word_count: 3,
+		reading_time: '1 min',
+		listening_time: null,
+		created_at: '2026-12-08T20:15:50.980467+00:00',
+		updated_at: '2026-12-08T20:16:08.938628+00:00',
+		published_date: null,
+		summary: '',
+		image_url: '',
+		content: null,
+		source_url: 'https://corsair.dev/#corsair-plugin-test-webhooks',
+		notes: '',
+		parent_id: null,
+		highlight_offset: null,
+		highlight_location: null,
+		reading_progress: 1.0,
+		first_opened_at: null,
+		last_opened_at: null,
+		saved_at: '2026-12-08T20:15:50.968000+00:00',
+		last_moved_at: '2026-12-08T20:16:05.748000+00:00',
+		event_type: 'reader.document.finished',
+		secret: LIVE_SECRET,
+	},
+	'reader.document.archived': {
+		id: '01m9bmrp5r0ejm4p35y5wyf4mq',
+		url: 'https://read.readwise.io/read/01m9bmrp5r0ejm4p35y5wyf4mq',
+		title: 'corsair-plugin-test webhooks',
+		author: '',
+		source: 'corsair-plugin-test',
+		category: 'article',
+		location: 'archive',
+		tags: {
+			'corsair-plugin-test': {
+				name: 'corsair-plugin-test',
+				type: 'public_api',
+				created: 1796760959434,
+			},
+		},
+		site_name: null,
+		word_count: 3,
+		reading_time: '1 min',
+		listening_time: null,
+		created_at: '2026-12-08T20:15:50.980467+00:00',
+		updated_at: '2026-12-08T20:16:12.079640+00:00',
+		published_date: null,
+		summary: '',
+		image_url: '',
+		content: null,
+		source_url: 'https://corsair.dev/#corsair-plugin-test-webhooks',
+		notes: '',
+		parent_id: null,
+		highlight_offset: null,
+		highlight_location: null,
+		reading_progress: 1.0,
+		first_opened_at: null,
+		last_opened_at: null,
+		saved_at: '2026-12-08T20:15:50.968000+00:00',
+		last_moved_at: '2026-12-08T20:16:12.073000+00:00',
+		event_type: 'reader.document.archived',
+		secret: LIVE_SECRET,
+	},
+};
+
 function deliver(
 	body: unknown,
 	options: {
@@ -208,6 +423,75 @@ describe('deliveries', () => {
 			},
 		);
 		expect(result).toMatchObject({ success: false, statusCode: 400 });
+	});
+});
+
+describe('live deliveries', () => {
+	const actions: Record<keyof typeof liveDeliveries, string> = {
+		'readwise.highlight.created': 'highlights.created',
+		'reader.document.tags_updated': 'documents.tagsUpdated',
+		'reader.document.moved_to_later': 'documents.movedToLater',
+		'reader.document.moved_to_inbox': 'documents.movedToInbox',
+		'reader.document.finished': 'documents.finished',
+		'reader.document.archived': 'documents.archived',
+	};
+
+	it.each(Object.keys(liveDeliveries) as Array<keyof typeof liveDeliveries>)(
+		'routes and verifies the %s Readwise sent',
+		async (event) => {
+			const body = liveDeliveries[event];
+			const result = await deliver(body, { webhookSecret: LIVE_SECRET });
+			expect(result).toMatchObject({ action: actions[event] });
+			expect(result.response).toEqual({ success: true });
+			const wrong = await deliver(body, { webhookSecret: DOCUMENT_SECRET });
+			expect(wrong.response).toMatchObject({ success: false, statusCode: 401 });
+		},
+	);
+});
+
+describe('Test Endpoint', () => {
+	// What the Test Endpoint button sent live: POST, content-length 0, no content type.
+	const headers = {
+		'content-length': '0',
+		'user-agent': 'python-requests/2.31.0',
+	};
+
+	it('answers the empty test request with success when the plugin is named', async () => {
+		const result = await processWebhook(
+			createCorsair({ plugins: [readwise({ webhookSecret: LIVE_SECRET })] }),
+			headers,
+			'',
+			{ tenantId: 'default' },
+			{ plugin: 'readwise' },
+		);
+		expect(result).toMatchObject({
+			plugin: 'readwise',
+			action: 'endpoint.tested',
+		});
+		expect(result.response).toEqual({ success: true });
+	});
+
+	it('leaves an empty body unclaimed when no plugin is named', async () => {
+		const result = await processWebhook(
+			createCorsair({ plugins: [readwise({ webhookSecret: LIVE_SECRET })] }),
+			headers,
+			'',
+		);
+		expect(result.plugin).toBeNull();
+	});
+
+	it('hands the handler an empty object, and refuses a body', async () => {
+		const handler = readwiseWebhooksNested.endpoint.tested.handler;
+		await expect(
+			handler(ctxWith(LIVE_SECRET), { payload: {}, headers, rawBody: '' }),
+		).resolves.toEqual({ success: true, data: {} });
+		await expect(
+			handler(ctxWith(LIVE_SECRET), {
+				payload: highlightCreated,
+				headers,
+				rawBody: JSON.stringify(highlightCreated),
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 400 });
 	});
 });
 

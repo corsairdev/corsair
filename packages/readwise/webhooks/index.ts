@@ -13,6 +13,8 @@ import type { ReadwiseContext } from '../index';
 //   holds all of them (see secretsOf).
 // - the body names no account, so a delivery reaches a tenant through the
 //   `?tenantId=` on the URL set in Readwise.
+// - "Test Endpoint" sends an empty POST (no body, no content type, no secret)
+//   and needs a 200 (seen live 2026-12-08); see `endpoint.tested`.
 
 /** The documented event types, by the plugin's name for each. */
 export const readwiseWebhookEvents = {
@@ -56,6 +58,14 @@ const highlightFields = {
 	updated: z.string().nullish(),
 	book_id: z.number().nullish().describe('The book (source) it belongs to.'),
 	tags: z.array(TagSchema).nullish(),
+	// Sent live on 2026-12-08, not in the documented payload.
+	created_at: z.string().nullish(),
+	external_id: z.string().nullish(),
+	end_location: z.number().nullish(),
+	readwise_url: z
+		.string()
+		.nullish()
+		.describe('The highlight in the Readwise web app.'),
 };
 
 /** The document fields of the documented Reader payload. */
@@ -84,6 +94,11 @@ const documentFields = {
 	notes: z.string().nullish(),
 	parent_id: z.string().nullish(),
 	reading_progress: z.number().nullish(),
+	// Sent live on 2026-12-08, not in the documented payload; the Reader API
+	// describes the two highlight fields (null on other documents).
+	listening_time: z.unknown().optional(),
+	highlight_offset: z.number().nullish(),
+	highlight_location: z.string().nullish(),
 	first_opened_at: z.string().nullish(),
 	last_opened_at: z.string().nullish(),
 	saved_at: z.string().nullish(),
@@ -216,7 +231,42 @@ function eventHandler<K extends keyof typeof schemas>(
 	};
 }
 
+/** Readwise's "Test Endpoint" request: an empty POST with no content type. */
+function isEmptyDelivery(body: unknown): boolean {
+	if (body === undefined || body === null) return true;
+	if (typeof body === 'string') return body.trim() === '';
+	return (
+		typeof body === 'object' &&
+		!Array.isArray(body) &&
+		Object.keys(body).length === 0
+	);
+}
+
+/** The Test Endpoint request carries no data: the handler gets an empty object. */
+export const ReadwiseEndpointTestedSchema = z.object({});
+
+const endpointTested: CorsairWebhook<
+	ReadwiseContext,
+	unknown,
+	z.output<typeof ReadwiseEndpointTestedSchema>
+> = {
+	match: (request) => isEmptyDelivery(request.body),
+	// Nothing to verify: the request has no secret and no data. Answering it
+	// is what lets the user create the webhook in Readwise.
+	handler: async (_ctx, request) =>
+		isEmptyDelivery(request.rawBody ?? request.payload)
+			? { success: true, data: {} }
+			: {
+					success: false,
+					statusCode: 400,
+					error: 'Invalid Readwise endpoint test',
+				},
+};
+
 export const readwiseWebhooksNested = {
+	endpoint: {
+		tested: endpointTested,
+	},
 	highlights: {
 		created: eventHandler('highlights.created'),
 	},
@@ -234,6 +284,11 @@ export const readwiseWebhooksNested = {
 };
 
 export const readwiseWebhookSchemas = {
+	'endpoint.tested': {
+		description:
+			"Readwise's Test Endpoint button on readwise.io/webhook, which must pass before a webhook can be created: an empty POST with no content type, no secret and no data, answered with success (a 200). Nothing is checked and the handler gets an empty object. It reaches this event when the delivery names the plugin (`processWebhook(..., { plugin: 'readwise' })`); with no plugin named, an empty body matches no plugin.",
+		payload: ReadwiseEndpointTestedSchema,
+	},
 	'highlights.created': {
 		description:
 			'A highlight was created in the Readwise library (`readwise.highlight.created`).',
