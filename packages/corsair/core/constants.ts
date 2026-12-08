@@ -530,6 +530,7 @@ export const BaseProviders = [
 	'livesession',
 	'lob',
 	'logodev',
+	'lokalise',
 	'lookerstudio',
 	'loomio',
 	'loops',
@@ -1519,6 +1520,7 @@ export const ProviderDisplayNames = {
 	livesession: 'LiveSession',
 	lob: 'Lob',
 	logodev: 'Logo.dev',
+	lokalise: 'Lokalise',
 	lookerstudio: 'Looker Studio',
 	loomio: 'Loomio',
 	loops: 'Loops',
@@ -2515,6 +2517,7 @@ export type AllProviders =
 	| 'livesession'
 	| 'lob'
 	| 'logodev'
+	| 'lokalise'
 	| 'lookerstudio'
 	| 'loomio'
 	| 'loops'
