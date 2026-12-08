@@ -508,6 +508,18 @@ export function createAvomaOperation<Id extends AvomaOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
+		if (
+			id === 'notes.list' &&
+			response &&
+			typeof response === 'object' &&
+			'results' in response &&
+			response.results != null &&
+			!Array.isArray(response.results)
+		) {
+			throw new Error(
+				'Avoma notes.list response did not match its documented schema: results must be an array',
+			);
+		}
 		const parsedOutput = getAvomaOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(

@@ -180,10 +180,20 @@ export type AvomaExternalCallResponse = {
 		email?: string | null;
 		name?: string | null;
 		/** CRM association object */
-		crm_association?: Array<AvomaJsonValue> | null;
+		crm_association?: Array<{
+			/** Unique identifier for the CRM object */
+			crm_obj_id?: string | null;
+			/** Type of CRM object */
+			crm_obj_type?: string | null;
+		}> | null;
 	}> | null;
 	/** CRM association object */
-	crm_association?: Array<AvomaJsonValue> | null;
+	crm_association?: Array<{
+		/** Unique identifier for the CRM object */
+		crm_obj_id?: string | null;
+		/** Type of CRM object */
+		crm_obj_type?: string | null;
+	}> | null;
 	/** Optional transcript of the call with speakers. When given, Avoma stores it instead of transcribing the recording, then generates notes from it. The user in user_email must have the recording feature and recording minutes left; otherwise the request fails with 403. Not supported when source is… */
 	transcript?: AvomaExternalExternalTranscript | null;
 	required?: AvomaJsonValue | null;
@@ -205,23 +215,25 @@ export type AvomaExternalEngagementListItem = {
 	/** Email address of the user */
 	user_email?: string | null;
 	conversations_listened?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	snippets_listened?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_shared?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_commented?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
-	total_comments?: (AvomaExternalEngagementMetricBase & AvomaJsonValue) | null;
+	total_comments?:
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
+		| null;
 	conversations_listened_duration?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_listened_percent?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 };
 
@@ -242,26 +254,28 @@ export type AvomaExternalEngagementMetricBase = {
 /** Summary statistics for engagement metrics */
 export type AvomaExternalEngagementSummaryResponse = {
 	conversations_listened?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	snippets_listened?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_shared?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_commented?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
-	total_comments?: (AvomaExternalEngagementMetricBase & AvomaJsonValue) | null;
+	total_comments?:
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
+		| null;
 	avg_playback_speed?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_listened_duration?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_listened_percent?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 };
 
@@ -270,26 +284,28 @@ export type AvomaExternalEngagementUserItem = {
 	/** Email address of the participant */
 	participant_email?: string | null;
 	conversations_listened?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	snippets_listened?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_shared?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_commented?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
-	total_comments?: (AvomaExternalEngagementMetricBase & AvomaJsonValue) | null;
+	total_comments?:
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
+		| null;
 	avg_playback_speed?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_listened_duration?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 	conversations_listened_percent?:
-		| (AvomaExternalEngagementMetricBase & AvomaJsonValue)
+		| (number | (AvomaExternalEngagementMetricBase & AvomaJsonValue))
 		| null;
 };
 
@@ -401,7 +417,12 @@ export type AvomaOperationInputs = {
 		/** Whether the call was answered, e.g true, false */
 		answered?: boolean | null;
 		/** CRM association object */
-		crm_association?: Array<AvomaJsonValue>;
+		crm_association?: Array<{
+			/** Unique identifier for the CRM object */
+			crm_obj_id?: string;
+			/** Type of CRM object */
+			crm_obj_type?: string;
+		}>;
 		/** Direction of the call, e.g. Inbound, Outbound */
 		direction: string | null;
 		/** End time of the call. */
@@ -417,7 +438,12 @@ export type AvomaOperationInputs = {
 		/** List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. */
 		participants: Array<{
 			/** CRM association object */
-			crm_association?: Array<AvomaJsonValue>;
+			crm_association?: Array<{
+				/** Unique identifier for the CRM object */
+				crm_obj_id?: string;
+				/** Type of CRM object */
+				crm_obj_type?: string;
+			}>;
 			email: string;
 			name?: string;
 		}>;
@@ -469,7 +495,12 @@ export type AvomaOperationInputs = {
 		/** Unique ID of the meeting outcome */
 		meeting_outcome_uuid?: string;
 		/** CRM association object */
-		crm_association?: Array<AvomaJsonValue>;
+		crm_association?: Array<{
+			/** Unique identifier for the CRM object */
+			crm_obj_id?: string;
+			/** Type of CRM object */
+			crm_obj_type?: string;
+		}>;
 	};
 	'customCategories.get': {
 		/** Unique ID of the custom category. */
@@ -923,9 +954,9 @@ export type AvomaOperationInputs = {
 	};
 	'transcriptions.list': {
 		/** To retrieve transcriptions for meetings started at or started after given date-time(UTC). Not required when `meeting_uuid' is provided */
-		from_date: string;
+		from_date?: string;
 		/** To retrieve transcriptions for meetings started at or started before given date-time(UTC). Not required when `meeting_uuid' is provided */
-		to_date: string;
+		to_date?: string;
 		/** Unique ID of the meeting for which transcriptions will be fetched. */
 		meeting_uuid?: string;
 		/** Page number for pagination (only used when meeting_uuid is not provided) */
@@ -982,7 +1013,12 @@ export type AvomaOperationOutputs = {
 		/** Whether the call was answered, e.g true, false */
 		answered?: boolean | null;
 		/** CRM association object */
-		crm_association?: Array<AvomaJsonValue> | null;
+		crm_association?: Array<{
+			/** Unique identifier for the CRM object */
+			crm_obj_id?: string | null;
+			/** Type of CRM object */
+			crm_obj_type?: string | null;
+		}> | null;
 		/** Direction of the call, e.g. Inbound, Outbound */
 		direction?: string | null;
 		/** End time of the call. */
@@ -1036,7 +1072,12 @@ export type AvomaOperationOutputs = {
 		/** List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. */
 		participants?: Array<{
 			/** CRM association object */
-			crm_association?: Array<AvomaJsonValue> | null;
+			crm_association?: Array<{
+				/** Unique identifier for the CRM object */
+				crm_obj_id?: string | null;
+				/** Type of CRM object */
+				crm_obj_type?: string | null;
+			}> | null;
 			email?: string | null;
 			name?: string | null;
 		}> | null;
@@ -1060,7 +1101,12 @@ export type AvomaOperationOutputs = {
 		/** Whether the call was answered, e.g true, false */
 		answered?: boolean | null;
 		/** CRM association object */
-		crm_association?: Array<AvomaJsonValue> | null;
+		crm_association?: Array<{
+			/** Unique identifier for the CRM object */
+			crm_obj_id?: string | null;
+			/** Type of CRM object */
+			crm_obj_type?: string | null;
+		}> | null;
 		/** Direction of the call, e.g. Inbound, Outbound */
 		direction?: string | null;
 		/** End time of the call. */
@@ -1114,7 +1160,12 @@ export type AvomaOperationOutputs = {
 		/** List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. */
 		participants?: Array<{
 			/** CRM association object */
-			crm_association?: Array<AvomaJsonValue> | null;
+			crm_association?: Array<{
+				/** Unique identifier for the CRM object */
+				crm_obj_id?: string | null;
+				/** Type of CRM object */
+				crm_obj_type?: string | null;
+			}> | null;
 			email?: string | null;
 			name?: string | null;
 		}> | null;
@@ -1147,7 +1198,12 @@ export type AvomaOperationOutputs = {
 			/** Whether the call was answered, e.g true, false */
 			answered?: boolean | null;
 			/** CRM association object */
-			crm_association?: Array<AvomaJsonValue> | null;
+			crm_association?: Array<{
+				/** Unique identifier for the CRM object */
+				crm_obj_id?: string | null;
+				/** Type of CRM object */
+				crm_obj_type?: string | null;
+			}> | null;
 			/** Direction of the call, e.g. Inbound, Outbound */
 			direction?: string | null;
 			/** End time of the call. */
@@ -1201,7 +1257,12 @@ export type AvomaOperationOutputs = {
 			/** List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. */
 			participants?: Array<{
 				/** CRM association object */
-				crm_association?: Array<AvomaJsonValue> | null;
+				crm_association?: Array<{
+					/** Unique identifier for the CRM object */
+					crm_obj_id?: string | null;
+					/** Type of CRM object */
+					crm_obj_type?: string | null;
+				}> | null;
 				email?: string | null;
 				name?: string | null;
 			}> | null;

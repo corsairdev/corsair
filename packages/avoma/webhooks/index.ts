@@ -30,12 +30,11 @@ function decode(value: unknown): unknown {
 }
 
 function schemaFor<T extends EventType>(event: T) {
-	return z.looseObject({
+	return z.object({
 		event_type: z.literal(event),
 		event_label: z.string().nullish(),
 		uuid: z.string().nullish(),
 		meeting_uuid: z.string().nullish(),
-		subject: z.string().nullish(),
 	});
 }
 
@@ -65,20 +64,6 @@ function verify(body: string, secret: string, signature: string) {
 	if (!secret || !/^[a-f0-9]{64}$/i.test(signature)) return false;
 	const expected = createHmac('sha256', secret).update(body).digest();
 	return timingSafeEqual(expected, Buffer.from(signature, 'hex'));
-}
-
-const sensitive =
-	/^(?:audio_url|video_url|recording(?:_uuid|_url)?|transcript(?:ion)?_(?:uuid|text|vtt_url|url)|transcript(?:ion)?)$/i;
-
-function withoutRecordingData(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(withoutRecordingData);
-	if (value && typeof value === 'object')
-		return Object.fromEntries(
-			Object.entries(value)
-				.filter(([key]) => !sensitive.test(key))
-				.map(([key, item]) => [key, withoutRecordingData(item)]),
-		);
-	return value;
 }
 
 function on<T extends EventType>(
@@ -111,11 +96,7 @@ function on<T extends EventType>(
 					statusCode: 400,
 					error: 'Invalid Avoma webhook event',
 				};
-			return {
-				success: true,
-				statusCode: 200,
-				data: withoutRecordingData(parsed.data) as Event<T>,
-			};
+			return { success: true, statusCode: 200, data: parsed.data };
 		},
 	};
 }

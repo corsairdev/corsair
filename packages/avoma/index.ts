@@ -125,20 +125,24 @@ export function avoma<const T extends AvomaPluginOptions>(
 			const { DEFAULT: callerDefault, ...callerHandlers } =
 				options.errorHandlers || {};
 			return {
-				...specificDefaults,
 				...callerHandlers,
+				...Object.fromEntries(
+					Object.entries(specificDefaults).filter(
+						([name]) => !(name in callerHandlers),
+					),
+				),
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),
 		keyBuilder: async (ctx: AvomaKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				return (
-					options.webhookSecret ??
+					(ctx.tenantId === 'default' ? options.webhookSecret : undefined) ??
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
 					''
 				);
 			}
-			if (options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 			const storedKey = await tryGetStoredKey(() => ctx.keys.get_api_key());
 			if (!storedKey) throw new AuthMissingError('avoma', 'api_key');
 			return storedKey;

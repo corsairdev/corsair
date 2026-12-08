@@ -374,7 +374,7 @@ export const avomaEndpointMeta = {
 		description: 'Delete (Deactivate) Webhook Subscription.',
 	},
 	'webhooks.getSigningSecret': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get Webhook Signing Secret.',
 	},
 	'webhooks.list': {
@@ -384,10 +384,12 @@ export const avomaEndpointMeta = {
 	'webhooks.rotateSigningSecret': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Rotate Webhook Signing Secret.',
+		description:
+			'Rotate Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option because it takes precedence.',
 	},
 	'webhooks.setSigningSecret': {
 		riskLevel: 'destructive',
-		description: 'Set Webhook Signing Secret.',
+		description:
+			'Set Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option because it takes precedence.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof avomaEndpointsNested>;

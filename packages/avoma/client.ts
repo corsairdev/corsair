@@ -4,7 +4,7 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import type { AvomaAuthOptions, AvomaStoredKeys } from './auth';
 import { resolveAvomaTarget } from './auth';
 
@@ -155,58 +155,10 @@ export async function makeAvomaRequest(
 	ctx: AvomaCallContext,
 	options: AvomaRequest,
 ): Promise<unknown> {
-	if (!ctx.key) {
-		throw new AuthMissingError('avoma', 'api_key');
-	}
-	const target = await resolveAvomaTarget(ctx, options.host);
-	const base = target.base;
-	const config = configFor(
-		base,
-		target.headers,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
-	const requestOptions: ApiRequestOptions = {
-		method: options.method,
-		url: options.path,
-		path: options.pathParameters,
-		query: { ...options.query, ...target.query },
-		headers: options.headers,
-		body: options.body,
-		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
-	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...AVOMA_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: AVOMA_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, [
-				...(options.sensitive ?? []),
-				...target.secrets,
-			]);
-		}
-		throw error;
-	}
+	return (await makeAvomaHeaderRequest(ctx, options, 'retry-after')).body;
 }
 
 const REDACTED = '[REDACTED]';
-const documentedReasons = new Set([
-	'Not Found',
-	'Not found.',
-	'Invalid token.',
-	'Authentication credentials were not provided.',
-]);
-const standardReasons: Record<number, string> = {
-	400: 'Invalid request',
-	401: 'Unauthorized',
-	403: 'Forbidden',
-	404: 'Not Found',
-	429: 'Rate limit exceeded',
-};
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
@@ -235,15 +187,7 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
-	const details =
-		typeof body === 'object' && body !== null && 'detail' in body
-			? body.detail
-			: undefined;
-	const reason =
-		typeof details === 'string' && documentedReasons.has(details)
-			? details
-			: (standardReasons[error.status] ?? 'Request failed');
-	const message = `Avoma ${error.status}: ${reason}`;
+	const message = avomaErrorMessage(error.status, '', body);
 	return new ApiError(
 		{
 			...error.request,
@@ -257,8 +201,8 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
-			body: {},
+			statusText: '',
+			body,
 		},
 		message,
 		{
@@ -324,6 +268,8 @@ export function avomaErrorMessage(
 				(body as Record<string, unknown>)
 			: {};
 	let reason =
+		textOf(fields.errorMessage) ??
+		textOf(fields.reason) ??
 		textOf(fields.message) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
@@ -334,7 +280,19 @@ export function avomaErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Avoma ${status}: ${reason || statusText || 'request failed'}`;
+	const codeValue =
+		fields.code ??
+		fields.errorCode ??
+		fields.error_code ??
+		(typeof fields.error === 'object' &&
+		fields.error !== null &&
+		'code' in fields.error
+			? fields.error.code
+			: undefined);
+	const code =
+		typeof codeValue === 'number' ? String(codeValue) : textOf(codeValue);
+	const detail = reason || statusText;
+	const text = `Avoma ${status}${code && code !== detail ? ` [${code}]` : ''}${detail ? `: ${detail}` : ''}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -425,6 +383,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -452,7 +411,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return text.replace(
+			/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
+			REDACTED,
+		);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
@@ -547,7 +509,13 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(body)) {
-		if (ECHO_KEYS.has(key)) continue;
+		if (
+			ECHO_KEYS.has(key) ||
+			/recording|transcript|audio|video|voicemail|attendee|participant|(?:^|_)email(?:_|$)|phone/i.test(
+				key,
+			)
+		)
+			continue;
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
@@ -600,9 +568,12 @@ export function avomaRequestUrl(base: string, options: AvomaRequest): string {
 
 function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
+
+	if (/^\d+$/.test(value)) return Number(value) * 1000;
+	const parsed = Date.parse(value);
+
 	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	return Number.isNaN(parsed) ? undefined : Math.max(0, parsed - Date.now());
 }
 
 /**

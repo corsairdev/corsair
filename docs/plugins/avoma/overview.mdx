@@ -8,7 +8,19 @@ Use **Avoma** through Corsair: one client, typed API calls, and incoming webhook
 
 In Avoma, an organization admin can create a scoped API key in Settings &gt; Organization &gt; Developer. Pass the complete client-key:client-secret value as the key. The live check lists meeting types.
 
-For direct webhooks, configure an Avoma organization signing secret. Use the provider's custom headers option to include `X-Avoma-Organization-Id` with your Avoma organization identifier, and link that value to the receiving Corsair account as `organization_id`. Store the signing secret as `webhook_signature`. The receiver verifies the raw body and removes recording and transcript links from the returned event data.
+For direct webhooks, configure an Avoma organization signing secret. Use the provider's custom headers option to include `X-Avoma-Organization-Id` with your Avoma organization identifier, and link that value to the receiving Corsair account as `organization_id`. Store the signing secret as `webhook_signature`. Register the link through the SDK:
+
+```ts
+await setWebhookTenantLink({
+  database,
+  kek,
+  pluginId: 'avoma',
+  tenantId: 'acme',
+  link: { linkType: 'organization_id', externalId: '<avoma-organization-id>' },
+});
+```
+
+A callback URL with `?tenantId=acme` selects the tenant directly. The receiver verifies the raw body and returns the event type, label, and identifiers.
 
 **What you get:**
 

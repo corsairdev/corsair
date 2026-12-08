@@ -1,7 +1,12 @@
 import { ApiError } from 'corsair/http';
-import { createAvomaOperation } from './endpoints';
+import {
+	createAvomaOperation,
+	getAvomaInputSchema,
+	getAvomaOutputSchema,
+} from './endpoints';
 import { errorHandlers } from './error-handlers';
-import type { AvomaContext } from './index';
+import type { AvomaContext, AvomaKeyBuilderContext } from './index';
+import { avoma } from './index';
 
 const uuid = '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d';
 const ctx = {
@@ -142,4 +147,112 @@ it('deletes a meeting type and accepts the documented 204 response', async () =>
 		'DELETE',
 		'https://api.avoma.com/v1/meeting_type/8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d/',
 	);
+});
+
+it('requires a meeting or both dates for snippets and transcriptions', () => {
+	for (const operation of ['snippets.list', 'transcriptions.list'] as const) {
+		const schema = getAvomaInputSchema(operation);
+		expect(schema.safeParse({}).success).toBe(false);
+		expect(
+			schema.safeParse({ from_date: '2026-12-01T00:00:00Z' }).success,
+		).toBe(false);
+		expect(schema.safeParse({ meeting_uuid: uuid }).success).toBe(true);
+		expect(
+			schema.safeParse({
+				from_date: '2026-12-01T00:00:00Z',
+				to_date: '2026-12-02T00:00:00Z',
+			}).success,
+		).toBe(true);
+	}
+});
+
+it('validates CRM associations as objects', () => {
+	const input = { external_id: 'call_3001' };
+	const schema = getAvomaInputSchema('calls.update');
+	expect(schema.safeParse({ ...input, crm_association: [42] }).success).toBe(
+		false,
+	);
+	expect(
+		schema.safeParse({
+			...input,
+			crm_association: [{ crm_obj_id: '3001', crm_obj_type: 'contact' }],
+		}).success,
+	).toBe(true);
+});
+
+it('accepts numeric engagement metrics and metric objects', () => {
+	const schema = getAvomaOutputSchema('engagement.getSummary');
+	expect(
+		schema.parse({ conversations_listened: 170, snippets_listened: 18 }),
+	).toEqual({ conversations_listened: 170, snippets_listened: 18 });
+	expect(schema.parse({ conversations_listened: { value: 170 } })).toEqual({
+		conversations_listened: { value: 170 },
+	});
+});
+
+it('rejects a malformed notes page instead of treating it as a detail response', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(200, { results: 'bad' }));
+	await expect(
+		createAvomaOperation('notes.list')(ctx, {
+			from_date: '2026-12-01T00:00:00Z',
+			to_date: '2026-12-02T00:00:00Z',
+		}),
+	).rejects.toThrow(/results must be an array/);
+});
+
+it('preserves the retry delay from an HTTP date', async () => {
+	jest.useFakeTimers({ now: new Date('2026-12-08T00:00:00Z') });
+	try {
+		const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(
+			async () =>
+				new Response(
+					JSON.stringify({ detail: 'Too many requests', code: 'throttled' }),
+					{
+						status: 429,
+						headers: {
+							'retry-after': new Date(Date.now() + 5000).toUTCString(),
+						},
+					},
+				),
+		);
+		const check = expect(
+			createAvomaOperation('meetingTypes.list')(ctx, {}),
+		).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 5000,
+			message: 'Avoma 429 [throttled]: Too many requests',
+		});
+		await jest.advanceTimersByTimeAsync(4999);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(10001);
+		await check;
+		expect(fetch).toHaveBeenCalledTimes(4);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
+it('uses the stored signing secret and API key for a named tenant', async () => {
+	const plugin = avoma({
+		webhookSecret: 'default-signature',
+		key: 'default-key',
+	});
+	const keyBuilder = plugin.keyBuilder;
+	expect(keyBuilder).toBeDefined();
+	const tenant = {
+		tenantId: 'acme',
+		options: plugin.options,
+		authType: 'api_key',
+		keys: {
+			get_api_key: async () => 'acme-api-key',
+			get_webhook_signature: async () => 'acme-signature',
+		},
+	} as AvomaKeyBuilderContext;
+	await expect(keyBuilder?.(tenant, 'webhook')).resolves.toBe('acme-signature');
+	await expect(keyBuilder?.(tenant, 'endpoint')).resolves.toBe('acme-api-key');
+	await expect(
+		keyBuilder?.({ ...tenant, tenantId: 'default' }, 'webhook'),
+	).resolves.toBe('default-signature');
 });

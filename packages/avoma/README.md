@@ -62,10 +62,10 @@ pnpm add @corsair-dev/avoma
 | `webhooks.clearSigningSecret` | `avoma.api.webhooks.clearSigningSecret` | `destructive` | Clear Webhook Signing Secret. |
 | `webhooks.create` | `avoma.api.webhooks.create` | `write` | Create Webhook Subscription. |
 | `webhooks.delete` | `avoma.api.webhooks.delete` | `destructive` | Delete (Deactivate) Webhook Subscription. |
-| `webhooks.getSigningSecret` | `avoma.api.webhooks.getSigningSecret` | `read` | Get Webhook Signing Secret. |
+| `webhooks.getSigningSecret` | `avoma.api.webhooks.getSigningSecret` | `destructive` | Get Webhook Signing Secret. |
 | `webhooks.list` | `avoma.api.webhooks.list` | `read` | List Webhook Subscriptions. |
-| `webhooks.rotateSigningSecret` | `avoma.api.webhooks.rotateSigningSecret` | `destructive` | Rotate Webhook Signing Secret. |
-| `webhooks.setSigningSecret` | `avoma.api.webhooks.setSigningSecret` | `destructive` | Set Webhook Signing Secret. |
+| `webhooks.rotateSigningSecret` | `avoma.api.webhooks.rotateSigningSecret` | `destructive` | Rotate Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option because it takes precedence. |
+| `webhooks.setSigningSecret` | `avoma.api.webhooks.setSigningSecret` | `destructive` | Set Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option because it takes precedence. |
 
 ## Auth
 

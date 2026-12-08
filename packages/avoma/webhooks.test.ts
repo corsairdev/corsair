@@ -11,15 +11,16 @@ it.each(Object.entries(avomaEvents) as [keyof typeof avomaEvents, string][])(
 		const expected = {
 			event_type,
 			uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
-			subject: 'Team sync',
-			nested: { retained: true },
+			meeting_uuid: '7a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
 		};
 		const body = {
 			...expected,
 			audio_url: 'https://example.com/audio',
 			video_url: 'https://example.com/video',
 			transcription_vtt_url: 'https://example.com/transcript',
-			nested: { ...expected.nested, transcription_text: 'private speech' },
+			organizer_email: 'owner@northwind.test',
+			attendees: [{ email: 'guest@northwind.test' }],
+			nested: { transcription_text: 'private speech' },
 		};
 		const rawBody = JSON.stringify(body);
 		const headers = {
