@@ -1,0 +1,341 @@
+import { AuthMissingError } from 'corsair/core';
+import type { OpenAPIConfig, RateLimitConfig } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+
+/**
+ * Teamleader Focus API (https://developer.focus.teamleader.eu/docs/general-principles):
+ * every method is `POST https://api.focus.teamleader.eu/<resource>.<action>` with a JSON
+ * body, authorized with an OAuth access token as `Authorization: Bearer <token>`.
+ */
+export const TEAMLEADER_API_BASE = 'https://api.focus.teamleader.eu';
+export const TEAMLEADER_OAUTH_AUTH_URL =
+	'https://focus.teamleader.eu/oauth2/authorize';
+export const TEAMLEADER_OAUTH_TOKEN_URL =
+	'https://focus.teamleader.eu/oauth2/access_token';
+
+export const TEAMLEADER_DEFAULT_TIMEOUT_MS = 60_000;
+
+const NO_DEK_ERROR_PATTERN = /no dek found/i;
+
+/**
+ * Reads a stored value. `ctx.keys.get_*()` throws, rather than returning
+ * null, when the account has no DEK at all: a valid state for an account that
+ * passes the token in plugin options. Anything else thrown is a real failure
+ * and propagates.
+ */
+export async function tryGetStoredKey(
+	getter: () => Promise<string | null | undefined>,
+): Promise<string | undefined> {
+	try {
+		const value = await getter();
+		return value ?? undefined;
+	} catch (error) {
+		if (error instanceof Error && NO_DEK_ERROR_PATTERN.test(error.message)) {
+			return undefined;
+		}
+		throw error;
+	}
+}
+
+/** What a call needs from the endpoint context. */
+export type TeamleaderCallContext = { key: string };
+
+export type TeamleaderRequest = {
+	/** The method's route, such as `/contacts.list`. */
+	path: string;
+	// `unknown` because each field of a body is a validated JSON value.
+	body: Record<string, unknown>;
+	/**
+	 * Caller strings that aren't values the transport can see (map keys such
+	 * as custom field ids used as keys). Scrubbed from error bodies like the
+	 * values sent.
+	 */
+	sensitive?: string[];
+};
+
+function configFor(key: string) {
+	return {
+		BASE: TEAMLEADER_API_BASE,
+		VERSION: '1',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TIMEOUT: TEAMLEADER_DEFAULT_TIMEOUT_MS,
+		HEADERS: {
+			Accept: 'application/json',
+			Authorization: `Bearer ${key}`,
+		},
+	} satisfies OpenAPIConfig;
+}
+
+/**
+ * Teamleader allows 200 calls per minute per integration and account, counted
+ * over a sliding minute, and answers 429 over it (General Principles). Its
+ * `x-ratelimit-reset` is an ISO time, which core's reset parser (epoch
+ * numbers) can't read, so a 429 waits 10, 20 and 40 seconds: 70 seconds in
+ * all, past the end of any sliding minute. A `Retry-After`, if sent, wins.
+ */
+export const TEAMLEADER_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 3,
+	initialRetryDelay: 10_000,
+	backoffMultiplier: 2,
+	headerNames: {
+		retryAfter: 'retry-after',
+		remaining: 'x-ratelimit-remaining',
+		limit: 'x-ratelimit-limit',
+	},
+};
+
+/**
+ * Sends one Teamleader call through core's transport, which retries a 429
+ * (see above) and raises `ApiError` with the status.
+ */
+export async function makeTeamleaderRequest(
+	ctx: TeamleaderCallContext,
+	options: TeamleaderRequest,
+): Promise<unknown> {
+	if (!ctx.key) {
+		throw new AuthMissingError('teamleader', 'oauth_2');
+	}
+	try {
+		return await request<unknown>(
+			configFor(ctx.key),
+			{
+				method: 'POST',
+				url: options.path,
+				body: options.body,
+				mediaType: 'application/json',
+			},
+			{ rateLimitConfig: TEAMLEADER_RATE_LIMIT_CONFIG },
+		);
+	} catch (error) {
+		if (error instanceof ApiError) {
+			throw withoutRequestData(error, ctx.key, options.sensitive);
+		}
+		throw error;
+	}
+}
+
+const REDACTED = '[REDACTED]';
+
+/** How deep into an error body values are checked; anything deeper is replaced. */
+const MAX_ERROR_DEPTH = 6;
+
+/**
+ * Core keeps the sent body on `ApiError.request`. Teamleader Focus holds a
+ * company's CRM, quotations, invoices, projects and planning, so the error is
+ * rebuilt without it (and without request headers, which carry the token),
+ * keeping the status and rate-limit fields the error handlers and core's
+ * retries read. Strings the call sent are also scrubbed from the error body,
+ * in case Teamleader quotes them back.
+ *
+ * Core also writes a bare status text ("Bad Request") for the common
+ * statuses, which hides Teamleader's reason. The message is rebuilt from the
+ * error body.
+ */
+export function withoutRequestData(
+	error: ApiError,
+	key?: string,
+	sensitive: readonly string[] = [],
+): ApiError {
+	const sent = [
+		...(key ? [{ text: key, wholeWord: false }] : []),
+		...sensitive
+			.filter((text) => text.length >= 2)
+			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		...sentStrings(error.request.body),
+	].sort((a, b) => b.text.length - a.text.length);
+	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const message = teamleaderErrorMessage(error.status, error.statusText, body);
+	return new ApiError(
+		{
+			...error.request,
+			body: error.request.body === undefined ? undefined : REDACTED,
+			formData: undefined,
+			headers: undefined,
+			path: undefined,
+			query: undefined,
+		},
+		{
+			url: routeUrl(error.url, error.request.url),
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body,
+		},
+		message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+// `unknown` because error bodies are untrusted provider JSON, narrowed below.
+function textOf(value: unknown): string | undefined {
+	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
+	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+		// `unknown` because the nested error object's fields are narrowed one by one.
+		const inner = value as Record<string, unknown>;
+		return textOf(inner.title) ?? textOf(inner.message) ?? textOf(inner.detail);
+	}
+	if (Array.isArray(value)) {
+		const parts = value
+			.map((item) => textOf(item))
+			.filter((part): part is string => typeof part === 'string')
+			.slice(0, 5);
+		return parts.length > 0 ? parts.join('; ') : undefined;
+	}
+	return undefined;
+}
+
+/**
+ * The reason in a Teamleader error body, `{ "errors": [{ "title": ... }] }`
+ * (General Principles), or `message`/`error` from a front server. A bare text
+ * body counts unless it is an HTML page.
+ */
+// `unknown` because the body is untrusted provider JSON or text.
+export function teamleaderErrorMessage(
+	status: number,
+	statusText: string,
+	body: unknown,
+): string {
+	const fields =
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? // `unknown` because an error body's fields are narrowed one by one below.
+				(body as Record<string, unknown>)
+			: {};
+	let reason =
+		textOf(fields.errors) ?? textOf(fields.message) ?? textOf(fields.error);
+	if (!reason && typeof body === 'string') {
+		const text = body.trim();
+		if (text.length > 0 && !text.startsWith('<')) reason = text;
+	}
+	const text = `Teamleader ${status}: ${reason || statusText || 'request failed'}`;
+	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
+}
+
+/** Strings shorter than this are matched as whole words only... */
+const WHOLE_WORD_BELOW = 6;
+/**
+ * ...and one-character strings are left alone, unless they sit under a key
+ * like these (a password, a token, a code, a phone number), where every
+ * length counts.
+ */
+const SECRET_KEY =
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|iban|bic|vat/i;
+
+type SentString = { text: string; wholeWord: boolean };
+
+/**
+ * Every string the JSON body sent, longest first, so a message that quotes
+ * one back loses it while keeping its reason. Any of them can be customer data
+ * (a name, an email address), so length doesn't exempt one; short ones are
+ * matched as whole words, so they can't take out letters or digits inside
+ * other words.
+ */
+// `unknown` because the sent body is any validated JSON.
+function sentStrings(body: unknown): SentString[] {
+	const found = new Map<string, boolean>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, secret: boolean) => {
+		// Deep enough for any request body a method takes; still bounded.
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
+				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			return;
+		}
+		if (typeof value === 'number' && secret) {
+			const text = String(value);
+			if (!found.has(text)) found.set(text, true);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, secret);
+			return;
+		}
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+			}
+		}
+	};
+	visit(body, 0, false);
+	return [...found]
+		.map(([text, wholeWord]) => ({ text, wholeWord }))
+		.sort((a, b) => b.text.length - a.text.length);
+}
+
+function escapeRegExp(text: string): string {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Replaces every sent string inside an error body with [REDACTED]. */
+// `unknown` because the error body is untrusted provider JSON.
+function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
+	if (sent.length === 0) return value;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		let text = value;
+		for (const item of sent) {
+			text = item.wholeWord
+				? text.replace(
+						new RegExp(
+							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+							'g',
+						),
+						REDACTED,
+					)
+				: text.split(item.text).join(REDACTED);
+		}
+		return text;
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubSent(item, sent, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			// A key can be caller data too (a field error keyed by an email).
+			const name = scrubSent(key, sent, depth + 1) as string;
+			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
+				scrubSent(inner, sent, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
+/** The method the call took (`<base>/contacts.list`); Teamleader takes no query string. */
+export function routeUrl(url: string, route: string | undefined): string {
+	if (typeof route === 'string' && route.startsWith('/')) {
+		return `${TEAMLEADER_API_BASE}${route}`;
+	}
+	const mark = url.indexOf('?');
+	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
+}
+
+/** Fields an error body may use to echo back what was sent. */
+const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+
+/** Drops fields a validation error may use to echo back what was sent. */
+// `unknown` because the error body is untrusted provider JSON.
+function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	if (typeof body !== 'object' || body === null) return body;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (Array.isArray(body)) {
+		return body.map((item) => withoutEchoedValues(item, depth + 1));
+	}
+	// `unknown` because each field keeps its own type.
+	const result: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(body)) {
+		if (ECHO_KEYS.has(key)) continue;
+		result[key] = withoutEchoedValues(value, depth + 1);
+	}
+	return result;
+}
