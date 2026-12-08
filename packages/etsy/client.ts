@@ -159,7 +159,14 @@ export function baseUrlOf(ctx: EtsyCallContext): string {
 			'Etsy baseUrl must be an https URL (plain http only for localhost)',
 		);
 	}
-	return configured.replace(/\/+$/, '');
+	return withoutTrailingSlashes(configured);
+}
+
+/** `url` without its trailing slashes (a loop: CodeQL flags `/\/+$/` on input as slow). */
+function withoutTrailingSlashes(url: string): string {
+	let end = url.length;
+	while (end > 0 && url[end - 1] === '/') end--;
+	return url.slice(0, end);
 }
 
 function configFor(

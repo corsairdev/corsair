@@ -1,11 +1,16 @@
-import { createHash } from 'node:crypto';
 import { tryGetStoredKey } from './client';
 
 /** The shop lookup's deadline, so a slow answer can't hold the caller's call. */
 export const ETSY_SHOP_LOOKUP_TIMEOUT_MS = 10_000;
 
-/** Tokens whose shop lookup already ran in this process (a SHA-256 prefix, never the token). */
-const lookedUp = new Set<string>();
+/**
+ * When each user's shop lookup last ran in this process, by the user id that
+ * starts Etsy's access tokens (`<user_id>.<token>`), so no token is kept.
+ */
+const lookedUp = new Map<string, number>();
+
+/** A user without a shop is checked again after an access token's lifetime, in case they open one. */
+const RECHECK_MS = 60 * 60 * 1000;
 
 /** What the lookup needs from an OAuth account's keys. */
 export type EtsyShopLinkKeys = {
@@ -17,8 +22,9 @@ export type EtsyShopLinkKeys = {
 	}>;
 };
 
-function fingerprint(token: string): string {
-	return createHash('sha256').update(token).digest('hex').slice(0, 16);
+function userOf(token: string): string {
+	const dot = token.indexOf('.');
+	return dot > 0 ? token.slice(0, dot) : 'unprefixed';
 }
 
 /**
@@ -27,16 +33,17 @@ function fingerprint(token: string): string {
  * token reads `GET /users/me` ("Returns basic info for the user making the
  * request": `user_id` and `shop_id`) and stores the shop id on the account.
  * A user without a shop stores nothing. A failed lookup never fails the
- * caller's call, and each token is looked up once per process.
+ * caller's call, and each user is looked up at most once an hour per process.
  */
 export async function rememberEtsyShop(
 	keys: EtsyShopLinkKeys,
 	accessToken: string,
 	base: string,
 ): Promise<void> {
-	const seen = fingerprint(accessToken);
-	if (lookedUp.has(seen)) return;
-	lookedUp.add(seen);
+	const user = userOf(accessToken);
+	const last = lookedUp.get(user);
+	if (last !== undefined && Date.now() - last < RECHECK_MS) return;
+	lookedUp.set(user, Date.now());
 	try {
 		if (await tryGetStoredKey(() => keys.get_shop_id())) return;
 		const { client_id, client_secret } =
@@ -65,7 +72,7 @@ export async function rememberEtsyShop(
 	}
 }
 
-/** Forgets which tokens were looked up (tests). */
+/** Forgets which users were looked up (tests). */
 export function resetEtsyShopLookups(): void {
 	lookedUp.clear();
 }
