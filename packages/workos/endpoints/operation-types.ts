@@ -215,7 +215,7 @@ export const WORKOS_OPERATION_IDS = [
 	'organizations.itContacts.delete',
 	'organizations.itContacts.list',
 	'organizations.itContacts.revoke',
-	'organizations.itContactsInvite.create',
+	'organizations.itContacts.invite',
 	'organizations.list',
 	'organizations.replace',
 	'passwordReset.confirm',
@@ -8567,7 +8567,7 @@ export type WorkOSOperationInputs = {
 		/** The ID of the IT contact. */
 		contact_id: string;
 	};
-	'organizations.itContactsInvite.create': {
+	'organizations.itContacts.invite': {
 		/** The ID of the organization. */
 		organization_id: string;
 		/** The ID of the IT contact. */
@@ -10860,7 +10860,7 @@ export type WorkOSOperationOutputs = {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};
-	'organizations.itContactsInvite.create': {
+	'organizations.itContacts.invite': {
 		/** WorkOS accepted the call; it answered with no body. */
 		success: true;
 	};

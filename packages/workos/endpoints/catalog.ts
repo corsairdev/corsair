@@ -395,11 +395,9 @@ export const workosEndpointsNested = {
 		itContacts: {
 			create: op('organizations.itContacts.create'),
 			delete: op('organizations.itContacts.delete'),
+			invite: op('organizations.itContacts.invite'),
 			list: op('organizations.itContacts.list'),
 			revoke: op('organizations.itContacts.revoke'),
-		},
-		itContactsInvite: {
-			create: op('organizations.itContactsInvite.create'),
 		},
 		list: op('organizations.list'),
 		replace: op('organizations.replace'),
@@ -1033,8 +1031,8 @@ export const workosEndpointSchemas = {
 	'organizations.itContacts.revoke': workosSchemaEntry(
 		'organizations.itContacts.revoke',
 	),
-	'organizations.itContactsInvite.create': workosSchemaEntry(
-		'organizations.itContactsInvite.create',
+	'organizations.itContacts.invite': workosSchemaEntry(
+		'organizations.itContacts.invite',
 	),
 	'organizations.list': workosSchemaEntry('organizations.list'),
 	'organizations.replace': workosSchemaEntry('organizations.replace'),
@@ -1687,7 +1685,7 @@ export const workosEndpointMeta = {
 		description: 'Update a data integration.',
 	},
 	'dataIntegrations.token.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Get an access token for a connected account.',
 	},
 	'directories.delete': {
@@ -2025,7 +2023,7 @@ export const workosEndpointMeta = {
 		riskLevel: 'destructive',
 		description: "Revoke an IT contact's invitation.",
 	},
-	'organizations.itContactsInvite.create': {
+	'organizations.itContacts.invite': {
 		riskLevel: 'destructive',
 		description: 'Invite an IT contact.',
 	},
@@ -2047,7 +2045,7 @@ export const workosEndpointMeta = {
 		description: 'Create a password reset token.',
 	},
 	'passwordReset.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get a password reset token.',
 	},
 	'platform.teams.create': {
@@ -2395,11 +2393,11 @@ export const workosEndpointMeta = {
 		description: 'Delete a Webhook Endpoint.',
 	},
 	'webhookEndpoints.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get a Webhook Endpoint.',
 	},
 	'webhookEndpoints.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List Webhook Endpoints.',
 	},
 	'webhookEndpoints.update': {

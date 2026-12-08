@@ -133,7 +133,7 @@ pnpm add @corsair-dev/workos
 | `dataIntegrations.organization.get` | `workos.api.dataIntegrations.organization.get` | `read` | Get an organization-owned data integration. |
 | `dataIntegrations.organization.replace` | `workos.api.dataIntegrations.organization.replace` | `write` | Update an organization-owned data integration. |
 | `dataIntegrations.replace` | `workos.api.dataIntegrations.replace` | `write` | Update a data integration. |
-| `dataIntegrations.token.create` | `workos.api.dataIntegrations.token.create` | `write` | Get an access token for a connected account. |
+| `dataIntegrations.token.create` | `workos.api.dataIntegrations.token.create` | `destructive` | Get an access token for a connected account. |
 | `directories.delete` | `workos.api.directories.delete` | `destructive` | Delete a Directory (DELETE /directories/{id}). |
 | `directories.get` | `workos.api.directories.get` | `read` | Get a Directory (GET /directories/{id}). |
 | `directories.groups.get` | `workos.api.directories.groups.get` | `read` | Get a Group for a Directory. |
@@ -210,14 +210,14 @@ pnpm add @corsair-dev/workos
 | `organizations.issuerTrusts.update` | `workos.api.organizations.issuerTrusts.update` | `write` | Update an issuer trust. |
 | `organizations.itContacts.create` | `workos.api.organizations.itContacts.create` | `destructive` | Create an IT contact. |
 | `organizations.itContacts.delete` | `workos.api.organizations.itContacts.delete` | `destructive` | Delete an IT contact. |
+| `organizations.itContacts.invite` | `workos.api.organizations.itContacts.invite` | `destructive` | Invite an IT contact. |
 | `organizations.itContacts.list` | `workos.api.organizations.itContacts.list` | `read` | List IT contacts (GET /organizations/{organization_id}/it_contacts). |
 | `organizations.itContacts.revoke` | `workos.api.organizations.itContacts.revoke` | `destructive` | Revoke an IT contact's invitation. |
-| `organizations.itContactsInvite.create` | `workos.api.organizations.itContactsInvite.create` | `destructive` | Invite an IT contact. |
 | `organizations.list` | `workos.api.organizations.list` | `read` | List Organizations (GET /organizations). |
 | `organizations.replace` | `workos.api.organizations.replace` | `write` | Update an Organization. |
 | `passwordReset.confirm` | `workos.api.passwordReset.confirm` | `destructive` | Reset the password (POST /user_management/password_reset/confirm). |
 | `passwordReset.create` | `workos.api.passwordReset.create` | `destructive` | Create a password reset token. |
-| `passwordReset.get` | `workos.api.passwordReset.get` | `read` | Get a password reset token. |
+| `passwordReset.get` | `workos.api.passwordReset.get` | `destructive` | Get a password reset token. |
 | `platform.teams.create` | `workos.api.platform.teams.create` | `destructive` | Create a team (POST /platform/teams). |
 | `platform.teams.get` | `workos.api.platform.teams.get` | `read` | Get a team (GET /platform/teams/{team_id}). |
 | `portal.generateLink.create` | `workos.api.portal.generateLink.create` | `write` | Generate a Portal Link. |
@@ -300,8 +300,8 @@ pnpm add @corsair-dev/workos
 | `waitlists.list` | `workos.api.waitlists.list` | `read` | List waitlists (GET /user_management/waitlists). |
 | `webhookEndpoints.create` | `workos.api.webhookEndpoints.create` | `write` | Create a Webhook Endpoint. |
 | `webhookEndpoints.delete` | `workos.api.webhookEndpoints.delete` | `destructive` | Delete a Webhook Endpoint. |
-| `webhookEndpoints.get` | `workos.api.webhookEndpoints.get` | `read` | Get a Webhook Endpoint. |
-| `webhookEndpoints.list` | `workos.api.webhookEndpoints.list` | `read` | List Webhook Endpoints. |
+| `webhookEndpoints.get` | `workos.api.webhookEndpoints.get` | `destructive` | Get a Webhook Endpoint. |
+| `webhookEndpoints.list` | `workos.api.webhookEndpoints.list` | `destructive` | List Webhook Endpoints. |
 | `webhookEndpoints.update` | `workos.api.webhookEndpoints.update` | `write` | Update a Webhook Endpoint. |
 | `widgets.token.create` | `workos.api.widgets.token.create` | `write` | Generate a widget token. |
 

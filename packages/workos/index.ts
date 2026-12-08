@@ -142,8 +142,10 @@ export function workos<const T extends WorkOSPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: WorkOSKeyBuilderContext, source) => {
+			const tenantOptions: WorkOSPluginOptions =
+				ctx.tenantId === undefined || ctx.tenantId === 'default' ? options : {};
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (tenantOptions.webhookSecret) return tenantOptions.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -152,14 +154,14 @@ export function workos<const T extends WorkOSPluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
+			if (tenantOptions.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveWorkOSTarget({
-					key: options.key,
-					options,
+					key: tenantOptions.key,
+					options: tenantOptions,
 					keys: ctx.keys,
 				});
-				return options.key;
+				return tenantOptions.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
@@ -167,8 +169,12 @@ export function workos<const T extends WorkOSPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('workos', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkWorkOSStoredPairing(options, ctx.keys);
-			await resolveWorkOSTarget({ key: storedKey, options, keys: ctx.keys });
+			await checkWorkOSStoredPairing(tenantOptions, ctx.keys);
+			await resolveWorkOSTarget({
+				key: storedKey,
+				options: tenantOptions,
+				keys: ctx.keys,
+			});
 			return storedKey;
 		},
 	} satisfies InternalWorkOSPlugin;

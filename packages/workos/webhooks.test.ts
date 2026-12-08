@@ -35,6 +35,13 @@ it.each(cases)('verifies and parses $event', async ({ event, hook }) => {
 	await expect(
 		hook.handler(ctx, { payload, headers, rawBody }),
 	).resolves.toEqual({ success: true, data: payload });
+	const verified = await hook.handler({} as WorkOSContext, {
+		headers: {},
+		payload: payload,
+		hubVerified: true,
+	});
+	expect(verified).toMatchObject({ success: true, data: payload });
+	expect(verified.statusCode ?? 200).toBe(200);
 	await expect(
 		hook.handler(ctx, { payload, headers, rawBody: JSON.stringify(payload) }),
 	).resolves.toMatchObject({ statusCode: 401 });
