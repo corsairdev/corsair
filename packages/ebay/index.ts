@@ -152,13 +152,17 @@ export function ebay<const T extends EbayPluginOptions>(
 					''
 				);
 			}
-			if (options.key) return options.key;
 			if (
-				ctx.authType === 'oauth_2' &&
-				ctx.meteredOperationId === 'destination.create'
+				ctx.meteredOperationId === 'destination.create' &&
+				(ctx.authType === 'oauth_2' ||
+					(options.notificationClientId && options.notificationClientSecret))
 			) {
-				return getEbayApplicationToken({ options, keys: ctx.keys });
+				return getEbayApplicationToken({
+					options,
+					keys: ctx.authType === 'oauth_2' ? ctx.keys : undefined,
+				});
 			}
+			if (options.key) return options.key;
 			if (ctx.authType === 'oauth_2')
 				return getOAuthAccessToken(ctx, {
 					plugin: 'ebay',

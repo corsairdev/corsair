@@ -1,3 +1,4 @@
+import { createHash, createPrivateKey, sign } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -5,7 +6,11 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
-import type { EbayAuthOptions, EbayStoredKeys } from './auth';
+import type {
+	EbayAuthOptions,
+	EbayRefundSigning,
+	EbayStoredKeys,
+} from './auth';
 import { resolveEbayTarget } from './auth';
 
 /**
@@ -149,6 +154,45 @@ function mediaTypeFor(options: EbayRequest): string | undefined {
 	return 'application/json';
 }
 
+function refundSignatureHeaders(
+	signing: EbayRefundSigning,
+	url: URL,
+	body: string,
+) {
+	const key = createPrivateKey(signing.privateKey);
+	const publicKeyJwe = signing.publicKeyJwe.trim();
+	if (
+		!publicKeyJwe ||
+		(key.asymmetricKeyType !== 'rsa' && key.asymmetricKeyType !== 'ed25519')
+	) {
+		throw new Error(
+			'eBay refund signing requires its Key Management RSA or Ed25519 keypair',
+		);
+	}
+	const digest = `sha-256=:${createHash('sha256').update(body).digest('base64')}:`;
+	const created = Math.floor(Date.now() / 1000);
+	const parameters = `("content-digest" "x-ebay-signature-key" "@method" "@path" "@authority");created=${created}`;
+	const base = [
+		`"content-digest": ${digest}`,
+		`"x-ebay-signature-key": ${publicKeyJwe}`,
+		'"@method": POST',
+		`"@path": ${url.pathname}`,
+		`"@authority": ${url.host}`,
+		`"@signature-params": ${parameters}`,
+	].join('\n');
+	const signed = sign(
+		key.asymmetricKeyType === 'rsa' ? 'sha256' : null,
+		Buffer.from(base),
+		key,
+	).toString('base64');
+	return {
+		'Content-Digest': digest,
+		'x-ebay-signature-key': publicKeyJwe,
+		Signature: `sig1=:${signed}:`,
+		'Signature-Input': `sig1=${parameters}`,
+	};
+}
+
 /**
  * Sends one eBay call through core's transport, which retries a 429 three
  * times (honouring Retry-After) and raises `ApiError` with the status.
@@ -178,8 +222,39 @@ export async function makeEbayRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	const signing =
+		options.method === 'POST' &&
+		options.path === '/sell/fulfillment/v1/order/{order_id}/issue_refund'
+			? ctx.options.refundSigning
+			: undefined;
+	const signedBody = signing ? JSON.stringify(options.body) : undefined;
+	const signedValues = new Set<string>();
+	const signedRequestConfig: OpenAPIConfig =
+		signing && signedBody !== undefined
+			? {
+					...config,
+					HEADERS: async () => {
+						const headers = refundSignatureHeaders(
+							signing,
+							new URL(ebayRequestUrl(base, options)),
+							signedBody,
+						);
+						for (const value of Object.values(headers)) signedValues.add(value);
+						return { ...config.HEADERS, ...headers };
+					},
+				}
+			: config;
+	const transmitted =
+		signedBody === undefined
+			? requestOptions
+			: {
+					...requestOptions,
+					body: new Blob([signedBody], { type: 'application/json' }),
+					mediaType: undefined,
+				};
+
 	try {
-		return await request<unknown>(config, requestOptions, {
+		return await request<unknown>(signedRequestConfig, transmitted, {
 			rateLimitConfig: options.singleAttempt
 				? { ...EBAY_RATE_LIMIT_CONFIG, maxRetries: 0 }
 				: EBAY_RATE_LIMIT_CONFIG,
@@ -189,6 +264,10 @@ export async function makeEbayRequest(
 			throw withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
 				...target.secrets,
+				...signedValues,
+				...(signedBody === undefined
+					? []
+					: sentStrings(requestOptions).map(({ text }) => text)),
 			]);
 		}
 		throw error;

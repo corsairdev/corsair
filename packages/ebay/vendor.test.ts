@@ -1,3 +1,4 @@
+import { createHash, generateKeyPairSync, verify } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { ebay, ebayOAuth } from './index';
@@ -138,4 +139,62 @@ it('uses the eBay OAuth URLs and sends bearer credentials to the matching sandbo
 	expect(new Headers(init?.headers).get('authorization')).toBe(
 		'Bearer mock-seller-token',
 	);
+});
+
+it('signs the exact refund body and request path for eBay', async () => {
+	const pair = generateKeyPairSync('ed25519');
+	const client = createCorsair({
+		plugins: [
+			ebay({
+				key: 'fixture-seller-access',
+				sandbox: true,
+				refundSigning: {
+					privateKey: String(
+						pair.privateKey.export({ type: 'pkcs8', format: 'pem' }),
+					),
+					publicKeyJwe: 'fixture.public.key',
+				},
+			}),
+		],
+	}).ebay.api;
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ refundId: 'refund-fixture' }));
+	await client.orders.issueRefund({
+		order_id: '12-34567-89012',
+		reasonForRefund: 'BUYER_CANCEL',
+		orderLevelRefundAmount: { value: '10.00', currency: 'USD' },
+	});
+	const [url, init] = fetch.mock.calls[0] ?? [];
+	expect(url).toBe(
+		'https://apiz.sandbox.ebay.com/sell/fulfillment/v1/order/12-34567-89012/issue_refund',
+	);
+	const headers = new Headers(init?.headers);
+	expect(init?.body).toBeInstanceOf(Blob);
+	const sentBody = await (init?.body as Blob).text();
+	expect(headers.get('content-type')).toBe('application/json');
+	const digest = `sha-256=:${createHash('sha256').update(sentBody).digest('base64')}:`;
+	expect(headers.get('content-digest')).toBe(digest);
+	const parameters =
+		headers.get('signature-input')?.slice('sig1='.length) ?? '';
+	expect(parameters).toMatch(
+		/^\("content-digest" "x-ebay-signature-key" "@method" "@path" "@authority"\);created=\d+$/,
+	);
+	const signatureBase = [
+		`"content-digest": ${digest}`,
+		'"x-ebay-signature-key": fixture.public.key',
+		'"@method": POST',
+		'"@path": /sell/fulfillment/v1/order/12-34567-89012/issue_refund',
+		'"@authority": apiz.sandbox.ebay.com',
+		`"@signature-params": ${parameters}`,
+	].join('\n');
+	const signature = headers.get('signature')?.match(/^sig1=:(.*):$/)?.[1] ?? '';
+	expect(
+		verify(
+			null,
+			Buffer.from(signatureBase),
+			pair.publicKey,
+			Buffer.from(signature, 'base64'),
+		),
+	).toBe(true);
 });

@@ -25,7 +25,16 @@ export const ebayAccountFields = [
 	'ebay_user_id',
 	'ebay_destination_id',
 ] as const;
+export type EbayRefundSigning = {
+	/** Private PEM returned by the eBay Key Management API. */
+	privateKey: string;
+	/** Public key in JWE form returned alongside the private key. */
+	publicKeyJwe: string;
+};
+
 export type EbayAuthOptions = {
+	/** Application signing keypair used for EU and UK seller refunds. */
+	refundSigning?: EbayRefundSigning;
 	sandbox?: boolean;
 	notificationEndpoint?: string;
 	webhookSecret?: string;
