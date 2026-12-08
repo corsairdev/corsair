@@ -40,6 +40,14 @@ it('verifies a JSON workflow using sorted query pairs and the original body', as
 			},
 		}),
 	).resolves.toEqual({ success: true, data: payload });
+	await expect(
+		workflowEvent.handler({} as typeof ctx, {
+			payload,
+			rawBody,
+			headers: { 'content-type': 'application/json' },
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
 });
 
 it('verifies decoded form fields and query values together', async () => {

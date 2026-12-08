@@ -86,7 +86,7 @@ export const workflowEvent: CorsairWebhook<
 	handler: async (ctx, request) => {
 		const signature = getHeader(request.headers, signatureHeader);
 		const input = signingInput(request);
-		if (!request.hubVerified) {
+		if (request.hubVerified !== true) {
 			if (
 				!ctx.key ||
 				!input ||

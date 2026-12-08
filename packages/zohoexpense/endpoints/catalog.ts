@@ -1045,7 +1045,7 @@ export const zohoexpenseEndpointMeta = {
 			'Update a trip. Include every itinerary ID you want to keep. Zoho permanently deletes omitted itineraries.',
 	},
 	'users.activate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Make an user active.',
 	},
 	'users.assignRole': {

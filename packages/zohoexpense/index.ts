@@ -175,10 +175,15 @@ export function zohoexpense<const T extends ZohoExpensePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ZohoExpenseKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (ctx.tenantId === 'default' && options.webhookSecret)
+					return options.webhookSecret;
 				return (await ctx.keys.get_webhook_signature()) ?? '';
 			}
-			if (options.key) return options.key;
+			if (
+				(ctx.tenantId === undefined || ctx.tenantId === 'default') &&
+				options.key
+			)
+				return options.key;
 			if (ctx.authType === 'managed') {
 				if (!ctx.hub)
 					throw new Error(
