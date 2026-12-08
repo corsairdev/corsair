@@ -218,7 +218,8 @@ export function isUsableFile(
 	contentType: string | null | undefined,
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
+	if ((operation.fileTypes ?? []).some((t) => t.includes('html')))
+		return bytes.length > 0 || Boolean(type);
 	if (type.includes('html')) return false;
 	// An empty file is a file when it comes back with a type the route
 	// documents; an empty body without one is a proxy or a dropped answer.
@@ -488,6 +489,9 @@ export function createZohoRecruitOperation<Id extends ZohoRecruitOperationId>(
 			}
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
+			}
+			if (result === undefined) {
+				throw new Error(`ZohoRecruit ${id} answered without a valid JSON body`);
 			}
 			if (result === undefined)
 				throw new Error(`${id} returned no JSON response`);

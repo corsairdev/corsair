@@ -19,7 +19,7 @@ export const ZOHORECRUIT_DEFAULT_TIMEOUT_MS = 60_000;
 /** Largest file the upload routes send. */
 export const ZOHORECRUIT_UPLOAD_MAX_BYTES = 20_971_520;
 
-const NO_DEK_ERROR_PATTERN = /no dek found/i;
+const NO_DEK_ERROR_PATTERN = /^No DEK found for (?:account|integration)\b/i;
 
 /**
  * Reads a stored value. `ctx.keys.get_*()` throws, rather than returning
@@ -445,15 +445,20 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.split(item.text).join(REDACTED);
+			text = text
+				.split(REDACTED)
+				.map((segment) =>
+					item.wholeWord
+						? segment.replace(
+								new RegExp(
+									`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+									'g',
+								),
+								REDACTED,
+							)
+						: segment.split(item.text).join(REDACTED),
+				)
+				.join(REDACTED);
 		}
 		return text;
 	}
@@ -465,9 +470,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		const result: Record<string, unknown> = {};
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
-			const name = PROVIDER_ERROR_KEYS.has(key)
-				? key
-				: (scrubSent(key, sent, depth + 1) as string);
+			const name =
+				PROVIDER_ERROR_KEYS.has(key) && !sent.some((item) => item.text === key)
+					? key
+					: (scrubSent(key, sent, depth + 1) as string);
 			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
 				scrubSent(inner, sent, depth + 1);
 		}

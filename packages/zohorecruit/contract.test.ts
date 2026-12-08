@@ -259,3 +259,35 @@ it('returns an exhausted 24-hour quota immediately', async () => {
 	).rejects.toMatchObject({ status: 429 });
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it('accepts comma-separated attachment category IDs', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	await expect(
+		api.attachments.upload(ctx, {
+			module_api_name: 'Candidates',
+			record_id: '486812000001224088',
+			attachments_category_id: '123,456',
+			attachmentUrl: 'https://example.test/resume.pdf',
+		}),
+	).resolves.toMatchObject({ data: [] });
+	expect(
+		new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get(
+			'attachments_category_id',
+		),
+	).toBe('123,456');
+});
+
+it('rejects a bodiless HTML attachment response', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(
+		api.attachments.download(ctx, {
+			module_api_name: 'Candidates',
+			record_id: '486812000001224088',
+			attachment_id: '486812000001224089',
+		}),
+	).rejects.toThrow(/without a file/);
+});
