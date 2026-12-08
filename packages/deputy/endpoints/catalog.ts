@@ -334,7 +334,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.address.addComment'),
 			bulkUpsert: op('resource.address.bulkUpsert'),
 			create: op('resource.address.create'),
-			createOrReplace: op('resource.address.createOrReplace'),
 			delete: op('resource.address.delete'),
 			deleteComment: op('resource.address.deleteComment'),
 			get: op('resource.address.get'),
@@ -344,7 +343,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.address.listComments'),
 			listHistory: op('resource.address.listHistory'),
 			predict: op('resource.address.predict'),
-			replace: op('resource.address.replace'),
 			search: op('resource.address.search'),
 			update: op('resource.address.update'),
 		},
@@ -400,7 +398,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.contact.addComment'),
 			bulkUpsert: op('resource.contact.bulkUpsert'),
 			create: op('resource.contact.create'),
-			createOrReplace: op('resource.contact.createOrReplace'),
 			delete: op('resource.contact.delete'),
 			deleteComment: op('resource.contact.deleteComment'),
 			get: op('resource.contact.get'),
@@ -410,7 +407,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.contact.listComments'),
 			listHistory: op('resource.contact.listHistory'),
 			predict: op('resource.contact.predict'),
-			replace: op('resource.contact.replace'),
 			search: op('resource.contact.search'),
 			update: op('resource.contact.update'),
 		},
@@ -442,7 +438,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.customField.addComment'),
 			bulkUpsert: op('resource.customField.bulkUpsert'),
 			create: op('resource.customField.create'),
-			createOrReplace: op('resource.customField.createOrReplace'),
 			delete: op('resource.customField.delete'),
 			deleteComment: op('resource.customField.deleteComment'),
 			get: op('resource.customField.get'),
@@ -452,7 +447,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.customField.listComments'),
 			listHistory: op('resource.customField.listHistory'),
 			predict: op('resource.customField.predict'),
-			replace: op('resource.customField.replace'),
 			search: op('resource.customField.search'),
 			update: op('resource.customField.update'),
 		},
@@ -460,7 +454,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.customFieldData.addComment'),
 			bulkUpsert: op('resource.customFieldData.bulkUpsert'),
 			create: op('resource.customFieldData.create'),
-			createOrReplace: op('resource.customFieldData.createOrReplace'),
 			delete: op('resource.customFieldData.delete'),
 			deleteComment: op('resource.customFieldData.deleteComment'),
 			get: op('resource.customFieldData.get'),
@@ -470,7 +463,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.customFieldData.listComments'),
 			listHistory: op('resource.customFieldData.listHistory'),
 			predict: op('resource.customFieldData.predict'),
-			replace: op('resource.customFieldData.replace'),
 			search: op('resource.customFieldData.search'),
 			update: op('resource.customFieldData.update'),
 		},
@@ -478,7 +470,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employee.addComment'),
 			bulkUpsert: op('resource.employee.bulkUpsert'),
 			create: op('resource.employee.create'),
-			createOrReplace: op('resource.employee.createOrReplace'),
 			delete: op('resource.employee.delete'),
 			deleteComment: op('resource.employee.deleteComment'),
 			get: op('resource.employee.get'),
@@ -488,7 +479,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employee.listComments'),
 			listHistory: op('resource.employee.listHistory'),
 			predict: op('resource.employee.predict'),
-			replace: op('resource.employee.replace'),
 			search: op('resource.employee.search'),
 			update: op('resource.employee.update'),
 		},
@@ -496,7 +486,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employeeAgreement.addComment'),
 			bulkUpsert: op('resource.employeeAgreement.bulkUpsert'),
 			create: op('resource.employeeAgreement.create'),
-			createOrReplace: op('resource.employeeAgreement.createOrReplace'),
 			delete: op('resource.employeeAgreement.delete'),
 			deleteComment: op('resource.employeeAgreement.deleteComment'),
 			get: op('resource.employeeAgreement.get'),
@@ -506,7 +495,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employeeAgreement.listComments'),
 			listHistory: op('resource.employeeAgreement.listHistory'),
 			predict: op('resource.employeeAgreement.predict'),
-			replace: op('resource.employeeAgreement.replace'),
 			search: op('resource.employeeAgreement.search'),
 			update: op('resource.employeeAgreement.update'),
 		},
@@ -538,7 +526,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employeeAppraisal.addComment'),
 			bulkUpsert: op('resource.employeeAppraisal.bulkUpsert'),
 			create: op('resource.employeeAppraisal.create'),
-			createOrReplace: op('resource.employeeAppraisal.createOrReplace'),
 			delete: op('resource.employeeAppraisal.delete'),
 			deleteComment: op('resource.employeeAppraisal.deleteComment'),
 			get: op('resource.employeeAppraisal.get'),
@@ -548,7 +535,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employeeAppraisal.listComments'),
 			listHistory: op('resource.employeeAppraisal.listHistory'),
 			predict: op('resource.employeeAppraisal.predict'),
-			replace: op('resource.employeeAppraisal.replace'),
 			search: op('resource.employeeAppraisal.search'),
 			update: op('resource.employeeAppraisal.update'),
 		},
@@ -556,7 +542,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employeeAvailability.addComment'),
 			bulkUpsert: op('resource.employeeAvailability.bulkUpsert'),
 			create: op('resource.employeeAvailability.create'),
-			createOrReplace: op('resource.employeeAvailability.createOrReplace'),
 			delete: op('resource.employeeAvailability.delete'),
 			deleteComment: op('resource.employeeAvailability.deleteComment'),
 			get: op('resource.employeeAvailability.get'),
@@ -566,7 +551,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employeeAvailability.listComments'),
 			listHistory: op('resource.employeeAvailability.listHistory'),
 			predict: op('resource.employeeAvailability.predict'),
-			replace: op('resource.employeeAvailability.replace'),
 			search: op('resource.employeeAvailability.search'),
 			update: op('resource.employeeAvailability.update'),
 		},
@@ -574,7 +558,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employeeContractedHours.addComment'),
 			bulkUpsert: op('resource.employeeContractedHours.bulkUpsert'),
 			create: op('resource.employeeContractedHours.create'),
-			createOrReplace: op('resource.employeeContractedHours.createOrReplace'),
 			delete: op('resource.employeeContractedHours.delete'),
 			deleteComment: op('resource.employeeContractedHours.deleteComment'),
 			get: op('resource.employeeContractedHours.get'),
@@ -584,7 +567,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employeeContractedHours.listComments'),
 			listHistory: op('resource.employeeContractedHours.listHistory'),
 			predict: op('resource.employeeContractedHours.predict'),
-			replace: op('resource.employeeContractedHours.replace'),
 			search: op('resource.employeeContractedHours.search'),
 			update: op('resource.employeeContractedHours.update'),
 		},
@@ -592,9 +574,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employeeContractedHoursShift.addComment'),
 			bulkUpsert: op('resource.employeeContractedHoursShift.bulkUpsert'),
 			create: op('resource.employeeContractedHoursShift.create'),
-			createOrReplace: op(
-				'resource.employeeContractedHoursShift.createOrReplace',
-			),
 			delete: op('resource.employeeContractedHoursShift.delete'),
 			deleteComment: op('resource.employeeContractedHoursShift.deleteComment'),
 			get: op('resource.employeeContractedHoursShift.get'),
@@ -604,7 +583,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employeeContractedHoursShift.listComments'),
 			listHistory: op('resource.employeeContractedHoursShift.listHistory'),
 			predict: op('resource.employeeContractedHoursShift.predict'),
-			replace: op('resource.employeeContractedHoursShift.replace'),
 			search: op('resource.employeeContractedHoursShift.search'),
 			update: op('resource.employeeContractedHoursShift.update'),
 		},
@@ -636,7 +614,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employeePaycycleReturn.addComment'),
 			bulkUpsert: op('resource.employeePaycycleReturn.bulkUpsert'),
 			create: op('resource.employeePaycycleReturn.create'),
-			createOrReplace: op('resource.employeePaycycleReturn.createOrReplace'),
 			delete: op('resource.employeePaycycleReturn.delete'),
 			deleteComment: op('resource.employeePaycycleReturn.deleteComment'),
 			get: op('resource.employeePaycycleReturn.get'),
@@ -646,7 +623,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employeePaycycleReturn.listComments'),
 			listHistory: op('resource.employeePaycycleReturn.listHistory'),
 			predict: op('resource.employeePaycycleReturn.predict'),
-			replace: op('resource.employeePaycycleReturn.replace'),
 			search: op('resource.employeePaycycleReturn.search'),
 			update: op('resource.employeePaycycleReturn.update'),
 		},
@@ -666,9 +642,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employeeSalaryOpunitCosting.addComment'),
 			bulkUpsert: op('resource.employeeSalaryOpunitCosting.bulkUpsert'),
 			create: op('resource.employeeSalaryOpunitCosting.create'),
-			createOrReplace: op(
-				'resource.employeeSalaryOpunitCosting.createOrReplace',
-			),
 			delete: op('resource.employeeSalaryOpunitCosting.delete'),
 			deleteComment: op('resource.employeeSalaryOpunitCosting.deleteComment'),
 			get: op('resource.employeeSalaryOpunitCosting.get'),
@@ -678,7 +651,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employeeSalaryOpunitCosting.listComments'),
 			listHistory: op('resource.employeeSalaryOpunitCosting.listHistory'),
 			predict: op('resource.employeeSalaryOpunitCosting.predict'),
-			replace: op('resource.employeeSalaryOpunitCosting.replace'),
 			search: op('resource.employeeSalaryOpunitCosting.search'),
 			update: op('resource.employeeSalaryOpunitCosting.update'),
 		},
@@ -686,7 +658,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employeeWorkplace.addComment'),
 			bulkUpsert: op('resource.employeeWorkplace.bulkUpsert'),
 			create: op('resource.employeeWorkplace.create'),
-			createOrReplace: op('resource.employeeWorkplace.createOrReplace'),
 			delete: op('resource.employeeWorkplace.delete'),
 			deleteComment: op('resource.employeeWorkplace.deleteComment'),
 			get: op('resource.employeeWorkplace.get'),
@@ -696,7 +667,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employeeWorkplace.listComments'),
 			listHistory: op('resource.employeeWorkplace.listHistory'),
 			predict: op('resource.employeeWorkplace.predict'),
-			replace: op('resource.employeeWorkplace.replace'),
 			search: op('resource.employeeWorkplace.search'),
 			update: op('resource.employeeWorkplace.update'),
 		},
@@ -716,7 +686,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employmentContract.addComment'),
 			bulkUpsert: op('resource.employmentContract.bulkUpsert'),
 			create: op('resource.employmentContract.create'),
-			createOrReplace: op('resource.employmentContract.createOrReplace'),
 			delete: op('resource.employmentContract.delete'),
 			deleteComment: op('resource.employmentContract.deleteComment'),
 			get: op('resource.employmentContract.get'),
@@ -726,7 +695,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employmentContract.listComments'),
 			listHistory: op('resource.employmentContract.listHistory'),
 			predict: op('resource.employmentContract.predict'),
-			replace: op('resource.employmentContract.replace'),
 			search: op('resource.employmentContract.search'),
 			update: op('resource.employmentContract.update'),
 		},
@@ -746,9 +714,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.employmentContractLeaveRules.addComment'),
 			bulkUpsert: op('resource.employmentContractLeaveRules.bulkUpsert'),
 			create: op('resource.employmentContractLeaveRules.create'),
-			createOrReplace: op(
-				'resource.employmentContractLeaveRules.createOrReplace',
-			),
 			delete: op('resource.employmentContractLeaveRules.delete'),
 			deleteComment: op('resource.employmentContractLeaveRules.deleteComment'),
 			get: op('resource.employmentContractLeaveRules.get'),
@@ -758,7 +723,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.employmentContractLeaveRules.listComments'),
 			listHistory: op('resource.employmentContractLeaveRules.listHistory'),
 			predict: op('resource.employmentContractLeaveRules.predict'),
-			replace: op('resource.employmentContractLeaveRules.replace'),
 			search: op('resource.employmentContractLeaveRules.search'),
 			update: op('resource.employmentContractLeaveRules.update'),
 		},
@@ -766,7 +730,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.event.addComment'),
 			bulkUpsert: op('resource.event.bulkUpsert'),
 			create: op('resource.event.create'),
-			createOrReplace: op('resource.event.createOrReplace'),
 			delete: op('resource.event.delete'),
 			deleteComment: op('resource.event.deleteComment'),
 			get: op('resource.event.get'),
@@ -776,7 +739,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.event.listComments'),
 			listHistory: op('resource.event.listHistory'),
 			predict: op('resource.event.predict'),
-			replace: op('resource.event.replace'),
 			search: op('resource.event.search'),
 			update: op('resource.event.update'),
 		},
@@ -796,7 +758,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.journal.addComment'),
 			bulkUpsert: op('resource.journal.bulkUpsert'),
 			create: op('resource.journal.create'),
-			createOrReplace: op('resource.journal.createOrReplace'),
 			delete: op('resource.journal.delete'),
 			deleteComment: op('resource.journal.deleteComment'),
 			get: op('resource.journal.get'),
@@ -806,7 +767,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.journal.listComments'),
 			listHistory: op('resource.journal.listHistory'),
 			predict: op('resource.journal.predict'),
-			replace: op('resource.journal.replace'),
 			search: op('resource.journal.search'),
 			update: op('resource.journal.update'),
 		},
@@ -826,7 +786,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.leave.addComment'),
 			bulkUpsert: op('resource.leave.bulkUpsert'),
 			create: op('resource.leave.create'),
-			createOrReplace: op('resource.leave.createOrReplace'),
 			delete: op('resource.leave.delete'),
 			deleteComment: op('resource.leave.deleteComment'),
 			get: op('resource.leave.get'),
@@ -836,7 +795,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.leave.listComments'),
 			listHistory: op('resource.leave.listHistory'),
 			predict: op('resource.leave.predict'),
-			replace: op('resource.leave.replace'),
 			search: op('resource.leave.search'),
 			update: op('resource.leave.update'),
 		},
@@ -844,7 +802,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.leaveAccrual.addComment'),
 			bulkUpsert: op('resource.leaveAccrual.bulkUpsert'),
 			create: op('resource.leaveAccrual.create'),
-			createOrReplace: op('resource.leaveAccrual.createOrReplace'),
 			delete: op('resource.leaveAccrual.delete'),
 			deleteComment: op('resource.leaveAccrual.deleteComment'),
 			get: op('resource.leaveAccrual.get'),
@@ -854,7 +811,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.leaveAccrual.listComments'),
 			listHistory: op('resource.leaveAccrual.listHistory'),
 			predict: op('resource.leaveAccrual.predict'),
-			replace: op('resource.leaveAccrual.replace'),
 			search: op('resource.leaveAccrual.search'),
 			update: op('resource.leaveAccrual.update'),
 		},
@@ -862,7 +818,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.leavePayLine.addComment'),
 			bulkUpsert: op('resource.leavePayLine.bulkUpsert'),
 			create: op('resource.leavePayLine.create'),
-			createOrReplace: op('resource.leavePayLine.createOrReplace'),
 			delete: op('resource.leavePayLine.delete'),
 			deleteComment: op('resource.leavePayLine.deleteComment'),
 			get: op('resource.leavePayLine.get'),
@@ -872,7 +827,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.leavePayLine.listComments'),
 			listHistory: op('resource.leavePayLine.listHistory'),
 			predict: op('resource.leavePayLine.predict'),
-			replace: op('resource.leavePayLine.replace'),
 			search: op('resource.leavePayLine.search'),
 			update: op('resource.leavePayLine.update'),
 		},
@@ -880,7 +834,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.leaveRules.addComment'),
 			bulkUpsert: op('resource.leaveRules.bulkUpsert'),
 			create: op('resource.leaveRules.create'),
-			createOrReplace: op('resource.leaveRules.createOrReplace'),
 			delete: op('resource.leaveRules.delete'),
 			deleteComment: op('resource.leaveRules.deleteComment'),
 			get: op('resource.leaveRules.get'),
@@ -890,7 +843,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.leaveRules.listComments'),
 			listHistory: op('resource.leaveRules.listHistory'),
 			predict: op('resource.leaveRules.predict'),
-			replace: op('resource.leaveRules.replace'),
 			search: op('resource.leaveRules.search'),
 			update: op('resource.leaveRules.update'),
 		},
@@ -910,7 +862,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.operationalUnit.addComment'),
 			bulkUpsert: op('resource.operationalUnit.bulkUpsert'),
 			create: op('resource.operationalUnit.create'),
-			createOrReplace: op('resource.operationalUnit.createOrReplace'),
 			delete: op('resource.operationalUnit.delete'),
 			deleteComment: op('resource.operationalUnit.deleteComment'),
 			get: op('resource.operationalUnit.get'),
@@ -920,7 +871,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.operationalUnit.listComments'),
 			listHistory: op('resource.operationalUnit.listHistory'),
 			predict: op('resource.operationalUnit.predict'),
-			replace: op('resource.operationalUnit.replace'),
 			search: op('resource.operationalUnit.search'),
 			update: op('resource.operationalUnit.update'),
 		},
@@ -940,7 +890,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.payRules.addComment'),
 			bulkUpsert: op('resource.payRules.bulkUpsert'),
 			create: op('resource.payRules.create'),
-			createOrReplace: op('resource.payRules.createOrReplace'),
 			delete: op('resource.payRules.delete'),
 			deleteComment: op('resource.payRules.deleteComment'),
 			get: op('resource.payRules.get'),
@@ -950,7 +899,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.payRules.listComments'),
 			listHistory: op('resource.payRules.listHistory'),
 			predict: op('resource.payRules.predict'),
-			replace: op('resource.payRules.replace'),
 			search: op('resource.payRules.search'),
 			update: op('resource.payRules.update'),
 		},
@@ -958,7 +906,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.publicHoliday.addComment'),
 			bulkUpsert: op('resource.publicHoliday.bulkUpsert'),
 			create: op('resource.publicHoliday.create'),
-			createOrReplace: op('resource.publicHoliday.createOrReplace'),
 			delete: op('resource.publicHoliday.delete'),
 			deleteComment: op('resource.publicHoliday.deleteComment'),
 			get: op('resource.publicHoliday.get'),
@@ -968,7 +915,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.publicHoliday.listComments'),
 			listHistory: op('resource.publicHoliday.listHistory'),
 			predict: op('resource.publicHoliday.predict'),
-			replace: op('resource.publicHoliday.replace'),
 			search: op('resource.publicHoliday.search'),
 			update: op('resource.publicHoliday.update'),
 		},
@@ -976,7 +922,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.roster.addComment'),
 			bulkUpsert: op('resource.roster.bulkUpsert'),
 			create: op('resource.roster.create'),
-			createOrReplace: op('resource.roster.createOrReplace'),
 			delete: op('resource.roster.delete'),
 			deleteComment: op('resource.roster.deleteComment'),
 			get: op('resource.roster.get'),
@@ -986,7 +931,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.roster.listComments'),
 			listHistory: op('resource.roster.listHistory'),
 			predict: op('resource.roster.predict'),
-			replace: op('resource.roster.replace'),
 			search: op('resource.roster.search'),
 			update: op('resource.roster.update'),
 		},
@@ -1018,7 +962,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.rosterTemplate.addComment'),
 			bulkUpsert: op('resource.rosterTemplate.bulkUpsert'),
 			create: op('resource.rosterTemplate.create'),
-			createOrReplace: op('resource.rosterTemplate.createOrReplace'),
 			delete: op('resource.rosterTemplate.delete'),
 			deleteComment: op('resource.rosterTemplate.deleteComment'),
 			get: op('resource.rosterTemplate.get'),
@@ -1028,7 +971,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.rosterTemplate.listComments'),
 			listHistory: op('resource.rosterTemplate.listHistory'),
 			predict: op('resource.rosterTemplate.predict'),
-			replace: op('resource.rosterTemplate.replace'),
 			search: op('resource.rosterTemplate.search'),
 			update: op('resource.rosterTemplate.update'),
 		},
@@ -1036,7 +978,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.salesData.addComment'),
 			bulkUpsert: op('resource.salesData.bulkUpsert'),
 			create: op('resource.salesData.create'),
-			createOrReplace: op('resource.salesData.createOrReplace'),
 			delete: op('resource.salesData.delete'),
 			deleteComment: op('resource.salesData.deleteComment'),
 			get: op('resource.salesData.get'),
@@ -1046,7 +987,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.salesData.listComments'),
 			listHistory: op('resource.salesData.listHistory'),
 			predict: op('resource.salesData.predict'),
-			replace: op('resource.salesData.replace'),
 			search: op('resource.salesData.search'),
 			update: op('resource.salesData.update'),
 		},
@@ -1054,7 +994,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.schedule.addComment'),
 			bulkUpsert: op('resource.schedule.bulkUpsert'),
 			create: op('resource.schedule.create'),
-			createOrReplace: op('resource.schedule.createOrReplace'),
 			delete: op('resource.schedule.delete'),
 			deleteComment: op('resource.schedule.deleteComment'),
 			get: op('resource.schedule.get'),
@@ -1064,7 +1003,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.schedule.listComments'),
 			listHistory: op('resource.schedule.listHistory'),
 			predict: op('resource.schedule.predict'),
-			replace: op('resource.schedule.replace'),
 			search: op('resource.schedule.search'),
 			update: op('resource.schedule.update'),
 		},
@@ -1084,7 +1022,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.shiftTemplate.addComment'),
 			bulkUpsert: op('resource.shiftTemplate.bulkUpsert'),
 			create: op('resource.shiftTemplate.create'),
-			createOrReplace: op('resource.shiftTemplate.createOrReplace'),
 			delete: op('resource.shiftTemplate.delete'),
 			deleteComment: op('resource.shiftTemplate.deleteComment'),
 			get: op('resource.shiftTemplate.get'),
@@ -1094,7 +1031,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.shiftTemplate.listComments'),
 			listHistory: op('resource.shiftTemplate.listHistory'),
 			predict: op('resource.shiftTemplate.predict'),
-			replace: op('resource.shiftTemplate.replace'),
 			search: op('resource.shiftTemplate.search'),
 			update: op('resource.shiftTemplate.update'),
 		},
@@ -1126,7 +1062,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.stressProfile.addComment'),
 			bulkUpsert: op('resource.stressProfile.bulkUpsert'),
 			create: op('resource.stressProfile.create'),
-			createOrReplace: op('resource.stressProfile.createOrReplace'),
 			delete: op('resource.stressProfile.delete'),
 			deleteComment: op('resource.stressProfile.deleteComment'),
 			get: op('resource.stressProfile.get'),
@@ -1136,7 +1071,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.stressProfile.listComments'),
 			listHistory: op('resource.stressProfile.listHistory'),
 			predict: op('resource.stressProfile.predict'),
-			replace: op('resource.stressProfile.replace'),
 			search: op('resource.stressProfile.search'),
 			update: op('resource.stressProfile.update'),
 		},
@@ -1168,7 +1102,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.task.addComment'),
 			bulkUpsert: op('resource.task.bulkUpsert'),
 			create: op('resource.task.create'),
-			createOrReplace: op('resource.task.createOrReplace'),
 			delete: op('resource.task.delete'),
 			deleteComment: op('resource.task.deleteComment'),
 			get: op('resource.task.get'),
@@ -1178,7 +1111,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.task.listComments'),
 			listHistory: op('resource.task.listHistory'),
 			predict: op('resource.task.predict'),
-			replace: op('resource.task.replace'),
 			search: op('resource.task.search'),
 			update: op('resource.task.update'),
 		},
@@ -1186,7 +1118,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.taskGroup.addComment'),
 			bulkUpsert: op('resource.taskGroup.bulkUpsert'),
 			create: op('resource.taskGroup.create'),
-			createOrReplace: op('resource.taskGroup.createOrReplace'),
 			delete: op('resource.taskGroup.delete'),
 			deleteComment: op('resource.taskGroup.deleteComment'),
 			get: op('resource.taskGroup.get'),
@@ -1196,7 +1127,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.taskGroup.listComments'),
 			listHistory: op('resource.taskGroup.listHistory'),
 			predict: op('resource.taskGroup.predict'),
-			replace: op('resource.taskGroup.replace'),
 			search: op('resource.taskGroup.search'),
 			update: op('resource.taskGroup.update'),
 		},
@@ -1204,7 +1134,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.taskGroupSetup.addComment'),
 			bulkUpsert: op('resource.taskGroupSetup.bulkUpsert'),
 			create: op('resource.taskGroupSetup.create'),
-			createOrReplace: op('resource.taskGroupSetup.createOrReplace'),
 			delete: op('resource.taskGroupSetup.delete'),
 			deleteComment: op('resource.taskGroupSetup.deleteComment'),
 			get: op('resource.taskGroupSetup.get'),
@@ -1214,7 +1143,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.taskGroupSetup.listComments'),
 			listHistory: op('resource.taskGroupSetup.listHistory'),
 			predict: op('resource.taskGroupSetup.predict'),
-			replace: op('resource.taskGroupSetup.replace'),
 			search: op('resource.taskGroupSetup.search'),
 			update: op('resource.taskGroupSetup.update'),
 		},
@@ -1234,7 +1162,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.taskSetup.addComment'),
 			bulkUpsert: op('resource.taskSetup.bulkUpsert'),
 			create: op('resource.taskSetup.create'),
-			createOrReplace: op('resource.taskSetup.createOrReplace'),
 			delete: op('resource.taskSetup.delete'),
 			deleteComment: op('resource.taskSetup.deleteComment'),
 			get: op('resource.taskSetup.get'),
@@ -1244,7 +1171,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.taskSetup.listComments'),
 			listHistory: op('resource.taskSetup.listHistory'),
 			predict: op('resource.taskSetup.predict'),
-			replace: op('resource.taskSetup.replace'),
 			search: op('resource.taskSetup.search'),
 			update: op('resource.taskSetup.update'),
 		},
@@ -1252,7 +1178,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.team.addComment'),
 			bulkUpsert: op('resource.team.bulkUpsert'),
 			create: op('resource.team.create'),
-			createOrReplace: op('resource.team.createOrReplace'),
 			delete: op('resource.team.delete'),
 			deleteComment: op('resource.team.deleteComment'),
 			get: op('resource.team.get'),
@@ -1262,7 +1187,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.team.listComments'),
 			listHistory: op('resource.team.listHistory'),
 			predict: op('resource.team.predict'),
-			replace: op('resource.team.replace'),
 			search: op('resource.team.search'),
 			update: op('resource.team.update'),
 		},
@@ -1270,7 +1194,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.timesheet.addComment'),
 			bulkUpsert: op('resource.timesheet.bulkUpsert'),
 			create: op('resource.timesheet.create'),
-			createOrReplace: op('resource.timesheet.createOrReplace'),
 			delete: op('resource.timesheet.delete'),
 			deleteComment: op('resource.timesheet.deleteComment'),
 			get: op('resource.timesheet.get'),
@@ -1280,7 +1203,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.timesheet.listComments'),
 			listHistory: op('resource.timesheet.listHistory'),
 			predict: op('resource.timesheet.predict'),
-			replace: op('resource.timesheet.replace'),
 			search: op('resource.timesheet.search'),
 			update: op('resource.timesheet.update'),
 		},
@@ -1300,7 +1222,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.timesheetPayForecast.addComment'),
 			bulkUpsert: op('resource.timesheetPayForecast.bulkUpsert'),
 			create: op('resource.timesheetPayForecast.create'),
-			createOrReplace: op('resource.timesheetPayForecast.createOrReplace'),
 			delete: op('resource.timesheetPayForecast.delete'),
 			deleteComment: op('resource.timesheetPayForecast.deleteComment'),
 			get: op('resource.timesheetPayForecast.get'),
@@ -1310,7 +1231,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.timesheetPayForecast.listComments'),
 			listHistory: op('resource.timesheetPayForecast.listHistory'),
 			predict: op('resource.timesheetPayForecast.predict'),
-			replace: op('resource.timesheetPayForecast.replace'),
 			search: op('resource.timesheetPayForecast.search'),
 			update: op('resource.timesheetPayForecast.update'),
 		},
@@ -1318,7 +1238,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.timesheetPayReturn.addComment'),
 			bulkUpsert: op('resource.timesheetPayReturn.bulkUpsert'),
 			create: op('resource.timesheetPayReturn.create'),
-			createOrReplace: op('resource.timesheetPayReturn.createOrReplace'),
 			delete: op('resource.timesheetPayReturn.delete'),
 			deleteComment: op('resource.timesheetPayReturn.deleteComment'),
 			get: op('resource.timesheetPayReturn.get'),
@@ -1328,7 +1247,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.timesheetPayReturn.listComments'),
 			listHistory: op('resource.timesheetPayReturn.listHistory'),
 			predict: op('resource.timesheetPayReturn.predict'),
-			replace: op('resource.timesheetPayReturn.replace'),
 			search: op('resource.timesheetPayReturn.search'),
 			update: op('resource.timesheetPayReturn.update'),
 		},
@@ -1348,7 +1266,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.trainingModule.addComment'),
 			bulkUpsert: op('resource.trainingModule.bulkUpsert'),
 			create: op('resource.trainingModule.create'),
-			createOrReplace: op('resource.trainingModule.createOrReplace'),
 			delete: op('resource.trainingModule.delete'),
 			deleteComment: op('resource.trainingModule.deleteComment'),
 			get: op('resource.trainingModule.get'),
@@ -1358,7 +1275,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.trainingModule.listComments'),
 			listHistory: op('resource.trainingModule.listHistory'),
 			predict: op('resource.trainingModule.predict'),
-			replace: op('resource.trainingModule.replace'),
 			search: op('resource.trainingModule.search'),
 			update: op('resource.trainingModule.update'),
 		},
@@ -1366,7 +1282,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.trainingRecord.addComment'),
 			bulkUpsert: op('resource.trainingRecord.bulkUpsert'),
 			create: op('resource.trainingRecord.create'),
-			createOrReplace: op('resource.trainingRecord.createOrReplace'),
 			delete: op('resource.trainingRecord.delete'),
 			deleteComment: op('resource.trainingRecord.deleteComment'),
 			get: op('resource.trainingRecord.get'),
@@ -1376,7 +1291,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.trainingRecord.listComments'),
 			listHistory: op('resource.trainingRecord.listHistory'),
 			predict: op('resource.trainingRecord.predict'),
-			replace: op('resource.trainingRecord.replace'),
 			search: op('resource.trainingRecord.search'),
 			update: op('resource.trainingRecord.update'),
 		},
@@ -1384,7 +1298,6 @@ export const deputyEndpointsNested = {
 			addComment: op('resource.webhook.addComment'),
 			bulkUpsert: op('resource.webhook.bulkUpsert'),
 			create: op('resource.webhook.create'),
-			createOrReplace: op('resource.webhook.createOrReplace'),
 			delete: op('resource.webhook.delete'),
 			deleteComment: op('resource.webhook.deleteComment'),
 			get: op('resource.webhook.get'),
@@ -1394,7 +1307,6 @@ export const deputyEndpointsNested = {
 			listComments: op('resource.webhook.listComments'),
 			listHistory: op('resource.webhook.listHistory'),
 			predict: op('resource.webhook.predict'),
-			replace: op('resource.webhook.replace'),
 			search: op('resource.webhook.search'),
 			update: op('resource.webhook.update'),
 		},
@@ -1944,9 +1856,6 @@ export const deputyEndpointSchemas = {
 		'resource.address.bulkUpsert',
 	),
 	'resource.address.create': deputySchemaEntry('resource.address.create'),
-	'resource.address.createOrReplace': deputySchemaEntry(
-		'resource.address.createOrReplace',
-	),
 	'resource.address.delete': deputySchemaEntry('resource.address.delete'),
 	'resource.address.deleteComment': deputySchemaEntry(
 		'resource.address.deleteComment',
@@ -1964,7 +1873,6 @@ export const deputyEndpointSchemas = {
 		'resource.address.listHistory',
 	),
 	'resource.address.predict': deputySchemaEntry('resource.address.predict'),
-	'resource.address.replace': deputySchemaEntry('resource.address.replace'),
 	'resource.address.search': deputySchemaEntry('resource.address.search'),
 	'resource.address.update': deputySchemaEntry('resource.address.update'),
 	'resource.category.addComment': deputySchemaEntry(
@@ -2062,9 +1970,6 @@ export const deputyEndpointSchemas = {
 		'resource.contact.bulkUpsert',
 	),
 	'resource.contact.create': deputySchemaEntry('resource.contact.create'),
-	'resource.contact.createOrReplace': deputySchemaEntry(
-		'resource.contact.createOrReplace',
-	),
 	'resource.contact.delete': deputySchemaEntry('resource.contact.delete'),
 	'resource.contact.deleteComment': deputySchemaEntry(
 		'resource.contact.deleteComment',
@@ -2082,7 +1987,6 @@ export const deputyEndpointSchemas = {
 		'resource.contact.listHistory',
 	),
 	'resource.contact.predict': deputySchemaEntry('resource.contact.predict'),
-	'resource.contact.replace': deputySchemaEntry('resource.contact.replace'),
 	'resource.contact.search': deputySchemaEntry('resource.contact.search'),
 	'resource.contact.update': deputySchemaEntry('resource.contact.update'),
 	'resource.country.addComment': deputySchemaEntry(
@@ -2142,9 +2046,6 @@ export const deputyEndpointSchemas = {
 	'resource.customField.create': deputySchemaEntry(
 		'resource.customField.create',
 	),
-	'resource.customField.createOrReplace': deputySchemaEntry(
-		'resource.customField.createOrReplace',
-	),
 	'resource.customField.delete': deputySchemaEntry(
 		'resource.customField.delete',
 	),
@@ -2168,9 +2069,6 @@ export const deputyEndpointSchemas = {
 	'resource.customField.predict': deputySchemaEntry(
 		'resource.customField.predict',
 	),
-	'resource.customField.replace': deputySchemaEntry(
-		'resource.customField.replace',
-	),
 	'resource.customField.search': deputySchemaEntry(
 		'resource.customField.search',
 	),
@@ -2185,9 +2083,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.customFieldData.create': deputySchemaEntry(
 		'resource.customFieldData.create',
-	),
-	'resource.customFieldData.createOrReplace': deputySchemaEntry(
-		'resource.customFieldData.createOrReplace',
 	),
 	'resource.customFieldData.delete': deputySchemaEntry(
 		'resource.customFieldData.delete',
@@ -2216,9 +2111,6 @@ export const deputyEndpointSchemas = {
 	'resource.customFieldData.predict': deputySchemaEntry(
 		'resource.customFieldData.predict',
 	),
-	'resource.customFieldData.replace': deputySchemaEntry(
-		'resource.customFieldData.replace',
-	),
 	'resource.customFieldData.search': deputySchemaEntry(
 		'resource.customFieldData.search',
 	),
@@ -2232,9 +2124,6 @@ export const deputyEndpointSchemas = {
 		'resource.employee.bulkUpsert',
 	),
 	'resource.employee.create': deputySchemaEntry('resource.employee.create'),
-	'resource.employee.createOrReplace': deputySchemaEntry(
-		'resource.employee.createOrReplace',
-	),
 	'resource.employee.delete': deputySchemaEntry('resource.employee.delete'),
 	'resource.employee.deleteComment': deputySchemaEntry(
 		'resource.employee.deleteComment',
@@ -2252,7 +2141,6 @@ export const deputyEndpointSchemas = {
 		'resource.employee.listHistory',
 	),
 	'resource.employee.predict': deputySchemaEntry('resource.employee.predict'),
-	'resource.employee.replace': deputySchemaEntry('resource.employee.replace'),
 	'resource.employee.search': deputySchemaEntry('resource.employee.search'),
 	'resource.employee.update': deputySchemaEntry('resource.employee.update'),
 	'resource.employeeAgreement.addComment': deputySchemaEntry(
@@ -2263,9 +2151,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employeeAgreement.create': deputySchemaEntry(
 		'resource.employeeAgreement.create',
-	),
-	'resource.employeeAgreement.createOrReplace': deputySchemaEntry(
-		'resource.employeeAgreement.createOrReplace',
 	),
 	'resource.employeeAgreement.delete': deputySchemaEntry(
 		'resource.employeeAgreement.delete',
@@ -2293,9 +2178,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employeeAgreement.predict': deputySchemaEntry(
 		'resource.employeeAgreement.predict',
-	),
-	'resource.employeeAgreement.replace': deputySchemaEntry(
-		'resource.employeeAgreement.replace',
 	),
 	'resource.employeeAgreement.search': deputySchemaEntry(
 		'resource.employeeAgreement.search',
@@ -2372,9 +2254,6 @@ export const deputyEndpointSchemas = {
 	'resource.employeeAppraisal.create': deputySchemaEntry(
 		'resource.employeeAppraisal.create',
 	),
-	'resource.employeeAppraisal.createOrReplace': deputySchemaEntry(
-		'resource.employeeAppraisal.createOrReplace',
-	),
 	'resource.employeeAppraisal.delete': deputySchemaEntry(
 		'resource.employeeAppraisal.delete',
 	),
@@ -2402,9 +2281,6 @@ export const deputyEndpointSchemas = {
 	'resource.employeeAppraisal.predict': deputySchemaEntry(
 		'resource.employeeAppraisal.predict',
 	),
-	'resource.employeeAppraisal.replace': deputySchemaEntry(
-		'resource.employeeAppraisal.replace',
-	),
 	'resource.employeeAppraisal.search': deputySchemaEntry(
 		'resource.employeeAppraisal.search',
 	),
@@ -2419,9 +2295,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employeeAvailability.create': deputySchemaEntry(
 		'resource.employeeAvailability.create',
-	),
-	'resource.employeeAvailability.createOrReplace': deputySchemaEntry(
-		'resource.employeeAvailability.createOrReplace',
 	),
 	'resource.employeeAvailability.delete': deputySchemaEntry(
 		'resource.employeeAvailability.delete',
@@ -2450,9 +2323,6 @@ export const deputyEndpointSchemas = {
 	'resource.employeeAvailability.predict': deputySchemaEntry(
 		'resource.employeeAvailability.predict',
 	),
-	'resource.employeeAvailability.replace': deputySchemaEntry(
-		'resource.employeeAvailability.replace',
-	),
 	'resource.employeeAvailability.search': deputySchemaEntry(
 		'resource.employeeAvailability.search',
 	),
@@ -2467,9 +2337,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employeeContractedHours.create': deputySchemaEntry(
 		'resource.employeeContractedHours.create',
-	),
-	'resource.employeeContractedHours.createOrReplace': deputySchemaEntry(
-		'resource.employeeContractedHours.createOrReplace',
 	),
 	'resource.employeeContractedHours.delete': deputySchemaEntry(
 		'resource.employeeContractedHours.delete',
@@ -2498,9 +2365,6 @@ export const deputyEndpointSchemas = {
 	'resource.employeeContractedHours.predict': deputySchemaEntry(
 		'resource.employeeContractedHours.predict',
 	),
-	'resource.employeeContractedHours.replace': deputySchemaEntry(
-		'resource.employeeContractedHours.replace',
-	),
 	'resource.employeeContractedHours.search': deputySchemaEntry(
 		'resource.employeeContractedHours.search',
 	),
@@ -2515,9 +2379,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employeeContractedHoursShift.create': deputySchemaEntry(
 		'resource.employeeContractedHoursShift.create',
-	),
-	'resource.employeeContractedHoursShift.createOrReplace': deputySchemaEntry(
-		'resource.employeeContractedHoursShift.createOrReplace',
 	),
 	'resource.employeeContractedHoursShift.delete': deputySchemaEntry(
 		'resource.employeeContractedHoursShift.delete',
@@ -2545,9 +2406,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employeeContractedHoursShift.predict': deputySchemaEntry(
 		'resource.employeeContractedHoursShift.predict',
-	),
-	'resource.employeeContractedHoursShift.replace': deputySchemaEntry(
-		'resource.employeeContractedHoursShift.replace',
 	),
 	'resource.employeeContractedHoursShift.search': deputySchemaEntry(
 		'resource.employeeContractedHoursShift.search',
@@ -2624,9 +2482,6 @@ export const deputyEndpointSchemas = {
 	'resource.employeePaycycleReturn.create': deputySchemaEntry(
 		'resource.employeePaycycleReturn.create',
 	),
-	'resource.employeePaycycleReturn.createOrReplace': deputySchemaEntry(
-		'resource.employeePaycycleReturn.createOrReplace',
-	),
 	'resource.employeePaycycleReturn.delete': deputySchemaEntry(
 		'resource.employeePaycycleReturn.delete',
 	),
@@ -2653,9 +2508,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employeePaycycleReturn.predict': deputySchemaEntry(
 		'resource.employeePaycycleReturn.predict',
-	),
-	'resource.employeePaycycleReturn.replace': deputySchemaEntry(
-		'resource.employeePaycycleReturn.replace',
 	),
 	'resource.employeePaycycleReturn.search': deputySchemaEntry(
 		'resource.employeePaycycleReturn.search',
@@ -2698,9 +2550,6 @@ export const deputyEndpointSchemas = {
 	'resource.employeeSalaryOpunitCosting.create': deputySchemaEntry(
 		'resource.employeeSalaryOpunitCosting.create',
 	),
-	'resource.employeeSalaryOpunitCosting.createOrReplace': deputySchemaEntry(
-		'resource.employeeSalaryOpunitCosting.createOrReplace',
-	),
 	'resource.employeeSalaryOpunitCosting.delete': deputySchemaEntry(
 		'resource.employeeSalaryOpunitCosting.delete',
 	),
@@ -2728,9 +2577,6 @@ export const deputyEndpointSchemas = {
 	'resource.employeeSalaryOpunitCosting.predict': deputySchemaEntry(
 		'resource.employeeSalaryOpunitCosting.predict',
 	),
-	'resource.employeeSalaryOpunitCosting.replace': deputySchemaEntry(
-		'resource.employeeSalaryOpunitCosting.replace',
-	),
 	'resource.employeeSalaryOpunitCosting.search': deputySchemaEntry(
 		'resource.employeeSalaryOpunitCosting.search',
 	),
@@ -2745,9 +2591,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employeeWorkplace.create': deputySchemaEntry(
 		'resource.employeeWorkplace.create',
-	),
-	'resource.employeeWorkplace.createOrReplace': deputySchemaEntry(
-		'resource.employeeWorkplace.createOrReplace',
 	),
 	'resource.employeeWorkplace.delete': deputySchemaEntry(
 		'resource.employeeWorkplace.delete',
@@ -2775,9 +2618,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employeeWorkplace.predict': deputySchemaEntry(
 		'resource.employeeWorkplace.predict',
-	),
-	'resource.employeeWorkplace.replace': deputySchemaEntry(
-		'resource.employeeWorkplace.replace',
 	),
 	'resource.employeeWorkplace.search': deputySchemaEntry(
 		'resource.employeeWorkplace.search',
@@ -2824,9 +2664,6 @@ export const deputyEndpointSchemas = {
 	'resource.employmentContract.create': deputySchemaEntry(
 		'resource.employmentContract.create',
 	),
-	'resource.employmentContract.createOrReplace': deputySchemaEntry(
-		'resource.employmentContract.createOrReplace',
-	),
 	'resource.employmentContract.delete': deputySchemaEntry(
 		'resource.employmentContract.delete',
 	),
@@ -2853,9 +2690,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.employmentContract.predict': deputySchemaEntry(
 		'resource.employmentContract.predict',
-	),
-	'resource.employmentContract.replace': deputySchemaEntry(
-		'resource.employmentContract.replace',
 	),
 	'resource.employmentContract.search': deputySchemaEntry(
 		'resource.employmentContract.search',
@@ -2902,9 +2736,6 @@ export const deputyEndpointSchemas = {
 	'resource.employmentContractLeaveRules.create': deputySchemaEntry(
 		'resource.employmentContractLeaveRules.create',
 	),
-	'resource.employmentContractLeaveRules.createOrReplace': deputySchemaEntry(
-		'resource.employmentContractLeaveRules.createOrReplace',
-	),
 	'resource.employmentContractLeaveRules.delete': deputySchemaEntry(
 		'resource.employmentContractLeaveRules.delete',
 	),
@@ -2932,9 +2763,6 @@ export const deputyEndpointSchemas = {
 	'resource.employmentContractLeaveRules.predict': deputySchemaEntry(
 		'resource.employmentContractLeaveRules.predict',
 	),
-	'resource.employmentContractLeaveRules.replace': deputySchemaEntry(
-		'resource.employmentContractLeaveRules.replace',
-	),
 	'resource.employmentContractLeaveRules.search': deputySchemaEntry(
 		'resource.employmentContractLeaveRules.search',
 	),
@@ -2944,9 +2772,6 @@ export const deputyEndpointSchemas = {
 	'resource.event.addComment': deputySchemaEntry('resource.event.addComment'),
 	'resource.event.bulkUpsert': deputySchemaEntry('resource.event.bulkUpsert'),
 	'resource.event.create': deputySchemaEntry('resource.event.create'),
-	'resource.event.createOrReplace': deputySchemaEntry(
-		'resource.event.createOrReplace',
-	),
 	'resource.event.delete': deputySchemaEntry('resource.event.delete'),
 	'resource.event.deleteComment': deputySchemaEntry(
 		'resource.event.deleteComment',
@@ -2962,7 +2787,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.event.listHistory': deputySchemaEntry('resource.event.listHistory'),
 	'resource.event.predict': deputySchemaEntry('resource.event.predict'),
-	'resource.event.replace': deputySchemaEntry('resource.event.replace'),
 	'resource.event.search': deputySchemaEntry('resource.event.search'),
 	'resource.event.update': deputySchemaEntry('resource.event.update'),
 	'resource.geo.addComment': deputySchemaEntry('resource.geo.addComment'),
@@ -2982,9 +2806,6 @@ export const deputyEndpointSchemas = {
 		'resource.journal.bulkUpsert',
 	),
 	'resource.journal.create': deputySchemaEntry('resource.journal.create'),
-	'resource.journal.createOrReplace': deputySchemaEntry(
-		'resource.journal.createOrReplace',
-	),
 	'resource.journal.delete': deputySchemaEntry('resource.journal.delete'),
 	'resource.journal.deleteComment': deputySchemaEntry(
 		'resource.journal.deleteComment',
@@ -3002,7 +2823,6 @@ export const deputyEndpointSchemas = {
 		'resource.journal.listHistory',
 	),
 	'resource.journal.predict': deputySchemaEntry('resource.journal.predict'),
-	'resource.journal.replace': deputySchemaEntry('resource.journal.replace'),
 	'resource.journal.search': deputySchemaEntry('resource.journal.search'),
 	'resource.journal.update': deputySchemaEntry('resource.journal.update'),
 	'resource.kiosk.addComment': deputySchemaEntry('resource.kiosk.addComment'),
@@ -3024,9 +2844,6 @@ export const deputyEndpointSchemas = {
 	'resource.leave.addComment': deputySchemaEntry('resource.leave.addComment'),
 	'resource.leave.bulkUpsert': deputySchemaEntry('resource.leave.bulkUpsert'),
 	'resource.leave.create': deputySchemaEntry('resource.leave.create'),
-	'resource.leave.createOrReplace': deputySchemaEntry(
-		'resource.leave.createOrReplace',
-	),
 	'resource.leave.delete': deputySchemaEntry('resource.leave.delete'),
 	'resource.leave.deleteComment': deputySchemaEntry(
 		'resource.leave.deleteComment',
@@ -3042,7 +2859,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.leave.listHistory': deputySchemaEntry('resource.leave.listHistory'),
 	'resource.leave.predict': deputySchemaEntry('resource.leave.predict'),
-	'resource.leave.replace': deputySchemaEntry('resource.leave.replace'),
 	'resource.leave.search': deputySchemaEntry('resource.leave.search'),
 	'resource.leave.update': deputySchemaEntry('resource.leave.update'),
 	'resource.leaveAccrual.addComment': deputySchemaEntry(
@@ -3053,9 +2869,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.leaveAccrual.create': deputySchemaEntry(
 		'resource.leaveAccrual.create',
-	),
-	'resource.leaveAccrual.createOrReplace': deputySchemaEntry(
-		'resource.leaveAccrual.createOrReplace',
 	),
 	'resource.leaveAccrual.delete': deputySchemaEntry(
 		'resource.leaveAccrual.delete',
@@ -3080,9 +2893,6 @@ export const deputyEndpointSchemas = {
 	'resource.leaveAccrual.predict': deputySchemaEntry(
 		'resource.leaveAccrual.predict',
 	),
-	'resource.leaveAccrual.replace': deputySchemaEntry(
-		'resource.leaveAccrual.replace',
-	),
 	'resource.leaveAccrual.search': deputySchemaEntry(
 		'resource.leaveAccrual.search',
 	),
@@ -3097,9 +2907,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.leavePayLine.create': deputySchemaEntry(
 		'resource.leavePayLine.create',
-	),
-	'resource.leavePayLine.createOrReplace': deputySchemaEntry(
-		'resource.leavePayLine.createOrReplace',
 	),
 	'resource.leavePayLine.delete': deputySchemaEntry(
 		'resource.leavePayLine.delete',
@@ -3124,9 +2931,6 @@ export const deputyEndpointSchemas = {
 	'resource.leavePayLine.predict': deputySchemaEntry(
 		'resource.leavePayLine.predict',
 	),
-	'resource.leavePayLine.replace': deputySchemaEntry(
-		'resource.leavePayLine.replace',
-	),
 	'resource.leavePayLine.search': deputySchemaEntry(
 		'resource.leavePayLine.search',
 	),
@@ -3140,9 +2944,6 @@ export const deputyEndpointSchemas = {
 		'resource.leaveRules.bulkUpsert',
 	),
 	'resource.leaveRules.create': deputySchemaEntry('resource.leaveRules.create'),
-	'resource.leaveRules.createOrReplace': deputySchemaEntry(
-		'resource.leaveRules.createOrReplace',
-	),
 	'resource.leaveRules.delete': deputySchemaEntry('resource.leaveRules.delete'),
 	'resource.leaveRules.deleteComment': deputySchemaEntry(
 		'resource.leaveRules.deleteComment',
@@ -3163,9 +2964,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.leaveRules.predict': deputySchemaEntry(
 		'resource.leaveRules.predict',
-	),
-	'resource.leaveRules.replace': deputySchemaEntry(
-		'resource.leaveRules.replace',
 	),
 	'resource.leaveRules.search': deputySchemaEntry('resource.leaveRules.search'),
 	'resource.leaveRules.update': deputySchemaEntry('resource.leaveRules.update'),
@@ -3189,9 +2987,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.operationalUnit.create': deputySchemaEntry(
 		'resource.operationalUnit.create',
-	),
-	'resource.operationalUnit.createOrReplace': deputySchemaEntry(
-		'resource.operationalUnit.createOrReplace',
 	),
 	'resource.operationalUnit.delete': deputySchemaEntry(
 		'resource.operationalUnit.delete',
@@ -3219,9 +3014,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.operationalUnit.predict': deputySchemaEntry(
 		'resource.operationalUnit.predict',
-	),
-	'resource.operationalUnit.replace': deputySchemaEntry(
-		'resource.operationalUnit.replace',
 	),
 	'resource.operationalUnit.search': deputySchemaEntry(
 		'resource.operationalUnit.search',
@@ -3256,9 +3048,6 @@ export const deputyEndpointSchemas = {
 		'resource.payRules.bulkUpsert',
 	),
 	'resource.payRules.create': deputySchemaEntry('resource.payRules.create'),
-	'resource.payRules.createOrReplace': deputySchemaEntry(
-		'resource.payRules.createOrReplace',
-	),
 	'resource.payRules.delete': deputySchemaEntry('resource.payRules.delete'),
 	'resource.payRules.deleteComment': deputySchemaEntry(
 		'resource.payRules.deleteComment',
@@ -3276,7 +3065,6 @@ export const deputyEndpointSchemas = {
 		'resource.payRules.listHistory',
 	),
 	'resource.payRules.predict': deputySchemaEntry('resource.payRules.predict'),
-	'resource.payRules.replace': deputySchemaEntry('resource.payRules.replace'),
 	'resource.payRules.search': deputySchemaEntry('resource.payRules.search'),
 	'resource.payRules.update': deputySchemaEntry('resource.payRules.update'),
 	'resource.publicHoliday.addComment': deputySchemaEntry(
@@ -3287,9 +3075,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.publicHoliday.create': deputySchemaEntry(
 		'resource.publicHoliday.create',
-	),
-	'resource.publicHoliday.createOrReplace': deputySchemaEntry(
-		'resource.publicHoliday.createOrReplace',
 	),
 	'resource.publicHoliday.delete': deputySchemaEntry(
 		'resource.publicHoliday.delete',
@@ -3316,9 +3101,6 @@ export const deputyEndpointSchemas = {
 	'resource.publicHoliday.predict': deputySchemaEntry(
 		'resource.publicHoliday.predict',
 	),
-	'resource.publicHoliday.replace': deputySchemaEntry(
-		'resource.publicHoliday.replace',
-	),
 	'resource.publicHoliday.search': deputySchemaEntry(
 		'resource.publicHoliday.search',
 	),
@@ -3328,9 +3110,6 @@ export const deputyEndpointSchemas = {
 	'resource.roster.addComment': deputySchemaEntry('resource.roster.addComment'),
 	'resource.roster.bulkUpsert': deputySchemaEntry('resource.roster.bulkUpsert'),
 	'resource.roster.create': deputySchemaEntry('resource.roster.create'),
-	'resource.roster.createOrReplace': deputySchemaEntry(
-		'resource.roster.createOrReplace',
-	),
 	'resource.roster.delete': deputySchemaEntry('resource.roster.delete'),
 	'resource.roster.deleteComment': deputySchemaEntry(
 		'resource.roster.deleteComment',
@@ -3348,7 +3127,6 @@ export const deputyEndpointSchemas = {
 		'resource.roster.listHistory',
 	),
 	'resource.roster.predict': deputySchemaEntry('resource.roster.predict'),
-	'resource.roster.replace': deputySchemaEntry('resource.roster.replace'),
 	'resource.roster.search': deputySchemaEntry('resource.roster.search'),
 	'resource.roster.update': deputySchemaEntry('resource.roster.update'),
 	'resource.rosterOpen.addComment': deputySchemaEntry(
@@ -3408,9 +3186,6 @@ export const deputyEndpointSchemas = {
 	'resource.rosterTemplate.create': deputySchemaEntry(
 		'resource.rosterTemplate.create',
 	),
-	'resource.rosterTemplate.createOrReplace': deputySchemaEntry(
-		'resource.rosterTemplate.createOrReplace',
-	),
 	'resource.rosterTemplate.delete': deputySchemaEntry(
 		'resource.rosterTemplate.delete',
 	),
@@ -3438,9 +3213,6 @@ export const deputyEndpointSchemas = {
 	'resource.rosterTemplate.predict': deputySchemaEntry(
 		'resource.rosterTemplate.predict',
 	),
-	'resource.rosterTemplate.replace': deputySchemaEntry(
-		'resource.rosterTemplate.replace',
-	),
 	'resource.rosterTemplate.search': deputySchemaEntry(
 		'resource.rosterTemplate.search',
 	),
@@ -3454,9 +3226,6 @@ export const deputyEndpointSchemas = {
 		'resource.salesData.bulkUpsert',
 	),
 	'resource.salesData.create': deputySchemaEntry('resource.salesData.create'),
-	'resource.salesData.createOrReplace': deputySchemaEntry(
-		'resource.salesData.createOrReplace',
-	),
 	'resource.salesData.delete': deputySchemaEntry('resource.salesData.delete'),
 	'resource.salesData.deleteComment': deputySchemaEntry(
 		'resource.salesData.deleteComment',
@@ -3474,7 +3243,6 @@ export const deputyEndpointSchemas = {
 		'resource.salesData.listHistory',
 	),
 	'resource.salesData.predict': deputySchemaEntry('resource.salesData.predict'),
-	'resource.salesData.replace': deputySchemaEntry('resource.salesData.replace'),
 	'resource.salesData.search': deputySchemaEntry('resource.salesData.search'),
 	'resource.salesData.update': deputySchemaEntry('resource.salesData.update'),
 	'resource.schedule.addComment': deputySchemaEntry(
@@ -3484,9 +3252,6 @@ export const deputyEndpointSchemas = {
 		'resource.schedule.bulkUpsert',
 	),
 	'resource.schedule.create': deputySchemaEntry('resource.schedule.create'),
-	'resource.schedule.createOrReplace': deputySchemaEntry(
-		'resource.schedule.createOrReplace',
-	),
 	'resource.schedule.delete': deputySchemaEntry('resource.schedule.delete'),
 	'resource.schedule.deleteComment': deputySchemaEntry(
 		'resource.schedule.deleteComment',
@@ -3504,7 +3269,6 @@ export const deputyEndpointSchemas = {
 		'resource.schedule.listHistory',
 	),
 	'resource.schedule.predict': deputySchemaEntry('resource.schedule.predict'),
-	'resource.schedule.replace': deputySchemaEntry('resource.schedule.replace'),
 	'resource.schedule.search': deputySchemaEntry('resource.schedule.search'),
 	'resource.schedule.update': deputySchemaEntry('resource.schedule.update'),
 	'resource.session.addComment': deputySchemaEntry(
@@ -3536,9 +3300,6 @@ export const deputyEndpointSchemas = {
 	'resource.shiftTemplate.create': deputySchemaEntry(
 		'resource.shiftTemplate.create',
 	),
-	'resource.shiftTemplate.createOrReplace': deputySchemaEntry(
-		'resource.shiftTemplate.createOrReplace',
-	),
 	'resource.shiftTemplate.delete': deputySchemaEntry(
 		'resource.shiftTemplate.delete',
 	),
@@ -3563,9 +3324,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.shiftTemplate.predict': deputySchemaEntry(
 		'resource.shiftTemplate.predict',
-	),
-	'resource.shiftTemplate.replace': deputySchemaEntry(
-		'resource.shiftTemplate.replace',
 	),
 	'resource.shiftTemplate.search': deputySchemaEntry(
 		'resource.shiftTemplate.search',
@@ -3616,9 +3374,6 @@ export const deputyEndpointSchemas = {
 	'resource.stressProfile.create': deputySchemaEntry(
 		'resource.stressProfile.create',
 	),
-	'resource.stressProfile.createOrReplace': deputySchemaEntry(
-		'resource.stressProfile.createOrReplace',
-	),
 	'resource.stressProfile.delete': deputySchemaEntry(
 		'resource.stressProfile.delete',
 	),
@@ -3643,9 +3398,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.stressProfile.predict': deputySchemaEntry(
 		'resource.stressProfile.predict',
-	),
-	'resource.stressProfile.replace': deputySchemaEntry(
-		'resource.stressProfile.replace',
 	),
 	'resource.stressProfile.search': deputySchemaEntry(
 		'resource.stressProfile.search',
@@ -3716,9 +3468,6 @@ export const deputyEndpointSchemas = {
 	'resource.task.addComment': deputySchemaEntry('resource.task.addComment'),
 	'resource.task.bulkUpsert': deputySchemaEntry('resource.task.bulkUpsert'),
 	'resource.task.create': deputySchemaEntry('resource.task.create'),
-	'resource.task.createOrReplace': deputySchemaEntry(
-		'resource.task.createOrReplace',
-	),
 	'resource.task.delete': deputySchemaEntry('resource.task.delete'),
 	'resource.task.deleteComment': deputySchemaEntry(
 		'resource.task.deleteComment',
@@ -3730,7 +3479,6 @@ export const deputyEndpointSchemas = {
 	'resource.task.listComments': deputySchemaEntry('resource.task.listComments'),
 	'resource.task.listHistory': deputySchemaEntry('resource.task.listHistory'),
 	'resource.task.predict': deputySchemaEntry('resource.task.predict'),
-	'resource.task.replace': deputySchemaEntry('resource.task.replace'),
 	'resource.task.search': deputySchemaEntry('resource.task.search'),
 	'resource.task.update': deputySchemaEntry('resource.task.update'),
 	'resource.taskGroup.addComment': deputySchemaEntry(
@@ -3740,9 +3488,6 @@ export const deputyEndpointSchemas = {
 		'resource.taskGroup.bulkUpsert',
 	),
 	'resource.taskGroup.create': deputySchemaEntry('resource.taskGroup.create'),
-	'resource.taskGroup.createOrReplace': deputySchemaEntry(
-		'resource.taskGroup.createOrReplace',
-	),
 	'resource.taskGroup.delete': deputySchemaEntry('resource.taskGroup.delete'),
 	'resource.taskGroup.deleteComment': deputySchemaEntry(
 		'resource.taskGroup.deleteComment',
@@ -3760,7 +3505,6 @@ export const deputyEndpointSchemas = {
 		'resource.taskGroup.listHistory',
 	),
 	'resource.taskGroup.predict': deputySchemaEntry('resource.taskGroup.predict'),
-	'resource.taskGroup.replace': deputySchemaEntry('resource.taskGroup.replace'),
 	'resource.taskGroup.search': deputySchemaEntry('resource.taskGroup.search'),
 	'resource.taskGroup.update': deputySchemaEntry('resource.taskGroup.update'),
 	'resource.taskGroupSetup.addComment': deputySchemaEntry(
@@ -3771,9 +3515,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.taskGroupSetup.create': deputySchemaEntry(
 		'resource.taskGroupSetup.create',
-	),
-	'resource.taskGroupSetup.createOrReplace': deputySchemaEntry(
-		'resource.taskGroupSetup.createOrReplace',
 	),
 	'resource.taskGroupSetup.delete': deputySchemaEntry(
 		'resource.taskGroupSetup.delete',
@@ -3801,9 +3542,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.taskGroupSetup.predict': deputySchemaEntry(
 		'resource.taskGroupSetup.predict',
-	),
-	'resource.taskGroupSetup.replace': deputySchemaEntry(
-		'resource.taskGroupSetup.replace',
 	),
 	'resource.taskGroupSetup.search': deputySchemaEntry(
 		'resource.taskGroupSetup.search',
@@ -3848,9 +3586,6 @@ export const deputyEndpointSchemas = {
 		'resource.taskSetup.bulkUpsert',
 	),
 	'resource.taskSetup.create': deputySchemaEntry('resource.taskSetup.create'),
-	'resource.taskSetup.createOrReplace': deputySchemaEntry(
-		'resource.taskSetup.createOrReplace',
-	),
 	'resource.taskSetup.delete': deputySchemaEntry('resource.taskSetup.delete'),
 	'resource.taskSetup.deleteComment': deputySchemaEntry(
 		'resource.taskSetup.deleteComment',
@@ -3868,15 +3603,11 @@ export const deputyEndpointSchemas = {
 		'resource.taskSetup.listHistory',
 	),
 	'resource.taskSetup.predict': deputySchemaEntry('resource.taskSetup.predict'),
-	'resource.taskSetup.replace': deputySchemaEntry('resource.taskSetup.replace'),
 	'resource.taskSetup.search': deputySchemaEntry('resource.taskSetup.search'),
 	'resource.taskSetup.update': deputySchemaEntry('resource.taskSetup.update'),
 	'resource.team.addComment': deputySchemaEntry('resource.team.addComment'),
 	'resource.team.bulkUpsert': deputySchemaEntry('resource.team.bulkUpsert'),
 	'resource.team.create': deputySchemaEntry('resource.team.create'),
-	'resource.team.createOrReplace': deputySchemaEntry(
-		'resource.team.createOrReplace',
-	),
 	'resource.team.delete': deputySchemaEntry('resource.team.delete'),
 	'resource.team.deleteComment': deputySchemaEntry(
 		'resource.team.deleteComment',
@@ -3888,7 +3619,6 @@ export const deputyEndpointSchemas = {
 	'resource.team.listComments': deputySchemaEntry('resource.team.listComments'),
 	'resource.team.listHistory': deputySchemaEntry('resource.team.listHistory'),
 	'resource.team.predict': deputySchemaEntry('resource.team.predict'),
-	'resource.team.replace': deputySchemaEntry('resource.team.replace'),
 	'resource.team.search': deputySchemaEntry('resource.team.search'),
 	'resource.team.update': deputySchemaEntry('resource.team.update'),
 	'resource.timesheet.addComment': deputySchemaEntry(
@@ -3898,9 +3628,6 @@ export const deputyEndpointSchemas = {
 		'resource.timesheet.bulkUpsert',
 	),
 	'resource.timesheet.create': deputySchemaEntry('resource.timesheet.create'),
-	'resource.timesheet.createOrReplace': deputySchemaEntry(
-		'resource.timesheet.createOrReplace',
-	),
 	'resource.timesheet.delete': deputySchemaEntry('resource.timesheet.delete'),
 	'resource.timesheet.deleteComment': deputySchemaEntry(
 		'resource.timesheet.deleteComment',
@@ -3918,7 +3645,6 @@ export const deputyEndpointSchemas = {
 		'resource.timesheet.listHistory',
 	),
 	'resource.timesheet.predict': deputySchemaEntry('resource.timesheet.predict'),
-	'resource.timesheet.replace': deputySchemaEntry('resource.timesheet.replace'),
 	'resource.timesheet.search': deputySchemaEntry('resource.timesheet.search'),
 	'resource.timesheet.update': deputySchemaEntry('resource.timesheet.update'),
 	'resource.timesheetExport.addComment': deputySchemaEntry(
@@ -3960,9 +3686,6 @@ export const deputyEndpointSchemas = {
 	'resource.timesheetPayForecast.create': deputySchemaEntry(
 		'resource.timesheetPayForecast.create',
 	),
-	'resource.timesheetPayForecast.createOrReplace': deputySchemaEntry(
-		'resource.timesheetPayForecast.createOrReplace',
-	),
 	'resource.timesheetPayForecast.delete': deputySchemaEntry(
 		'resource.timesheetPayForecast.delete',
 	),
@@ -3990,9 +3713,6 @@ export const deputyEndpointSchemas = {
 	'resource.timesheetPayForecast.predict': deputySchemaEntry(
 		'resource.timesheetPayForecast.predict',
 	),
-	'resource.timesheetPayForecast.replace': deputySchemaEntry(
-		'resource.timesheetPayForecast.replace',
-	),
 	'resource.timesheetPayForecast.search': deputySchemaEntry(
 		'resource.timesheetPayForecast.search',
 	),
@@ -4007,9 +3727,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.timesheetPayReturn.create': deputySchemaEntry(
 		'resource.timesheetPayReturn.create',
-	),
-	'resource.timesheetPayReturn.createOrReplace': deputySchemaEntry(
-		'resource.timesheetPayReturn.createOrReplace',
 	),
 	'resource.timesheetPayReturn.delete': deputySchemaEntry(
 		'resource.timesheetPayReturn.delete',
@@ -4037,9 +3754,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.timesheetPayReturn.predict': deputySchemaEntry(
 		'resource.timesheetPayReturn.predict',
-	),
-	'resource.timesheetPayReturn.replace': deputySchemaEntry(
-		'resource.timesheetPayReturn.replace',
 	),
 	'resource.timesheetPayReturn.search': deputySchemaEntry(
 		'resource.timesheetPayReturn.search',
@@ -4086,9 +3800,6 @@ export const deputyEndpointSchemas = {
 	'resource.trainingModule.create': deputySchemaEntry(
 		'resource.trainingModule.create',
 	),
-	'resource.trainingModule.createOrReplace': deputySchemaEntry(
-		'resource.trainingModule.createOrReplace',
-	),
 	'resource.trainingModule.delete': deputySchemaEntry(
 		'resource.trainingModule.delete',
 	),
@@ -4116,9 +3827,6 @@ export const deputyEndpointSchemas = {
 	'resource.trainingModule.predict': deputySchemaEntry(
 		'resource.trainingModule.predict',
 	),
-	'resource.trainingModule.replace': deputySchemaEntry(
-		'resource.trainingModule.replace',
-	),
 	'resource.trainingModule.search': deputySchemaEntry(
 		'resource.trainingModule.search',
 	),
@@ -4133,9 +3841,6 @@ export const deputyEndpointSchemas = {
 	),
 	'resource.trainingRecord.create': deputySchemaEntry(
 		'resource.trainingRecord.create',
-	),
-	'resource.trainingRecord.createOrReplace': deputySchemaEntry(
-		'resource.trainingRecord.createOrReplace',
 	),
 	'resource.trainingRecord.delete': deputySchemaEntry(
 		'resource.trainingRecord.delete',
@@ -4164,9 +3869,6 @@ export const deputyEndpointSchemas = {
 	'resource.trainingRecord.predict': deputySchemaEntry(
 		'resource.trainingRecord.predict',
 	),
-	'resource.trainingRecord.replace': deputySchemaEntry(
-		'resource.trainingRecord.replace',
-	),
 	'resource.trainingRecord.search': deputySchemaEntry(
 		'resource.trainingRecord.search',
 	),
@@ -4180,9 +3882,6 @@ export const deputyEndpointSchemas = {
 		'resource.webhook.bulkUpsert',
 	),
 	'resource.webhook.create': deputySchemaEntry('resource.webhook.create'),
-	'resource.webhook.createOrReplace': deputySchemaEntry(
-		'resource.webhook.createOrReplace',
-	),
 	'resource.webhook.delete': deputySchemaEntry('resource.webhook.delete'),
 	'resource.webhook.deleteComment': deputySchemaEntry(
 		'resource.webhook.deleteComment',
@@ -4200,7 +3899,6 @@ export const deputyEndpointSchemas = {
 		'resource.webhook.listHistory',
 	),
 	'resource.webhook.predict': deputySchemaEntry('resource.webhook.predict'),
-	'resource.webhook.replace': deputySchemaEntry('resource.webhook.replace'),
 	'resource.webhook.search': deputySchemaEntry('resource.webhook.search'),
 	'resource.webhook.update': deputySchemaEntry('resource.webhook.update'),
 	'schedule.getFilters': deputySchemaEntry('schedule.getFilters'),
@@ -4571,8 +4269,9 @@ export const deputyEndpointMeta = {
 		description: "Get the account's Deputy AI assistant settings.",
 	},
 	'areaRates.batchSave': {
-		riskLevel: 'write',
-		description: 'Batch save area rate for multiple employees.',
+		riskLevel: 'destructive',
+		description:
+			'Batch save area rate for multiple employees. It sets pay rates by area (baseRate), which changes what employees are paid.',
 	},
 	'areaRates.get': {
 		riskLevel: 'read',
@@ -4672,8 +4371,9 @@ export const deputyEndpointMeta = {
 		description: 'Batch save contract configs.',
 	},
 	'compliance.batchSavePayRules': {
-		riskLevel: 'write',
-		description: 'Batch save pay rules.',
+		riskLevel: 'destructive',
+		description:
+			'Batch save pay rules. It changes pay rules, which decide what employees are paid.',
 	},
 	'compliance.deletePayRule': {
 		riskLevel: 'destructive',
@@ -4728,8 +4428,9 @@ export const deputyEndpointMeta = {
 		description: "List the account's pay policies.",
 	},
 	'compliance.saveContractPayRuleOrder': {
-		riskLevel: 'write',
-		description: 'Save contract pay rule order.',
+		riskLevel: 'destructive',
+		description:
+			'Save contract pay rule order. The order decides which pay rule applies, and so what employees are paid.',
 	},
 	'compliance.unassociateLeaveRule': {
 		riskLevel: 'destructive',
@@ -4742,16 +4443,17 @@ export const deputyEndpointMeta = {
 		description: 'Unassociate pay rule.',
 	},
 	'compliance.updateContract': {
-		riskLevel: 'write',
-		description: 'Update an employment contract (award) by id.',
+		riskLevel: 'destructive',
+		description:
+			"Update an employment contract (award) by id. It can change the contract's base pay rule, which decides what everyone on it is paid.",
 	},
 	'compliance.updateContractJson': {
 		riskLevel: 'write',
 		description: 'Update contract JSON.',
 	},
 	'compliance.updateEmployeeRates': {
-		riskLevel: 'write',
-		description: 'Update employee rates.',
+		riskLevel: 'destructive',
+		description: "Update employee rates. It changes employees' pay rates.",
 	},
 	'contractLevels.get': {
 		riskLevel: 'read',
@@ -4763,12 +4465,14 @@ export const deputyEndpointMeta = {
 		description: 'Get employees by level ID.',
 	},
 	'contractLevels.saveMany': {
-		riskLevel: 'write',
-		description: 'Create or update several contract levels in one call.',
+		riskLevel: 'destructive',
+		description:
+			'Create or update several contract levels in one call. It sets pay levels (baseRate), which changes what employees on them are paid.',
 	},
 	'contractLevels.update': {
-		riskLevel: 'write',
-		description: 'Update a contract level by id.',
+		riskLevel: 'destructive',
+		description:
+			"Update a contract level by id. It sets the pay level's rate (baseRate), which changes what employees on it are paid.",
 	},
 	'customFields.list': {
 		riskLevel: 'read',
@@ -4952,8 +4656,9 @@ export const deputyEndpointMeta = {
 			'Retrieve list of employment conditions. Live 12-08 on a US (na) trial account Deputy answered 404 "No method for management found": the route is not served on every install.',
 	},
 	'employmentContracts.create': {
-		riskLevel: 'write',
-		description: 'Create a new Employment Contract.',
+		riskLevel: 'destructive',
+		description:
+			'Create a new Employment Contract. It sets the base pay rule, which decides what employees on the contract are paid.',
 	},
 	'employmentContracts.delete': {
 		riskLevel: 'destructive',
@@ -4971,8 +4676,9 @@ export const deputyEndpointMeta = {
 			'List all existing Employment Contracts. Live 12-08 on a US (na) trial account Deputy answered 404 "No method for management found": the route is not served on every install.',
 	},
 	'employmentContracts.update': {
-		riskLevel: 'write',
-		description: 'Update an existing Employment Contracts.',
+		riskLevel: 'destructive',
+		description:
+			'Update an existing Employment Contracts. It sets the base pay rule, which decides what employees on the contract are paid.',
 	},
 	'files.upload': {
 		riskLevel: 'write',
@@ -5375,11 +5081,6 @@ export const deputyEndpointMeta = {
 		description:
 			'Create a address record (Address). Send the fields to set; the answer is the new record with its Id.',
 	},
-	'resource.address.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a address record (Address) with PUT on the collection; Deputy names it create-or-replace.',
-	},
 	'resource.address.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -5420,12 +5121,7 @@ export const deputyEndpointMeta = {
 	'resource.address.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Address record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.address.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a address record (Address) by Id with PUT; Deputy names it replace.',
+			'Find existing address records (Address) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.address.search': {
 		riskLevel: 'read',
@@ -5476,7 +5172,7 @@ export const deputyEndpointMeta = {
 	'resource.category.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Category record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing category records (Category) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.category.search': {
 		riskLevel: 'read',
@@ -5522,7 +5218,7 @@ export const deputyEndpointMeta = {
 	'resource.comment.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Comment record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing comment records (Comment) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.comment.search': {
 		riskLevel: 'read',
@@ -5568,7 +5264,7 @@ export const deputyEndpointMeta = {
 	'resource.company.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Company record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing company records (Company) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.company.search': {
 		riskLevel: 'read',
@@ -5617,7 +5313,7 @@ export const deputyEndpointMeta = {
 	'resource.companyPeriod.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a CompanyPeriod record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing company period records (CompanyPeriod) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.companyPeriod.search': {
 		riskLevel: 'read',
@@ -5637,11 +5333,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			"Create a contact record (Contact). Send the fields to set; the answer is the new record with its Id. It can change an employee's email address, where Deputy sends sign-in and invitation emails.",
-	},
-	'resource.contact.createOrReplace': {
-		riskLevel: 'destructive',
-		description:
-			"Create a contact record (Contact) with PUT on the collection; Deputy names it create-or-replace. It can change an employee's email address, where Deputy sends sign-in and invitation emails.",
 	},
 	'resource.contact.delete': {
 		riskLevel: 'destructive',
@@ -5683,12 +5374,7 @@ export const deputyEndpointMeta = {
 	'resource.contact.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Contact record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.contact.replace': {
-		riskLevel: 'destructive',
-		description:
-			"Update a contact record (Contact) by Id with PUT; Deputy names it replace. It can change an employee's email address, where Deputy sends sign-in and invitation emails.",
+			'Find existing contact records (Contact) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.contact.search': {
 		riskLevel: 'read',
@@ -5739,7 +5425,7 @@ export const deputyEndpointMeta = {
 	'resource.country.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Country record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing country records (Country) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.country.search': {
 		riskLevel: 'read',
@@ -5788,7 +5474,7 @@ export const deputyEndpointMeta = {
 	'resource.customAppData.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a CustomAppData record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing custom app data records (CustomAppData) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.customAppData.search': {
 		riskLevel: 'read',
@@ -5808,11 +5494,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Create a custom field record (CustomField). Send the fields to set; the answer is the new record with its Id. A roster saved with Published true is published, and Deputy notifies its employee.',
-	},
-	'resource.customField.createOrReplace': {
-		riskLevel: 'destructive',
-		description:
-			'Create a custom field record (CustomField) with PUT on the collection; Deputy names it create-or-replace. A roster saved with Published true is published, and Deputy notifies its employee.',
 	},
 	'resource.customField.delete': {
 		riskLevel: 'destructive',
@@ -5855,12 +5536,7 @@ export const deputyEndpointMeta = {
 	'resource.customField.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a CustomField record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.customField.replace': {
-		riskLevel: 'destructive',
-		description:
-			'Update a custom field record (CustomField) by Id with PUT; Deputy names it replace. A roster saved with Published true is published, and Deputy notifies its employee.',
+			'Find existing custom field records (CustomField) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.customField.search': {
 		riskLevel: 'read',
@@ -5886,11 +5562,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a custom field data record (CustomFieldData). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.customFieldData.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a custom field data record (CustomFieldData) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.customFieldData.delete': {
 		riskLevel: 'destructive',
@@ -5937,12 +5608,7 @@ export const deputyEndpointMeta = {
 	'resource.customFieldData.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a CustomFieldData record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.customFieldData.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a custom field data record (CustomFieldData) by Id with PUT; Deputy names it replace.',
+			'Find existing custom field data records (CustomFieldData) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.customFieldData.search': {
 		riskLevel: 'read',
@@ -5967,11 +5633,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Create a employee record (Employee). Send the fields to set; the answer is the new record with its Id. It can set an access level (Role), which changes what an employee can see and do in Deputy.',
-	},
-	'resource.employee.createOrReplace': {
-		riskLevel: 'destructive',
-		description:
-			'Create a employee record (Employee) with PUT on the collection; Deputy names it create-or-replace. It can set an access level (Role), which changes what an employee can see and do in Deputy.',
 	},
 	'resource.employee.delete': {
 		riskLevel: 'destructive',
@@ -6013,12 +5674,7 @@ export const deputyEndpointMeta = {
 	'resource.employee.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Employee record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employee.replace': {
-		riskLevel: 'destructive',
-		description:
-			'Update a employee record (Employee) by Id with PUT; Deputy names it replace. It can set an access level (Role), which changes what an employee can see and do in Deputy.',
+			'Find existing employee records (Employee) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employee.search': {
 		riskLevel: 'read',
@@ -6036,19 +5692,14 @@ export const deputyEndpointMeta = {
 			'Add a comment to one employee agreement record (EmployeeAgreement).',
 	},
 	'resource.employeeAgreement.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update EmployeeAgreement. Accepts an array of records. Each record is processed independently.',
+			'Bulk create/update EmployeeAgreement. Accepts an array of records. Each record is processed independently. It sets a base pay rate (BaseRate), which changes what the employee is paid.',
 	},
 	'resource.employeeAgreement.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a employee agreement record (EmployeeAgreement). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.employeeAgreement.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a employee agreement record (EmployeeAgreement) with PUT on the collection; Deputy names it create-or-replace.',
+			'Create a employee agreement record (EmployeeAgreement). Send the fields to set; the answer is the new record with its Id. It sets a base pay rate (BaseRate), which changes what the employee is paid.',
 	},
 	'resource.employeeAgreement.delete': {
 		riskLevel: 'destructive',
@@ -6095,12 +5746,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeAgreement.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeAgreement record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employeeAgreement.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a employee agreement record (EmployeeAgreement) by Id with PUT; Deputy names it replace.',
+			'Find existing employee agreement records (EmployeeAgreement) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeAgreement.search': {
 		riskLevel: 'read',
@@ -6108,9 +5754,9 @@ export const deputyEndpointMeta = {
 			'Search employee agreement records (EmployeeAgreement). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.employeeAgreement.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a employee agreement record (EmployeeAgreement) by Id. Fields left out keep their values; the answer is the updated record.',
+			'Update a employee agreement record (EmployeeAgreement) by Id. Fields left out keep their values; the answer is the updated record. It sets a base pay rate (BaseRate), which changes what the employee is paid.',
 	},
 	'resource.employeeAgreementAreaRate.addComment': {
 		riskLevel: 'write',
@@ -6156,7 +5802,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeAgreementAreaRate.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeAgreementAreaRate record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing employee agreement area rate records (EmployeeAgreementAreaRate) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeAgreementAreaRate.search': {
 		riskLevel: 'read',
@@ -6207,7 +5853,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeAgreementHistory.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeAgreementHistory record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing employee agreement history records (EmployeeAgreementHistory) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeAgreementHistory.search': {
 		riskLevel: 'read',
@@ -6228,11 +5874,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a employee appraisal record (EmployeeAppraisal). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.employeeAppraisal.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a employee appraisal record (EmployeeAppraisal) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.employeeAppraisal.delete': {
 		riskLevel: 'destructive',
@@ -6279,12 +5920,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeAppraisal.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeAppraisal record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employeeAppraisal.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a employee appraisal record (EmployeeAppraisal) by Id with PUT; Deputy names it replace.',
+			'Find existing employee appraisal records (EmployeeAppraisal) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeAppraisal.search': {
 		riskLevel: 'read',
@@ -6310,11 +5946,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a employee availability record (EmployeeAvailability). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.employeeAvailability.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a employee availability record (EmployeeAvailability) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.employeeAvailability.delete': {
 		riskLevel: 'destructive',
@@ -6361,12 +5992,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeAvailability.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeAvailability record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employeeAvailability.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a employee availability record (EmployeeAvailability) by Id with PUT; Deputy names it replace.',
+			'Find existing employee availability records (EmployeeAvailability) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeAvailability.search': {
 		riskLevel: 'read',
@@ -6392,11 +6018,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a employee contracted hours record (EmployeeContractedHours). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.employeeContractedHours.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a employee contracted hours record (EmployeeContractedHours) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.employeeContractedHours.delete': {
 		riskLevel: 'destructive',
@@ -6443,12 +6064,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeContractedHours.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeContractedHours record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employeeContractedHours.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a employee contracted hours record (EmployeeContractedHours) by Id with PUT; Deputy names it replace.',
+			'Find existing employee contracted hours records (EmployeeContractedHours) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeContractedHours.search': {
 		riskLevel: 'read',
@@ -6474,11 +6090,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a employee contracted hours shift record (EmployeeContractedHoursShift). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.employeeContractedHoursShift.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a employee contracted hours shift record (EmployeeContractedHoursShift) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.employeeContractedHoursShift.delete': {
 		riskLevel: 'destructive',
@@ -6525,12 +6136,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeContractedHoursShift.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeContractedHoursShift record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employeeContractedHoursShift.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a employee contracted hours shift record (EmployeeContractedHoursShift) by Id with PUT; Deputy names it replace.',
+			'Find existing employee contracted hours shift records (EmployeeContractedHoursShift) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeContractedHoursShift.search': {
 		riskLevel: 'read',
@@ -6585,7 +6191,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeHistory.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeHistory record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing employee history records (EmployeeHistory) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeHistory.search': {
 		riskLevel: 'read',
@@ -6636,7 +6242,7 @@ export const deputyEndpointMeta = {
 	'resource.employeePaycycle.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeePaycycle record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing employee paycycle records (EmployeePaycycle) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeePaycycle.search': {
 		riskLevel: 'read',
@@ -6649,19 +6255,14 @@ export const deputyEndpointMeta = {
 			'Add a comment to one employee paycycle return record (EmployeePaycycleReturn).',
 	},
 	'resource.employeePaycycleReturn.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update EmployeePaycycleReturn. Accepts an array of records. Each record is processed independently.',
+			"Bulk create/update EmployeePaycycleReturn. Accepts an array of records. Each record is processed independently. It sets a pay cycle's pay line, which changes what the employee is paid.",
 	},
 	'resource.employeePaycycleReturn.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a employee paycycle return record (EmployeePaycycleReturn). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.employeePaycycleReturn.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a employee paycycle return record (EmployeePaycycleReturn) with PUT on the collection; Deputy names it create-or-replace.',
+			"Create a employee paycycle return record (EmployeePaycycleReturn). Send the fields to set; the answer is the new record with its Id. It sets a pay cycle's pay line, which changes what the employee is paid.",
 	},
 	'resource.employeePaycycleReturn.delete': {
 		riskLevel: 'destructive',
@@ -6708,12 +6309,7 @@ export const deputyEndpointMeta = {
 	'resource.employeePaycycleReturn.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeePaycycleReturn record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employeePaycycleReturn.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a employee paycycle return record (EmployeePaycycleReturn) by Id with PUT; Deputy names it replace.',
+			'Find existing employee paycycle return records (EmployeePaycycleReturn) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeePaycycleReturn.search': {
 		riskLevel: 'read',
@@ -6721,9 +6317,9 @@ export const deputyEndpointMeta = {
 			'Search employee paycycle return records (EmployeePaycycleReturn). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.employeePaycycleReturn.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a employee paycycle return record (EmployeePaycycleReturn) by Id. Fields left out keep their values; the answer is the updated record.',
+			"Update a employee paycycle return record (EmployeePaycycleReturn) by Id. Fields left out keep their values; the answer is the updated record. It sets a pay cycle's pay line, which changes what the employee is paid.",
 	},
 	'resource.employeeRole.addComment': {
 		riskLevel: 'write',
@@ -6767,7 +6363,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeRole.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeRole record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing employee role records (EmployeeRole) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeRole.search': {
 		riskLevel: 'read',
@@ -6788,11 +6384,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a employee salary opunit costing record (EmployeeSalaryOpunitCosting). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.employeeSalaryOpunitCosting.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a employee salary opunit costing record (EmployeeSalaryOpunitCosting) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.employeeSalaryOpunitCosting.delete': {
 		riskLevel: 'destructive',
@@ -6839,12 +6430,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeSalaryOpunitCosting.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeSalaryOpunitCosting record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employeeSalaryOpunitCosting.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a employee salary opunit costing record (EmployeeSalaryOpunitCosting) by Id with PUT; Deputy names it replace.',
+			'Find existing employee salary opunit costing records (EmployeeSalaryOpunitCosting) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeSalaryOpunitCosting.search': {
 		riskLevel: 'read',
@@ -6870,11 +6456,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Create a employee workplace record (EmployeeWorkplace). Send the fields to set; the answer is the new record with its Id. It gives an employee access to a location (their workplaces).',
-	},
-	'resource.employeeWorkplace.createOrReplace': {
-		riskLevel: 'destructive',
-		description:
-			'Create a employee workplace record (EmployeeWorkplace) with PUT on the collection; Deputy names it create-or-replace. It gives an employee access to a location (their workplaces).',
 	},
 	'resource.employeeWorkplace.delete': {
 		riskLevel: 'destructive',
@@ -6921,12 +6502,7 @@ export const deputyEndpointMeta = {
 	'resource.employeeWorkplace.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmployeeWorkplace record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employeeWorkplace.replace': {
-		riskLevel: 'destructive',
-		description:
-			'Update a employee workplace record (EmployeeWorkplace) by Id with PUT; Deputy names it replace. It changes which location an employee has access to.',
+			'Find existing employee workplace records (EmployeeWorkplace) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employeeWorkplace.search': {
 		riskLevel: 'read',
@@ -6982,7 +6558,7 @@ export const deputyEndpointMeta = {
 	'resource.employmentCondition.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmploymentCondition record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing employment condition records (EmploymentCondition) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employmentCondition.search': {
 		riskLevel: 'read',
@@ -6995,19 +6571,14 @@ export const deputyEndpointMeta = {
 			'Add a comment to one employment contract record (EmploymentContract).',
 	},
 	'resource.employmentContract.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update EmploymentContract. Accepts an array of records. Each record is processed independently.',
+			'Bulk create/update EmploymentContract. Accepts an array of records. Each record is processed independently. It sets the base pay rule, which decides what employees on it are paid.',
 	},
 	'resource.employmentContract.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a employment contract record (EmploymentContract). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.employmentContract.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a employment contract record (EmploymentContract) with PUT on the collection; Deputy names it create-or-replace.',
+			'Create a employment contract record (EmploymentContract). Send the fields to set; the answer is the new record with its Id. It sets the base pay rule, which decides what employees on it are paid.',
 	},
 	'resource.employmentContract.delete': {
 		riskLevel: 'destructive',
@@ -7054,12 +6625,7 @@ export const deputyEndpointMeta = {
 	'resource.employmentContract.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmploymentContract record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employmentContract.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a employment contract record (EmploymentContract) by Id with PUT; Deputy names it replace.',
+			'Find existing employment contract records (EmploymentContract) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employmentContract.search': {
 		riskLevel: 'read',
@@ -7067,9 +6633,9 @@ export const deputyEndpointMeta = {
 			'Search employment contract records (EmploymentContract). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.employmentContract.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a employment contract record (EmploymentContract) by Id. Fields left out keep their values; the answer is the updated record.',
+			'Update a employment contract record (EmploymentContract) by Id. Fields left out keep their values; the answer is the updated record. It sets the base pay rule, which decides what employees on it are paid.',
 	},
 	'resource.employmentContractConfig.addComment': {
 		riskLevel: 'write',
@@ -7115,7 +6681,7 @@ export const deputyEndpointMeta = {
 	'resource.employmentContractConfig.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmploymentContractConfig record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing employment contract config records (EmploymentContractConfig) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employmentContractConfig.search': {
 		riskLevel: 'read',
@@ -7128,19 +6694,14 @@ export const deputyEndpointMeta = {
 			'Add a comment to one employment contract leave rules record (EmploymentContractLeaveRules).',
 	},
 	'resource.employmentContractLeaveRules.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update EmploymentContractLeaveRules. Accepts an array of records. Each record is processed independently.',
+			'Bulk create/update EmploymentContractLeaveRules. Accepts an array of records. Each record is processed independently. It sets the base pay rule, which decides what employees on it are paid.',
 	},
 	'resource.employmentContractLeaveRules.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a employment contract leave rules record (EmploymentContractLeaveRules). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.employmentContractLeaveRules.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a employment contract leave rules record (EmploymentContractLeaveRules) with PUT on the collection; Deputy names it create-or-replace.',
+			'Create a employment contract leave rules record (EmploymentContractLeaveRules). Send the fields to set; the answer is the new record with its Id. It sets the base pay rule, which decides what employees on it are paid.',
 	},
 	'resource.employmentContractLeaveRules.delete': {
 		riskLevel: 'destructive',
@@ -7187,12 +6748,7 @@ export const deputyEndpointMeta = {
 	'resource.employmentContractLeaveRules.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a EmploymentContractLeaveRules record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.employmentContractLeaveRules.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a employment contract leave rules record (EmploymentContractLeaveRules) by Id with PUT; Deputy names it replace.',
+			'Find existing employment contract leave rules records (EmploymentContractLeaveRules) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.employmentContractLeaveRules.search': {
 		riskLevel: 'read',
@@ -7200,9 +6756,9 @@ export const deputyEndpointMeta = {
 			'Search employment contract leave rules records (EmploymentContractLeaveRules). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.employmentContractLeaveRules.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a employment contract leave rules record (EmploymentContractLeaveRules) by Id. Fields left out keep their values; the answer is the updated record.',
+			'Update a employment contract leave rules record (EmploymentContractLeaveRules) by Id. Fields left out keep their values; the answer is the updated record. It sets the base pay rule, which decides what employees on it are paid.',
 	},
 	'resource.event.addComment': {
 		riskLevel: 'write',
@@ -7217,11 +6773,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a event record (Event). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.event.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a event record (Event) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.event.delete': {
 		riskLevel: 'destructive',
@@ -7263,12 +6814,7 @@ export const deputyEndpointMeta = {
 	'resource.event.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Event record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.event.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a event record (Event) by Id with PUT; Deputy names it replace.',
+			'Find existing event records (Event) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.event.search': {
 		riskLevel: 'read',
@@ -7319,7 +6865,7 @@ export const deputyEndpointMeta = {
 	'resource.geo.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Geo record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing geo records (Geo) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.geo.search': {
 		riskLevel: 'read',
@@ -7339,11 +6885,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a journal record (Journal). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.journal.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a journal record (Journal) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.journal.delete': {
 		riskLevel: 'destructive',
@@ -7385,12 +6926,7 @@ export const deputyEndpointMeta = {
 	'resource.journal.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Journal record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.journal.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a journal record (Journal) by Id with PUT; Deputy names it replace.',
+			'Find existing journal records (Journal) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.journal.search': {
 		riskLevel: 'read',
@@ -7441,7 +6977,7 @@ export const deputyEndpointMeta = {
 	'resource.kiosk.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Kiosk record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing kiosk records (Kiosk) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.kiosk.search': {
 		riskLevel: 'read',
@@ -7453,19 +6989,14 @@ export const deputyEndpointMeta = {
 		description: 'Add a comment to one leave record (Leave).',
 	},
 	'resource.leave.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update Leave. Accepts an array of records. Each record is processed independently.',
+			'Bulk create/update Leave. Accepts an array of records. Each record is processed independently. It can approve the leave (Status, ApproverTime, ApproverPay), which pays it and notifies the employee.',
 	},
 	'resource.leave.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a leave record (Leave). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.leave.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a leave record (Leave) with PUT on the collection; Deputy names it create-or-replace.',
+			'Create a leave record (Leave). Send the fields to set; the answer is the new record with its Id. It can approve the leave (Status, ApproverTime, ApproverPay), which pays it and notifies the employee.',
 	},
 	'resource.leave.delete': {
 		riskLevel: 'destructive',
@@ -7507,12 +7038,7 @@ export const deputyEndpointMeta = {
 	'resource.leave.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Leave record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.leave.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a leave record (Leave) by Id with PUT; Deputy names it replace.',
+			'Find existing leave records (Leave) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.leave.search': {
 		riskLevel: 'read',
@@ -7520,9 +7046,9 @@ export const deputyEndpointMeta = {
 			'Search leave records (Leave). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.leave.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a leave record (Leave) by Id. Fields left out keep their values; the answer is the updated record.',
+			'Update a leave record (Leave) by Id. Fields left out keep their values; the answer is the updated record. It can approve the leave (Status, ApproverTime, ApproverPay), which pays it and notifies the employee.',
 	},
 	'resource.leaveAccrual.addComment': {
 		riskLevel: 'write',
@@ -7537,11 +7063,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a leave accrual record (LeaveAccrual). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.leaveAccrual.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a leave accrual record (LeaveAccrual) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.leaveAccrual.delete': {
 		riskLevel: 'destructive',
@@ -7586,12 +7107,7 @@ export const deputyEndpointMeta = {
 	'resource.leaveAccrual.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a LeaveAccrual record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.leaveAccrual.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a leave accrual record (LeaveAccrual) by Id with PUT; Deputy names it replace.',
+			'Find existing leave accrual records (LeaveAccrual) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.leaveAccrual.search': {
 		riskLevel: 'read',
@@ -7608,19 +7124,14 @@ export const deputyEndpointMeta = {
 		description: 'Add a comment to one leave pay line record (LeavePayLine).',
 	},
 	'resource.leavePayLine.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update LeavePayLine. Accepts an array of records. Each record is processed independently.',
+			'Bulk create/update LeavePayLine. Accepts an array of records. Each record is processed independently. It sets a leave pay line, which changes what the leave pays.',
 	},
 	'resource.leavePayLine.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a leave pay line record (LeavePayLine). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.leavePayLine.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a leave pay line record (LeavePayLine) with PUT on the collection; Deputy names it create-or-replace.',
+			'Create a leave pay line record (LeavePayLine). Send the fields to set; the answer is the new record with its Id. It sets a leave pay line, which changes what the leave pays.',
 	},
 	'resource.leavePayLine.delete': {
 		riskLevel: 'destructive',
@@ -7665,12 +7176,7 @@ export const deputyEndpointMeta = {
 	'resource.leavePayLine.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a LeavePayLine record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.leavePayLine.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a leave pay line record (LeavePayLine) by Id with PUT; Deputy names it replace.',
+			'Find existing leave pay line records (LeavePayLine) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.leavePayLine.search': {
 		riskLevel: 'read',
@@ -7678,28 +7184,23 @@ export const deputyEndpointMeta = {
 			'Search leave pay line records (LeavePayLine). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.leavePayLine.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a leave pay line record (LeavePayLine) by Id. Fields left out keep their values; the answer is the updated record.',
+			'Update a leave pay line record (LeavePayLine) by Id. Fields left out keep their values; the answer is the updated record. It sets a leave pay line, which changes what the leave pays.',
 	},
 	'resource.leaveRules.addComment': {
 		riskLevel: 'write',
 		description: 'Add a comment to one leave rules record (LeaveRules).',
 	},
 	'resource.leaveRules.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update LeaveRules. Accepts an array of records. Each record is processed independently.',
+			'Bulk create/update LeaveRules. Accepts an array of records. Each record is processed independently. PaidLeave and PayoutOnTermination decide whether leave under the rule is paid.',
 	},
 	'resource.leaveRules.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a leave rules record (LeaveRules). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.leaveRules.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a leave rules record (LeaveRules) with PUT on the collection; Deputy names it create-or-replace.',
+			'Create a leave rules record (LeaveRules). Send the fields to set; the answer is the new record with its Id. PaidLeave and PayoutOnTermination decide whether leave under the rule is paid.',
 	},
 	'resource.leaveRules.delete': {
 		riskLevel: 'destructive',
@@ -7742,12 +7243,7 @@ export const deputyEndpointMeta = {
 	'resource.leaveRules.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a LeaveRules record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.leaveRules.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a leave rules record (LeaveRules) by Id with PUT; Deputy names it replace.',
+			'Find existing leave rules records (LeaveRules) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.leaveRules.search': {
 		riskLevel: 'read',
@@ -7755,9 +7251,9 @@ export const deputyEndpointMeta = {
 			'Search leave rules records (LeaveRules). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.leaveRules.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a leave rules record (LeaveRules) by Id. Fields left out keep their values; the answer is the updated record.',
+			'Update a leave rules record (LeaveRules) by Id. Fields left out keep their values; the answer is the updated record. PaidLeave and PayoutOnTermination decide whether leave under the rule is paid.',
 	},
 	'resource.memo.addComment': {
 		riskLevel: 'write',
@@ -7798,7 +7294,7 @@ export const deputyEndpointMeta = {
 	'resource.memo.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Memo record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing memo records (Memo) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.memo.search': {
 		riskLevel: 'read',
@@ -7819,11 +7315,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a operational unit record (OperationalUnit). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.operationalUnit.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a operational unit record (OperationalUnit) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.operationalUnit.delete': {
 		riskLevel: 'destructive',
@@ -7869,12 +7360,7 @@ export const deputyEndpointMeta = {
 	'resource.operationalUnit.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a OperationalUnit record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.operationalUnit.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a operational unit record (OperationalUnit) by Id with PUT; Deputy names it replace.',
+			'Find existing operational unit records (OperationalUnit) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.operationalUnit.search': {
 		riskLevel: 'read',
@@ -7926,7 +7412,7 @@ export const deputyEndpointMeta = {
 	'resource.payPeriod.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a PayPeriod record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing pay period records (PayPeriod) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.payPeriod.search': {
 		riskLevel: 'read',
@@ -7938,19 +7424,14 @@ export const deputyEndpointMeta = {
 		description: 'Add a comment to one pay rules record (PayRules).',
 	},
 	'resource.payRules.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update PayRules. Accepts an array of records. Each record is processed independently.',
+			'Bulk create/update PayRules. Accepts an array of records. Each record is processed independently. It sets an annual salary (AnnualSalary), which changes what employees are paid.',
 	},
 	'resource.payRules.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a pay rules record (PayRules). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.payRules.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a pay rules record (PayRules) with PUT on the collection; Deputy names it create-or-replace.',
+			'Create a pay rules record (PayRules). Send the fields to set; the answer is the new record with its Id. It sets an annual salary (AnnualSalary), which changes what employees are paid.',
 	},
 	'resource.payRules.delete': {
 		riskLevel: 'destructive',
@@ -7992,12 +7473,7 @@ export const deputyEndpointMeta = {
 	'resource.payRules.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a PayRules record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.payRules.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a pay rules record (PayRules) by Id with PUT; Deputy names it replace.',
+			'Find existing pay rules records (PayRules) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.payRules.search': {
 		riskLevel: 'read',
@@ -8005,9 +7481,9 @@ export const deputyEndpointMeta = {
 			'Search pay rules records (PayRules). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.payRules.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a pay rules record (PayRules) by Id. Fields left out keep their values; the answer is the updated record.',
+			'Update a pay rules record (PayRules) by Id. Fields left out keep their values; the answer is the updated record. It sets an annual salary (AnnualSalary), which changes what employees are paid.',
 	},
 	'resource.publicHoliday.addComment': {
 		riskLevel: 'write',
@@ -8022,11 +7498,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a public holiday record (PublicHoliday). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.publicHoliday.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a public holiday record (PublicHoliday) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.publicHoliday.delete': {
 		riskLevel: 'destructive',
@@ -8071,12 +7542,7 @@ export const deputyEndpointMeta = {
 	'resource.publicHoliday.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a PublicHoliday record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.publicHoliday.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a public holiday record (PublicHoliday) by Id with PUT; Deputy names it replace.',
+			'Find existing public holiday records (PublicHoliday) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.publicHoliday.search': {
 		riskLevel: 'read',
@@ -8101,11 +7567,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Create a roster record (Roster). Send the fields to set; the answer is the new record with its Id. A roster saved with Published true is published, and Deputy notifies its employee.',
-	},
-	'resource.roster.createOrReplace': {
-		riskLevel: 'destructive',
-		description:
-			'Create a roster record (Roster) with PUT on the collection; Deputy names it create-or-replace. A roster saved with Published true is published, and Deputy notifies its employee.',
 	},
 	'resource.roster.delete': {
 		riskLevel: 'destructive',
@@ -8147,12 +7608,7 @@ export const deputyEndpointMeta = {
 	'resource.roster.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Roster record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.roster.replace': {
-		riskLevel: 'destructive',
-		description:
-			'Update a roster record (Roster) by Id with PUT; Deputy names it replace. A roster saved with Published true is published, and Deputy notifies its employee.',
+			'Find existing roster records (Roster) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.roster.search': {
 		riskLevel: 'read',
@@ -8204,7 +7660,7 @@ export const deputyEndpointMeta = {
 	'resource.rosterOpen.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a RosterOpen record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing roster open records (RosterOpen) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.rosterOpen.search': {
 		riskLevel: 'read',
@@ -8251,7 +7707,7 @@ export const deputyEndpointMeta = {
 	'resource.rosterSwap.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a RosterSwap record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing roster swap records (RosterSwap) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.rosterSwap.search': {
 		riskLevel: 'read',
@@ -8272,11 +7728,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a roster template record (RosterTemplate). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.rosterTemplate.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a roster template record (RosterTemplate) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.rosterTemplate.delete': {
 		riskLevel: 'destructive',
@@ -8321,12 +7772,7 @@ export const deputyEndpointMeta = {
 	'resource.rosterTemplate.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a RosterTemplate record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.rosterTemplate.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a roster template record (RosterTemplate) by Id with PUT; Deputy names it replace.',
+			'Find existing roster template records (RosterTemplate) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.rosterTemplate.search': {
 		riskLevel: 'read',
@@ -8351,11 +7797,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a sales data record (SalesData). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.salesData.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a sales data record (SalesData) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.salesData.delete': {
 		riskLevel: 'destructive',
@@ -8398,12 +7839,7 @@ export const deputyEndpointMeta = {
 	'resource.salesData.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a SalesData record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.salesData.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a sales data record (SalesData) by Id with PUT; Deputy names it replace.',
+			'Find existing sales data records (SalesData) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.salesData.search': {
 		riskLevel: 'read',
@@ -8428,11 +7864,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a schedule record (Schedule). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.schedule.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a schedule record (Schedule) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.schedule.delete': {
 		riskLevel: 'destructive',
@@ -8474,12 +7905,7 @@ export const deputyEndpointMeta = {
 	'resource.schedule.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Schedule record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.schedule.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a schedule record (Schedule) by Id with PUT; Deputy names it replace.',
+			'Find existing schedule records (Schedule) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.schedule.search': {
 		riskLevel: 'read',
@@ -8530,7 +7956,7 @@ export const deputyEndpointMeta = {
 	'resource.session.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Session record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing session records (Session) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.session.search': {
 		riskLevel: 'read',
@@ -8550,11 +7976,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a shift template record (ShiftTemplate). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.shiftTemplate.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a shift template record (ShiftTemplate) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.shiftTemplate.delete': {
 		riskLevel: 'destructive',
@@ -8599,12 +8020,7 @@ export const deputyEndpointMeta = {
 	'resource.shiftTemplate.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a ShiftTemplate record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.shiftTemplate.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a shift template record (ShiftTemplate) by Id with PUT; Deputy names it replace.',
+			'Find existing shift template records (ShiftTemplate) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.shiftTemplate.search': {
 		riskLevel: 'read',
@@ -8655,7 +8071,7 @@ export const deputyEndpointMeta = {
 	'resource.smsLog.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a SmsLog record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing sms log records (SmsLog) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.smsLog.search': {
 		riskLevel: 'read',
@@ -8701,7 +8117,7 @@ export const deputyEndpointMeta = {
 	'resource.state.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a State record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing state records (State) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.state.search': {
 		riskLevel: 'read',
@@ -8721,11 +8137,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a stress profile record (StressProfile). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.stressProfile.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a stress profile record (StressProfile) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.stressProfile.delete': {
 		riskLevel: 'destructive',
@@ -8770,12 +8181,7 @@ export const deputyEndpointMeta = {
 	'resource.stressProfile.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a StressProfile record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.stressProfile.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a stress profile record (StressProfile) by Id with PUT; Deputy names it replace.',
+			'Find existing stress profile records (StressProfile) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.stressProfile.search': {
 		riskLevel: 'read',
@@ -8831,7 +8237,7 @@ export const deputyEndpointMeta = {
 	'resource.systemUsageBalance.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a SystemUsageBalance record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing system usage balance records (SystemUsageBalance) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.systemUsageBalance.search': {
 		riskLevel: 'read',
@@ -8882,7 +8288,7 @@ export const deputyEndpointMeta = {
 	'resource.systemUsageTracking.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a SystemUsageTracking record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing system usage tracking records (SystemUsageTracking) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.systemUsageTracking.search': {
 		riskLevel: 'read',
@@ -8902,11 +8308,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a task record (Task). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.task.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a task record (Task) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.task.delete': {
 		riskLevel: 'destructive',
@@ -8948,12 +8349,7 @@ export const deputyEndpointMeta = {
 	'resource.task.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Task record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.task.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a task record (Task) by Id with PUT; Deputy names it replace.',
+			'Find existing task records (Task) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.task.search': {
 		riskLevel: 'read',
@@ -8978,11 +8374,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a task group record (TaskGroup). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.taskGroup.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a task group record (TaskGroup) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.taskGroup.delete': {
 		riskLevel: 'destructive',
@@ -9025,12 +8416,7 @@ export const deputyEndpointMeta = {
 	'resource.taskGroup.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TaskGroup record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.taskGroup.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a task group record (TaskGroup) by Id with PUT; Deputy names it replace.',
+			'Find existing task group records (TaskGroup) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.taskGroup.search': {
 		riskLevel: 'read',
@@ -9056,11 +8442,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a task group setup record (TaskGroupSetup). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.taskGroupSetup.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a task group setup record (TaskGroupSetup) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.taskGroupSetup.delete': {
 		riskLevel: 'destructive',
@@ -9105,12 +8486,7 @@ export const deputyEndpointMeta = {
 	'resource.taskGroupSetup.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TaskGroupSetup record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.taskGroupSetup.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a task group setup record (TaskGroupSetup) by Id with PUT; Deputy names it replace.',
+			'Find existing task group setup records (TaskGroupSetup) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.taskGroupSetup.search': {
 		riskLevel: 'read',
@@ -9166,7 +8542,7 @@ export const deputyEndpointMeta = {
 	'resource.taskOpunitConfig.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TaskOpunitConfig record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing task opunit config records (TaskOpunitConfig) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.taskOpunitConfig.search': {
 		riskLevel: 'read',
@@ -9186,11 +8562,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a task setup record (TaskSetup). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.taskSetup.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a task setup record (TaskSetup) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.taskSetup.delete': {
 		riskLevel: 'destructive',
@@ -9233,12 +8604,7 @@ export const deputyEndpointMeta = {
 	'resource.taskSetup.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TaskSetup record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.taskSetup.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a task setup record (TaskSetup) by Id with PUT; Deputy names it replace.',
+			'Find existing task setup records (TaskSetup) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.taskSetup.search': {
 		riskLevel: 'read',
@@ -9263,11 +8629,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a team record (Team). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.team.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a team record (Team) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.team.delete': {
 		riskLevel: 'destructive',
@@ -9309,12 +8670,7 @@ export const deputyEndpointMeta = {
 	'resource.team.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Team record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.team.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a team record (Team) by Id with PUT; Deputy names it replace.',
+			'Find existing team records (Team) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.team.search': {
 		riskLevel: 'read',
@@ -9331,19 +8687,14 @@ export const deputyEndpointMeta = {
 		description: 'Add a comment to one timesheet record (Timesheet).',
 	},
 	'resource.timesheet.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update Timesheet. Accepts an array of records. Each record is processed independently.',
+			"Bulk create/update Timesheet. Accepts an array of records. Each record is processed independently. It can approve the timesheet's time and pay (TimeApproved, PayRuleApproved), which sends it to payroll.",
 	},
 	'resource.timesheet.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a timesheet record (Timesheet). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.timesheet.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a timesheet record (Timesheet) with PUT on the collection; Deputy names it create-or-replace.',
+			"Create a timesheet record (Timesheet). Send the fields to set; the answer is the new record with its Id. It can approve the timesheet's time and pay (TimeApproved, PayRuleApproved), which sends it to payroll.",
 	},
 	'resource.timesheet.delete': {
 		riskLevel: 'destructive',
@@ -9385,12 +8736,7 @@ export const deputyEndpointMeta = {
 	'resource.timesheet.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a Timesheet record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.timesheet.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a timesheet record (Timesheet) by Id with PUT; Deputy names it replace.',
+			'Find existing timesheet records (Timesheet) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.timesheet.search': {
 		riskLevel: 'read',
@@ -9398,9 +8744,9 @@ export const deputyEndpointMeta = {
 			'Search timesheet records (Timesheet). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.timesheet.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a timesheet record (Timesheet) by Id. Fields left out keep their values; the answer is the updated record.',
+			"Update a timesheet record (Timesheet) by Id. Fields left out keep their values; the answer is the updated record. It can approve the timesheet's time and pay (TimeApproved, PayRuleApproved), which sends it to payroll.",
 	},
 	'resource.timesheetExport.addComment': {
 		riskLevel: 'write',
@@ -9445,7 +8791,7 @@ export const deputyEndpointMeta = {
 	'resource.timesheetExport.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TimesheetExport record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing timesheet export records (TimesheetExport) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.timesheetExport.search': {
 		riskLevel: 'read',
@@ -9466,11 +8812,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a timesheet pay forecast record (TimesheetPayForecast). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.timesheetPayForecast.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a timesheet pay forecast record (TimesheetPayForecast) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.timesheetPayForecast.delete': {
 		riskLevel: 'destructive',
@@ -9517,12 +8858,7 @@ export const deputyEndpointMeta = {
 	'resource.timesheetPayForecast.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TimesheetPayForecast record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.timesheetPayForecast.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a timesheet pay forecast record (TimesheetPayForecast) by Id with PUT; Deputy names it replace.',
+			'Find existing timesheet pay forecast records (TimesheetPayForecast) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.timesheetPayForecast.search': {
 		riskLevel: 'read',
@@ -9540,19 +8876,14 @@ export const deputyEndpointMeta = {
 			'Add a comment to one timesheet pay return record (TimesheetPayReturn).',
 	},
 	'resource.timesheetPayReturn.bulkUpsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk create/update TimesheetPayReturn. Accepts an array of records. Each record is processed independently.',
+			"Bulk create/update TimesheetPayReturn. Accepts an array of records. Each record is processed independently. It sets a timesheet's pay line, which changes what the employee is paid.",
 	},
 	'resource.timesheetPayReturn.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a timesheet pay return record (TimesheetPayReturn). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.timesheetPayReturn.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a timesheet pay return record (TimesheetPayReturn) with PUT on the collection; Deputy names it create-or-replace.',
+			"Create a timesheet pay return record (TimesheetPayReturn). Send the fields to set; the answer is the new record with its Id. It sets a timesheet's pay line, which changes what the employee is paid.",
 	},
 	'resource.timesheetPayReturn.delete': {
 		riskLevel: 'destructive',
@@ -9599,12 +8930,7 @@ export const deputyEndpointMeta = {
 	'resource.timesheetPayReturn.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TimesheetPayReturn record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.timesheetPayReturn.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a timesheet pay return record (TimesheetPayReturn) by Id with PUT; Deputy names it replace.',
+			'Find existing timesheet pay return records (TimesheetPayReturn) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.timesheetPayReturn.search': {
 		riskLevel: 'read',
@@ -9612,9 +8938,9 @@ export const deputyEndpointMeta = {
 			'Search timesheet pay return records (TimesheetPayReturn). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: {"search": {"s1": {"field": "Id", "data": 1, "type": "eq"}}}.',
 	},
 	'resource.timesheetPayReturn.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a timesheet pay return record (TimesheetPayReturn) by Id. Fields left out keep their values; the answer is the updated record.',
+			"Update a timesheet pay return record (TimesheetPayReturn) by Id. Fields left out keep their values; the answer is the updated record. It sets a timesheet's pay line, which changes what the employee is paid.",
 	},
 	'resource.timesheetPayReturnDetail.addComment': {
 		riskLevel: 'write',
@@ -9660,7 +8986,7 @@ export const deputyEndpointMeta = {
 	'resource.timesheetPayReturnDetail.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TimesheetPayReturnDetail record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
+			'Find existing timesheet pay return detail records (TimesheetPayReturnDetail) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.timesheetPayReturnDetail.search': {
 		riskLevel: 'read',
@@ -9681,11 +9007,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a training module record (TrainingModule). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.trainingModule.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a training module record (TrainingModule) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.trainingModule.delete': {
 		riskLevel: 'destructive',
@@ -9730,12 +9051,7 @@ export const deputyEndpointMeta = {
 	'resource.trainingModule.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TrainingModule record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.trainingModule.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a training module record (TrainingModule) by Id with PUT; Deputy names it replace.',
+			'Find existing training module records (TrainingModule) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.trainingModule.search': {
 		riskLevel: 'read',
@@ -9761,11 +9077,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Create a training record record (TrainingRecord). Send the fields to set; the answer is the new record with its Id.',
-	},
-	'resource.trainingRecord.createOrReplace': {
-		riskLevel: 'write',
-		description:
-			'Create a training record record (TrainingRecord) with PUT on the collection; Deputy names it create-or-replace.',
 	},
 	'resource.trainingRecord.delete': {
 		riskLevel: 'destructive',
@@ -9810,12 +9121,7 @@ export const deputyEndpointMeta = {
 	'resource.trainingRecord.predict': {
 		riskLevel: 'read',
 		description:
-			'Predict-match a TrainingRecord record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.trainingRecord.replace': {
-		riskLevel: 'write',
-		description:
-			'Update a training record record (TrainingRecord) by Id with PUT; Deputy names it replace.',
+			'Find existing training record records (TrainingRecord) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.trainingRecord.search': {
 		riskLevel: 'read',
@@ -9840,11 +9146,6 @@ export const deputyEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			"Create a webhook record (Webhook). Send the fields to set; the answer is the new record with its Id. Deputy starts sending the topic's records to the webhook address.",
-	},
-	'resource.webhook.createOrReplace': {
-		riskLevel: 'destructive',
-		description:
-			"Create a webhook record (Webhook) with PUT on the collection; Deputy names it create-or-replace. Deputy starts sending the topic's records to the webhook address.",
 	},
 	'resource.webhook.delete': {
 		riskLevel: 'destructive',
@@ -9888,12 +9189,7 @@ export const deputyEndpointMeta = {
 	'resource.webhook.predict': {
 		riskLevel: 'destructive',
 		description:
-			'Predict-match a Webhook record. Returns the closest matching existing record for a partial payload. Used by upsert-style integrations to find an existing row before creating.',
-	},
-	'resource.webhook.replace': {
-		riskLevel: 'destructive',
-		description:
-			"Update a webhook record (Webhook) by Id with PUT; Deputy names it replace. Deputy sends the topic's records to the webhook address it is given.",
+			'Find existing webhook records (Webhook) that match the fields sent, before creating one. Deputy answers the matching records\' ids (`[{"Id": 1}]`, live 12-08), or an empty list.',
 	},
 	'resource.webhook.search': {
 		riskLevel: 'destructive',
@@ -9916,9 +9212,9 @@ export const deputyEndpointMeta = {
 			'Get employees who are currently late or were late in the given time range. Note: This endpoint processes a maximum of 1000 rosters per request to ensure reliable performance. For businesses with more shifts in the given time range, use shorter time ranges or filter by specific locations to ensure all late employees are captured.',
 	},
 	'scheduleAgent.upsertShifts': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Batch create or update shifts. Creates or updates multiple shifts in a single request. Maximum 500 items per request. Each item is processed independently - partial failures are allowed. Use id=0 or omit id for creates, provide id for updates. Set async=true to process asynchronously and poll via /api/operations/v2/operations/{id}.',
+			'Batch create or update shifts. Creates or updates multiple shifts in a single request. Maximum 500 items per request. Each item is processed independently - partial failures are allowed. Use id=0 or omit id for creates, provide id for updates. Set async=true to process asynchronously and poll via /api/operations/v2/operations/{id}. With publish true the shifts are published, and Deputy notifies their employees.',
 	},
 	'scheduleTemplates.create': {
 		riskLevel: 'write',
@@ -10147,9 +9443,9 @@ export const deputyEndpointMeta = {
 			'Update an existing shift. A shift saved with isPublished true is published, and Deputy notifies its employee.',
 	},
 	'shifts.updateMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bulk update shifts (asynchronous). Updates multiple shifts in bulk with field-level updates. Only fields specified in the fieldMasks array will be updated. This is an asynchronous API that returns immediately with an operation ID in the response metadata.operation.id field. Use the operation ID to poll the /operations/v2/operations/{id} endpoint to check completion status. The operation processes updates in the background.',
+			'Bulk update shifts (asynchronous). Updates multiple shifts in bulk with field-level updates. Only fields specified in the fieldMasks array will be updated. This is an asynchronous API that returns immediately with an operation ID in the response metadata.operation.id field. Use the operation ID to poll the /operations/v2/operations/{id} endpoint to check completion status. The operation processes updates in the background. With publish true the shifts are published, and Deputy notifies their employees.',
 	},
 	'shifts.updateOpenShiftStatus': {
 		riskLevel: 'write',
@@ -10207,8 +9503,9 @@ export const deputyEndpointMeta = {
 			'Get details for all employees: one record per employee with contact, role and location fields (GET /api/v1/supervise/employee).',
 	},
 	'supervise.employees.reactivate': {
-		riskLevel: 'write',
-		description: 'Re-activate a terminated employee.',
+		riskLevel: 'destructive',
+		description:
+			'Re-activate a terminated employee. It lets a terminated employee sign in and be scheduled again.',
 	},
 	'supervise.employees.removeLocation': {
 		riskLevel: 'destructive',
@@ -10216,9 +9513,9 @@ export const deputyEndpointMeta = {
 			"Remove a location from an employee. It removes the employee's access to a location.",
 	},
 	'supervise.employees.setAwardFromLibrary': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Set an employee's award (pay template) from the award library: country code, award code and optional pay rule overrides.",
+			"Set an employee's award (pay template) from the award library: country code, award code and optional pay rule overrides. It sets the employee's award (pay template), which decides what they are paid.",
 	},
 	'supervise.employees.terminate': {
 		riskLevel: 'destructive',
@@ -10283,29 +9580,29 @@ export const deputyEndpointMeta = {
 			'Create a Timesheet comment. Adds a comment for the timesheet.',
 	},
 	'timesheetApproval.approve': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Approve Timesheet (Pay and Time). Approve a Timesheet. Can specify overrides for pay returns.',
+			"Approve Timesheet (Pay and Time). Approve a Timesheet. Can specify overrides for pay returns. It approves the timesheet's time and pay, which sends it to payroll.",
 	},
 	'timesheetApproval.approveMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Batch Approve for Timesheet (time and pay). Approve time and pay for one or more timesheets matching the criteria.',
+			"Batch Approve for Timesheet (time and pay). Approve time and pay for one or more timesheets matching the criteria. It approves the timesheets' pay, which sends them to payroll.",
 	},
 	'timesheetApproval.approveRoster': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Approve Roster (Pay and Time). Approve a Roster (async). Can specify overrides for pay returns.',
+			"Approve Roster (Pay and Time). Approve a Roster (async). Can specify overrides for pay returns. It approves the timesheet's time and pay, which sends it to payroll.",
 	},
 	'timesheetApproval.approveRosterSync': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Approve Roster Sync (Pay and Time). Approve a Roster (sync). Can specify overrides for pay returns.',
+			"Approve Roster Sync (Pay and Time). Approve a Roster (sync). Can specify overrides for pay returns. It approves the timesheet's time and pay, which sends it to payroll.",
 	},
 	'timesheetApproval.approveSync': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Approve Timesheet Sync (Pay and Time). Approve a Timesheet. Can specify overrides for pay returns. Sync version of approveTimesheet.',
+			"Approve Timesheet Sync (Pay and Time). Approve a Timesheet. Can specify overrides for pay returns. Sync version of approveTimesheet. It approves the timesheet's time and pay, which sends it to payroll.",
 	},
 	'timesheetApproval.approveTime': {
 		riskLevel: 'write',
@@ -10313,9 +9610,9 @@ export const deputyEndpointMeta = {
 			'Approve Time for Timesheet. Time-approve a Timesheet (async).',
 	},
 	'timesheetApproval.approveTimeMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Batch Approve Time for Timesheet. Time-approve one or more Timesheet (async). Query works as sql AND condition for all the query options.',
+			"Batch Approve Time for Timesheet. Time-approve one or more Timesheet (async). Query works as sql AND condition for all the query options. It approves the timesheets' time.",
 	},
 	'timesheetApproval.approveTimeRoster': {
 		riskLevel: 'write',
@@ -10340,8 +9637,9 @@ export const deputyEndpointMeta = {
 		description: 'confirm particular timesheet. Confirm attestation timesheet.',
 	},
 	'timesheetApproval.create': {
-		riskLevel: 'write',
-		description: 'Add Timesheet. Create a Timesheet.',
+		riskLevel: 'destructive',
+		description:
+			"Add Timesheet. Create a Timesheet. It can approve the timesheet's time and pay (timeApproved, payRuleApproved), which sends it to payroll.",
 	},
 	'timesheetApproval.discard': {
 		riskLevel: 'destructive',
@@ -10408,20 +9706,23 @@ export const deputyEndpointMeta = {
 		description: 'Mark as paid. Mark a single timesheet as paid.',
 	},
 	'timesheetApproval.markPaidMany': {
-		riskLevel: 'write',
-		description: 'Batch mark as paid. Mark multiple timesheets as paid.',
+		riskLevel: 'destructive',
+		description:
+			"Batch mark as paid. Mark multiple timesheets as paid. It marks the pay cycles' timesheets paid.",
 	},
 	'timesheetApproval.markUnpaid': {
 		riskLevel: 'write',
 		description: 'Mark as unpaid. Mark a single timesheet as unpaid.',
 	},
 	'timesheetApproval.markUnpaidMany': {
-		riskLevel: 'write',
-		description: 'Batch mark as unpaid. Mark multiple timesheets as unpaid.',
+		riskLevel: 'destructive',
+		description:
+			"Batch mark as unpaid. Mark multiple timesheets as unpaid. It marks the pay cycles' timesheets unpaid.",
 	},
 	'timesheetApproval.reapprove': {
-		riskLevel: 'write',
-		description: 'Reapprove Timesheet. Reapprove a Timesheet.',
+		riskLevel: 'destructive',
+		description:
+			"Reapprove Timesheet. Reapprove a Timesheet. It approves the timesheet's time and pay again, which sends it to payroll.",
 	},
 	'timesheetApproval.reinstate': {
 		riskLevel: 'write',
@@ -10442,18 +9743,18 @@ export const deputyEndpointMeta = {
 			'Unapprove Pay for Timesheet. Unapprove Pay for a timesheet, leaving it in Time Approved state.',
 	},
 	'timesheetApproval.unapprovePayMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Batch Unapprove Pay for Timesheets. Unapprove pay for timesheets, leaving them in Time Approved state.',
+			'Batch Unapprove Pay for Timesheets. Unapprove pay for timesheets, leaving them in Time Approved state. It withdraws the pay approval of the timesheets.',
 	},
 	'timesheetApproval.unapproveTime': {
 		riskLevel: 'write',
 		description: 'Un-Approve Timesheet. Un-approve a Timesheet.',
 	},
 	'timesheetApproval.unapproveTimeMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Batch Unapprove for Timesheets. Unapprove pay and time for timesheets.',
+			'Batch Unapprove for Timesheets. Unapprove pay and time for timesheets. It withdraws the time approval of the timesheets.',
 	},
 	'timesheetApproval.update': {
 		riskLevel: 'write',
@@ -10508,8 +9809,9 @@ export const deputyEndpointMeta = {
 			'End a timesheet without children, automatically calculates children from roster Only requires timesheet ID. All other data (start, end, children, meal breaks) are calculated automatically.',
 	},
 	'timesheets.create': {
-		riskLevel: 'write',
-		description: 'Create a new timesheets.',
+		riskLevel: 'destructive',
+		description:
+			"Create a new timesheets. It can approve the timesheet's time and pay (isTimeApproved, isPayRuleApproved), which sends it to payroll.",
 	},
 	'timesheets.delete': {
 		riskLevel: 'destructive',
@@ -10521,9 +9823,9 @@ export const deputyEndpointMeta = {
 		description: 'End a running timesheet by id (clock the employee off).',
 	},
 	'timesheets.export': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Export timesheets that match the body to payroll; the answer carries the export id.',
+			'Export timesheets that match the body to payroll; the answer carries the export id. It exports the timesheets to payroll, and markAsPaid marks them paid.',
 	},
 	'timesheets.get': {
 		riskLevel: 'read',

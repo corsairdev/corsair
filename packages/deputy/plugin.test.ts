@@ -110,9 +110,21 @@ describe('error handlers', () => {
 	});
 
 	it('retries a 5xx only for reads', async () => {
+		const read = deputyOperations.find((o) => o.id === 'time.get');
+		assert.ok(read);
 		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
+			errorHandlers.SERVER_ERROR.handler(apiError(503, read.method, read.path)),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
+		// A GET that publishes shifts is never replayed.
+		const publish = deputyOperations.find(
+			(o) => o.id === 'shifts.resumePublish',
+		);
+		assert.ok(publish);
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, publish.method, publish.path),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 		const write = deputyOperations.find(
 			(o) =>
 				deputyEndpointMeta[o.id as keyof typeof deputyEndpointMeta]

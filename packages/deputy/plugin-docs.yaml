@@ -3,7 +3,7 @@
 # docs-examples.test.ts parses every example with its input schema.
 displayName: Deputy
 domain: deputy.com
-description: "Search and manage Deputy employees, rosters and shifts, timesheets and their approval, leave, agreed hours, pay rules, locations and webhooks (1273 operations)."
+description: "Search and manage Deputy employees, rosters and shifts, timesheets and their approval, leave, agreed hours, pay rules, locations and webhooks (1191 operations)."
 recommendedAuth: api_key
 overviewNote: |
   Deputy serves each account from its own host, such as `https://acme.na.deputy.com` (the install name, then the region: `au`, `uk` or `na`; some older accounts have no region). Every call takes a token as a Bearer token. An administrator makes a **permanent token** at `https://<install>.<geo>.deputy.com/exec/devapp/oauth_clients`; it acts as that user. Store the token as `api_key` and the host as `host`, for example `pnpm corsair setup --plugin=deputy --tenant=acme api_key=<token> host=acme.na.deputy.com`, and the plugin reads them together. For a single account you can pass `key` and `host` in the plugin options instead; the options apply to the default tenant only, and a stored host that differs from the `host` option is refused.
@@ -26,7 +26,7 @@ examples:
     args: {"intEmployeeId": 1, "intOpunitId": 3}
 apiExamples:
   accessRoles.create:
-    args: {}
+    args: {"name": "Shift lead", "reportsTo": 4, "require2fa": true}
   accessRoles.delete:
     args: {"roleId": 1}
   accessRoles.get:
@@ -78,7 +78,7 @@ apiExamples:
   areaRates.get:
     args: {"employeeId": 1}
   areas.create:
-    args: {}
+    args: {"name": "Front of house", "locationId": 1, "isOnRoster": true, "color": "#2E86DE"}
   areas.delete:
     args: {"id": "1"}
   areas.get:
@@ -226,7 +226,7 @@ apiExamples:
   employeeSentiment.getWeeklySummary:
     args: {"start": "2026-04-06", "end": "2026-04-12"}
   employees.create:
-    args: {}
+    args: {"data": {"firstName": "Jamie", "lastName": "Patel", "displayName": "Jamie Patel", "startDate": "2026-12-08"}}
   employees.createMany:
     args: {}
   employees.get:
@@ -248,7 +248,7 @@ apiExamples:
   employmentConditions.list:
     args: {}
   employmentContracts.create:
-    args: {}
+    args: {"name": "Casual barista", "basis": "INDIVIDUAL", "category": "TEMPORARY", "payCycleType": "WEEKLY", "basePayRuleId": 4}
   employmentContracts.delete:
     args: {"id": "1"}
   employmentContracts.get:
@@ -284,7 +284,7 @@ apiExamples:
   leave.auditLog.list:
     args: {"employeeId": 1, "policyId": "7"}
   leave.balances.create:
-    args: {}
+    args: {"balance": {"employeeId": 7, "leaveRuleId": 2, "amount": 15.2}}
   leave.balances.get:
     args: {"employeeId": 1, "leaveRuleId": 1}
   leave.balances.listForEmployee:
@@ -306,7 +306,7 @@ apiExamples:
   leave.payRules.countOvertime:
     args: {"leaveRuleId": 1}
   leave.requests.create:
-    args: {}
+    args: {"employeeId": 7, "locationId": 1, "leaveRuleId": 2, "startAt": "2026-12-22T00:00:00Z", "endAt": "2026-12-24T00:00:00Z", "comment": "Family wedding in Melbourne."}
   leave.requests.delete:
     args: {"id": "1"}
   leave.requests.get:
@@ -370,7 +370,7 @@ apiExamples:
   payCalendars.assignEmployees:
     args: {"id": "1"}
   payCalendars.create:
-    args: {}
+    args: {"name": "Weekly pay", "startDate": "2026-12-08", "frequency": "WEEKLY", "paymentDate": "2026-12-17"}
   payCalendars.deactivate:
     args: {"id": "1"}
   payCalendars.get:
@@ -402,7 +402,7 @@ apiExamples:
   payroll.listAwardsLibrary:
     args: {}
   payrollExportTemplates.create:
-    args: {}
+    args: {"label": "Xero weekly export", "type": "CUSTOMER_TEMPLATE"}
   payrollExportTemplates.delete:
     args: {"id": "1"}
   payrollExportTemplates.get:
@@ -422,11 +422,11 @@ apiExamples:
   permissions.listUsersWithPrivilege:
     args: {"privilegeName": "SuperviseTimesheet"}
   reactions.create:
-    args: {}
+    args: {"orm": "DeputecMemo", "recId": "14", "reaction": "thumbsup"}
   reactions.delete:
     args: {"id": 1}
   reports.create:
-    args: {}
+    args: {"name": "December labour cost", "startDate": "2026-12-01", "endDate": "2026-12-31"}
   reports.exportScheduleVariance:
     args: {}
   reports.getUrl:
@@ -436,11 +436,9 @@ apiExamples:
   resource.address.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.address.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"ContactName": "Northwind Cafe", "StreetNo": "42", "Street1": "King Street", "City": "Sydney", "State": "NSW", "Postcode": "2000", "Country": 13}]}
   resource.address.create:
-    args: {}
-  resource.address.createOrReplace:
-    args: {}
+    args: {"ContactName": "Northwind Cafe", "StreetNo": "42", "Street1": "King Street", "City": "Sydney", "State": "NSW", "Postcode": "2000", "Country": 13}
   resource.address.delete:
     args: {"id": 1}
   resource.address.deleteComment:
@@ -458,9 +456,7 @@ apiExamples:
   resource.address.listHistory:
     args: {"id": 1}
   resource.address.predict:
-    args: {}
-  resource.address.replace:
-    args: {"id": 1}
+    args: {"Street1": "King Street", "City": "Sydney", "Postcode": "2000"}
   resource.address.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.address.update:
@@ -482,7 +478,7 @@ apiExamples:
   resource.category.listHistory:
     args: {"id": 1}
   resource.category.predict:
-    args: {}
+    args: {"Category": "Kitchen"}
   resource.category.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.comment.addComment:
@@ -502,7 +498,7 @@ apiExamples:
   resource.comment.listHistory:
     args: {"id": 1}
   resource.comment.predict:
-    args: {}
+    args: {"Comment": "Swapped shifts with Sam."}
   resource.comment.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.company.addComment:
@@ -522,7 +518,7 @@ apiExamples:
   resource.company.listHistory:
     args: {"id": 1}
   resource.company.predict:
-    args: {}
+    args: {"CompanyName": "Northwind Cafe Sydney"}
   resource.company.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.companyPeriod.addComment:
@@ -542,17 +538,15 @@ apiExamples:
   resource.companyPeriod.listHistory:
     args: {"id": 1}
   resource.companyPeriod.predict:
-    args: {}
+    args: {"Company": 1, "Start": 1796720400}
   resource.companyPeriod.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.contact.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.contact.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Phone1": "+61 2 9555 0142", "Email1": "jamie.patel@northwindcafe.com.au"}]}
   resource.contact.create:
-    args: {}
-  resource.contact.createOrReplace:
-    args: {}
+    args: {"Phone1": "+61 2 9555 0142", "Email1": "jamie.patel@northwindcafe.com.au"}
   resource.contact.delete:
     args: {"id": 1}
   resource.contact.deleteComment:
@@ -570,9 +564,7 @@ apiExamples:
   resource.contact.listHistory:
     args: {"id": 1}
   resource.contact.predict:
-    args: {}
-  resource.contact.replace:
-    args: {"id": 1}
+    args: {"Email1": "jamie.patel@northwindcafe.com.au"}
   resource.contact.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.contact.update:
@@ -594,7 +586,7 @@ apiExamples:
   resource.country.listHistory:
     args: {"id": 1}
   resource.country.predict:
-    args: {}
+    args: {"Code": "AU"}
   resource.country.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.customAppData.addComment:
@@ -614,17 +606,15 @@ apiExamples:
   resource.customAppData.listHistory:
     args: {"id": 1}
   resource.customAppData.predict:
-    args: {}
+    args: {"Label": "Till float", "OperationalUnit": 3}
   resource.customAppData.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.customField.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.customField.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"System": "Employee", "Name": "Shirt size", "ApiName": "shirtSize", "DeputyField": "F01", "Type": 4}]}
   resource.customField.create:
-    args: {"System": "Deputy", "Name": "Front of house", "ApiName": "shift_rating", "DeputyField": "Employee", "Type": 1}
-  resource.customField.createOrReplace:
-    args: {"System": "Deputy", "Name": "Front of house", "ApiName": "shift_rating", "DeputyField": "Employee", "Type": 1}
+    args: {"System": "Employee", "Name": "Shirt size", "ApiName": "shirtSize", "DeputyField": "F01", "Type": 4}
   resource.customField.delete:
     args: {"id": 1}
   resource.customField.deleteComment:
@@ -642,9 +632,7 @@ apiExamples:
   resource.customField.listHistory:
     args: {"id": 1}
   resource.customField.predict:
-    args: {}
-  resource.customField.replace:
-    args: {"id": 1}
+    args: {"Name": "Shirt size"}
   resource.customField.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.customField.update:
@@ -652,11 +640,9 @@ apiExamples:
   resource.customFieldData.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.customFieldData.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"System": "Employee", "F01": "M"}]}
   resource.customFieldData.create:
-    args: {"System": "Deputy"}
-  resource.customFieldData.createOrReplace:
-    args: {"System": "Deputy"}
+    args: {"System": "Employee", "F01": "M"}
   resource.customFieldData.delete:
     args: {"id": 1}
   resource.customFieldData.deleteComment:
@@ -674,9 +660,7 @@ apiExamples:
   resource.customFieldData.listHistory:
     args: {"id": 1}
   resource.customFieldData.predict:
-    args: {}
-  resource.customFieldData.replace:
-    args: {"id": 1}
+    args: {"System": "Employee", "F01": "M"}
   resource.customFieldData.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.customFieldData.update:
@@ -684,11 +668,9 @@ apiExamples:
   resource.employee.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employee.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Company": 1, "FirstName": "Jamie", "LastName": "Patel", "DisplayName": "Jamie Patel", "Contact": 31, "Active": true, "Role": 50, "AllowAppraisal": true}]}
   resource.employee.create:
-    args: {"Company": 1, "FirstName": "Jane", "LastName": "Doe", "DisplayName": "Jane Doe", "Contact": 1, "Active": true, "Role": 1, "AllowAppraisal": true}
-  resource.employee.createOrReplace:
-    args: {"Company": 1, "FirstName": "Jane", "LastName": "Doe", "DisplayName": "Jane Doe", "Contact": 1, "Active": true, "Role": 1, "AllowAppraisal": true}
+    args: {"Company": 1, "FirstName": "Jamie", "LastName": "Patel", "DisplayName": "Jamie Patel", "Contact": 31, "Active": true, "Role": 50, "AllowAppraisal": true}
   resource.employee.delete:
     args: {"id": 1}
   resource.employee.deleteComment:
@@ -706,9 +688,7 @@ apiExamples:
   resource.employee.listHistory:
     args: {"id": 1}
   resource.employee.predict:
-    args: {}
-  resource.employee.replace:
-    args: {"id": 1}
+    args: {"FirstName": "Jamie", "LastName": "Patel"}
   resource.employee.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employee.update:
@@ -716,11 +696,9 @@ apiExamples:
   resource.employeeAgreement.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employeeAgreement.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"EmployeeId": 7, "PayPoint": 1, "EmpType": 1, "Active": true, "StartDate": "2026-12-08", "PayPeriod": 1}]}
   resource.employeeAgreement.create:
-    args: {"EmployeeId": 1, "PayPoint": 1, "EmpType": 1, "Active": true, "StartDate": "2026-04-09T10:00:00Z", "PayPeriod": 1}
-  resource.employeeAgreement.createOrReplace:
-    args: {"EmployeeId": 1, "PayPoint": 1, "EmpType": 1, "Active": true, "StartDate": "2026-04-09T10:00:00Z", "PayPeriod": 1}
+    args: {"EmployeeId": 7, "PayPoint": 1, "EmpType": 1, "Active": true, "StartDate": "2026-12-08", "PayPeriod": 1}
   resource.employeeAgreement.delete:
     args: {"id": 1}
   resource.employeeAgreement.deleteComment:
@@ -738,9 +716,7 @@ apiExamples:
   resource.employeeAgreement.listHistory:
     args: {"id": 1}
   resource.employeeAgreement.predict:
-    args: {}
-  resource.employeeAgreement.replace:
-    args: {"id": 1}
+    args: {"EmployeeId": 7, "StartDate": "2026-12-08"}
   resource.employeeAgreement.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeAgreement.update:
@@ -762,7 +738,7 @@ apiExamples:
   resource.employeeAgreementAreaRate.listHistory:
     args: {"id": 1}
   resource.employeeAgreementAreaRate.predict:
-    args: {}
+    args: {"EmployeeAgreementId": 12, "OperationalUnitId": 3}
   resource.employeeAgreementAreaRate.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeAgreementHistory.addComment:
@@ -782,17 +758,15 @@ apiExamples:
   resource.employeeAgreementHistory.listHistory:
     args: {"id": 1}
   resource.employeeAgreementHistory.predict:
-    args: {}
+    args: {"AgreementId": 12, "StartDate": "2026-12-08"}
   resource.employeeAgreementHistory.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeAppraisal.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employeeAppraisal.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Employee": 7, "DayTimestamp": 1796688000, "Date": "2026-12-08", "Mark01": 4, "Mark02": 5, "Mark03": 4, "Mark04": 3, "Mark05": 4}]}
   resource.employeeAppraisal.create:
-    args: {"Employee": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "Mark01": 1, "Mark02": 1, "Mark03": 1, "Mark04": 1, "Mark05": 1}
-  resource.employeeAppraisal.createOrReplace:
-    args: {"Employee": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "Mark01": 1, "Mark02": 1, "Mark03": 1, "Mark04": 1, "Mark05": 1}
+    args: {"Employee": 7, "DayTimestamp": 1796688000, "Date": "2026-12-08", "Mark01": 4, "Mark02": 5, "Mark03": 4, "Mark04": 3, "Mark05": 4}
   resource.employeeAppraisal.delete:
     args: {"id": 1}
   resource.employeeAppraisal.deleteComment:
@@ -810,9 +784,7 @@ apiExamples:
   resource.employeeAppraisal.listHistory:
     args: {"id": 1}
   resource.employeeAppraisal.predict:
-    args: {}
-  resource.employeeAppraisal.replace:
-    args: {"id": 1}
+    args: {"Employee": 7, "Date": "2026-12-08"}
   resource.employeeAppraisal.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeAppraisal.update:
@@ -820,11 +792,9 @@ apiExamples:
   resource.employeeAvailability.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employeeAvailability.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Employee": 7, "Type": 1, "Schedule": 12, "Comment": "Uni classes on Tuesday mornings."}]}
   resource.employeeAvailability.create:
-    args: {"Employee": 1, "Type": 1, "Schedule": 1}
-  resource.employeeAvailability.createOrReplace:
-    args: {"Employee": 1, "Type": 1, "Schedule": 1}
+    args: {"Employee": 7, "Type": 1, "Schedule": 12, "Comment": "Uni classes on Tuesday mornings."}
   resource.employeeAvailability.delete:
     args: {"id": 1}
   resource.employeeAvailability.deleteComment:
@@ -842,9 +812,7 @@ apiExamples:
   resource.employeeAvailability.listHistory:
     args: {"id": 1}
   resource.employeeAvailability.predict:
-    args: {}
-  resource.employeeAvailability.replace:
-    args: {"id": 1}
+    args: {"Employee": 7, "Schedule": 12}
   resource.employeeAvailability.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeAvailability.update:
@@ -852,11 +820,9 @@ apiExamples:
   resource.employeeContractedHours.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employeeContractedHours.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"EmployeeId": 7, "StartDate": "2026-12-08", "IsTemplate": false}]}
   resource.employeeContractedHours.create:
-    args: {"EmployeeId": 1, "StartDate": "2026-04-09T10:00:00Z", "IsTemplate": true}
-  resource.employeeContractedHours.createOrReplace:
-    args: {"EmployeeId": 1, "StartDate": "2026-04-09T10:00:00Z", "IsTemplate": true}
+    args: {"EmployeeId": 7, "StartDate": "2026-12-08", "IsTemplate": false}
   resource.employeeContractedHours.delete:
     args: {"id": 1}
   resource.employeeContractedHours.deleteComment:
@@ -874,9 +840,7 @@ apiExamples:
   resource.employeeContractedHours.listHistory:
     args: {"id": 1}
   resource.employeeContractedHours.predict:
-    args: {}
-  resource.employeeContractedHours.replace:
-    args: {"id": 1}
+    args: {"EmployeeId": 7, "StartDate": "2026-12-08"}
   resource.employeeContractedHours.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeContractedHours.update:
@@ -884,11 +848,9 @@ apiExamples:
   resource.employeeContractedHoursShift.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employeeContractedHoursShift.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"EmployeeContractedHoursId": 5, "CompanyId": 1, "DayOfWeek": 2, "SortOrder": 1, "StartTime": "09:00:00", "EndTime": "17:00:00"}]}
   resource.employeeContractedHoursShift.create:
-    args: {"EmployeeContractedHoursId": 1, "CompanyId": 1, "DayOfWeek": 1, "SortOrder": 1, "StartTime": "2026-04-09T10:00:00Z", "EndTime": "2026-04-09T10:00:00Z"}
-  resource.employeeContractedHoursShift.createOrReplace:
-    args: {"EmployeeContractedHoursId": 1, "CompanyId": 1, "DayOfWeek": 1, "SortOrder": 1, "StartTime": "2026-04-09T10:00:00Z", "EndTime": "2026-04-09T10:00:00Z"}
+    args: {"EmployeeContractedHoursId": 5, "CompanyId": 1, "DayOfWeek": 2, "SortOrder": 1, "StartTime": "09:00:00", "EndTime": "17:00:00"}
   resource.employeeContractedHoursShift.delete:
     args: {"id": 1}
   resource.employeeContractedHoursShift.deleteComment:
@@ -906,9 +868,7 @@ apiExamples:
   resource.employeeContractedHoursShift.listHistory:
     args: {"id": 1}
   resource.employeeContractedHoursShift.predict:
-    args: {}
-  resource.employeeContractedHoursShift.replace:
-    args: {"id": 1}
+    args: {"EmployeeContractedHoursId": 5, "DayOfWeek": 2}
   resource.employeeContractedHoursShift.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeContractedHoursShift.update:
@@ -930,7 +890,7 @@ apiExamples:
   resource.employeeHistory.listHistory:
     args: {"id": 1}
   resource.employeeHistory.predict:
-    args: {}
+    args: {"FirstName": "Jamie", "LastName": "Patel"}
   resource.employeeHistory.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeePaycycle.addComment:
@@ -950,17 +910,15 @@ apiExamples:
   resource.employeePaycycle.listHistory:
     args: {"id": 1}
   resource.employeePaycycle.predict:
-    args: {}
+    args: {"EmployeeId": 7, "PeriodId": 88}
   resource.employeePaycycle.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeePaycycleReturn.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employeePaycycleReturn.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"PaycycleId": 88, "PayRule": 4, "Approved": false}]}
   resource.employeePaycycleReturn.create:
-    args: {"PaycycleId": 1, "PayRule": 1, "Approved": true}
-  resource.employeePaycycleReturn.createOrReplace:
-    args: {"PaycycleId": 1, "PayRule": 1, "Approved": true}
+    args: {"PaycycleId": 88, "PayRule": 4, "Approved": false}
   resource.employeePaycycleReturn.delete:
     args: {"id": 1}
   resource.employeePaycycleReturn.deleteComment:
@@ -978,9 +936,7 @@ apiExamples:
   resource.employeePaycycleReturn.listHistory:
     args: {"id": 1}
   resource.employeePaycycleReturn.predict:
-    args: {}
-  resource.employeePaycycleReturn.replace:
-    args: {"id": 1}
+    args: {"PaycycleId": 88, "PayRule": 4}
   resource.employeePaycycleReturn.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeePaycycleReturn.update:
@@ -1002,17 +958,15 @@ apiExamples:
   resource.employeeRole.listHistory:
     args: {"id": 1}
   resource.employeeRole.predict:
-    args: {}
+    args: {"Role": "Employee"}
   resource.employeeRole.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeSalaryOpunitCosting.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employeeSalaryOpunitCosting.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Employee": 7, "EmployeeAgreement": 12, "AgreementHistory": 15, "DayTimestamp": 1796688000, "Date": "2026-12-08", "OpUnit": 3, "Cost": 312.5, "Final": false}]}
   resource.employeeSalaryOpunitCosting.create:
-    args: {"Employee": 1, "EmployeeAgreement": 1, "AgreementHistory": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "OpUnit": 1, "Cost": 1, "Final": true}
-  resource.employeeSalaryOpunitCosting.createOrReplace:
-    args: {"Employee": 1, "EmployeeAgreement": 1, "AgreementHistory": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "OpUnit": 1, "Cost": 1, "Final": true}
+    args: {"Employee": 7, "EmployeeAgreement": 12, "AgreementHistory": 15, "DayTimestamp": 1796688000, "Date": "2026-12-08", "OpUnit": 3, "Cost": 312.5, "Final": false}
   resource.employeeSalaryOpunitCosting.delete:
     args: {"id": 1}
   resource.employeeSalaryOpunitCosting.deleteComment:
@@ -1030,9 +984,7 @@ apiExamples:
   resource.employeeSalaryOpunitCosting.listHistory:
     args: {"id": 1}
   resource.employeeSalaryOpunitCosting.predict:
-    args: {}
-  resource.employeeSalaryOpunitCosting.replace:
-    args: {"id": 1}
+    args: {"Employee": 7, "Date": "2026-12-08"}
   resource.employeeSalaryOpunitCosting.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeSalaryOpunitCosting.update:
@@ -1040,11 +992,9 @@ apiExamples:
   resource.employeeWorkplace.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employeeWorkplace.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"EmployeeId": 7, "Company": 1, "SortOrder": 1}]}
   resource.employeeWorkplace.create:
-    args: {"EmployeeId": 1, "Company": 1, "SortOrder": 1}
-  resource.employeeWorkplace.createOrReplace:
-    args: {"EmployeeId": 1, "Company": 1, "SortOrder": 1}
+    args: {"EmployeeId": 7, "Company": 1, "SortOrder": 1}
   resource.employeeWorkplace.delete:
     args: {"id": 1}
   resource.employeeWorkplace.deleteComment:
@@ -1062,9 +1012,7 @@ apiExamples:
   resource.employeeWorkplace.listHistory:
     args: {"id": 1}
   resource.employeeWorkplace.predict:
-    args: {}
-  resource.employeeWorkplace.replace:
-    args: {"id": 1}
+    args: {"EmployeeId": 7, "Company": 1}
   resource.employeeWorkplace.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employeeWorkplace.update:
@@ -1086,17 +1034,15 @@ apiExamples:
   resource.employmentCondition.listHistory:
     args: {"id": 1}
   resource.employmentCondition.predict:
-    args: {}
+    args: {"Name": "Casual"}
   resource.employmentCondition.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employmentContract.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employmentContract.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Name": "Casual barista", "EmploymentBasis": 1, "EmploymentCategory": 2, "EmploymentStatus": 1, "BasePayRule": 4, "PeriodType": 1}]}
   resource.employmentContract.create:
-    args: {"Name": "Front of house", "EmploymentBasis": 1, "EmploymentCategory": 1, "EmploymentStatus": 1, "BasePayRule": 1, "PeriodType": 1}
-  resource.employmentContract.createOrReplace:
-    args: {"Name": "Front of house", "EmploymentBasis": 1, "EmploymentCategory": 1, "EmploymentStatus": 1, "BasePayRule": 1, "PeriodType": 1}
+    args: {"Name": "Casual barista", "EmploymentBasis": 1, "EmploymentCategory": 2, "EmploymentStatus": 1, "BasePayRule": 4, "PeriodType": 1}
   resource.employmentContract.delete:
     args: {"id": 1}
   resource.employmentContract.deleteComment:
@@ -1114,9 +1060,7 @@ apiExamples:
   resource.employmentContract.listHistory:
     args: {"id": 1}
   resource.employmentContract.predict:
-    args: {}
-  resource.employmentContract.replace:
-    args: {"id": 1}
+    args: {"Name": "Casual barista"}
   resource.employmentContract.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employmentContract.update:
@@ -1138,17 +1082,15 @@ apiExamples:
   resource.employmentContractConfig.listHistory:
     args: {"id": 1}
   resource.employmentContractConfig.predict:
-    args: {}
+    args: {"ContractId": 6}
   resource.employmentContractConfig.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employmentContractLeaveRules.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.employmentContractLeaveRules.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"ContractId": 6, "LeaveRuleId": 2}]}
   resource.employmentContractLeaveRules.create:
-    args: {"ContractId": 1, "LeaveRuleId": 1}
-  resource.employmentContractLeaveRules.createOrReplace:
-    args: {"ContractId": 1, "LeaveRuleId": 1}
+    args: {"ContractId": 6, "LeaveRuleId": 2}
   resource.employmentContractLeaveRules.delete:
     args: {"id": 1}
   resource.employmentContractLeaveRules.deleteComment:
@@ -1166,9 +1108,7 @@ apiExamples:
   resource.employmentContractLeaveRules.listHistory:
     args: {"id": 1}
   resource.employmentContractLeaveRules.predict:
-    args: {}
-  resource.employmentContractLeaveRules.replace:
-    args: {"id": 1}
+    args: {"ContractId": 6, "LeaveRuleId": 2}
   resource.employmentContractLeaveRules.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.employmentContractLeaveRules.update:
@@ -1176,11 +1116,9 @@ apiExamples:
   resource.event.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.event.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Title": "Christmas trading hours", "Schedule": 12, "ShowOnRoster": true}]}
   resource.event.create:
-    args: {"Schedule": 1, "ShowOnRoster": true}
-  resource.event.createOrReplace:
-    args: {"Schedule": 1, "ShowOnRoster": true}
+    args: {"Title": "Christmas trading hours", "Schedule": 12, "ShowOnRoster": true}
   resource.event.delete:
     args: {"id": 1}
   resource.event.deleteComment:
@@ -1198,9 +1136,7 @@ apiExamples:
   resource.event.listHistory:
     args: {"id": 1}
   resource.event.predict:
-    args: {}
-  resource.event.replace:
-    args: {"id": 1}
+    args: {"Title": "Christmas trading hours"}
   resource.event.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.event.update:
@@ -1222,17 +1158,15 @@ apiExamples:
   resource.geo.listHistory:
     args: {"id": 1}
   resource.geo.predict:
-    args: {}
+    args: {"Suburb": "Sydney", "Postcode": "2000"}
   resource.geo.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.journal.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.journal.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Date": "2026-12-08", "EmployeeId": 7, "Comment": "Completed barista training with the head chef."}]}
   resource.journal.create:
-    args: {"Date": "2026-04-09T10:00:00Z", "Comment": "Covering the morning shift for Sam."}
-  resource.journal.createOrReplace:
-    args: {"Date": "2026-04-09T10:00:00Z", "Comment": "Covering the morning shift for Sam."}
+    args: {"Date": "2026-12-08", "EmployeeId": 7, "Comment": "Completed barista training with the head chef."}
   resource.journal.delete:
     args: {"id": 1}
   resource.journal.deleteComment:
@@ -1250,9 +1184,7 @@ apiExamples:
   resource.journal.listHistory:
     args: {"id": 1}
   resource.journal.predict:
-    args: {}
-  resource.journal.replace:
-    args: {"id": 1}
+    args: {"EmployeeId": 7, "Date": "2026-12-08"}
   resource.journal.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.journal.update:
@@ -1274,17 +1206,15 @@ apiExamples:
   resource.kiosk.listHistory:
     args: {"id": 1}
   resource.kiosk.predict:
-    args: {}
+    args: {"Name": "Front counter iPad"}
   resource.kiosk.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.leave.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.leave.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Employee": 7, "EmployeeHistory": 21, "Company": 1, "LeaveRule": 2, "Start": 1797897600, "End": 1798070400, "Status": 0, "AllDay": true, "Comment": "Family wedding in Melbourne."}]}
   resource.leave.create:
-    args: {"Employee": 1, "EmployeeHistory": 1, "Company": 1, "Start": 1, "End": 1, "Status": 1, "AllDay": true}
-  resource.leave.createOrReplace:
-    args: {"Employee": 1, "EmployeeHistory": 1, "Company": 1, "Start": 1, "End": 1, "Status": 1, "AllDay": true}
+    args: {"Employee": 7, "EmployeeHistory": 21, "Company": 1, "LeaveRule": 2, "Start": 1797897600, "End": 1798070400, "Status": 0, "AllDay": true, "Comment": "Family wedding in Melbourne."}
   resource.leave.delete:
     args: {"id": 1}
   resource.leave.deleteComment:
@@ -1302,9 +1232,7 @@ apiExamples:
   resource.leave.listHistory:
     args: {"id": 1}
   resource.leave.predict:
-    args: {}
-  resource.leave.replace:
-    args: {"id": 1}
+    args: {"Employee": 7, "Start": 1797897600}
   resource.leave.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.leave.update:
@@ -1312,11 +1240,9 @@ apiExamples:
   resource.leaveAccrual.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.leaveAccrual.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Employee": 7, "TransactionDate": "2026-12-08", "Type": 1, "LeaveRule": 2, "Hours": 2.92, "Days": 0.38}]}
   resource.leaveAccrual.create:
-    args: {"Employee": 1, "TransactionDate": "2026-04-09T10:00:00Z", "Type": 1, "LeaveRule": 1, "Hours": 1, "Days": 1}
-  resource.leaveAccrual.createOrReplace:
-    args: {"Employee": 1, "TransactionDate": "2026-04-09T10:00:00Z", "Type": 1, "LeaveRule": 1, "Hours": 1, "Days": 1}
+    args: {"Employee": 7, "TransactionDate": "2026-12-08", "Type": 1, "LeaveRule": 2, "Hours": 2.92, "Days": 0.38}
   resource.leaveAccrual.delete:
     args: {"id": 1}
   resource.leaveAccrual.deleteComment:
@@ -1334,9 +1260,7 @@ apiExamples:
   resource.leaveAccrual.listHistory:
     args: {"id": 1}
   resource.leaveAccrual.predict:
-    args: {}
-  resource.leaveAccrual.replace:
-    args: {"id": 1}
+    args: {"Employee": 7, "LeaveRule": 2}
   resource.leaveAccrual.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.leaveAccrual.update:
@@ -1344,11 +1268,9 @@ apiExamples:
   resource.leavePayLine.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.leavePayLine.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"LeaveId": 18, "Date": "2026-12-22", "Hours": "7.6", "Comment": "Annual leave, first day"}]}
   resource.leavePayLine.create:
-    args: {"LeaveId": 1, "Date": "2026-04-09T10:00:00Z", "Hours": "7.6", "Comment": "Covering the morning shift for Sam."}
-  resource.leavePayLine.createOrReplace:
-    args: {"LeaveId": 1, "Date": "2026-04-09T10:00:00Z", "Hours": "7.6", "Comment": "Covering the morning shift for Sam."}
+    args: {"LeaveId": 18, "Date": "2026-12-22", "Hours": "7.6", "Comment": "Annual leave, first day"}
   resource.leavePayLine.delete:
     args: {"id": 1}
   resource.leavePayLine.deleteComment:
@@ -1366,9 +1288,7 @@ apiExamples:
   resource.leavePayLine.listHistory:
     args: {"id": 1}
   resource.leavePayLine.predict:
-    args: {}
-  resource.leavePayLine.replace:
-    args: {"id": 1}
+    args: {"LeaveId": 18, "Date": "2026-12-22"}
   resource.leavePayLine.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.leavePayLine.update:
@@ -1376,11 +1296,9 @@ apiExamples:
   resource.leaveRules.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.leaveRules.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Name": "Annual leave", "Type": "Default"}]}
   resource.leaveRules.create:
-    args: {"Name": "Front of house", "Type": "Default"}
-  resource.leaveRules.createOrReplace:
-    args: {"Name": "Front of house", "Type": "Default"}
+    args: {"Name": "Annual leave", "Type": "Default"}
   resource.leaveRules.delete:
     args: {"id": 1}
   resource.leaveRules.deleteComment:
@@ -1398,9 +1316,7 @@ apiExamples:
   resource.leaveRules.listHistory:
     args: {"id": 1}
   resource.leaveRules.predict:
-    args: {}
-  resource.leaveRules.replace:
-    args: {"id": 1}
+    args: {"Name": "Annual leave"}
   resource.leaveRules.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.leaveRules.update:
@@ -1422,16 +1338,14 @@ apiExamples:
   resource.memo.listHistory:
     args: {"id": 1}
   resource.memo.predict:
-    args: {}
+    args: {"Title": "New coffee supplier from Monday"}
   resource.memo.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.operationalUnit.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.operationalUnit.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Company": 1, "OperationalUnitName": "Front of house", "ShowOnRoster": true}]}
   resource.operationalUnit.create:
-    args: {"Company": 1, "OperationalUnitName": "Front of house", "ShowOnRoster": true}
-  resource.operationalUnit.createOrReplace:
     args: {"Company": 1, "OperationalUnitName": "Front of house", "ShowOnRoster": true}
   resource.operationalUnit.delete:
     args: {"id": 1}
@@ -1450,9 +1364,7 @@ apiExamples:
   resource.operationalUnit.listHistory:
     args: {"id": 1}
   resource.operationalUnit.predict:
-    args: {}
-  resource.operationalUnit.replace:
-    args: {"id": 1}
+    args: {"OperationalUnitName": "Front of house"}
   resource.operationalUnit.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.operationalUnit.update:
@@ -1474,17 +1386,15 @@ apiExamples:
   resource.payPeriod.listHistory:
     args: {"id": 1}
   resource.payPeriod.predict:
-    args: {}
+    args: {"Name": "Weekly"}
   resource.payPeriod.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.payRules.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.payRules.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"PayTitle": "Weekend penalty rate", "RemunerationType": 1, "RemunerationBy": 1, "IsExported": true}]}
   resource.payRules.create:
-    args: {"PayTitle": "Base rate", "RemunerationType": 1, "RemunerationBy": 1, "IsExported": true}
-  resource.payRules.createOrReplace:
-    args: {"PayTitle": "Base rate", "RemunerationType": 1, "RemunerationBy": 1, "IsExported": true}
+    args: {"PayTitle": "Weekend penalty rate", "RemunerationType": 1, "RemunerationBy": 1, "IsExported": true}
   resource.payRules.delete:
     args: {"id": 1}
   resource.payRules.deleteComment:
@@ -1502,9 +1412,7 @@ apiExamples:
   resource.payRules.listHistory:
     args: {"id": 1}
   resource.payRules.predict:
-    args: {}
-  resource.payRules.replace:
-    args: {"id": 1}
+    args: {"PayTitle": "Weekend penalty rate"}
   resource.payRules.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.payRules.update:
@@ -1512,11 +1420,9 @@ apiExamples:
   resource.publicHoliday.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.publicHoliday.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Title": "Boxing Day", "Schedule": 14}]}
   resource.publicHoliday.create:
-    args: {"Title": "Weekend roster changes", "Schedule": 1}
-  resource.publicHoliday.createOrReplace:
-    args: {"Title": "Weekend roster changes", "Schedule": 1}
+    args: {"Title": "Boxing Day", "Schedule": 14}
   resource.publicHoliday.delete:
     args: {"id": 1}
   resource.publicHoliday.deleteComment:
@@ -1534,9 +1440,7 @@ apiExamples:
   resource.publicHoliday.listHistory:
     args: {"id": 1}
   resource.publicHoliday.predict:
-    args: {}
-  resource.publicHoliday.replace:
-    args: {"id": 1}
+    args: {"Title": "Boxing Day"}
   resource.publicHoliday.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.publicHoliday.update:
@@ -1544,11 +1448,9 @@ apiExamples:
   resource.roster.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.roster.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"StartTime": 1796720400, "EndTime": 1796749200, "Employee": 7, "OperationalUnit": 3, "Comment": "Covering the morning shift for Sam."}]}
   resource.roster.create:
-    args: {"StartTime": 1, "EndTime": 1}
-  resource.roster.createOrReplace:
-    args: {"StartTime": 1, "EndTime": 1}
+    args: {"StartTime": 1796720400, "EndTime": 1796749200, "Employee": 7, "OperationalUnit": 3, "Comment": "Covering the morning shift for Sam."}
   resource.roster.delete:
     args: {"id": 1}
   resource.roster.deleteComment:
@@ -1566,9 +1468,7 @@ apiExamples:
   resource.roster.listHistory:
     args: {"id": 1}
   resource.roster.predict:
-    args: {}
-  resource.roster.replace:
-    args: {"id": 1}
+    args: {"Employee": 7, "StartTime": 1796720400}
   resource.roster.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.roster.update:
@@ -1590,7 +1490,7 @@ apiExamples:
   resource.rosterOpen.listHistory:
     args: {"id": 1}
   resource.rosterOpen.predict:
-    args: {}
+    args: {"Roster": 1042, "Employee": 7}
   resource.rosterOpen.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.rosterSwap.addComment:
@@ -1610,17 +1510,15 @@ apiExamples:
   resource.rosterSwap.listHistory:
     args: {"id": 1}
   resource.rosterSwap.predict:
-    args: {}
+    args: {"SourceRoster": 1042, "Employee": 7}
   resource.rosterSwap.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.rosterTemplate.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.rosterTemplate.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Name": "Weekday cafe roster", "Company": 1, "Type": 1, "Shifts": "[]", "TotalCount": 0, "StartFrom": "2026-12-08", "EndTo": "2026-12-14"}]}
   resource.rosterTemplate.create:
-    args: {"Name": "Front of house", "Company": 1, "Type": 1, "Shifts": "morning", "TotalCount": 1, "StartFrom": "2026-04-09T10:00:00Z", "EndTo": "2026-04-09T10:00:00Z"}
-  resource.rosterTemplate.createOrReplace:
-    args: {"Name": "Front of house", "Company": 1, "Type": 1, "Shifts": "morning", "TotalCount": 1, "StartFrom": "2026-04-09T10:00:00Z", "EndTo": "2026-04-09T10:00:00Z"}
+    args: {"Name": "Weekday cafe roster", "Company": 1, "Type": 1, "Shifts": "[]", "TotalCount": 0, "StartFrom": "2026-12-08", "EndTo": "2026-12-14"}
   resource.rosterTemplate.delete:
     args: {"id": 1}
   resource.rosterTemplate.deleteComment:
@@ -1638,9 +1536,7 @@ apiExamples:
   resource.rosterTemplate.listHistory:
     args: {"id": 1}
   resource.rosterTemplate.predict:
-    args: {}
-  resource.rosterTemplate.replace:
-    args: {"id": 1}
+    args: {"Name": "Weekday cafe roster"}
   resource.rosterTemplate.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.rosterTemplate.update:
@@ -1648,11 +1544,9 @@ apiExamples:
   resource.salesData.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.salesData.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"OperationalUnit": 3, "SalesRef": "POS-20261208-01", "Date": "2026-12-08", "SalesQty": 214, "SalesAmount": 3180.5}]}
   resource.salesData.create:
-    args: {"OperationalUnit": 1, "SalesRef": "POS-2026-04-09"}
-  resource.salesData.createOrReplace:
-    args: {"OperationalUnit": 1, "SalesRef": "POS-2026-04-09"}
+    args: {"OperationalUnit": 3, "SalesRef": "POS-20261208-01", "Date": "2026-12-08", "SalesQty": 214, "SalesAmount": 3180.5}
   resource.salesData.delete:
     args: {"id": 1}
   resource.salesData.deleteComment:
@@ -1670,9 +1564,7 @@ apiExamples:
   resource.salesData.listHistory:
     args: {"id": 1}
   resource.salesData.predict:
-    args: {}
-  resource.salesData.replace:
-    args: {"id": 1}
+    args: {"OperationalUnit": 3, "SalesRef": "POS-20261208-01"}
   resource.salesData.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.salesData.update:
@@ -1680,11 +1572,9 @@ apiExamples:
   resource.schedule.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.schedule.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Name": "Weekday mornings", "StartDate": "2026-12-08", "StartTime": "09:00:00", "EndTime": "17:00:00"}]}
   resource.schedule.create:
-    args: {"Name": "Front of house", "StartDate": "2026-04-09T10:00:00Z", "StartTime": "2026-04-09T10:00:00Z", "EndTime": "2026-04-09T10:00:00Z"}
-  resource.schedule.createOrReplace:
-    args: {"Name": "Front of house", "StartDate": "2026-04-09T10:00:00Z", "StartTime": "2026-04-09T10:00:00Z", "EndTime": "2026-04-09T10:00:00Z"}
+    args: {"Name": "Weekday mornings", "StartDate": "2026-12-08", "StartTime": "09:00:00", "EndTime": "17:00:00"}
   resource.schedule.delete:
     args: {"id": 1}
   resource.schedule.deleteComment:
@@ -1702,9 +1592,7 @@ apiExamples:
   resource.schedule.listHistory:
     args: {"id": 1}
   resource.schedule.predict:
-    args: {}
-  resource.schedule.replace:
-    args: {"id": 1}
+    args: {"Name": "Weekday mornings"}
   resource.schedule.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.schedule.update:
@@ -1726,17 +1614,15 @@ apiExamples:
   resource.session.listHistory:
     args: {"id": 1}
   resource.session.predict:
-    args: {}
+    args: {"UserId": 7}
   resource.session.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.shiftTemplate.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.shiftTemplate.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Name": "Opening shift", "Schedule": 12, "Active": true, "AutoCommitBreak": false, "BlockEarlyBreakEnd": false, "BlockEarlyBreakStart": false}]}
   resource.shiftTemplate.create:
-    args: {"Name": "Front of house", "Schedule": 1, "Active": true, "AutoCommitBreak": true, "BlockEarlyBreakEnd": true, "BlockEarlyBreakStart": true}
-  resource.shiftTemplate.createOrReplace:
-    args: {"Name": "Front of house", "Schedule": 1, "Active": true, "AutoCommitBreak": true, "BlockEarlyBreakEnd": true, "BlockEarlyBreakStart": true}
+    args: {"Name": "Opening shift", "Schedule": 12, "Active": true, "AutoCommitBreak": false, "BlockEarlyBreakEnd": false, "BlockEarlyBreakStart": false}
   resource.shiftTemplate.delete:
     args: {"id": 1}
   resource.shiftTemplate.deleteComment:
@@ -1754,9 +1640,7 @@ apiExamples:
   resource.shiftTemplate.listHistory:
     args: {"id": 1}
   resource.shiftTemplate.predict:
-    args: {}
-  resource.shiftTemplate.replace:
-    args: {"id": 1}
+    args: {"Name": "Opening shift"}
   resource.shiftTemplate.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.shiftTemplate.update:
@@ -1778,7 +1662,7 @@ apiExamples:
   resource.smsLog.listHistory:
     args: {"id": 1}
   resource.smsLog.predict:
-    args: {}
+    args: {"Destination": "+61412345678"}
   resource.smsLog.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.state.addComment:
@@ -1798,17 +1682,15 @@ apiExamples:
   resource.state.listHistory:
     args: {"id": 1}
   resource.state.predict:
-    args: {}
+    args: {"Code": "NSW"}
   resource.state.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.stressProfile.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.stressProfile.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Name": "Casual staff", "MaxHoursPerShift": 10}]}
   resource.stressProfile.create:
-    args: {"Name": "Front of house", "MaxHoursPerShift": 1}
-  resource.stressProfile.createOrReplace:
-    args: {"Name": "Front of house", "MaxHoursPerShift": 1}
+    args: {"Name": "Casual staff", "MaxHoursPerShift": 10}
   resource.stressProfile.delete:
     args: {"id": 1}
   resource.stressProfile.deleteComment:
@@ -1826,9 +1708,7 @@ apiExamples:
   resource.stressProfile.listHistory:
     args: {"id": 1}
   resource.stressProfile.predict:
-    args: {}
-  resource.stressProfile.replace:
-    args: {"id": 1}
+    args: {"Name": "Casual staff"}
   resource.stressProfile.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.stressProfile.update:
@@ -1850,7 +1730,7 @@ apiExamples:
   resource.systemUsageBalance.listHistory:
     args: {"id": 1}
   resource.systemUsageBalance.predict:
-    args: {}
+    args: {"Type": 1, "Date": "2026-12-08"}
   resource.systemUsageBalance.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.systemUsageTracking.addComment:
@@ -1870,17 +1750,15 @@ apiExamples:
   resource.systemUsageTracking.listHistory:
     args: {"id": 1}
   resource.systemUsageTracking.predict:
-    args: {}
+    args: {"EmpId": 7, "Date": "2026-12-08"}
   resource.systemUsageTracking.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.task.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.task.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"TaskSetupId": 9, "OpUnitId": 3, "GroupId": 4, "DayTimestamp": 1796688000, "Date": "2026-12-08", "SortOrder": 1, "Question": "Is the coffee machine cleaned?", "UserEntry": 0}]}
   resource.task.create:
-    args: {"TaskSetupId": 1, "OpUnitId": 1, "GroupId": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "SortOrder": 1, "Question": "Did you take your full meal break?", "UserEntry": 1}
-  resource.task.createOrReplace:
-    args: {"TaskSetupId": 1, "OpUnitId": 1, "GroupId": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "SortOrder": 1, "Question": "Did you take your full meal break?", "UserEntry": 1}
+    args: {"TaskSetupId": 9, "OpUnitId": 3, "GroupId": 4, "DayTimestamp": 1796688000, "Date": "2026-12-08", "SortOrder": 1, "Question": "Is the coffee machine cleaned?", "UserEntry": 0}
   resource.task.delete:
     args: {"id": 1}
   resource.task.deleteComment:
@@ -1898,9 +1776,7 @@ apiExamples:
   resource.task.listHistory:
     args: {"id": 1}
   resource.task.predict:
-    args: {}
-  resource.task.replace:
-    args: {"id": 1}
+    args: {"OpUnitId": 3, "Date": "2026-12-08"}
   resource.task.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.task.update:
@@ -1908,11 +1784,9 @@ apiExamples:
   resource.taskGroup.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.taskGroup.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"GroupSetupId": 2, "Key": "opening", "Name": "Opening checklist", "DayTimestamp": 1796688000, "Date": "2026-12-08", "OpUnitId": 3, "SortOrder": 1}]}
   resource.taskGroup.create:
-    args: {"GroupSetupId": 1, "Key": "roster_view", "Name": "Front of house", "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "OpUnitId": 1, "SortOrder": 1}
-  resource.taskGroup.createOrReplace:
-    args: {"GroupSetupId": 1, "Key": "roster_view", "Name": "Front of house", "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "OpUnitId": 1, "SortOrder": 1}
+    args: {"GroupSetupId": 2, "Key": "opening", "Name": "Opening checklist", "DayTimestamp": 1796688000, "Date": "2026-12-08", "OpUnitId": 3, "SortOrder": 1}
   resource.taskGroup.delete:
     args: {"id": 1}
   resource.taskGroup.deleteComment:
@@ -1930,9 +1804,7 @@ apiExamples:
   resource.taskGroup.listHistory:
     args: {"id": 1}
   resource.taskGroup.predict:
-    args: {}
-  resource.taskGroup.replace:
-    args: {"id": 1}
+    args: {"Key": "opening", "Date": "2026-12-08"}
   resource.taskGroup.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.taskGroup.update:
@@ -1940,11 +1812,9 @@ apiExamples:
   resource.taskGroupSetup.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.taskGroupSetup.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Key": "opening", "Name": "Opening checklist", "Active": true}]}
   resource.taskGroupSetup.create:
-    args: {"Key": "roster_view", "Name": "Front of house", "Active": true}
-  resource.taskGroupSetup.createOrReplace:
-    args: {"Key": "roster_view", "Name": "Front of house", "Active": true}
+    args: {"Key": "opening", "Name": "Opening checklist", "Active": true}
   resource.taskGroupSetup.delete:
     args: {"id": 1}
   resource.taskGroupSetup.deleteComment:
@@ -1962,9 +1832,7 @@ apiExamples:
   resource.taskGroupSetup.listHistory:
     args: {"id": 1}
   resource.taskGroupSetup.predict:
-    args: {}
-  resource.taskGroupSetup.replace:
-    args: {"id": 1}
+    args: {"Key": "opening"}
   resource.taskGroupSetup.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.taskGroupSetup.update:
@@ -1986,17 +1854,15 @@ apiExamples:
   resource.taskOpunitConfig.listHistory:
     args: {"id": 1}
   resource.taskOpunitConfig.predict:
-    args: {}
+    args: {"TaskSetupId": 9, "OpUnitId": 3}
   resource.taskOpunitConfig.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.taskSetup.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.taskSetup.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"GroupId": 4, "Type": 1, "Parent": 0, "Question": "Is the coffee machine cleaned?", "OnYes": "Yes", "OnNo": "No", "RenderFunc": "text", "SupercedePrev": false}]}
   resource.taskSetup.create:
-    args: {"GroupId": 1, "Type": 1, "Parent": 1, "Question": "Did you take your full meal break?", "OnYes": "Yes", "OnNo": "No", "RenderFunc": "text", "SupercedePrev": true}
-  resource.taskSetup.createOrReplace:
-    args: {"GroupId": 1, "Type": 1, "Parent": 1, "Question": "Did you take your full meal break?", "OnYes": "Yes", "OnNo": "No", "RenderFunc": "text", "SupercedePrev": true}
+    args: {"GroupId": 4, "Type": 1, "Parent": 0, "Question": "Is the coffee machine cleaned?", "OnYes": "Yes", "OnNo": "No", "RenderFunc": "text", "SupercedePrev": false}
   resource.taskSetup.delete:
     args: {"id": 1}
   resource.taskSetup.deleteComment:
@@ -2014,9 +1880,7 @@ apiExamples:
   resource.taskSetup.listHistory:
     args: {"id": 1}
   resource.taskSetup.predict:
-    args: {}
-  resource.taskSetup.replace:
-    args: {"id": 1}
+    args: {"Question": "Is the coffee machine cleaned?"}
   resource.taskSetup.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.taskSetup.update:
@@ -2024,11 +1888,9 @@ apiExamples:
   resource.team.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.team.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"LeaderEmployee": 7, "Name": "Kitchen team"}]}
   resource.team.create:
-    args: {"LeaderEmployee": 1, "Name": "Front of house"}
-  resource.team.createOrReplace:
-    args: {"LeaderEmployee": 1, "Name": "Front of house"}
+    args: {"LeaderEmployee": 7, "Name": "Kitchen team"}
   resource.team.delete:
     args: {"id": 1}
   resource.team.deleteComment:
@@ -2046,9 +1908,7 @@ apiExamples:
   resource.team.listHistory:
     args: {"id": 1}
   resource.team.predict:
-    args: {}
-  resource.team.replace:
-    args: {"id": 1}
+    args: {"Name": "Kitchen team"}
   resource.team.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.team.update:
@@ -2056,11 +1916,9 @@ apiExamples:
   resource.timesheet.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.timesheet.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Employee": 7, "StartTime": 1796720400, "EndTime": 1796749200, "Mealbreak": "00:30:00", "TotalTime": 7.5, "TotalTimeInv": 7.5, "Disputed": false, "TimeApproved": false, "ValidationFlag": 0, "Invoiced": false, "PayRuleApproved": false, "PayStaged": false, "PaycycleId": 88, "ReviewState": 0}]}
   resource.timesheet.create:
-    args: {"Employee": 1, "StartTime": 1, "Mealbreak": "2026-04-09T10:00:00Z", "TotalTime": 1, "TotalTimeInv": 1, "Disputed": true, "TimeApproved": true, "ValidationFlag": 1, "Invoiced": true, "PayRuleApproved": true, "PayStaged": true, "PaycycleId": 1, "ReviewState": 1}
-  resource.timesheet.createOrReplace:
-    args: {"Employee": 1, "StartTime": 1, "Mealbreak": "2026-04-09T10:00:00Z", "TotalTime": 1, "TotalTimeInv": 1, "Disputed": true, "TimeApproved": true, "ValidationFlag": 1, "Invoiced": true, "PayRuleApproved": true, "PayStaged": true, "PaycycleId": 1, "ReviewState": 1}
+    args: {"Employee": 7, "StartTime": 1796720400, "EndTime": 1796749200, "Mealbreak": "00:30:00", "TotalTime": 7.5, "TotalTimeInv": 7.5, "Disputed": false, "TimeApproved": false, "ValidationFlag": 0, "Invoiced": false, "PayRuleApproved": false, "PayStaged": false, "PaycycleId": 88, "ReviewState": 0}
   resource.timesheet.delete:
     args: {"id": 1}
   resource.timesheet.deleteComment:
@@ -2078,9 +1936,7 @@ apiExamples:
   resource.timesheet.listHistory:
     args: {"id": 1}
   resource.timesheet.predict:
-    args: {}
-  resource.timesheet.replace:
-    args: {"id": 1}
+    args: {"Employee": 7, "StartTime": 1796720400}
   resource.timesheet.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.timesheet.update:
@@ -2102,17 +1958,15 @@ apiExamples:
   resource.timesheetExport.listHistory:
     args: {"id": 1}
   resource.timesheetExport.predict:
-    args: {}
+    args: {"Label": "Week ending 14 Dec"}
   resource.timesheetExport.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.timesheetPayForecast.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.timesheetPayForecast.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Timesheet": 1042, "PayRule": 4}]}
   resource.timesheetPayForecast.create:
-    args: {"Timesheet": 1, "PayRule": 1}
-  resource.timesheetPayForecast.createOrReplace:
-    args: {"Timesheet": 1, "PayRule": 1}
+    args: {"Timesheet": 1042, "PayRule": 4}
   resource.timesheetPayForecast.delete:
     args: {"id": 1}
   resource.timesheetPayForecast.deleteComment:
@@ -2130,9 +1984,7 @@ apiExamples:
   resource.timesheetPayForecast.listHistory:
     args: {"id": 1}
   resource.timesheetPayForecast.predict:
-    args: {}
-  resource.timesheetPayForecast.replace:
-    args: {"id": 1}
+    args: {"Timesheet": 1042}
   resource.timesheetPayForecast.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.timesheetPayForecast.update:
@@ -2140,11 +1992,9 @@ apiExamples:
   resource.timesheetPayReturn.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.timesheetPayReturn.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Timesheet": 1042, "PayRule": 4}]}
   resource.timesheetPayReturn.create:
-    args: {"Timesheet": 1, "PayRule": 1}
-  resource.timesheetPayReturn.createOrReplace:
-    args: {"Timesheet": 1, "PayRule": 1}
+    args: {"Timesheet": 1042, "PayRule": 4}
   resource.timesheetPayReturn.delete:
     args: {"id": 1}
   resource.timesheetPayReturn.deleteComment:
@@ -2162,9 +2012,7 @@ apiExamples:
   resource.timesheetPayReturn.listHistory:
     args: {"id": 1}
   resource.timesheetPayReturn.predict:
-    args: {}
-  resource.timesheetPayReturn.replace:
-    args: {"id": 1}
+    args: {"Timesheet": 1042}
   resource.timesheetPayReturn.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.timesheetPayReturn.update:
@@ -2186,17 +2034,15 @@ apiExamples:
   resource.timesheetPayReturnDetail.listHistory:
     args: {"id": 1}
   resource.timesheetPayReturnDetail.predict:
-    args: {}
+    args: {"TimesheetPayReturnId": 55}
   resource.timesheetPayReturnDetail.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.trainingModule.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.trainingModule.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Title": "Food safety supervisor", "Provider": "TAFE NSW", "TimeRequiredDays": 2, "Comment": "Required for every shift lead."}]}
   resource.trainingModule.create:
-    args: {"Title": "Weekend roster changes", "Provider": "xero", "TimeRequiredDays": 1, "Comment": "Covering the morning shift for Sam."}
-  resource.trainingModule.createOrReplace:
-    args: {"Title": "Weekend roster changes", "Provider": "xero", "TimeRequiredDays": 1, "Comment": "Covering the morning shift for Sam."}
+    args: {"Title": "Food safety supervisor", "Provider": "TAFE NSW", "TimeRequiredDays": 2, "Comment": "Required for every shift lead."}
   resource.trainingModule.delete:
     args: {"id": 1}
   resource.trainingModule.deleteComment:
@@ -2214,9 +2060,7 @@ apiExamples:
   resource.trainingModule.listHistory:
     args: {"id": 1}
   resource.trainingModule.predict:
-    args: {}
-  resource.trainingModule.replace:
-    args: {"id": 1}
+    args: {"Title": "Food safety supervisor"}
   resource.trainingModule.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.trainingModule.update:
@@ -2224,11 +2068,9 @@ apiExamples:
   resource.trainingRecord.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.trainingRecord.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Employee": 7, "Module": 3, "TrainingDate": "2026-12-08", "Active": true}]}
   resource.trainingRecord.create:
-    args: {"Employee": 1, "Module": 1, "TrainingDate": "2026-04-09T10:00:00Z", "Active": true}
-  resource.trainingRecord.createOrReplace:
-    args: {"Employee": 1, "Module": 1, "TrainingDate": "2026-04-09T10:00:00Z", "Active": true}
+    args: {"Employee": 7, "Module": 3, "TrainingDate": "2026-12-08", "Active": true}
   resource.trainingRecord.delete:
     args: {"id": 1}
   resource.trainingRecord.deleteComment:
@@ -2246,9 +2088,7 @@ apiExamples:
   resource.trainingRecord.listHistory:
     args: {"id": 1}
   resource.trainingRecord.predict:
-    args: {}
-  resource.trainingRecord.replace:
-    args: {"id": 1}
+    args: {"Employee": 7, "Module": 3}
   resource.trainingRecord.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.trainingRecord.update:
@@ -2256,11 +2096,9 @@ apiExamples:
   resource.webhook.addComment:
     args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
   resource.webhook.bulkUpsert:
-    args: {"records": [{}]}
+    args: {"records": [{"Topic": "Timesheet.Insert", "Address": "https://hooks.northwindcafe.com.au/deputy", "Type": "URL", "Enabled": true}]}
   resource.webhook.create:
-    args: {"Topic": "Timesheet.Insert", "Address": "123 George St, Sydney NSW 2000", "Type": "Default", "Enabled": true}
-  resource.webhook.createOrReplace:
-    args: {"Topic": "Timesheet.Insert", "Address": "123 George St, Sydney NSW 2000", "Type": "Default", "Enabled": true}
+    args: {"Topic": "Timesheet.Insert", "Address": "https://hooks.northwindcafe.com.au/deputy", "Type": "URL", "Enabled": true}
   resource.webhook.delete:
     args: {"id": 1}
   resource.webhook.deleteComment:
@@ -2278,9 +2116,7 @@ apiExamples:
   resource.webhook.listHistory:
     args: {"id": 1}
   resource.webhook.predict:
-    args: {}
-  resource.webhook.replace:
-    args: {"id": 1}
+    args: {"Topic": "Timesheet.Insert"}
   resource.webhook.search:
     args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
   resource.webhook.update:
@@ -2292,7 +2128,7 @@ apiExamples:
   scheduleAgent.upsertShifts:
     args: {}
   scheduleTemplates.create:
-    args: {}
+    args: {"name": "Christmas week", "locationIds": [1], "start": "2026-12-21", "end": "2026-12-27", "viewType": "WEEKLY"}
   scheduleTemplates.deleteMany:
     args: {}
   scheduleTemplates.load:
@@ -2314,7 +2150,7 @@ apiExamples:
   shifts.copy:
     args: {}
   shifts.create:
-    args: {}
+    args: {"shift": {"start": "2026-12-08T09:00:00Z", "end": "2026-12-08T17:00:00Z", "area": 3, "employee": 7, "note": "Covering the morning shift for Sam."}}
   shifts.createConsents:
     args: {}
   shifts.declineBids:
@@ -2470,7 +2306,7 @@ apiExamples:
   timesheetApproval.confirmAttestation:
     args: {"id": 1}
   timesheetApproval.create:
-    args: {}
+    args: {"rosterId": 1042, "setProperties": {"startTime": "2026-12-08T09:00:00Z", "endTime": "2026-12-08T17:00:00Z", "operationalUnitId": 3, "employeeId": 7}}
   timesheetApproval.discard:
     args: {"id": 1}
   timesheetApproval.discardMany:
@@ -2546,7 +2382,7 @@ apiExamples:
   timesheets.autoEnd:
     args: {"id": "1"}
   timesheets.create:
-    args: {}
+    args: {"employeeId": 7, "start": "2026-12-08T09:00:00Z", "end": "2026-12-08T17:00:00Z", "mealBreak": 30}
   timesheets.delete:
     args: {"id": "1"}
   timesheets.end:

@@ -270,6 +270,81 @@ describe('Deputy API, literal docs examples', () => {
 		expect(JSON.stringify((error as ApiError).body)).not.toContain('7500');
 	});
 
+	it("replaces an email address in Deputy's error text, even one the call never sent", async () => {
+		respond([
+			400,
+			{
+				error: {
+					code: 400,
+					message:
+						'jane.doe@northwindlabs.co is already the email of another employee',
+				},
+			},
+		]);
+		const error = await createDeputyOperation('resource.employee.update')(
+			context(),
+			{ id: 1, FirstName: 'Jane' },
+		).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toContain(
+			'[email] is already the email of another employee',
+		);
+		expect((error as ApiError).message).not.toContain('jane.doe');
+		expect(JSON.stringify((error as ApiError).body)).not.toContain('jane.doe');
+	});
+
+	it('drops the server-set fields of a record read back before a BULK write', async () => {
+		respond([200, [{ Id: 3 }]]);
+		// An address as resource.address.get returns it, with its server-set fields.
+		const readBack = {
+			Id: 3,
+			Street1: '200 Park Ave',
+			Creator: 1,
+			Created: '2026-01-05T09:12:44+11:00',
+			Modified: '2026-01-05T09:12:44+11:00',
+		};
+		await createDeputyOperation('resource.address.bulkUpsert')(context(), {
+			records: [readBack],
+		});
+		expect(JSON.parse(String(sent[0]?.body))).toEqual([
+			{ Id: 3, Street1: '200 Park Ave' },
+		]);
+	});
+
+	it('needs approval for pay, publishing and the sibling routes that act like them', () => {
+		const meta = deputy().endpointMeta as Record<string, { riskLevel: string }>;
+		for (const id of [
+			// Publishing (X45).
+			'shifts.updateMany',
+			'scheduleAgent.upsertShifts',
+			// Pay (X43): approving, marking paid, exporting, pay rates.
+			'timesheets.export',
+			'timesheetApproval.approve',
+			'timesheetApproval.approveMany',
+			'timesheetApproval.markPaidMany',
+			'timesheetApproval.unapprovePayMany',
+			'resource.timesheet.create',
+			'resource.timesheet.update',
+			'resource.employeeAgreement.create',
+			'resource.employeeAgreement.update',
+			'resource.payRules.create',
+			'resource.payRules.update',
+			'compliance.updateEmployeeRates',
+			// Siblings of destructive routes (X46).
+			'resource.leave.create',
+			'resource.leave.update',
+			'supervise.employees.reactivate',
+		]) {
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
+		}
+		for (const id of ['resource.employee.predict', 'resource.roster.search']) {
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'read']);
+		}
+		// The PUT twins of create and update are folded into them.
+		expect(meta['resource.roster.createOrReplace']).toBeUndefined();
+		expect(meta['resource.roster.replace']).toBeUndefined();
+	});
+
 	it("names the status itself, never the provider's status line", async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 			new Response(null, {

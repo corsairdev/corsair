@@ -220,7 +220,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.address.addComment',
 	'resource.address.bulkUpsert',
 	'resource.address.create',
-	'resource.address.createOrReplace',
 	'resource.address.delete',
 	'resource.address.deleteComment',
 	'resource.address.get',
@@ -230,7 +229,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.address.listComments',
 	'resource.address.listHistory',
 	'resource.address.predict',
-	'resource.address.replace',
 	'resource.address.search',
 	'resource.address.update',
 	'resource.category.addComment',
@@ -276,7 +274,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.contact.addComment',
 	'resource.contact.bulkUpsert',
 	'resource.contact.create',
-	'resource.contact.createOrReplace',
 	'resource.contact.delete',
 	'resource.contact.deleteComment',
 	'resource.contact.get',
@@ -286,7 +283,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.contact.listComments',
 	'resource.contact.listHistory',
 	'resource.contact.predict',
-	'resource.contact.replace',
 	'resource.contact.search',
 	'resource.contact.update',
 	'resource.country.addComment',
@@ -312,7 +308,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.customField.addComment',
 	'resource.customField.bulkUpsert',
 	'resource.customField.create',
-	'resource.customField.createOrReplace',
 	'resource.customField.delete',
 	'resource.customField.deleteComment',
 	'resource.customField.get',
@@ -322,13 +317,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.customField.listComments',
 	'resource.customField.listHistory',
 	'resource.customField.predict',
-	'resource.customField.replace',
 	'resource.customField.search',
 	'resource.customField.update',
 	'resource.customFieldData.addComment',
 	'resource.customFieldData.bulkUpsert',
 	'resource.customFieldData.create',
-	'resource.customFieldData.createOrReplace',
 	'resource.customFieldData.delete',
 	'resource.customFieldData.deleteComment',
 	'resource.customFieldData.get',
@@ -338,13 +331,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.customFieldData.listComments',
 	'resource.customFieldData.listHistory',
 	'resource.customFieldData.predict',
-	'resource.customFieldData.replace',
 	'resource.customFieldData.search',
 	'resource.customFieldData.update',
 	'resource.employee.addComment',
 	'resource.employee.bulkUpsert',
 	'resource.employee.create',
-	'resource.employee.createOrReplace',
 	'resource.employee.delete',
 	'resource.employee.deleteComment',
 	'resource.employee.get',
@@ -354,13 +345,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employee.listComments',
 	'resource.employee.listHistory',
 	'resource.employee.predict',
-	'resource.employee.replace',
 	'resource.employee.search',
 	'resource.employee.update',
 	'resource.employeeAgreement.addComment',
 	'resource.employeeAgreement.bulkUpsert',
 	'resource.employeeAgreement.create',
-	'resource.employeeAgreement.createOrReplace',
 	'resource.employeeAgreement.delete',
 	'resource.employeeAgreement.deleteComment',
 	'resource.employeeAgreement.get',
@@ -370,7 +359,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeeAgreement.listComments',
 	'resource.employeeAgreement.listHistory',
 	'resource.employeeAgreement.predict',
-	'resource.employeeAgreement.replace',
 	'resource.employeeAgreement.search',
 	'resource.employeeAgreement.update',
 	'resource.employeeAgreementAreaRate.addComment',
@@ -396,7 +384,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeeAppraisal.addComment',
 	'resource.employeeAppraisal.bulkUpsert',
 	'resource.employeeAppraisal.create',
-	'resource.employeeAppraisal.createOrReplace',
 	'resource.employeeAppraisal.delete',
 	'resource.employeeAppraisal.deleteComment',
 	'resource.employeeAppraisal.get',
@@ -406,13 +393,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeeAppraisal.listComments',
 	'resource.employeeAppraisal.listHistory',
 	'resource.employeeAppraisal.predict',
-	'resource.employeeAppraisal.replace',
 	'resource.employeeAppraisal.search',
 	'resource.employeeAppraisal.update',
 	'resource.employeeAvailability.addComment',
 	'resource.employeeAvailability.bulkUpsert',
 	'resource.employeeAvailability.create',
-	'resource.employeeAvailability.createOrReplace',
 	'resource.employeeAvailability.delete',
 	'resource.employeeAvailability.deleteComment',
 	'resource.employeeAvailability.get',
@@ -422,13 +407,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeeAvailability.listComments',
 	'resource.employeeAvailability.listHistory',
 	'resource.employeeAvailability.predict',
-	'resource.employeeAvailability.replace',
 	'resource.employeeAvailability.search',
 	'resource.employeeAvailability.update',
 	'resource.employeeContractedHours.addComment',
 	'resource.employeeContractedHours.bulkUpsert',
 	'resource.employeeContractedHours.create',
-	'resource.employeeContractedHours.createOrReplace',
 	'resource.employeeContractedHours.delete',
 	'resource.employeeContractedHours.deleteComment',
 	'resource.employeeContractedHours.get',
@@ -438,13 +421,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeeContractedHours.listComments',
 	'resource.employeeContractedHours.listHistory',
 	'resource.employeeContractedHours.predict',
-	'resource.employeeContractedHours.replace',
 	'resource.employeeContractedHours.search',
 	'resource.employeeContractedHours.update',
 	'resource.employeeContractedHoursShift.addComment',
 	'resource.employeeContractedHoursShift.bulkUpsert',
 	'resource.employeeContractedHoursShift.create',
-	'resource.employeeContractedHoursShift.createOrReplace',
 	'resource.employeeContractedHoursShift.delete',
 	'resource.employeeContractedHoursShift.deleteComment',
 	'resource.employeeContractedHoursShift.get',
@@ -454,7 +435,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeeContractedHoursShift.listComments',
 	'resource.employeeContractedHoursShift.listHistory',
 	'resource.employeeContractedHoursShift.predict',
-	'resource.employeeContractedHoursShift.replace',
 	'resource.employeeContractedHoursShift.search',
 	'resource.employeeContractedHoursShift.update',
 	'resource.employeeHistory.addComment',
@@ -480,7 +460,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeePaycycleReturn.addComment',
 	'resource.employeePaycycleReturn.bulkUpsert',
 	'resource.employeePaycycleReturn.create',
-	'resource.employeePaycycleReturn.createOrReplace',
 	'resource.employeePaycycleReturn.delete',
 	'resource.employeePaycycleReturn.deleteComment',
 	'resource.employeePaycycleReturn.get',
@@ -490,7 +469,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeePaycycleReturn.listComments',
 	'resource.employeePaycycleReturn.listHistory',
 	'resource.employeePaycycleReturn.predict',
-	'resource.employeePaycycleReturn.replace',
 	'resource.employeePaycycleReturn.search',
 	'resource.employeePaycycleReturn.update',
 	'resource.employeeRole.addComment',
@@ -506,7 +484,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeeSalaryOpunitCosting.addComment',
 	'resource.employeeSalaryOpunitCosting.bulkUpsert',
 	'resource.employeeSalaryOpunitCosting.create',
-	'resource.employeeSalaryOpunitCosting.createOrReplace',
 	'resource.employeeSalaryOpunitCosting.delete',
 	'resource.employeeSalaryOpunitCosting.deleteComment',
 	'resource.employeeSalaryOpunitCosting.get',
@@ -516,13 +493,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeeSalaryOpunitCosting.listComments',
 	'resource.employeeSalaryOpunitCosting.listHistory',
 	'resource.employeeSalaryOpunitCosting.predict',
-	'resource.employeeSalaryOpunitCosting.replace',
 	'resource.employeeSalaryOpunitCosting.search',
 	'resource.employeeSalaryOpunitCosting.update',
 	'resource.employeeWorkplace.addComment',
 	'resource.employeeWorkplace.bulkUpsert',
 	'resource.employeeWorkplace.create',
-	'resource.employeeWorkplace.createOrReplace',
 	'resource.employeeWorkplace.delete',
 	'resource.employeeWorkplace.deleteComment',
 	'resource.employeeWorkplace.get',
@@ -532,7 +507,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employeeWorkplace.listComments',
 	'resource.employeeWorkplace.listHistory',
 	'resource.employeeWorkplace.predict',
-	'resource.employeeWorkplace.replace',
 	'resource.employeeWorkplace.search',
 	'resource.employeeWorkplace.update',
 	'resource.employmentCondition.addComment',
@@ -548,7 +522,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employmentContract.addComment',
 	'resource.employmentContract.bulkUpsert',
 	'resource.employmentContract.create',
-	'resource.employmentContract.createOrReplace',
 	'resource.employmentContract.delete',
 	'resource.employmentContract.deleteComment',
 	'resource.employmentContract.get',
@@ -558,7 +531,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employmentContract.listComments',
 	'resource.employmentContract.listHistory',
 	'resource.employmentContract.predict',
-	'resource.employmentContract.replace',
 	'resource.employmentContract.search',
 	'resource.employmentContract.update',
 	'resource.employmentContractConfig.addComment',
@@ -574,7 +546,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employmentContractLeaveRules.addComment',
 	'resource.employmentContractLeaveRules.bulkUpsert',
 	'resource.employmentContractLeaveRules.create',
-	'resource.employmentContractLeaveRules.createOrReplace',
 	'resource.employmentContractLeaveRules.delete',
 	'resource.employmentContractLeaveRules.deleteComment',
 	'resource.employmentContractLeaveRules.get',
@@ -584,13 +555,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.employmentContractLeaveRules.listComments',
 	'resource.employmentContractLeaveRules.listHistory',
 	'resource.employmentContractLeaveRules.predict',
-	'resource.employmentContractLeaveRules.replace',
 	'resource.employmentContractLeaveRules.search',
 	'resource.employmentContractLeaveRules.update',
 	'resource.event.addComment',
 	'resource.event.bulkUpsert',
 	'resource.event.create',
-	'resource.event.createOrReplace',
 	'resource.event.delete',
 	'resource.event.deleteComment',
 	'resource.event.get',
@@ -600,7 +569,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.event.listComments',
 	'resource.event.listHistory',
 	'resource.event.predict',
-	'resource.event.replace',
 	'resource.event.search',
 	'resource.event.update',
 	'resource.geo.addComment',
@@ -616,7 +584,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.journal.addComment',
 	'resource.journal.bulkUpsert',
 	'resource.journal.create',
-	'resource.journal.createOrReplace',
 	'resource.journal.delete',
 	'resource.journal.deleteComment',
 	'resource.journal.get',
@@ -626,7 +593,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.journal.listComments',
 	'resource.journal.listHistory',
 	'resource.journal.predict',
-	'resource.journal.replace',
 	'resource.journal.search',
 	'resource.journal.update',
 	'resource.kiosk.addComment',
@@ -642,7 +608,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.leave.addComment',
 	'resource.leave.bulkUpsert',
 	'resource.leave.create',
-	'resource.leave.createOrReplace',
 	'resource.leave.delete',
 	'resource.leave.deleteComment',
 	'resource.leave.get',
@@ -652,13 +617,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.leave.listComments',
 	'resource.leave.listHistory',
 	'resource.leave.predict',
-	'resource.leave.replace',
 	'resource.leave.search',
 	'resource.leave.update',
 	'resource.leaveAccrual.addComment',
 	'resource.leaveAccrual.bulkUpsert',
 	'resource.leaveAccrual.create',
-	'resource.leaveAccrual.createOrReplace',
 	'resource.leaveAccrual.delete',
 	'resource.leaveAccrual.deleteComment',
 	'resource.leaveAccrual.get',
@@ -668,13 +631,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.leaveAccrual.listComments',
 	'resource.leaveAccrual.listHistory',
 	'resource.leaveAccrual.predict',
-	'resource.leaveAccrual.replace',
 	'resource.leaveAccrual.search',
 	'resource.leaveAccrual.update',
 	'resource.leavePayLine.addComment',
 	'resource.leavePayLine.bulkUpsert',
 	'resource.leavePayLine.create',
-	'resource.leavePayLine.createOrReplace',
 	'resource.leavePayLine.delete',
 	'resource.leavePayLine.deleteComment',
 	'resource.leavePayLine.get',
@@ -684,13 +645,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.leavePayLine.listComments',
 	'resource.leavePayLine.listHistory',
 	'resource.leavePayLine.predict',
-	'resource.leavePayLine.replace',
 	'resource.leavePayLine.search',
 	'resource.leavePayLine.update',
 	'resource.leaveRules.addComment',
 	'resource.leaveRules.bulkUpsert',
 	'resource.leaveRules.create',
-	'resource.leaveRules.createOrReplace',
 	'resource.leaveRules.delete',
 	'resource.leaveRules.deleteComment',
 	'resource.leaveRules.get',
@@ -700,7 +659,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.leaveRules.listComments',
 	'resource.leaveRules.listHistory',
 	'resource.leaveRules.predict',
-	'resource.leaveRules.replace',
 	'resource.leaveRules.search',
 	'resource.leaveRules.update',
 	'resource.memo.addComment',
@@ -716,7 +674,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.operationalUnit.addComment',
 	'resource.operationalUnit.bulkUpsert',
 	'resource.operationalUnit.create',
-	'resource.operationalUnit.createOrReplace',
 	'resource.operationalUnit.delete',
 	'resource.operationalUnit.deleteComment',
 	'resource.operationalUnit.get',
@@ -726,7 +683,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.operationalUnit.listComments',
 	'resource.operationalUnit.listHistory',
 	'resource.operationalUnit.predict',
-	'resource.operationalUnit.replace',
 	'resource.operationalUnit.search',
 	'resource.operationalUnit.update',
 	'resource.payPeriod.addComment',
@@ -742,7 +698,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.payRules.addComment',
 	'resource.payRules.bulkUpsert',
 	'resource.payRules.create',
-	'resource.payRules.createOrReplace',
 	'resource.payRules.delete',
 	'resource.payRules.deleteComment',
 	'resource.payRules.get',
@@ -752,13 +707,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.payRules.listComments',
 	'resource.payRules.listHistory',
 	'resource.payRules.predict',
-	'resource.payRules.replace',
 	'resource.payRules.search',
 	'resource.payRules.update',
 	'resource.publicHoliday.addComment',
 	'resource.publicHoliday.bulkUpsert',
 	'resource.publicHoliday.create',
-	'resource.publicHoliday.createOrReplace',
 	'resource.publicHoliday.delete',
 	'resource.publicHoliday.deleteComment',
 	'resource.publicHoliday.get',
@@ -768,13 +721,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.publicHoliday.listComments',
 	'resource.publicHoliday.listHistory',
 	'resource.publicHoliday.predict',
-	'resource.publicHoliday.replace',
 	'resource.publicHoliday.search',
 	'resource.publicHoliday.update',
 	'resource.roster.addComment',
 	'resource.roster.bulkUpsert',
 	'resource.roster.create',
-	'resource.roster.createOrReplace',
 	'resource.roster.delete',
 	'resource.roster.deleteComment',
 	'resource.roster.get',
@@ -784,7 +735,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.roster.listComments',
 	'resource.roster.listHistory',
 	'resource.roster.predict',
-	'resource.roster.replace',
 	'resource.roster.search',
 	'resource.roster.update',
 	'resource.rosterOpen.addComment',
@@ -810,7 +760,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.rosterTemplate.addComment',
 	'resource.rosterTemplate.bulkUpsert',
 	'resource.rosterTemplate.create',
-	'resource.rosterTemplate.createOrReplace',
 	'resource.rosterTemplate.delete',
 	'resource.rosterTemplate.deleteComment',
 	'resource.rosterTemplate.get',
@@ -820,13 +769,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.rosterTemplate.listComments',
 	'resource.rosterTemplate.listHistory',
 	'resource.rosterTemplate.predict',
-	'resource.rosterTemplate.replace',
 	'resource.rosterTemplate.search',
 	'resource.rosterTemplate.update',
 	'resource.salesData.addComment',
 	'resource.salesData.bulkUpsert',
 	'resource.salesData.create',
-	'resource.salesData.createOrReplace',
 	'resource.salesData.delete',
 	'resource.salesData.deleteComment',
 	'resource.salesData.get',
@@ -836,13 +783,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.salesData.listComments',
 	'resource.salesData.listHistory',
 	'resource.salesData.predict',
-	'resource.salesData.replace',
 	'resource.salesData.search',
 	'resource.salesData.update',
 	'resource.schedule.addComment',
 	'resource.schedule.bulkUpsert',
 	'resource.schedule.create',
-	'resource.schedule.createOrReplace',
 	'resource.schedule.delete',
 	'resource.schedule.deleteComment',
 	'resource.schedule.get',
@@ -852,7 +797,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.schedule.listComments',
 	'resource.schedule.listHistory',
 	'resource.schedule.predict',
-	'resource.schedule.replace',
 	'resource.schedule.search',
 	'resource.schedule.update',
 	'resource.session.addComment',
@@ -868,7 +812,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.shiftTemplate.addComment',
 	'resource.shiftTemplate.bulkUpsert',
 	'resource.shiftTemplate.create',
-	'resource.shiftTemplate.createOrReplace',
 	'resource.shiftTemplate.delete',
 	'resource.shiftTemplate.deleteComment',
 	'resource.shiftTemplate.get',
@@ -878,7 +821,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.shiftTemplate.listComments',
 	'resource.shiftTemplate.listHistory',
 	'resource.shiftTemplate.predict',
-	'resource.shiftTemplate.replace',
 	'resource.shiftTemplate.search',
 	'resource.shiftTemplate.update',
 	'resource.smsLog.addComment',
@@ -904,7 +846,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.stressProfile.addComment',
 	'resource.stressProfile.bulkUpsert',
 	'resource.stressProfile.create',
-	'resource.stressProfile.createOrReplace',
 	'resource.stressProfile.delete',
 	'resource.stressProfile.deleteComment',
 	'resource.stressProfile.get',
@@ -914,7 +855,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.stressProfile.listComments',
 	'resource.stressProfile.listHistory',
 	'resource.stressProfile.predict',
-	'resource.stressProfile.replace',
 	'resource.stressProfile.search',
 	'resource.stressProfile.update',
 	'resource.systemUsageBalance.addComment',
@@ -940,7 +880,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.task.addComment',
 	'resource.task.bulkUpsert',
 	'resource.task.create',
-	'resource.task.createOrReplace',
 	'resource.task.delete',
 	'resource.task.deleteComment',
 	'resource.task.get',
@@ -950,13 +889,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.task.listComments',
 	'resource.task.listHistory',
 	'resource.task.predict',
-	'resource.task.replace',
 	'resource.task.search',
 	'resource.task.update',
 	'resource.taskGroup.addComment',
 	'resource.taskGroup.bulkUpsert',
 	'resource.taskGroup.create',
-	'resource.taskGroup.createOrReplace',
 	'resource.taskGroup.delete',
 	'resource.taskGroup.deleteComment',
 	'resource.taskGroup.get',
@@ -966,13 +903,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.taskGroup.listComments',
 	'resource.taskGroup.listHistory',
 	'resource.taskGroup.predict',
-	'resource.taskGroup.replace',
 	'resource.taskGroup.search',
 	'resource.taskGroup.update',
 	'resource.taskGroupSetup.addComment',
 	'resource.taskGroupSetup.bulkUpsert',
 	'resource.taskGroupSetup.create',
-	'resource.taskGroupSetup.createOrReplace',
 	'resource.taskGroupSetup.delete',
 	'resource.taskGroupSetup.deleteComment',
 	'resource.taskGroupSetup.get',
@@ -982,7 +917,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.taskGroupSetup.listComments',
 	'resource.taskGroupSetup.listHistory',
 	'resource.taskGroupSetup.predict',
-	'resource.taskGroupSetup.replace',
 	'resource.taskGroupSetup.search',
 	'resource.taskGroupSetup.update',
 	'resource.taskOpunitConfig.addComment',
@@ -998,7 +932,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.taskSetup.addComment',
 	'resource.taskSetup.bulkUpsert',
 	'resource.taskSetup.create',
-	'resource.taskSetup.createOrReplace',
 	'resource.taskSetup.delete',
 	'resource.taskSetup.deleteComment',
 	'resource.taskSetup.get',
@@ -1008,13 +941,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.taskSetup.listComments',
 	'resource.taskSetup.listHistory',
 	'resource.taskSetup.predict',
-	'resource.taskSetup.replace',
 	'resource.taskSetup.search',
 	'resource.taskSetup.update',
 	'resource.team.addComment',
 	'resource.team.bulkUpsert',
 	'resource.team.create',
-	'resource.team.createOrReplace',
 	'resource.team.delete',
 	'resource.team.deleteComment',
 	'resource.team.get',
@@ -1024,13 +955,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.team.listComments',
 	'resource.team.listHistory',
 	'resource.team.predict',
-	'resource.team.replace',
 	'resource.team.search',
 	'resource.team.update',
 	'resource.timesheet.addComment',
 	'resource.timesheet.bulkUpsert',
 	'resource.timesheet.create',
-	'resource.timesheet.createOrReplace',
 	'resource.timesheet.delete',
 	'resource.timesheet.deleteComment',
 	'resource.timesheet.get',
@@ -1040,7 +969,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.timesheet.listComments',
 	'resource.timesheet.listHistory',
 	'resource.timesheet.predict',
-	'resource.timesheet.replace',
 	'resource.timesheet.search',
 	'resource.timesheet.update',
 	'resource.timesheetExport.addComment',
@@ -1056,7 +984,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.timesheetPayForecast.addComment',
 	'resource.timesheetPayForecast.bulkUpsert',
 	'resource.timesheetPayForecast.create',
-	'resource.timesheetPayForecast.createOrReplace',
 	'resource.timesheetPayForecast.delete',
 	'resource.timesheetPayForecast.deleteComment',
 	'resource.timesheetPayForecast.get',
@@ -1066,13 +993,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.timesheetPayForecast.listComments',
 	'resource.timesheetPayForecast.listHistory',
 	'resource.timesheetPayForecast.predict',
-	'resource.timesheetPayForecast.replace',
 	'resource.timesheetPayForecast.search',
 	'resource.timesheetPayForecast.update',
 	'resource.timesheetPayReturn.addComment',
 	'resource.timesheetPayReturn.bulkUpsert',
 	'resource.timesheetPayReturn.create',
-	'resource.timesheetPayReturn.createOrReplace',
 	'resource.timesheetPayReturn.delete',
 	'resource.timesheetPayReturn.deleteComment',
 	'resource.timesheetPayReturn.get',
@@ -1082,7 +1007,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.timesheetPayReturn.listComments',
 	'resource.timesheetPayReturn.listHistory',
 	'resource.timesheetPayReturn.predict',
-	'resource.timesheetPayReturn.replace',
 	'resource.timesheetPayReturn.search',
 	'resource.timesheetPayReturn.update',
 	'resource.timesheetPayReturnDetail.addComment',
@@ -1098,7 +1022,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.trainingModule.addComment',
 	'resource.trainingModule.bulkUpsert',
 	'resource.trainingModule.create',
-	'resource.trainingModule.createOrReplace',
 	'resource.trainingModule.delete',
 	'resource.trainingModule.deleteComment',
 	'resource.trainingModule.get',
@@ -1108,13 +1031,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.trainingModule.listComments',
 	'resource.trainingModule.listHistory',
 	'resource.trainingModule.predict',
-	'resource.trainingModule.replace',
 	'resource.trainingModule.search',
 	'resource.trainingModule.update',
 	'resource.trainingRecord.addComment',
 	'resource.trainingRecord.bulkUpsert',
 	'resource.trainingRecord.create',
-	'resource.trainingRecord.createOrReplace',
 	'resource.trainingRecord.delete',
 	'resource.trainingRecord.deleteComment',
 	'resource.trainingRecord.get',
@@ -1124,13 +1045,11 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.trainingRecord.listComments',
 	'resource.trainingRecord.listHistory',
 	'resource.trainingRecord.predict',
-	'resource.trainingRecord.replace',
 	'resource.trainingRecord.search',
 	'resource.trainingRecord.update',
 	'resource.webhook.addComment',
 	'resource.webhook.bulkUpsert',
 	'resource.webhook.create',
-	'resource.webhook.createOrReplace',
 	'resource.webhook.delete',
 	'resource.webhook.deleteComment',
 	'resource.webhook.get',
@@ -1140,7 +1059,6 @@ export const DEPUTY_OPERATION_IDS = [
 	'resource.webhook.listComments',
 	'resource.webhook.listHistory',
 	'resource.webhook.predict',
-	'resource.webhook.replace',
 	'resource.webhook.search',
 	'resource.webhook.update',
 	'schedule.getFilters',
@@ -11196,24 +11114,6 @@ export type DeputyOperationInputs = {
 		Saved?: boolean;
 		Verified?: string;
 	};
-	'resource.address.createOrReplace': {
-		ContactName?: string;
-		UnitNo?: string;
-		StreetNo?: string;
-		SuiteNo?: string;
-		PoBox?: string;
-		Street1?: string;
-		Street2?: string;
-		City?: string;
-		State?: string;
-		Postcode?: string;
-		Country?: number;
-		Phone?: string;
-		Notes?: string;
-		Format?: number;
-		Saved?: boolean;
-		Verified?: string;
-	};
 	'resource.address.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -11244,26 +11144,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.address.predict': {
-		ContactName?: string;
-		UnitNo?: string;
-		StreetNo?: string;
-		SuiteNo?: string;
-		PoBox?: string;
-		Street1?: string;
-		Street2?: string;
-		City?: string;
-		State?: string;
-		Postcode?: string;
-		Country?: number;
-		Phone?: string;
-		Notes?: string;
-		Format?: number;
-		Saved?: boolean;
-		Verified?: string;
-	};
-	'resource.address.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		ContactName?: string;
 		UnitNo?: string;
 		StreetNo?: string;
@@ -11659,28 +11539,6 @@ export type DeputyOperationInputs = {
 		Notes?: string;
 		Saved?: boolean;
 	};
-	'resource.contact.createOrReplace': {
-		Phone1?: string;
-		Phone2?: string;
-		Phone3?: string;
-		Fax?: string;
-		Phone1Type?: string;
-		Phone2Type?: string;
-		Phone3Type?: string;
-		PrimaryPhone?: number;
-		Email1?: string;
-		Email1Type?: string;
-		Email2Type?: string;
-		Email2?: string;
-		PrimaryEmail?: number;
-		Im1?: string;
-		Im2?: string;
-		Im1Type?: string;
-		Im2Type?: string;
-		Web?: string;
-		Notes?: string;
-		Saved?: boolean;
-	};
 	'resource.contact.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -11711,30 +11569,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.contact.predict': {
-		Phone1?: string;
-		Phone2?: string;
-		Phone3?: string;
-		Fax?: string;
-		Phone1Type?: string;
-		Phone2Type?: string;
-		Phone3Type?: string;
-		PrimaryPhone?: number;
-		Email1?: string;
-		Email1Type?: string;
-		Email2Type?: string;
-		Email2?: string;
-		PrimaryEmail?: number;
-		Im1?: string;
-		Im2?: string;
-		Im1Type?: string;
-		Im2Type?: string;
-		Web?: string;
-		Notes?: string;
-		Saved?: boolean;
-	};
-	'resource.contact.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Phone1?: string;
 		Phone2?: string;
 		Phone3?: string;
@@ -11992,25 +11826,6 @@ export type DeputyOperationInputs = {
 		Validation?: string;
 		Helptext?: string;
 	};
-	'resource.customField.createOrReplace': {
-		System: string;
-		Name: string;
-		ApiName: string;
-		DeputyField: string;
-		SortOrder?: number;
-		Default?: string;
-		Type: number;
-		DisplayTiming?: number;
-		ConditionalRules?: string;
-		Action?: number;
-		Published?: number;
-		Valuelist?: string;
-		Visible?: boolean;
-		EmployeeVisible?: boolean;
-		TriggerScript?: number;
-		Validation?: string;
-		Helptext?: string;
-	};
 	'resource.customField.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -12041,27 +11856,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.customField.predict': {
-		System?: string;
-		Name?: string;
-		ApiName?: string;
-		DeputyField?: string;
-		SortOrder?: number;
-		Default?: string;
-		Type?: number;
-		DisplayTiming?: number;
-		ConditionalRules?: string;
-		Action?: number;
-		Published?: number;
-		Valuelist?: string;
-		Visible?: boolean;
-		EmployeeVisible?: boolean;
-		TriggerScript?: number;
-		Validation?: string;
-		Helptext?: string;
-	};
-	'resource.customField.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		System?: string;
 		Name?: string;
 		ApiName?: string;
@@ -12274,137 +12068,6 @@ export type DeputyOperationInputs = {
 		F127?: string;
 		F128?: string;
 	};
-	'resource.customFieldData.createOrReplace': {
-		System: string;
-		F01?: string;
-		F02?: string;
-		F03?: string;
-		F04?: string;
-		F05?: string;
-		F06?: string;
-		F07?: string;
-		F08?: string;
-		F09?: string;
-		F10?: string;
-		F11?: string;
-		F12?: string;
-		F13?: string;
-		F14?: string;
-		F15?: string;
-		F16?: string;
-		F17?: string;
-		F18?: string;
-		F19?: string;
-		F20?: string;
-		F21?: string;
-		F22?: string;
-		F23?: string;
-		F24?: string;
-		F25?: string;
-		F26?: string;
-		F27?: string;
-		F28?: string;
-		F29?: string;
-		F30?: string;
-		F31?: string;
-		F32?: string;
-		F33?: string;
-		F34?: string;
-		F35?: string;
-		F36?: string;
-		F37?: string;
-		F38?: string;
-		F39?: string;
-		F40?: string;
-		F41?: string;
-		F42?: string;
-		F43?: string;
-		F44?: string;
-		F45?: string;
-		F46?: string;
-		F47?: string;
-		F48?: string;
-		F49?: string;
-		F50?: string;
-		F51?: string;
-		F52?: string;
-		F53?: string;
-		F54?: string;
-		F55?: string;
-		F56?: string;
-		F57?: string;
-		F58?: string;
-		F59?: string;
-		F60?: string;
-		F61?: string;
-		F62?: string;
-		F63?: string;
-		F64?: string;
-		F65?: string;
-		F66?: string;
-		F67?: string;
-		F68?: string;
-		F69?: string;
-		F70?: string;
-		F71?: string;
-		F72?: string;
-		F73?: string;
-		F74?: string;
-		F75?: string;
-		F76?: string;
-		F77?: string;
-		F78?: string;
-		F79?: string;
-		F80?: string;
-		F81?: string;
-		F82?: string;
-		F83?: string;
-		F84?: string;
-		F85?: string;
-		F86?: string;
-		F87?: string;
-		F88?: string;
-		F89?: string;
-		F90?: string;
-		F91?: string;
-		F92?: string;
-		F93?: string;
-		F94?: string;
-		F95?: string;
-		F96?: string;
-		F97?: string;
-		F98?: string;
-		F99?: string;
-		F100?: string;
-		F101?: string;
-		F102?: string;
-		F103?: string;
-		F104?: string;
-		F105?: string;
-		F106?: string;
-		F107?: string;
-		F108?: string;
-		F109?: string;
-		F110?: string;
-		F111?: string;
-		F112?: string;
-		F113?: string;
-		F114?: string;
-		F115?: string;
-		F116?: string;
-		F117?: string;
-		F118?: string;
-		F119?: string;
-		F120?: string;
-		F121?: string;
-		F122?: string;
-		F123?: string;
-		F124?: string;
-		F125?: string;
-		F126?: string;
-		F127?: string;
-		F128?: string;
-	};
 	'resource.customFieldData.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -12435,139 +12098,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.customFieldData.predict': {
-		System?: string;
-		F01?: string;
-		F02?: string;
-		F03?: string;
-		F04?: string;
-		F05?: string;
-		F06?: string;
-		F07?: string;
-		F08?: string;
-		F09?: string;
-		F10?: string;
-		F11?: string;
-		F12?: string;
-		F13?: string;
-		F14?: string;
-		F15?: string;
-		F16?: string;
-		F17?: string;
-		F18?: string;
-		F19?: string;
-		F20?: string;
-		F21?: string;
-		F22?: string;
-		F23?: string;
-		F24?: string;
-		F25?: string;
-		F26?: string;
-		F27?: string;
-		F28?: string;
-		F29?: string;
-		F30?: string;
-		F31?: string;
-		F32?: string;
-		F33?: string;
-		F34?: string;
-		F35?: string;
-		F36?: string;
-		F37?: string;
-		F38?: string;
-		F39?: string;
-		F40?: string;
-		F41?: string;
-		F42?: string;
-		F43?: string;
-		F44?: string;
-		F45?: string;
-		F46?: string;
-		F47?: string;
-		F48?: string;
-		F49?: string;
-		F50?: string;
-		F51?: string;
-		F52?: string;
-		F53?: string;
-		F54?: string;
-		F55?: string;
-		F56?: string;
-		F57?: string;
-		F58?: string;
-		F59?: string;
-		F60?: string;
-		F61?: string;
-		F62?: string;
-		F63?: string;
-		F64?: string;
-		F65?: string;
-		F66?: string;
-		F67?: string;
-		F68?: string;
-		F69?: string;
-		F70?: string;
-		F71?: string;
-		F72?: string;
-		F73?: string;
-		F74?: string;
-		F75?: string;
-		F76?: string;
-		F77?: string;
-		F78?: string;
-		F79?: string;
-		F80?: string;
-		F81?: string;
-		F82?: string;
-		F83?: string;
-		F84?: string;
-		F85?: string;
-		F86?: string;
-		F87?: string;
-		F88?: string;
-		F89?: string;
-		F90?: string;
-		F91?: string;
-		F92?: string;
-		F93?: string;
-		F94?: string;
-		F95?: string;
-		F96?: string;
-		F97?: string;
-		F98?: string;
-		F99?: string;
-		F100?: string;
-		F101?: string;
-		F102?: string;
-		F103?: string;
-		F104?: string;
-		F105?: string;
-		F106?: string;
-		F107?: string;
-		F108?: string;
-		F109?: string;
-		F110?: string;
-		F111?: string;
-		F112?: string;
-		F113?: string;
-		F114?: string;
-		F115?: string;
-		F116?: string;
-		F117?: string;
-		F118?: string;
-		F119?: string;
-		F120?: string;
-		F121?: string;
-		F122?: string;
-		F123?: string;
-		F124?: string;
-		F125?: string;
-		F126?: string;
-		F127?: string;
-		F128?: string;
-	};
-	'resource.customFieldData.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		System?: string;
 		F01?: string;
 		F02?: string;
@@ -12911,44 +12441,6 @@ export type DeputyOperationInputs = {
 		JobApp?: Record<string, DeputyJsonValue>;
 		DirtyDeputecUserAsEmployeeProfile?: boolean;
 	};
-	'resource.employee.createOrReplace': {
-		Company: number;
-		FirstName: string;
-		LastName: string;
-		DisplayName: string;
-		OtherName?: string;
-		Salutation?: string;
-		MainAddress?: number;
-		PostalAddress?: number;
-		Contact: number;
-		EmergencyAddress?: number;
-		DateOfBirth?: string;
-		Gender?: number;
-		Pronouns?: number;
-		CustomPronouns?: string;
-		Photo?: number;
-		UserId?: number;
-		JobAppId?: number;
-		Active: boolean;
-		StartDate?: string;
-		TerminationDate?: string;
-		EmploymentEndDate?: string;
-		EmploymentEndReason?: string;
-		EmploymentEndSentiment?: string;
-		EmploymentEndComment?: string;
-		StressProfile?: number;
-		Position?: string;
-		HigherDuty?: boolean;
-		Role: number;
-		AllowAppraisal: boolean;
-		HistoryId?: number;
-		CustomFieldData?: number;
-		OnboardingId?: string;
-		ExternalLinkId?: string;
-		User?: Record<string, DeputyJsonValue>;
-		JobApp?: Record<string, DeputyJsonValue>;
-		DirtyDeputecUserAsEmployeeProfile?: boolean;
-	};
 	'resource.employee.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -12979,46 +12471,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employee.predict': {
-		Company?: number;
-		FirstName?: string;
-		LastName?: string;
-		DisplayName?: string;
-		OtherName?: string;
-		Salutation?: string;
-		MainAddress?: number;
-		PostalAddress?: number;
-		Contact?: number;
-		EmergencyAddress?: number;
-		DateOfBirth?: string;
-		Gender?: number;
-		Pronouns?: number;
-		CustomPronouns?: string;
-		Photo?: number;
-		UserId?: number;
-		JobAppId?: number;
-		Active?: boolean;
-		StartDate?: string;
-		TerminationDate?: string;
-		EmploymentEndDate?: string;
-		EmploymentEndReason?: string;
-		EmploymentEndSentiment?: string;
-		EmploymentEndComment?: string;
-		StressProfile?: number;
-		Position?: string;
-		HigherDuty?: boolean;
-		Role?: number;
-		AllowAppraisal?: boolean;
-		HistoryId?: number;
-		CustomFieldData?: number;
-		OnboardingId?: string;
-		ExternalLinkId?: string;
-		User?: Record<string, DeputyJsonValue>;
-		JobApp?: Record<string, DeputyJsonValue>;
-		DirtyDeputecUserAsEmployeeProfile?: boolean;
-	};
-	'resource.employee.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Company?: number;
 		FirstName?: string;
 		LastName?: string;
@@ -13163,31 +12615,6 @@ export type DeputyOperationInputs = {
 		Level?: Record<string, DeputyJsonValue>;
 		JuniorRate?: Record<string, DeputyJsonValue>;
 	};
-	'resource.employeeAgreement.createOrReplace': {
-		EmployeeId: number;
-		PayPoint: number;
-		EmpType: number;
-		CompanyName?: string;
-		Active: boolean;
-		StartDate: string;
-		EndDate?: string;
-		EffectiveDate?: string;
-		Contract?: number;
-		SalaryPayRule?: number;
-		ContractFile?: number;
-		PayrollId?: string;
-		PayPeriod: number;
-		PayCalendarId?: number;
-		HistoryId?: number;
-		BaseRate?: number;
-		LevelId?: number;
-		AnnualSalary?: number;
-		JuniorRateId?: number;
-		Employee?: Record<string, DeputyJsonValue>;
-		PayCalendar?: Record<string, DeputyJsonValue>;
-		Level?: Record<string, DeputyJsonValue>;
-		JuniorRate?: Record<string, DeputyJsonValue>;
-	};
 	'resource.employeeAgreement.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -13218,33 +12645,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employeeAgreement.predict': {
-		EmployeeId?: number;
-		PayPoint?: number;
-		EmpType?: number;
-		CompanyName?: string;
-		Active?: boolean;
-		StartDate?: string;
-		EndDate?: string;
-		EffectiveDate?: string;
-		Contract?: number;
-		SalaryPayRule?: number;
-		ContractFile?: number;
-		PayrollId?: string;
-		PayPeriod?: number;
-		PayCalendarId?: number;
-		HistoryId?: number;
-		BaseRate?: number;
-		LevelId?: number;
-		AnnualSalary?: number;
-		JuniorRateId?: number;
-		Employee?: Record<string, DeputyJsonValue>;
-		PayCalendar?: Record<string, DeputyJsonValue>;
-		Level?: Record<string, DeputyJsonValue>;
-		JuniorRate?: Record<string, DeputyJsonValue>;
-	};
-	'resource.employeeAgreement.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		EmployeeId?: number;
 		PayPoint?: number;
 		EmpType?: number;
@@ -13506,16 +12906,6 @@ export type DeputyOperationInputs = {
 		Mark04: number;
 		Mark05: number;
 	};
-	'resource.employeeAppraisal.createOrReplace': {
-		Employee: number;
-		DayTimestamp: number;
-		Date: string;
-		Mark01: number;
-		Mark02: number;
-		Mark03: number;
-		Mark04: number;
-		Mark05: number;
-	};
 	'resource.employeeAppraisal.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -13546,18 +12936,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employeeAppraisal.predict': {
-		Employee?: number;
-		DayTimestamp?: number;
-		Date?: string;
-		Mark01?: number;
-		Mark02?: number;
-		Mark03?: number;
-		Mark04?: number;
-		Mark05?: number;
-	};
-	'resource.employeeAppraisal.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Employee?: number;
 		DayTimestamp?: number;
 		Date?: string;
@@ -13631,16 +13009,6 @@ export type DeputyOperationInputs = {
 		Comment?: string;
 		Schedule: number;
 	};
-	'resource.employeeAvailability.createOrReplace': {
-		Employee: number;
-		Type: number;
-		MaxDateRecurringGenerated?: string;
-		StartTime?: number;
-		EndTime?: number;
-		Date?: string;
-		Comment?: string;
-		Schedule: number;
-	};
 	'resource.employeeAvailability.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -13671,18 +13039,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employeeAvailability.predict': {
-		Employee?: number;
-		Type?: number;
-		MaxDateRecurringGenerated?: string;
-		StartTime?: number;
-		EndTime?: number;
-		Date?: string;
-		Comment?: string;
-		Schedule?: number;
-	};
-	'resource.employeeAvailability.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Employee?: number;
 		Type?: number;
 		MaxDateRecurringGenerated?: string;
@@ -13756,16 +13112,6 @@ export type DeputyOperationInputs = {
 		ConfirmationId?: number;
 		Employee?: Record<string, DeputyJsonValue>;
 	};
-	'resource.employeeContractedHours.createOrReplace': {
-		EmployeeId: number;
-		StartDate: string;
-		EndDate?: string;
-		IsTemplate: boolean;
-		TemplateName?: string;
-		ConfirmationType?: number;
-		ConfirmationId?: number;
-		Employee?: Record<string, DeputyJsonValue>;
-	};
 	'resource.employeeContractedHours.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -13796,18 +13142,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employeeContractedHours.predict': {
-		EmployeeId?: number;
-		StartDate?: string;
-		EndDate?: string;
-		IsTemplate?: boolean;
-		TemplateName?: string;
-		ConfirmationType?: number;
-		ConfirmationId?: number;
-		Employee?: Record<string, DeputyJsonValue>;
-	};
-	'resource.employeeContractedHours.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		EmployeeId?: number;
 		StartDate?: string;
 		EndDate?: string;
@@ -13885,20 +13219,6 @@ export type DeputyOperationInputs = {
 		Company?: Record<string, DeputyJsonValue>;
 		OperationalUnit?: Record<string, DeputyJsonValue>;
 	};
-	'resource.employeeContractedHoursShift.createOrReplace': {
-		EmployeeContractedHoursId: number;
-		CompanyId: number;
-		OperationalUnitId?: number;
-		DayOfWeek: number;
-		SortOrder: number;
-		StartTime: string;
-		EndTime: string;
-		Mealbreak?: string;
-		ShiftType?: number;
-		EmployeeContractedHours?: Record<string, DeputyJsonValue>;
-		Company?: Record<string, DeputyJsonValue>;
-		OperationalUnit?: Record<string, DeputyJsonValue>;
-	};
 	'resource.employeeContractedHoursShift.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -13929,22 +13249,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employeeContractedHoursShift.predict': {
-		EmployeeContractedHoursId?: number;
-		CompanyId?: number;
-		OperationalUnitId?: number;
-		DayOfWeek?: number;
-		SortOrder?: number;
-		StartTime?: string;
-		EndTime?: string;
-		Mealbreak?: string;
-		ShiftType?: number;
-		EmployeeContractedHours?: Record<string, DeputyJsonValue>;
-		Company?: Record<string, DeputyJsonValue>;
-		OperationalUnit?: Record<string, DeputyJsonValue>;
-	};
-	'resource.employeeContractedHoursShift.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		EmployeeContractedHoursId?: number;
 		CompanyId?: number;
 		OperationalUnitId?: number;
@@ -14196,16 +13500,6 @@ export type DeputyOperationInputs = {
 		OverrideComment?: string;
 		Paycycle?: Record<string, DeputyJsonValue>;
 	};
-	'resource.employeePaycycleReturn.createOrReplace': {
-		PaycycleId: number;
-		PayRule: number;
-		Approved: boolean;
-		Overridden?: boolean;
-		Value?: number;
-		Cost?: number;
-		OverrideComment?: string;
-		Paycycle?: Record<string, DeputyJsonValue>;
-	};
 	'resource.employeePaycycleReturn.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -14236,18 +13530,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employeePaycycleReturn.predict': {
-		PaycycleId?: number;
-		PayRule?: number;
-		Approved?: boolean;
-		Overridden?: boolean;
-		Value?: number;
-		Cost?: number;
-		OverrideComment?: string;
-		Paycycle?: Record<string, DeputyJsonValue>;
-	};
-	'resource.employeePaycycleReturn.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		PaycycleId?: number;
 		PayRule?: number;
 		Approved?: boolean;
@@ -14392,16 +13674,6 @@ export type DeputyOperationInputs = {
 		Cost: number;
 		Final: boolean;
 	};
-	'resource.employeeSalaryOpunitCosting.createOrReplace': {
-		Employee: number;
-		EmployeeAgreement: number;
-		AgreementHistory: number;
-		DayTimestamp: number;
-		Date: string;
-		OpUnit: number;
-		Cost: number;
-		Final: boolean;
-	};
 	'resource.employeeSalaryOpunitCosting.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -14432,18 +13704,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employeeSalaryOpunitCosting.predict': {
-		Employee?: number;
-		EmployeeAgreement?: number;
-		AgreementHistory?: number;
-		DayTimestamp?: number;
-		Date?: string;
-		OpUnit?: number;
-		Cost?: number;
-		Final?: boolean;
-	};
-	'resource.employeeSalaryOpunitCosting.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Employee?: number;
 		EmployeeAgreement?: number;
 		AgreementHistory?: number;
@@ -14516,15 +13776,6 @@ export type DeputyOperationInputs = {
 		Agreement3?: number;
 		Employee?: Record<string, DeputyJsonValue>;
 	};
-	'resource.employeeWorkplace.createOrReplace': {
-		EmployeeId: number;
-		Company: number;
-		SortOrder: number;
-		Agreement1?: number;
-		Agreement2?: number;
-		Agreement3?: number;
-		Employee?: Record<string, DeputyJsonValue>;
-	};
 	'resource.employeeWorkplace.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -14555,17 +13806,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employeeWorkplace.predict': {
-		EmployeeId?: number;
-		Company?: number;
-		SortOrder?: number;
-		Agreement1?: number;
-		Agreement2?: number;
-		Agreement3?: number;
-		Employee?: Record<string, DeputyJsonValue>;
-	};
-	'resource.employeeWorkplace.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		EmployeeId?: number;
 		Company?: number;
 		SortOrder?: number;
@@ -14730,28 +13970,6 @@ export type DeputyOperationInputs = {
 		CountryId?: number;
 		Country?: Record<string, DeputyJsonValue>;
 	};
-	'resource.employmentContract.createOrReplace': {
-		Code?: string;
-		Name: string;
-		Description?: string;
-		EmploymentBasis: number;
-		EmploymentCategory: number;
-		EmploymentStatus: number;
-		EmploymentCondition?: number;
-		BasePayRule: number;
-		StressProfile?: number;
-		StartDate?: string;
-		EndDate?: string;
-		PeriodType: number;
-		File?: number;
-		StrictLeaveApproval?: boolean;
-		Award?: string;
-		EmploymentSubType?: string;
-		AwardStartDate?: string;
-		PpId?: string;
-		CountryId?: number;
-		Country?: Record<string, DeputyJsonValue>;
-	};
 	'resource.employmentContract.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -14782,30 +14000,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employmentContract.predict': {
-		Code?: string;
-		Name?: string;
-		Description?: string;
-		EmploymentBasis?: number;
-		EmploymentCategory?: number;
-		EmploymentStatus?: number;
-		EmploymentCondition?: number;
-		BasePayRule?: number;
-		StressProfile?: number;
-		StartDate?: string;
-		EndDate?: string;
-		PeriodType?: number;
-		File?: number;
-		StrictLeaveApproval?: boolean;
-		Award?: string;
-		EmploymentSubType?: string;
-		AwardStartDate?: string;
-		PpId?: string;
-		CountryId?: number;
-		Country?: Record<string, DeputyJsonValue>;
-	};
-	'resource.employmentContract.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Code?: string;
 		Name?: string;
 		Description?: string;
@@ -14974,16 +14168,6 @@ export type DeputyOperationInputs = {
 		Contract?: Record<string, DeputyJsonValue>;
 		LeaveRule?: Record<string, DeputyJsonValue>;
 	};
-	'resource.employmentContractLeaveRules.createOrReplace': {
-		ContractId: number;
-		LeaveRuleId: number;
-		BasePayRule?: number;
-		LoadingPayRule1?: number;
-		LoadingPayRule2?: number;
-		LoadingPayRule3?: number;
-		Contract?: Record<string, DeputyJsonValue>;
-		LeaveRule?: Record<string, DeputyJsonValue>;
-	};
 	'resource.employmentContractLeaveRules.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -15014,18 +14198,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.employmentContractLeaveRules.predict': {
-		ContractId?: number;
-		LeaveRuleId?: number;
-		BasePayRule?: number;
-		LoadingPayRule1?: number;
-		LoadingPayRule2?: number;
-		LoadingPayRule3?: number;
-		Contract?: Record<string, DeputyJsonValue>;
-		LeaveRule?: Record<string, DeputyJsonValue>;
-	};
-	'resource.employmentContractLeaveRules.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		ContractId?: number;
 		LeaveRuleId?: number;
 		BasePayRule?: number;
@@ -15097,14 +14269,6 @@ export type DeputyOperationInputs = {
 		AddToBudget?: number;
 		BlockTimeOff?: boolean;
 	};
-	'resource.event.createOrReplace': {
-		Title?: string;
-		Schedule: number;
-		Colour?: string;
-		ShowOnRoster: boolean;
-		AddToBudget?: number;
-		BlockTimeOff?: boolean;
-	};
 	'resource.event.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -15135,16 +14299,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.event.predict': {
-		Title?: string;
-		Schedule?: number;
-		Colour?: string;
-		ShowOnRoster?: boolean;
-		AddToBudget?: number;
-		BlockTimeOff?: boolean;
-	};
-	'resource.event.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Title?: string;
 		Schedule?: number;
 		Colour?: string;
@@ -15290,12 +14444,6 @@ export type DeputyOperationInputs = {
 		Comment: string;
 		Employee?: Record<string, DeputyJsonValue>;
 	};
-	'resource.journal.createOrReplace': {
-		Date: string;
-		EmployeeId?: number;
-		Comment: string;
-		Employee?: Record<string, DeputyJsonValue>;
-	};
 	'resource.journal.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -15326,14 +14474,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.journal.predict': {
-		Date?: string;
-		EmployeeId?: number;
-		Comment?: string;
-		Employee?: Record<string, DeputyJsonValue>;
-	};
-	'resource.journal.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Date?: string;
 		EmployeeId?: number;
 		Comment?: string;
@@ -15484,25 +14624,6 @@ export type DeputyOperationInputs = {
 		ExternalId?: string;
 		AllDay: boolean;
 	};
-	'resource.leave.createOrReplace': {
-		Employee: number;
-		EmployeeHistory: number;
-		Company: number;
-		LeaveRule?: number;
-		Start: number;
-		DateStart?: string;
-		End: number;
-		DateEnd?: string;
-		Days?: number;
-		ApproverTime?: number;
-		ApproverPay?: number;
-		Comment?: string;
-		Status: number;
-		ApprovalComment?: string;
-		TotalHours?: number;
-		ExternalId?: string;
-		AllDay: boolean;
-	};
 	'resource.leave.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -15533,27 +14654,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.leave.predict': {
-		Employee?: number;
-		EmployeeHistory?: number;
-		Company?: number;
-		LeaveRule?: number;
-		Start?: number;
-		DateStart?: string;
-		End?: number;
-		DateEnd?: string;
-		Days?: number;
-		ApproverTime?: number;
-		ApproverPay?: number;
-		Comment?: string;
-		Status?: number;
-		ApprovalComment?: string;
-		TotalHours?: number;
-		ExternalId?: string;
-		AllDay?: boolean;
-	};
-	'resource.leave.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Employee?: number;
 		EmployeeHistory?: number;
 		Company?: number;
@@ -15647,18 +14747,6 @@ export type DeputyOperationInputs = {
 		FkId?: number;
 		BalanceCalculatedAt?: string;
 	};
-	'resource.leaveAccrual.createOrReplace': {
-		Employee: number;
-		EmployeeHistory?: number;
-		TransactionDate: string;
-		Type: number;
-		LeaveRule: number;
-		Hours: number;
-		Days: number;
-		Comment?: string;
-		FkId?: number;
-		BalanceCalculatedAt?: string;
-	};
 	'resource.leaveAccrual.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -15689,20 +14777,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.leaveAccrual.predict': {
-		Employee?: number;
-		EmployeeHistory?: number;
-		TransactionDate?: string;
-		Type?: number;
-		LeaveRule?: number;
-		Hours?: number;
-		Days?: number;
-		Comment?: string;
-		FkId?: number;
-		BalanceCalculatedAt?: string;
-	};
-	'resource.leaveAccrual.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Employee?: number;
 		EmployeeHistory?: number;
 		TransactionDate?: string;
@@ -15785,21 +14859,6 @@ export type DeputyOperationInputs = {
 		Leave?: Record<string, DeputyJsonValue>;
 		Timesheet?: Record<string, DeputyJsonValue>;
 	};
-	'resource.leavePayLine.createOrReplace': {
-		LeaveId: number;
-		LeaveRule?: number;
-		EmployeeAgreement?: number;
-		Date: string;
-		StartTime?: string;
-		EndTime?: string;
-		Hours: string;
-		Comment: string;
-		TimesheetId?: number;
-		Cost?: number;
-		RecalculateWithReferencePeriod?: boolean;
-		Leave?: Record<string, DeputyJsonValue>;
-		Timesheet?: Record<string, DeputyJsonValue>;
-	};
 	'resource.leavePayLine.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -15830,23 +14889,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.leavePayLine.predict': {
-		LeaveId?: number;
-		LeaveRule?: number;
-		EmployeeAgreement?: number;
-		Date?: string;
-		StartTime?: string;
-		EndTime?: string;
-		Hours?: string;
-		Comment?: string;
-		TimesheetId?: number;
-		Cost?: number;
-		RecalculateWithReferencePeriod?: boolean;
-		Leave?: Record<string, DeputyJsonValue>;
-		Timesheet?: Record<string, DeputyJsonValue>;
-	};
-	'resource.leavePayLine.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		LeaveId?: number;
 		LeaveRule?: number;
 		EmployeeAgreement?: number;
@@ -15950,36 +14992,6 @@ export type DeputyOperationInputs = {
 		F08?: string;
 		F09?: string;
 	};
-	'resource.leaveRules.createOrReplace': {
-		SvcLeavePolicyId?: string;
-		Name: string;
-		Type: string;
-		Description?: string;
-		MaxAllowedAnnually?: number;
-		PaidLeave?: boolean;
-		AnnualRollOver?: boolean;
-		Visible?: boolean;
-		UnitType?: number;
-		ResetType?: number;
-		ResetSchedule?: number;
-		ResetValue?: number;
-		PayoutOnTermination?: boolean;
-		EntitlementAfterMonth?: number;
-		ExportType?: number;
-		PayrollCategory?: string;
-		CalcType?: number;
-		Calc?: string;
-		F00?: string;
-		F01?: string;
-		F02?: string;
-		F03?: string;
-		F04?: string;
-		F05?: string;
-		F06?: string;
-		F07?: string;
-		F08?: string;
-		F09?: string;
-	};
 	'resource.leaveRules.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -16010,38 +15022,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.leaveRules.predict': {
-		SvcLeavePolicyId?: string;
-		Name?: string;
-		Type?: string;
-		Description?: string;
-		MaxAllowedAnnually?: number;
-		PaidLeave?: boolean;
-		AnnualRollOver?: boolean;
-		Visible?: boolean;
-		UnitType?: number;
-		ResetType?: number;
-		ResetSchedule?: number;
-		ResetValue?: number;
-		PayoutOnTermination?: boolean;
-		EntitlementAfterMonth?: number;
-		ExportType?: number;
-		PayrollCategory?: string;
-		CalcType?: number;
-		Calc?: string;
-		F00?: string;
-		F01?: string;
-		F02?: string;
-		F03?: string;
-		F04?: string;
-		F05?: string;
-		F06?: string;
-		F07?: string;
-		F08?: string;
-		F09?: string;
-	};
-	'resource.leaveRules.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		SvcLeavePolicyId?: string;
 		Name?: string;
 		Type?: string;
@@ -16238,22 +15218,6 @@ export type DeputyOperationInputs = {
 		DailyRosterBudget?: number;
 		OperationalUnitType?: number;
 	};
-	'resource.operationalUnit.createOrReplace': {
-		Company: number;
-		WorkType?: string;
-		ParentOperationalUnit?: number;
-		OperationalUnitName: string;
-		Active?: boolean;
-		PayrollExportName?: string;
-		Address?: number;
-		Contact?: number;
-		RosterSortOrder?: number;
-		ShowOnRoster: boolean;
-		Colour?: string;
-		RosterActiveHoursSchedule?: number;
-		DailyRosterBudget?: number;
-		OperationalUnitType?: number;
-	};
 	'resource.operationalUnit.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -16284,24 +15248,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.operationalUnit.predict': {
-		Company?: number;
-		WorkType?: string;
-		ParentOperationalUnit?: number;
-		OperationalUnitName?: string;
-		Active?: boolean;
-		PayrollExportName?: string;
-		Address?: number;
-		Contact?: number;
-		RosterSortOrder?: number;
-		ShowOnRoster?: boolean;
-		Colour?: string;
-		RosterActiveHoursSchedule?: number;
-		DailyRosterBudget?: number;
-		OperationalUnitType?: number;
-	};
-	'resource.operationalUnit.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Company?: number;
 		WorkType?: string;
 		ParentOperationalUnit?: number;
@@ -16480,39 +15426,6 @@ export type DeputyOperationInputs = {
 		StpClass?: string;
 		StpCode?: string;
 	};
-	'resource.payRules.createOrReplace': {
-		PayTitle: string;
-		RemunerationType: number;
-		RemunerationBy: number;
-		AnnualSalary?: number;
-		HourlyRate?: number;
-		IsMultiplier?: boolean;
-		MultiplierValue?: number;
-		MultiplierBaseRate?: number;
-		MinimumType?: number;
-		MaximumType?: number;
-		MinimumValue?: number;
-		MaximumValue?: number;
-		MinimumShiftLength?: string;
-		MaximumShiftLength?: string;
-		AdvancedCalculation?: string;
-		IsExported: boolean;
-		UnitValue?: number;
-		Schedule?: number;
-		RecommendWith?: number;
-		DexmlScript?: number;
-		DexmlScriptParam?: string;
-		PeriodType?: number;
-		PayPortionRule?: number;
-		PayrollCategory?: string;
-		Comment?: string;
-		RateType?: number;
-		RateTag?: string;
-		CtId?: string;
-		CrId?: string;
-		StpClass?: string;
-		StpCode?: string;
-	};
 	'resource.payRules.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -16543,41 +15456,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.payRules.predict': {
-		PayTitle?: string;
-		RemunerationType?: number;
-		RemunerationBy?: number;
-		AnnualSalary?: number;
-		HourlyRate?: number;
-		IsMultiplier?: boolean;
-		MultiplierValue?: number;
-		MultiplierBaseRate?: number;
-		MinimumType?: number;
-		MaximumType?: number;
-		MinimumValue?: number;
-		MaximumValue?: number;
-		MinimumShiftLength?: string;
-		MaximumShiftLength?: string;
-		AdvancedCalculation?: string;
-		IsExported?: boolean;
-		UnitValue?: number;
-		Schedule?: number;
-		RecommendWith?: number;
-		DexmlScript?: number;
-		DexmlScriptParam?: string;
-		PeriodType?: number;
-		PayPortionRule?: number;
-		PayrollCategory?: string;
-		Comment?: string;
-		RateType?: number;
-		RateTag?: string;
-		CtId?: string;
-		CrId?: string;
-		StpClass?: string;
-		StpCode?: string;
-	};
-	'resource.payRules.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		PayTitle?: string;
 		RemunerationType?: number;
 		RemunerationBy?: number;
@@ -16691,10 +15569,6 @@ export type DeputyOperationInputs = {
 		Title: string;
 		Schedule: number;
 	};
-	'resource.publicHoliday.createOrReplace': {
-		Title: string;
-		Schedule: number;
-	};
 	'resource.publicHoliday.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -16725,12 +15599,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.publicHoliday.predict': {
-		Title?: string;
-		Schedule?: number;
-	};
-	'resource.publicHoliday.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Title?: string;
 		Schedule?: number;
 	};
@@ -16813,37 +15681,6 @@ export type DeputyOperationInputs = {
 		Parent?: Record<string, DeputyJsonValue>;
 		DirtyDeputecRosterLiveStateAsRoster?: boolean;
 	};
-	'resource.roster.createOrReplace': {
-		Date?: string;
-		StartTime: number;
-		EndTime: number;
-		Mealbreak?: string;
-		/** The break slots. The live API answers a list of slot objects; the reference gives a string. */
-		Slots?: Array<Record<string, DeputyJsonValue>> | string;
-		TotalTime?: number;
-		Cost?: number;
-		OperationalUnit?: number;
-		Employee?: number;
-		Comment?: string;
-		Warning?: string;
-		WarningOverrideComment?: string;
-		Published?: boolean;
-		MatchedByTimesheet?: number;
-		CustomFieldData?: number;
-		Open?: boolean;
-		ApprovalRequired?: boolean;
-		ConfirmStatus?: number;
-		ConfirmComment?: string;
-		ConfirmBy?: number;
-		ConfirmTime?: number;
-		SwapStatus?: number;
-		SwapManageBy?: number;
-		ShiftTemplate?: number;
-		ConnectStatus?: number;
-		ParentId?: number;
-		Parent?: Record<string, DeputyJsonValue>;
-		DirtyDeputecRosterLiveStateAsRoster?: boolean;
-	};
 	'resource.roster.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -16874,39 +15711,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.roster.predict': {
-		Date?: string;
-		StartTime?: number;
-		EndTime?: number;
-		Mealbreak?: string;
-		/** The break slots. The live API answers a list of slot objects; the reference gives a string. */
-		Slots?: Array<Record<string, DeputyJsonValue>> | string;
-		TotalTime?: number;
-		Cost?: number;
-		OperationalUnit?: number;
-		Employee?: number;
-		Comment?: string;
-		Warning?: string;
-		WarningOverrideComment?: string;
-		Published?: boolean;
-		MatchedByTimesheet?: number;
-		CustomFieldData?: number;
-		Open?: boolean;
-		ApprovalRequired?: boolean;
-		ConfirmStatus?: number;
-		ConfirmComment?: string;
-		ConfirmBy?: number;
-		ConfirmTime?: number;
-		SwapStatus?: number;
-		SwapManageBy?: number;
-		ShiftTemplate?: number;
-		ConnectStatus?: number;
-		ParentId?: number;
-		Parent?: Record<string, DeputyJsonValue>;
-		DirtyDeputecRosterLiveStateAsRoster?: boolean;
-	};
-	'resource.roster.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Date?: string;
 		StartTime?: number;
 		EndTime?: number;
@@ -17167,16 +15971,6 @@ export type DeputyOperationInputs = {
 		StartFrom: string;
 		EndTo: string;
 	};
-	'resource.rosterTemplate.createOrReplace': {
-		Name: string;
-		Company: number;
-		Type: number;
-		Description?: string;
-		Shifts: string;
-		TotalCount: number;
-		StartFrom: string;
-		EndTo: string;
-	};
 	'resource.rosterTemplate.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -17207,18 +16001,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.rosterTemplate.predict': {
-		Name?: string;
-		Company?: number;
-		Type?: number;
-		Description?: string;
-		Shifts?: string;
-		TotalCount?: number;
-		StartFrom?: string;
-		EndTo?: string;
-	};
-	'resource.rosterTemplate.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Name?: string;
 		Company?: number;
 		Type?: number;
@@ -17293,17 +16075,6 @@ export type DeputyOperationInputs = {
 		SalesAmount?: number;
 		SalesPayload?: string;
 	};
-	'resource.salesData.createOrReplace': {
-		Date?: string;
-		Timestamp?: number;
-		Employee?: number;
-		OperationalUnit: number;
-		SalesType?: string;
-		SalesRef: string;
-		SalesQty?: number;
-		SalesAmount?: number;
-		SalesPayload?: string;
-	};
 	'resource.salesData.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -17334,19 +16105,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.salesData.predict': {
-		Date?: string;
-		Timestamp?: number;
-		Employee?: number;
-		OperationalUnit?: number;
-		SalesType?: string;
-		SalesRef?: string;
-		SalesQty?: number;
-		SalesAmount?: number;
-		SalesPayload?: string;
-	};
-	'resource.salesData.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Date?: string;
 		Timestamp?: number;
 		Employee?: number;
@@ -17428,22 +16186,6 @@ export type DeputyOperationInputs = {
 		Orm?: string;
 		Template?: boolean;
 	};
-	'resource.schedule.createOrReplace': {
-		Name: string;
-		StartDate: string;
-		StartTime: string;
-		EndTime: string;
-		RepeatType?: number;
-		RepeatEvery?: number;
-		WeeklyOnDays?: string;
-		MonthlyOnDates?: string;
-		MonthlyOnDays?: string;
-		EndDate?: string;
-		Exception?: string;
-		Saved?: boolean;
-		Orm?: string;
-		Template?: boolean;
-	};
 	'resource.schedule.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -17474,24 +16216,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.schedule.predict': {
-		Name?: string;
-		StartDate?: string;
-		StartTime?: string;
-		EndTime?: string;
-		RepeatType?: number;
-		RepeatEvery?: number;
-		WeeklyOnDays?: string;
-		MonthlyOnDates?: string;
-		MonthlyOnDays?: string;
-		EndDate?: string;
-		Exception?: string;
-		Saved?: boolean;
-		Orm?: string;
-		Template?: boolean;
-	};
-	'resource.schedule.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Name?: string;
 		StartDate?: string;
 		StartTime?: string;
@@ -17655,20 +16379,6 @@ export type DeputyOperationInputs = {
 		AdditionalConfig?: Record<string, DeputyJsonValue> | string;
 		Country?: number;
 	};
-	'resource.shiftTemplate.createOrReplace': {
-		Name: string;
-		TotalTime?: number;
-		/** The break slots. The live API answers a list of slot objects; the reference gives a string. */
-		Slots?: Array<Record<string, DeputyJsonValue>> | string;
-		Schedule: number;
-		Active: boolean;
-		AutoCommitBreak: boolean;
-		BlockEarlyBreakEnd: boolean;
-		BlockEarlyBreakStart: boolean;
-		/** The live API answers an object (break and early-start rules); the reference gives a string. */
-		AdditionalConfig?: Record<string, DeputyJsonValue> | string;
-		Country?: number;
-	};
 	'resource.shiftTemplate.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -17699,22 +16409,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.shiftTemplate.predict': {
-		Name?: string;
-		TotalTime?: number;
-		/** The break slots. The live API answers a list of slot objects; the reference gives a string. */
-		Slots?: Array<Record<string, DeputyJsonValue>> | string;
-		Schedule?: number;
-		Active?: boolean;
-		AutoCommitBreak?: boolean;
-		BlockEarlyBreakEnd?: boolean;
-		BlockEarlyBreakStart?: boolean;
-		/** The live API answers an object (break and early-start rules); the reference gives a string. */
-		AdditionalConfig?: Record<string, DeputyJsonValue> | string;
-		Country?: number;
-	};
-	'resource.shiftTemplate.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Name?: string;
 		TotalTime?: number;
 		/** The break slots. The live API answers a list of slot objects; the reference gives a string. */
@@ -17937,15 +16631,6 @@ export type DeputyOperationInputs = {
 		GapHoursBetweenShifts?: number;
 		CustomRules?: string;
 	};
-	'resource.stressProfile.createOrReplace': {
-		Name: string;
-		MaxHoursPerShift: number;
-		MaxHoursPerPeriod?: number;
-		MaxDaysPerPeriod?: number;
-		MaxHoursPerDay?: number;
-		GapHoursBetweenShifts?: number;
-		CustomRules?: string;
-	};
 	'resource.stressProfile.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -17976,17 +16661,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.stressProfile.predict': {
-		Name?: string;
-		MaxHoursPerShift?: number;
-		MaxHoursPerPeriod?: number;
-		MaxDaysPerPeriod?: number;
-		MaxHoursPerDay?: number;
-		GapHoursBetweenShifts?: number;
-		CustomRules?: string;
-	};
-	'resource.stressProfile.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Name?: string;
 		MaxHoursPerShift?: number;
 		MaxHoursPerPeriod?: number;
@@ -18222,34 +16896,6 @@ export type DeputyOperationInputs = {
 		OpUnit?: Record<string, DeputyJsonValue>;
 		Group?: Record<string, DeputyJsonValue>;
 	};
-	'resource.task.createOrReplace': {
-		TaskSetupId: number;
-		OpUnitId: number;
-		GroupId: number;
-		DayTimestamp: number;
-		Date: string;
-		OrigDayTimestamp?: number;
-		OrigDate?: string;
-		AvailableAfterTimestamp?: number;
-		DueDate?: string;
-		DueTimestamp?: number;
-		RepeatIfNotCompleted?: boolean;
-		SortOrder: number;
-		Type?: number;
-		Question: string;
-		Answer?: string;
-		Comment?: string;
-		UserEntry: number;
-		UserPerformTask?: number;
-		UserResponsible?: number;
-		TsCompleted?: number;
-		Start?: number;
-		End?: number;
-		Duration?: number;
-		TaskSetup?: Record<string, DeputyJsonValue>;
-		OpUnit?: Record<string, DeputyJsonValue>;
-		Group?: Record<string, DeputyJsonValue>;
-	};
 	'resource.task.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -18280,36 +16926,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.task.predict': {
-		TaskSetupId?: number;
-		OpUnitId?: number;
-		GroupId?: number;
-		DayTimestamp?: number;
-		Date?: string;
-		OrigDayTimestamp?: number;
-		OrigDate?: string;
-		AvailableAfterTimestamp?: number;
-		DueDate?: string;
-		DueTimestamp?: number;
-		RepeatIfNotCompleted?: boolean;
-		SortOrder?: number;
-		Type?: number;
-		Question?: string;
-		Answer?: string;
-		Comment?: string;
-		UserEntry?: number;
-		UserPerformTask?: number;
-		UserResponsible?: number;
-		TsCompleted?: number;
-		Start?: number;
-		End?: number;
-		Duration?: number;
-		TaskSetup?: Record<string, DeputyJsonValue>;
-		OpUnit?: Record<string, DeputyJsonValue>;
-		Group?: Record<string, DeputyJsonValue>;
-	};
-	'resource.task.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		TaskSetupId?: number;
 		OpUnitId?: number;
 		GroupId?: number;
@@ -18424,21 +17040,6 @@ export type DeputyOperationInputs = {
 		GroupSetup?: Record<string, DeputyJsonValue>;
 		OpUnit?: Record<string, DeputyJsonValue>;
 	};
-	'resource.taskGroup.createOrReplace': {
-		GroupSetupId: number;
-		Key: string;
-		Name: string;
-		DayTimestamp: number;
-		Date: string;
-		OrigDayTimestamp?: number;
-		OrigDate?: string;
-		OpUnitId: number;
-		SortOrder: number;
-		Comment?: string;
-		LaborModel?: boolean;
-		GroupSetup?: Record<string, DeputyJsonValue>;
-		OpUnit?: Record<string, DeputyJsonValue>;
-	};
 	'resource.taskGroup.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -18469,23 +17070,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.taskGroup.predict': {
-		GroupSetupId?: number;
-		Key?: string;
-		Name?: string;
-		DayTimestamp?: number;
-		Date?: string;
-		OrigDayTimestamp?: number;
-		OrigDate?: string;
-		OpUnitId?: number;
-		SortOrder?: number;
-		Comment?: string;
-		LaborModel?: boolean;
-		GroupSetup?: Record<string, DeputyJsonValue>;
-		OpUnit?: Record<string, DeputyJsonValue>;
-	};
-	'resource.taskGroup.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		GroupSetupId?: number;
 		Key?: string;
 		Name?: string;
@@ -18572,19 +17156,6 @@ export type DeputyOperationInputs = {
 		Comment?: string;
 		LaborModel?: boolean;
 	};
-	'resource.taskGroupSetup.createOrReplace': {
-		Key: string;
-		Name: string;
-		Active: boolean;
-		Compulsory?: boolean;
-		Notification?: string;
-		Deadline?: number;
-		Plugins?: string;
-		Oncreate?: string;
-		Onsubmit?: string;
-		Comment?: string;
-		LaborModel?: boolean;
-	};
 	'resource.taskGroupSetup.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -18615,21 +17186,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.taskGroupSetup.predict': {
-		Key?: string;
-		Name?: string;
-		Active?: boolean;
-		Compulsory?: boolean;
-		Notification?: string;
-		Deadline?: number;
-		Plugins?: string;
-		Oncreate?: string;
-		Onsubmit?: string;
-		Comment?: string;
-		LaborModel?: boolean;
-	};
-	'resource.taskGroupSetup.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Key?: string;
 		Name?: string;
 		Active?: boolean;
@@ -18801,31 +17357,6 @@ export type DeputyOperationInputs = {
 		Duration?: number;
 		Group?: Record<string, DeputyJsonValue>;
 	};
-	'resource.taskSetup.createOrReplace': {
-		GroupId: number;
-		Type: number;
-		Parent: number;
-		Question: string;
-		Default?: string;
-		SortOrder?: number;
-		Schedule?: number;
-		OnYes: string;
-		OnNo: string;
-		RenderFunc: string;
-		Active?: boolean;
-		AvailableAfter?: string;
-		RepeatIfNotCompleted?: boolean;
-		Time?: string;
-		Section?: string;
-		Priority?: string;
-		Helptext?: string;
-		SupercedePrev: boolean;
-		Colour?: string;
-		OnStart?: string;
-		OnSubmit?: string;
-		Duration?: number;
-		Group?: Record<string, DeputyJsonValue>;
-	};
 	'resource.taskSetup.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -18856,33 +17387,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.taskSetup.predict': {
-		GroupId?: number;
-		Type?: number;
-		Parent?: number;
-		Question?: string;
-		Default?: string;
-		SortOrder?: number;
-		Schedule?: number;
-		OnYes?: string;
-		OnNo?: string;
-		RenderFunc?: string;
-		Active?: boolean;
-		AvailableAfter?: string;
-		RepeatIfNotCompleted?: boolean;
-		Time?: string;
-		Section?: string;
-		Priority?: string;
-		Helptext?: string;
-		SupercedePrev?: boolean;
-		Colour?: string;
-		OnStart?: string;
-		OnSubmit?: string;
-		Duration?: number;
-		Group?: Record<string, DeputyJsonValue>;
-	};
-	'resource.taskSetup.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		GroupId?: number;
 		Type?: number;
 		Parent?: number;
@@ -18980,10 +17484,6 @@ export type DeputyOperationInputs = {
 		LeaderEmployee: number;
 		Name: string;
 	};
-	'resource.team.createOrReplace': {
-		LeaderEmployee: number;
-		Name: string;
-	};
 	'resource.team.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -19014,12 +17514,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.team.predict': {
-		LeaderEmployee?: number;
-		Name?: string;
-	};
-	'resource.team.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		LeaderEmployee?: number;
 		Name?: string;
 	};
@@ -19126,61 +17620,6 @@ export type DeputyOperationInputs = {
 		Parent?: Record<string, DeputyJsonValue>;
 		DirtyDeputecPayrateCalculationMetadata?: boolean;
 	};
-	'resource.timesheet.createOrReplace': {
-		Employee: number;
-		EmployeeHistory?: number;
-		EmployeeAgreement?: number;
-		Date?: string;
-		StartTime: number;
-		EndTime?: number;
-		Mealbreak: string;
-		MealbreakSlots?: string;
-		/** The break slots. The live API answers a list of slot objects; the reference gives a string. */
-		Slots?: Array<Record<string, DeputyJsonValue>> | string;
-		TotalTime: number;
-		TotalTimeInv: number;
-		Cost?: number;
-		Roster?: number;
-		EmployeeComment?: string;
-		SupervisorComment?: string;
-		Supervisor?: number;
-		Disputed: boolean;
-		TimeApproved: boolean;
-		TimeApprover?: number;
-		Discarded?: boolean;
-		ValidationFlag: number;
-		OperationalUnit?: number;
-		IsInProgress?: boolean;
-		IsLeave?: boolean;
-		LeaveId?: number;
-		LeaveRule?: number;
-		Invoiced: boolean;
-		InvoiceComment?: string;
-		PayRuleApproved: boolean;
-		Exported?: boolean;
-		StagingId?: number;
-		PayStaged: boolean;
-		PaycycleId: number;
-		AccrualState?: number;
-		AccrualStateChangedAt?: string;
-		AccrualAttempts?: number;
-		MarkedPaidUnpaidAt?: string;
-		File?: number;
-		CustomFieldData?: number;
-		RealTime?: boolean;
-		AutoProcessed?: boolean;
-		AutoRounded?: boolean;
-		AutoTimeApproved?: boolean;
-		AutoPayRuleApproved?: boolean;
-		Metadata?: string;
-		ParentId?: number;
-		ReviewState: number;
-		Leave?: Record<string, DeputyJsonValue>;
-		Staging?: Record<string, DeputyJsonValue>;
-		Paycycle?: Record<string, DeputyJsonValue>;
-		Parent?: Record<string, DeputyJsonValue>;
-		DirtyDeputecPayrateCalculationMetadata?: boolean;
-	};
 	'resource.timesheet.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -19211,63 +17650,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.timesheet.predict': {
-		Employee?: number;
-		EmployeeHistory?: number;
-		EmployeeAgreement?: number;
-		Date?: string;
-		StartTime?: number;
-		EndTime?: number;
-		Mealbreak?: string;
-		MealbreakSlots?: string;
-		/** The break slots. The live API answers a list of slot objects; the reference gives a string. */
-		Slots?: Array<Record<string, DeputyJsonValue>> | string;
-		TotalTime?: number;
-		TotalTimeInv?: number;
-		Cost?: number;
-		Roster?: number;
-		EmployeeComment?: string;
-		SupervisorComment?: string;
-		Supervisor?: number;
-		Disputed?: boolean;
-		TimeApproved?: boolean;
-		TimeApprover?: number;
-		Discarded?: boolean;
-		ValidationFlag?: number;
-		OperationalUnit?: number;
-		IsInProgress?: boolean;
-		IsLeave?: boolean;
-		LeaveId?: number;
-		LeaveRule?: number;
-		Invoiced?: boolean;
-		InvoiceComment?: string;
-		PayRuleApproved?: boolean;
-		Exported?: boolean;
-		StagingId?: number;
-		PayStaged?: boolean;
-		PaycycleId?: number;
-		AccrualState?: number;
-		AccrualStateChangedAt?: string;
-		AccrualAttempts?: number;
-		MarkedPaidUnpaidAt?: string;
-		File?: number;
-		CustomFieldData?: number;
-		RealTime?: boolean;
-		AutoProcessed?: boolean;
-		AutoRounded?: boolean;
-		AutoTimeApproved?: boolean;
-		AutoPayRuleApproved?: boolean;
-		Metadata?: string;
-		ParentId?: number;
-		ReviewState?: number;
-		Leave?: Record<string, DeputyJsonValue>;
-		Staging?: Record<string, DeputyJsonValue>;
-		Paycycle?: Record<string, DeputyJsonValue>;
-		Parent?: Record<string, DeputyJsonValue>;
-		DirtyDeputecPayrateCalculationMetadata?: boolean;
-	};
-	'resource.timesheet.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Employee?: number;
 		EmployeeHistory?: number;
 		EmployeeAgreement?: number;
@@ -19497,12 +17879,6 @@ export type DeputyOperationInputs = {
 		Value?: number;
 		Cost?: number;
 	};
-	'resource.timesheetPayForecast.createOrReplace': {
-		Timesheet: number;
-		PayRule: number;
-		Value?: number;
-		Cost?: number;
-	};
 	'resource.timesheetPayForecast.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -19533,14 +17909,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.timesheetPayForecast.predict': {
-		Timesheet?: number;
-		PayRule?: number;
-		Value?: number;
-		Cost?: number;
-	};
-	'resource.timesheetPayForecast.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Timesheet?: number;
 		PayRule?: number;
 		Value?: number;
@@ -19606,16 +17974,6 @@ export type DeputyOperationInputs = {
 		ToilValue?: number;
 		ToilMultiplier?: number;
 	};
-	'resource.timesheetPayReturn.createOrReplace': {
-		Timesheet: number;
-		PayRule: number;
-		Overridden?: boolean;
-		Value?: number;
-		Cost?: number;
-		OverrideComment?: string;
-		ToilValue?: number;
-		ToilMultiplier?: number;
-	};
 	'resource.timesheetPayReturn.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -19646,18 +18004,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.timesheetPayReturn.predict': {
-		Timesheet?: number;
-		PayRule?: number;
-		Overridden?: boolean;
-		Value?: number;
-		Cost?: number;
-		OverrideComment?: string;
-		ToilValue?: number;
-		ToilMultiplier?: number;
-	};
-	'resource.timesheetPayReturn.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Timesheet?: number;
 		PayRule?: number;
 		Overridden?: boolean;
@@ -19810,15 +18156,6 @@ export type DeputyOperationInputs = {
 		RenewalPeriodMonths?: number;
 		Comment: string;
 	};
-	'resource.trainingModule.createOrReplace': {
-		Title: string;
-		Provider: string;
-		ProviderAddress?: number;
-		Cost?: number;
-		TimeRequiredDays: number;
-		RenewalPeriodMonths?: number;
-		Comment: string;
-	};
 	'resource.trainingModule.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -19849,17 +18186,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.trainingModule.predict': {
-		Title?: string;
-		Provider?: string;
-		ProviderAddress?: number;
-		Cost?: number;
-		TimeRequiredDays?: number;
-		RenewalPeriodMonths?: number;
-		Comment?: string;
-	};
-	'resource.trainingModule.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Title?: string;
 		Provider?: string;
 		ProviderAddress?: number;
@@ -19930,15 +18256,6 @@ export type DeputyOperationInputs = {
 		Comment?: string;
 		File?: number;
 	};
-	'resource.trainingRecord.createOrReplace': {
-		Employee: number;
-		Module: number;
-		TrainingDate: string;
-		ExpiryDate?: string;
-		Active: boolean;
-		Comment?: string;
-		File?: number;
-	};
 	'resource.trainingRecord.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -19969,17 +18286,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.trainingRecord.predict': {
-		Employee?: number;
-		Module?: number;
-		TrainingDate?: string;
-		ExpiryDate?: string;
-		Active?: boolean;
-		Comment?: string;
-		File?: number;
-	};
-	'resource.trainingRecord.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Employee?: number;
 		Module?: number;
 		TrainingDate?: string;
@@ -20049,14 +18355,6 @@ export type DeputyOperationInputs = {
 		Headers?: string;
 		Enabled: boolean;
 	};
-	'resource.webhook.createOrReplace': {
-		Topic: string;
-		Filters?: string;
-		Address: string;
-		Type: string;
-		Headers?: string;
-		Enabled: boolean;
-	};
 	'resource.webhook.delete': {
 		/** Numeric id of the resource */
 		id: number;
@@ -20087,16 +18385,6 @@ export type DeputyOperationInputs = {
 		id: number;
 	};
 	'resource.webhook.predict': {
-		Topic?: string;
-		Filters?: string;
-		Address?: string;
-		Type?: string;
-		Headers?: string;
-		Enabled?: boolean;
-	};
-	'resource.webhook.replace': {
-		/** Numeric id of the resource */
-		id: number;
 		Topic?: string;
 		Filters?: string;
 		Address?: string;
@@ -21237,7 +19525,6 @@ export type DeputyOperationOutputs = {
 	'resource.address.addComment': Record<string, DeputyJsonValue>;
 	'resource.address.bulkUpsert': Array<DeputyAddress>;
 	'resource.address.create': DeputyAddress;
-	'resource.address.createOrReplace': DeputyAddress;
 	'resource.address.delete':
 		| string
 		| {
@@ -21260,7 +19547,6 @@ export type DeputyOperationOutputs = {
 	'resource.address.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.address.replace': DeputyAddress;
 	'resource.address.search': Array<DeputyAddress>;
 	'resource.address.update': DeputyAddress;
 	'resource.category.addComment': Record<string, DeputyJsonValue>;
@@ -21342,7 +19628,6 @@ export type DeputyOperationOutputs = {
 	'resource.contact.addComment': Record<string, DeputyJsonValue>;
 	'resource.contact.bulkUpsert': Array<DeputyContact>;
 	'resource.contact.create': DeputyContact;
-	'resource.contact.createOrReplace': DeputyContact;
 	'resource.contact.delete':
 		| string
 		| {
@@ -21365,7 +19650,6 @@ export type DeputyOperationOutputs = {
 	'resource.contact.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.contact.replace': DeputyContact;
 	'resource.contact.search': Array<DeputyContact>;
 	'resource.contact.update': DeputyContact;
 	'resource.country.addComment': Record<string, DeputyJsonValue>;
@@ -21409,7 +19693,6 @@ export type DeputyOperationOutputs = {
 	'resource.customField.addComment': Record<string, DeputyJsonValue>;
 	'resource.customField.bulkUpsert': Array<DeputyCustomField>;
 	'resource.customField.create': DeputyCustomField;
-	'resource.customField.createOrReplace': DeputyCustomField;
 	'resource.customField.delete':
 		| string
 		| {
@@ -21432,13 +19715,11 @@ export type DeputyOperationOutputs = {
 	'resource.customField.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.customField.replace': DeputyCustomField;
 	'resource.customField.search': Array<DeputyCustomField>;
 	'resource.customField.update': DeputyCustomField;
 	'resource.customFieldData.addComment': Record<string, DeputyJsonValue>;
 	'resource.customFieldData.bulkUpsert': Array<DeputyCustomFieldData>;
 	'resource.customFieldData.create': DeputyCustomFieldData;
-	'resource.customFieldData.createOrReplace': DeputyCustomFieldData;
 	'resource.customFieldData.delete':
 		| string
 		| {
@@ -21461,13 +19742,11 @@ export type DeputyOperationOutputs = {
 	'resource.customFieldData.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.customFieldData.replace': DeputyCustomFieldData;
 	'resource.customFieldData.search': Array<DeputyCustomFieldData>;
 	'resource.customFieldData.update': DeputyCustomFieldData;
 	'resource.employee.addComment': Record<string, DeputyJsonValue>;
 	'resource.employee.bulkUpsert': Array<DeputyEmployee>;
 	'resource.employee.create': DeputyEmployee;
-	'resource.employee.createOrReplace': DeputyEmployee;
 	'resource.employee.delete':
 		| string
 		| {
@@ -21490,13 +19769,11 @@ export type DeputyOperationOutputs = {
 	'resource.employee.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employee.replace': DeputyEmployee;
 	'resource.employee.search': Array<DeputyEmployee>;
 	'resource.employee.update': DeputyEmployee;
 	'resource.employeeAgreement.addComment': Record<string, DeputyJsonValue>;
 	'resource.employeeAgreement.bulkUpsert': Array<DeputyEmployeeAgreement>;
 	'resource.employeeAgreement.create': DeputyEmployeeAgreement;
-	'resource.employeeAgreement.createOrReplace': DeputyEmployeeAgreement;
 	'resource.employeeAgreement.delete':
 		| string
 		| {
@@ -21519,7 +19796,6 @@ export type DeputyOperationOutputs = {
 	'resource.employeeAgreement.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employeeAgreement.replace': DeputyEmployeeAgreement;
 	'resource.employeeAgreement.search': Array<DeputyEmployeeAgreement>;
 	'resource.employeeAgreement.update': DeputyEmployeeAgreement;
 	'resource.employeeAgreementAreaRate.addComment': Record<
@@ -21575,7 +19851,6 @@ export type DeputyOperationOutputs = {
 	'resource.employeeAppraisal.addComment': Record<string, DeputyJsonValue>;
 	'resource.employeeAppraisal.bulkUpsert': Array<DeputyEmployeeAppraisal>;
 	'resource.employeeAppraisal.create': DeputyEmployeeAppraisal;
-	'resource.employeeAppraisal.createOrReplace': DeputyEmployeeAppraisal;
 	'resource.employeeAppraisal.delete':
 		| string
 		| {
@@ -21598,13 +19873,11 @@ export type DeputyOperationOutputs = {
 	'resource.employeeAppraisal.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employeeAppraisal.replace': DeputyEmployeeAppraisal;
 	'resource.employeeAppraisal.search': Array<DeputyEmployeeAppraisal>;
 	'resource.employeeAppraisal.update': DeputyEmployeeAppraisal;
 	'resource.employeeAvailability.addComment': Record<string, DeputyJsonValue>;
 	'resource.employeeAvailability.bulkUpsert': Array<DeputyEmployeeAvailability>;
 	'resource.employeeAvailability.create': DeputyEmployeeAvailability;
-	'resource.employeeAvailability.createOrReplace': DeputyEmployeeAvailability;
 	'resource.employeeAvailability.delete':
 		| string
 		| {
@@ -21627,7 +19900,6 @@ export type DeputyOperationOutputs = {
 	'resource.employeeAvailability.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employeeAvailability.replace': DeputyEmployeeAvailability;
 	'resource.employeeAvailability.search': Array<DeputyEmployeeAvailability>;
 	'resource.employeeAvailability.update': DeputyEmployeeAvailability;
 	'resource.employeeContractedHours.addComment': Record<
@@ -21636,7 +19908,6 @@ export type DeputyOperationOutputs = {
 	>;
 	'resource.employeeContractedHours.bulkUpsert': Array<DeputyEmployeeContractedHours>;
 	'resource.employeeContractedHours.create': DeputyEmployeeContractedHours;
-	'resource.employeeContractedHours.createOrReplace': DeputyEmployeeContractedHours;
 	'resource.employeeContractedHours.delete':
 		| string
 		| {
@@ -21662,7 +19933,6 @@ export type DeputyOperationOutputs = {
 	'resource.employeeContractedHours.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employeeContractedHours.replace': DeputyEmployeeContractedHours;
 	'resource.employeeContractedHours.search': Array<DeputyEmployeeContractedHours>;
 	'resource.employeeContractedHours.update': DeputyEmployeeContractedHours;
 	'resource.employeeContractedHoursShift.addComment': Record<
@@ -21671,7 +19941,6 @@ export type DeputyOperationOutputs = {
 	>;
 	'resource.employeeContractedHoursShift.bulkUpsert': Array<DeputyEmployeeContractedHoursShift>;
 	'resource.employeeContractedHoursShift.create': DeputyEmployeeContractedHoursShift;
-	'resource.employeeContractedHoursShift.createOrReplace': DeputyEmployeeContractedHoursShift;
 	'resource.employeeContractedHoursShift.delete':
 		| string
 		| {
@@ -21697,7 +19966,6 @@ export type DeputyOperationOutputs = {
 	'resource.employeeContractedHoursShift.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employeeContractedHoursShift.replace': DeputyEmployeeContractedHoursShift;
 	'resource.employeeContractedHoursShift.search': Array<DeputyEmployeeContractedHoursShift>;
 	'resource.employeeContractedHoursShift.update': DeputyEmployeeContractedHoursShift;
 	'resource.employeeHistory.addComment': Record<string, DeputyJsonValue>;
@@ -21741,7 +20009,6 @@ export type DeputyOperationOutputs = {
 	'resource.employeePaycycleReturn.addComment': Record<string, DeputyJsonValue>;
 	'resource.employeePaycycleReturn.bulkUpsert': Array<DeputyEmployeePaycycleReturn>;
 	'resource.employeePaycycleReturn.create': DeputyEmployeePaycycleReturn;
-	'resource.employeePaycycleReturn.createOrReplace': DeputyEmployeePaycycleReturn;
 	'resource.employeePaycycleReturn.delete':
 		| string
 		| {
@@ -21767,7 +20034,6 @@ export type DeputyOperationOutputs = {
 	'resource.employeePaycycleReturn.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employeePaycycleReturn.replace': DeputyEmployeePaycycleReturn;
 	'resource.employeePaycycleReturn.search': Array<DeputyEmployeePaycycleReturn>;
 	'resource.employeePaycycleReturn.update': DeputyEmployeePaycycleReturn;
 	'resource.employeeRole.addComment': Record<string, DeputyJsonValue>;
@@ -21795,7 +20061,6 @@ export type DeputyOperationOutputs = {
 	>;
 	'resource.employeeSalaryOpunitCosting.bulkUpsert': Array<DeputyEmployeeSalaryOpunitCosting>;
 	'resource.employeeSalaryOpunitCosting.create': DeputyEmployeeSalaryOpunitCosting;
-	'resource.employeeSalaryOpunitCosting.createOrReplace': DeputyEmployeeSalaryOpunitCosting;
 	'resource.employeeSalaryOpunitCosting.delete':
 		| string
 		| {
@@ -21821,13 +20086,11 @@ export type DeputyOperationOutputs = {
 	'resource.employeeSalaryOpunitCosting.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employeeSalaryOpunitCosting.replace': DeputyEmployeeSalaryOpunitCosting;
 	'resource.employeeSalaryOpunitCosting.search': Array<DeputyEmployeeSalaryOpunitCosting>;
 	'resource.employeeSalaryOpunitCosting.update': DeputyEmployeeSalaryOpunitCosting;
 	'resource.employeeWorkplace.addComment': Record<string, DeputyJsonValue>;
 	'resource.employeeWorkplace.bulkUpsert': Array<DeputyEmployeeWorkplace>;
 	'resource.employeeWorkplace.create': DeputyEmployeeWorkplace;
-	'resource.employeeWorkplace.createOrReplace': DeputyEmployeeWorkplace;
 	'resource.employeeWorkplace.delete':
 		| string
 		| {
@@ -21850,7 +20113,6 @@ export type DeputyOperationOutputs = {
 	'resource.employeeWorkplace.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employeeWorkplace.replace': DeputyEmployeeWorkplace;
 	'resource.employeeWorkplace.search': Array<DeputyEmployeeWorkplace>;
 	'resource.employeeWorkplace.update': DeputyEmployeeWorkplace;
 	'resource.employmentCondition.addComment': Record<string, DeputyJsonValue>;
@@ -21875,7 +20137,6 @@ export type DeputyOperationOutputs = {
 	'resource.employmentContract.addComment': Record<string, DeputyJsonValue>;
 	'resource.employmentContract.bulkUpsert': Array<DeputyEmploymentContract>;
 	'resource.employmentContract.create': DeputyEmploymentContract;
-	'resource.employmentContract.createOrReplace': DeputyEmploymentContract;
 	'resource.employmentContract.delete':
 		| string
 		| {
@@ -21898,7 +20159,6 @@ export type DeputyOperationOutputs = {
 	'resource.employmentContract.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employmentContract.replace': DeputyEmploymentContract;
 	'resource.employmentContract.search': Array<DeputyEmploymentContract>;
 	'resource.employmentContract.update': DeputyEmploymentContract;
 	'resource.employmentContractConfig.addComment': Record<
@@ -21932,7 +20192,6 @@ export type DeputyOperationOutputs = {
 	>;
 	'resource.employmentContractLeaveRules.bulkUpsert': Array<DeputyEmploymentContractLeaveRules>;
 	'resource.employmentContractLeaveRules.create': DeputyEmploymentContractLeaveRules;
-	'resource.employmentContractLeaveRules.createOrReplace': DeputyEmploymentContractLeaveRules;
 	'resource.employmentContractLeaveRules.delete':
 		| string
 		| {
@@ -21958,13 +20217,11 @@ export type DeputyOperationOutputs = {
 	'resource.employmentContractLeaveRules.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.employmentContractLeaveRules.replace': DeputyEmploymentContractLeaveRules;
 	'resource.employmentContractLeaveRules.search': Array<DeputyEmploymentContractLeaveRules>;
 	'resource.employmentContractLeaveRules.update': DeputyEmploymentContractLeaveRules;
 	'resource.event.addComment': Record<string, DeputyJsonValue>;
 	'resource.event.bulkUpsert': Array<DeputyEvent>;
 	'resource.event.create': DeputyEvent;
-	'resource.event.createOrReplace': DeputyEvent;
 	'resource.event.delete':
 		| string
 		| {
@@ -21987,7 +20244,6 @@ export type DeputyOperationOutputs = {
 	'resource.event.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.event.replace': DeputyEvent;
 	'resource.event.search': Array<DeputyEvent>;
 	'resource.event.update': DeputyEvent;
 	'resource.geo.addComment': Record<string, DeputyJsonValue>;
@@ -22012,7 +20268,6 @@ export type DeputyOperationOutputs = {
 	'resource.journal.addComment': Record<string, DeputyJsonValue>;
 	'resource.journal.bulkUpsert': Array<DeputyJournal>;
 	'resource.journal.create': DeputyJournal;
-	'resource.journal.createOrReplace': DeputyJournal;
 	'resource.journal.delete':
 		| string
 		| {
@@ -22035,7 +20290,6 @@ export type DeputyOperationOutputs = {
 	'resource.journal.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.journal.replace': DeputyJournal;
 	'resource.journal.search': Array<DeputyJournal>;
 	'resource.journal.update': DeputyJournal;
 	'resource.kiosk.addComment': Record<string, DeputyJsonValue>;
@@ -22060,7 +20314,6 @@ export type DeputyOperationOutputs = {
 	'resource.leave.addComment': Record<string, DeputyJsonValue>;
 	'resource.leave.bulkUpsert': Array<DeputyLeave>;
 	'resource.leave.create': DeputyLeave;
-	'resource.leave.createOrReplace': DeputyLeave;
 	'resource.leave.delete':
 		| string
 		| {
@@ -22083,13 +20336,11 @@ export type DeputyOperationOutputs = {
 	'resource.leave.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.leave.replace': DeputyLeave;
 	'resource.leave.search': Array<DeputyLeave>;
 	'resource.leave.update': DeputyLeave;
 	'resource.leaveAccrual.addComment': Record<string, DeputyJsonValue>;
 	'resource.leaveAccrual.bulkUpsert': Array<DeputyLeaveAccrual>;
 	'resource.leaveAccrual.create': DeputyLeaveAccrual;
-	'resource.leaveAccrual.createOrReplace': DeputyLeaveAccrual;
 	'resource.leaveAccrual.delete':
 		| string
 		| {
@@ -22112,13 +20363,11 @@ export type DeputyOperationOutputs = {
 	'resource.leaveAccrual.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.leaveAccrual.replace': DeputyLeaveAccrual;
 	'resource.leaveAccrual.search': Array<DeputyLeaveAccrual>;
 	'resource.leaveAccrual.update': DeputyLeaveAccrual;
 	'resource.leavePayLine.addComment': Record<string, DeputyJsonValue>;
 	'resource.leavePayLine.bulkUpsert': Array<DeputyLeavePayLine>;
 	'resource.leavePayLine.create': DeputyLeavePayLine;
-	'resource.leavePayLine.createOrReplace': DeputyLeavePayLine;
 	'resource.leavePayLine.delete':
 		| string
 		| {
@@ -22141,13 +20390,11 @@ export type DeputyOperationOutputs = {
 	'resource.leavePayLine.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.leavePayLine.replace': DeputyLeavePayLine;
 	'resource.leavePayLine.search': Array<DeputyLeavePayLine>;
 	'resource.leavePayLine.update': DeputyLeavePayLine;
 	'resource.leaveRules.addComment': Record<string, DeputyJsonValue>;
 	'resource.leaveRules.bulkUpsert': Array<DeputyLeaveRules>;
 	'resource.leaveRules.create': DeputyLeaveRules;
-	'resource.leaveRules.createOrReplace': DeputyLeaveRules;
 	'resource.leaveRules.delete':
 		| string
 		| {
@@ -22170,7 +20417,6 @@ export type DeputyOperationOutputs = {
 	'resource.leaveRules.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.leaveRules.replace': DeputyLeaveRules;
 	'resource.leaveRules.search': Array<DeputyLeaveRules>;
 	'resource.leaveRules.update': DeputyLeaveRules;
 	'resource.memo.addComment': Record<string, DeputyJsonValue>;
@@ -22195,7 +20441,6 @@ export type DeputyOperationOutputs = {
 	'resource.operationalUnit.addComment': Record<string, DeputyJsonValue>;
 	'resource.operationalUnit.bulkUpsert': Array<DeputyOperationalUnit>;
 	'resource.operationalUnit.create': DeputyOperationalUnit;
-	'resource.operationalUnit.createOrReplace': DeputyOperationalUnit;
 	'resource.operationalUnit.delete':
 		| string
 		| {
@@ -22218,7 +20463,6 @@ export type DeputyOperationOutputs = {
 	'resource.operationalUnit.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.operationalUnit.replace': DeputyOperationalUnit;
 	'resource.operationalUnit.search': Array<DeputyOperationalUnit>;
 	'resource.operationalUnit.update': DeputyOperationalUnit;
 	'resource.payPeriod.addComment': Record<string, DeputyJsonValue>;
@@ -22243,7 +20487,6 @@ export type DeputyOperationOutputs = {
 	'resource.payRules.addComment': Record<string, DeputyJsonValue>;
 	'resource.payRules.bulkUpsert': Array<DeputyPayRules>;
 	'resource.payRules.create': DeputyPayRules;
-	'resource.payRules.createOrReplace': DeputyPayRules;
 	'resource.payRules.delete':
 		| string
 		| {
@@ -22266,13 +20509,11 @@ export type DeputyOperationOutputs = {
 	'resource.payRules.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.payRules.replace': DeputyPayRules;
 	'resource.payRules.search': Array<DeputyPayRules>;
 	'resource.payRules.update': DeputyPayRules;
 	'resource.publicHoliday.addComment': Record<string, DeputyJsonValue>;
 	'resource.publicHoliday.bulkUpsert': Array<DeputyPublicHoliday>;
 	'resource.publicHoliday.create': DeputyPublicHoliday;
-	'resource.publicHoliday.createOrReplace': DeputyPublicHoliday;
 	'resource.publicHoliday.delete':
 		| string
 		| {
@@ -22295,13 +20536,11 @@ export type DeputyOperationOutputs = {
 	'resource.publicHoliday.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.publicHoliday.replace': DeputyPublicHoliday;
 	'resource.publicHoliday.search': Array<DeputyPublicHoliday>;
 	'resource.publicHoliday.update': DeputyPublicHoliday;
 	'resource.roster.addComment': Record<string, DeputyJsonValue>;
 	'resource.roster.bulkUpsert': Array<DeputyRoster>;
 	'resource.roster.create': DeputyRoster;
-	'resource.roster.createOrReplace': DeputyRoster;
 	'resource.roster.delete':
 		| string
 		| {
@@ -22324,7 +20563,6 @@ export type DeputyOperationOutputs = {
 	'resource.roster.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.roster.replace': DeputyRoster;
 	'resource.roster.search': Array<DeputyRoster>;
 	'resource.roster.update': DeputyRoster;
 	'resource.rosterOpen.addComment': Record<string, DeputyJsonValue>;
@@ -22368,7 +20606,6 @@ export type DeputyOperationOutputs = {
 	'resource.rosterTemplate.addComment': Record<string, DeputyJsonValue>;
 	'resource.rosterTemplate.bulkUpsert': Array<DeputyRosterTemplate>;
 	'resource.rosterTemplate.create': DeputyRosterTemplate;
-	'resource.rosterTemplate.createOrReplace': DeputyRosterTemplate;
 	'resource.rosterTemplate.delete':
 		| string
 		| {
@@ -22391,13 +20628,11 @@ export type DeputyOperationOutputs = {
 	'resource.rosterTemplate.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.rosterTemplate.replace': DeputyRosterTemplate;
 	'resource.rosterTemplate.search': Array<DeputyRosterTemplate>;
 	'resource.rosterTemplate.update': DeputyRosterTemplate;
 	'resource.salesData.addComment': Record<string, DeputyJsonValue>;
 	'resource.salesData.bulkUpsert': Array<DeputySalesData>;
 	'resource.salesData.create': DeputySalesData;
-	'resource.salesData.createOrReplace': DeputySalesData;
 	'resource.salesData.delete':
 		| string
 		| {
@@ -22420,13 +20655,11 @@ export type DeputyOperationOutputs = {
 	'resource.salesData.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.salesData.replace': DeputySalesData;
 	'resource.salesData.search': Array<DeputySalesData>;
 	'resource.salesData.update': DeputySalesData;
 	'resource.schedule.addComment': Record<string, DeputyJsonValue>;
 	'resource.schedule.bulkUpsert': Array<DeputySchedule>;
 	'resource.schedule.create': DeputySchedule;
-	'resource.schedule.createOrReplace': DeputySchedule;
 	'resource.schedule.delete':
 		| string
 		| {
@@ -22449,7 +20682,6 @@ export type DeputyOperationOutputs = {
 	'resource.schedule.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.schedule.replace': DeputySchedule;
 	'resource.schedule.search': Array<DeputySchedule>;
 	'resource.schedule.update': DeputySchedule;
 	'resource.session.addComment': Record<string, DeputyJsonValue>;
@@ -22478,7 +20710,6 @@ export type DeputyOperationOutputs = {
 	'resource.shiftTemplate.addComment': Record<string, DeputyJsonValue>;
 	'resource.shiftTemplate.bulkUpsert': Array<DeputyShiftTemplate>;
 	'resource.shiftTemplate.create': DeputyShiftTemplate;
-	'resource.shiftTemplate.createOrReplace': DeputyShiftTemplate;
 	'resource.shiftTemplate.delete':
 		| string
 		| {
@@ -22501,7 +20732,6 @@ export type DeputyOperationOutputs = {
 	'resource.shiftTemplate.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.shiftTemplate.replace': DeputyShiftTemplate;
 	'resource.shiftTemplate.search': Array<DeputyShiftTemplate>;
 	'resource.shiftTemplate.update': DeputyShiftTemplate;
 	'resource.smsLog.addComment': Record<string, DeputyJsonValue>;
@@ -22545,7 +20775,6 @@ export type DeputyOperationOutputs = {
 	'resource.stressProfile.addComment': Record<string, DeputyJsonValue>;
 	'resource.stressProfile.bulkUpsert': Array<DeputyStressProfile>;
 	'resource.stressProfile.create': DeputyStressProfile;
-	'resource.stressProfile.createOrReplace': DeputyStressProfile;
 	'resource.stressProfile.delete':
 		| string
 		| {
@@ -22568,7 +20797,6 @@ export type DeputyOperationOutputs = {
 	'resource.stressProfile.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.stressProfile.replace': DeputyStressProfile;
 	'resource.stressProfile.search': Array<DeputyStressProfile>;
 	'resource.stressProfile.update': DeputyStressProfile;
 	'resource.systemUsageBalance.addComment': Record<string, DeputyJsonValue>;
@@ -22612,7 +20840,6 @@ export type DeputyOperationOutputs = {
 	'resource.task.addComment': Record<string, DeputyJsonValue>;
 	'resource.task.bulkUpsert': Array<DeputyTask>;
 	'resource.task.create': DeputyTask;
-	'resource.task.createOrReplace': DeputyTask;
 	'resource.task.delete':
 		| string
 		| {
@@ -22635,13 +20862,11 @@ export type DeputyOperationOutputs = {
 	'resource.task.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.task.replace': DeputyTask;
 	'resource.task.search': Array<DeputyTask>;
 	'resource.task.update': DeputyTask;
 	'resource.taskGroup.addComment': Record<string, DeputyJsonValue>;
 	'resource.taskGroup.bulkUpsert': Array<DeputyTaskGroup>;
 	'resource.taskGroup.create': DeputyTaskGroup;
-	'resource.taskGroup.createOrReplace': DeputyTaskGroup;
 	'resource.taskGroup.delete':
 		| string
 		| {
@@ -22664,13 +20889,11 @@ export type DeputyOperationOutputs = {
 	'resource.taskGroup.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.taskGroup.replace': DeputyTaskGroup;
 	'resource.taskGroup.search': Array<DeputyTaskGroup>;
 	'resource.taskGroup.update': DeputyTaskGroup;
 	'resource.taskGroupSetup.addComment': Record<string, DeputyJsonValue>;
 	'resource.taskGroupSetup.bulkUpsert': Array<DeputyTaskGroupSetup>;
 	'resource.taskGroupSetup.create': DeputyTaskGroupSetup;
-	'resource.taskGroupSetup.createOrReplace': DeputyTaskGroupSetup;
 	'resource.taskGroupSetup.delete':
 		| string
 		| {
@@ -22693,7 +20916,6 @@ export type DeputyOperationOutputs = {
 	'resource.taskGroupSetup.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.taskGroupSetup.replace': DeputyTaskGroupSetup;
 	'resource.taskGroupSetup.search': Array<DeputyTaskGroupSetup>;
 	'resource.taskGroupSetup.update': DeputyTaskGroupSetup;
 	'resource.taskOpunitConfig.addComment': Record<string, DeputyJsonValue>;
@@ -22718,7 +20940,6 @@ export type DeputyOperationOutputs = {
 	'resource.taskSetup.addComment': Record<string, DeputyJsonValue>;
 	'resource.taskSetup.bulkUpsert': Array<DeputyTaskSetup>;
 	'resource.taskSetup.create': DeputyTaskSetup;
-	'resource.taskSetup.createOrReplace': DeputyTaskSetup;
 	'resource.taskSetup.delete':
 		| string
 		| {
@@ -22741,13 +20962,11 @@ export type DeputyOperationOutputs = {
 	'resource.taskSetup.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.taskSetup.replace': DeputyTaskSetup;
 	'resource.taskSetup.search': Array<DeputyTaskSetup>;
 	'resource.taskSetup.update': DeputyTaskSetup;
 	'resource.team.addComment': Record<string, DeputyJsonValue>;
 	'resource.team.bulkUpsert': Array<DeputyTeam>;
 	'resource.team.create': DeputyTeam;
-	'resource.team.createOrReplace': DeputyTeam;
 	'resource.team.delete':
 		| string
 		| {
@@ -22770,13 +20989,11 @@ export type DeputyOperationOutputs = {
 	'resource.team.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.team.replace': DeputyTeam;
 	'resource.team.search': Array<DeputyTeam>;
 	'resource.team.update': DeputyTeam;
 	'resource.timesheet.addComment': Record<string, DeputyJsonValue>;
 	'resource.timesheet.bulkUpsert': Array<DeputyTimesheet>;
 	'resource.timesheet.create': DeputyTimesheet;
-	'resource.timesheet.createOrReplace': DeputyTimesheet;
 	'resource.timesheet.delete':
 		| string
 		| {
@@ -22799,7 +21016,6 @@ export type DeputyOperationOutputs = {
 	'resource.timesheet.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.timesheet.replace': DeputyTimesheet;
 	'resource.timesheet.search': Array<DeputyTimesheet>;
 	'resource.timesheet.update': DeputyTimesheet;
 	'resource.timesheetExport.addComment': Record<string, DeputyJsonValue>;
@@ -22824,7 +21040,6 @@ export type DeputyOperationOutputs = {
 	'resource.timesheetPayForecast.addComment': Record<string, DeputyJsonValue>;
 	'resource.timesheetPayForecast.bulkUpsert': Array<DeputyTimesheetPayForecast>;
 	'resource.timesheetPayForecast.create': DeputyTimesheetPayForecast;
-	'resource.timesheetPayForecast.createOrReplace': DeputyTimesheetPayForecast;
 	'resource.timesheetPayForecast.delete':
 		| string
 		| {
@@ -22847,13 +21062,11 @@ export type DeputyOperationOutputs = {
 	'resource.timesheetPayForecast.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.timesheetPayForecast.replace': DeputyTimesheetPayForecast;
 	'resource.timesheetPayForecast.search': Array<DeputyTimesheetPayForecast>;
 	'resource.timesheetPayForecast.update': DeputyTimesheetPayForecast;
 	'resource.timesheetPayReturn.addComment': Record<string, DeputyJsonValue>;
 	'resource.timesheetPayReturn.bulkUpsert': Array<DeputyTimesheetPayReturn>;
 	'resource.timesheetPayReturn.create': DeputyTimesheetPayReturn;
-	'resource.timesheetPayReturn.createOrReplace': DeputyTimesheetPayReturn;
 	'resource.timesheetPayReturn.delete':
 		| string
 		| {
@@ -22876,7 +21089,6 @@ export type DeputyOperationOutputs = {
 	'resource.timesheetPayReturn.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.timesheetPayReturn.replace': DeputyTimesheetPayReturn;
 	'resource.timesheetPayReturn.search': Array<DeputyTimesheetPayReturn>;
 	'resource.timesheetPayReturn.update': DeputyTimesheetPayReturn;
 	'resource.timesheetPayReturnDetail.addComment': Record<
@@ -22907,7 +21119,6 @@ export type DeputyOperationOutputs = {
 	'resource.trainingModule.addComment': Record<string, DeputyJsonValue>;
 	'resource.trainingModule.bulkUpsert': Array<DeputyTrainingModule>;
 	'resource.trainingModule.create': DeputyTrainingModule;
-	'resource.trainingModule.createOrReplace': DeputyTrainingModule;
 	'resource.trainingModule.delete':
 		| string
 		| {
@@ -22930,13 +21141,11 @@ export type DeputyOperationOutputs = {
 	'resource.trainingModule.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.trainingModule.replace': DeputyTrainingModule;
 	'resource.trainingModule.search': Array<DeputyTrainingModule>;
 	'resource.trainingModule.update': DeputyTrainingModule;
 	'resource.trainingRecord.addComment': Record<string, DeputyJsonValue>;
 	'resource.trainingRecord.bulkUpsert': Array<DeputyTrainingRecord>;
 	'resource.trainingRecord.create': DeputyTrainingRecord;
-	'resource.trainingRecord.createOrReplace': DeputyTrainingRecord;
 	'resource.trainingRecord.delete':
 		| string
 		| {
@@ -22959,13 +21168,11 @@ export type DeputyOperationOutputs = {
 	'resource.trainingRecord.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.trainingRecord.replace': DeputyTrainingRecord;
 	'resource.trainingRecord.search': Array<DeputyTrainingRecord>;
 	'resource.trainingRecord.update': DeputyTrainingRecord;
 	'resource.webhook.addComment': Record<string, DeputyJsonValue>;
 	'resource.webhook.bulkUpsert': Array<DeputyWebhook>;
 	'resource.webhook.create': DeputyWebhook;
-	'resource.webhook.createOrReplace': DeputyWebhook;
 	'resource.webhook.delete':
 		| string
 		| {
@@ -22988,7 +21195,6 @@ export type DeputyOperationOutputs = {
 	'resource.webhook.predict': Array<{
 		Id?: number | null;
 	}>;
-	'resource.webhook.replace': DeputyWebhook;
 	'resource.webhook.search': Array<DeputyWebhook>;
 	'resource.webhook.update': DeputyWebhook;
 	'schedule.getFilters': DeputyScheduleFiltersResponse;

@@ -12,7 +12,7 @@ import {
 import { DEPUTY_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = deputyOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 1273;
+const OPERATION_COUNT = 1191;
 
 describe('deputy-manifest.json', () => {
 	it('matches the manifest schema', () => {
