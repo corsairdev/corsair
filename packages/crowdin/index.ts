@@ -162,12 +162,15 @@ export function crowdin<const T extends CrowdinPluginOptions>(
 				return secret;
 			}
 			if (tenantOptions.key) {
-				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
+				const organization =
+					tenantOptions.organization ??
+					(await storedOrganization(ctx.keys)) ??
+					'';
 				await resolveCrowdinTarget({
 					key: tenantOptions.key,
-					options: tenantOptions,
-					keys: ctx.keys,
+					options: { organization },
 				});
+				ctx[crowdinCallOrganization] = organization;
 				return tenantOptions.key;
 			}
 

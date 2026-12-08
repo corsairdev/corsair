@@ -76,6 +76,34 @@ describe('crowdin plugin', () => {
 		expect(tenant.keys.get_organization).toHaveBeenCalledTimes(1);
 	});
 
+	it.each([
+		['original', 'https://original.api.crowdin.com/api/v2'],
+		[undefined, 'https://api.crowdin.com/api/v2'],
+	])(
+		'keeps the organization selected with the factory key for this call',
+		async (organization, base) => {
+			const tenant = {
+				keys: {
+					get_organization: jest
+						.fn()
+						.mockResolvedValueOnce(organization)
+						.mockResolvedValue('other'),
+				},
+			};
+			const key = await keyBuilderOf(crowdin({ key: 'app-fixture' }))(
+				tenant,
+				'endpoint',
+			);
+			const target = await resolveCrowdinTarget({
+				...tenant,
+				key,
+				options: {},
+			});
+			expect(target.base).toBe(base);
+			expect(tenant.keys.get_organization).toHaveBeenCalledTimes(1);
+		},
+	);
+
 	it('asks for a connection when no key is stored', async () => {
 		const plugin = crowdin();
 		await expect(
