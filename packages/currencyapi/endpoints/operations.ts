@@ -220,7 +220,7 @@ const exportNames: Partial<Record<CurrencyapiOperationId, string>> = {
 };
 
 function decodeExport(
-	id: string,
+	id: CurrencyapiOperationId,
 	format: keyof typeof exportMedia,
 	response: unknown,
 ) {
