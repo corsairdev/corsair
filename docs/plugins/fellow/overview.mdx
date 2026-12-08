@@ -1,0 +1,153 @@
+---
+title: "Fellow plugin"
+sidebarTitle: "Overview"
+description: "Read Fellow meeting notes, recordings, transcripts and action items, edit agendas, and receive webhooks (23 operations)."
+---
+
+Use **Fellow** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Each account needs two values: the API key and `subdomain`, its Fellow workspace (the `acme` of `acme.fellow.app`; `me.get` returns it as `workspace.subdomain`). The factory `key` and `subdomain` options apply to the default tenant only. A tenant made with `withTenant` uses only what its account stores, so store both: `pnpm corsair setup --plugin=fellow --tenant=acme 'api_key=<key>' subdomain=acme`. A key typed on a command line can stay in the shell history, so prefer a secret store or Hub's connect page for it.
+
+Create the key in Fellow under **User Settings &gt; Developer tools**. Fellow: "The API is available on any Fellow workspace with a paid plan, and can be enabled or disabled for all users from Workspace Settings &gt; Developer &gt; API" (help.fellow.ai/en/articles/11817206-developer-api); a free workspace has no Developer tools. A key reads what its owner can see in Fellow. A Super Admin key (Enterprise) reads the whole workspace and is the only one that can delete notes and recordings or create workspace webhooks.
+
+List operations take a JSON body: `filters`, `include` (the larger fields, such as transcripts and note content, are left out unless asked for) and `pagination: { cursor, page_size }`. Pass the answer's `page_info.cursor` as the next `cursor` until it is null.
+
+Agendas are read and written as Fellow Markdown (developers.fellow.ai/reference/fellow-markdown): GitHub-Flavored Markdown plus action items (`- [ ]`), talking points (`- ( )`), mentions (`[Name](mention:email)`) and block attributes such as `{assignees=jane@example.com:not_done dueDate=2026-12-01}`. Tables, blockquotes and code blocks are refused.
+
+Limits (developers.fellow.ai/reference/request-limits): 3 requests per second and 10,000 per day for each key. Over them Fellow answers 429 `rate_limited`; core retries a 429 three times (Retry-After when sent, else 1, 2 and 4 seconds), which covers the per-second limit, not the daily one.
+
+Webhooks: `webhooks.create` registers a URL for `ai_note.generated`, `ai_note.shared_to_channel`, `action_item.assigned` and `action_item.completed`, and returns the webhook's `secret` (`whsec_...`) once. Store it on the account as the webhook secret (`webhook_signature`; several, comma-separated, for an account with several webhooks), or pass `webhookSecret` for the default tenant. Fellow signs every delivery the Standard Webhooks way (`svix-id`, `svix-timestamp`, `svix-signature`); the plugin checks the signature with each stored secret and refuses deliveries older or newer than five minutes. Before it creates a webhook, Fellow sends an unsigned `url_verification` request whose `challenge` must come back as the plain-text body within 10 seconds: the `challenge` webhook returns it in `returnToSender.challenge` with a `text/plain` content type, and the endpoint writes that text as the body. Deliveries carry no account id: give each tenant its own URL with `?tenantId=<tenant>`. This works with processWebhook (self-hosted); Hub delivery needs Hub support.
+
+**What you get:**
+
+- 23 typed API operations
+- 5 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/fellow better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/fellow better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/fellow better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/fellow better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { fellow } from '@corsair-dev/fellow';
+
+export const corsair = createCorsair({
+	plugins: [
+		fellow(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Fellow API key before the first call: `pnpm corsair setup --plugin=fellow --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+fellow()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'fellow',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List recent meeting notes**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fellow.api.notes.list({
+	filters: { created_at_start: '2026-12-01T00:00:00Z' },
+	include: { event_attendees: true },
+	pagination: { page_size: 20 },
+});
+```
+
+
+**Add a talking point to an agenda**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fellow.api.notes.appendToAgenda({ note_id: 'uEOyq4Bg6Sp8YzVT', content_fellow_markdown: '- ( ) Review Q1 goals' });
+```
+
+
+See the full list on the [API](/plugins/fellow/api) page.
+
+## Webhooks
+
+This plugin registers **5** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/fellow/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/fellow/api">
+    Every `fellow.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/fellow/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

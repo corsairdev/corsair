@@ -1,0 +1,409 @@
+import { ApiError } from 'corsair/http';
+import { baseUrlOf, fellowErrorMessage, withoutRequestData } from './client';
+import { fellowEndpointsNested } from './endpoints/catalog';
+import { fellowDefinitions, fellowOperations } from './endpoints/manifest';
+import { customerMapKeys } from './endpoints/openapi-schema';
+import { withoutMediaUrls } from './endpoints/operations';
+import type { FellowContext } from './index';
+
+// Every call goes through the real client and core transport; only fetch is fake.
+
+type Captured = {
+	url: string;
+	method: string;
+	headers: Record<string, string>;
+	// `unknown` because the sent body is a JSON string or nothing.
+	body: unknown;
+};
+
+let calls: Captured[] = [];
+
+function reply(
+	status: number,
+	// `unknown` because each case answers its own JSON body.
+	body: unknown,
+	contentType = 'application/json',
+) {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const headers: Record<string, string> = {};
+		new Headers(init?.headers).forEach((value, key) => {
+			headers[key] = value;
+		});
+		calls.push({
+			url: String(input),
+			method: init?.method ?? 'GET',
+			headers,
+			body: init?.body,
+		});
+		const payload =
+			body instanceof Uint8Array
+				? body
+				: body === undefined
+					? null
+					: typeof body === 'string' && contentType !== 'application/json'
+						? body
+						: JSON.stringify(body);
+		return new Response(payload, {
+			status,
+			headers: body === undefined ? {} : { 'content-type': contentType },
+		});
+	});
+}
+
+// jest-yaml-transform turns the yaml into a plain object.
+const docs = require('./plugin-docs.yaml') as {
+	// `unknown` because example args are free-form YAML values.
+	apiExamples: Record<string, { args: Record<string, unknown> }>;
+};
+
+const KEY = 'test-fellow-api-key';
+const SUBDOMAIN = 'corsair-test';
+const FELLOW_API_BASE = `https://${SUBDOMAIN}.fellow.app/api/v1`;
+
+function ctx(options: Record<string, string> = {}): FellowContext {
+	return {
+		endpoints: {},
+		$getAccountId: () => Promise.resolve('test-account'),
+		key: KEY,
+		options,
+		keys: {
+			get_api_key: () => Promise.resolve(KEY),
+			get_subdomain: () => Promise.resolve(SUBDOMAIN),
+		},
+		db: {},
+		// `unknown` because a test context fills only the fields the endpoints read.
+	} as unknown as FellowContext;
+}
+
+// `unknown` because the endpoint tree holds functions of many input types.
+type AnyEndpoint = (ctx: FellowContext, input: unknown) => Promise<unknown>;
+
+function endpointFor(id: string): AnyEndpoint {
+	// `unknown` because the walk goes through nested groups of endpoints.
+	let node: unknown = fellowEndpointsNested;
+	for (const part of id.split('.')) {
+		node = (node as Record<string, unknown>)[part];
+	}
+	if (typeof node !== 'function') throw new Error(`no endpoint ${id}`);
+	return node as AnyEndpoint;
+}
+
+// `unknown` because the schema is raw JSON Schema from the manifest.
+function resolveSchema(schema: unknown): Record<string, unknown> {
+	let current = schema as Record<string, unknown> | undefined;
+	for (let i = 0; i < 10 && typeof current?.$ref === 'string'; i++) {
+		current = fellowDefinitions[current.$ref];
+	}
+	return current ?? {};
+}
+
+beforeEach(() => {
+	calls = [];
+});
+
+afterEach(() => {
+	jest.restoreAllMocks();
+});
+
+describe('every operation', () => {
+	it.each(fellowOperations.map((o) => [o.id, o] as const))(
+		'%s sends its documented method, route and auth',
+		async (id, operation) => {
+			const output = resolveSchema(operation.output);
+			// Every Fellow route answers JSON; an object is enough for the route check.
+			expect(operation.response).toBe('json');
+			reply(200, output.type === 'array' ? [] : {});
+			const args = docs.apiExamples[id]?.args ?? {};
+			await endpointFor(id)(ctx(), args).catch(() => undefined);
+			expect(calls).toHaveLength(1);
+			const url = new URL(String(calls[0]?.url));
+			const base = new URL(FELLOW_API_BASE);
+			const properties = (operation.input.properties ?? {}) as Record<
+				string,
+				// `unknown` because property schemas are raw JSON Schema documents.
+				Record<string, unknown>
+			>;
+			const byWire = new Map(
+				Object.entries(properties).map(([name, schema]) => [
+					(schema['x-corsair-name'] as string | undefined) ?? name,
+					name,
+				]),
+			);
+			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
+				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
+			);
+			expect(url.host).toBe(base.host);
+			expect(decodeURIComponent(url.pathname)).toBe(
+				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
+			);
+			expect(calls[0]?.method).toBe(operation.method);
+			expect(calls[0]?.headers['x-api-key']).toBe(`${KEY}`);
+			if (operation.request === 'json') {
+				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
+				for (const [name, value] of Object.entries(args)) {
+					const where = properties[name]?.['x-corsair-in'] ?? 'body';
+					const wire =
+						(properties[name]?.['x-corsair-name'] as string | undefined) ??
+						name;
+					if (where === 'body') {
+						// Every body field of the example goes out as sent.
+						expect([wire, body[wire]]).toEqual([wire, value]);
+					} else {
+						expect(body).not.toHaveProperty(name);
+					}
+				}
+			}
+			// Every query field of the example reaches the URL.
+			for (const [name, value] of Object.entries(args)) {
+				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
+				const wire =
+					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
+				expect([wire, url.searchParams.getAll(wire)]).toEqual([
+					wire,
+					[String(value)],
+				]);
+			}
+		},
+	);
+});
+
+describe('requests', () => {
+	it('encodes path values so they stay one segment', async () => {
+		// A GET whose path field takes free text (no pattern or format).
+		let found: [string, string] | undefined;
+		for (const o of fellowOperations) {
+			if (o.method !== 'GET') continue;
+			const free = Object.entries(
+				(o.input.properties ?? {}) as Record<
+					string,
+					// `unknown` because property schemas are raw JSON Schema documents.
+					Record<string, unknown>
+				>,
+			).find(
+				([, schema]) =>
+					schema['x-corsair-in'] === 'path' &&
+					schema.type === 'string' &&
+					!schema.pattern &&
+					!schema.format &&
+					!schema.enum,
+			);
+			if (free) {
+				found = [o.id, free[0]];
+				break;
+			}
+		}
+		if (!found) throw new Error('no GET route with a free-text path value');
+		const [id, field] = found;
+		reply(200, {});
+		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
+		args[field] = 'a/../b c';
+		await endpointFor(id)(ctx(), args).catch(() => undefined);
+		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
+	});
+
+	it('uses the stored subdomain, the subdomain option only for the default tenant', async () => {
+		const stored = { get_subdomain: () => Promise.resolve('acme') };
+		expect(await baseUrlOf({ key: KEY, options: {}, keys: stored })).toBe(
+			'https://acme.fellow.app/api/v1',
+		);
+		expect(
+			await baseUrlOf({
+				key: KEY,
+				options: { subdomain: 'https://acme.fellow.app/notes' },
+			}),
+		).toBe('https://acme.fellow.app/api/v1');
+		expect(
+			await baseUrlOf({ key: KEY, options: { subdomain: 'ACME.fellow.app' } }),
+		).toBe('https://acme.fellow.app/api/v1');
+		// Another tenant never falls back to the plugin-level option.
+		await expect(
+			baseUrlOf({
+				key: KEY,
+				tenantId: 'other',
+				options: { subdomain: 'acme' },
+				keys: { get_subdomain: () => Promise.resolve(null) },
+			}),
+		).rejects.toThrow('Fellow workspace subdomain');
+		// The default tenant's option can't point a stored key at another workspace.
+		await expect(
+			baseUrlOf({ key: KEY, options: { subdomain: 'other' }, keys: stored }),
+		).rejects.toThrow('different workspace');
+		// The key goes in a header: only Fellow's own hosts.
+		for (const subdomain of [
+			'attacker.test',
+			'acme.fellow.app.attacker.test',
+			'http://acme.fellow.app',
+			'ac me',
+			'-acme',
+		]) {
+			await expect(
+				baseUrlOf({ key: KEY, options: { subdomain } }),
+			).rejects.toThrow('Fellow workspace subdomain');
+		}
+	});
+
+	it('rejects bad input before sending anything', async () => {
+		const operation = fellowOperations.find(
+			(o) => (o.input.required as string[] | undefined)?.length,
+		);
+		if (!operation) throw new Error('no operation with a required input');
+		reply(200, {});
+		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
+			/Invalid input/,
+		);
+		expect(calls).toHaveLength(0);
+	});
+});
+
+describe('responses', () => {
+	it('refuses an HTML page in place of JSON', async () => {
+		reply(200, '<html>proxy</html>', 'text/html');
+		await expect(endpointFor('me.get')(ctx(), {})).rejects.toThrow(
+			/HTML page, not JSON/,
+		);
+	});
+
+	it('drops pre-signed media links from recording answers', () => {
+		const one = { recording: { id: 'r1', media_url: 'https://signed.test/x' } };
+		expect(withoutMediaUrls('recordings.get', one)).toEqual({
+			recording: { id: 'r1' },
+		});
+		const page = {
+			recordings: {
+				page_info: { cursor: null, page_size: 20 },
+				data: [{ id: 'r1', media_url: 'https://signed.test/x' }, { id: 'r2' }],
+			},
+		};
+		expect(withoutMediaUrls('recordings.list', page)).toEqual({
+			recordings: {
+				page_info: { cursor: null, page_size: 20 },
+				data: [{ id: 'r1' }, { id: 'r2' }],
+			},
+		});
+	});
+
+	it('refuses an object route that answers a list', async () => {
+		const operation = fellowOperations.find(
+			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
+		);
+		if (!operation) throw new Error('no route for this check');
+		reply(200, [1, 2]);
+		await expect(
+			endpointFor(operation.id)(
+				ctx(),
+				docs.apiExamples[operation.id]?.args ?? {},
+			),
+		).rejects.toThrow(/did not match its documented schema/);
+	});
+});
+
+describe('errors', () => {
+	it('keeps the status and reason and drops the request data', async () => {
+		const operation = fellowOperations.find((o) => o.request === 'json');
+		if (!operation) throw new Error('no route for this check');
+		reply(400, { message: 'bad thing', input: 'echoed secret' });
+		const error = await endpointFor(operation.id)(
+			ctx(),
+			docs.apiExamples[operation.id]?.args ?? {},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		const api = error as ApiError;
+		expect(api.status).toBe(400);
+		expect(api.message).toBe('Fellow 400: bad thing');
+		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
+		expect(api.request.headers).toBeUndefined();
+		expect(JSON.stringify(api.request)).not.toContain(KEY);
+	});
+
+	it('scrubs sent strings and the key from the error body', () => {
+		const error = new ApiError(
+			{
+				method: 'POST',
+				url: '/records/{id}',
+				path: { id: 'rec-4242' },
+				body: { content: 'notes from the Q3 planning call' },
+			},
+			{
+				url: `${FELLOW_API_BASE}/records/rec-4242`,
+				ok: false,
+				status: 422,
+				statusText: 'Unprocessable',
+				body: {
+					detail: `bad content notes from the Q3 planning call for rec-4242 with ${KEY}`,
+				},
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, FELLOW_API_BASE);
+		const text = JSON.stringify(clean.body);
+		expect(text).not.toContain('notes from the Q3');
+		expect(text).not.toContain('rec-4242');
+		expect(text).not.toContain(KEY);
+		expect(clean.url).toBe(`${FELLOW_API_BASE}/records/{id}`);
+		expect(clean.status).toBe(422);
+	});
+
+	it('scrubs map keys the caller chose', () => {
+		const error = new ApiError(
+			{ method: 'POST', url: '/notes', body: { title: 'quarterly plan' } },
+			{
+				url: `${FELLOW_API_BASE}/notes`,
+				ok: false,
+				status: 400,
+				statusText: 'Bad',
+				body: { message: 'key bob@example.test unknown; quarterly plan' },
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, FELLOW_API_BASE, [
+			'bob@example.test',
+		]);
+		expect(clean.message).not.toContain('bob@example.test');
+		expect(clean.message).not.toContain('quarterly plan');
+	});
+
+	it('finds the keys a caller chose inside map fields', () => {
+		const schema = {
+			type: 'object',
+			properties: {
+				name: { type: 'string' },
+				metadata: { type: 'object', additionalProperties: { type: 'string' } },
+			},
+		};
+		expect(
+			customerMapKeys(schema, {
+				name: 'x',
+				metadata: { 'carol@example.test': 'y' },
+			}),
+		).toEqual(['carol@example.test']);
+	});
+
+	it('reads the common error body shapes', () => {
+		expect(fellowErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
+			'Fellow 404: gone',
+		);
+		expect(fellowErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
+			'Fellow 400: nope',
+		);
+		expect(
+			fellowErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
+		).toBe('Fellow 400: nested');
+		expect(
+			fellowErrorMessage(422, 'Bad', {
+				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
+			}),
+		).toBe('Fellow 422: name: field required');
+		// Fellow's validation errors: a message plus `{ location, message }` entries.
+		expect(
+			fellowErrorMessage(422, 'Unprocessable', {
+				message: 'Request could not be completed due to validation errors.',
+				errors: [{ location: 'url', message: 'Field required' }],
+			}),
+		).toBe(
+			'Fellow 422: Request could not be completed due to validation errors. (url: Field required)',
+		);
+		expect(fellowErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
+			'Fellow 502: Bad Gateway',
+		);
+	});
+});
