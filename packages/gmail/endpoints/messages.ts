@@ -140,28 +140,45 @@ export const get: GmailEndpoints['messagesGet'] = async (ctx, input) => {
 
 	if (result.id && ctx.db.messages) {
 		try {
-			// metadata/minimal reads carry no body and upsert replaces the stored
-			// row, so they must not overwrite a message that is already stored.
-			const headersOnly =
-				input.format === 'metadata' || input.format === 'minimal';
-			if (
-				!headersOnly ||
-				!(await ctx.db.messages.existsByEntityId(result.id))
-			) {
-				const subject = extractSubject(result);
-				const body = extractBody(result);
-				const from = extractFrom(result);
-				const to = extractTo(result);
-				await ctx.db.messages.upsertByEntityId(result.id, {
-					...result,
-					subject,
-					body,
-					from,
-					to,
-					id: result.id,
-					createdAt: new Date(),
-				});
-			}
+			const subject = extractSubject(result);
+			const body = extractBody(result);
+			const from = extractFrom(result);
+			const to = extractTo(result);
+			const row = {
+				...result,
+				subject,
+				body,
+				from,
+				to,
+				id: result.id,
+				createdAt: new Date(),
+			};
+			// A response with no body (metadata/minimal/raw) must not erase the
+			// stored one: merge only the fields it does carry into the stored row.
+			const stored =
+				body === undefined
+					? await ctx.db.messages.findByEntityId(result.id)
+					: null;
+			await ctx.db.messages.upsertByEntityId(
+				result.id,
+				stored
+					? {
+							...stored.data,
+							...Object.fromEntries(
+								Object.entries({
+									labelIds: result.labelIds,
+									snippet: result.snippet,
+									historyId: result.historyId,
+									internalDate: result.internalDate,
+									sizeEstimate: result.sizeEstimate,
+									subject,
+									from,
+									to,
+								}).filter(([, v]) => v !== undefined),
+							),
+						}
+					: row,
+			);
 		} catch (error) {
 			console.warn('Failed to save message to database:', error);
 		}
