@@ -394,6 +394,7 @@ export const BaseProviders = [
 	'googleanalytics',
 	'googleappsscript',
 	'googlebigquery',
+	'googlebusinessprofile',
 	'googlecalendar',
 	'googlecloud',
 	'googledriveactivity',
@@ -1376,6 +1377,7 @@ export const ProviderDisplayNames = {
 	googleanalytics: 'Google Analytics',
 	googleappsscript: 'Google Apps Script',
 	googlebigquery: 'Google BigQuery',
+	googlebusinessprofile: 'Google Business Profile',
 	googlecalendar: 'Google Calendar',
 	googlecloud: 'Google Cloud',
 	googledriveactivity: 'Google Drive Activity',
@@ -2365,6 +2367,7 @@ export type AllProviders =
 	| 'googleanalytics'
 	| 'googleappsscript'
 	| 'googlebigquery'
+	| 'googlebusinessprofile'
 	| 'googlecalendar'
 	| 'googlecloud'
 	| 'googledriveactivity'
