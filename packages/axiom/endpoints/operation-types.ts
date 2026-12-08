@@ -53,12 +53,12 @@ export const AXIOM_OPERATION_IDS = [
 	'labels.get',
 	'labels.list',
 	'labels.update',
-	'metricTags.list',
-	'metricTags.listValues',
 	'metrics.list',
-	'metrics.listTagValues',
-	'metrics.listTags',
 	'metrics.search',
+	'metrics.tags.list',
+	'metrics.tags.listForMetric',
+	'metrics.tags.listValues',
+	'metrics.tags.listValuesForMetric',
 	'monitors.create',
 	'monitors.delete',
 	'monitors.get',
@@ -2770,49 +2770,9 @@ export type AxiomOperationInputs = {
 		description?: string | null;
 		name: string;
 	};
-	'metricTags.list': {
-		/** The dataset to retrieve tags from */
-		dataset: string;
-		/** Start time for timeframe to return (RFC3339 format) */
-		start: string;
-		/** End time for timeframe to return (RFC3339 format) */
-		end: string;
-	};
-	'metricTags.listValues': {
-		/** The dataset to retrieve tag values from */
-		dataset: string;
-		/** The tag name to retrieve values for */
-		tag: string;
-		/** Start time for timeframe to return (RFC3339 format) */
-		start: string;
-		/** End time for timeframe to return (RFC3339 format) */
-		end: string;
-	};
 	'metrics.list': {
 		/** The dataset to retrieve metrics from */
 		dataset: string;
-		/** Start time for timeframe to return (RFC3339 format) */
-		start: string;
-		/** End time for timeframe to return (RFC3339 format) */
-		end: string;
-	};
-	'metrics.listTagValues': {
-		/** The dataset to retrieve metric tag values from */
-		dataset: string;
-		/** The metric name to retrieve tag values for */
-		metric: string;
-		/** The tag name to retrieve values for */
-		tag: string;
-		/** Start time for timeframe to return (RFC3339 format) */
-		start: string;
-		/** End time for timeframe to return (RFC3339 format) */
-		end: string;
-	};
-	'metrics.listTags': {
-		/** The dataset to retrieve metric tags from */
-		dataset: string;
-		/** The metric name to retrieve tags for */
-		metric: string;
 		/** Start time for timeframe to return (RFC3339 format) */
 		start: string;
 		/** End time for timeframe to return (RFC3339 format) */
@@ -2829,6 +2789,46 @@ export type AxiomOperationInputs = {
 		searchIngest?: boolean;
 		/** The tag value to search for matching metrics. Accepts any non-null JSON scalar: string, number, or boolean. */
 		value: AxiomJsonValue;
+	};
+	'metrics.tags.list': {
+		/** The dataset to retrieve tags from */
+		dataset: string;
+		/** Start time for timeframe to return (RFC3339 format) */
+		start: string;
+		/** End time for timeframe to return (RFC3339 format) */
+		end: string;
+	};
+	'metrics.tags.listForMetric': {
+		/** The dataset to retrieve metric tags from */
+		dataset: string;
+		/** The metric name to retrieve tags for */
+		metric: string;
+		/** Start time for timeframe to return (RFC3339 format) */
+		start: string;
+		/** End time for timeframe to return (RFC3339 format) */
+		end: string;
+	};
+	'metrics.tags.listValues': {
+		/** The dataset to retrieve tag values from */
+		dataset: string;
+		/** The tag name to retrieve values for */
+		tag: string;
+		/** Start time for timeframe to return (RFC3339 format) */
+		start: string;
+		/** End time for timeframe to return (RFC3339 format) */
+		end: string;
+	};
+	'metrics.tags.listValuesForMetric': {
+		/** The dataset to retrieve metric tag values from */
+		dataset: string;
+		/** The metric name to retrieve tag values for */
+		metric: string;
+		/** The tag name to retrieve values for */
+		tag: string;
+		/** Start time for timeframe to return (RFC3339 format) */
+		start: string;
+		/** End time for timeframe to return (RFC3339 format) */
+		end: string;
 	};
 	'monitors.create': {
 		/** Whether to alert when no data is received */
@@ -3087,7 +3087,7 @@ export type AxiomOperationInputs = {
 		/** End time for the query range */
 		endTime: string;
 		/** The MPL query. */
-		mpl?: string;
+		mpl: string;
 		/** start and end time for the query, these must be specified as RFC3339 strings or using relative time expressions (e.g. now-1h, now-1d, now-1w, etc) */
 		startTime: string;
 	};
@@ -3346,12 +3346,12 @@ export type AxiomOperationOutputs = {
 	'labels.get': AxiomLabelDetails;
 	'labels.list': Array<AxiomLabelSummary>;
 	'labels.update': AxiomLabelSummary;
-	'metricTags.list': Array<string>;
-	'metricTags.listValues': Array<AxiomJsonValue>;
 	'metrics.list': Array<string>;
-	'metrics.listTagValues': Array<AxiomJsonValue>;
-	'metrics.listTags': Array<string>;
 	'metrics.search': { [key: string]: Array<string> };
+	'metrics.tags.list': Array<string>;
+	'metrics.tags.listForMetric': Array<string>;
+	'metrics.tags.listValues': Array<AxiomJsonValue>;
+	'metrics.tags.listValuesForMetric': Array<AxiomJsonValue>;
 	'monitors.create': AxiomMonitorWithId;
 	'monitors.delete': {
 		/** Axiom accepted the call; it answered with no body. */

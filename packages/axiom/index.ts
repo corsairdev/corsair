@@ -12,11 +12,7 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { AxiomAuthOptions } from './auth';
-import {
-	axiomAccountFields,
-	checkAxiomStoredPairing,
-	resolveAxiomTarget,
-} from './auth';
+import { axiomAccountFields, resolveAxiomTarget } from './auth';
 import { tryGetStoredKey } from './client';
 import {
 	axiomEndpointSchemas,
@@ -133,7 +129,7 @@ export function axiom<const T extends AxiomPluginOptions>(
 				ctx.tenantId === undefined || ctx.tenantId === 'default' ? options : {};
 			if (source !== 'endpoint') return '';
 			if (tenantOptions.key) {
-				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
+				// Fails fast (AuthMissingError) when the key cannot be used as configured.
 				await resolveAxiomTarget({
 					key: tenantOptions.key,
 					options: tenantOptions,
@@ -145,9 +141,6 @@ export function axiom<const T extends AxiomPluginOptions>(
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('axiom', 'api_key');
-			// A stored key belongs to the stored site: a site option pointing
-			// elsewhere would hand it to another host, so that needs its own key.
-			await checkAxiomStoredPairing(tenantOptions, ctx.keys);
 			await resolveAxiomTarget({
 				key: storedKey,
 				options: tenantOptions,

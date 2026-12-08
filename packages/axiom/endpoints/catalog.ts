@@ -67,15 +67,15 @@ export const axiomEndpointsNested = {
 		list: op('labels.list'),
 		update: op('labels.update'),
 	},
-	metricTags: {
-		list: op('metricTags.list'),
-		listValues: op('metricTags.listValues'),
-	},
 	metrics: {
 		list: op('metrics.list'),
-		listTagValues: op('metrics.listTagValues'),
-		listTags: op('metrics.listTags'),
 		search: op('metrics.search'),
+		tags: {
+			list: op('metrics.tags.list'),
+			listForMetric: op('metrics.tags.listForMetric'),
+			listValues: op('metrics.tags.listValues'),
+			listValuesForMetric: op('metrics.tags.listValuesForMetric'),
+		},
 	},
 	monitors: {
 		create: op('monitors.create'),
@@ -191,12 +191,14 @@ export const axiomEndpointSchemas = {
 	'labels.get': axiomSchemaEntry('labels.get'),
 	'labels.list': axiomSchemaEntry('labels.list'),
 	'labels.update': axiomSchemaEntry('labels.update'),
-	'metricTags.list': axiomSchemaEntry('metricTags.list'),
-	'metricTags.listValues': axiomSchemaEntry('metricTags.listValues'),
 	'metrics.list': axiomSchemaEntry('metrics.list'),
-	'metrics.listTagValues': axiomSchemaEntry('metrics.listTagValues'),
-	'metrics.listTags': axiomSchemaEntry('metrics.listTags'),
 	'metrics.search': axiomSchemaEntry('metrics.search'),
+	'metrics.tags.list': axiomSchemaEntry('metrics.tags.list'),
+	'metrics.tags.listForMetric': axiomSchemaEntry('metrics.tags.listForMetric'),
+	'metrics.tags.listValues': axiomSchemaEntry('metrics.tags.listValues'),
+	'metrics.tags.listValuesForMetric': axiomSchemaEntry(
+		'metrics.tags.listValuesForMetric',
+	),
 	'monitors.create': axiomSchemaEntry('monitors.create'),
 	'monitors.delete': axiomSchemaEntry('monitors.delete'),
 	'monitors.get': axiomSchemaEntry('monitors.get'),
@@ -276,20 +278,23 @@ export const axiomEndpointMeta = {
 	},
 	'dashboards.create': {
 		riskLevel: 'write',
-		description: 'Create dashboard (POST /v2/dashboards).',
+		description:
+			"Creates a dashboard from a dashboard document (name, charts, layout, time window; see Axiom's Dashboard JSON reference). Pass `uid` to choose its identifier and `overwrite: true` to replace an existing dashboard with that uid. API tokens only see dashboards shared with the organization or a group.",
 	},
 	'dashboards.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete dashboard (DELETE /v2/dashboards/uid/{uid}).',
+		description: 'Permanently deletes a dashboard by its uid.',
 	},
 	'dashboards.get': {
 		riskLevel: 'read',
-		description: 'Get dashboard (GET /v2/dashboards/uid/{uid}).',
+		description:
+			'Retrieves a dashboard by its uid: the dashboard document with its charts and layout, plus its save version and timestamps.',
 	},
 	'dashboards.list': {
 		riskLevel: 'read',
-		description: 'List dashboards (GET /v2/dashboards).',
+		description:
+			'Lists the dashboards in the organization. With an API token, private dashboards are left out: only dashboards shared with the organization or a group come back.',
 	},
 	'dashboards.update': {
 		riskLevel: 'write',
@@ -298,12 +303,13 @@ export const axiomEndpointMeta = {
 	},
 	'datasets.create': {
 		riskLevel: 'write',
-		description: 'Create dataset (POST /v2/datasets).',
+		description:
+			'Creates a dataset. `kind` sets what it holds (Axiom events, or OpenTelemetry logs, traces or metrics), `retentionDays` how long its data is kept, and `edgeDeployment` the region it lives in.',
 	},
 	'datasets.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete dataset (DELETE /v2/datasets/{dataset_id}).',
+		description: 'Permanently deletes a dataset and all of its data.',
 	},
 	'datasets.fields.delete': {
 		riskLevel: 'destructive',
@@ -330,12 +336,13 @@ export const axiomEndpointMeta = {
 	},
 	'datasets.get': {
 		riskLevel: 'read',
-		description: 'Get dataset by ID (GET /v2/datasets/{dataset_id}).',
+		description:
+			'Retrieves a dataset by name: its kind, description, retention, edge deployment and who created it.',
 	},
 	'datasets.ingest': {
 		riskLevel: 'destructive',
 		description:
-			"Ingests a JSON array of events into a dataset on the organization's edge deployment. Ingested events cannot be removed one by one.",
+			"Ingests a JSON array of events into a dataset on the organization's edge deployment. Edge ingest takes API tokens only, not personal access tokens. This operation sends JSON; Axiom's NDJSON and CSV formats and compressed bodies are not offered here. Ingested events cannot be removed one by one.",
 	},
 	'datasets.list': {
 		riskLevel: 'read',
@@ -365,8 +372,9 @@ export const axiomEndpointMeta = {
 			'Queues a job that deletes data older than `maxDuration` from a dataset and returns the job ID.',
 	},
 	'datasets.update': {
-		riskLevel: 'write',
-		description: 'Update dataset (PUT /v2/datasets/{dataset_id}).',
+		riskLevel: 'destructive',
+		description:
+			"Updates a dataset's description, labels and retention. Lowering `retentionDays` permanently deletes the events older than the new retention period.",
 	},
 	'datasets.vacuum': {
 		riskLevel: 'destructive',
@@ -375,24 +383,28 @@ export const axiomEndpointMeta = {
 	},
 	'groups.create': {
 		riskLevel: 'write',
-		description: 'Create group (POST /v2/rbac/groups).',
+		description:
+			'Creates a group of users. `members` lists user IDs and `roles` the role IDs the group grants (a custom role or a built-in one: axiom-owner, axiom-admin, axiom-user, axiom-read-only, axiom-none). Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08).',
 	},
 	'groups.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete group (DELETE /v2/rbac/groups/{id}).',
+		description:
+			'Permanently deletes a group. Its members lose the roles they had only through the group.',
 	},
 	'groups.get': {
 		riskLevel: 'read',
-		description: 'Get group by ID (GET /v2/rbac/groups/{id}).',
+		description: 'Retrieves a group by ID with its members and roles.',
 	},
 	'groups.list': {
 		riskLevel: 'read',
-		description: 'List all groups (GET /v2/rbac/groups).',
+		description:
+			'Lists the groups in the organization with their members and roles.',
 	},
 	'groups.update': {
 		riskLevel: 'write',
-		description: 'Update group (PUT /v2/rbac/groups/{id}).',
+		description:
+			"Replaces a group's name, description, members and roles with the request body.",
 	},
 	'labels.assignments.list': {
 		riskLevel: 'read',
@@ -404,58 +416,62 @@ export const axiomEndpointMeta = {
 	},
 	'labels.create': {
 		riskLevel: 'write',
-		description: 'Create a label (POST /v2/labels).',
+		description:
+			'Creates an organization label (a name, a palette color and a description) to tag dashboards, monitors, notifiers, datasets and other resources.',
 	},
 	'labels.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a label (DELETE /v2/labels/{id}).',
+		description:
+			'Permanently deletes a label and removes it from every resource it is assigned to.',
 	},
 	'labels.get': {
 		riskLevel: 'read',
-		description: 'Get a label (GET /v2/labels/{id}).',
+		description:
+			'Retrieves a label by ID with its color, description and how many resources carry it.',
 	},
 	'labels.list': {
 		riskLevel: 'read',
-		description: 'List labels (GET /v2/labels).',
+		description: 'Lists the organization labels.',
 	},
 	'labels.update': {
 		riskLevel: 'write',
-		description: 'Update a label (PUT /v2/labels/{id}).',
-	},
-	'metricTags.list': {
-		riskLevel: 'read',
-		description:
-			'Lists the tag names that occur in a metrics dataset between `start` and `end`.',
-	},
-	'metricTags.listValues': {
-		riskLevel: 'read',
-		description:
-			'Lists the values of a tag across all metrics in a metrics dataset between `start` and `end`.',
+		description: "Updates a label's name, color and description.",
 	},
 	'metrics.list': {
 		riskLevel: 'read',
 		description:
 			'Lists the metric names in a metrics dataset between `start` and `end`.',
 	},
-	'metrics.listTagValues': {
-		riskLevel: 'read',
-		description:
-			'Lists the values of a tag on one metric in a metrics dataset between `start` and `end`.',
-	},
-	'metrics.listTags': {
-		riskLevel: 'read',
-		description:
-			'Lists the tag names used by a metric in a metrics dataset between `start` and `end`.',
-	},
 	'metrics.search': {
 		riskLevel: 'read',
 		description:
 			'Finds the metrics in a metrics dataset that carry a tag with the given `value` between `start` and `end`.',
 	},
+	'metrics.tags.list': {
+		riskLevel: 'read',
+		description:
+			'Lists the tag names that occur in a metrics dataset between `start` and `end`.',
+	},
+	'metrics.tags.listForMetric': {
+		riskLevel: 'read',
+		description:
+			'Lists the tag names used by a metric in a metrics dataset between `start` and `end`.',
+	},
+	'metrics.tags.listValues': {
+		riskLevel: 'read',
+		description:
+			'Lists the values of a tag across all metrics in a metrics dataset between `start` and `end`.',
+	},
+	'metrics.tags.listValuesForMetric': {
+		riskLevel: 'read',
+		description:
+			'Lists the values of a tag on one metric in a metrics dataset between `start` and `end`.',
+	},
 	'monitors.create': {
 		riskLevel: 'destructive',
-		description: 'Creates a monitor (POST /v2/monitors).',
+		description:
+			'Creates a monitor. It runs its APL (or MPL) query every `intervalMinutes` over the last `rangeMinutes` and alerts the notifiers in `notifierIds` when the result crosses `threshold` (Threshold), matches an event (MatchEvent), departs from its history (AnomalyDetection) or shows a new value (NewValues), so it sends alerts to people and services.',
 	},
 	'monitors.delete': {
 		riskLevel: 'destructive',
@@ -483,7 +499,8 @@ export const axiomEndpointMeta = {
 	},
 	'notifiers.create': {
 		riskLevel: 'write',
-		description: 'Creates a notifier (POST /v2/notifiers).',
+		description:
+			'Creates a notifier: where monitor alerts go. `properties` holds exactly one channel (email addresses, a Slack, Microsoft Teams or Discord webhook, PagerDuty, OpsGenie, a webhook URL or a custom webhook with its own body and headers). Some channels need a paid plan: on the free Personal plan, PagerDuty and custom webhook notifiers answer 400 "feature not enabled" (live 2026-12-08).',
 	},
 	'notifiers.delete': {
 		riskLevel: 'destructive',
@@ -492,12 +509,14 @@ export const axiomEndpointMeta = {
 			'Permanently deletes a notifier and removes its label assignments.',
 	},
 	'notifiers.get': {
-		riskLevel: 'read',
-		description: 'Retrieves a notifier by ID.',
+		riskLevel: 'destructive',
+		description:
+			'Retrieves a notifier by ID with its delivery settings. Notifier properties come back as stored, not masked: a live check (2026-12-08) read a Slack webhook URL back in full. Treat Slack, Microsoft Teams, Discord and Amp webhook URLs, PagerDuty routing keys, OpsGenie and Jira Service Management API keys, Discord and agent tokens and custom webhook secret headers in the answer as secrets.',
 	},
 	'notifiers.list': {
-		riskLevel: 'read',
-		description: 'Lists all notifiers in the organization, sorted by name.',
+		riskLevel: 'destructive',
+		description:
+			'Lists all notifiers in the organization, sorted by name, with their delivery settings. Notifier properties come back as stored, not masked: a live check (2026-12-08) read a Slack webhook URL back in full. Treat Slack, Microsoft Teams, Discord and Amp webhook URLs, PagerDuty routing keys, OpsGenie and Jira Service Management API keys, Discord and agent tokens and custom webhook secret headers in the answer as secrets.',
 	},
 	'notifiers.update': {
 		riskLevel: 'write',
@@ -536,24 +555,29 @@ export const axiomEndpointMeta = {
 	},
 	'roles.create': {
 		riskLevel: 'write',
-		description: 'Create role (POST /v2/rbac/roles).',
+		description:
+			'Creates a custom role: which organization, dataset and view capabilities (create, read, update, delete per resource) its members get. Assign it to people with users.updateRole or through a group. Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08).',
 	},
 	'roles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete role (DELETE /v2/rbac/roles/{id}).',
+		description:
+			'Permanently deletes a custom role. Users and groups that had it lose its capabilities.',
 	},
 	'roles.get': {
 		riskLevel: 'read',
-		description: 'Get role by ID (GET /v2/rbac/roles/{id}).',
+		description:
+			'Retrieves a role by ID with its organization, dataset and view capabilities and its members.',
 	},
 	'roles.list': {
 		riskLevel: 'read',
-		description: 'List all roles (GET /v2/rbac/roles).',
+		description:
+			'Lists the built-in and custom roles in the organization with their capabilities.',
 	},
 	'roles.update': {
 		riskLevel: 'write',
-		description: 'Update role (PUT /v2/rbac/roles/{id}).',
+		description:
+			"Replaces a role's name, description and capabilities with the request body. `members` is ignored; use users.updateRole to assign it.",
 	},
 	'starredQueries.create': {
 		riskLevel: 'write',

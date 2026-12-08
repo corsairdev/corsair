@@ -20,7 +20,7 @@ function apiError(status: number, method = 'GET', url = '/x'): ApiError {
 	return new ApiError(
 		{ method: method as 'GET', url },
 		{
-			url: `https://example.com${url}`,
+			url: `https://api.axiom.co${url}`,
 			ok: false,
 			status,
 			statusText: 'x',
@@ -44,9 +44,12 @@ describe('axiom plugin', () => {
 	});
 
 	it('prefers the key from options', async () => {
-		const plugin = axiom({ ...{}, key: 'from-options' });
+		const plugin = axiom({
+			...{},
+			key: 'xaat-7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d',
+		});
 		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
-			'from-options',
+			'xaat-7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d',
 		);
 	});
 
@@ -54,10 +57,15 @@ describe('axiom plugin', () => {
 		const plugin = axiom({});
 		await expect(
 			keyBuilderOf(plugin)(
-				{ keys: { get_api_key: () => Promise.resolve('stored') } },
+				{
+					keys: {
+						get_api_key: () =>
+							Promise.resolve('xaat-1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e'),
+					},
+				},
 				'endpoint',
 			),
-		).resolves.toBe('stored');
+		).resolves.toBe('xaat-1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e');
 	});
 
 	it('asks for a connection when no key is stored', async () => {
@@ -112,13 +120,17 @@ describe('error handlers', () => {
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = axiomOperations.find((o) => o.method === 'DELETE');
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		const meta = axiom().endpointMeta ?? {};
+		const write = axiomOperations.find(
+			(o) =>
+				o.method !== 'GET' &&
+				meta[o.id as keyof typeof meta]?.riskLevel === 'write',
+		);
+		expect(write).toBeDefined();
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, write?.method ?? 'POST', write?.path ?? '/'),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

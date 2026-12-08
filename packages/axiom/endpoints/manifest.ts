@@ -24,51 +24,18 @@ const OperationSchema = z
 		path: z.string().regex(/^\/[A-Za-z0-9_/{}.@$-]*$/),
 		tag: z.string(),
 		summary: z.string(),
-		/**
-		 * `json`: a JSON body. `multipart`: a form (file fields as bytes).
-		 * `form`: URL-encoded fields. `binary`: the file itself is the body.
-		 * `none`: no body.
-		 */
-		request: z.enum(['json', 'multipart', 'form', 'binary', 'none']),
-		/** `file`: bytes returned as a Files output. `text`: `{ text }`. `empty`: a 2xx with no body. */
-		response: z.enum(['json', 'file', 'text', 'empty']),
-		/** A JSON route that may also answer with no body. */
-		emptyOk: z.literal(true).optional(),
-		/** The input field that holds the whole body (a JSON array, a file). */
+		/** `json`: a JSON body. `none`: no body. */
+		request: z.enum(['json', 'none']),
+		/** `json`: a JSON body. `empty`: a 2xx with no body. */
+		response: z.enum(['json', 'empty']),
+		/** The input field that holds the whole body (a JSON array). */
 		bodyField: z.string().optional(),
-		/** The content type a `binary` body, or a JSON body of another JSON type (JSON Patch), is sent as. */
-		bodyMediaType: z.string().optional(),
-		/** The content types a `file` route documents. */
-		fileTypes: z.array(z.string()).optional(),
 		/** Body fields the vendor sets itself (readOnly): dropped before sending. */
 		serverSetFields: z.array(z.string()).optional(),
 		/** A route the vendor is slow to answer: its own request timeout. */
 		timeoutMs: z.number().int().positive().optional(),
-		/** A larger upload limit than the plugin's default, where the vendor documents one. */
-		maxUploadBytes: z.number().int().positive().optional(),
-		/** A raw upload the vendor reads as base64 text, not bytes (Azure DevOps wiki attachments). */
-		base64Body: z.literal(true).optional(),
 		/** A route whose 429 means a daily quota is spent: sent once, never retried. */
 		singleAttempt: z.literal(true).optional(),
-		/**
-		 * A JSON list route that sends its next-page token only in a response
-		 * header: the output is `{ <items>: [...], nextCursor }`, and the
-		 * token goes back in the `input` field.
-		 */
-		headerCursor: z
-			.object({ header: z.string(), items: z.string(), input: z.string() })
-			.strict()
-			.optional(),
-		/** The key a JSON body is sent under, as a one-item list: `{ <key>: [body] }` (Ghost's format). */
-		bodyEnvelope: z.string().optional(),
-		/**
-		 * A route whose answer also carries a response header the caller needs
-		 * (a page's `ETag`, sent back as `If-Match`): it comes back as `field`.
-		 */
-		responseHeader: z
-			.object({ header: z.string(), field: z.string() })
-			.strict()
-			.optional(),
 		/** Query values every call sends (an API version the route is documented at). */
 		fixedQuery: z.record(z.string(), z.string()).optional(),
 		/** The API host the route lives on, where the vendor splits routes across hosts. */

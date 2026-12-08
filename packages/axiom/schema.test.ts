@@ -14,6 +14,13 @@ import { AXIOM_OPERATION_IDS } from './endpoints/operation-types';
 const ids = axiomOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 95;
 
+/** A test's subject from the manifest: the test fails when there is none. */
+function subject<T>(value: T | undefined): T {
+	if (value === undefined)
+		throw new Error('The manifest has no subject for this test.');
+	return value;
+}
+
 describe('axiom-manifest.json', () => {
 	it('matches the manifest schema', () => {
 		expect(
@@ -99,50 +106,47 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	{
+	it('requires path parameters and refuses unknown keys on body-less routes', () => {
 		// A route whose only required fields are plain-string path values.
-		const operation = axiomOperations.find((o) => {
-			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		});
-		if (operation) {
-			it('requires path parameters and refuses unknown keys on body-less routes', () => {
-				const schema = getAxiomInputSchema(operation.id);
-				const valid = Object.fromEntries(
-					((operation.input.required ?? []) as string[]).map((name) => [
-						name,
-						'value-1',
-					]),
-				);
-				expect(schema.safeParse({}).success).toBe(false);
-				expect(schema.safeParse(valid).success).toBe(true);
-				const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
-				expect(withUnknown.success).toBe(false);
-				expect(JSON.stringify(withUnknown.error?.issues)).toContain(
-					'unrecognized_keys',
-				);
-			});
-		}
-	}
+		const operation = subject(
+			axiomOperations.find((o) => {
+				if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
+				const properties = (o.input.properties ?? {}) as Record<
+					string,
+					Record<string, unknown>
+				>;
+				return ((o.input.required ?? []) as string[]).every((name) => {
+					const field = properties[name];
+					return (
+						field?.['x-corsair-in'] === 'path' &&
+						field.type === 'string' &&
+						!field.format &&
+						!field.pattern &&
+						!field.enum
+					);
+				});
+			}),
+		);
+		const schema = getAxiomInputSchema(operation.id);
+		const valid = Object.fromEntries(
+			((operation.input.required ?? []) as string[]).map((name) => [
+				name,
+				'value-1',
+			]),
+		);
+		expect(schema.safeParse({}).success).toBe(false);
+		expect(schema.safeParse(valid).success).toBe(true);
+		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
+		expect(withUnknown.success).toBe(false);
+		expect(JSON.stringify(withUnknown.error?.issues)).toContain(
+			'unrecognized_keys',
+		);
+	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
 		for (const operation of axiomOperations) {
-			// A header-paged route wraps its body in { items, nextCursor }.
-			if (operation.response !== 'json' || operation.headerCursor) continue;
+			if (operation.response !== 'json') continue;
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'
@@ -179,13 +183,35 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('applies the documented GET operation risk levels', () => {
+		const overrides = new Map<string, string>([
+			['notifiers.get', 'destructive'],
+			['notifiers.list', 'destructive'],
+		]);
 		const wrong = axiomOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					axiomEndpointMeta[o.id as keyof typeof axiomEndpointMeta]
-						.riskLevel !== 'read',
+						.riskLevel !== (overrides.get(o.id) ?? 'read'),
+			)
+			.map((o) => o.id);
+		expect(wrong).toEqual([]);
+	});
+
+	it('marks every non-GET operation above read', () => {
+		const searches = new Set<string>([
+			'labels.assignments.list',
+			'metrics.search',
+			'query.runApl',
+			'query.runMpl',
+		]);
+		const wrong = axiomOperations
+			.filter((o) => o.method !== 'GET' && !searches.has(o.id))
+			.filter(
+				(o) =>
+					axiomEndpointMeta[o.id as keyof typeof axiomEndpointMeta]
+						.riskLevel === 'read',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

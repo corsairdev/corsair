@@ -60,8 +60,8 @@ const docs = require('./plugin-docs.yaml') as {
 	apiExamples: Record<string, { args: Record<string, unknown> }>;
 };
 
-const KEY = 'fixture-key';
-/** The plugin options every case runs with (the site the key belongs to). */
+const KEY = 'xaat-0f3c2b1a-9d8e-4f7a-b6c5-d4e3f2a1b0c9';
+/** The plugin options every case runs with. */
 const OPTIONS = {};
 /** Where those options send calls. */
 const BASE = 'https://api.axiom.co';
@@ -108,6 +108,13 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+/** A test's subject from the manifest: the test fails when there is none. */
+function subject<T>(value: T | undefined): T {
+	if (value === undefined)
+		throw new Error('The manifest has no subject for this test.');
+	return value;
+}
+
 describe('every operation', () => {
 	it.each(axiomOperations.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',
@@ -117,15 +124,7 @@ describe('every operation', () => {
 			const output = Array.isArray(documented.anyOf)
 				? resolveSchema(documented.anyOf[0])
 				: documented;
-			if (operation.response === 'file') {
-				reply(
-					200,
-					new Uint8Array([80, 75, 3, 4]),
-					operation.fileTypes?.[0] ?? 'application/octet-stream',
-				);
-			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
+			if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {
 				reply(
@@ -174,10 +173,7 @@ describe('every operation', () => {
 			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
 			if (operation.request === 'json' && !operation.bodyField) {
 				const sent = JSON.parse(String(calls[0]?.body ?? '{}'));
-				// An enveloped body goes as { <key>: [body] }.
-				const body = operation.bodyEnvelope
-					? sent[operation.bodyEnvelope]?.[0]
-					: sent;
+				const body = sent;
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
 					const wire =
@@ -192,16 +188,9 @@ describe('every operation', () => {
 				}
 			}
 			if (operation.request === 'json' && operation.bodyField) {
-				const rawText =
-					operation.bodyMediaType?.startsWith('text/') ||
-					operation.bodyMediaType === 'application/x-ndjson';
 				const sent = calls[0]?.body;
-				const body =
-					rawText || sent === undefined ? sent : JSON.parse(String(sent));
+				const body = sent === undefined ? sent : JSON.parse(String(sent));
 				expect(body).toEqual(args[operation.bodyField]);
-			}
-			if (operation.request === 'multipart') {
-				expect(calls[0]?.body).toBeInstanceOf(FormData);
 			}
 			// Every query field of the example reaches the URL.
 			for (const [name, value] of Object.entries(args)) {
@@ -227,7 +216,7 @@ describe('every operation', () => {
 });
 
 describe('requests', () => {
-	{
+	it('encodes path values so they stay one segment', async () => {
 		// A GET whose path field takes free text (no pattern or format).
 		let found: [string, string] | undefined;
 		for (const o of axiomOperations) {
@@ -251,145 +240,110 @@ describe('requests', () => {
 				break;
 			}
 		}
-		if (found) {
-			it('encodes path values so they stay one segment', async () => {
-				const [id, field] = found;
-				reply(200, {});
-				const args = { ...(docs.apiExamples[id]?.args ?? {}) };
-				args[field] = 'a/../b c';
-				await endpointFor(id)(ctx(), args).catch(() => undefined);
-				expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
-			});
-		}
-	}
+		const [id, field] = subject(found);
+		reply(200, {});
+		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
+		args[field] = 'a/../b c';
+		await endpointFor(id)(ctx(), args).catch(() => undefined);
+		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
+	});
 
-	{
-		const operation = axiomOperations.find(
-			(o) => (o.input.required as string[] | undefined)?.length,
+	it('rejects bad input before sending anything', async () => {
+		const operation = subject(
+			axiomOperations.find(
+				(o) => (o.input.required as string[] | undefined)?.length,
+			),
 		);
-		if (operation) {
-			it('rejects bad input before sending anything', async () => {
-				reply(200, {});
-				await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
-					/Invalid input/,
-				);
-				expect(calls).toHaveLength(0);
-			});
-		}
-	}
+		reply(200, {});
+		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
+			/Invalid input/,
+		);
+		expect(calls).toHaveLength(0);
+	});
 });
 
 describe('responses', () => {
-	{
-		const operation = axiomOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+	it('refuses an object route that answers a list', async () => {
+		const operation = subject(
+			axiomOperations.find(
+				(o) =>
+					o.response === 'json' && resolveSchema(o.output).type === 'object',
+			),
 		);
-		if (operation) {
-			it('refuses a JSON route that answers something other than JSON', async () => {
-				reply(200, '<html>proxy</html>', 'text/html');
-				await expect(
-					endpointFor(operation.id)(
-						ctx(),
-						docs.apiExamples[operation.id]?.args ?? {},
-					),
-				).rejects.toThrow(/not JSON/);
-			});
-		}
-	}
-
-	{
-		const operation = axiomOperations.find(
-			(o) =>
-				o.response === 'json' &&
-				!o.emptyOk &&
-				resolveSchema(o.output).type === 'object',
-		);
-		if (operation) {
-			it('refuses an object route that answers a list', async () => {
-				reply(200, [1, 2]);
-				await expect(
-					endpointFor(operation.id)(
-						ctx(),
-						docs.apiExamples[operation.id]?.args ?? {},
-					),
-				).rejects.toThrow(/did not match its documented schema/);
-			});
-		}
-	}
+		reply(200, [1, 2]);
+		await expect(
+			endpointFor(operation.id)(
+				ctx(),
+				docs.apiExamples[operation.id]?.args ?? {},
+			),
+		).rejects.toThrow(/did not match its documented schema/);
+	});
 });
 
 describe('errors', () => {
-	{
-		const operation = axiomOperations.find((o) => o.request === 'json');
-		if (operation) {
-			it('keeps the status and reason and drops the request data', async () => {
-				reply(400, { message: 'bad thing', input: 'echoed secret' });
-				const error = await endpointFor(operation.id)(
-					ctx(),
-					docs.apiExamples[operation.id]?.args ?? {},
-				).catch((e: unknown) => e);
-				expect(error).toBeInstanceOf(ApiError);
-				const api = error as ApiError;
-				expect(api.status).toBe(400);
-				expect(api.message).toBe('Axiom 400: bad thing');
-				expect(JSON.stringify(api.body)).not.toContain('echoed secret');
-				expect(api.request.headers).toBeUndefined();
-				expect(JSON.stringify(api.request)).not.toContain(KEY);
-			});
-		}
-	}
+	it('keeps the status and reason and drops the request data', async () => {
+		const operation = subject(
+			axiomOperations.find((o) => o.request === 'json'),
+		);
+		reply(400, { message: 'bad thing', input: 'echoed secret' });
+		const error = await endpointFor(operation.id)(
+			ctx(),
+			docs.apiExamples[operation.id]?.args ?? {},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		const api = error as ApiError;
+		expect(api.status).toBe(400);
+		expect(api.message).toBe('Axiom 400: bad thing');
+		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
+		expect(api.request.headers).toBeUndefined();
+		expect(JSON.stringify(api.request)).not.toContain(KEY);
+	});
 
 	it('scrubs sent strings and the key from the error body', () => {
 		const error = new ApiError(
 			{
-				method: 'POST',
-				url: '/things/{id}',
-				path: { id: 'thing-42' },
-				body: { content: 'my private memory about Ada' },
+				method: 'PUT',
+				url: '/v2/datasets/{dataset_id}',
+				path: { dataset_id: 'checkout-events' },
+				body: { description: 'Checkout events from the payments service' },
 			},
 			{
-				url: `${BASE}/things/thing-42`,
+				url: `${BASE}/v2/datasets/checkout-events`,
 				ok: false,
 				status: 422,
 				statusText: 'Unprocessable',
 				body: {
-					detail: `bad content my private memory about Ada for thing-42 with ${KEY}`,
+					detail: `bad description Checkout events from the payments service for checkout-events with ${KEY}`,
 				},
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY, BASE);
 		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('my private memory');
-		expect(text).not.toContain('thing-42');
+		expect(text).not.toContain('Checkout events from the payments service');
+		expect(text).not.toContain('checkout-events');
 		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${BASE}/things/{id}`);
+		expect(clean.url).toBe(`${BASE}/v2/datasets/{dataset_id}`);
 		expect(clean.status).toBe(422);
 	});
 
-	it('scrubs file names and map keys the caller chose', () => {
-		const form = new FormData();
-		form.append('note', 'quarterly plan');
-		form.append(
-			'file',
-			new File([new Uint8Array([1])], 'alice@example.test.pdf'),
-		);
+	it('scrubs map keys the caller chose', () => {
 		const error = new ApiError(
-			{ method: 'POST', url: '/upload', formData: undefined, body: form },
 			{
-				url: `${BASE}/upload`,
+				method: 'PUT',
+				url: '/v2/datasets/{dataset_id}',
+				body: { description: 'quarterly plan' },
+			},
+			{
+				url: `${BASE}/v2/datasets/checkout-events`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad',
-				body: {
-					message:
-						'alice@example.test.pdf rejected; key bob@example.test unknown; quarterly plan',
-				},
+				body: { message: 'key bob@example.test unknown; quarterly plan' },
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY, BASE, ['bob@example.test']);
-		expect(clean.message).not.toContain('alice@example.test');
 		expect(clean.message).not.toContain('bob@example.test');
 		expect(clean.message).not.toContain('quarterly plan');
 	});
@@ -421,35 +375,16 @@ describe('errors', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	{
-		const operation = axiomOperations.find((o) => o.singleAttempt);
-		if (operation) {
-			it('marks every single-attempt route in the manifest', async () => {
-				reply(429, { message: 'daily limit reached' });
-				const error = await endpointFor(operation.id)(
-					ctx(),
-					docs.apiExamples[operation.id]?.args ?? {},
-				).catch((e: unknown) => e);
-				expect((error as ApiError).status).toBe(429);
-				expect(calls).toHaveLength(1);
-			});
-		}
-	}
-
-	{
-		const operation = axiomOperations.find((o) => o.response === 'text');
-		if (operation) {
-			it('refuses an HTML page on a text route', async () => {
-				reply(200, '<html>login</html>', 'text/html');
-				await expect(
-					endpointFor(operation.id)(
-						ctx(),
-						docs.apiExamples[operation.id]?.args ?? {},
-					),
-				).rejects.toThrow(/not text/);
-			});
-		}
-	}
+	it('marks every single-attempt route in the manifest', async () => {
+		const operation = subject(axiomOperations.find((o) => o.singleAttempt));
+		reply(429, { message: 'daily limit reached' });
+		const error = await endpointFor(operation.id)(
+			ctx(),
+			docs.apiExamples[operation.id]?.args ?? {},
+		).catch((e: unknown) => e);
+		expect((error as ApiError).status).toBe(429);
+		expect(calls).toHaveLength(1);
+	});
 
 	it('reads the common error body shapes', () => {
 		expect(axiomErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(

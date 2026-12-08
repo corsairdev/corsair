@@ -792,7 +792,7 @@ await corsair.axiom.api.dashboards.charts.update({
 
 `dashboards.create`
 
-Create dashboard (POST /v2/dashboards).
+Creates a dashboard from a dashboard document (name, charts, layout, time window; see Axiom's Dashboard JSON reference). Pass `uid` to choose its identifier and `overwrite: true` to replace an existing dashboard with that uid. API tokens only see dashboards shared with the organization or a group.
 
 **Risk:** `write`
 
@@ -1854,7 +1854,7 @@ await corsair.axiom.api.dashboards.create({
 
 `dashboards.delete`
 
-Delete dashboard (DELETE /v2/dashboards/uid/&#123;uid&#125;).
+Permanently deletes a dashboard by its uid.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1884,7 +1884,7 @@ await corsair.axiom.api.dashboards.delete({ uid: 'n7Kp2Qx9Lm4Rt8Vw' });
 
 `dashboards.get`
 
-Get dashboard (GET /v2/dashboards/uid/&#123;uid&#125;).
+Retrieves a dashboard by its uid: the dashboard document with its charts and layout, plus its save version and timestamps.
 
 **Risk:** `read`
 
@@ -2433,7 +2433,7 @@ await corsair.axiom.api.dashboards.get({ uid: 'n7Kp2Qx9Lm4Rt8Vw' });
 
 `dashboards.list`
 
-List dashboards (GET /v2/dashboards).
+Lists the dashboards in the organization. With an API token, private dashboards are left out: only dashboards shared with the organization or a group come back.
 
 **Risk:** `read`
 
@@ -4039,12 +4039,17 @@ await corsair.axiom.api.dashboards.update({
 
 `datasets.create`
 
-Create dataset (POST /v2/datasets).
+Creates a dataset. `kind` sets what it holds (Axiom events, or OpenTelemetry logs, traces or metrics), `retentionDays` how long its data is kept, and `edgeDeployment` the region it lives in.
 
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.datasets.create({ name: 'http-logs' });
+await corsair.axiom.api.datasets.create({
+	name: 'http-logs',
+	kind: 'axiom:events:v1',
+	description: 'HTTP access logs from the edge proxies',
+	retentionDays: 30,
+});
 ```
 
 **Input**
@@ -4112,7 +4117,7 @@ await corsair.axiom.api.datasets.create({ name: 'http-logs' });
 
 `datasets.delete`
 
-Delete dataset (DELETE /v2/datasets/&#123;dataset_id&#125;).
+Permanently deletes a dataset and all of its data.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -4331,7 +4336,7 @@ await corsair.axiom.api.datasets.fields.update({
 
 `datasets.get`
 
-Get dataset by ID (GET /v2/datasets/&#123;dataset_id&#125;).
+Retrieves a dataset by name: its kind, description, retention, edge deployment and who created it.
 
 **Risk:** `read`
 
@@ -4398,14 +4403,26 @@ await corsair.axiom.api.datasets.get({ dataset_id: 'http-logs' });
 
 `datasets.ingest`
 
-Ingests a JSON array of events into a dataset on the organization's edge deployment. Ingested events cannot be removed one by one.
+Ingests a JSON array of events into a dataset on the organization's edge deployment. Edge ingest takes API tokens only, not personal access tokens. This operation sends JSON; Axiom's NDJSON and CSV formats and compressed bodies are not offered here. Ingested events cannot be removed one by one.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.axiom.api.datasets.ingest({
 	dataset_id: 'http-logs',
-	events: [{}],
+	events: [{
+		_time: '2026-12-08T12:00:00Z',
+		method: 'GET',
+		route: '/checkout',
+		status: 200,
+		duration_ms: 182,
+	}, {
+		_time: '2026-12-08T12:00:01Z',
+		method: 'POST',
+		route: '/checkout/pay',
+		status: 502,
+		duration_ms: 1240,
+	}],
 });
 ```
 
@@ -4533,7 +4550,7 @@ Configures a field as a map field.
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.datasets.mapFields.create({ dataset_id: 'http-logs', name: 'http-logs' });
+await corsair.axiom.api.datasets.mapFields.create({ dataset_id: 'http-logs', name: 'attributes.custom' });
 ```
 
 **Input**
@@ -4622,7 +4639,7 @@ Replaces the list of map fields in a dataset.
 ```ts
 await corsair.axiom.api.datasets.mapFields.replace({
 	dataset_id: 'http-logs',
-	body: ['{"alert": "{{.AlertName}}", "severity": "{{.Severity}}", "message": "{{.Message}}"}'],
+	body: ['attributes.custom', 'resource.attributes'],
 });
 ```
 
@@ -4675,12 +4692,12 @@ await corsair.axiom.api.datasets.trim({ dataset_name: 'http-logs', maxDuration: 
 
 `datasets.update`
 
-Update dataset (PUT /v2/datasets/&#123;dataset_id&#125;).
+Updates a dataset's description, labels and retention. Lowering `retentionDays` permanently deletes the events older than the new retention period.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.axiom.api.datasets.update({ dataset_id: 'http-logs' });
+await corsair.axiom.api.datasets.update({ dataset_id: 'http-logs', description: 'HTTP access logs from the edge proxies and the API gateway', retentionDays: 90 });
 ```
 
 **Input**
@@ -4777,12 +4794,16 @@ await corsair.axiom.api.datasets.vacuum({ dataset_id: 'http-logs' });
 
 `groups.create`
 
-Create group (POST /v2/rbac/groups).
+Creates a group of users. `members` lists user IDs and `roles` the role IDs the group grants (a custom role or a built-in one: axiom-owner, axiom-admin, axiom-user, axiom-read-only, axiom-none). Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08).
 
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.groups.create({ name: 'http-logs' });
+await corsair.axiom.api.groups.create({
+	name: 'SRE on-call',
+	description: 'Engineers on the on-call rotation',
+	roles: ['axiom-user'],
+});
 ```
 
 **Input**
@@ -4815,7 +4836,7 @@ await corsair.axiom.api.groups.create({ name: 'http-logs' });
 
 `groups.delete`
 
-Delete group (DELETE /v2/rbac/groups/&#123;id&#125;).
+Permanently deletes a group. Its members lose the roles they had only through the group.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -4845,7 +4866,7 @@ await corsair.axiom.api.groups.delete({ id: 'grp_8Kd2Lq9Xv4Rt' });
 
 `groups.get`
 
-Get group by ID (GET /v2/rbac/groups/&#123;id&#125;).
+Retrieves a group by ID with its members and roles.
 
 **Risk:** `read`
 
@@ -4880,7 +4901,7 @@ await corsair.axiom.api.groups.get({ id: 'grp_8Kd2Lq9Xv4Rt' });
 
 `groups.list`
 
-List all groups (GET /v2/rbac/groups).
+Lists the groups in the organization with their members and roles.
 
 **Risk:** `read`
 
@@ -4916,12 +4937,17 @@ await corsair.axiom.api.groups.list({});
 
 `groups.update`
 
-Update group (PUT /v2/rbac/groups/&#123;id&#125;).
+Replaces a group's name, description, members and roles with the request body.
 
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.groups.update({ id: 'grp_8Kd2Lq9Xv4Rt', name: 'http-logs' });
+await corsair.axiom.api.groups.update({
+	id: 'grp_8Kd2Lq9Xv4Rt',
+	name: 'SRE on-call',
+	description: 'Engineers on the on-call rotation',
+	roles: ['axiom-admin'],
+});
 ```
 
 **Input**
@@ -4963,7 +4989,7 @@ Lists the labels assigned to the given resource targets.
 
 ```ts
 await corsair.axiom.api.labels.assignments.list({
-	targets: [{ type: 'dashboard' }],
+	targets: [{ type: 'dashboard', id: 'n7Kp2Qx9Lm4Rt8Vw' }],
 });
 ```
 
@@ -5021,8 +5047,8 @@ Replaces the labels assigned to a resource target.
 
 ```ts
 await corsair.axiom.api.labels.assignments.replace({
+	target: { type: 'dashboard', id: 'n7Kp2Qx9Lm4Rt8Vw' },
 	labelIds: ['lbl_01JDQ8Y6E3V9KX2M'],
-	target: { type: 'dashboard' },
 });
 ```
 
@@ -5078,12 +5104,16 @@ await corsair.axiom.api.labels.assignments.replace({
 
 `labels.create`
 
-Create a label (POST /v2/labels).
+Creates an organization label (a name, a palette color and a description) to tag dashboards, monitors, notifiers, datasets and other resources.
 
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.labels.create({ name: 'http-logs' });
+await corsair.axiom.api.labels.create({
+	name: 'production',
+	color: { type: 'palette', name: 'green' },
+	description: 'Resources that watch production',
+});
 ```
 
 **Input**
@@ -5151,7 +5181,7 @@ await corsair.axiom.api.labels.create({ name: 'http-logs' });
 
 `labels.delete`
 
-Delete a label (DELETE /v2/labels/&#123;id&#125;).
+Permanently deletes a label and removes it from every resource it is assigned to.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -5181,7 +5211,7 @@ await corsair.axiom.api.labels.delete({ id: 'lbl_01JDQ8Y6E3V9KX2M' });
 
 `labels.get`
 
-Get a label (GET /v2/labels/&#123;id&#125;).
+Retrieves a label by ID with its color, description and how many resources carry it.
 
 **Risk:** `read`
 
@@ -5253,7 +5283,7 @@ await corsair.axiom.api.labels.get({ id: 'lbl_01JDQ8Y6E3V9KX2M' });
 
 `labels.list`
 
-List labels (GET /v2/labels).
+Lists the organization labels.
 
 **Risk:** `read`
 
@@ -5302,7 +5332,7 @@ await corsair.axiom.api.labels.list({});
 
 `labels.update`
 
-Update a label (PUT /v2/labels/&#123;id&#125;).
+Updates a label's name, color and description.
 
 **Risk:** `write`
 
@@ -5405,74 +5435,6 @@ await corsair.axiom.api.metrics.list({ dataset: 'otel-metrics', start: '2026-12-
 
 ---
 
-### listTags
-
-`metrics.listTags`
-
-Lists the tag names used by a metric in a metrics dataset between `start` and `end`.
-
-**Risk:** `read`
-
-```ts
-await corsair.axiom.api.metrics.listTags({
-	dataset: 'otel-metrics',
-	metric: 'http_request_duration_seconds',
-	start: '2026-12-01T00:00:00Z',
-	end: '2026-12-08T00:00:00Z',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `dataset` | `string` | Yes | The dataset to retrieve metric tags from |
-| `metric` | `string` | Yes | The metric name to retrieve tags for |
-| `start` | `string` | Yes | Start time for timeframe to return (RFC3339 format) |
-| `end` | `string` | Yes | End time for timeframe to return (RFC3339 format) |
-
-
-
-**Output:** `string[]`
-
-
----
-
-### listTagValues
-
-`metrics.listTagValues`
-
-Lists the values of a tag on one metric in a metrics dataset between `start` and `end`.
-
-**Risk:** `read`
-
-```ts
-await corsair.axiom.api.metrics.listTagValues({
-	dataset: 'otel-metrics',
-	metric: 'http_request_duration_seconds',
-	tag: 'service.name',
-	start: '2026-12-01T00:00:00Z',
-	end: '2026-12-08T00:00:00Z',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `dataset` | `string` | Yes | The dataset to retrieve metric tag values from |
-| `metric` | `string` | Yes | The metric name to retrieve tag values for |
-| `tag` | `string` | Yes | The tag name to retrieve values for |
-| `start` | `string` | Yes | Start time for timeframe to return (RFC3339 format) |
-| `end` | `string` | Yes | End time for timeframe to return (RFC3339 format) |
-
-
-
-**Output:** `any[]`
-
-
----
-
 ### search
 
 `metrics.search`
@@ -5507,18 +5469,16 @@ await corsair.axiom.api.metrics.search({
 
 ---
 
-## Metric Tags
+### tags.list
 
-### list
-
-`metricTags.list`
+`metrics.tags.list`
 
 Lists the tag names that occur in a metrics dataset between `start` and `end`.
 
 **Risk:** `read`
 
 ```ts
-await corsair.axiom.api.metricTags.list({ dataset: 'otel-metrics', start: '2026-12-01T00:00:00Z', end: '2026-12-08T00:00:00Z' });
+await corsair.axiom.api.metrics.tags.list({ dataset: 'otel-metrics', start: '2026-12-01T00:00:00Z', end: '2026-12-08T00:00:00Z' });
 ```
 
 **Input**
@@ -5536,16 +5496,49 @@ await corsair.axiom.api.metricTags.list({ dataset: 'otel-metrics', start: '2026-
 
 ---
 
-### listValues
+### tags.listForMetric
 
-`metricTags.listValues`
+`metrics.tags.listForMetric`
+
+Lists the tag names used by a metric in a metrics dataset between `start` and `end`.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.metrics.tags.listForMetric({
+	dataset: 'otel-metrics',
+	metric: 'http_request_duration_seconds',
+	start: '2026-12-01T00:00:00Z',
+	end: '2026-12-08T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | The dataset to retrieve metric tags from |
+| `metric` | `string` | Yes | The metric name to retrieve tags for |
+| `start` | `string` | Yes | Start time for timeframe to return (RFC3339 format) |
+| `end` | `string` | Yes | End time for timeframe to return (RFC3339 format) |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### tags.listValues
+
+`metrics.tags.listValues`
 
 Lists the values of a tag across all metrics in a metrics dataset between `start` and `end`.
 
 **Risk:** `read`
 
 ```ts
-await corsair.axiom.api.metricTags.listValues({
+await corsair.axiom.api.metrics.tags.listValues({
 	dataset: 'otel-metrics',
 	tag: 'service.name',
 	start: '2026-12-01T00:00:00Z',
@@ -5569,18 +5562,63 @@ await corsair.axiom.api.metricTags.listValues({
 
 ---
 
+### tags.listValuesForMetric
+
+`metrics.tags.listValuesForMetric`
+
+Lists the values of a tag on one metric in a metrics dataset between `start` and `end`.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.metrics.tags.listValuesForMetric({
+	dataset: 'otel-metrics',
+	metric: 'http_request_duration_seconds',
+	tag: 'service.name',
+	start: '2026-12-01T00:00:00Z',
+	end: '2026-12-08T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | The dataset to retrieve metric tag values from |
+| `metric` | `string` | Yes | The metric name to retrieve tag values for |
+| `tag` | `string` | Yes | The tag name to retrieve values for |
+| `start` | `string` | Yes | Start time for timeframe to return (RFC3339 format) |
+| `end` | `string` | Yes | End time for timeframe to return (RFC3339 format) |
+
+
+
+**Output:** `any[]`
+
+
+---
+
 ## Monitors
 
 ### create
 
 `monitors.create`
 
-Creates a monitor (POST /v2/monitors).
+Creates a monitor. It runs its APL (or MPL) query every `intervalMinutes` over the last `rangeMinutes` and alerts the notifiers in `notifierIds` when the result crosses `threshold` (Threshold), matches an event (MatchEvent), departs from its history (AnomalyDetection) or shows a new value (NewValues), so it sends alerts to people and services.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.axiom.api.monitors.create({ name: 'http-logs', type: 'Threshold' });
+await corsair.axiom.api.monitors.create({
+	name: 'Checkout 5xx errors',
+	type: 'Threshold',
+	description: 'More than 10 server errors on checkout routes in 5 minutes',
+	aplQuery: '[\'http-logs\'] | where route startswith \'/checkout\' and status >= 500 | summarize count() by bin_auto(_time)',
+	operator: 'Above',
+	threshold: 10,
+	intervalMinutes: 5,
+	rangeMinutes: 5,
+	notifierIds: ['z0NfJw64aKagPOBBIJ'],
+});
 ```
 
 **Input**
@@ -5938,7 +5976,18 @@ Replaces a monitor's configuration with the request body, so omitted fields rese
 **Risk:** `destructive`
 
 ```ts
-await corsair.axiom.api.monitors.update({ id: 'QgOLFXIvK0ZbYf3tZE', name: 'http-logs', type: 'Threshold' });
+await corsair.axiom.api.monitors.update({
+	id: 'QgOLFXIvK0ZbYf3tZE',
+	name: 'Checkout 5xx errors',
+	type: 'Threshold',
+	description: 'More than 20 server errors on checkout routes in 5 minutes',
+	aplQuery: '[\'http-logs\'] | where route startswith \'/checkout\' and status >= 500 | summarize count() by bin_auto(_time)',
+	operator: 'Above',
+	threshold: 20,
+	intervalMinutes: 5,
+	rangeMinutes: 5,
+	notifierIds: ['z0NfJw64aKagPOBBIJ'],
+});
 ```
 
 **Input**
@@ -6046,14 +6095,16 @@ await corsair.axiom.api.monitors.update({ id: 'QgOLFXIvK0ZbYf3tZE', name: 'http-
 
 `notifiers.create`
 
-Creates a notifier (POST /v2/notifiers).
+Creates a notifier: where monitor alerts go. `properties` holds exactly one channel (email addresses, a Slack, Microsoft Teams or Discord webhook, PagerDuty, OpsGenie, a webhook URL or a custom webhook with its own body and headers). Some channels need a paid plan: on the free Personal plan, PagerDuty and custom webhook notifiers answer 400 "feature not enabled" (live 2026-12-08).
 
 **Risk:** `write`
 
 ```ts
 await corsair.axiom.api.notifiers.create({
-	name: 'http-logs',
-	properties: {},
+	name: 'Checkout on-call Slack',
+	properties: {
+		slack: { slackUrl: 'https://hooks.slack.com/services/T0000000/B0000000/XXXXXXXXXXXXXXXXXXXXXXXX' },
+	},
 });
 ```
 
@@ -6304,9 +6355,9 @@ await corsair.axiom.api.notifiers.delete({ id: 'z0NfJw64aKagPOBBIJ' });
 
 `notifiers.get`
 
-Retrieves a notifier by ID.
+Retrieves a notifier by ID with its delivery settings. Notifier properties come back as stored, not masked: a live check (2026-12-08) read a Slack webhook URL back in full. Treat Slack, Microsoft Teams, Discord and Amp webhook URLs, PagerDuty routing keys, OpsGenie and Jira Service Management API keys, Discord and agent tokens and custom webhook secret headers in the answer as secrets.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.axiom.api.notifiers.get({ id: 'z0NfJw64aKagPOBBIJ' });
@@ -6443,9 +6494,9 @@ await corsair.axiom.api.notifiers.get({ id: 'z0NfJw64aKagPOBBIJ' });
 
 `notifiers.list`
 
-Lists all notifiers in the organization, sorted by name.
+Lists all notifiers in the organization, sorted by name, with their delivery settings. Notifier properties come back as stored, not masked: a live check (2026-12-08) read a Slack webhook URL back in full. Treat Slack, Microsoft Teams, Discord and Amp webhook URLs, PagerDuty routing keys, OpsGenie and Jira Service Management API keys, Discord and agent tokens and custom webhook secret headers in the answer as secrets.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.axiom.api.notifiers.list({});
@@ -6580,8 +6631,10 @@ Replaces a notifier's name, channel `properties`, and `disabledUntil` with the r
 ```ts
 await corsair.axiom.api.notifiers.update({
 	id: 'z0NfJw64aKagPOBBIJ',
-	name: 'http-logs',
-	properties: {},
+	name: 'Checkout on-call Slack',
+	properties: {
+		slack: { slackUrl: 'https://hooks.slack.com/services/T0000000/B0000000/XXXXXXXXXXXXXXXXXXXXXXXX' },
+	},
 });
 ```
 
@@ -6810,7 +6863,7 @@ Creates an organization on the Personal plan with the authenticated user as its 
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.orgs.create({ name: 'http-logs' });
+await corsair.axiom.api.orgs.create({ name: 'Acme Staging' });
 ```
 
 **Input**
@@ -7034,7 +7087,7 @@ Renames an organization and returns the updated organization. Needs a personal a
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.orgs.update({ id: 'corsair-plugin-test-a1b2', name: 'http-logs' });
+await corsair.axiom.api.orgs.update({ id: 'corsair-plugin-test-a1b2', name: 'Acme Production' });
 ```
 
 **Input**
@@ -7207,7 +7260,7 @@ Runs an MPL query against metrics datasets on the organization's edge deployment
 **Risk:** `read`
 
 ```ts
-await corsair.axiom.api.query.runMpl({ endTime: '2026-12-08T00:00:00Z', startTime: '2026-12-01T00:00:00Z' });
+await corsair.axiom.api.query.runMpl({ mpl: '`otel-metrics`:`http.server.request.duration`\n| where `service.name` == "checkout"\n| align to 5m using avg', startTime: '2026-12-01T00:00:00Z', endTime: '2026-12-08T00:00:00Z' });
 ```
 
 **Input**
@@ -7216,7 +7269,7 @@ await corsair.axiom.api.query.runMpl({ endTime: '2026-12-08T00:00:00Z', startTim
 |------|------|----------|-------------|
 | `format` | `metrics-v1 \| metrics-v2 \| metrics-v3 \| metrics-v4` | No | Response format. If omitted, the Accept header is used for content negotiation. Defaults to metrics-v2 when neither is specified. |
 | `endTime` | `string` | Yes | End time for the query range |
-| `mpl` | `string` | No | The MPL query. |
+| `mpl` | `string` | Yes | The MPL query. |
 | `startTime` | `string` | Yes | start and end time for the query, these must be specified as RFC3339 strings or using relative time expressions (e.g. now-1h, now-1d, now-1w, etc) |
 
 
@@ -7232,12 +7285,12 @@ await corsair.axiom.api.query.runMpl({ endTime: '2026-12-08T00:00:00Z', startTim
 
 `roles.create`
 
-Create role (POST /v2/rbac/roles).
+Creates a custom role: which organization, dataset and view capabilities (create, read, update, delete per resource) its members get. Assign it to people with users.updateRole or through a group. Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08).
 
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.roles.create({ name: 'http-logs' });
+await corsair.axiom.api.roles.create({ name: 'Dataset readers', description: 'Can query datasets but not change them' });
 ```
 
 **Input**
@@ -7373,7 +7426,7 @@ Record<string, {
 
 `roles.delete`
 
-Delete role (DELETE /v2/rbac/roles/&#123;id&#125;).
+Permanently deletes a custom role. Users and groups that had it lose its capabilities.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -7403,7 +7456,7 @@ await corsair.axiom.api.roles.delete({ id: 'role_123456789' });
 
 `roles.get`
 
-Get role by ID (GET /v2/rbac/roles/&#123;id&#125;).
+Retrieves a role by ID with its organization, dataset and view capabilities and its members.
 
 **Risk:** `read`
 
@@ -7489,7 +7542,7 @@ Record<string, {
 
 `roles.list`
 
-List all roles (GET /v2/rbac/roles).
+Lists the built-in and custom roles in the organization with their capabilities.
 
 **Risk:** `read`
 
@@ -7553,12 +7606,12 @@ await corsair.axiom.api.roles.list({});
 
 `roles.update`
 
-Update role (PUT /v2/rbac/roles/&#123;id&#125;).
+Replaces a role's name, description and capabilities with the request body. `members` is ignored; use users.updateRole to assign it.
 
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.roles.update({ id: 'role_123456789', name: 'http-logs' });
+await corsair.axiom.api.roles.update({ id: 'role_123456789', name: 'Dataset readers', description: 'Can query datasets and starred queries but not change them' });
 ```
 
 **Input**
@@ -7705,9 +7758,9 @@ Saves an APL query for the authenticated user.
 await corsair.axiom.api.starredQueries.create({
 	kind: 'apl',
 	metadata: {},
-	name: 'http-logs',
-	query: { apl: '[\'http-logs\'] | summarize count() by bin_auto(_time)' },
+	name: 'Checkout errors by route',
 	who: 'all',
+	query: { apl: '[\'http-logs\'] | where status >= 500 | summarize count() by route' },
 });
 ```
 
@@ -8020,9 +8073,9 @@ await corsair.axiom.api.starredQueries.update({
 	id: 'Sq3Kp8Wn1Vf9Lm2Qx7',
 	kind: 'apl',
 	metadata: {},
-	name: 'http-logs',
-	query: { apl: '[\'http-logs\'] | summarize count() by bin_auto(_time)' },
+	name: 'Checkout errors by route',
 	who: 'all',
+	query: { apl: '[\'http-logs\'] | where status >= 500 | summarize count() by route, method' },
 });
 ```
 
@@ -8149,7 +8202,7 @@ Creates an API token and returns its secret `token` value, which you can't retri
 **Risk:** `destructive`
 
 ```ts
-await corsair.axiom.api.tokens.create({ name: 'http-logs' });
+await corsair.axiom.api.tokens.create({ name: 'Checkout service ingest', description: 'Sends checkout events to http-logs', expiresAt: '2027-06-01T00:00:00Z' });
 ```
 
 **Input**
@@ -8622,7 +8675,7 @@ Adds a user to the organization with the given role and sends them an invite ema
 **Risk:** `destructive`
 
 ```ts
-await corsair.axiom.api.users.create({ email: 'ada@axiom.co', name: 'http-logs', role: 'member' });
+await corsair.axiom.api.users.create({ email: 'jordan.lee@acme-corp.test', name: 'Jordan Lee', role: 'axiom-user' });
 ```
 
 **Input**
@@ -8821,7 +8874,7 @@ Updates the name of the user who owns the personal access token (PAT) used to au
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.users.updateCurrent({ name: 'http-logs' });
+await corsair.axiom.api.users.updateCurrent({ name: 'Jordan Lee' });
 ```
 
 **Input**
@@ -8914,7 +8967,7 @@ Creates a view, a named APL query that you can query like a dataset.
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.views.create({ aplQuery: '| where severity = \'error\' | count() > 100', name: 'http-logs' });
+await corsair.axiom.api.views.create({ name: 'checkout_errors', aplQuery: '[\'http-logs\'] | where route startswith \'/checkout\' and status >= 500', description: 'Server errors on checkout routes' });
 ```
 
 **Input**
@@ -9063,7 +9116,12 @@ Replaces the `aplQuery` and `description` of a view, identified by its name.
 **Risk:** `write`
 
 ```ts
-await corsair.axiom.api.views.update({ id: 'Lm4Rt8Vw2Qx9Kp7Nd3', aplQuery: '| where severity = \'error\' | count() > 100', name: 'http-logs' });
+await corsair.axiom.api.views.update({
+	id: 'Lm4Rt8Vw2Qx9Kp7Nd3',
+	name: 'checkout_errors',
+	aplQuery: '[\'http-logs\'] | where route startswith \'/checkout\' and status >= 400',
+	description: 'Client and server errors on checkout routes',
+});
 ```
 
 **Input**

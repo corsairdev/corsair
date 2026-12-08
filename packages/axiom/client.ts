@@ -15,9 +15,6 @@ import { resolveAxiomTarget } from './auth';
 
 export const AXIOM_DEFAULT_TIMEOUT_MS = 60_000;
 
-/** Largest file the upload routes send. */
-export const AXIOM_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
-
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
 /**
@@ -70,17 +67,9 @@ export type AxiomRequest = {
 	// `unknown` because query values are validated scalars or lists.
 	query?: Record<string, unknown>;
 	headers?: Record<string, string>;
-	/** A JSON value, a multipart or URL-encoded form, or raw bytes. */
+	/** The JSON body. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/** The content type of a raw body. */
-	mediaType?: string;
-	/**
-	 * Path values the operation already encoded itself (a file path whose
-	 * slashes stay): sent as they are, while the route keeps its placeholder,
-	 * so error URLs never show them.
-	 */
-	rawPathValues?: Set<string>;
 	/** The API host this route lives on, where the vendor splits routes across hosts. */
 	host?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
@@ -93,8 +82,7 @@ export type AxiomRequest = {
 	singleAttempt?: boolean;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys) and file names. Scrubbed from error bodies like the
-	 * values sent.
+	 * (metadata keys). Scrubbed from error bodies like the values sent.
 	 */
 	sensitive?: string[];
 };
@@ -103,15 +91,13 @@ function configFor(
 	base: string,
 	authHeaders: Record<string, string>,
 	timeoutMs?: number,
-	rawPathValues?: Set<string>,
 ) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		ENCODE_PATH: (value: string) =>
-			rawPathValues?.has(value) ? value : encodeAxiomPathValue(value),
+		ENCODE_PATH: encodeAxiomPathValue,
 		TIMEOUT: Math.ceil(timeoutMs ?? AXIOM_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
@@ -138,18 +124,8 @@ export const AXIOM_RATE_LIMIT_CONFIG: RateLimitConfig = {
 };
 
 function mediaTypeFor(options: AxiomRequest): string | undefined {
-	if (options.mediaType) return options.mediaType;
 	const body = options.body;
 	if (body === undefined) return undefined;
-	if (typeof FormData !== 'undefined' && body instanceof FormData) {
-		return undefined;
-	}
-	if (
-		typeof URLSearchParams !== 'undefined' &&
-		body instanceof URLSearchParams
-	) {
-		return 'application/x-www-form-urlencoded';
-	}
 	return 'application/json';
 }
 
@@ -166,12 +142,7 @@ export async function makeAxiomRequest(
 	}
 	const target = await resolveAxiomTarget(ctx, options.host);
 	const base = target.base;
-	const config = configFor(
-		base,
-		target.headers,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
+	const config = configFor(base, target.headers, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -227,7 +198,7 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
+	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = axiomErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{
@@ -338,28 +309,6 @@ const SECRET_KEY =
 
 type SentString = { text: string; wholeWord: boolean };
 
-/** Body fields that carry env-file text (`envContents`, a secret file's `contents`). */
-const ENV_TEXT_KEY = /^(envContents|contents)$/;
-
-/** The non-empty lines of env-file text and the value after each `KEY=`. */
-export function envTextParts(text: string): string[] {
-	const parts: string[] = [];
-	for (const raw of text.split(/\r?\n/)) {
-		const line = raw.trim();
-		if (!line || line.startsWith('#')) continue;
-		parts.push(line);
-		const equals = line.indexOf('=');
-		if (equals > 0) {
-			const value = line
-				.slice(equals + 1)
-				.trim()
-				.replace(/^(['"])(.*)\1$/, '$2');
-			if (value) parts.push(value);
-		}
-	}
-	return parts;
-}
-
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
@@ -388,25 +337,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			for (const item of value) visit(item, depth + 1, secret);
 			return;
 		}
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
-				else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, secret);
-				}
-			});
-			return;
-		}
-		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
 				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
-				// Env-file text (`KEY=value` lines): an error can quote one value
-				// back, so each line and each value counts as sent on its own.
-				if (ENV_TEXT_KEY.test(key) && typeof inner === 'string') {
-					for (const part of envTextParts(inner)) visit(part, depth + 1, true);
-				}
 			}
 		}
 	};
@@ -470,7 +403,7 @@ function redactedValues(
 
 /**
  * The route the call took, without the caller's values:
- * `<base>/things/abc?limit=5` → `<base>/things/{id}?[REDACTED]`.
+ * `<base>/v2/datasets/checkout-events?…` → `<base>/v2/datasets/{dataset_id}?[REDACTED]`.
  */
 export function routeUrl(
 	url: string,
@@ -483,30 +416,10 @@ export function routeUrl(
 	return `${base}${route}${url.includes('?') ? `?${REDACTED}` : ''}`;
 }
 
-/** `https://…/things?query=…` → `https://…/things?[REDACTED]`. */
+/** `https://api.axiom.co/v2/datasets/checkout-events?…` → `https://api.axiom.co/v2/datasets/checkout-events?[REDACTED]`. */
 export function withoutQuery(url: string): string {
 	const mark = url.indexOf('?');
 	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
-}
-
-/**
- * Some .NET services send an error inside a collection wrapper,
- * `{ count: 1, value: { Message } }`. The wrapper goes before echoed values
- * are dropped, or the reason would go with it.
- */
-// `unknown` because the error body is untrusted provider JSON.
-function unwrapped(body: unknown): unknown {
-	if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-		return body;
-	}
-	const fields = body as Record<string, unknown>;
-	const inner = fields.value;
-	return typeof fields.count === 'number' &&
-		typeof inner === 'object' &&
-		inner !== null &&
-		!Array.isArray(inner)
-		? inner
-		: body;
 }
 
 /** Fields an error body may use to echo back what was sent. */
@@ -527,192 +440,4 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
-}
-
-/** A page from a route that sends its next-page token in a response header. */
-export type AxiomHeaderPage = {
-	// `unknown` because the page body is validated by the operation's output schema.
-	body: unknown;
-	/** The header's value as sent, or null when the response had none. */
-	header: string | null;
-};
-
-/** The longest backoff when a 429 has no Retry-After, as in core. */
-const MAX_RETRY_DELAY_MS = 60_000;
-
-/**
- * The URL core's `request()` builds for the same options: path values through
- * the same encoder, lists as repeated keys, maps as `name[key]=value`.
- */
-export function axiomRequestUrl(base: string, options: AxiomRequest): string {
-	const path = options.path.replace(/\{([^}]+)\}/g, (match, name: string) => {
-		const value = options.pathParameters?.[name];
-		if (value === undefined) return match;
-		return options.rawPathValues?.has(value)
-			? value
-			: encodeAxiomPathValue(value);
-	});
-	const parts: string[] = [];
-	// `unknown` because query values are validated scalars, lists or maps.
-	const add = (key: string, value: unknown) => {
-		if (value === undefined || value === null) return;
-		if (Array.isArray(value)) {
-			for (const item of value) add(key, item);
-		} else if (typeof value === 'object') {
-			for (const [inner, innerValue] of Object.entries(value)) {
-				add(`${key}[${inner}]`, innerValue);
-			}
-		} else {
-			parts.push(
-				`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
-			);
-		}
-	};
-	for (const [key, value] of Object.entries(options.query ?? {})) {
-		add(key, value);
-	}
-	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
-}
-
-function retryAfterMs(value: string | null): number | undefined {
-	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
-}
-
-/**
- * A GET whose next-page token comes back in a response header (the
- * `headerCursor` routes, such as a `Next-Cursor` header). Core's `request()` returns the body or
- * one header, never both, so this sends the call with `fetch` and keeps the
- * header. Everything else matches `makeAxiomRequest`: the same URL, API key
- * header and timeout, a 429 retried three times (Retry-After in seconds, else
- * 1, 2 and 4 s), and failures raised as the same scrubbed `ApiError`.
- */
-export async function makeAxiomHeaderPagedRequest(
-	ctx: AxiomCallContext,
-	options: AxiomRequest,
-	header: string,
-): Promise<AxiomHeaderPage> {
-	if (options.method !== 'GET' || options.body !== undefined) {
-		throw new Error('Axiom header paging is for GET routes only');
-	}
-	return makeAxiomHeaderRequest(ctx, options, header);
-}
-
-/**
- * A call whose answer is the body plus one response header (an `ETag` that
- * the next write sends back as `If-Match`). Sent like the header-paged GET
- * above, with a JSON body when the route takes one.
- */
-export async function makeAxiomHeaderRequest(
-	ctx: AxiomCallContext,
-	options: AxiomRequest,
-	header: string,
-): Promise<AxiomHeaderPage> {
-	if (!ctx.key) {
-		throw new AuthMissingError('axiom', 'api_key');
-	}
-	const sent = options.body;
-	if (
-		sent !== undefined &&
-		(sent instanceof Uint8Array ||
-			(typeof Blob !== 'undefined' && sent instanceof Blob) ||
-			(typeof FormData !== 'undefined' && sent instanceof FormData))
-	) {
-		throw new Error('Axiom header calls send JSON bodies only');
-	}
-	const target = await resolveAxiomTarget(ctx, options.host);
-	const base = target.base;
-	const config = configFor(
-		base,
-		target.headers,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
-	const url = axiomRequestUrl(base, {
-		...options,
-		query: { ...options.query, ...target.query },
-	});
-	// The sent body is here so an error that quotes it back is scrubbed;
-	// the rebuilt error replaces it with a placeholder.
-	const requestOptions: ApiRequestOptions = {
-		method: options.method,
-		url: options.path,
-		path: options.pathParameters,
-		query: options.query,
-		headers: options.headers,
-		body: sent,
-	};
-	const maxRetries = options.singleAttempt
-		? 0
-		: AXIOM_RATE_LIMIT_CONFIG.maxRetries;
-	for (let attempt = 1; ; attempt++) {
-		const response = await fetch(url, {
-			method: options.method,
-			headers: {
-				...config.HEADERS,
-				...(sent === undefined
-					? {}
-					: { 'Content-Type': mediaTypeFor(options) ?? 'application/json' }),
-				...options.headers,
-			},
-			...(sent === undefined ? {} : { body: JSON.stringify(sent) }),
-			signal: AbortSignal.timeout(config.TIMEOUT),
-		});
-		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
-		if (response.status === 429 && attempt <= maxRetries) {
-			await response.body?.cancel().catch(() => undefined);
-			await new Promise((done) =>
-				setTimeout(
-					done,
-					retryAfter ??
-						Math.min(
-							AXIOM_RATE_LIMIT_CONFIG.initialRetryDelay *
-								AXIOM_RATE_LIMIT_CONFIG.backoffMultiplier ** (attempt - 1),
-							MAX_RETRY_DELAY_MS,
-						),
-				),
-			);
-			continue;
-		}
-		const text = await response.text();
-		if (!response.ok) {
-			// `unknown` because an error body is untrusted provider JSON or text.
-			let errorBody: unknown = text.length === 0 ? undefined : text;
-			try {
-				errorBody = JSON.parse(text);
-			} catch {
-				// Not JSON: keep the text.
-			}
-			throw withoutRequestData(
-				new ApiError(
-					requestOptions,
-					{
-						url,
-						ok: false,
-						status: response.status,
-						statusText: response.statusText,
-						body: errorBody,
-					},
-					response.statusText || `HTTP ${response.status}`,
-					retryAfter === undefined ? undefined : { retryAfter },
-				),
-				ctx.key,
-				base,
-				[...(options.sensitive ?? []), ...target.secrets],
-			);
-		}
-		// `unknown` because the page body is validated by the operation's output schema.
-		let body: unknown;
-		if (text.trim().length > 0) {
-			try {
-				body = JSON.parse(text);
-			} catch {
-				// The body itself stays out of the message: it can hold page content.
-				throw new Error('Axiom answered with a body that is not JSON');
-			}
-		}
-		return { body, header: response.headers.get(header) };
-	}
 }

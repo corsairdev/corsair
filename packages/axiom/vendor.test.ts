@@ -100,7 +100,7 @@ it('creates an annotation with the documented body', async () => {
 		type: 'deploy',
 		title: 'Production deployment',
 		description: 'Deploy new feature to the sales form',
-		url: 'https://example.com',
+		url: 'https://github.com/acme-corp/checkout/releases/tag/v2.4.0',
 	};
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
@@ -112,7 +112,7 @@ it('creates an annotation with the documented body', async () => {
 			datasets: ['http-logs'],
 			title: 'Production deployment',
 			description: 'Deploy new feature to the sales form',
-			url: 'https://example.com',
+			url: 'https://github.com/acme-corp/checkout/releases/tag/v2.4.0',
 		}),
 	).resolves.toEqual(created);
 	expect(fetch).toHaveBeenCalledWith(
@@ -125,7 +125,7 @@ it('creates an annotation with the documented body', async () => {
 		datasets: ['http-logs'],
 		title: 'Production deployment',
 		description: 'Deploy new feature to the sales form',
-		url: 'https://example.com',
+		url: 'https://github.com/acme-corp/checkout/releases/tag/v2.4.0',
 	});
 	expect(headersOf(fetch).get('content-type')).toBe('application/json');
 });
@@ -216,6 +216,40 @@ it('ingests events on the EU Central 1 edge deployment', async () => {
 		{ _time: '2026-12-08T10:00:00Z', message: 'hello from Axiom', status: 200 },
 		{ _time: '2026-12-08T10:00:01Z', message: 'upstream timeout', status: 502 },
 	]);
+});
+
+it("uses a named tenant's stored region and org over the factory options", async () => {
+	const status = {
+		ingested: 1,
+		failed: 0,
+		failures: [],
+		processedBytes: 120,
+		blocksCreated: 0,
+		walLength: 1,
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json(status));
+	const tenant = {
+		key: API_TOKEN,
+		// The factory options belong to the default tenant only.
+		options: { edgeRegion: 'us-east-1', orgId: 'factory-org-1a2b' },
+		tenantId: 'acme',
+		keys: {
+			get_edge_region: async () => 'eu-central-1',
+			get_org_id: async () => 'acme-prod-9f8e',
+		},
+		$getAccountId: async () => 'acme-account',
+	} as unknown as AxiomContext;
+	await createAxiomOperation('datasets.ingest')(tenant, {
+		dataset_id: 'http-logs',
+		events: [{ _time: '2026-12-08T10:00:00Z', status: 200 }],
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://eu-central-1.aws.edge.axiom.co/v1/ingest/http-logs',
+		expect.objectContaining({ method: 'POST' }),
+	);
+	expect(headersOf(fetch).get('x-axiom-org-id')).toBe('acme-prod-9f8e');
 });
 
 it('rejects an edge region Axiom does not document', async () => {

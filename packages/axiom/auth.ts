@@ -89,9 +89,3 @@ export async function resolveAxiomTarget(
 		secrets: [ctx.key],
 	};
 }
-
-/** Both hosts belong to Axiom, so a stored token may follow any configured region. */
-export function checkAxiomStoredPairing(
-	_options: AxiomAuthOptions,
-	_keys?: AxiomStoredKeys,
-) {}
