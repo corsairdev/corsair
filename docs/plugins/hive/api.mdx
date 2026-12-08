@@ -1,0 +1,3925 @@
+---
+title: "Hive API reference"
+sidebarTitle: "API"
+description: "API reference for the Hive plugin in Corsair: every `hive.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Actions
+
+### actionHistory.list
+
+`actions.actionHistory.list`
+
+Returns cursor-paginated history items for an action.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.actions.actionHistory.list({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+| `first` | `number` | No | Number of results to return from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results to return from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, includes totalCount in pageInfo where supported. |
+| `sortBy` | `string` | No | Sort expression in the form "field asc" or "field desc". Supported fields vary by endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### applyTemplate
+
+`actions.applyTemplate`
+
+Applies a workflow/template to an existing action. Body requires processId.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.actions.applyTemplate({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420', processId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+| `processId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### attachments.create
+
+`actions.attachments.create`
+
+Adds an attachment from a URL. Body requires url and may include filename.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.actions.attachments.create({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420', url: 'https://docs.corsair.dev/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+| `url` | `string` | Yes | — |
+| `filename` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### attachments.get
+
+`actions.attachments.get`
+
+Retrieves one action attachment by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.actions.attachments.get({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420', attachmentId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+| `attachmentId` | `string` | Yes | attachmentId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### attachments.list
+
+`actions.attachments.list`
+
+Returns cursor-paginated file and Hive Drive attachments for an action.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.actions.attachments.list({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+| `first` | `number` | No | Number of results to return from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results to return from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, includes totalCount in pageInfo where supported. |
+| `sortBy` | `string` | No | Sort expression in the form "field asc" or "field desc". Supported fields vary by endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### comments.create
+
+`actions.comments.create`
+
+Creates a comment on an action. Body requires body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.actions.comments.create({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420', body: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### comments.list
+
+`actions.comments.list`
+
+Returns cursor-paginated comments for an action.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.actions.comments.list({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+| `first` | `number` | No | Number of results to return from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results to return from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, includes totalCount in pageInfo where supported. |
+| `sortBy` | `string` | No | Sort expression in the form "field asc" or "field desc". Supported fields vary by endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`actions.create`
+
+Creates an action using the v2 action resource endpoint. Supply one section selector to assign the new action to a project section. Unknown or wrong-project sections are rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.actions.create({ title: 'Review plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `workspace` | `string` | No | — |
+| `projectId` | `string` | No | — |
+| `description` | `string` | No | — |
+| `assignees` | `string[]` | No | — |
+| `assigned_to` | `string` | No | Single assignee id, as sent by the Zapier integration. |
+| `createdBy` | `string` | No | Hive user ID to record as the action creator. Set this to the original submitter's Hive user ID when creating an action with a shared integration API key. If omitted, the creator defaults to the authenticated user. This sets creator attribution; it does not authenticate as the submitter or rewrite all activity-history entries. |
+| `projectSectionId` | `string` | No | ID of a section in the effective project. Use either this field or sectionName. |
+| `sectionName` | `string` | No | Exact section name in the effective project. Unknown or duplicate names are rejected. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### delete
+
+`actions.delete`
+
+Deletes one action by ID, preserving Hive soft-delete semantics.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.actions.delete({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`actions.get`
+
+Retrieves one action by ID. Returns projectSectionId (or null) and caller-visible project sectionIds (or an empty array).
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.actions.get({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### subactions.list
+
+`actions.subactions.list`
+
+Returns cursor-paginated subactions for an action.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.actions.subactions.list({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+| `first` | `number` | No | Number of results to return from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results to return from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, includes totalCount in pageInfo where supported. |
+| `sortBy` | `string` | No | Sort expression in the form "field asc" or "field desc". Supported fields vary by endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`actions.update`
+
+Updates one action by ID. Supply projectSectionId or sectionName to assign a section in the effective project. Unknown, ambiguous, and wrong-project sections are rejected before the move. On a project move with no selector, clearOldProjectSections opts into removing old project hierarchy memberships.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.actions.update({ actionId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionId` | `string` | Yes | actionId identifier. |
+| `projectId` | `string \| null` | No | — |
+| `projectSectionId` | `string` | No | ID of a section in the effective project. Use either this field or sectionName. |
+| `sectionName` | `string` | No | Exact section name in the effective project. Unknown or duplicate names are rejected. |
+| `clearOldProjectSections` | `boolean` | No | Opt in to removing old project hierarchy memberships on a project move without a section selector. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### updateMany
+
+`actions.updateMany`
+
+Bulk updates up to 1000 actions. Each action object must include _id and may include allowed update fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.actions.updateMany({
+	actions: [{ _id: '328caaff-08d6-4461-bd52-bb2fbd556420' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | — |
+| `update_children` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```ts
+{
+  _id: string,
+  status?: string,
+  title?: string,
+  projectId?: string,
+  assignees?: string[],
+  labels?: string[],
+  description?: string,
+  urgent?: boolean,
+  privacy?: string,
+  checked?: boolean,
+  scheduledDate?: string,
+  deadline?: string,
+  parent?: string,
+  customFields?: {
+  }[],
+  shiftSubactionsDeadline?: boolean,
+  archived?: boolean,
+  phaseId?: string,
+  phaseName?: string,
+  followingUserIds?: string[],
+  agileStoryPoints?: number,
+  agileSprintId?: string,
+  milestone?: boolean,
+  restrictExternalAccess?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Agile Sprints
+
+### get
+
+`agileSprints.get`
+
+Retrieves one agile sprint by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.agileSprints.get({ sprintId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sprintId` | `string` | Yes | sprintId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## App Workflows
+
+### trigger
+
+`appWorkflows.trigger`
+
+Triggers an enabled app workflow whose trigger is an API request. The payload is validated against the workflow's declared fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.appWorkflows.trigger({ workspace: '6675ce0624f0c978e83c4dfa', appWorkflowId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | Yes | — |
+| `appWorkflow` | `string` | No | App workflow ID (appWorkflowId is accepted too). |
+| `payload` | `object` | No | — |
+| `appWorkflowId` | `string` | No | Workflow ID. Alternative to appWorkflow. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Dashboard Widget Export Jobs
+
+### get
+
+`dashboardWidgetExportJobs.get`
+
+Returns the status of a dashboard widget export job and, when finished, the download URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.dashboardWidgetExportJobs.get({ jobId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Export job ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Dashboard Widgets
+
+### data.get
+
+`dashboardWidgets.data.get`
+
+Returns processed dashboard widget data. Provide user_filter_id, or provide workspace_id so the server can locate the dashboard user filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.dashboardWidgets.data.get({ widgetId: '6675ce0624f0c978e83c4dfa', workspace_id: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `string` | Yes | widgetId identifier. |
+| `workspace_id` | `string` | No | Workspace ID that owns the widget. Required when user_filter_id is not supplied. |
+| `user_filter_id` | `string` | No | Optional saved filter ID. If omitted, workspace_id is required. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### export
+
+`dashboardWidgets.export`
+
+Returns a temporary download URL for a CSV export of dashboard widget data. Large exports may take several minutes.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.dashboardWidgets.export({ widgetId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `string` | Yes | widgetId identifier. |
+| `type` | `default \| detailed` | No | Export detail level. |
+| `format` | `csv \| json` | No | Export format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileUrl` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listExport
+
+`dashboardWidgets.listExport`
+
+Exports a list widget's rows.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.dashboardWidgets.listExport({ widgetId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `string` | Yes | Dashboard widget ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Form Submissions
+
+### list
+
+`formSubmissions.list`
+
+Lists a form's submissions, cursor paginated. Requires workspace membership and the Forms feature; restricted forms are visible to their viewer teams, creator and admins.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.formSubmissions.list({ formId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | Form ID. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor from a previous response for forward pagination. |
+| `before` | `string` | No | Cursor from a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Sort expression: field asc\|desc. Supported fields depend on the endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Messages
+
+### create
+
+`messages.create`
+
+Posts an automated message to a group the authenticated user belongs to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.messages.create({ workspace: 'Quarterly planning', containerId: '328caaff-08d6-4461-bd52-bb2fbd556420', body: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | Yes | — |
+| `containerId` | `string` | Yes | Group ID. |
+| `body` | `string` | Yes | Message HTML. |
+| `senderFirstName` | `string` | No | — |
+| `senderPicture` | `string` | No | Public URL. |
+| `color` | `yellow \| purple \| green \| red \| gray` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Projects
+
+### copy
+
+`projects.copy`
+
+Copies an existing project. Body requires projectId and name.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.copy({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420', name: 'Planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `deadline` | `string` | No | — |
+| `copyActionStatuses` | `boolean` | No | — |
+| `copyAssignees` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### create
+
+`projects.create`
+
+Creates a project. Send layout for the initial view. The legacy viewType input remains supported; layout takes precedence when both are supplied. Without either field, new projects use status. With copyFrom, existing source tabs retain their layouts. If the source has no tabs, layout or legacy viewType selects the initial default view; when neither is supplied, the source container layout is used.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout` | `myActionsList \| myActionsKanban \| myApprovalsList \| myListSnoozed \| myListAssignedByMe \| myListFollowing \| myListCompleted \| list \| status \| team \| calendar \| label \| gantt \| table \| timeline \| matrix \| goalsList \| diagram` | No | Canonical project layout. For example: status for Status view, team for Assignee view, label for Label view, list for List view, and table for Table view. Host markers and application-only layouts are not supported. |
+| `viewType` | `string` | No | Legacy initial view selector, also supported with copyFrom. Prefer layout. Existing viewType-only requests retain their behavior. These values are not interchangeable: listView maps to label, while list maps to list. |
+| `copyFrom` | `string` | No | Source project ID. Existing source tabs keep their layouts. When the source has no tabs, layout selects the initial default view, then viewType, then the source container layout. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### delete
+
+`projects.delete`
+
+Deletes one project by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.projects.delete({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Retrieves one project by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.projects.get({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`projects.list`
+
+Returns projects accessible to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated field projection list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### projectCustomField.create
+
+`projects.projectCustomField.create`
+
+Adds or reuses a project custom field and attaches it to the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.projectCustomField.create({
+	projectId: '6675ce0624f0c978e83c4dfa',
+	field: { label: 'Capacity' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+| `field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### projectCustomField.delete
+
+`projects.projectCustomField.delete`
+
+Disables a custom field on a project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.projects.projectCustomField.delete({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420', fieldId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+| `fieldId` | `string` | Yes | fieldId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### projectCustomField.update
+
+`projects.projectCustomField.update`
+
+Updates a project custom field value or label.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.projectCustomField.update({
+	projectId: '6675ce0624f0c978e83c4dfa',
+	fieldId: '6675ce0624f0c978e83c4dfc',
+	field: { value: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+| `fieldId` | `string` | Yes | fieldId identifier. |
+| `field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### update
+
+`projects.update`
+
+Updates a project name by project ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projects.update({ projectId: '6675ce0624f0c978e83c4dfa', name: 'Roadmap' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+| `name` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### users.list
+
+`projects.users.list`
+
+Returns users visible on a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.projects.users.list({ projectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | projectId identifier. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Project Statuses
+
+### create
+
+`projectStatuses.create`
+
+Creates a project status.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.projectStatuses.create({ workspaceId: '6675ce0624f0c978e83c4dfa', name: 'Planning', color: '#3390dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`projectStatuses.get`
+
+Retrieves one project status by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.projectStatuses.get({ projectStatusId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectStatusId` | `string` | Yes | projectStatusId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Resource Assignments
+
+### create
+
+`resourceAssignments.create`
+
+Creates a resource assignment.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.resourceAssignments.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | — |
+| `resourceId` | `string` | No | — |
+| `projectId` | `string` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `allocationType` | `string` | No | — |
+| `assignmentType` | `string` | No | — |
+| `hoursPerDay` | `number` | No | — |
+| `fixedHours` | `number` | No | — |
+| `fixedDisplayType` | `string` | No | — |
+| `notes` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `resourceAssignment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resourceAssignment full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`resourceAssignments.delete`
+
+Deletes one resource assignment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.resourceAssignments.delete({ resourceAssignmentId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceAssignmentId` | `string` | Yes | resourceAssignmentId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`resourceAssignments.get`
+
+Retrieves one resource assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.resourceAssignments.get({ resourceAssignmentId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceAssignmentId` | `string` | Yes | resourceAssignmentId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `resourceAssignment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resourceAssignment full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`resourceAssignments.update`
+
+Updates one resource assignment.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.resourceAssignments.update({ resourceAssignmentId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceAssignmentId` | `string` | Yes | resourceAssignmentId identifier. |
+| `workspace` | `string` | No | — |
+| `resourceId` | `string` | No | — |
+| `projectId` | `string` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `allocationType` | `string` | No | — |
+| `assignmentType` | `string` | No | — |
+| `hoursPerDay` | `number` | No | — |
+| `fixedHours` | `number` | No | — |
+| `fixedDisplayType` | `string` | No | — |
+| `notes` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `resourceAssignment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resourceAssignment full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### create
+
+`teams.create`
+
+Creates a team (POST /teams).
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.teams.create({ name: 'Planning', workspace: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `workspace` | `string` | Yes | — |
+| `members` | `string[]` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### delete
+
+`teams.delete`
+
+Deletes a team. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.teams.delete({ teamId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Hive accepted the call; it answered with no body. |
+
+
+
+---
+
+### members.create
+
+`teams.members.create`
+
+Adds users to a team and returns the team.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.teams.members.create({
+	teamId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	members: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID. |
+| `members` | `string[]` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### members.delete
+
+`teams.members.delete`
+
+Removes users from a team and returns the team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.teams.members.delete({
+	teamId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	members: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID. |
+| `members` | `string[]` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### update
+
+`teams.update`
+
+Renames a team or replaces its members.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.teams.update({ teamId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID. |
+| `name` | `string` | No | — |
+| `members` | `string[]` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Returns a user who shares a workspace with the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.users.get({ userId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`users.list`
+
+Lists users who share a workspace with the authenticated user, cursor paginated. Sort by createdAt.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor from a previous response for forward pagination. |
+| `before` | `string` | No | Cursor from a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Sort expression: field asc\|desc. Supported fields depend on the endpoint. |
+| `email` | `string` | No | Return only the user with this main email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`users.update`
+
+Updates a user profile using a nested profile object. Users may update themselves. To update another user, the caller must be an organization admin and a full member of a shared, active workspace in that organization; the target may be a full or external member. Workspace-admin and field-specific permissions also apply. Accepted profile fields: firstName, lastName, email, photo, phone, managers, firstDayOfWork, lastDayOfWork, utilizationTarget, billRate, costRate, dateFormat, startOfWeek, language, githubUsername. Other profile fields, and any top-level body key other than profile, are rejected with 400. Manage custom user tags separately with PUT /workspaces/&#123;workspaceId&#125;/users/&#123;userId&#125;/user-tags/&#123;userTagId&#125;, using selectedOptions for one tag group at a time.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.users.update({
+	userId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	profile: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID. |
+| `profile` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```ts
+{
+  firstName?: string,
+  lastName?: string,
+  email?: string,
+  photo?: string,
+  phone?: string,
+  managers?: string[],
+  firstDayOfWork?: string,
+  lastDayOfWork?: string,
+  utilizationTarget?: number,
+  billRate?: number,
+  costRate?: number,
+  dateFormat?: string,
+  startOfWeek?: string,
+  language?: string,
+  githubUsername?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Creates a webhook endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.webhooks.create({ workspaceId: '6675ce0624f0c978e83c4dfa', trigger: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `trigger` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `projectIds` | `string[]` | No | — |
+| `formIds` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `filters` | `object` | No | — |
+| `operator` | `string` | No | — |
+| `url` | `string` | No | — |
+| `additionalHeaders` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="additionalHeaders full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Deletes a webhook owned by the authenticated user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.webhooks.delete({ webhookId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | webhookId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## Workflows
+
+### trigger
+
+`workflows.trigger`
+
+Triggers a workflow by ID and creates/runs its action from the workflow template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.workflows.trigger({ workspace: 'Quarterly planning', workflow: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | Yes | — |
+| `workflow` | `string` | Yes | — |
+| `payload` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Workspaces
+
+### actions.list
+
+`workspaces.actions.list`
+
+Returns cursor-paginated actions accessible to the authenticated user, as edges and pageInfo.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.actions.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When present, include totalCount. This route treats any non-empty query-string value, including false, as enabled. |
+| `sortBy` | `string` | No | Sort expression: field asc\|desc. Allowed fields: _id, rank, description, workspace, deleted, deadline, parent, projectId, archived, modifiedAt, createdAt, priorityLevelId, checkedDate. |
+| `projectId` | `string` | No | Optional project ID to restrict actions to one project. |
+| `startDate` | `string` | No | Optional lower deadline bound. Use date format 'yyyy-mm-dd'. |
+| `endDate` | `string` | No | Optional upper deadline bound. Use date format 'yyyy-mm-dd'. |
+| `filterStatus` | `string` | No | Filter by action status. |
+| `filterParent` | `string` | No | Filter by parent action ID. |
+| `filterArchived` | `boolean` | No | Filter by archived state. |
+| `filterMilestone` | `boolean` | No | Filter by milestone flag. |
+| `filterRoot` | `string` | No | Filter by root action ID. |
+| `filterRecurringId` | `string` | No | Filter by recurring action ID. |
+| `filterTeamAssignee` | `string` | No | Filter by team assignee ID. |
+| `filterPlaceholderAssignees` | `string` | No | Filter by placeholder assignee ID. |
+| `filterPriorityLevelId` | `string` | No | Filter by priority level ID. |
+| `filterFollowingUserIds` | `string` | No | Filter by following user ID. |
+| `customFieldFilters` | `Record<string, string>` | No | Filter by custom field value. Formula fields are not supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### actions.search
+
+`workspaces.actions.search`
+
+Searches workspace actions by title. This endpoint uses limit/skip and returns an array, not cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.actions.search({ workspaceId: '6675ce0624f0c978e83c4dfa', searchTerm: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `searchTerm` | `string` | Yes | Search text. Required. |
+| `projectId` | `string` | No | Optional project ID to restrict search. |
+| `startDate` | `string` | No | Optional lower date bound. Use date format 'yyyy-mm-dd'. |
+| `endDate` | `string` | No | Optional upper date bound. Use date format 'yyyy-mm-dd'. |
+| `limit` | `number` | No | Maximum results, clamped between 1 and 200. Defaults to 20. |
+| `skip` | `number` | No | Number of results to skip. Defaults to 0. |
+| `sortBy` | `modifiedAt \| urgency \| deadline \| priority` | No | Search sort type. Supported values: modifiedAt, urgency, deadline, priority. Defaults to modifiedAt. |
+| `filterLabel` | `string` | No | Filter by label. |
+| `filterAssignee` | `string` | No | Filter by assignee. |
+| `filterPlaceholderAssignee` | `string` | No | Filter by placeholder assignee. |
+| `filterTeam` | `string` | No | Filter by team. |
+| `filterStatus` | `string` | No | Filter by status. |
+| `filterArchived` | `boolean` | No | Include archived results when true. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### activityFeeds.create
+
+`workspaces.activityFeeds.create`
+
+Creates an activity feed item in a workspace. Body must include a valid type, bucket, and attachedItemType.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.activityFeeds.create({
+	workspaceId: '6675ce0624f0c978e83c4dfa',
+	type: 'work',
+	bucket: 'Quarterly planning',
+	attachedItemType: 'action',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `type` | `string` | Yes | — |
+| `bucket` | `string` | Yes | — |
+| `attachedItemType` | `action \| project` | Yes | — |
+| `attachedItemId` | `string` | No | — |
+| `body` | `string` | No | — |
+| `title` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### agileSprints.list
+
+`workspaces.agileSprints.list`
+
+Returns cursor-paginated agile sprints for a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.agileSprints.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When present, include totalCount. This route treats any non-empty query-string value, including false, as enabled. |
+| `filterSprintIds` | `string` | No | Filter by one or more sprint IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### customFields.create
+
+`workspaces.customFields.create`
+
+Creates a workspace custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.customFields.create({
+	workspaceId: '6675ce0624f0c978e83c4dfa',
+	label: 'Quarterly planning',
+	type: 'work',
+	itemType: 'Quarterly planning',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `label` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `itemType` | `string` | Yes | — |
+| `defaultValue` | `any` | No | — |
+| `dropdownValues` | `string[]` | No | — |
+| `allowMultiSelect` | `boolean` | No | — |
+| `onlyAdminEditable` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### customFields.get
+
+`workspaces.customFields.get`
+
+Retrieves one workspace custom field. Note: if workspace lookup fails, current server behavior may return no response; prefer valid workspace-scoped IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.customFields.get({ workspaceId: '6675ce0624f0c978e83c4dfa', customfieldId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `customfieldId` | `string` | Yes | customfieldId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### customFields.list
+
+`workspaces.customFields.list`
+
+Returns cursor-paginated workspace custom fields. Supports label filter and sortBy.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.customFields.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Sort expression. Supported fields: rank, createdAt, modifiedAt, label. |
+| `filterLabel` | `string` | No | Filter by exact custom field label. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### customTags.create
+
+`workspaces.customTags.create`
+
+Creates a custom tag and optional options.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.customTags.create({ workspaceId: '6675ce0624f0c978e83c4dfa', name: 'Planning', type: 'work' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `isMulti` | `boolean` | No | — |
+| `options` | `string[]` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### customTags.delete
+
+`workspaces.customTags.delete`
+
+Deletes one custom tag.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.workspaces.customTags.delete({ workspaceId: '6675ce0624f0c978e83c4dfa', customTagId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `customTagId` | `string` | Yes | customTagId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### customTags.get
+
+`workspaces.customTags.get`
+
+Retrieves one custom tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.customTags.get({ workspaceId: '6675ce0624f0c978e83c4dfa', customTagId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `customTagId` | `string` | Yes | customTagId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### customTags.list
+
+`workspaces.customTags.list`
+
+Lists workspace custom tags. Optional type query filters by tag type.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.customTags.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `type` | `string` | No | Optional custom tag type filter: user or project. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### customTags.update
+
+`workspaces.customTags.update`
+
+Updates a custom tag name, multi-select setting, or options.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.customTags.update({ workspaceId: '6675ce0624f0c978e83c4dfa', customTagId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `customTagId` | `string` | Yes | customTagId identifier. |
+| `name` | `string` | No | — |
+| `isMulti` | `boolean` | No | — |
+| `options` | `string[]` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### externalUsers.list
+
+`workspaces.externalUsers.list`
+
+Lists the external members of a workspace, cursor paginated. Sort by createdAt.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.externalUsers.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor from a previous response for forward pagination. |
+| `before` | `string` | No | Cursor from a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Sort expression: field asc\|desc. Supported fields depend on the endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### groups.list
+
+`workspaces.groups.list`
+
+Returns cursor-paginated groups for a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.groups.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Supported fields: createdAt, modifiedAt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### labels.create
+
+`workspaces.labels.create`
+
+Creates a workspace label.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.labels.create({ workspaceId: '6675ce0624f0c978e83c4dfa', name: 'Planning', color: '#3390dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | Hex color such as #3390dc. |
+| `parent` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### labels.delete
+
+`workspaces.labels.delete`
+
+Deletes one label by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.workspaces.labels.delete({ workspaceId: '6675ce0624f0c978e83c4dfa', labelId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `labelId` | `string` | Yes | labelId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### labels.get
+
+`workspaces.labels.get`
+
+Retrieves one label by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.labels.get({ workspaceId: '6675ce0624f0c978e83c4dfa', labelId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `labelId` | `string` | Yes | labelId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### labels.list
+
+`workspaces.labels.list`
+
+Returns cursor-paginated labels. totalCount is always included by the current implementation.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.labels.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `sortBy` | `string` | No | Supported fields: name, createdAt. Direction: asc or desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### labels.update
+
+`workspaces.labels.update`
+
+Updates one label by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.labels.update({ workspaceId: '6675ce0624f0c978e83c4dfa', labelId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `labelId` | `string` | Yes | labelId identifier. |
+| `name` | `string` | No | — |
+| `color` | `string` | No | — |
+| `parent` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`workspaces.list`
+
+Returns cursor-paginated workspaces accessible to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | Number of results to return from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results to return from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, includes totalCount in pageInfo where supported. |
+| `sortBy` | `string` | No | Sort expression in the form "field asc" or "field desc". Supported fields vary by endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### projects.list
+
+`workspaces.projects.list`
+
+Returns cursor-paginated projects accessible to the authenticated user. Archived projects are included by default; use filters[archived] to narrow.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.projects.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Sort expression: field asc\|desc. Common fields: createdAt, modifiedAt, rank. |
+| `filterArchived` | `boolean` | No | Filter by archived state. V2 includes archived projects by default unless filtered. |
+| `filterParentProject` | `string` | No | Filter by parent project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### projectsProjectTags.get
+
+`workspaces.projectsProjectTags.get`
+
+Retrieves one custom tag assignment for a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.projectsProjectTags.get({ workspaceId: '6675ce0624f0c978e83c4dfa', projectId: '328caaff-08d6-4461-bd52-bb2fbd556420', projectTagId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `projectId` | `string` | Yes | projectId identifier. |
+| `projectTagId` | `string` | Yes | projectTagId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### projectsProjectTags.list
+
+`workspaces.projectsProjectTags.list`
+
+Lists custom tag assignments for a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.projectsProjectTags.list({ workspaceId: '6675ce0624f0c978e83c4dfa', projectId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `projectId` | `string` | Yes | projectId identifier. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### projectsProjectTags.update
+
+`workspaces.projectsProjectTags.update`
+
+Updates selected options for a project custom tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.projectsProjectTags.update({ workspaceId: '6675ce0624f0c978e83c4dfa', projectId: '328caaff-08d6-4461-bd52-bb2fbd556420', projectTagId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `projectId` | `string` | Yes | projectId identifier. |
+| `projectTagId` | `string` | Yes | projectTagId identifier. |
+| `selectedOptions` | `string[]` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### projectStatuses.list
+
+`workspaces.projectStatuses.list`
+
+Returns cursor-paginated project statuses sorted by createdAt. totalCount is always included by the current implementation; sortBy is not supported.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.projectStatuses.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removedUsers.list
+
+`workspaces.removedUsers.list`
+
+Lists users removed from the workspace, newest removal first (removedAt).
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.removedUsers.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor from a previous response for forward pagination. |
+| `before` | `string` | No | Cursor from a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Sort expression: field asc\|desc. Supported fields depend on the endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resourceAssignments.list
+
+`workspaces.resourceAssignments.list`
+
+Returns cursor-paginated resource assignments sorted by createdAt. totalCount is always included by the current implementation; sortBy is not supported.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.resourceAssignments.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `filterResourceId` | `string` | No | Filter by resource ID. |
+| `filterStartDate` | `string` | No | Filter by exact start date. |
+| `filterEndDate` | `string` | No | Filter by exact end date. |
+| `filterNotes` | `string` | No | Case-insensitive notes search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### roleTags.create
+
+`workspaces.roleTags.create`
+
+Creates a role tag (POST /workspaces/&#123;workspaceId&#125;/role-tags).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.workspaces.roleTags.create({ workspaceId: '6675ce0624f0c978e83c4dfa', name: 'Planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### roleTags.delete
+
+`workspaces.roleTags.delete`
+
+Deletes a role tag (DELETE /workspaces/&#123;workspaceId&#125;/role-tags/&#123;roleTagId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.workspaces.roleTags.delete({ workspaceId: '6675ce0624f0c978e83c4dfa', roleTagId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `roleTagId` | `string` | Yes | roleTagId identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### roleTags.list
+
+`workspaces.roleTags.list`
+
+Lists workspace role tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.roleTags.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### roleTags.update
+
+`workspaces.roleTags.update`
+
+Updates a role tag (PUT /workspaces/&#123;workspaceId&#125;/role-tags/&#123;roleTagId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.workspaces.roleTags.update({ workspaceId: '6675ce0624f0c978e83c4dfa', roleTagId: '328caaff-08d6-4461-bd52-bb2fbd556420', name: 'Planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `roleTagId` | `string` | Yes | roleTagId identifier. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### tables.list
+
+`workspaces.tables.list`
+
+Lists the tables in the workspace that you can read. Each node has the table's id, name, slug, primaryFieldKey and its active fields: key, label and type, plus options and allowMultiple for select fields. Use a field key as the column name for the table's records.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.tables.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### tablesRecords.create
+
+`workspaces.tablesRecords.create`
+
+Creates one record from a flat row of field values and returns it as a row. Fields that are not in the body stay empty.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.tablesRecords.create({
+	workspaceId: '6675ce0624f0c978e83c4dfa',
+	tableId: '6675ce0624f0c978e83c4dfb',
+	values: { capacity: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `tableId` | `string` | Yes | Table ID, from List tables. |
+| `values` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### tablesRecords.delete
+
+`workspaces.tablesRecords.delete`
+
+Deletes one record. Hive keeps deleted records, so they can be restored in the app or with the restoreRecords GraphQL mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.workspaces.tablesRecords.delete({ workspaceId: '6675ce0624f0c978e83c4dfa', tableId: '328caaff-08d6-4461-bd52-bb2fbd556420', recordId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `tableId` | `string` | Yes | Table ID, from List tables. |
+| `recordId` | `string` | Yes | Record ID: the row's `_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Hive accepted the call; it answered with no body. |
+
+
+
+---
+
+### tablesRecords.get
+
+`workspaces.tablesRecords.get`
+
+Returns one record as a flat row, the same shape as a node from List table records.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.tablesRecords.get({ workspaceId: '6675ce0624f0c978e83c4dfa', tableId: '328caaff-08d6-4461-bd52-bb2fbd556420', recordId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `tableId` | `string` | Yes | Table ID, from List tables. |
+| `recordId` | `string` | Yes | Record ID: the row's `_id`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### tablesRecords.list
+
+`workspaces.tablesRecords.list`
+
+Lists the records of a table as flat rows for reporting tools such as Power BI, Excel and Tableau. Each node has `_id`, `_createdAt` and `_modifiedAt`, plus one property for each active field, keyed by field key. Every row has every field, with null for an empty cell. Select cells show option labels. A cell with more than one value (options, users, linked records) is one string, joined with ", ". To get the next page, send `pageInfo.endCursor` as `after`, or send `offset`.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.tablesRecords.list({ workspaceId: '6675ce0624f0c978e83c4dfa', tableId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `tableId` | `string` | Yes | Table ID, from List tables. |
+| `first` | `number` | No | Number of records in the page. Default 50. |
+| `offset` | `number` | No | Number of records to skip from the start. Do not combine with after. |
+| `after` | `string` | No | pageInfo.endCursor from the previous page. Do not combine with offset. |
+| `filter` | `string` | No | JSON array of conditions that all must match, for example `[{"key":"capacity","operator":"gt","value":{"number":3}}]`. Operators: equals, notEquals, contains, notContains, gt, gte, lt, lte, isEmpty, isNotEmpty, anyOf, notAnyOf. The value has one property for the field type, for example text, number, boolean, date, optionIds or userIds. |
+| `search` | `string` | No | Text to find in the record's cells. |
+| `sort` | `string` | No | JSON array of sort keys, for example `[{"key":"capacity","dir":"desc"}]`. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### tablesRecords.update
+
+`workspaces.tablesRecords.update`
+
+Sets the fields in the body and leaves the other fields as they are. Returns the updated record as a row.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.tablesRecords.update({
+	workspaceId: '6675ce0624f0c978e83c4dfa',
+	tableId: '6675ce0624f0c978e83c4dfb',
+	recordId: '6675ce0624f0c978e83c4dfc',
+	values: { capacity: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `tableId` | `string` | Yes | Table ID, from List tables. |
+| `recordId` | `string` | Yes | Record ID: the row's `_id`. |
+| `values` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### teams.list
+
+`workspaces.teams.list`
+
+Lists the workspace's teams, cursor paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.teams.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor from a previous response for forward pagination. |
+| `before` | `string` | No | Cursor from a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Sort expression: field asc\|desc. Supported fields depend on the endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### users.create
+
+`workspaces.users.create`
+
+Invites a user by email. External members cannot invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.workspaces.users.create({ workspaceId: '6675ce0624f0c978e83c4dfa', email: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `email` | `string` | Yes | — |
+| `fullName` | `string` | No | — |
+| `shouldSendInvite` | `boolean` | No | — |
+| `isExternal` | `boolean` | No | — |
+| `projectIds` | `string[]` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### users.delete
+
+`workspaces.users.delete`
+
+Removes a member from the workspace. Requires the workspace.edit permission.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hive.api.workspaces.users.delete({ workspaceId: '6675ce0624f0c978e83c4dfa', userId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### users.list
+
+`workspaces.users.list`
+
+Lists the members of a workspace, cursor paginated. Sort by createdAt.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.users.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor from a previous response for forward pagination. |
+| `before` | `string` | No | Cursor from a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Sort expression: field asc\|desc. Supported fields depend on the endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### userSettings.get
+
+`workspaces.userSettings.get`
+
+Returns a member's workspace settings: firstDayOfWork, lastDayOfWork, billRate, costRate and managers.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.userSettings.get({ workspaceId: '6675ce0624f0c978e83c4dfa', userId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `userId` | `string` | Yes | User ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### userSettings.update
+
+`workspaces.userSettings.update`
+
+Updates firstDayOfWork, lastDayOfWork, billRate, costRate or managers. Other fields are rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.userSettings.update({ workspaceId: '6675ce0624f0c978e83c4dfa', userId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace ID. |
+| `userId` | `string` | Yes | User ID. |
+| `firstDayOfWork` | `string` | No | — |
+| `lastDayOfWork` | `string` | No | — |
+| `billRate` | `number` | No | — |
+| `costRate` | `number` | No | — |
+| `managers` | `string[]` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### usersRoleTags.get
+
+`workspaces.usersRoleTags.get`
+
+Gets the role tag assigned to a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.usersRoleTags.get({ workspaceId: '6675ce0624f0c978e83c4dfa', userId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `userId` | `string` | Yes | userId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### usersRoleTags.update
+
+`workspaces.usersRoleTags.update`
+
+Assigns or changes a user role tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hive.api.workspaces.usersRoleTags.update({ workspaceId: '6675ce0624f0c978e83c4dfa', userId: '328caaff-08d6-4461-bd52-bb2fbd556420', roleTagId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `userId` | `string` | Yes | userId identifier. |
+| `roleTagId` | `string` | Yes | roleTagId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### usersUserTags.get
+
+`workspaces.usersUserTags.get`
+
+Retrieves one custom tag assignment for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.usersUserTags.get({ workspaceId: '6675ce0624f0c978e83c4dfa', userId: '328caaff-08d6-4461-bd52-bb2fbd556420', userTagId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `userId` | `string` | Yes | userId identifier. |
+| `userTagId` | `string` | Yes | userTagId identifier. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### usersUserTags.list
+
+`workspaces.usersUserTags.list`
+
+Returns user tag assignments. External workspace members are allowed by this API route when authenticated.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.usersUserTags.list({ workspaceId: '6675ce0624f0c978e83c4dfa', userId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `userId` | `string` | Yes | userId identifier. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### usersUserTags.update
+
+`workspaces.usersUserTags.update`
+
+Updates selected options for a user custom tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.workspaces.usersUserTags.update({
+	workspaceId: '6675ce0624f0c978e83c4dfa',
+	userId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	userTagId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	selectedOptions: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `userId` | `string` | Yes | userId identifier. |
+| `userTagId` | `string` | Yes | userTagId identifier. |
+| `selectedOptions` | `string[]` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### versionedFiles.list
+
+`workspaces.versionedFiles.list`
+
+Returns cursor-paginated proofing versioned files accessible to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.versionedFiles.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When present, include totalCount. This route treats any non-empty query-string value, including false, as enabled. |
+| `filterActionId` | `string` | No | Filter by one action ID. Arrays are rejected. |
+| `filterProjectIDs` | `string` | No | Filter by one or more project IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### workflows.list
+
+`workspaces.workflows.list`
+
+Returns cursor-paginated workflows for a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.workspaces.workflows.list({ workspaceId: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | workspaceId identifier. |
+| `first` | `number` | No | Number of results from the start of the list. Do not combine with last. |
+| `last` | `number` | No | Number of results from the end of the list. Do not combine with first. |
+| `after` | `string` | No | Cursor returned by a previous response for forward pagination. |
+| `before` | `string` | No | Cursor returned by a previous response for backward pagination. |
+| `total_count` | `boolean` | No | When true, include totalCount in pageInfo. |
+| `sortBy` | `string` | No | Supported fields: createdAt, modifiedAt, name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```ts
+{
+  cursor?: string | null,
+  node?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  startCursor?: string | null | null,
+  endCursor?: string | null | null,
+  hasPreviousPage?: boolean | null,
+  hasNextPage?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

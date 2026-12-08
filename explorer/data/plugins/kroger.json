@@ -1,0 +1,475 @@
+{
+  "id": "kroger",
+  "displayName": "Kroger",
+  "description": "Search Kroger products and stores, read a shopper profile, and add products to a connected Kroger cart.",
+  "npmPackageName": "@corsair-dev/kroger",
+  "authTypes": ["oauth_2", "api_key"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    },
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "kroger_client_id",
+        "kroger_client_scope"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "kroger.api.cart.add",
+      "shortPath": "cart.add",
+      "description": "Add products to the authenticated shopper’s cart.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ upc: string, quantity: number, modality?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.chains.exists",
+      "shortPath": "chains.exists",
+      "description": "Check if the specified Kroger chain exists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exists",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.chains.get",
+      "shortPath": "chains.get",
+      "description": "Read details for a Kroger chain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, divisionNumbers?: string[] | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.chains.list",
+      "shortPath": "chains.list",
+      "description": "List chains owned by The Kroger Co.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, divisionNumbers?: string[] | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { total?: number | null, start?: number | null, limit?: number | null } | null, warnings?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.departments.exists",
+      "shortPath": "departments.exists",
+      "description": "Check if the specified Kroger department exists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "departmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exists",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.departments.get",
+      "shortPath": "departments.get",
+      "description": "Read the details of a Kroger department.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "departmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ departmentId?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.departments.list",
+      "shortPath": "departments.list",
+      "description": "List departments across Kroger chains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ departmentId?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { total?: number | null, start?: number | null, limit?: number | null } | null, warnings?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.identity.getProfile",
+      "shortPath": "identity.getProfile",
+      "description": "Read the profile ID for the authenticated shopper.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: {} | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { total?: number | null, start?: number | null, limit?: number | null } | null, warnings?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.locations.exists",
+      "shortPath": "locations.exists",
+      "description": "Check if the specified Kroger location exists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "locationId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exists",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.locations.get",
+      "shortPath": "locations.get",
+      "description": "Read the details of a Kroger location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "locationId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ address?: { addressLine1?: string | null, addressLine2?: string | null, city?: string | null, county?: string | null, state?: string | null, zipCode?: string | null } | null, chain?: string | null, phone?: string | null, departments?: { departmentId?: string | null, name?: string | null, phone?: string | null, hours?: { Open24?: boolean | null, monday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, tuesday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, wednesday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, thursday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, friday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, saturday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, sunday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null } | null }[] | null, geolocation?: { latLng?: string | null, latitude?: number | null, longitude?: number | null } | null, hours?: { Open24?: boolean | null, gmtOffset?: string | null, timezone?: string | null, friday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, monday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, saturday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, sunday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, thursday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, tuesday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, wednesday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null } | null, locationId?: string | null, storeNumber?: string | null, divisionNumber?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { total?: number | null, start?: number | null, limit?: number | null } | null, warnings?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "Find Kroger locations using a ZIP code, coordinates, chain, or departments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zipCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "coordinates",
+            "optional": true,
+            "type": "[number, number]"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "radiusInMiles",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "chain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "departments",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ address?: { addressLine1?: string | null, addressLine2?: string | null, city?: string | null, county?: string | null, state?: string | null, zipCode?: string | null } | null, chain?: string | null, phone?: string | null, departments?: { departmentId?: string | null, name?: string | null, phone?: string | null, hours?: { Open24?: boolean | null, monday?: {} | null, tuesday?: {} | null, wednesday?: {} | null, thursday?: {} | null, friday?: {} | null, saturday?: {} | null, sunday?: {} | null } | null }[] | null, geolocation?: { latLng?: string | null, latitude?: number | null, longitude?: number | null } | null, hours?: { Open24?: boolean | null, gmtOffset?: string | null, timezone?: string | null, friday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, monday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, saturday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, sunday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, thursday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, tuesday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null, wednesday?: { open?: string | null, close?: string | null, open24?: boolean | null } | null } | null, locationId?: string | null, storeNumber?: string | null, divisionNumber?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { total?: number | null, start?: number | null, limit?: number | null } | null, warnings?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.products.get",
+      "shortPath": "products.get",
+      "description": "Read Kroger product details using its product ID or UPC.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locationId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ productId?: string | null, aisleLocations?: { bayNumber?: string | null, description?: string | null, number?: string | null, numberOfFacings?: string | null, sequenceNumber?: string | null, side?: string | null, shelfNumber?: string | null, shelfPositionInBay?: string | null }[] | null, brand?: string | null, categories?: string[] | null, countryOrigin?: string | null, description?: string | null, items?: { itemId?: string | null, inventory?: { stockLevel?: string | null } | null, favorite?: boolean | null, fulfillment?: { curbside?: boolean | null, delivery?: boolean | null } | null, price?: { regular?: number | null, promo?: number | null } | null, size?: string | null }[] | null, itemInformation?: { depth?: string | null, height?: string | null, width?: string | null } | null, temperature?: { indicator?: string | null, heatSensitive?: boolean | null } | null, images?: { type?: string | null, default?: boolean | null }[] | null, upc?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { total?: number | null, start?: number | null, limit?: number | null } | null, warnings?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kroger.api.products.list",
+      "shortPath": "products.list",
+      "description": "Search Kroger products and return prices and availability when a store is supplied.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "term",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "locationId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "brands",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fulfillment",
+            "optional": true,
+            "type": "(ais | csp | dth | sth)[]"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ productId?: string | null, aisleLocations?: { bayNumber?: string | null, description?: string | null, number?: string | null, numberOfFacings?: string | null, sequenceNumber?: string | null, side?: string | null, shelfNumber?: string | null, shelfPositionInBay?: string | null }[] | null, brand?: string | null, categories?: string[] | null, countryOrigin?: string | null, description?: string | null, items?: { itemId?: string | null, inventory?: { stockLevel?: string | null } | null, favorite?: boolean | null, fulfillment?: { curbside?: boolean | null, delivery?: boolean | null } | null, price?: { regular?: number | null, promo?: number | null } | null, size?: string | null }[] | null, itemInformation?: { depth?: string | null, height?: string | null, width?: string | null } | null, temperature?: { indicator?: string | null, heatSensitive?: boolean | null } | null, images?: { type?: string | null, default?: boolean | null }[] | null, upc?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { total?: number | null, start?: number | null, limit?: number | null } | null, warnings?: string[] | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
