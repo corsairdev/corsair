@@ -12,7 +12,11 @@ import {
 	matchHiBobWebhook,
 } from './webhooks';
 
-const ctx = { key: 'fixture-user:fixture-token', options: {} } as HiBobContext;
+const ctx = {
+	key: 'fixture-user:fixture-token',
+	options: {},
+	$getAccountId: async () => '',
+} as HiBobContext;
 const webhookSecret = 'fixture-webhook-key';
 
 afterEach(() => jest.restoreAllMocks());
