@@ -465,6 +465,9 @@ export function createAircallOperation<Id extends AircallOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			if (result === undefined) {
+				throw new Error(`Aircall ${id} answered without a valid JSON body`);
+			}
 			response = result === EMPTY ? { success: true } : result;
 		}
 

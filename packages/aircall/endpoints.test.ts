@@ -408,3 +408,53 @@ describe('errors', () => {
 		).rejects.toThrow(/not text/);
 	});
 });
+
+it('sends the call and availability query controls', async () => {
+	reply(200, {});
+	await endpointFor('calls.get')(ctx(), {
+		id: 812,
+		fetch_contact: true,
+		fetch_aiva_conv: true,
+	});
+	await endpointFor('users.listAvailability')(ctx(), { page: 2, per_page: 20 });
+	const call = new URL(calls[0]?.url ?? '');
+	const availability = new URL(calls[1]?.url ?? '');
+	expect(call.pathname).toBe('/v1/calls/812');
+	expect(call.searchParams.get('fetch_contact')).toBe('true');
+	expect(call.searchParams.get('fetch_aiva_conv')).toBe('true');
+	expect(availability.pathname).toBe('/v1/users/availabilities');
+	expect(availability.searchParams.get('page')).toBe('2');
+	expect(availability.searchParams.get('per_page')).toBe('20');
+});
+
+it('sends a user email as one encoded path segment', async () => {
+	reply(200, {});
+	await endpointFor('users.get')(ctx(), { id: 'agent@example.test' });
+	expect(new URL(calls[0]?.url ?? '').pathname).toBe(
+		'/v2/users/agent%40example.test',
+	);
+});
+
+it('uses explicit null to clear number priority', async () => {
+	reply(200, {});
+	await endpointFor('numbers.update')(ctx(), { id: 812, priority: null });
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({ priority: null });
+});
+
+it('requires the conversation assignee before sending', async () => {
+	await expect(
+		endpointFor('conversations.assign')(ctx(), { id: 42 }),
+	).rejects.toThrow('assigned_to');
+	expect(calls).toHaveLength(0);
+});
+
+it('rejects invalid JSON and a malformed call collection', async () => {
+	reply(200, new TextEncoder().encode('{truncated'));
+	await expect(endpointFor('calls.list')(ctx(), {})).rejects.toThrow(
+		'valid JSON body',
+	);
+	reply(200, { calls: 'invalid' });
+	await expect(endpointFor('calls.list')(ctx(), {})).rejects.toThrow(
+		'documented schema',
+	);
+});

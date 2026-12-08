@@ -126,6 +126,10 @@ export type AircallOperationInputs = {
 	};
 	'calls.get': {
 		id: number;
+		fetch_contact?: boolean;
+		fetch_short_urls?: boolean;
+		fetch_call_timeline?: boolean;
+		fetch_aiva_conv?: boolean;
 	};
 	'calls.getActionItems': {
 		call_id: number;
@@ -261,8 +265,8 @@ export type AircallOperationInputs = {
 		information?: string;
 		/** Array of phone_numbers objects. Mandatory field. For each phone_number, label and value must be set. Limit of 20 phone numbers, beyond, a 400 error will be returned */
 		phone_numbers: Array<{
-			label?: string;
-			value?: string;
+			label: string;
+			value: string;
 		}>;
 		/** Array of email address objects. For each email, label and value must be set. Limit of 20 emails, beyond, a 400 error will be returned */
 		emails?: Array<{
@@ -320,7 +324,7 @@ export type AircallOperationInputs = {
 	'conversations.assign': {
 		id: number;
 		/** Unique identifier of the User to assign the Conversation to. Required. Must be a positive whole number and a User of your Company. */
-		assigned_to?: number;
+		assigned_to: number;
 		/** Unique identifier of the User who makes the assignment. Optional. Must be a positive whole number and a User of your Company. Without it, the system assigns. */
 		assigned_by?: number;
 	};
@@ -485,7 +489,7 @@ export type AircallOperationInputs = {
 		/** Set to true if you want to enable call recording on the specified Number. It will enable both inbound AND outbound at the same time. More information on our Knowledge Base . */
 		live_recording_activated?: boolean;
 		/** Can be null , 0 (no priority) or 1 (top priority). Default value is null */
-		priority?: number;
+		priority?: number | null;
 		/** See Update a Number's Music & Messages section. */
 		messages?: Record<string, AircallJsonValue>;
 	};
@@ -593,7 +597,7 @@ export type AircallOperationInputs = {
 		id: number;
 	};
 	'users.get': {
-		id: number;
+		id: number | string;
 	};
 	'users.getAvailability': {
 		id: number;
@@ -615,6 +619,8 @@ export type AircallOperationInputs = {
 		to?: string;
 		/** Reorder entries by created_at . Can be asc or desc . Default value is asc */
 		order?: string;
+		page?: number;
+		per_page?: number;
 	};
 	'users.listNumbers': {
 		id: number;
@@ -925,7 +931,119 @@ export type AircallOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'calls.list': AircallJsonValue;
+	'calls.list': {
+		meta?: {
+			count?: number | null;
+			total?: number | null;
+			current_page?: number | null;
+			per_page?: number | null;
+			next_page_link?: string | null;
+			previous_page_link?: string | null;
+		} | null;
+		calls?: Array<{
+			id?: number | null;
+			sid?: string | null;
+			direct_link?: string | null;
+			direction?: string | null;
+			status?: string | null;
+			missed_call_reason?: AircallJsonValue | null;
+			started_at?: number | null;
+			answered_at?: number | null;
+			ended_at?: number | null;
+			duration?: number | null;
+			voicemail?: AircallJsonValue | null;
+			recording?: AircallJsonValue | null;
+			asset?: AircallJsonValue | null;
+			raw_digits?: string | null;
+			user?: {
+				id?: number | null;
+				direct_link?: string | null;
+				name?: string | null;
+				email?: string | null;
+				available?: boolean | null;
+				availability_status?: string | null;
+				created_at?: string | null;
+				time_zone?: string | null;
+				language?: string | null;
+			} | null;
+			contact?: AircallJsonValue | null;
+			archived?: boolean | null;
+			assigned_to?: AircallJsonValue | null;
+			transferred_by?: AircallJsonValue | null;
+			transferred_to?: AircallJsonValue | null;
+			cost?: string | null;
+			number?: {
+				id?: number | null;
+				direct_link?: string | null;
+				name?: string | null;
+				digits?: string | null;
+				created_at?: string | null;
+				country?: string | null;
+				time_zone?: string | null;
+				open?: boolean | null;
+				availability_status?: string | null;
+				is_ivr?: boolean | null;
+				live_recording_activated?: boolean | null;
+				priority?: AircallJsonValue | null;
+				messages?: Record<string, AircallJsonValue> | null;
+			} | null;
+			comments?: Array<{
+				id?: number | null;
+				content?: string | null;
+				posted_at?: number | null;
+				posted_by?: {
+					id?: number | null;
+					direct_link?: string | null;
+					name?: string | null;
+					email?: string | null;
+					available?: boolean | null;
+					availability_status?: string | null;
+					created_at?: string | null;
+				} | null;
+			}> | null;
+			tags?: Array<{
+				id?: number | null;
+				name?: string | null;
+				created_at?: number | null;
+				tagged_by?: {
+					id?: number | null;
+					direct_link?: string | null;
+					name?: string | null;
+					email?: string | null;
+					available?: boolean | null;
+					availability_status?: string | null;
+					created_at?: string | null;
+				} | null;
+			}> | null;
+			participants?: Array<{
+				name?: string | null;
+				id?: number | null;
+				type?: string | null;
+			}> | null;
+			teams?: Array<AircallJsonValue> | null;
+			ivr_options_selected?: Array<{
+				id?: string | null;
+				title?: string | null;
+				key?: string | null;
+				branch?: string | null;
+				created_at?: string | null;
+				transition_started_at?: string | null;
+				transition_ended_at?: string | null;
+			}> | null;
+			ai_voice_agents?: Array<{
+				agent_id?: string | null;
+				agent_name?: string | null;
+				end_reason?: string | null;
+				started_at?: number | null;
+				ended_at?: number | null;
+				escalation_reason?: string | null;
+				escalation_target?: {
+					type?: string | null;
+					destination?: string | null;
+				} | null;
+			}> | null;
+		}> | null;
+	};
 	'calls.pauseRecording': {
 		/** Aircall accepted the call; it answered with no body. */
 		success: true;
@@ -934,7 +1052,119 @@ export type AircallOperationOutputs = {
 		/** Aircall accepted the call; it answered with no body. */
 		success: true;
 	};
-	'calls.search': AircallJsonValue;
+	'calls.search': {
+		meta?: {
+			count?: number | null;
+			total?: number | null;
+			current_page?: number | null;
+			per_page?: number | null;
+			next_page_link?: string | null;
+			previous_page_link?: string | null;
+		} | null;
+		calls?: Array<{
+			id?: number | null;
+			sid?: string | null;
+			direct_link?: string | null;
+			direction?: string | null;
+			status?: string | null;
+			missed_call_reason?: AircallJsonValue | null;
+			started_at?: number | null;
+			answered_at?: number | null;
+			ended_at?: number | null;
+			duration?: number | null;
+			voicemail?: AircallJsonValue | null;
+			recording?: AircallJsonValue | null;
+			asset?: AircallJsonValue | null;
+			raw_digits?: string | null;
+			user?: {
+				id?: number | null;
+				direct_link?: string | null;
+				name?: string | null;
+				email?: string | null;
+				available?: boolean | null;
+				availability_status?: string | null;
+				created_at?: string | null;
+				time_zone?: string | null;
+				language?: string | null;
+			} | null;
+			contact?: AircallJsonValue | null;
+			archived?: boolean | null;
+			assigned_to?: AircallJsonValue | null;
+			transferred_by?: AircallJsonValue | null;
+			transferred_to?: AircallJsonValue | null;
+			cost?: string | null;
+			number?: {
+				id?: number | null;
+				direct_link?: string | null;
+				name?: string | null;
+				digits?: string | null;
+				created_at?: string | null;
+				country?: string | null;
+				time_zone?: string | null;
+				open?: boolean | null;
+				availability_status?: string | null;
+				is_ivr?: boolean | null;
+				live_recording_activated?: boolean | null;
+				priority?: AircallJsonValue | null;
+				messages?: Record<string, AircallJsonValue> | null;
+			} | null;
+			comments?: Array<{
+				id?: number | null;
+				content?: string | null;
+				posted_at?: number | null;
+				posted_by?: {
+					id?: number | null;
+					direct_link?: string | null;
+					name?: string | null;
+					email?: string | null;
+					available?: boolean | null;
+					availability_status?: string | null;
+					created_at?: string | null;
+				} | null;
+			}> | null;
+			tags?: Array<{
+				id?: number | null;
+				name?: string | null;
+				created_at?: number | null;
+				tagged_by?: {
+					id?: number | null;
+					direct_link?: string | null;
+					name?: string | null;
+					email?: string | null;
+					available?: boolean | null;
+					availability_status?: string | null;
+					created_at?: string | null;
+				} | null;
+			}> | null;
+			participants?: Array<{
+				name?: string | null;
+				id?: number | null;
+				type?: string | null;
+			}> | null;
+			teams?: Array<AircallJsonValue> | null;
+			ivr_options_selected?: Array<{
+				id?: string | null;
+				title?: string | null;
+				key?: string | null;
+				branch?: string | null;
+				created_at?: string | null;
+				transition_started_at?: string | null;
+				transition_ended_at?: string | null;
+			}> | null;
+			ai_voice_agents?: Array<{
+				agent_id?: string | null;
+				agent_name?: string | null;
+				end_reason?: string | null;
+				started_at?: number | null;
+				ended_at?: number | null;
+				escalation_reason?: string | null;
+				escalation_target?: {
+					type?: string | null;
+					destination?: string | null;
+				} | null;
+			}> | null;
+		}> | null;
+	};
 	'calls.sendInsightCards': AircallJsonValue;
 	'calls.tag': AircallJsonValue;
 	'calls.transfer': {
@@ -1589,7 +1819,20 @@ export type AircallOperationOutputs = {
 			extension?: string | null;
 		}> | null;
 	};
-	'users.listAvailability': AircallJsonValue;
+	'users.listAvailability': {
+		meta?: {
+			count?: number | null;
+			total?: number | null;
+			current_page?: number | null;
+			per_page?: number | null;
+			next_page_link?: string | null;
+			previous_page_link?: string | null;
+		} | null;
+		users?: Array<{
+			id?: number | null;
+			availability?: string | null;
+		}> | null;
+	};
 	'users.listNumbers': {
 		numbers?: Array<{
 			id?: number | null;

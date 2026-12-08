@@ -113,6 +113,22 @@
           "id": {
             "type": "integer",
             "x-corsair-in": "path"
+          },
+          "fetch_contact": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "fetch_short_urls": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "fetch_call_timeline": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "fetch_aiva_conv": {
+            "type": "boolean",
+            "x-corsair-in": "query"
           }
         },
         "required": ["id"]
@@ -1092,7 +1108,354 @@
           }
         }
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "current_page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "next_page_link": {
+                "type": "string",
+                "nullable": true
+              },
+              "previous_page_link": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "calls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "sid": {
+                  "type": "string"
+                },
+                "direct_link": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "missed_call_reason": {
+                  "nullable": true
+                },
+                "started_at": {
+                  "type": "integer"
+                },
+                "answered_at": {
+                  "type": "integer"
+                },
+                "ended_at": {
+                  "type": "integer"
+                },
+                "duration": {
+                  "type": "integer"
+                },
+                "voicemail": {
+                  "nullable": true
+                },
+                "recording": {
+                  "nullable": true
+                },
+                "asset": {
+                  "nullable": true
+                },
+                "raw_digits": {
+                  "type": "string"
+                },
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "direct_link": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "availability_status": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "time_zone": {
+                      "type": "string"
+                    },
+                    "language": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "contact": {
+                  "nullable": true
+                },
+                "archived": {
+                  "type": "boolean"
+                },
+                "assigned_to": {
+                  "nullable": true
+                },
+                "transferred_by": {
+                  "nullable": true
+                },
+                "transferred_to": {
+                  "nullable": true
+                },
+                "cost": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "direct_link": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "digits": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "country": {
+                      "type": "string"
+                    },
+                    "time_zone": {
+                      "type": "string"
+                    },
+                    "open": {
+                      "type": "boolean"
+                    },
+                    "availability_status": {
+                      "type": "string"
+                    },
+                    "is_ivr": {
+                      "type": "boolean"
+                    },
+                    "live_recording_activated": {
+                      "type": "boolean"
+                    },
+                    "priority": {
+                      "nullable": true
+                    },
+                    "messages": {
+                      "type": "object",
+                      "properties": {}
+                    }
+                  }
+                },
+                "comments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "content": {
+                        "type": "string"
+                      },
+                      "posted_at": {
+                        "type": "integer"
+                      },
+                      "posted_by": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "direct_link": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "available": {
+                            "type": "boolean"
+                          },
+                          "availability_status": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "created_at": {
+                        "type": "integer"
+                      },
+                      "tagged_by": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "direct_link": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "available": {
+                            "type": "boolean"
+                          },
+                          "availability_status": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "participants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "integer"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "type": "array",
+                  "items": {}
+                },
+                "ivr_options_selected": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "key": {
+                        "type": "string"
+                      },
+                      "branch": {
+                        "type": "string"
+                      },
+                      "created_at": {
+                        "type": "string"
+                      },
+                      "transition_started_at": {
+                        "type": "string"
+                      },
+                      "transition_ended_at": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "ai_voice_agents": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "agent_id": {
+                        "type": "string"
+                      },
+                      "agent_name": {
+                        "type": "string"
+                      },
+                      "end_reason": {
+                        "type": "string"
+                      },
+                      "started_at": {
+                        "type": "integer"
+                      },
+                      "ended_at": {
+                        "type": "integer"
+                      },
+                      "escalation_reason": {
+                        "type": "string"
+                      },
+                      "escalation_target": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "destination": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "calls.pauseRecording",
@@ -1212,7 +1575,354 @@
           }
         }
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "current_page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "next_page_link": {
+                "type": "string",
+                "nullable": true
+              },
+              "previous_page_link": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "calls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "sid": {
+                  "type": "string"
+                },
+                "direct_link": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "missed_call_reason": {
+                  "nullable": true
+                },
+                "started_at": {
+                  "type": "integer"
+                },
+                "answered_at": {
+                  "type": "integer"
+                },
+                "ended_at": {
+                  "type": "integer"
+                },
+                "duration": {
+                  "type": "integer"
+                },
+                "voicemail": {
+                  "nullable": true
+                },
+                "recording": {
+                  "nullable": true
+                },
+                "asset": {
+                  "nullable": true
+                },
+                "raw_digits": {
+                  "type": "string"
+                },
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "direct_link": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "availability_status": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "time_zone": {
+                      "type": "string"
+                    },
+                    "language": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "contact": {
+                  "nullable": true
+                },
+                "archived": {
+                  "type": "boolean"
+                },
+                "assigned_to": {
+                  "nullable": true
+                },
+                "transferred_by": {
+                  "nullable": true
+                },
+                "transferred_to": {
+                  "nullable": true
+                },
+                "cost": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "direct_link": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "digits": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "country": {
+                      "type": "string"
+                    },
+                    "time_zone": {
+                      "type": "string"
+                    },
+                    "open": {
+                      "type": "boolean"
+                    },
+                    "availability_status": {
+                      "type": "string"
+                    },
+                    "is_ivr": {
+                      "type": "boolean"
+                    },
+                    "live_recording_activated": {
+                      "type": "boolean"
+                    },
+                    "priority": {
+                      "nullable": true
+                    },
+                    "messages": {
+                      "type": "object",
+                      "properties": {}
+                    }
+                  }
+                },
+                "comments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "content": {
+                        "type": "string"
+                      },
+                      "posted_at": {
+                        "type": "integer"
+                      },
+                      "posted_by": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "direct_link": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "available": {
+                            "type": "boolean"
+                          },
+                          "availability_status": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "created_at": {
+                        "type": "integer"
+                      },
+                      "tagged_by": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "direct_link": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "available": {
+                            "type": "boolean"
+                          },
+                          "availability_status": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "participants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "integer"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "teams": {
+                  "type": "array",
+                  "items": {}
+                },
+                "ivr_options_selected": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "key": {
+                        "type": "string"
+                      },
+                      "branch": {
+                        "type": "string"
+                      },
+                      "created_at": {
+                        "type": "string"
+                      },
+                      "transition_started_at": {
+                        "type": "string"
+                      },
+                      "transition_ended_at": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "ai_voice_agents": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "agent_id": {
+                        "type": "string"
+                      },
+                      "agent_name": {
+                        "type": "string"
+                      },
+                      "end_reason": {
+                        "type": "string"
+                      },
+                      "started_at": {
+                        "type": "integer"
+                      },
+                      "ended_at": {
+                        "type": "integer"
+                      },
+                      "escalation_reason": {
+                        "type": "string"
+                      },
+                      "escalation_target": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "destination": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "calls.sendInsightCards",
@@ -1518,7 +2228,8 @@
                 "value": {
                   "type": "string"
                 }
-              }
+              },
+              "required": ["label", "value"]
             },
             "description": "Array of phone_numbers objects. Mandatory field. For each phone_number, label and value must be set. Limit of 20 phone numbers, beyond, a 400 error will be returned"
           },
@@ -2113,7 +2824,7 @@
           }
         },
         "additionalProperties": false,
-        "required": ["id"]
+        "required": ["id", "assigned_to"]
       },
       "output": {
         "type": "object",
@@ -3495,7 +4206,8 @@
           },
           "priority": {
             "type": "integer",
-            "description": "Can be null , 0 (no priority) or 1 (top priority). Default value is null"
+            "description": "Can be null , 0 (no priority) or 1 (top priority). Default value is null",
+            "nullable": true
           },
           "messages": {
             "type": "object",
@@ -4521,7 +5233,14 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
             "x-corsair-in": "path"
           }
         },
@@ -4741,10 +5460,64 @@
             "type": "string",
             "description": "Reorder entries by created_at . Can be asc or desc . Default value is asc",
             "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "x-corsair-in": "query"
           }
         }
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "current_page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "next_page_link": {
+                "type": "string",
+                "nullable": true
+              },
+              "previous_page_link": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "availability": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "users.listNumbers",
