@@ -17,10 +17,8 @@ export const zohocliqEndpointsNested = {
 		upload: op('attachments.upload'),
 	},
 	autoResponses: {
-		getAutoResponsesSettings: op('autoResponses.getAutoResponsesSettings'),
-		updateAutoResponsesSettings: op(
-			'autoResponses.updateAutoResponsesSettings',
-		),
+		getSettings: op('autoResponses.getSettings'),
+		updateSettings: op('autoResponses.updateSettings'),
 	},
 	bots: {
 		createHandlerFor: op('bots.createHandlerFor'),
@@ -67,10 +65,10 @@ export const zohocliqEndpointsNested = {
 		create: op('chats.create'),
 		fork: op('chats.fork'),
 		get: op('chats.get'),
-		getMembers: op('chats.getMembers'),
 		leave: op('chats.leave'),
 		list: op('chats.list'),
 		listBySearch: op('chats.listBySearch'),
+		listMembers: op('chats.listMembers'),
 		mute: op('chats.mute'),
 		removeMembersFrom: op('chats.removeMembersFrom'),
 		sendTypingActivity: op('chats.sendTypingActivity'),
@@ -158,9 +156,9 @@ export const zohocliqEndpointsNested = {
 		updateHandler: op('functions.updateHandler'),
 	},
 	keyboardShortcuts: {
-		deleteKeyboardShortcuts: op('keyboardShortcuts.deleteKeyboardShortcuts'),
-		fetchKeyboardShortcuts: op('keyboardShortcuts.fetchKeyboardShortcuts'),
-		updateKeyboardShortcuts: op('keyboardShortcuts.updateKeyboardShortcuts'),
+		delete: op('keyboardShortcuts.delete'),
+		list: op('keyboardShortcuts.list'),
+		update: op('keyboardShortcuts.update'),
 	},
 	mentions: {
 		list: op('mentions.list'),
@@ -169,13 +167,11 @@ export const zohocliqEndpointsNested = {
 		createNewMessageAction: op('messageActions.createNewMessageAction'),
 		deleteSpecificMessageActi: op('messageActions.deleteSpecificMessageActi'),
 		getDetailsSpecificMess: op('messageActions.getDetailsSpecificMess'),
-		getMessageActionHandler: op('messageActions.getMessageActionHandler'),
-		listMessageActionHandlerExecutions: op(
-			'messageActions.listMessageActionHandlerExecutions',
-		),
-		listMessageActions: op('messageActions.listMessageActions'),
+		getHandler: op('messageActions.getHandler'),
+		list: op('messageActions.list'),
+		listHandlerExecutions: op('messageActions.listHandlerExecutions'),
 		updateExistingMessageAct: op('messageActions.updateExistingMessageAct'),
-		updateMessageActionHandler: op('messageActions.updateMessageActionHandler'),
+		updateHandler: op('messageActions.updateHandler'),
 	},
 	messages: {
 		deleteMany: op('messages.deleteMany'),
@@ -188,8 +184,8 @@ export const zohocliqEndpointsNested = {
 		sendToNamedChannel: op('messages.sendToNamedChannel'),
 	},
 	mobileSettings: {
-		getMobileSettings: op('mobileSettings.getMobileSettings'),
-		updateMobileSettings: op('mobileSettings.updateMobileSettings'),
+		list: op('mobileSettings.list'),
+		update: op('mobileSettings.update'),
 	},
 	pins: {
 		addPinnedMessage: op('pins.addPinnedMessage'),
@@ -211,16 +207,14 @@ export const zohocliqEndpointsNested = {
 		bulkRescheduleScheduledMessages: op(
 			'scheduledMessages.bulkRescheduleScheduledMessages',
 		),
-		deleteScheduledMessage: op('scheduledMessages.deleteScheduledMessage'),
+		delete: op('scheduledMessages.delete'),
 		deleteScheduledMessagesInChat: op(
 			'scheduledMessages.deleteScheduledMessagesInChat',
 		),
-		editScheduledMessage: op('scheduledMessages.editScheduledMessage'),
-		listScheduledMessages: op('scheduledMessages.listScheduledMessages'),
-		listScheduledMessagesInChat: op(
-			'scheduledMessages.listScheduledMessagesInChat',
-		),
-		sendScheduledMessagesNow: op('scheduledMessages.sendScheduledMessagesNow'),
+		list: op('scheduledMessages.list'),
+		listInChat: op('scheduledMessages.listInChat'),
+		sendNow: op('scheduledMessages.sendNow'),
+		update: op('scheduledMessages.update'),
 	},
 	schedulers: {
 		create: op('schedulers.create'),
@@ -250,16 +244,12 @@ export const zohocliqEndpointsNested = {
 		getDetails: op('threads.getDetails'),
 		getFollowers: op('threads.getFollowers'),
 		getMainMessage: op('threads.getMainMessage'),
-		getMembers: op('threads.getMembers'),
 		getNonFollowers: op('threads.getNonFollowers'),
 		joinFollow: op('threads.joinFollow'),
-		leave: op('threads.leave'),
 		leaveUnfollow: op('threads.leaveUnfollow'),
 		list: op('threads.list'),
-		mute: op('threads.mute'),
 		removeFollowersFrom: op('threads.removeFollowersFrom'),
 		sendMessageToExisting: op('threads.sendMessageToExisting'),
-		unmute: op('threads.unmute'),
 		updateState: op('threads.updateState'),
 	},
 } as const;
@@ -270,11 +260,9 @@ export const zohocliqEndpointSchemas = {
 	'attachments.get': zohocliqSchemaEntry('attachments.get'),
 	'attachments.list': zohocliqSchemaEntry('attachments.list'),
 	'attachments.upload': zohocliqSchemaEntry('attachments.upload'),
-	'autoResponses.getAutoResponsesSettings': zohocliqSchemaEntry(
-		'autoResponses.getAutoResponsesSettings',
-	),
-	'autoResponses.updateAutoResponsesSettings': zohocliqSchemaEntry(
-		'autoResponses.updateAutoResponsesSettings',
+	'autoResponses.getSettings': zohocliqSchemaEntry('autoResponses.getSettings'),
+	'autoResponses.updateSettings': zohocliqSchemaEntry(
+		'autoResponses.updateSettings',
 	),
 	'bots.createHandlerFor': zohocliqSchemaEntry('bots.createHandlerFor'),
 	'bots.createNew': zohocliqSchemaEntry('bots.createNew'),
@@ -338,10 +326,10 @@ export const zohocliqEndpointSchemas = {
 	'chats.create': zohocliqSchemaEntry('chats.create'),
 	'chats.fork': zohocliqSchemaEntry('chats.fork'),
 	'chats.get': zohocliqSchemaEntry('chats.get'),
-	'chats.getMembers': zohocliqSchemaEntry('chats.getMembers'),
 	'chats.leave': zohocliqSchemaEntry('chats.leave'),
 	'chats.list': zohocliqSchemaEntry('chats.list'),
 	'chats.listBySearch': zohocliqSchemaEntry('chats.listBySearch'),
+	'chats.listMembers': zohocliqSchemaEntry('chats.listMembers'),
 	'chats.mute': zohocliqSchemaEntry('chats.mute'),
 	'chats.removeMembersFrom': zohocliqSchemaEntry('chats.removeMembersFrom'),
 	'chats.sendTypingActivity': zohocliqSchemaEntry('chats.sendTypingActivity'),
@@ -451,15 +439,9 @@ export const zohocliqEndpointSchemas = {
 	),
 	'functions.updateExisting': zohocliqSchemaEntry('functions.updateExisting'),
 	'functions.updateHandler': zohocliqSchemaEntry('functions.updateHandler'),
-	'keyboardShortcuts.deleteKeyboardShortcuts': zohocliqSchemaEntry(
-		'keyboardShortcuts.deleteKeyboardShortcuts',
-	),
-	'keyboardShortcuts.fetchKeyboardShortcuts': zohocliqSchemaEntry(
-		'keyboardShortcuts.fetchKeyboardShortcuts',
-	),
-	'keyboardShortcuts.updateKeyboardShortcuts': zohocliqSchemaEntry(
-		'keyboardShortcuts.updateKeyboardShortcuts',
-	),
+	'keyboardShortcuts.delete': zohocliqSchemaEntry('keyboardShortcuts.delete'),
+	'keyboardShortcuts.list': zohocliqSchemaEntry('keyboardShortcuts.list'),
+	'keyboardShortcuts.update': zohocliqSchemaEntry('keyboardShortcuts.update'),
 	'mentions.list': zohocliqSchemaEntry('mentions.list'),
 	'messageActions.createNewMessageAction': zohocliqSchemaEntry(
 		'messageActions.createNewMessageAction',
@@ -470,20 +452,16 @@ export const zohocliqEndpointSchemas = {
 	'messageActions.getDetailsSpecificMess': zohocliqSchemaEntry(
 		'messageActions.getDetailsSpecificMess',
 	),
-	'messageActions.getMessageActionHandler': zohocliqSchemaEntry(
-		'messageActions.getMessageActionHandler',
-	),
-	'messageActions.listMessageActionHandlerExecutions': zohocliqSchemaEntry(
-		'messageActions.listMessageActionHandlerExecutions',
-	),
-	'messageActions.listMessageActions': zohocliqSchemaEntry(
-		'messageActions.listMessageActions',
+	'messageActions.getHandler': zohocliqSchemaEntry('messageActions.getHandler'),
+	'messageActions.list': zohocliqSchemaEntry('messageActions.list'),
+	'messageActions.listHandlerExecutions': zohocliqSchemaEntry(
+		'messageActions.listHandlerExecutions',
 	),
 	'messageActions.updateExistingMessageAct': zohocliqSchemaEntry(
 		'messageActions.updateExistingMessageAct',
 	),
-	'messageActions.updateMessageActionHandler': zohocliqSchemaEntry(
-		'messageActions.updateMessageActionHandler',
+	'messageActions.updateHandler': zohocliqSchemaEntry(
+		'messageActions.updateHandler',
 	),
 	'messages.deleteMany': zohocliqSchemaEntry('messages.deleteMany'),
 	'messages.edit': zohocliqSchemaEntry('messages.edit'),
@@ -495,12 +473,8 @@ export const zohocliqEndpointSchemas = {
 	'messages.sendToNamedChannel': zohocliqSchemaEntry(
 		'messages.sendToNamedChannel',
 	),
-	'mobileSettings.getMobileSettings': zohocliqSchemaEntry(
-		'mobileSettings.getMobileSettings',
-	),
-	'mobileSettings.updateMobileSettings': zohocliqSchemaEntry(
-		'mobileSettings.updateMobileSettings',
-	),
+	'mobileSettings.list': zohocliqSchemaEntry('mobileSettings.list'),
+	'mobileSettings.update': zohocliqSchemaEntry('mobileSettings.update'),
 	'pins.addPinnedMessage': zohocliqSchemaEntry('pins.addPinnedMessage'),
 	'pins.deletePinnedMessages': zohocliqSchemaEntry('pins.deletePinnedMessages'),
 	'pins.getPinnedMessages': zohocliqSchemaEntry('pins.getPinnedMessages'),
@@ -518,24 +492,16 @@ export const zohocliqEndpointSchemas = {
 	'scheduledMessages.bulkRescheduleScheduledMessages': zohocliqSchemaEntry(
 		'scheduledMessages.bulkRescheduleScheduledMessages',
 	),
-	'scheduledMessages.deleteScheduledMessage': zohocliqSchemaEntry(
-		'scheduledMessages.deleteScheduledMessage',
-	),
+	'scheduledMessages.delete': zohocliqSchemaEntry('scheduledMessages.delete'),
 	'scheduledMessages.deleteScheduledMessagesInChat': zohocliqSchemaEntry(
 		'scheduledMessages.deleteScheduledMessagesInChat',
 	),
-	'scheduledMessages.editScheduledMessage': zohocliqSchemaEntry(
-		'scheduledMessages.editScheduledMessage',
+	'scheduledMessages.list': zohocliqSchemaEntry('scheduledMessages.list'),
+	'scheduledMessages.listInChat': zohocliqSchemaEntry(
+		'scheduledMessages.listInChat',
 	),
-	'scheduledMessages.listScheduledMessages': zohocliqSchemaEntry(
-		'scheduledMessages.listScheduledMessages',
-	),
-	'scheduledMessages.listScheduledMessagesInChat': zohocliqSchemaEntry(
-		'scheduledMessages.listScheduledMessagesInChat',
-	),
-	'scheduledMessages.sendScheduledMessagesNow': zohocliqSchemaEntry(
-		'scheduledMessages.sendScheduledMessagesNow',
-	),
+	'scheduledMessages.sendNow': zohocliqSchemaEntry('scheduledMessages.sendNow'),
+	'scheduledMessages.update': zohocliqSchemaEntry('scheduledMessages.update'),
 	'schedulers.create': zohocliqSchemaEntry('schedulers.create'),
 	'schedulers.delete': zohocliqSchemaEntry('schedulers.delete'),
 	'schedulers.disable': zohocliqSchemaEntry('schedulers.disable'),
@@ -561,20 +527,16 @@ export const zohocliqEndpointSchemas = {
 	'threads.getDetails': zohocliqSchemaEntry('threads.getDetails'),
 	'threads.getFollowers': zohocliqSchemaEntry('threads.getFollowers'),
 	'threads.getMainMessage': zohocliqSchemaEntry('threads.getMainMessage'),
-	'threads.getMembers': zohocliqSchemaEntry('threads.getMembers'),
 	'threads.getNonFollowers': zohocliqSchemaEntry('threads.getNonFollowers'),
 	'threads.joinFollow': zohocliqSchemaEntry('threads.joinFollow'),
-	'threads.leave': zohocliqSchemaEntry('threads.leave'),
 	'threads.leaveUnfollow': zohocliqSchemaEntry('threads.leaveUnfollow'),
 	'threads.list': zohocliqSchemaEntry('threads.list'),
-	'threads.mute': zohocliqSchemaEntry('threads.mute'),
 	'threads.removeFollowersFrom': zohocliqSchemaEntry(
 		'threads.removeFollowersFrom',
 	),
 	'threads.sendMessageToExisting': zohocliqSchemaEntry(
 		'threads.sendMessageToExisting',
 	),
-	'threads.unmute': zohocliqSchemaEntry('threads.unmute'),
 	'threads.updateState': zohocliqSchemaEntry('threads.updateState'),
 } satisfies RequiredPluginEndpointSchemas<typeof zohocliqEndpointsNested>;
 
@@ -596,14 +558,14 @@ export const zohocliqEndpointMeta = {
 		description: 'List attachments in Zoho Cliq.',
 	},
 	'attachments.upload': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Upload and share attachments.',
 	},
-	'autoResponses.getAutoResponsesSettings': {
+	'autoResponses.getSettings': {
 		riskLevel: 'read',
 		description: 'Get Auto Responses in Zoho Cliq.',
 	},
-	'autoResponses.updateAutoResponsesSettings': {
+	'autoResponses.updateSettings': {
 		riskLevel: 'write',
 		description: 'Update Auto Responses.',
 	},
@@ -654,7 +616,7 @@ export const zohocliqEndpointMeta = {
 		description: 'Send a bot message in Zoho Cliq.',
 	},
 	'bots.triggerCalls': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Trigger Bot Calls in Zoho Cliq.',
 	},
 	'bots.updateExisting': {
@@ -772,10 +734,6 @@ export const zohocliqEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve chat details.',
 	},
-	'chats.getMembers': {
-		riskLevel: 'read',
-		description: 'Retrieve members of a chat.',
-	},
 	'chats.leave': {
 		riskLevel: 'write',
 		description: 'Leave a chat in Zoho Cliq.',
@@ -787,6 +745,10 @@ export const zohocliqEndpointMeta = {
 	'chats.listBySearch': {
 		riskLevel: 'read',
 		description: 'Search chats in Zoho Cliq.',
+	},
+	'chats.listMembers': {
+		riskLevel: 'read',
+		description: 'Retrieve members of a chat.',
 	},
 	'chats.mute': {
 		riskLevel: 'write',
@@ -861,7 +823,7 @@ export const zohocliqEndpointMeta = {
 		description: 'Delete custom email configuration.',
 	},
 	'customEmail.getEmailConfig': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description: 'Retrieve custom email configuration.',
 	},
 	'customEmail.updateEmailConfig': {
@@ -1080,16 +1042,16 @@ export const zohocliqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update a handler for a specific function.',
 	},
-	'keyboardShortcuts.deleteKeyboardShortcuts': {
+	'keyboardShortcuts.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete keyboard shortcuts customization.',
 	},
-	'keyboardShortcuts.fetchKeyboardShortcuts': {
+	'keyboardShortcuts.list': {
 		riskLevel: 'read',
 		description: 'Fetch all keyboard shortcuts.',
 	},
-	'keyboardShortcuts.updateKeyboardShortcuts': {
+	'keyboardShortcuts.update': {
 		riskLevel: 'write',
 		description: 'Update keyboard shortcuts.',
 	},
@@ -1110,23 +1072,23 @@ export const zohocliqEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get details of a specific message action.',
 	},
-	'messageActions.getMessageActionHandler': {
+	'messageActions.getHandler': {
 		riskLevel: 'read',
 		description: 'Get details of a specific message action handler.',
 	},
-	'messageActions.listMessageActionHandlerExecutions': {
-		riskLevel: 'read',
-		description: 'List execution records of a specific message action handler.',
-	},
-	'messageActions.listMessageActions': {
+	'messageActions.list': {
 		riskLevel: 'read',
 		description: 'List all message actions.',
+	},
+	'messageActions.listHandlerExecutions': {
+		riskLevel: 'read',
+		description: 'List execution records of a specific message action handler.',
 	},
 	'messageActions.updateExistingMessageAct': {
 		riskLevel: 'write',
 		description: 'Update an existing message action.',
 	},
-	'messageActions.updateMessageActionHandler': {
+	'messageActions.updateHandler': {
 		riskLevel: 'write',
 		description: 'Update a handler for a specific message action.',
 	},
@@ -1163,11 +1125,11 @@ export const zohocliqEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Post message in a channel with CHANNEL_UNIQUE_NAME.',
 	},
-	'mobileSettings.getMobileSettings': {
+	'mobileSettings.list': {
 		riskLevel: 'read',
 		description: 'Get mobile settings.',
 	},
-	'mobileSettings.updateMobileSettings': {
+	'mobileSettings.update': {
 		riskLevel: 'write',
 		description: 'Update mobile settings.',
 	},
@@ -1216,7 +1178,7 @@ export const zohocliqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Bulk reschedule scheduled messages.',
 	},
-	'scheduledMessages.deleteScheduledMessage': {
+	'scheduledMessages.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a scheduled message.',
@@ -1226,21 +1188,21 @@ export const zohocliqEndpointMeta = {
 		irreversible: true,
 		description: 'Delete all scheduled messages in a chat.',
 	},
-	'scheduledMessages.editScheduledMessage': {
-		riskLevel: 'write',
-		description: 'Edit a scheduled message.',
-	},
-	'scheduledMessages.listScheduledMessages': {
+	'scheduledMessages.list': {
 		riskLevel: 'read',
 		description: 'List all scheduled messages.',
 	},
-	'scheduledMessages.listScheduledMessagesInChat': {
+	'scheduledMessages.listInChat': {
 		riskLevel: 'read',
 		description: 'List scheduled messages in a chat.',
 	},
-	'scheduledMessages.sendScheduledMessagesNow': {
+	'scheduledMessages.sendNow': {
 		riskLevel: 'destructive',
 		description: 'Send scheduled messages now.',
+	},
+	'scheduledMessages.update': {
+		riskLevel: 'write',
+		description: 'Edit a scheduled message.',
 	},
 	'schedulers.create': {
 		riskLevel: 'write',
@@ -1328,10 +1290,6 @@ export const zohocliqEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get main message of a thread.',
 	},
-	'threads.getMembers': {
-		riskLevel: 'read',
-		description: 'Retrieve members of a thread.',
-	},
 	'threads.getNonFollowers': {
 		riskLevel: 'read',
 		description: 'Get non-followers of a thread.',
@@ -1339,10 +1297,6 @@ export const zohocliqEndpointMeta = {
 	'threads.joinFollow': {
 		riskLevel: 'write',
 		description: 'Join (follow) a thread.',
-	},
-	'threads.leave': {
-		riskLevel: 'write',
-		description: 'Leave a thread in Zoho Cliq.',
 	},
 	'threads.leaveUnfollow': {
 		riskLevel: 'write',
@@ -1352,10 +1306,6 @@ export const zohocliqEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List threads in a chat.',
 	},
-	'threads.mute': {
-		riskLevel: 'write',
-		description: 'Mute a thread in Zoho Cliq.',
-	},
 	'threads.removeFollowersFrom': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -1364,10 +1314,6 @@ export const zohocliqEndpointMeta = {
 	'threads.sendMessageToExisting': {
 		riskLevel: 'destructive',
 		description: 'Send a message to an existing thread.',
-	},
-	'threads.unmute': {
-		riskLevel: 'write',
-		description: 'Unmute a thread in Zoho Cliq.',
 	},
 	'threads.updateState': {
 		riskLevel: 'write',

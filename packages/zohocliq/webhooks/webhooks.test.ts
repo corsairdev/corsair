@@ -45,6 +45,13 @@ it('verifies a Cliq extension callback over its raw bytes and routes by extensio
 		zohocliqWebhooks.extensions.invoked.handler(ctx, request),
 	).resolves.toEqual({ success: true, data: event });
 	await expect(
+		zohocliqWebhooks.extensions.invoked.handler({} as typeof ctx, {
+			...request,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: event });
+	await expect(
 		zohocliqWebhooks.extensions.invoked.handler(
 			{ ...ctx, key: 'incorrect-key' },
 			request,

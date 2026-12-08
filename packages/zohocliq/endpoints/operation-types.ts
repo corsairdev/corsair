@@ -20,8 +20,8 @@ export const ZOHOCLIQ_OPERATION_IDS = [
 	'attachments.get',
 	'attachments.list',
 	'attachments.upload',
-	'autoResponses.getAutoResponsesSettings',
-	'autoResponses.updateAutoResponsesSettings',
+	'autoResponses.getSettings',
+	'autoResponses.updateSettings',
 	'bots.createHandlerFor',
 	'bots.createNew',
 	'bots.deleteHandlerFrom',
@@ -62,7 +62,7 @@ export const ZOHOCLIQ_OPERATION_IDS = [
 	'chats.create',
 	'chats.fork',
 	'chats.get',
-	'chats.getMembers',
+	'chats.listMembers',
 	'chats.leave',
 	'chats.list',
 	'chats.listBySearch',
@@ -135,18 +135,18 @@ export const ZOHOCLIQ_OPERATION_IDS = [
 	'functions.listHandlerExecutions',
 	'functions.updateExisting',
 	'functions.updateHandler',
-	'keyboardShortcuts.deleteKeyboardShortcuts',
-	'keyboardShortcuts.fetchKeyboardShortcuts',
-	'keyboardShortcuts.updateKeyboardShortcuts',
+	'keyboardShortcuts.delete',
+	'keyboardShortcuts.list',
+	'keyboardShortcuts.update',
 	'mentions.list',
 	'messageActions.createNewMessageAction',
 	'messageActions.deleteSpecificMessageActi',
 	'messageActions.getDetailsSpecificMess',
-	'messageActions.getMessageActionHandler',
-	'messageActions.listMessageActionHandlerExecutions',
-	'messageActions.listMessageActions',
+	'messageActions.getHandler',
+	'messageActions.listHandlerExecutions',
+	'messageActions.list',
 	'messageActions.updateExistingMessageAct',
-	'messageActions.updateMessageActionHandler',
+	'messageActions.updateHandler',
 	'messages.deleteMany',
 	'messages.edit',
 	'messages.forward',
@@ -155,8 +155,8 @@ export const ZOHOCLIQ_OPERATION_IDS = [
 	'messages.send',
 	'messages.sendToChannel',
 	'messages.sendToNamedChannel',
-	'mobileSettings.getMobileSettings',
-	'mobileSettings.updateMobileSettings',
+	'mobileSettings.list',
+	'mobileSettings.update',
 	'pins.addPinnedMessage',
 	'pins.deletePinnedMessages',
 	'pins.getPinnedMessages',
@@ -168,12 +168,12 @@ export const ZOHOCLIQ_OPERATION_IDS = [
 	'reminders.triggerNotification',
 	'reminders.updateStatus',
 	'scheduledMessages.bulkRescheduleScheduledMessages',
-	'scheduledMessages.deleteScheduledMessage',
+	'scheduledMessages.delete',
 	'scheduledMessages.deleteScheduledMessagesInChat',
-	'scheduledMessages.editScheduledMessage',
-	'scheduledMessages.listScheduledMessages',
-	'scheduledMessages.listScheduledMessagesInChat',
-	'scheduledMessages.sendScheduledMessagesNow',
+	'scheduledMessages.update',
+	'scheduledMessages.list',
+	'scheduledMessages.listInChat',
+	'scheduledMessages.sendNow',
 	'schedulers.create',
 	'schedulers.delete',
 	'schedulers.disable',
@@ -195,16 +195,12 @@ export const ZOHOCLIQ_OPERATION_IDS = [
 	'threads.getDetails',
 	'threads.getFollowers',
 	'threads.getMainMessage',
-	'threads.getMembers',
 	'threads.getNonFollowers',
 	'threads.joinFollow',
-	'threads.leave',
 	'threads.leaveUnfollow',
 	'threads.list',
-	'threads.mute',
 	'threads.removeFollowersFrom',
 	'threads.sendMessageToExisting',
-	'threads.unmute',
 	'threads.updateState',
 ] as const;
 
@@ -2348,8 +2344,8 @@ export type ZohoCliqOperationInputs = {
 		/** Encrypted extension key.<br> <b>Maximum length</b>: <code>250</code> */
 		extension_key?: string;
 	};
-	'autoResponses.getAutoResponsesSettings': Record<string, never>;
-	'autoResponses.updateAutoResponsesSettings': {
+	'autoResponses.getSettings': Record<string, never>;
+	'autoResponses.updateSettings': {
 		/** When auto responses are active. */
 		schedule?: {
 			/** Duration for which auto responses stay active.<br> <b>Allowed values</b> <ul> <li><code>forever</code>: Auto responses stay active with no end time.</li> <li><code>one_hour</code>: Auto responses stay active for one hour.</li> <li><code>eight_hours</code>: Auto responses stay active for eight… */
@@ -2982,7 +2978,7 @@ export type ZohoCliqOperationInputs = {
 		/** Comma-separated list of additional data to include in the response.<br> <b>Maximum items</b>: <code>20</code><br> <b>Allowed value</b>: <ul> <li><code>last_message_info</code>: Includes details of the last message in the chat, such as message ID, sender, timestamp, content preview, and message… */
 		include?: string;
 	};
-	'chats.getMembers': {
+	'chats.listMembers': {
 		/** The unique identifier of the chat. To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank">CHAT_ID</a> in the Glossary page. */
 		chat_id: string;
 		/** Use this parameter to get details of members participating in the chat. Comma-separated list in one string, for example <code>name,email_id</code>.<br> Up to 6 values, comma-separated.<br> <b>Allowed values</b>: <ul> <li><b>user_id</b> - Unique identifier for the user in Cliq.</li>… */
@@ -3653,7 +3649,7 @@ export type ZohoCliqOperationInputs = {
 		/** List of data attributes to include in the webhook payload. Only applicable for Webhook functions. Not all permissions are valid for every handler type - refer to the <a href="/cliq/help/restapi/v3/functions/#createFunctionHandler" target="_blank">Create a handler</a> table for availability.<br>… */
 		permissions?: Array<'chat' | 'message' | 'user'>;
 	};
-	'keyboardShortcuts.deleteKeyboardShortcuts': {
+	'keyboardShortcuts.delete': {
 		/** Basic navigation shortcuts to delete/reset. */
 		basic?: Record<string, ZohoCliqKeyboardshortcutsOsShortcutInput>;
 		/** Message composer shortcuts to delete/reset. */
@@ -3671,8 +3667,8 @@ export type ZohoCliqOperationInputs = {
 		/** Specifies a bulk delete operation. Use <code>custom</code> to remove all custom shortcuts, or <code>default</code> to reset all default shortcuts to their system defaults. Omit this field to delete only the specific shortcuts provided in the payload. */
 		type?: 'custom' | 'default';
 	};
-	'keyboardShortcuts.fetchKeyboardShortcuts': Record<string, never>;
-	'keyboardShortcuts.updateKeyboardShortcuts': {
+	'keyboardShortcuts.list': Record<string, never>;
+	'keyboardShortcuts.update': {
 		/** Basic navigation shortcuts to update (e.g., interacting with elements, moving sections, moving focus). */
 		basic?: Record<string, ZohoCliqKeyboardshortcutsOsShortcutInput>;
 		/** Message composer shortcuts to update (e.g., bold, italic, underline). */
@@ -3734,13 +3730,13 @@ export type ZohoCliqOperationInputs = {
 		/** Unique numeric identifier of the message action. To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#MESSAGE_ACTION_ID" target="_blank">MESSAGE_ACTION_ID</a> in the Glossary page. */
 		message_action_id: ZohoCliqMessageactionsLongidRegexInput;
 	};
-	'messageActions.getMessageActionHandler': {
+	'messageActions.getHandler': {
 		/** Type of the message action handler. The only supported value is <code>execution_handler</code>, which is triggered when the message action is invoked. */
 		handler_type: ZohoCliqMessageactionsHANDLERTYPERegexInput;
 		/** Unique numeric identifier of the message action. To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#MESSAGE_ACTION_ID" target="_blank">MESSAGE_ACTION_ID</a> in the Glossary page. */
 		message_action_id: ZohoCliqMessageactionsLongidRegexInput;
 	};
-	'messageActions.listMessageActionHandlerExecutions': {
+	'messageActions.listHandlerExecutions': {
 		/** Unique numeric identifier of the message action. */
 		message_action_id: string;
 		/** Type of the message action handler. Accepted values: <code>execution_handler</code>. */
@@ -3750,7 +3746,7 @@ export type ZohoCliqOperationInputs = {
 		/** End time (epoch milliseconds) to filter execution records. */
 		to_time?: number;
 	};
-	'messageActions.listMessageActions': {
+	'messageActions.list': {
 		/** Sync token for incremental synchronization. To fetch only message actions created or updated since the last request, provide the <code>sync_token</code> value from the previous response. For the initial request, omit this parameter or set it to null to retrieve all message actions.<br>… */
 		sync_token?: string;
 		/** Maximum number of message actions to return per page.<br> <b>Default</b>: 20<br> <b>Minimum</b>: <code>1</code><br> <b>Maximum limit</b>: 100 */
@@ -3784,7 +3780,7 @@ export type ZohoCliqOperationInputs = {
 		/** Updated list of message types that the message action supports. Allowed values are:<br> <ul> <li><code>text</code>: The action can be applied to text messages.</li> <li><code>link</code>: The action can be applied to messages containing links.</li> <li><code>attachment</code>: The action can be… */
 		message_types?: Array<'text' | 'link' | 'attachment'>;
 	};
-	'messageActions.updateMessageActionHandler': {
+	'messageActions.updateHandler': {
 		/** Type of the message action handler. The only supported value is <code>execution_handler</code>, which is triggered when the message action is invoked. */
 		handler_type: ZohoCliqMessageactionsHANDLERTYPERegexInput;
 		/** Unique numeric identifier of the message action. To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#MESSAGE_ACTION_ID" target="_blank">MESSAGE_ACTION_ID</a> in the Glossary page. */
@@ -4178,8 +4174,8 @@ export type ZohoCliqOperationInputs = {
 		card?: ZohoCliqMessagecardsCardObjectInput;
 		slides?: ZohoCliqMessagecardsSlidesInput;
 	};
-	'mobileSettings.getMobileSettings': Record<string, never>;
-	'mobileSettings.updateMobileSettings': {
+	'mobileSettings.list': Record<string, never>;
+	'mobileSettings.update': {
 		/** Shows or hides summaries of shared files.<br> <b>Allowed values</b>: <ul> <li><code>enabled</code>: File summaries are shown.</li> <li><code>disabled</code>: File summaries are hidden.</li> </ul> */
 		file_summary?: 'enabled' | 'disabled';
 		/** Controls whether media is uploaded in high quality.<br> <b>Allowed values</b>: <ul> <li><code>enabled</code>: Media is uploaded in high quality.</li> <li><code>disabled</code>: Media is uploaded in reduced quality.</li> </ul> */
@@ -4603,7 +4599,7 @@ export type ZohoCliqOperationInputs = {
 		/** New status trigger to apply to all matched messages. Required when <code>apply_to</code> is <code>all_status_based</code>.<br> <b>Allowed values</b>:<br> <ul> <li><code>check_in</code>: Delivers the message when the sender checks in.</li> <li><code>check_out</code>: Delivers the message when the… */
 		schedule_status?: 'check_in' | 'check_out' | 'user_available' | 'call_end';
 	};
-	'scheduledMessages.deleteScheduledMessage': {
+	'scheduledMessages.delete': {
 		/** Unique identifier of the chat or channel that contains the scheduled message to be deleted.<br>To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank">CHAT_ID</a> in the Glossary page. */
 		chat_id: string;
 		/** Unique identifier of the scheduled message to delete. Use this to target the specific pending message to remove.<br>To retrieve this ID, use the <a href="#list-all-scheduled-messages" target="_blank">List all scheduled messages</a> endpoint. */
@@ -4613,7 +4609,7 @@ export type ZohoCliqOperationInputs = {
 		/** Unique identifier of the chat or channel. All scheduled messages within this chat will be permanently removed.<br>To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank">CHAT_ID</a> in the Glossary page. */
 		chat_id: string;
 	};
-	'scheduledMessages.editScheduledMessage': {
+	'scheduledMessages.update': {
 		/** Unique identifier of the chat or channel that contains the scheduled message to be edited.<br>To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank">CHAT_ID</a> in the Glossary page. */
 		chat_id: string;
 		/** Unique identifier of the scheduled message to edit. Use this to target a specific pending message within the chat.<br>To retrieve this ID, use the <a href="#list-all-scheduled-messages" target="_blank">List all scheduled messages</a> endpoint. */
@@ -4629,7 +4625,7 @@ export type ZohoCliqOperationInputs = {
 		/** Controls removal of an existing file attachment from the scheduled message.<br> <b>Allowed values</b>:<br> <ul> <li><code>true</code>: Removes the existing file attachment from the message. The message text and schedule remain unchanged.</li> <li><code>false</code>: Retains the existing file… */
 		file_remove?: boolean;
 	};
-	'scheduledMessages.listScheduledMessages': {
+	'scheduledMessages.list': {
 		/** Number of results per page. Default is 50.<br> <b>Minimum</b>: <code>1</code><br> <b>Maximum</b>: <code>100</code> */
 		limit?: number;
 		/** Pagination cursor returned from a previous response. Pass this value to retrieve the next page of results.<br> <b>Maximum length</b>: <code>1000</code> characters */
@@ -4637,13 +4633,13 @@ export type ZohoCliqOperationInputs = {
 		/** Token from a previous response used to fetch only changes since the last sync. Pass this to retrieve only new or updated records instead of the full list.<br> <b>Maximum length</b>: <code>1000</code> characters */
 		sync_token?: string;
 	};
-	'scheduledMessages.listScheduledMessagesInChat': {
+	'scheduledMessages.listInChat': {
 		/** Unique identifier of the chat or channel. Use this to scope the scheduled messages retrieval to a specific conversation.<br>To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank">CHAT_ID</a> in the Glossary page. */
 		chat_id: string;
 		/** Number of results per page. Default is 50.<br> <b>Minimum</b>: <code>1</code><br> <b>Maximum</b>: <code>25</code> */
 		limit?: number;
 	};
-	'scheduledMessages.sendScheduledMessagesNow': {
+	'scheduledMessages.sendNow': {
 		/** Unique identifier of the chat or channel. Determines which chat's scheduled messages are targeted for immediate delivery.<br>To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank">CHAT_ID</a> in the Glossary page. */
 		chat_id: string;
 		/** Operation trigger to send messages immediately.<br> <b>Allowed values</b>:<br> <ul> <li><code>send</code>: Triggers immediate delivery of the specified scheduled message or all pending messages in the chat.</li> </ul> */
@@ -4809,14 +4805,6 @@ export type ZohoCliqOperationInputs = {
 		/** Comma-separated list of message properties to return. Use it to get specific message properties alone, for example to update an interactive message.<br> <b>Allowed values</b> <ul> <li><code>native_widget</code>: Returns the native widget properties of the message.</li>… */
 		fields?: string;
 	};
-	'threads.getMembers': {
-		/** The ID of the thread from which members need to be retrieved. To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank">THREAD_CHAT_ID</a> in the Glossary page. */
-		thread_chat_id: string;
-		/** Use this parameter to get details of members participating in the thread. Comma-separated list in one string, for example <code>user_id,email_id</code>.<br> <b>Allowed values</b>: <ul> <li><b>user_id</b> - Unique identifier for the user in Cliq.</li> <li><b>email_id</b> - Email address of the… */
-		fields?: string;
-		/** Token to fetch the next set of chat participants.<br> <b>Maximum length</b>: <code>10000</code> characters */
-		next_token?: string;
-	};
 	'threads.getNonFollowers': {
 		/** Chat ID of the thread for which the list of non-followers needs to be retrieved To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank">THREAD_CHAT_ID</a> in the Glossary page. */
 		thread_chat_id: string;
@@ -4825,10 +4813,6 @@ export type ZohoCliqOperationInputs = {
 	};
 	'threads.joinFollow': {
 		/** CHAT ID of the thread to which the authenticated user should be added as a follower To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank">THREAD_CHAT_ID</a> in the Glossary page. */
-		thread_chat_id: string;
-	};
-	'threads.leave': {
-		/** The ID of the thread that you wish to leave. To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank">THREAD_CHAT_ID</a> in the Glossary page. */
 		thread_chat_id: string;
 	};
 	'threads.leaveUnfollow': {
@@ -4853,12 +4837,6 @@ export type ZohoCliqOperationInputs = {
 		/** Search key matched against thread titles and the messages inside the threads. */
 		search_key?: string;
 	};
-	'threads.mute': {
-		/** The ID of the thread that needs to be muted. To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank">THREAD_CHAT_ID</a> in the Glossary page. */
-		thread_chat_id: string;
-		/** Duration for which the chat stays muted.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Minutes */
-		interval?: number;
-	};
 	'threads.removeFollowersFrom': {
 		/** Chat ID of the thread for which the list of followers needs to be removed To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank">THREAD_CHAT_ID</a> in the Glossary page. */
 		thread_chat_id: string;
@@ -4878,10 +4856,6 @@ export type ZohoCliqOperationInputs = {
 		post_in_parent?: boolean;
 		/** Optional. If true, posts the message synchronously and returns the message ID. */
 		sync_message?: boolean;
-	};
-	'threads.unmute': {
-		/** The ID of the thread that needs to be unmuted. To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank">THREAD_CHAT_ID</a> in the Glossary page. */
-		thread_chat_id: string;
 	};
 	'threads.updateState': {
 		/** CHAT ID of the thread whose state is to be updated (closed or reopened). To learn how to retrieve this ID, see <a href="/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID" target="_blank">THREAD_CHAT_ID</a> in the Glossary page. */
@@ -4921,8 +4895,8 @@ export type ZohoCliqOperationOutputs = {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
 	};
-	'autoResponses.getAutoResponsesSettings': ZohoCliqAutoresponsesAutoResponsesSettings;
-	'autoResponses.updateAutoResponsesSettings': ZohoCliqAutoresponsesAutoResponsesSettings;
+	'autoResponses.getSettings': ZohoCliqAutoresponsesAutoResponsesSettings;
+	'autoResponses.updateSettings': ZohoCliqAutoresponsesAutoResponsesSettings;
 	'bots.createHandlerFor': ZohoCliqBotsBotHandlerCreateResponse;
 	'bots.createNew': ZohoCliqBotsBotCreateResponse;
 	'bots.deleteHandlerFrom': {
@@ -5121,7 +5095,7 @@ export type ZohoCliqOperationOutputs = {
 		type?: string | null;
 		data?: ZohoCliqChatsV3Chat | null;
 	};
-	'chats.getMembers': ZohoCliqChatsRetrieveChatMembers;
+	'chats.listMembers': ZohoCliqChatsRetrieveChatMembers;
 	'chats.leave': {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
@@ -5416,12 +5390,12 @@ export type ZohoCliqOperationOutputs = {
 	};
 	'functions.updateExisting': ZohoCliqFunctionsFunctionResponse;
 	'functions.updateHandler': ZohoCliqFunctionsFunctionHandlerResponse;
-	'keyboardShortcuts.deleteKeyboardShortcuts': {
+	'keyboardShortcuts.delete': {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
 	};
-	'keyboardShortcuts.fetchKeyboardShortcuts': ZohoCliqKeyboardshortcutsKeyboardShortcutsResponse;
-	'keyboardShortcuts.updateKeyboardShortcuts': {
+	'keyboardShortcuts.list': ZohoCliqKeyboardshortcutsKeyboardShortcutsResponse;
+	'keyboardShortcuts.update': {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -5432,13 +5406,13 @@ export type ZohoCliqOperationOutputs = {
 		success: true;
 	};
 	'messageActions.getDetailsSpecificMess': ZohoCliqMessageactionsMessageActionResponse;
-	'messageActions.getMessageActionHandler': ZohoCliqMessageactionsMessageActionHandlerResponse;
-	'messageActions.listMessageActionHandlerExecutions': {
+	'messageActions.getHandler': ZohoCliqMessageactionsMessageActionHandlerResponse;
+	'messageActions.listHandlerExecutions': {
 		data?: Record<string, ZohoCliqJsonValue> | null;
 	};
-	'messageActions.listMessageActions': ZohoCliqMessageactionsMessageActionListItemsResponse;
+	'messageActions.list': ZohoCliqMessageactionsMessageActionListItemsResponse;
 	'messageActions.updateExistingMessageAct': ZohoCliqMessageactionsMessageActionUpdateResponse;
-	'messageActions.updateMessageActionHandler': ZohoCliqMessageactionsUpdateMessageActionHandlerResponse;
+	'messageActions.updateHandler': ZohoCliqMessageactionsUpdateMessageActionHandlerResponse;
 	'messages.deleteMany': {
 		type?: string | null;
 		data?: Array<{
@@ -5477,8 +5451,8 @@ export type ZohoCliqOperationOutputs = {
 		| {
 				/** ZohoCliq accepted the call; it answered with no body. */ success: true;
 		  };
-	'mobileSettings.getMobileSettings': ZohoCliqMobilesettingsMobileSettingsResponse;
-	'mobileSettings.updateMobileSettings': {
+	'mobileSettings.list': ZohoCliqMobilesettingsMobileSettingsResponse;
+	'mobileSettings.update': {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -5510,7 +5484,7 @@ export type ZohoCliqOperationOutputs = {
 		string,
 		ZohoCliqJsonValue
 	>;
-	'scheduledMessages.deleteScheduledMessage': {
+	'scheduledMessages.delete': {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -5518,13 +5492,10 @@ export type ZohoCliqOperationOutputs = {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
 	};
-	'scheduledMessages.editScheduledMessage': Record<string, ZohoCliqJsonValue>;
-	'scheduledMessages.listScheduledMessages': Record<string, ZohoCliqJsonValue>;
-	'scheduledMessages.listScheduledMessagesInChat': Record<
-		string,
-		ZohoCliqJsonValue
-	>;
-	'scheduledMessages.sendScheduledMessagesNow': {
+	'scheduledMessages.update': Record<string, ZohoCliqJsonValue>;
+	'scheduledMessages.list': Record<string, ZohoCliqJsonValue>;
+	'scheduledMessages.listInChat': Record<string, ZohoCliqJsonValue>;
+	'scheduledMessages.sendNow': {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -5597,13 +5568,8 @@ export type ZohoCliqOperationOutputs = {
 	};
 	'threads.getFollowers': ZohoCliqThreadsGetThreadFollowersResponse;
 	'threads.getMainMessage': ZohoCliqThreadsGetMainMessageResponse;
-	'threads.getMembers': ZohoCliqThreadsRetrieveChatMembers;
 	'threads.getNonFollowers': ZohoCliqThreadsGetThreadFollowersResponse;
 	'threads.joinFollow': {
-		/** ZohoCliq accepted the call; it answered with no body. */
-		success: true;
-	};
-	'threads.leave': {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -5614,19 +5580,11 @@ export type ZohoCliqOperationOutputs = {
 	'threads.list': {
 		data?: Record<string, ZohoCliqJsonValue> | null;
 	};
-	'threads.mute': {
-		/** ZohoCliq accepted the call; it answered with no body. */
-		success: true;
-	};
 	'threads.removeFollowersFrom': {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;
 	};
 	'threads.sendMessageToExisting': ZohoCliqThreadsThreadCreationResponse;
-	'threads.unmute': {
-		/** ZohoCliq accepted the call; it answered with no body. */
-		success: true;
-	};
 	'threads.updateState': {
 		/** ZohoCliq accepted the call; it answered with no body. */
 		success: true;

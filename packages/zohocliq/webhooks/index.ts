@@ -99,7 +99,10 @@ export function verifyZohoCliqSignature(
 const invoked: CorsairWebhook<ZohoCliqContext, Event, Event> = {
 	match: (request) => matchZohoCliqTenantWebhook(request) !== null,
 	handler: async (ctx, request) => {
-		if (!request.hubVerified && !verifyZohoCliqSignature(request, ctx.key))
+		if (
+			request.hubVerified !== true &&
+			!verifyZohoCliqSignature(request, ctx.key)
+		)
 			return {
 				success: false,
 				statusCode: 401,

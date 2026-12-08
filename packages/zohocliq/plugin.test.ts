@@ -69,7 +69,7 @@ describe('error handlers', () => {
 					.riskLevel === 'read',
 		);
 		expect(read).toBeDefined();
-		if (!read) return;
+		if (!read) throw new Error('Required manifest operation is missing');
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, read.method, read.path)),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });

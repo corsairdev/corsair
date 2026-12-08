@@ -16,9 +16,9 @@ pnpm add @corsair-dev/zohocliq
 | `attachments.edit` | `zohocliq.api.attachments.edit` | `write` | Edit an attachment in Zoho Cliq. |
 | `attachments.get` | `zohocliq.api.attachments.get` | `read` | Get an attachment in Zoho Cliq. |
 | `attachments.list` | `zohocliq.api.attachments.list` | `read` | List attachments in Zoho Cliq. |
-| `attachments.upload` | `zohocliq.api.attachments.upload` | `write` | Upload and share attachments. |
-| `autoResponses.getAutoResponsesSettings` | `zohocliq.api.autoResponses.getAutoResponsesSettings` | `read` | Get Auto Responses in Zoho Cliq. |
-| `autoResponses.updateAutoResponsesSettings` | `zohocliq.api.autoResponses.updateAutoResponsesSettings` | `write` | Update Auto Responses. |
+| `attachments.upload` | `zohocliq.api.attachments.upload` | `destructive` | Upload and share attachments. |
+| `autoResponses.getSettings` | `zohocliq.api.autoResponses.getSettings` | `read` | Get Auto Responses in Zoho Cliq. |
+| `autoResponses.updateSettings` | `zohocliq.api.autoResponses.updateSettings` | `write` | Update Auto Responses. |
 | `bots.createHandlerFor` | `zohocliq.api.bots.createHandlerFor` | `write` | Create a handler for a specific bot. |
 | `bots.createNew` | `zohocliq.api.bots.createNew` | `write` | Create a bot in Zoho Cliq. |
 | `bots.deleteHandlerFrom` | `zohocliq.api.bots.deleteHandlerFrom` | `destructive` | Delete a handler from a specific bot. |
@@ -30,7 +30,7 @@ pnpm add @corsair-dev/zohocliq
 | `bots.listSubscribers` | `zohocliq.api.bots.listSubscribers` | `read` | List all subscribers of a specific bot. |
 | `bots.sendIncomingWebhookMessage` | `zohocliq.api.bots.sendIncomingWebhookMessage` | `destructive` | Send an incoming webhook message to a bot. |
 | `bots.sendMessage` | `zohocliq.api.bots.sendMessage` | `destructive` | Send a bot message in Zoho Cliq. |
-| `bots.triggerCalls` | `zohocliq.api.bots.triggerCalls` | `write` | Trigger Bot Calls in Zoho Cliq. |
+| `bots.triggerCalls` | `zohocliq.api.bots.triggerCalls` | `destructive` | Trigger Bot Calls in Zoho Cliq. |
 | `bots.updateExisting` | `zohocliq.api.bots.updateExisting` | `write` | Update an existing bot. |
 | `bots.updateHandlerFor` | `zohocliq.api.bots.updateHandlerFor` | `write` | Update a handler for a specific bot. |
 | `channels.addBotTo` | `zohocliq.api.channels.addBotTo` | `write` | Add a bot to a channel. |
@@ -59,10 +59,10 @@ pnpm add @corsair-dev/zohocliq
 | `chats.create` | `zohocliq.api.chats.create` | `write` | Create chat in Zoho Cliq. |
 | `chats.fork` | `zohocliq.api.chats.fork` | `write` | Fork a chat in Zoho Cliq. |
 | `chats.get` | `zohocliq.api.chats.get` | `read` | Retrieve chat details. |
-| `chats.getMembers` | `zohocliq.api.chats.getMembers` | `read` | Retrieve members of a chat. |
 | `chats.leave` | `zohocliq.api.chats.leave` | `write` | Leave a chat in Zoho Cliq. |
 | `chats.list` | `zohocliq.api.chats.list` | `read` | Retrieve all direct chats. |
 | `chats.listBySearch` | `zohocliq.api.chats.listBySearch` | `read` | Search chats in Zoho Cliq. |
+| `chats.listMembers` | `zohocliq.api.chats.listMembers` | `read` | Retrieve members of a chat. |
 | `chats.mute` | `zohocliq.api.chats.mute` | `write` | Mute a chat in Zoho Cliq. |
 | `chats.removeMembersFrom` | `zohocliq.api.chats.removeMembersFrom` | `destructive` | Remove members from a chat. |
 | `chats.sendTypingActivity` | `zohocliq.api.chats.sendTypingActivity` | `destructive` | Send Typing Indicator. |
@@ -80,7 +80,7 @@ pnpm add @corsair-dev/zohocliq
 | `commands.updateHandler` | `zohocliq.api.commands.updateHandler` | `write` | Update a handler for a specific command. |
 | `customEmail.createEmailConfig` | `zohocliq.api.customEmail.createEmailConfig` | `write` | Add custom email configuration. |
 | `customEmail.deleteEmailConfig` | `zohocliq.api.customEmail.deleteEmailConfig` | `destructive` | Delete custom email configuration. |
-| `customEmail.getEmailConfig` | `zohocliq.api.customEmail.getEmailConfig` | `read` | Retrieve custom email configuration. |
+| `customEmail.getEmailConfig` | `zohocliq.api.customEmail.getEmailConfig` | `write` | Retrieve custom email configuration. |
 | `customEmail.updateEmailConfig` | `zohocliq.api.customEmail.updateEmailConfig` | `write` | Update custom email configuration. |
 | `datastores.addFields` | `zohocliq.api.datastores.addFields` | `write` | Add fields to a datastore. |
 | `datastores.creatingForOrg` | `zohocliq.api.datastores.creatingForOrg` | `write` | Create a datastore in Zoho Cliq. |
@@ -132,18 +132,18 @@ pnpm add @corsair-dev/zohocliq
 | `functions.listHandlerExecutions` | `zohocliq.api.functions.listHandlerExecutions` | `read` | List execution records of a specific function handler. |
 | `functions.updateExisting` | `zohocliq.api.functions.updateExisting` | `write` | Update an existing function. |
 | `functions.updateHandler` | `zohocliq.api.functions.updateHandler` | `write` | Update a handler for a specific function. |
-| `keyboardShortcuts.deleteKeyboardShortcuts` | `zohocliq.api.keyboardShortcuts.deleteKeyboardShortcuts` | `destructive` | Delete keyboard shortcuts customization. |
-| `keyboardShortcuts.fetchKeyboardShortcuts` | `zohocliq.api.keyboardShortcuts.fetchKeyboardShortcuts` | `read` | Fetch all keyboard shortcuts. |
-| `keyboardShortcuts.updateKeyboardShortcuts` | `zohocliq.api.keyboardShortcuts.updateKeyboardShortcuts` | `write` | Update keyboard shortcuts. |
+| `keyboardShortcuts.delete` | `zohocliq.api.keyboardShortcuts.delete` | `destructive` | Delete keyboard shortcuts customization. |
+| `keyboardShortcuts.list` | `zohocliq.api.keyboardShortcuts.list` | `read` | Fetch all keyboard shortcuts. |
+| `keyboardShortcuts.update` | `zohocliq.api.keyboardShortcuts.update` | `write` | Update keyboard shortcuts. |
 | `mentions.list` | `zohocliq.api.mentions.list` | `read` | Retrieve Mentions and Replies. |
 | `messageActions.createNewMessageAction` | `zohocliq.api.messageActions.createNewMessageAction` | `write` | Create a new message action. |
 | `messageActions.deleteSpecificMessageActi` | `zohocliq.api.messageActions.deleteSpecificMessageActi` | `destructive` | Delete a specific message action. |
 | `messageActions.getDetailsSpecificMess` | `zohocliq.api.messageActions.getDetailsSpecificMess` | `read` | Get details of a specific message action. |
-| `messageActions.getMessageActionHandler` | `zohocliq.api.messageActions.getMessageActionHandler` | `read` | Get details of a specific message action handler. |
-| `messageActions.listMessageActionHandlerExecutions` | `zohocliq.api.messageActions.listMessageActionHandlerExecutions` | `read` | List execution records of a specific message action handler. |
-| `messageActions.listMessageActions` | `zohocliq.api.messageActions.listMessageActions` | `read` | List all message actions. |
+| `messageActions.getHandler` | `zohocliq.api.messageActions.getHandler` | `read` | Get details of a specific message action handler. |
+| `messageActions.list` | `zohocliq.api.messageActions.list` | `read` | List all message actions. |
+| `messageActions.listHandlerExecutions` | `zohocliq.api.messageActions.listHandlerExecutions` | `read` | List execution records of a specific message action handler. |
 | `messageActions.updateExistingMessageAct` | `zohocliq.api.messageActions.updateExistingMessageAct` | `write` | Update an existing message action. |
-| `messageActions.updateMessageActionHandler` | `zohocliq.api.messageActions.updateMessageActionHandler` | `write` | Update a handler for a specific message action. |
+| `messageActions.updateHandler` | `zohocliq.api.messageActions.updateHandler` | `write` | Update a handler for a specific message action. |
 | `messages.deleteMany` | `zohocliq.api.messages.deleteMany` | `destructive` | Delete multiple messages. |
 | `messages.edit` | `zohocliq.api.messages.edit` | `destructive` | Edit a message in a chat. |
 | `messages.forward` | `zohocliq.api.messages.forward` | `destructive` | Forward Messages in Zoho Cliq. |
@@ -152,12 +152,11 @@ pnpm add @corsair-dev/zohocliq
 | `messages.send` | `zohocliq.api.messages.send` | `destructive` | Post message in chat. |
 | `messages.sendToChannel` | `zohocliq.api.messages.sendToChannel` | `destructive` | Post message in a channel with CHANNEL_ID. |
 | `messages.sendToNamedChannel` | `zohocliq.api.messages.sendToNamedChannel` | `destructive` | Post message in a channel with CHANNEL_UNIQUE_NAME. |
-| `mobileSettings.getMobileSettings` | `zohocliq.api.mobileSettings.getMobileSettings` | `read` | Get mobile settings. |
-| `mobileSettings.updateMobileSettings` | `zohocliq.api.mobileSettings.updateMobileSettings` | `write` | Update mobile settings. |
+| `mobileSettings.list` | `zohocliq.api.mobileSettings.list` | `read` | Get mobile settings. |
+| `mobileSettings.update` | `zohocliq.api.mobileSettings.update` | `write` | Update mobile settings. |
 | `pins.addPinnedMessage` | `zohocliq.api.pins.addPinnedMessage` | `write` | Add a pinned message. |
 | `pins.deletePinnedMessages` | `zohocliq.api.pins.deletePinnedMessages` | `destructive` | Delete pinned messages. |
 | `pins.getPinnedMessages` | `zohocliq.api.pins.getPinnedMessages` | `read` | Get pinned messages. |
-| `pins.getPrimaryPinnedMessage` | `zohocliq.api.pins.getPrimaryPinnedMessage` | `read` | Get primary pinned message. |
 | `pins.reorderPinnedMessages` | `zohocliq.api.pins.reorderPinnedMessages` | `write` | Reorder pinned messages. |
 | `preferences.getUser` | `zohocliq.api.preferences.getUser` | `read` | Get user preferences. |
 | `preferences.updateUser` | `zohocliq.api.preferences.updateUser` | `write` | Update user preferences. |
@@ -166,12 +165,12 @@ pnpm add @corsair-dev/zohocliq
 | `reminders.triggerNotification` | `zohocliq.api.reminders.triggerNotification` | `write` | Trigger reminder notification to assignees. |
 | `reminders.updateStatus` | `zohocliq.api.reminders.updateStatus` | `write` | Update reminder status. |
 | `scheduledMessages.bulkRescheduleScheduledMessages` | `zohocliq.api.scheduledMessages.bulkRescheduleScheduledMessages` | `write` | Bulk reschedule scheduled messages. |
-| `scheduledMessages.deleteScheduledMessage` | `zohocliq.api.scheduledMessages.deleteScheduledMessage` | `destructive` | Delete a scheduled message. |
+| `scheduledMessages.delete` | `zohocliq.api.scheduledMessages.delete` | `destructive` | Delete a scheduled message. |
 | `scheduledMessages.deleteScheduledMessagesInChat` | `zohocliq.api.scheduledMessages.deleteScheduledMessagesInChat` | `destructive` | Delete all scheduled messages in a chat. |
-| `scheduledMessages.editScheduledMessage` | `zohocliq.api.scheduledMessages.editScheduledMessage` | `write` | Edit a scheduled message. |
-| `scheduledMessages.listScheduledMessages` | `zohocliq.api.scheduledMessages.listScheduledMessages` | `read` | List all scheduled messages. |
-| `scheduledMessages.listScheduledMessagesInChat` | `zohocliq.api.scheduledMessages.listScheduledMessagesInChat` | `read` | List scheduled messages in a chat. |
-| `scheduledMessages.sendScheduledMessagesNow` | `zohocliq.api.scheduledMessages.sendScheduledMessagesNow` | `destructive` | Send scheduled messages now. |
+| `scheduledMessages.list` | `zohocliq.api.scheduledMessages.list` | `read` | List all scheduled messages. |
+| `scheduledMessages.listInChat` | `zohocliq.api.scheduledMessages.listInChat` | `read` | List scheduled messages in a chat. |
+| `scheduledMessages.sendNow` | `zohocliq.api.scheduledMessages.sendNow` | `destructive` | Send scheduled messages now. |
+| `scheduledMessages.update` | `zohocliq.api.scheduledMessages.update` | `write` | Edit a scheduled message. |
 | `schedulers.create` | `zohocliq.api.schedulers.create` | `write` | Create a scheduler in Zoho Cliq. |
 | `schedulers.delete` | `zohocliq.api.schedulers.delete` | `destructive` | Delete a scheduler in Zoho Cliq. |
 | `schedulers.disable` | `zohocliq.api.schedulers.disable` | `write` | Disable a scheduler. |
@@ -193,16 +192,12 @@ pnpm add @corsair-dev/zohocliq
 | `threads.getDetails` | `zohocliq.api.threads.getDetails` | `read` | Retrieve thread details. |
 | `threads.getFollowers` | `zohocliq.api.threads.getFollowers` | `read` | Get thread followers. |
 | `threads.getMainMessage` | `zohocliq.api.threads.getMainMessage` | `read` | Get main message of a thread. |
-| `threads.getMembers` | `zohocliq.api.threads.getMembers` | `read` | Retrieve members of a thread. |
 | `threads.getNonFollowers` | `zohocliq.api.threads.getNonFollowers` | `read` | Get non-followers of a thread. |
 | `threads.joinFollow` | `zohocliq.api.threads.joinFollow` | `write` | Join (follow) a thread. |
-| `threads.leave` | `zohocliq.api.threads.leave` | `write` | Leave a thread in Zoho Cliq. |
 | `threads.leaveUnfollow` | `zohocliq.api.threads.leaveUnfollow` | `write` | Leave (unfollow) a thread. |
 | `threads.list` | `zohocliq.api.threads.list` | `read` | List threads in a chat. |
-| `threads.mute` | `zohocliq.api.threads.mute` | `write` | Mute a thread in Zoho Cliq. |
 | `threads.removeFollowersFrom` | `zohocliq.api.threads.removeFollowersFrom` | `destructive` | Remove followers from a thread. |
 | `threads.sendMessageToExisting` | `zohocliq.api.threads.sendMessageToExisting` | `destructive` | Send a message to an existing thread. |
-| `threads.unmute` | `zohocliq.api.threads.unmute` | `write` | Unmute a thread in Zoho Cliq. |
 | `threads.updateState` | `zohocliq.api.threads.updateState` | `write` | Update the state of a thread. |
 
 ## Auth

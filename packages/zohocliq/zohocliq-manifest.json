@@ -288,7 +288,7 @@
       }
     },
     {
-      "id": "autoResponses.getAutoResponsesSettings",
+      "id": "autoResponses.getSettings",
       "method": "GET",
       "path": "/api/v3/settings/auto-responder",
       "tag": "autoresponses",
@@ -304,7 +304,7 @@
       }
     },
     {
-      "id": "autoResponses.updateAutoResponsesSettings",
+      "id": "autoResponses.updateSettings",
       "method": "PUT",
       "path": "/api/v3/settings/auto-responder",
       "tag": "autoresponses",
@@ -2675,40 +2675,6 @@
       }
     },
     {
-      "id": "chats.getMembers",
-      "method": "GET",
-      "path": "/api/v3/chats/{chat_id}/members",
-      "tag": "chats",
-      "summary": "Retrieve members of a chat",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "chat_id": {
-            "type": "string",
-            "description": "The unique identifier of the chat. To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#CHAT_ID\" target=\"_blank\">CHAT_ID</a> in the Glossary page.",
-            "x-corsair-in": "path"
-          },
-          "fields": {
-            "type": "string",
-            "description": "Use this parameter to get details of members participating in the chat. Comma-separated list in one string, for example <code>name,email_id</code>.<br> Up to 6 values, comma-separated.<br> <b>Allowed values</b>: <ul> <li><b>user_id</b> - Unique identifier for the user in Cliq.</li> <li><b>email_id</b> - Email address of the user.</li> <li><b>name</b> - Display name of the user.</li> </ul>",
-            "x-corsair-in": "query"
-          },
-          "next_token": {
-            "type": "string",
-            "maxLength": 10000,
-            "description": "Token to fetch the next set of members. Pass the value returned by the previous response unchanged. [Developer input: one-sentence description.]<br> Allowed characters: letters, digits and <code>+ _ - / % =</code> only.<br> <b>Maximum length</b>: <code>10000</code> characters",
-            "x-corsair-in": "query"
-          }
-        },
-        "required": ["chat_id"]
-      },
-      "output": {
-        "$ref": "chats_retrieve-chat-members"
-      }
-    },
-    {
       "id": "chats.leave",
       "method": "POST",
       "path": "/api/v3/chats/{chat_id}/leave",
@@ -2901,6 +2867,40 @@
             }
           }
         }
+      }
+    },
+    {
+      "id": "chats.listMembers",
+      "method": "GET",
+      "path": "/api/v3/chats/{chat_id}/members",
+      "tag": "chats",
+      "summary": "Retrieve members of a chat",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": "string",
+            "description": "The unique identifier of the chat. To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#CHAT_ID\" target=\"_blank\">CHAT_ID</a> in the Glossary page.",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Use this parameter to get details of members participating in the chat. Comma-separated list in one string, for example <code>name,email_id</code>.<br> Up to 6 values, comma-separated.<br> <b>Allowed values</b>: <ul> <li><b>user_id</b> - Unique identifier for the user in Cliq.</li> <li><b>email_id</b> - Email address of the user.</li> <li><b>name</b> - Display name of the user.</li> </ul>",
+            "x-corsair-in": "query"
+          },
+          "next_token": {
+            "type": "string",
+            "maxLength": 10000,
+            "description": "Token to fetch the next set of members. Pass the value returned by the previous response unchanged. [Developer input: one-sentence description.]<br> Allowed characters: letters, digits and <code>+ _ - / % =</code> only.<br> <b>Maximum length</b>: <code>10000</code> characters",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["chat_id"]
+      },
+      "output": {
+        "$ref": "chats_retrieve-chat-members"
       }
     },
     {
@@ -5680,7 +5680,7 @@
       }
     },
     {
-      "id": "keyboardShortcuts.deleteKeyboardShortcuts",
+      "id": "keyboardShortcuts.delete",
       "method": "DELETE",
       "path": "/api/v3/settings/keyboard-shortcuts",
       "tag": "keyboardshortcuts",
@@ -5746,7 +5746,7 @@
       }
     },
     {
-      "id": "keyboardShortcuts.fetchKeyboardShortcuts",
+      "id": "keyboardShortcuts.list",
       "method": "GET",
       "path": "/api/v3/settings/keyboard-shortcuts",
       "tag": "keyboardshortcuts",
@@ -5762,7 +5762,7 @@
       }
     },
     {
-      "id": "keyboardShortcuts.updateKeyboardShortcuts",
+      "id": "keyboardShortcuts.update",
       "method": "PUT",
       "path": "/api/v3/settings/keyboard-shortcuts",
       "tag": "keyboardshortcuts",
@@ -5996,7 +5996,7 @@
       }
     },
     {
-      "id": "messageActions.getMessageActionHandler",
+      "id": "messageActions.getHandler",
       "method": "GET",
       "path": "/api/v3/messageactions/{message_action_id}/handlers/{handler_type}",
       "tag": "messageactions",
@@ -6024,52 +6024,7 @@
       }
     },
     {
-      "id": "messageActions.listMessageActionHandlerExecutions",
-      "method": "GET",
-      "path": "/api/v3/messageactions/{message_action_id}/handlers/{handler_type}/executions",
-      "tag": "messageactions",
-      "summary": "List execution records of a specific message action handler",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "message_action_id": {
-            "type": "string",
-            "pattern": "^[0-9]+$",
-            "description": "Unique numeric identifier of the message action.",
-            "x-corsair-in": "path"
-          },
-          "handler_type": {
-            "type": "string",
-            "enum": ["execution_handler"],
-            "description": "Type of the message action handler. Accepted values: <code>execution_handler</code>.",
-            "x-corsair-in": "path"
-          },
-          "from_time": {
-            "type": "integer",
-            "description": "Start time (epoch milliseconds) to filter execution records.",
-            "x-corsair-in": "query"
-          },
-          "to_time": {
-            "type": "integer",
-            "description": "End time (epoch milliseconds) to filter execution records.",
-            "x-corsair-in": "query"
-          }
-        },
-        "required": ["message_action_id", "handler_type"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "object"
-          }
-        }
-      }
-    },
-    {
-      "id": "messageActions.listMessageActions",
+      "id": "messageActions.list",
       "method": "GET",
       "path": "/api/v3/messageactions",
       "tag": "messageactions",
@@ -6118,6 +6073,51 @@
       },
       "output": {
         "$ref": "messageactions_MessageActionListItemsResponse"
+      }
+    },
+    {
+      "id": "messageActions.listHandlerExecutions",
+      "method": "GET",
+      "path": "/api/v3/messageactions/{message_action_id}/handlers/{handler_type}/executions",
+      "tag": "messageactions",
+      "summary": "List execution records of a specific message action handler",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "message_action_id": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Unique numeric identifier of the message action.",
+            "x-corsair-in": "path"
+          },
+          "handler_type": {
+            "type": "string",
+            "enum": ["execution_handler"],
+            "description": "Type of the message action handler. Accepted values: <code>execution_handler</code>.",
+            "x-corsair-in": "path"
+          },
+          "from_time": {
+            "type": "integer",
+            "description": "Start time (epoch milliseconds) to filter execution records.",
+            "x-corsair-in": "query"
+          },
+          "to_time": {
+            "type": "integer",
+            "description": "End time (epoch milliseconds) to filter execution records.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["message_action_id", "handler_type"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object"
+          }
+        }
       }
     },
     {
@@ -6192,7 +6192,7 @@
       }
     },
     {
-      "id": "messageActions.updateMessageActionHandler",
+      "id": "messageActions.updateHandler",
       "method": "PATCH",
       "path": "/api/v3/messageactions/{message_action_id}/handlers/{handler_type}",
       "tag": "messageactions",
@@ -7654,7 +7654,7 @@
       }
     },
     {
-      "id": "mobileSettings.getMobileSettings",
+      "id": "mobileSettings.list",
       "method": "GET",
       "path": "/api/v3/settings/mobile",
       "tag": "mobilesettings",
@@ -7670,7 +7670,7 @@
       }
     },
     {
-      "id": "mobileSettings.updateMobileSettings",
+      "id": "mobileSettings.update",
       "method": "PUT",
       "path": "/api/v3/settings/mobile",
       "tag": "mobilesettings",
@@ -8651,7 +8651,7 @@
       }
     },
     {
-      "id": "scheduledMessages.deleteScheduledMessage",
+      "id": "scheduledMessages.delete",
       "method": "DELETE",
       "path": "/api/v3/chats/{chat_id}/scheduledmessages/{scheduled_message_id}",
       "tag": "scheduledmessages",
@@ -8696,7 +8696,109 @@
       }
     },
     {
-      "id": "scheduledMessages.editScheduledMessage",
+      "id": "scheduledMessages.list",
+      "method": "GET",
+      "path": "/api/v3/scheduledmessages",
+      "tag": "scheduledmessages",
+      "summary": "List all scheduled messages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "Number of results per page. Default is 50.<br> <b>Minimum</b>: <code>1</code><br> <b>Maximum</b>: <code>100</code>",
+            "x-corsair-in": "query"
+          },
+          "next_token": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Pagination cursor returned from a previous response. Pass this value to retrieve the next page of results.<br> <b>Maximum length</b>: <code>1000</code> characters",
+            "x-corsair-in": "query"
+          },
+          "sync_token": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Token from a previous response used to fetch only changes since the last sync. Pass this to retrieve only new or updated records instead of the full list.<br> <b>Maximum length</b>: <code>1000</code> characters",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "scheduledMessages.listInChat",
+      "method": "GET",
+      "path": "/api/v3/chats/{chat_id}/scheduledmessages",
+      "tag": "scheduledmessages",
+      "summary": "List scheduled messages in a chat",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": "string",
+            "description": "Unique identifier of the chat or channel. Use this to scope the scheduled messages retrieval to a specific conversation.<br>To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#CHAT_ID\" target=\"_blank\">CHAT_ID</a> in the Glossary page.",
+            "x-corsair-in": "path"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "default": 25,
+            "description": "Number of results per page. Default is 50.<br> <b>Minimum</b>: <code>1</code><br> <b>Maximum</b>: <code>25</code>",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["chat_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "scheduledMessages.sendNow",
+      "method": "POST",
+      "path": "/api/v3/chats/{chat_id}/scheduledmessages",
+      "tag": "scheduledmessages",
+      "summary": "Send scheduled messages now",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": "string",
+            "description": "Unique identifier of the chat or channel. Determines which chat's scheduled messages are targeted for immediate delivery.<br>To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#CHAT_ID\" target=\"_blank\">CHAT_ID</a> in the Glossary page.",
+            "x-corsair-in": "path"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["send"],
+            "description": "Operation trigger to send messages immediately.<br> <b>Allowed values</b>:<br> <ul> <li><code>send</code>: Triggers immediate delivery of the specified scheduled message or all pending messages in the chat.</li> </ul>"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of a specific scheduled message to send immediately. When provided, only that message is sent.<br> Omit this field and use <code>apply_to</code> to send all pending messages instead."
+          },
+          "apply_to": {
+            "type": "string",
+            "enum": ["all"],
+            "description": "Scope of messages to send when no <code>id</code> is provided.<br> <b>Allowed values</b>:<br> <ul> <li><code>all</code>: Sends all pending scheduled messages in the chat immediately.</li> </ul>"
+          }
+        },
+        "required": ["chat_id", "status"]
+      }
+    },
+    {
+      "id": "scheduledMessages.update",
       "method": "PUT",
       "path": "/api/v3/chats/{chat_id}/scheduledmessages/{scheduled_message_id}",
       "tag": "scheduledmessages",
@@ -8744,108 +8846,6 @@
       },
       "output": {
         "type": "object"
-      }
-    },
-    {
-      "id": "scheduledMessages.listScheduledMessages",
-      "method": "GET",
-      "path": "/api/v3/scheduledmessages",
-      "tag": "scheduledmessages",
-      "summary": "List all scheduled messages",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 50,
-            "description": "Number of results per page. Default is 50.<br> <b>Minimum</b>: <code>1</code><br> <b>Maximum</b>: <code>100</code>",
-            "x-corsair-in": "query"
-          },
-          "next_token": {
-            "type": "string",
-            "maxLength": 1000,
-            "description": "Pagination cursor returned from a previous response. Pass this value to retrieve the next page of results.<br> <b>Maximum length</b>: <code>1000</code> characters",
-            "x-corsair-in": "query"
-          },
-          "sync_token": {
-            "type": "string",
-            "maxLength": 1000,
-            "description": "Token from a previous response used to fetch only changes since the last sync. Pass this to retrieve only new or updated records instead of the full list.<br> <b>Maximum length</b>: <code>1000</code> characters",
-            "x-corsair-in": "query"
-          }
-        }
-      },
-      "output": {
-        "type": "object"
-      }
-    },
-    {
-      "id": "scheduledMessages.listScheduledMessagesInChat",
-      "method": "GET",
-      "path": "/api/v3/chats/{chat_id}/scheduledmessages",
-      "tag": "scheduledmessages",
-      "summary": "List scheduled messages in a chat",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "chat_id": {
-            "type": "string",
-            "description": "Unique identifier of the chat or channel. Use this to scope the scheduled messages retrieval to a specific conversation.<br>To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#CHAT_ID\" target=\"_blank\">CHAT_ID</a> in the Glossary page.",
-            "x-corsair-in": "path"
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 25,
-            "default": 25,
-            "description": "Number of results per page. Default is 50.<br> <b>Minimum</b>: <code>1</code><br> <b>Maximum</b>: <code>25</code>",
-            "x-corsair-in": "query"
-          }
-        },
-        "required": ["chat_id"]
-      },
-      "output": {
-        "type": "object"
-      }
-    },
-    {
-      "id": "scheduledMessages.sendScheduledMessagesNow",
-      "method": "POST",
-      "path": "/api/v3/chats/{chat_id}/scheduledmessages",
-      "tag": "scheduledmessages",
-      "summary": "Send scheduled messages now",
-      "request": "json",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "chat_id": {
-            "type": "string",
-            "description": "Unique identifier of the chat or channel. Determines which chat's scheduled messages are targeted for immediate delivery.<br>To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#CHAT_ID\" target=\"_blank\">CHAT_ID</a> in the Glossary page.",
-            "x-corsair-in": "path"
-          },
-          "status": {
-            "type": "string",
-            "enum": ["send"],
-            "description": "Operation trigger to send messages immediately.<br> <b>Allowed values</b>:<br> <ul> <li><code>send</code>: Triggers immediate delivery of the specified scheduled message or all pending messages in the chat.</li> </ul>"
-          },
-          "id": {
-            "type": "string",
-            "description": "Unique identifier of a specific scheduled message to send immediately. When provided, only that message is sent.<br> Omit this field and use <code>apply_to</code> to send all pending messages instead."
-          },
-          "apply_to": {
-            "type": "string",
-            "enum": ["all"],
-            "description": "Scope of messages to send when no <code>id</code> is provided.<br> <b>Allowed values</b>:<br> <ul> <li><code>all</code>: Sends all pending scheduled messages in the chat immediately.</li> </ul>"
-          }
-        },
-        "required": ["chat_id", "status"]
       }
     },
     {
@@ -9567,41 +9567,6 @@
       }
     },
     {
-      "id": "threads.getMembers",
-      "method": "GET",
-      "path": "/api/v3/chats/{thread_chat_id}/members",
-      "tag": "threads",
-      "summary": "Retrieve members of a thread",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "thread_chat_id": {
-            "type": "string",
-            "description": "The ID of the thread from which members need to be retrieved. To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID\" target=\"_blank\">THREAD_CHAT_ID</a> in the Glossary page.",
-            "x-corsair-in": "path"
-          },
-          "fields": {
-            "type": "string",
-            "description": "Use this parameter to get details of members participating in the thread. Comma-separated list in one string, for example <code>user_id,email_id</code>.<br> <b>Allowed values</b>: <ul> <li><b>user_id</b> - Unique identifier for the user in Cliq.</li> <li><b>email_id</b> - Email address of the user.</li> <li><b>name</b> - Display name of the user.</li> </ul> <b>Maximum items</b>: <code>6</code> <br><br>",
-            "x-corsair-in": "query"
-          },
-          "next_token": {
-            "type": "string",
-            "maxLength": 10000,
-            "pattern": "^[A-Za-z0-9+_\\-/%=]+$",
-            "description": "Token to fetch the next set of chat participants.<br> <b>Maximum length</b>: <code>10000</code> characters",
-            "x-corsair-in": "query"
-          }
-        },
-        "required": ["thread_chat_id"]
-      },
-      "output": {
-        "$ref": "threads_retrieve-chat-members"
-      }
-    },
-    {
       "id": "threads.getNonFollowers",
       "method": "GET",
       "path": "/api/v3/threads/{thread_chat_id}/nonfollowers",
@@ -9643,26 +9608,6 @@
           "thread_chat_id": {
             "type": "string",
             "description": "CHAT ID of the thread to which the authenticated user should be added as a follower To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID\" target=\"_blank\">THREAD_CHAT_ID</a> in the Glossary page.",
-            "x-corsair-in": "path"
-          }
-        },
-        "required": ["thread_chat_id"]
-      }
-    },
-    {
-      "id": "threads.leave",
-      "method": "POST",
-      "path": "/api/v3/chats/{thread_chat_id}/leave",
-      "tag": "threads",
-      "summary": "Leave a thread",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "thread_chat_id": {
-            "type": "string",
-            "description": "The ID of the thread that you wish to leave. To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID\" target=\"_blank\">THREAD_CHAT_ID</a> in the Glossary page.",
             "x-corsair-in": "path"
           }
         },
@@ -9759,31 +9704,6 @@
       }
     },
     {
-      "id": "threads.mute",
-      "method": "POST",
-      "path": "/api/v3/chats/{thread_chat_id}/mute",
-      "tag": "threads",
-      "summary": "Mute a thread",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "thread_chat_id": {
-            "type": "string",
-            "description": "The ID of the thread that needs to be muted. To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID\" target=\"_blank\">THREAD_CHAT_ID</a> in the Glossary page.",
-            "x-corsair-in": "path"
-          },
-          "interval": {
-            "type": "integer",
-            "description": "Duration for which the chat stays muted.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Minutes",
-            "x-corsair-in": "query"
-          }
-        },
-        "required": ["thread_chat_id"]
-      }
-    },
-    {
       "id": "threads.removeFollowersFrom",
       "method": "DELETE",
       "path": "/api/v3/threads/{thread_chat_id}/followers",
@@ -9855,26 +9775,6 @@
       },
       "output": {
         "$ref": "threads_thread-creation-response"
-      }
-    },
-    {
-      "id": "threads.unmute",
-      "method": "POST",
-      "path": "/api/v3/chats/{thread_chat_id}/unmute",
-      "tag": "threads",
-      "summary": "Unmute a thread",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "thread_chat_id": {
-            "type": "string",
-            "description": "The ID of the thread that needs to be unmuted. To learn how to retrieve this ID, see <a href=\"/cliq/help/restapi/v3/glossary/#THREAD_CHAT_ID\" target=\"_blank\">THREAD_CHAT_ID</a> in the Glossary page.",
-            "x-corsair-in": "path"
-          }
-        },
-        "required": ["thread_chat_id"]
       }
     },
     {
