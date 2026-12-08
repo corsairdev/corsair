@@ -6,9 +6,9 @@ domain: personio.de
 description: "Manage Personio employees, absences, attendance, and recruiting (73 operations)."
 recommendedAuth: api_key
 overviewNote: |
-  Create custom API credentials in Personio **Settings > Integrations > API credentials**. Enable the permissions used by the operations you need. Configure `clientId` and `clientSecret` or store `client_id` and `client_secret` on the account. The SDK exchanges them for a token and refreshes it before it expires.
+  Create custom API credentials in Personio **Settings > Integrations > API credentials**. Enable the permissions used by the operations you need. Store `client_id` and `client_secret` on each tenant account. The corresponding SDK options `clientId` and `clientSecret` apply to the default tenant. The SDK exchanges them for a token and refreshes it before it expires.
 
-  Configure the secret for signed Personio webhooks as `webhookSecret` or store it as `webhook_signature`. Webhook events return the signed provider body. The SDK verifies HMAC-SHA256 and checks that the delivery timestamp is within five minutes. When calling `webhooks.rotateSigningSecret`, capture `active_secret.value` from its one-time response and store it as the matching account’s `webhook_signature` or configure it as `webhookSecret`. Verify delivery with the new secret before the seven-day overlap ends and keep the secret out of logs.
+  Store the signing secret for each tenant as `webhook_signature`. The `webhookSecret` SDK option applies to the default tenant. Webhook events return the signed provider body. The SDK verifies HMAC-SHA256 and checks that the delivery timestamp is within five minutes. When calling `webhooks.rotateSigningSecret`, capture `active_secret.value` from its one-time response and update the matching account’s `webhook_signature`. If the default tenant uses the `webhookSecret` SDK option, update that option. Verify delivery with the new secret before the seven-day overlap ends and keep the secret out of logs.
 examples:
   read:
     path: orgUnits.list
@@ -20,7 +20,7 @@ examples:
     args: {"name": "Onboarding", "status": "ACTIVE"}
 apiExamples:
   absencePeriods.create:
-    args: {"person": {"id": "id1234"}, "starts_from": {"date_time": "example"}, "absence_type": {"id": "id1234"}}
+    args: {"person": {"id": "id1234"}, "starts_from": {"date_time": "2025-01-06T10:00:00Z"}, "absence_type": {"id": "id1234"}}
   absencePeriods.delete:
     args: {"id": "id1234"}
   absencePeriods.get:
@@ -36,7 +36,7 @@ apiExamples:
   absenceTypes.list:
     args: {}
   applications.create:
-    args: {"job_position_id": 1, "first_name": "example", "last_name": "example", "email": "ada@example.com"}
+    args: {"job_position_id": 1, "first_name": "Taylor", "last_name": "Jordan", "email": "ada@example.com"}
   applications.get:
     args: {"id": "id1234"}
   applications.list:
@@ -64,11 +64,11 @@ apiExamples:
   categories.list:
     args: {}
   compensationTypes.create:
-    args: {"name": "example", "category": "RECURRING"}
+    args: {"name": "Engineering", "category": "RECURRING"}
   compensationTypes.list:
     args: {}
   compensations.create:
-    args: {"person": {}, "type": {}, "value": 1, "effective_from": "example"}
+    args: {"person": {}, "type": {}, "value": 1, "effective_from": "2025-01-06"}
   compensations.list:
     args: {}
   costCenters.list:
@@ -78,7 +78,7 @@ apiExamples:
   documents.download:
     args: {"document_id": "id1234"}
   documents.list:
-    args: {"owner_id": "example"}
+    args: {"owner_id": "121315"}
   documents.update:
     args: {"document_id": "id1234"}
   employments.get:
@@ -98,11 +98,11 @@ apiExamples:
   legalEntities.list:
     args: {}
   orgUnits.get:
-    args: {"id": 1, "type": "example"}
+    args: {"id": 1, "type": "application/pdf"}
   orgUnits.list:
-    args: {"type": "example"}
+    args: {"type": "application/pdf"}
   persons.create:
-    args: {"first_name": "example", "last_name": "example"}
+    args: {"first_name": "Taylor", "last_name": "Jordan"}
   persons.delete:
     args: {"person_id": "id1234"}
   persons.get:
@@ -118,7 +118,7 @@ apiExamples:
   projectMembers.list:
     args: {"id": "id1234"}
   projects.create:
-    args: {"name": "example", "status": "ACTIVE"}
+    args: {"name": "Engineering", "status": "ACTIVE"}
   projects.delete:
     args: {"id": "id1234"}
   projects.get:
@@ -142,7 +142,7 @@ apiExamples:
   salaryBands.list:
     args: {}
   webhooks.create:
-    args: {"url": "https://example.com/article", "description": "example", "enabled_events": ["example"]}
+    args: {"url": "https://example.com/article", "description": "Payroll changes review", "enabled_events": ["person.created"]}
   webhooks.delete:
     args: {"id": "id1234"}
   webhooks.get:
@@ -160,7 +160,7 @@ apiExamples:
   webhooks.sendPing:
     args: {"id": "id1234"}
   webhooks.sendTestEvent:
-    args: {"id": "id1234", "event_name": "example"}
+    args: {"id": "id1234", "event_name": "person.created"}
   webhooks.update:
     args: {"id": "id1234"}
   workplaces.list:

@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { personioEndpointMeta } from './endpoints/catalog';
 import {
 	PersonioManifestSchema,
@@ -115,7 +116,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getPersonioInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [

@@ -138,18 +138,20 @@ export function personio<const T extends PersonioPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: PersonioKeyBuilderContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
 				return (
-					options.webhookSecret ??
+					local?.webhookSecret ??
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
 					''
 				);
 			}
-			if (options.key) return options.key;
+			if (local?.key) return local.key;
 			const explicit =
-				options.clientId !== undefined || options.clientSecret !== undefined;
+				local?.clientId !== undefined || local?.clientSecret !== undefined;
 			const [clientId, clientSecret] = explicit
-				? [options.clientId, options.clientSecret]
+				? [local?.clientId, local?.clientSecret]
 				: await Promise.all([
 						tryGetStoredKey(() => ctx.keys.get_client_id()),
 						tryGetStoredKey(() => ctx.keys.get_client_secret()),

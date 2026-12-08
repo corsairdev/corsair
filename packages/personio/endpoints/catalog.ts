@@ -509,7 +509,7 @@ export const personioEndpointMeta = {
 			'- Returns a list of existing Salary Bands for an authorized company. - Supports pagination using the `cursor` and `limit` query parameters. - Supports filtering Salary Bands by `id` query parameter. - Requires `personio:salary-bands:read`.',
 	},
 	'webhooks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a new webhook. This endpoint requires the `personio:webhooks:write` scope.',
 	},
@@ -520,12 +520,12 @@ export const personioEndpointMeta = {
 			'Delete a webhook. This endpoint requires the `personio:webhooks:write` scope.',
 	},
 	'webhooks.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Get a webhook. This endpoint requires the `personio:webhooks:read` scope.',
 	},
 	'webhooks.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Returns a list of webhooks. This endpoint requires the `personio:webhooks:read` scope.',
 	},

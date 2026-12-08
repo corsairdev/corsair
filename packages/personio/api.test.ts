@@ -7,8 +7,8 @@ const clientSecret = process.env.PERSONIO_CLIENT_SECRET;
 const credentials =
 	clientId && clientSecret ? { clientId, clientSecret } : undefined;
 if (!credentials)
-	console.warn(
-		'Skipping Personio live test. Set PERSONIO_CLIENT_ID and PERSONIO_CLIENT_SECRET.',
+	process.stderr.write(
+		'Skipping Personio live test. Set PERSONIO_CLIENT_ID and PERSONIO_CLIENT_SECRET.\n',
 	);
 
 (credentials ? it : it.skip)('lists Personio org units', async () => {

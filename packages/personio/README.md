@@ -73,10 +73,10 @@ pnpm add @corsair-dev/personio
 | `reports.listAttributes` | `personio.api.reports.listAttributes` | `read` | Returns a list of the reports company attributes. The attributes response also contains the attribute details, such as type, display, filtering, etc. |
 | `salaryBands.get` | `personio.api.salaryBands.get` | `read` | - Returns the requested Salary Band. - Requires `personio:salary-bands:read`. |
 | `salaryBands.list` | `personio.api.salaryBands.list` | `read` | - Returns a list of existing Salary Bands for an authorized company. - Supports pagination using the `cursor` and `limit` query parameters. - Supports filtering Salary Bands by `id` query parameter. - Requires `personio:salary-bands:read`. |
-| `webhooks.create` | `personio.api.webhooks.create` | `write` | Create a new webhook. This endpoint requires the `personio:webhooks:write` scope. |
+| `webhooks.create` | `personio.api.webhooks.create` | `destructive` | Create a new webhook. This endpoint requires the `personio:webhooks:write` scope. |
 | `webhooks.delete` | `personio.api.webhooks.delete` | `destructive` | Delete a webhook. This endpoint requires the `personio:webhooks:write` scope. |
-| `webhooks.get` | `personio.api.webhooks.get` | `read` | Get a webhook. This endpoint requires the `personio:webhooks:read` scope. |
-| `webhooks.list` | `personio.api.webhooks.list` | `read` | Returns a list of webhooks. This endpoint requires the `personio:webhooks:read` scope. |
+| `webhooks.get` | `personio.api.webhooks.get` | `destructive` | Get a webhook. This endpoint requires the `personio:webhooks:read` scope. |
+| `webhooks.list` | `personio.api.webhooks.list` | `destructive` | Returns a list of webhooks. This endpoint requires the `personio:webhooks:read` scope. |
 | `webhooks.listActivity` | `personio.api.webhooks.listActivity` | `read` | Returns delivery activity for a specific webhook. Only activities in the last 30 days will be included. This endpoint requires the `personio:webhooks:read` scope. |
 | `webhooks.listEvents` | `personio.api.webhooks.listEvents` | `read` | Returns events for a specific webhook. Only events in the last 30 days will be included. This endpoint requires the `personio:webhooks:read` scope. |
 | `webhooks.redeliver` | `personio.api.webhooks.redeliver` | `destructive` | Redelivers events selected by the request parameters. Only events from the last 30 days can be redelivered. At least one of the `occurred_at.lte` or `occurred_at.gte` fields must be provided in the request body. A maximum of 100 events will be redelivered per request. Limited to 500 events every hour. This endpoint requires the `personio:webhooks:write` scope. |
