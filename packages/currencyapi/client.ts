@@ -310,14 +310,14 @@ export function withoutRequestData(
 		code !== undefined && Object.hasOwn(documentedReasons, String(code))
 			? documentedReasons[String(code)]
 			: undefined;
-	const reason = String(
-		scrubSent(
-			candidate ??
-				mapped ??
-				(error.statusText || STATUS_CODES[status] || `HTTP ${status}`),
-			sent,
-		),
-	);
+	const safeMessage =
+		typeof candidate === 'string' ? scrubSent(candidate, sent) : undefined;
+	const fallback =
+		mapped ?? (error.statusText || STATUS_CODES[status] || `HTTP ${status}`);
+	const reason =
+		safeMessage && safeMessage !== REDACTED
+			? safeMessage
+			: scrubSent(fallback, sent);
 	const safeCode =
 		typeof code === 'string' ? String(scrubSent(code, sent)) : code;
 	return new ApiError(
