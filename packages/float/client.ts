@@ -538,6 +538,7 @@ export type FloatHeaderPage = {
 	/** The header's value as sent, or null when the response had none. */
 	header: string | null;
 	hasMore?: boolean | null;
+	status?: number;
 };
 
 /** The longest backoff when a 429 has no Retry-After, as in core. */
@@ -579,9 +580,13 @@ export function floatRequestUrl(base: string, options: FloatRequest): string {
 
 function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	const delay = value.trim();
+	if (/^\d+$/.test(delay)) {
+		const seconds = Number(delay);
+		return Number.isFinite(seconds) ? seconds * 1000 : undefined;
+	}
+	const date = Date.parse(delay);
+	return Number.isFinite(date) ? Math.max(0, date - Date.now()) : undefined;
 }
 
 /**
@@ -727,12 +732,13 @@ export async function makeFloatHeaderRequest(
 				current < total
 					? String(current + 1)
 					: null;
-			return { body, header: next };
+			return { body, header: next, status: response.status };
 		}
 		const more = response.headers.get('X-Pagination-Has-More');
 		return {
 			body,
 			header: received,
+			status: response.status,
 			hasMore: more === 'true' ? true : more === 'false' ? false : null,
 		};
 	}

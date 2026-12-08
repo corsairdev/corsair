@@ -160,3 +160,45 @@ it('preserves the Delete Log cursor and has-more flag', async () => {
 	expect(url.searchParams.get('cursor')).toBe('MTIzNDU=');
 	expect(url.searchParams.get('limit')).toBe('50');
 });
+
+it('sends a writable JSON body for a documented client PATCH', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ client_id: 7, name: 'Northwind' }));
+	await expect(
+		createFloatOperation('clients.update')(context, {
+			client_id: 7,
+			name: 'Northwind',
+		}),
+	).resolves.toEqual({
+		client_id: 7,
+		name: 'Northwind',
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.float.com/v3/clients/7',
+		expect.objectContaining({
+			method: 'PATCH',
+			body: '{"name":"Northwind"}',
+		}),
+	);
+});
+
+it('returns an empty status page only for the documented no-content response', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(new Response(null, { status: 204 }));
+	await expect(
+		createFloatOperation('statuses.list')(context, {}),
+	).resolves.toEqual({ items: [], nextCursor: null });
+});
+
+it('rejects a numbered page before the documented first page', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createFloatOperation('clients.list')(context, { page: 0 }),
+	).rejects.toThrow(/page/);
+	await expect(
+		createFloatOperation('clients.list')(context, { page: '0' }),
+	).rejects.toThrow(/page/);
+	expect(fetch).not.toHaveBeenCalled();
+});

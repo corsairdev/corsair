@@ -59,10 +59,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -316,10 +318,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -372,8 +376,16 @@
       "path": "/tasks/{task_id}",
       "tag": "Allocations",
       "summary": "Update an allocations details as a task, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": [
+        "task_id",
+        "billable",
+        "created_by",
+        "created",
+        "modified_by",
+        "modified"
+      ],
       "input": {
         "type": "object",
         "properties": {
@@ -387,6 +399,74 @@
             "default": 2,
             "description": "Number of decimal places returned for `hours` values in the response: `2` or `6`; any other value returns a `400` error. Defaults to `2`, use `6` to return the full stored precision (e.g. `3.333333`). This only affects responses, requests always accept up to six decimal places",
             "x-corsair-in": "query"
+          },
+          "root_task_id": {
+            "type": "integer",
+            "description": "The ID of the earliest linked allocation in a chain"
+          },
+          "parent_task_id": {
+            "type": "integer",
+            "description": "The ID of the direct parent of a linked allocation"
+          },
+          "project_id": {
+            "type": "integer",
+            "description": "The ID of the project for this allocation"
+          },
+          "phase_id": {
+            "type": "integer",
+            "description": "The ID of the project phase for this allocation"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start date of this allocation"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "End date of this allocation"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Start time in 24 hr format"
+          },
+          "hours": {
+            "type": "number",
+            "description": "Number of hours per day. Accepts up to six decimal places (e.g. `3.333333`), values with more are rounded to six. Responses return two decimal places by default, use the `hours_precision` query parameter to return six"
+          },
+          "people_id": {
+            "type": "integer",
+            "description": "The ID of the person assigned to the allocation (omit when using `people_ids` field)"
+          },
+          "people_ids": {
+            "type": "array",
+            "description": "List of one or more people IDs assigned to the allocation (ignored if `people_id` is set)",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "status": {
+            "type": "integer",
+            "description": "Status; `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Complete, `4` = Canceled"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the associated project task"
+          },
+          "task_meta_id": {
+            "type": "integer",
+            "description": "The ID of the associated project task (named for backwards compatibility), takes higher priority over `name`"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1500,
+            "description": "Additional details about the work required. Maximum 1,500 characters"
+          },
+          "repeat_state": {
+            "type": "integer",
+            "description": "Frequency that this allocation repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly"
+          },
+          "repeat_end_date": {
+            "type": "string",
+            "description": "Date that the repeating allocation will cease"
           }
         },
         "additionalProperties": false,
@@ -489,10 +569,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -521,8 +603,9 @@
       "path": "/clients/{client_id}",
       "tag": "Clients",
       "summary": "Update a client's name, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": ["client_id"],
       "input": {
         "type": "object",
         "properties": {
@@ -530,6 +613,11 @@
             "type": "integer",
             "description": "The client's ID",
             "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the client",
+            "maxLength": 200
           }
         },
         "additionalProperties": false,
@@ -639,10 +727,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -983,10 +1073,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -1015,8 +1107,9 @@
       "path": "/departments/{department_id}",
       "tag": "Departments",
       "summary": "Update a department's details, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": ["department_id"],
       "input": {
         "type": "object",
         "properties": {
@@ -1024,6 +1117,15 @@
             "type": "integer",
             "description": "The department's id",
             "x-corsair-in": "path"
+          },
+          "parent_id": {
+            "type": "integer",
+            "description": "The ID of this department's parent department (identifies this as a sub-department if not `null`)"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the department",
+            "maxLength": 200
           }
         },
         "additionalProperties": false,
@@ -1134,10 +1236,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -1166,8 +1270,9 @@
       "path": "/holidays/{holiday_id}",
       "tag": "Team Holidays",
       "summary": "Update a holiday's details, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": ["holiday_id"],
       "input": {
         "type": "object",
         "properties": {
@@ -1175,6 +1280,19 @@
             "type": "integer",
             "description": "The holiday ID",
             "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the team holiday",
+            "maxLength": 200
+          },
+          "date": {
+            "type": "string",
+            "description": "Date of the team holiday"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "End date of the team holiday if more than 1 day"
           }
         },
         "additionalProperties": false,
@@ -1372,10 +1490,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -1639,10 +1759,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -1671,8 +1793,9 @@
       "path": "/milestones/{milestone_id}",
       "tag": "Milestones",
       "summary": "Update a milestone's details, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": ["milestone_id", "created", "modified"],
       "input": {
         "type": "object",
         "properties": {
@@ -1680,6 +1803,27 @@
             "type": "integer",
             "description": "The milestone's ID",
             "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the milestone",
+            "maxLength": 200
+          },
+          "project_id": {
+            "type": "integer",
+            "description": "The project that this milestone belongs to"
+          },
+          "phase_id": {
+            "type": "integer",
+            "description": "The phase that this milestone belongs to"
+          },
+          "date": {
+            "type": "string",
+            "description": "Start date of the milestone"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "End date of the milestone if more than 1 day"
           }
         },
         "additionalProperties": false,
@@ -1789,8 +1933,15 @@
             "description": "Date the person finished"
           },
           "default_hourly_rate": {
-            "type": "string",
-            "description": "Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number`"
+            "description": "Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number`",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
           },
           "region_id": {
             "type": "integer",
@@ -1912,10 +2063,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -1968,8 +2121,17 @@
       "path": "/people/{people_id}",
       "tag": "People",
       "summary": "Update a person's details, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": [
+        "people_id",
+        "avatar_file",
+        "created",
+        "modified",
+        "contracts",
+        "account",
+        "managers"
+      ],
       "input": {
         "type": "object",
         "properties": {
@@ -1982,6 +2144,95 @@
             "type": "string",
             "description": "Comma-delimited values expands the response with additional fields: `account`, `managers`, and `contracts`",
             "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "description": "The person's full name",
+            "maxLength": 150
+          },
+          "people_code": {
+            "type": "string",
+            "description": "An optional third-party identifier unique across all people enforced using case-insensitive comparison",
+            "maxLength": 32
+          },
+          "office_id": {
+            "type": "integer",
+            "description": "The ID of the office this person belongs to. Changing the `office_id` moves this person to the new office, including all associated items, both historically and in the future. **Early access, available by request only**"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email address for this person",
+            "maxLength": 200
+          },
+          "job_title": {
+            "type": "string",
+            "description": "The name of the person's role as defined by their `role_id`",
+            "maxLength": 200
+          },
+          "role_id": {
+            "type": "integer",
+            "description": "ID of a role associated with this person, `role.name` is used for `job_title`, during updates `role_id` is higher order"
+          },
+          "department": {
+            "$ref": "people_Department",
+            "description": "The current department the person belongs to"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Any notes related to this person. Maximum 1,500 characters",
+            "maxLength": 1500
+          },
+          "auto_email": {
+            "type": "integer",
+            "description": "Should this person's schedule be emailed at start of week? 1 = Yes, 0 = No"
+          },
+          "employee_type": {
+            "type": "integer",
+            "description": "Full-time or part-type. `1` = Full-time, `0` = Part-time"
+          },
+          "work_days_hours": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Hours that a part-time person is available for scheduling each day in order from Sunday to Saturday"
+          },
+          "active": {
+            "type": "integer",
+            "description": "Is this person active or archived? `1` = Active, `0` = Archived. Archived people do not show on the schedule or contribute to billing seats and will have their access removed"
+          },
+          "people_type_id": {
+            "type": "integer",
+            "description": "Is this person an `1` = Employee (default), `2` = Contractor, `3` = Placeholder, `4` = Role placeholder? Type `4` is not returned by default when listing people."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "people_PeopleTag"
+            }
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Date the person started"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "Date the person finished"
+          },
+          "default_hourly_rate": {
+            "description": "Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number`",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "region_id": {
+            "type": "integer",
+            "description": "ID of the public holiday region to which the person belongs"
           }
         },
         "additionalProperties": false,
@@ -2034,8 +2285,15 @@
             "description": "The budget amount for 'hours by phase' or 'fee by phase' project budgets"
           },
           "default_hourly_rate": {
-            "type": "string",
-            "description": "The default hourly rate for fee-based budgets, the request also accepts a decimal `number`"
+            "description": "The default hourly rate for fee-based budgets, the request also accepts a decimal `number`",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
           },
           "non_billable": {
             "type": "integer",
@@ -2156,10 +2414,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -2259,8 +2519,15 @@
             "description": "The budget amount for 'hours by phase' or 'fee by phase' project budgets"
           },
           "default_hourly_rate": {
-            "type": "string",
-            "description": "The default hourly rate for fee-based budgets, the request also accepts a decimal `number`"
+            "description": "The default hourly rate for fee-based budgets, the request also accepts a decimal `number`",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
           },
           "non_billable": {
             "type": "integer",
@@ -2476,10 +2743,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -2712,10 +2981,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -2942,10 +3213,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -3119,10 +3392,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -3222,8 +3497,15 @@
             "description": "Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task"
           },
           "default_hourly_rate": {
-            "type": "string",
-            "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates"
+            "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
           },
           "non_billable": {
             "type": "integer",
@@ -3303,7 +3585,8 @@
           },
           "rate_card_id": {
             "type": "integer",
-            "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project"
+            "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -3372,12 +3655,20 @@
             "description": "Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. Overrides the template value when provided"
           },
           "default_hourly_rate": {
-            "type": "string",
-            "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If a `rate_card_id` is applied to the project (inherited from the template or set explicitly in this request), the rate card takes priority and this field is not used to determine bill rates. Overrides the template value when provided"
+            "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If a `rate_card_id` is applied to the project (inherited from the template or set explicitly in this request), the rate card takes priority and this field is not used to determine bill rates. Overrides the template value when provided",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
           },
           "rate_card_id": {
             "type": "integer",
-            "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person hourly rate inherited from the template. If omitted, the template's `rate_card_id` is inherited. Set to `null` to remove the rate card inherited from the template"
+            "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person hourly rate inherited from the template. If omitted, the template's `rate_card_id` is inherited. Set to `null` to remove the rate card inherited from the template",
+            "nullable": true
           },
           "non_billable": {
             "type": "integer",
@@ -3534,10 +3825,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -3657,8 +3950,15 @@
             "description": "Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task"
           },
           "default_hourly_rate": {
-            "type": "string",
-            "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates"
+            "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
           },
           "non_billable": {
             "type": "integer",
@@ -3788,7 +4088,8 @@
           },
           "rate_card_id": {
             "type": "integer",
-            "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project"
+            "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -3861,9 +4162,14 @@
             "x-corsair-in": "query"
           },
           "region": {
-            "type": "integer",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
             "description": "Filter results by one or more specific region ID (comma separated)",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
           },
           "start_date": {
             "type": "string",
@@ -3882,10 +4188,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -4050,10 +4358,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -4237,8 +4547,15 @@
             "maxLength": 200
           },
           "default_hourly_rate": {
-            "type": "string",
-            "description": "Default hourly rate applied to a fee-based project/phase team member using this role"
+            "description": "Default hourly rate applied to a fee-based project/phase team member using this role",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
           },
           "cost_rate_history": {
             "type": "array",
@@ -4339,10 +4656,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -4376,8 +4695,15 @@
       "path": "/roles/{role_id}",
       "tag": "Roles",
       "summary": "Update a role, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": [
+        "id",
+        "created",
+        "created_by",
+        "modified",
+        "modified_by"
+      ],
       "input": {
         "type": "object",
         "properties": {
@@ -4390,6 +4716,40 @@
             "type": "string",
             "description": "Comma-delimited values expands the response with additional fields: `cost_rate_history`, `people_ids`,`people_count`",
             "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the role",
+            "maxLength": 200
+          },
+          "default_hourly_rate": {
+            "description": "Default hourly rate applied to a fee-based project/phase team member using this role",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "cost_rate_history": {
+            "type": "array",
+            "description": "`expand` field. List of cost rates applied to people with the role and the effective date when they apply from",
+            "items": {
+              "$ref": "roles_CostRate"
+            }
+          },
+          "people_ids": {
+            "description": "`expand` field. List of all people by `people_id` that are currently assigned to the role",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "people_count": {
+            "type": "integer",
+            "description": "`expand` field. Count of all people currently assigned to the role"
           }
         },
         "additionalProperties": false,
@@ -4543,10 +4903,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -4584,8 +4946,15 @@
       "path": "/status/{status_id}",
       "tag": "Statuses",
       "summary": "Update a status's details, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": [
+        "status_id",
+        "created",
+        "modified",
+        "created_by",
+        "modified_by"
+      ],
       "input": {
         "type": "object",
         "properties": {
@@ -4593,6 +4962,35 @@
             "type": "integer",
             "description": "The status's id",
             "x-corsair-in": "path"
+          },
+          "status_type_id": {
+            "type": "integer",
+            "description": "The status type ID set in the UI, the default values are `1` = Home, `2` = Travel, `3` = Custom and `4` = Office"
+          },
+          "people_id": {
+            "type": "integer",
+            "description": "The ID of the person assigned to this status"
+          },
+          "status_name": {
+            "type": "string",
+            "description": "The name used for a custom status (`status_type_id` = `3`), all other types show the name as null",
+            "maxLength": 200
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start date of this status"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "End date of this status"
+          },
+          "repeat_state": {
+            "type": "integer",
+            "description": "Frequency that this status repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly"
+          },
+          "repeat_end_date": {
+            "type": "string",
+            "description": "Date that the repeating status will cease"
           }
         },
         "additionalProperties": false,
@@ -4670,13 +5068,7 @@
           }
         },
         "additionalProperties": false,
-        "required": [
-          "start_date",
-          "end_date",
-          "hours",
-          "timeoff_type_id",
-          "people_ids"
-        ]
+        "required": ["start_date", "end_date", "timeoff_type_id", "people_ids"]
       },
       "output": {
         "$ref": "timeoffs_Timeoff"
@@ -4775,10 +5167,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -4826,8 +5220,15 @@
       "path": "/timeoffs/{timeoff_id}",
       "tag": "Time Off",
       "summary": "Update a time off's details, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": [
+        "timeoff_id",
+        "created",
+        "modified",
+        "modified_by",
+        "created_by"
+      ],
       "input": {
         "type": "object",
         "properties": {
@@ -4835,6 +5236,54 @@
             "type": "integer",
             "description": "The time off's ID",
             "x-corsair-in": "path"
+          },
+          "timeoff_type_id": {
+            "type": "integer",
+            "description": "The ID of this time off type"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start date of this time off"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "End date of this time off"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Start time of this time off in 24 hr format"
+          },
+          "hours": {
+            "type": "number",
+            "description": "Number of hours per day for this time off. Not required when a full day. Time off hours always use two decimal places"
+          },
+          "timeoff_notes": {
+            "type": "string",
+            "maxLength": 250,
+            "description": "Additional notes about the time off. Maximum 250 characters"
+          },
+          "repeat_state": {
+            "type": "integer",
+            "description": "Frequency that this timeoff repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly"
+          },
+          "status": {
+            "type": "integer",
+            "description": "Status of the time off. `1` = Tentative, `2` = Confirmed"
+          },
+          "repeat_end": {
+            "type": "string",
+            "description": "Date that the repeating time off will cease"
+          },
+          "full_day": {
+            "type": "integer",
+            "description": "Is this time off for a full day? `1` = Yes, `0` = No"
+          },
+          "people_ids": {
+            "type": "array",
+            "description": "List of people IDs assigned to this time off",
+            "items": {
+              "type": "integer"
+            }
           }
         },
         "additionalProperties": false,
@@ -4928,10 +5377,12 @@
             "x-corsair-in": "query",
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9]\\d*$"
               }
             ]
           },
@@ -4960,8 +5411,9 @@
       "path": "/timeoff-types/{timeoff_type_id}",
       "tag": "Time Off Types",
       "summary": "Update a time off type's details, read-only fields are ignored",
-      "request": "none",
+      "request": "json",
       "response": "json",
+      "serverSetFields": ["timeoff_type_id", "created_by"],
       "input": {
         "type": "object",
         "properties": {
@@ -4969,6 +5421,18 @@
             "type": "integer",
             "description": "The time off type's ID",
             "x-corsair-in": "path"
+          },
+          "timeoff_type_name": {
+            "type": "string",
+            "description": "The name of this time off type. Note that the name \"*\" is reserved"
+          },
+          "color": {
+            "type": "string",
+            "description": "Time off type's color in hexadecimal"
+          },
+          "active": {
+            "type": "integer",
+            "description": "Shows if the time off type is `1` = active or `0` = archived"
           }
         },
         "additionalProperties": false,
@@ -5048,6 +5512,10 @@
           "type": "string",
           "description": "Date this record was last modified",
           "readOnly": true
+        },
+        "people_id": {
+          "type": "integer",
+          "description": "Associated person ID when expanded."
         }
       }
     },
@@ -5376,8 +5844,15 @@
           "description": "The name of the role the contract is for (`null` if the person has no role)"
         },
         "cost_rate": {
-          "type": "string",
-          "description": "The effective cost rate for the contract (`null` if there are no cost rates)"
+          "description": "The effective cost rate for the contract (`null` if there are no cost rates)",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
         },
         "cost_rate_from": {
           "type": "string",
@@ -5508,8 +5983,15 @@
           "description": "Date the person finished"
         },
         "default_hourly_rate": {
-          "type": "string",
-          "description": "Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number`"
+          "description": "Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number`",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
         },
         "region_id": {
           "type": "integer",
@@ -5588,8 +6070,15 @@
           "description": "The budget amount for 'hours by phase' or 'fee by phase' project budgets"
         },
         "default_hourly_rate": {
-          "type": "string",
-          "description": "The default hourly rate for fee-based budgets, the request also accepts a decimal `number`"
+          "description": "The default hourly rate for fee-based budgets, the request also accepts a decimal `number`",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
         },
         "non_billable": {
           "type": "integer",
@@ -5878,8 +6367,15 @@
           "description": "(**Deprecated** - see `budget_priority`): Is the budget set per Phase? `1` = Yes, `0` = No"
         },
         "default_hourly_rate": {
-          "type": "string",
-          "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project template, the rate card takes priority and this field is not used to determine bill rates"
+          "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project template, the rate card takes priority and this field is not used to determine bill rates",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
         },
         "currency_code": {
           "type": "string",
@@ -5887,7 +6383,8 @@
         },
         "rate_card_id": {
           "type": "integer",
-          "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project template. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, the rate card's role-based bill rates are applied as the default for projects created from this template. Set to `null` to remove the rate card from the template"
+          "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project template. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, the rate card's role-based bill rates are applied as the default for projects created from this template. Set to `null` to remove the rate card from the template",
+          "nullable": true
         },
         "non_billable": {
           "type": "integer",
@@ -6193,8 +6690,15 @@
           "description": "Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task"
         },
         "default_hourly_rate": {
-          "type": "string",
-          "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates"
+          "description": "The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
         },
         "non_billable": {
           "type": "integer",
@@ -6284,7 +6788,8 @@
         },
         "rate_card_id": {
           "type": "integer",
-          "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project"
+          "description": "The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project",
+          "nullable": true
         }
       }
     },
@@ -6464,7 +6969,8 @@
         "rate_card_id": {
           "type": "integer",
           "description": "The ID of the rate card",
-          "readOnly": true
+          "readOnly": true,
+          "nullable": true
         },
         "name": {
           "type": "string",
@@ -6678,8 +7184,15 @@
           "maxLength": 200
         },
         "default_hourly_rate": {
-          "type": "string",
-          "description": "Default hourly rate applied to a fee-based project/phase team member using this role"
+          "description": "Default hourly rate applied to a fee-based project/phase team member using this role",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
         },
         "created": {
           "type": "string",
@@ -6899,13 +7412,7 @@
     },
     "timeoffs_Timeoff": {
       "type": "object",
-      "required": [
-        "start_date",
-        "end_date",
-        "hours",
-        "timeoff_type_id",
-        "people_ids"
-      ],
+      "required": ["start_date", "end_date", "timeoff_type_id", "people_ids"],
       "properties": {
         "timeoff_id": {
           "type": "integer",

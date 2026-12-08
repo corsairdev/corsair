@@ -469,7 +469,9 @@ export function createFloatOperation<Id extends FloatOperationId>(
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than Float (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeFloatRequest(ctx, request));
+			const empty = decodeMaybeEmpty(id, await makeFloatRequest(ctx, request));
+			if (empty !== EMPTY)
+				throw new Error('Float returned a body for a bodyless operation');
 			response = { success: true };
 		} else if (operation.responseHeader) {
 			const kept = operation.responseHeader;
@@ -494,7 +496,8 @@ export function createFloatOperation<Id extends FloatOperationId>(
 				paging.header,
 			);
 			response = {
-				[paging.items]: page.body,
+				[paging.items]:
+					page.status === 204 && operation.emptyOk ? [] : page.body,
 				nextCursor: nextCursorFrom(id, paging.header, page.header),
 			};
 		} else {

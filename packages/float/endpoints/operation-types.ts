@@ -235,6 +235,8 @@ export type FloatAccountsAccount = {
 	created?: string | null;
 	/** Date this record was last modified */
 	modified?: string | null;
+	/** Associated person ID when expanded. */
+	people_id?: number | null;
 };
 
 export type FloatClientsClient = {
@@ -379,7 +381,7 @@ export type FloatPeopleContract = {
 	/** The name of the role the contract is for (`null` if the person has no role) */
 	role_name?: string | null;
 	/** The effective cost rate for the contract (`null` if there are no cost rates) */
-	cost_rate?: string | null;
+	cost_rate?: (string | number) | null;
 	/** The entity that the cost rate is derived from either role, person, or `null` (if there are no cost rates). */
 	cost_rate_from?: string | null;
 };
@@ -435,7 +437,7 @@ export type FloatPeoplePerson = {
 	/** Date the person finished */
 	end_date?: string | null;
 	/** Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number` */
-	default_hourly_rate?: string | null;
+	default_hourly_rate?: (string | number) | null;
 	/** ID of the public holiday region to which the person belongs */
 	region_id?: number | null;
 	/** Date this record was created */
@@ -468,7 +470,7 @@ export type FloatPhasesPhase = {
 	/** The budget amount for 'hours by phase' or 'fee by phase' project budgets */
 	budget_total?: number | null;
 	/** The default hourly rate for fee-based budgets, the request also accepts a decimal `number` */
-	default_hourly_rate?: string | null;
+	default_hourly_rate?: (string | number) | null;
 	/** Is this phase billable? `0` = Billable, `1` = Non-billable */
 	non_billable?: number | null;
 	/** The status of the phase `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. Draft phases can belong to a project of any status. Tentative phases must belong to tentative or confirmed projects. Confirmed, completed, and canceled phases must match their project's status */
@@ -597,7 +599,7 @@ export type FloatProjectTemplatesProjectTemplate = {
 	/** (**Deprecated** - see `budget_priority`): Is the budget set per Phase? `1` = Yes, `0` = No */
 	budget_per_phase?: number | null;
 	/** The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project template, the rate card takes priority and this field is not used… */
-	default_hourly_rate?: string | null;
+	default_hourly_rate?: (string | number) | null;
 	/** The ISO 4217 currency code for this project template. The value must correspond to a `target_currency` in the company's currencies list */
 	currency_code?: string | null;
 	/** The ID of the [rate card](/api_reference#Rate_Cards) applied to this project template. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, the rate card's role-based bill rates are applied as the default for projects created from this template. Set to `null` to remove… */
@@ -735,7 +737,7 @@ export type FloatProjectsProject = {
 	/** Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task */
 	budget_priority?: number | null;
 	/** The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to… */
-	default_hourly_rate?: string | null;
+	default_hourly_rate?: (string | number) | null;
 	/** Is this project billable? `0` = Billable, `1` = Non-billable */
 	non_billable?: number | null;
 	/** The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected. */
@@ -954,7 +956,7 @@ export type FloatRolesRole = {
 	/** The name of the role */
 	name?: string | null;
 	/** Default hourly rate applied to a fee-based project/phase team member using this role */
-	default_hourly_rate?: string | null;
+	default_hourly_rate?: (string | number) | null;
 	/** Date/time this record was created */
 	created?: string | null;
 	/** ID of the account that created this record */
@@ -1199,6 +1201,38 @@ export type FloatOperationInputs = {
 		task_id: number;
 		/** Number of decimal places returned for `hours` values in the response: `2` or `6`; any other value returns a `400` error. Defaults to `2`, use `6` to return the full stored precision (e.g. `3.333333`). This only affects responses, requests always accept up to six decimal places */
 		hours_precision?: number;
+		/** The ID of the earliest linked allocation in a chain */
+		root_task_id?: number;
+		/** The ID of the direct parent of a linked allocation */
+		parent_task_id?: number;
+		/** The ID of the project for this allocation */
+		project_id?: number;
+		/** The ID of the project phase for this allocation */
+		phase_id?: number;
+		/** Start date of this allocation */
+		start_date?: string;
+		/** End date of this allocation */
+		end_date?: string;
+		/** Start time in 24 hr format */
+		start_time?: string;
+		/** Number of hours per day. Accepts up to six decimal places (e.g. `3.333333`), values with more are rounded to six. Responses return two decimal places by default, use the `hours_precision` query parameter to return six */
+		hours?: number;
+		/** The ID of the person assigned to the allocation (omit when using `people_ids` field) */
+		people_id?: number;
+		/** List of one or more people IDs assigned to the allocation (ignored if `people_id` is set) */
+		people_ids?: Array<number>;
+		/** Status; `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Complete, `4` = Canceled */
+		status?: number;
+		/** Name of the associated project task */
+		name?: string;
+		/** The ID of the associated project task (named for backwards compatibility), takes higher priority over `name` */
+		task_meta_id?: number;
+		/** Additional details about the work required. Maximum 1,500 characters */
+		notes?: string;
+		/** Frequency that this allocation repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly */
+		repeat_state?: number;
+		/** Date that the repeating allocation will cease */
+		repeat_end_date?: string;
 	};
 	'clients.create': {
 		/** The name of the client */
@@ -1221,6 +1255,8 @@ export type FloatOperationInputs = {
 	'clients.update': {
 		/** The client's ID */
 		client_id: number;
+		/** The name of the client */
+		name?: string;
 	};
 	'currencies.create': {
 		/** The ISO 4217 code of the project currency */
@@ -1295,6 +1331,10 @@ export type FloatOperationInputs = {
 	'departments.update': {
 		/** The department's id */
 		department_id: number;
+		/** The ID of this department's parent department (identifies this as a sub-department if not `null`) */
+		parent_id?: number;
+		/** The name of the department */
+		name?: string;
 	};
 	'holidays.create': {
 		/** The name of the team holiday */
@@ -1321,6 +1361,12 @@ export type FloatOperationInputs = {
 	'holidays.update': {
 		/** The holiday ID */
 		holiday_id: number;
+		/** The name of the team holiday */
+		name?: string;
+		/** Date of the team holiday */
+		date?: string;
+		/** End date of the team holiday if more than 1 day */
+		end_date?: string;
 	};
 	'loggedTime.create': {
 		/** Number of decimal places returned for `hours` values in the response: `2` or `6`; any other value returns a `400` error. Defaults to `2`, use `6` to return the full stored precision (e.g. `3.333333`). This only affects responses, requests always accept up to six decimal places */
@@ -1443,6 +1489,16 @@ export type FloatOperationInputs = {
 	'milestones.update': {
 		/** The milestone's ID */
 		milestone_id: number;
+		/** The name of the milestone */
+		name?: string;
+		/** The project that this milestone belongs to */
+		project_id?: number;
+		/** The phase that this milestone belongs to */
+		phase_id?: number;
+		/** Start date of the milestone */
+		date?: string;
+		/** End date of the milestone if more than 1 day */
+		end_date?: string;
 	};
 	'people.create': {
 		/** Comma-delimited values expands the response with additional fields: `account`, `managers`, and `contracts` */
@@ -1479,7 +1535,7 @@ export type FloatOperationInputs = {
 		/** Date the person finished */
 		end_date?: string;
 		/** Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number` */
-		default_hourly_rate?: string;
+		default_hourly_rate?: string | number;
 		/** ID of the public holiday region to which the person belongs */
 		region_id?: number;
 	};
@@ -1526,6 +1582,41 @@ export type FloatOperationInputs = {
 		people_id: number;
 		/** Comma-delimited values expands the response with additional fields: `account`, `managers`, and `contracts` */
 		expand?: string;
+		/** The person's full name */
+		name?: string;
+		/** An optional third-party identifier unique across all people enforced using case-insensitive comparison */
+		people_code?: string;
+		/** The ID of the office this person belongs to. Changing the `office_id` moves this person to the new office, including all associated items, both historically and in the future. **Early access, available by request only** */
+		office_id?: number;
+		/** Email address for this person */
+		email?: string;
+		/** The name of the person's role as defined by their `role_id` */
+		job_title?: string;
+		/** ID of a role associated with this person, `role.name` is used for `job_title`, during updates `role_id` is higher order */
+		role_id?: number;
+		/** The current department the person belongs to */
+		department?: FloatPeopleDepartmentInput;
+		/** Any notes related to this person. Maximum 1,500 characters */
+		notes?: string;
+		/** Should this person's schedule be emailed at start of week? 1 = Yes, 0 = No */
+		auto_email?: number;
+		/** Full-time or part-type. `1` = Full-time, `0` = Part-time */
+		employee_type?: number;
+		/** Hours that a part-time person is available for scheduling each day in order from Sunday to Saturday */
+		work_days_hours?: Array<number>;
+		/** Is this person active or archived? `1` = Active, `0` = Archived. Archived people do not show on the schedule or contribute to billing seats and will have their access removed */
+		active?: number;
+		/** Is this person an `1` = Employee (default), `2` = Contractor, `3` = Placeholder, `4` = Role placeholder? Type `4` is not returned by default when listing people. */
+		people_type_id?: number;
+		tags?: Array<FloatPeoplePeopleTagInput>;
+		/** Date the person started */
+		start_date?: string;
+		/** Date the person finished */
+		end_date?: string;
+		/** Default hourly rate applied when the person is added to a fee-based project, the request also accepts a decimal `number` */
+		default_hourly_rate?: string | number;
+		/** ID of the public holiday region to which the person belongs */
+		region_id?: number;
 	};
 	'phases.create': {
 		/** The ID of the project to which this phase belongs */
@@ -1543,7 +1634,7 @@ export type FloatOperationInputs = {
 		/** The budget amount for 'hours by phase' or 'fee by phase' project budgets */
 		budget_total?: number;
 		/** The default hourly rate for fee-based budgets, the request also accepts a decimal `number` */
-		default_hourly_rate?: string;
+		default_hourly_rate?: string | number;
 		/** Is this phase billable? `0` = Billable, `1` = Non-billable */
 		non_billable?: number;
 		/** The status of the phase `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. Draft phases can belong to a project of any status. Tentative phases must belong to tentative or confirmed projects. Confirmed, completed, and canceled phases must match their project's status */
@@ -1605,7 +1696,7 @@ export type FloatOperationInputs = {
 		/** The budget amount for 'hours by phase' or 'fee by phase' project budgets */
 		budget_total?: number;
 		/** The default hourly rate for fee-based budgets, the request also accepts a decimal `number` */
-		default_hourly_rate?: string;
+		default_hourly_rate?: string | number;
 		/** Is this phase billable? `0` = Billable, `1` = Non-billable */
 		non_billable?: number;
 		/** The status of the phase `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. Draft phases can belong to a project of any status. Tentative phases must belong to tentative or confirmed projects. Confirmed, completed, and canceled phases must match their project's status */
@@ -1844,7 +1935,7 @@ export type FloatOperationInputs = {
 		/** Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task */
 		budget_priority?: number;
 		/** The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to… */
-		default_hourly_rate?: string;
+		default_hourly_rate?: string | number;
 		/** Is this project billable? `0` = Billable, `1` = Non-billable */
 		non_billable?: number;
 		/** The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected. */
@@ -1878,7 +1969,7 @@ export type FloatOperationInputs = {
 		/** `expand` field. The exchange rate applied to this project's currency. Only returned when using `expand=currency`. If omitted on POST or PATCH, the default `fx_rate` from the matching currency record is used */
 		fx_rate?: number;
 		/** The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person… */
-		rate_card_id?: number;
+		rate_card_id?: number | null;
 	};
 	'projects.createFromTemplate': {
 		/** The project template's ID */
@@ -1902,9 +1993,9 @@ export type FloatOperationInputs = {
 		/** Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. Overrides the template value when provided */
 		budget_priority?: number;
 		/** The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If a `rate_card_id` is applied to the project (inherited from the template or set explicitly in this request),… */
-		default_hourly_rate?: string;
+		default_hourly_rate?: string | number;
 		/** The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person… */
-		rate_card_id?: number;
+		rate_card_id?: number | null;
 		/** Is this project billable? `0` = Billable, `1` = Non-billable. Overrides the template value when provided */
 		non_billable?: number;
 		/** The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected */
@@ -1992,7 +2083,7 @@ export type FloatOperationInputs = {
 		/** Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task */
 		budget_priority?: number;
 		/** The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to… */
-		default_hourly_rate?: string;
+		default_hourly_rate?: string | number;
 		/** Is this project billable? `0` = Billable, `1` = Non-billable */
 		non_billable?: number;
 		/** The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected. */
@@ -2047,7 +2138,7 @@ export type FloatOperationInputs = {
 		/** `expand` field. The exchange rate applied to this project's currency. Only returned when using `expand=currency`. If omitted on POST or PATCH, the default `fx_rate` from the matching currency record is used */
 		fx_rate?: number;
 		/** The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person… */
-		rate_card_id?: number;
+		rate_card_id?: number | null;
 	};
 	'publicHolidays.get': {
 		/** The public holiday's ID */
@@ -2063,7 +2154,7 @@ export type FloatOperationInputs = {
 		/** Returns all results in the given year in format YYYY. Default if omitted is the current year. Overridden by `start_date` and `end_date` parameters */
 		year?: string;
 		/** Filter results by one or more specific region ID (comma separated) */
-		region?: number;
+		region?: Array<number>;
 		/** Start of date range in format YYYY-MM-DD. Must be used together with `end_date` */
 		start_date?: string;
 		/** End of date range in format YYYY-MM-DD. Must be used together with `start_date` */
@@ -2145,7 +2236,7 @@ export type FloatOperationInputs = {
 		/** The name of the role */
 		name: string;
 		/** Default hourly rate applied to a fee-based project/phase team member using this role */
-		default_hourly_rate?: string;
+		default_hourly_rate?: string | number;
 		/** `expand` field. List of cost rates applied to people with the role and the effective date when they apply from */
 		cost_rate_history?: Array<FloatRolesCostRateInput>;
 		/** `expand` field. List of all people by `people_id` that are currently assigned to the role */
@@ -2176,6 +2267,16 @@ export type FloatOperationInputs = {
 		role_id: number;
 		/** Comma-delimited values expands the response with additional fields: `cost_rate_history`, `people_ids`,`people_count` */
 		expand?: string;
+		/** The name of the role */
+		name?: string;
+		/** Default hourly rate applied to a fee-based project/phase team member using this role */
+		default_hourly_rate?: string | number;
+		/** `expand` field. List of cost rates applied to people with the role and the effective date when they apply from */
+		cost_rate_history?: Array<FloatRolesCostRateInput>;
+		/** `expand` field. List of all people by `people_id` that are currently assigned to the role */
+		people_ids?: Array<number>;
+		/** `expand` field. Count of all people currently assigned to the role */
+		people_count?: number;
 	};
 	'statuses.create': {
 		/** The status type ID set in the UI, the default values are `1` = Home, `2` = Travel, `3` = Custom and `4` = Office */
@@ -2220,6 +2321,20 @@ export type FloatOperationInputs = {
 	'statuses.update': {
 		/** The status's id */
 		status_id: number;
+		/** The status type ID set in the UI, the default values are `1` = Home, `2` = Travel, `3` = Custom and `4` = Office */
+		status_type_id?: number;
+		/** The ID of the person assigned to this status */
+		people_id?: number;
+		/** The name used for a custom status (`status_type_id` = `3`), all other types show the name as null */
+		status_name?: string;
+		/** Start date of this status */
+		start_date?: string;
+		/** End date of this status */
+		end_date?: string;
+		/** Frequency that this status repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly */
+		repeat_state?: number;
+		/** Date that the repeating status will cease */
+		repeat_end_date?: string;
 	};
 	'timeOffs.create': {
 		/** The ID of this time off type */
@@ -2231,7 +2346,7 @@ export type FloatOperationInputs = {
 		/** Start time of this time off in 24 hr format */
 		start_time?: string;
 		/** Number of hours per day for this time off. Not required when a full day. Time off hours always use two decimal places */
-		hours: number;
+		hours?: number;
 		/** Additional notes about the time off. Maximum 250 characters */
 		timeoff_notes?: string;
 		/** Frequency that this timeoff repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly */
@@ -2278,6 +2393,28 @@ export type FloatOperationInputs = {
 	'timeOffs.update': {
 		/** The time off's ID */
 		timeoff_id: number;
+		/** The ID of this time off type */
+		timeoff_type_id?: number;
+		/** Start date of this time off */
+		start_date?: string;
+		/** End date of this time off */
+		end_date?: string;
+		/** Start time of this time off in 24 hr format */
+		start_time?: string;
+		/** Number of hours per day for this time off. Not required when a full day. Time off hours always use two decimal places */
+		hours?: number;
+		/** Additional notes about the time off. Maximum 250 characters */
+		timeoff_notes?: string;
+		/** Frequency that this timeoff repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly */
+		repeat_state?: number;
+		/** Status of the time off. `1` = Tentative, `2` = Confirmed */
+		status?: number;
+		/** Date that the repeating time off will cease */
+		repeat_end?: string;
+		/** Is this time off for a full day? `1` = Yes, `0` = No */
+		full_day?: number;
+		/** List of people IDs assigned to this time off */
+		people_ids?: Array<number>;
 	};
 	'timeoffTypes.create': {
 		/** The name of this time off type. Note that the name "*" is reserved */
@@ -2302,6 +2439,12 @@ export type FloatOperationInputs = {
 	'timeoffTypes.update': {
 		/** The time off type's ID */
 		timeoff_type_id: number;
+		/** The name of this time off type. Note that the name "*" is reserved */
+		timeoff_type_name?: string;
+		/** Time off type's color in hexadecimal */
+		color?: string;
+		/** Shows if the time off type is `1` = active or `0` = archived */
+		active?: number;
 	};
 };
 

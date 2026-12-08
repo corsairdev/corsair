@@ -52,16 +52,16 @@ pnpm add @corsair-dev/float
 | `milestones.get` | `float.api.milestones.get` | `read` | Retrieve a single milestone. |
 | `milestones.list` | `float.api.milestones.list` | `read` | List project milestones. |
 | `milestones.update` | `float.api.milestones.update` | `write` | Update a milestone's details, read-only fields are ignored. |
-| `people.create` | `float.api.people.create` | `write` | Add a new person (POST /people). |
+| `people.create` | `float.api.people.create` | `destructive` | Add a new person (POST /people). |
 | `people.delete` | `float.api.people.delete` | `destructive` | Delete a person (DELETE /people/{people_id}). |
 | `people.get` | `float.api.people.get` | `read` | Retrieve a single person. |
 | `people.list` | `float.api.people.list` | `read` | List people (GET /people). |
-| `people.update` | `float.api.people.update` | `write` | Update a person's details, read-only fields are ignored. |
+| `people.update` | `float.api.people.update` | `destructive` | Update a person's details, read-only fields are ignored. |
 | `phases.create` | `float.api.phases.create` | `write` | Add a new phase (POST /phases). |
 | `phases.delete` | `float.api.phases.delete` | `destructive` | Delete a phase (DELETE /phases/{phase_id}). |
 | `phases.get` | `float.api.phases.get` | `read` | Retrieve a single phase. |
 | `phases.list` | `float.api.phases.list` | `read` | List phases (GET /phases). |
-| `phases.update` | `float.api.phases.update` | `write` | Update a phase's details. |
+| `phases.update` | `float.api.phases.update` | `destructive` | Update a phase's details. |
 | `projectExpenses.create` | `float.api.projectExpenses.create` | `write` | Create a project expense. |
 | `projectExpenses.delete` | `float.api.projectExpenses.delete` | `destructive` | Delete a project expense. |
 | `projectExpenses.get` | `float.api.projectExpenses.get` | `read` | Retrieve a single project expense. |
@@ -72,7 +72,7 @@ pnpm add @corsair-dev/float
 | `projects.delete` | `float.api.projects.delete` | `destructive` | Delete a project (DELETE /projects/{project_id}). |
 | `projects.get` | `float.api.projects.get` | `read` | Retrieve a single project. |
 | `projects.list` | `float.api.projects.list` | `read` | List projects (GET /projects). |
-| `projects.update` | `float.api.projects.update` | `write` | Update a project's details, read-only fields are ignored. |
+| `projects.update` | `float.api.projects.update` | `destructive` | Update a project's details, read-only fields are ignored. |
 | `projectStages.create` | `float.api.projectStages.create` | `write` | Add a new project stage. |
 | `projectStages.delete` | `float.api.projectStages.delete` | `destructive` | Delete a project stage. |
 | `projectStages.get` | `float.api.projectStages.get` | `read` | Retrieve a single project stage. |
@@ -100,7 +100,7 @@ pnpm add @corsair-dev/float
 | `roles.get` | `float.api.roles.get` | `read` | Retrieve a single role. |
 | `roles.list` | `float.api.roles.list` | `read` | List roles (GET /roles). |
 | `roles.update` | `float.api.roles.update` | `write` | Update a role, read-only fields are ignored. |
-| `statuses.create` | `float.api.statuses.create` | `write` | Add a new status (POST /status). |
+| `statuses.create` | `float.api.statuses.create` | `destructive` | Add a new status (POST /status). |
 | `statuses.delete` | `float.api.statuses.delete` | `destructive` | Delete a status (DELETE /status/{status_id}). |
 | `statuses.get` | `float.api.statuses.get` | `read` | Retrieve a single status. |
 | `statuses.list` | `float.api.statuses.list` | `read` | List statuses (GET /status). |

@@ -485,7 +485,7 @@ export const floatEndpointMeta = {
 		description: 'List phases (GET /phases).',
 	},
 	'phases.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: "Update a phase's details.",
 	},
 	'projectExpenses.create': {
@@ -588,7 +588,7 @@ export const floatEndpointMeta = {
 		description: 'List projects (GET /projects).',
 	},
 	'projects.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: "Update a project's details, read-only fields are ignored.",
 	},
 	'publicHolidays.get': {
@@ -650,7 +650,7 @@ export const floatEndpointMeta = {
 		description: 'Update a role, read-only fields are ignored.',
 	},
 	'statuses.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a new status (POST /status).',
 	},
 	'statuses.delete': {
