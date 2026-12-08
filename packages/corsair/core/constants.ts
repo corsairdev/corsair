@@ -736,6 +736,7 @@ export const BaseProviders = [
 	'ramp',
 	'rawg',
 	'razorpay',
+	'readai',
 	'realphonevalidation',
 	'reamaze',
 	'recallai',
@@ -1754,6 +1755,7 @@ export const ProviderDisplayNames = {
 	ramp: 'Ramp',
 	rawg: 'RAWG',
 	razorpay: 'Razorpay',
+	readai: 'Read AI',
 	realphonevalidation: 'RealPhoneValidation',
 	reamaze: 'Re:amaze',
 	recallai: 'Recall.ai',
@@ -2779,6 +2781,7 @@ export type AllProviders =
 	| 'ramp'
 	| 'rawg'
 	| 'razorpay'
+	| 'readai'
 	| 'realphonevalidation'
 	| 'reamaze'
 	| 'recallai'

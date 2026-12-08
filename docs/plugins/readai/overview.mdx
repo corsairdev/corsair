@@ -1,0 +1,144 @@
+---
+title: "Read AI plugin"
+sidebarTitle: "Overview"
+description: "Read Read AI meeting reports, summaries, action items and transcripts, follow live transcripts, and receive signed webhooks (3 operations)."
+---
+
+Use **Read AI** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Connect with OAuth 2.1. Read AI has no API keys: register an OAuth client once with dynamic client registration (`POST https://api.read.ai/oauth/register` with your redirect URI, `grant_types: ["authorization_code", "refresh_token"]`, `token_endpoint_auth_method: "client_secret_basic"` and a `scope` that includes `meeting:read offline_access`), and store the `client_id` and `client_secret` it returns as the integration's OAuth client. The sign-in uses PKCE and asks for `meeting:read offline_access`. Access tokens last 10 minutes; each refresh returns a new refresh token (about 6 months), which the plugin stores. Read AI: "The MCP server and API are available on all plans, including the Free plan"; in a workspace, **Downloads** must be on in Workspace Settings &gt; Reports & Sharing.
+
+EU accounts use their own servers (`https://prod-eu-api.read.ai` and `https://authn-eu.read.ai`): create the plugin with `readai({ region: 'eu' })` and register the client at `https://prod-eu-api.read.ai/oauth/register`. One plugin instance serves one region.
+
+You read only the reports you can open in the Read AI web app. Lists are cursor pages of at most 10: pass the last meeting's `id` as `cursor`. `expand` adds the summary, chapter summaries, action items, key questions, topics, transcript or metrics; expanding on a list is slower.
+
+Limits (API and MCP Overview): "Each user can make up to 100 requests per minute", shared by the API and the MCP server. Over it Read AI answers 429; the plugin waits 10, 20 and 40 seconds (past the one-minute window) before giving up.
+
+Webhooks: create one in Read AI under Integrations &gt; Webhooks (Read AI lists them on Pro, Enterprise and Enterprise+; on a new account with no plan bought, creating two webhooks and sending their test calls worked on 2026-12-08; workspace webhooks under the Workspace tab, admins only) with your URL plus `?tenantId=<tenant>`, since deliveries name no account. Every webhook has its own signing key: store each one on the account as the webhook secret (`webhook_signature`; several, comma-separated), or pass `webhookSecret` for the default tenant. Read AI signs the raw body with HMAC-SHA256 (`X-Read-Signature`, hex); the plugin checks it with each stored key. The payload has no timestamp, so a replayed delivery still verifies: use its `request_id` to drop duplicates. Events: `meetings.ended` (`trigger: "meeting_end"`, the full report) and `meetings.started` (`trigger: "meeting_start"`, workspace webhooks only). Webhooks made before March 17, 2026 aren't signed; re-create them. This works with processWebhook (self-hosted); Hub delivery needs Hub support.
+
+**What you get:**
+
+- 3 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/readai better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/readai better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/readai better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/readai better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { readai } from '@corsair-dev/readai';
+
+export const corsair = createCorsair({
+	plugins: [
+		readai(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Read AI OAuth app.
+
+```ts
+readai()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'readai',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List recent meetings**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.readai.api.meetings.list({ limit: 5, start_time_ms_gte: 1733700000000 });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/readai/api) reference._
+
+
+See the full list on the [API](/plugins/readai/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/readai/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/readai/api">
+    Every `readai.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/readai/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,29 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Read AI's API Reference article;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Read AI
+domain: read.ai
+description: "Read Read AI meeting reports, summaries, action items and transcripts, follow live transcripts, and receive signed webhooks (3 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  Connect with OAuth 2.1. Read AI has no API keys: register an OAuth client once with dynamic client registration (`POST https://api.read.ai/oauth/register` with your redirect URI, `grant_types: ["authorization_code", "refresh_token"]`, `token_endpoint_auth_method: "client_secret_basic"` and a `scope` that includes `meeting:read offline_access`), and store the `client_id` and `client_secret` it returns as the integration's OAuth client. The sign-in uses PKCE and asks for `meeting:read offline_access`. Access tokens last 10 minutes; each refresh returns a new refresh token (about 6 months), which the plugin stores. Read AI: "The MCP server and API are available on all plans, including the Free plan"; in a workspace, **Downloads** must be on in Workspace Settings > Reports & Sharing.
+
+  EU accounts use their own servers (`https://prod-eu-api.read.ai` and `https://authn-eu.read.ai`): create the plugin with `readai({ region: 'eu' })` and register the client at `https://prod-eu-api.read.ai/oauth/register`. One plugin instance serves one region.
+
+  You read only the reports you can open in the Read AI web app. Lists are cursor pages of at most 10: pass the last meeting's `id` as `cursor`. `expand` adds the summary, chapter summaries, action items, key questions, topics, transcript or metrics; expanding on a list is slower.
+
+  Limits (API and MCP Overview): "Each user can make up to 100 requests per minute", shared by the API and the MCP server. Over it Read AI answers 429; the plugin waits 10, 20 and 40 seconds (past the one-minute window) before giving up.
+
+  Webhooks: create one in Read AI under Integrations > Webhooks (Read AI lists them on Pro, Enterprise and Enterprise+; on a new account with no plan bought, creating two webhooks and sending their test calls worked on 2026-12-08; workspace webhooks under the Workspace tab, admins only) with your URL plus `?tenantId=<tenant>`, since deliveries name no account. Every webhook has its own signing key: store each one on the account as the webhook secret (`webhook_signature`; several, comma-separated), or pass `webhookSecret` for the default tenant. Read AI signs the raw body with HMAC-SHA256 (`X-Read-Signature`, hex); the plugin checks it with each stored key. The payload has no timestamp, so a replayed delivery still verifies: use its `request_id` to drop duplicates. Events: `meetings.ended` (`trigger: "meeting_end"`, the full report) and `meetings.started` (`trigger: "meeting_start"`, workspace webhooks only). Webhooks made before March 17, 2026 aren't signed; re-create them. This works with processWebhook (self-hosted); Hub delivery needs Hub support.
+examples:
+  read:
+    path: meetings.list
+    title: List recent meetings
+    args: {"limit": 5, "start_time_ms_gte": 1733700000000}
+apiExamples:
+  meetings.get:
+    args: {"id": "01HFYH0A6JM4R7MZ2E6X5T9BNP", "expand": ["summary", "metrics"]}
+  meetings.getLive:
+    args: {"id": "01HFYH0A6JM4R7MZ2E6X5T9BNP", "expand": ["transcript"], "start_time_ms_gte": 1733800000000}
+  meetings.list:
+    args: {"limit": 5, "start_time_ms_gte": 1733700000000}
