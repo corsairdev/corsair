@@ -144,3 +144,25 @@ it('rejects ambiguous filters, empty selectors, and duplicate redemption IDs bef
 	).rejects.toThrow(/id/);
 	expect(fetchMock).not.toHaveBeenCalled();
 });
+
+it('exchanges a fresh token after the app secret rotates', async () => {
+	const { getKickAppToken } = await import('./auth');
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'before-rotation', expires_in: 7200 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'after-rotation', expires_in: 7200 }),
+		);
+	await expect(
+		getKickAppToken('rotating-app', 'old-mock-secret'),
+	).resolves.toBe('before-rotation');
+	await expect(
+		getKickAppToken('rotating-app', 'new-mock-secret'),
+	).resolves.toBe('after-rotation');
+	await expect(
+		getKickAppToken('rotating-app', 'new-mock-secret'),
+	).resolves.toBe('after-rotation');
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+});

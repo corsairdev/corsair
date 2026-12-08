@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
@@ -13,6 +13,7 @@ const tokenFailure = z.object({
 	message: z.string().optional(),
 });
 type Token = { value: string; expiresAt: number };
+const tokenCacheKey = randomBytes(32);
 const tokens = new Map<string, Token>();
 const pendingTokens = new Map<string, Promise<Token>>();
 
@@ -21,7 +22,7 @@ export async function getKickAppToken(
 	clientSecret: string,
 	rejected?: string,
 ): Promise<string> {
-	const id = createHash('sha256')
+	const id = createHmac('sha256', tokenCacheKey)
 		.update(JSON.stringify([clientId, clientSecret]))
 		.digest('hex');
 	const active = tokens.get(id);
