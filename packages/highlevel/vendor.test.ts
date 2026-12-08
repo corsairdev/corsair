@@ -1,6 +1,6 @@
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
-import type { HighLevelContext, HighLevelKeyBuilderContext } from './index';
+import type { HighLevelContext } from './index';
 import { createHighLevelOperation, highlevel } from './index';
 
 const ctx = {

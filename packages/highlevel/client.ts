@@ -332,7 +332,13 @@ export function highlevelErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `HighLevel ${status}: ${reason || statusText || 'request failed'}`;
+	const code = fields.code ?? fields.error_code ?? fields.errorCode;
+	const providerCode = typeof code === 'number' ? String(code) : textOf(code);
+	const message = reason ?? (statusText || undefined);
+	const diagnostic = [providerCode, message]
+		.filter((value, index, all) => value && all.indexOf(value) === index)
+		.join(': ');
+	const text = `HighLevel ${status}${diagnostic ? `: ${diagnostic}` : ''}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -423,6 +429,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);

@@ -263,7 +263,7 @@ export function highlevel<const T extends HighLevelPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: HighLevelKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'highlevel',
