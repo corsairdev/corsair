@@ -49,9 +49,8 @@ it('retains the Merchant API request reason', async () => {
 		body: undefined,
 		request: expect.objectContaining({ url: '/' }),
 		status: 403,
-		message: expect.stringMatching(
-			new RegExp('ACCESS_TOKEN_SCOPE_INSUFFICIENT' + '$'),
-		),
+		message:
+			'Google API request failed with HTTP 403: PERMISSION_DENIED: ACCESS_TOKEN_SCOPE_INSUFFICIENT: The service is temporarily unavailable.',
 	});
 	expectRequest(
 		http,
