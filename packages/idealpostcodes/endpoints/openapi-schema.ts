@@ -185,6 +185,14 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 const building = new Set<string>();
 
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
+function variantLabels(value: unknown): unknown[] {
+	const field = resolve(value);
+	if (!isRecord(field)) return [];
+	if (Array.isArray(field.enum)) return field.enum;
+	if (Array.isArray(field.allOf)) return field.allOf.flatMap(variantLabels);
+	return [];
+}
+
 /**
  * Each documented phone or native address variant can be selected by its tag.
  * Missing, null and new tags fall back to the lenient union.
@@ -202,11 +210,9 @@ function responseUnion(members: unknown[], branches: z.ZodType[]): z.ZodType {
 				isRecord(merged) && isRecord(merged.properties)
 					? merged.properties[tag]
 					: undefined;
-			return isRecord(field) && Array.isArray(field.enum)
-				? field.enum
-				: undefined;
+			return variantLabels(field);
 		});
-		const known = new Set(labels.flatMap((values) => values ?? []));
+		const known = new Set(labels.flat());
 		if (known.size < 2) continue;
 		return unionOf(
 			branches.map((branch, index) =>
