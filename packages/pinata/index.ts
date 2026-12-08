@@ -138,7 +138,8 @@ export function pinata<const T extends PinataPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: PinataKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (ctx.tenantId === 'default' && options.webhookSecret)
+					return options.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -147,7 +148,7 @@ export function pinata<const T extends PinataPluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

@@ -140,21 +140,21 @@ it('sends the JWT as a bearer token to the uploads host', async () => {
 		'https://uploads.pinata.cloud/v3/files/limits',
 		Response.json(result),
 	);
-	await expect(api.files.uploadLimits({})).resolves.toEqual(result);
+	await expect(api.files.getUploadLimits({})).resolves.toEqual(result);
 });
 
 it('uses the documented query names for metadata and ungrouped files', async () => {
 	const payload = { data: { files: [] } };
 	expectCall(
 		'GET',
-		'https://api.pinata.cloud/v3/files/public?group=null&keyvalues%5Benv%5D=prod',
+		'https://api.pinata.cloud/v3/files/public?group=null&keyvalues%5Benv%5D=production',
 		Response.json(payload),
 	);
 	await expect(
 		api.files.list({
 			network: 'public',
 			group: 'null',
-			metadata: { env: 'prod' },
+			metadata: { env: 'production' },
 		}),
 	).resolves.toEqual(payload);
 });

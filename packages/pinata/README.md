@@ -12,21 +12,21 @@ pnpm add @corsair-dev/pinata
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `files.createDownloadUrl` | `pinata.api.files.createDownloadUrl` | `write` | Create Download Link. |
-| `files.createUploadUrl` | `pinata.api.files.createUploadUrl` | `write` | Create Signed Upload URL. |
+| `files.createDownloadUrl` | `pinata.api.files.createDownloadUrl` | `destructive` | Create Download Link. |
+| `files.createUploadUrl` | `pinata.api.files.createUploadUrl` | `destructive` | Create Signed Upload URL. |
 | `files.delete` | `pinata.api.files.delete` | `destructive` | Delete File by ID from Pinata. |
 | `files.get` | `pinata.api.files.get` | `read` | Get File by ID from Pinata. |
+| `files.getUploadLimits` | `pinata.api.files.getUploadLimits` | `read` | Get file upload limits for the connected workspace. |
 | `files.list` | `pinata.api.files.list` | `read` | List Files from Pinata. |
 | `files.update` | `pinata.api.files.update` | `write` | Update File from Pinata. |
 | `files.upload` | `pinata.api.files.upload` | `write` | Upload a File from Pinata. |
-| `files.uploadLimits` | `pinata.api.files.uploadLimits` | `read` | Get file upload limits for the connected workspace. |
-| `gatewayAnalytics.timeSeries` | `pinata.api.gatewayAnalytics.timeSeries` | `read` | Time Interval Gateway Analytics. |
-| `gatewayAnalytics.top` | `pinata.api.gatewayAnalytics.top` | `read` | Top Gateway Analytics. |
+| `gatewayAnalytics.getTimeSeries` | `pinata.api.gatewayAnalytics.getTimeSeries` | `read` | Time Interval Gateway Analytics. |
+| `gatewayAnalytics.listTop` | `pinata.api.gatewayAnalytics.listTop` | `read` | Top Gateway Analytics. |
 | `gatewayDomains.checkAvailability` | `pinata.api.gatewayDomains.checkAvailability` | `read` | Gateway Domain Available. |
 | `gatewayDomains.create` | `pinata.api.gatewayDomains.create` | `write` | Create Custom Domain for Gateway. |
 | `gatewayDomains.delete` | `pinata.api.gatewayDomains.delete` | `destructive` | Delete Gateway Custom Domain. |
 | `gatewayDomains.get` | `pinata.api.gatewayDomains.get` | `read` | Gateway Custom Domain Details. |
-| `gatewayKeys.create` | `pinata.api.gatewayKeys.create` | `write` | Create Gateway Key Restriction. |
+| `gatewayKeys.create` | `pinata.api.gatewayKeys.create` | `destructive` | Create Gateway Key Restriction. |
 | `gatewayKeys.revoke` | `pinata.api.gatewayKeys.revoke` | `destructive` | `org:gateways:write`. |
 | `gatewayPlugins.getMarketplace` | `pinata.api.gatewayPlugins.getMarketplace` | `read` | Get Marketplace Plugin Details. |
 | `gatewayPlugins.install` | `pinata.api.gatewayPlugins.install` | `destructive` | Install Gateway Plugin. |
@@ -49,7 +49,7 @@ pnpm add @corsair-dev/pinata
 | `groups.list` | `pinata.api.groups.list` | `read` | List Groups from Pinata. |
 | `groups.removeFile` | `pinata.api.groups.removeFile` | `destructive` | Remove File From Group. |
 | `groups.update` | `pinata.api.groups.update` | `write` | Update Group from Pinata. |
-| `keys.create` | `pinata.api.keys.create` | `write` | Create API Key from Pinata. |
+| `keys.create` | `pinata.api.keys.create` | `destructive` | Create API Key from Pinata. |
 | `keys.list` | `pinata.api.keys.list` | `read` | List API Keys from Pinata. |
 | `keys.revoke` | `pinata.api.keys.revoke` | `destructive` | Revoke API Key from Pinata. |
 | `pins.cancel` | `pinata.api.pins.cancel` | `destructive` | Cancel Request from Pinata. |
@@ -60,7 +60,7 @@ pnpm add @corsair-dev/pinata
 | `signatures.get` | `pinata.api.signatures.get` | `read` | Get Signature for a CID. |
 | `swaps.create` | `pinata.api.swaps.create` | `destructive` | Add Swap from Pinata. |
 | `swaps.delete` | `pinata.api.swaps.delete` | `destructive` | Remove Swap from Pinata. |
-| `swaps.history` | `pinata.api.swaps.history` | `read` | Get Swap History from Pinata. |
+| `swaps.listHistory` | `pinata.api.swaps.listHistory` | `read` | Get Swap History from Pinata. |
 | `vectors.create` | `pinata.api.vectors.create` | `destructive` | Vectorize a File from Pinata. |
 | `vectors.delete` | `pinata.api.vectors.delete` | `destructive` | Delete File Vectors from Pinata. |
 | `vectors.search` | `pinata.api.vectors.search` | `read` | Query File Vectors from Pinata. |

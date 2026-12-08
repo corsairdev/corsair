@@ -17,11 +17,11 @@ export const pinataEndpointsNested = {
 		list: op('files.list'),
 		update: op('files.update'),
 		upload: op('files.upload'),
-		uploadLimits: op('files.uploadLimits'),
+		getUploadLimits: op('files.getUploadLimits'),
 	},
 	gatewayAnalytics: {
-		timeSeries: op('gatewayAnalytics.timeSeries'),
-		top: op('gatewayAnalytics.top'),
+		getTimeSeries: op('gatewayAnalytics.getTimeSeries'),
+		listTop: op('gatewayAnalytics.listTop'),
 	},
 	gatewayDomains: {
 		checkAvailability: op('gatewayDomains.checkAvailability'),
@@ -80,7 +80,7 @@ export const pinataEndpointsNested = {
 	swaps: {
 		create: op('swaps.create'),
 		delete: op('swaps.delete'),
-		history: op('swaps.history'),
+		listHistory: op('swaps.listHistory'),
 	},
 	vectors: {
 		create: op('vectors.create'),
@@ -97,11 +97,11 @@ export const pinataEndpointSchemas = {
 	'files.list': pinataSchemaEntry('files.list'),
 	'files.update': pinataSchemaEntry('files.update'),
 	'files.upload': pinataSchemaEntry('files.upload'),
-	'files.uploadLimits': pinataSchemaEntry('files.uploadLimits'),
-	'gatewayAnalytics.timeSeries': pinataSchemaEntry(
-		'gatewayAnalytics.timeSeries',
+	'files.getUploadLimits': pinataSchemaEntry('files.getUploadLimits'),
+	'gatewayAnalytics.getTimeSeries': pinataSchemaEntry(
+		'gatewayAnalytics.getTimeSeries',
 	),
-	'gatewayAnalytics.top': pinataSchemaEntry('gatewayAnalytics.top'),
+	'gatewayAnalytics.listTop': pinataSchemaEntry('gatewayAnalytics.listTop'),
 	'gatewayDomains.checkAvailability': pinataSchemaEntry(
 		'gatewayDomains.checkAvailability',
 	),
@@ -154,7 +154,7 @@ export const pinataEndpointSchemas = {
 	'signatures.get': pinataSchemaEntry('signatures.get'),
 	'swaps.create': pinataSchemaEntry('swaps.create'),
 	'swaps.delete': pinataSchemaEntry('swaps.delete'),
-	'swaps.history': pinataSchemaEntry('swaps.history'),
+	'swaps.listHistory': pinataSchemaEntry('swaps.listHistory'),
 	'vectors.create': pinataSchemaEntry('vectors.create'),
 	'vectors.delete': pinataSchemaEntry('vectors.delete'),
 	'vectors.search': pinataSchemaEntry('vectors.search'),
@@ -162,11 +162,11 @@ export const pinataEndpointSchemas = {
 
 export const pinataEndpointMeta = {
 	'files.createDownloadUrl': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Download Link.',
 	},
 	'files.createUploadUrl': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Signed Upload URL.',
 	},
 	'files.delete': {
@@ -189,15 +189,15 @@ export const pinataEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Upload a File from Pinata.',
 	},
-	'files.uploadLimits': {
+	'files.getUploadLimits': {
 		riskLevel: 'read',
 		description: 'Get file upload limits for the connected workspace.',
 	},
-	'gatewayAnalytics.timeSeries': {
+	'gatewayAnalytics.getTimeSeries': {
 		riskLevel: 'read',
 		description: 'Time Interval Gateway Analytics.',
 	},
-	'gatewayAnalytics.top': {
+	'gatewayAnalytics.listTop': {
 		riskLevel: 'read',
 		description: 'Top Gateway Analytics.',
 	},
@@ -218,7 +218,7 @@ export const pinataEndpointMeta = {
 		description: 'Gateway Custom Domain Details.',
 	},
 	'gatewayKeys.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Gateway Key Restriction.',
 	},
 	'gatewayKeys.revoke': {
@@ -310,7 +310,7 @@ export const pinataEndpointMeta = {
 		description: 'Update Group from Pinata.',
 	},
 	'keys.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create API Key from Pinata.',
 	},
 	'keys.list': {
@@ -353,7 +353,7 @@ export const pinataEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Remove Swap from Pinata.',
 	},
-	'swaps.history': {
+	'swaps.listHistory': {
 		riskLevel: 'read',
 		description: 'Get Swap History from Pinata.',
 	},

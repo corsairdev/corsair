@@ -22,9 +22,9 @@ export const PINATA_OPERATION_IDS = [
 	'files.list',
 	'files.update',
 	'files.upload',
-	'files.uploadLimits',
-	'gatewayAnalytics.timeSeries',
-	'gatewayAnalytics.top',
+	'files.getUploadLimits',
+	'gatewayAnalytics.getTimeSeries',
+	'gatewayAnalytics.listTop',
 	'gatewayDomains.checkAvailability',
 	'gatewayDomains.create',
 	'gatewayDomains.delete',
@@ -63,7 +63,7 @@ export const PINATA_OPERATION_IDS = [
 	'signatures.get',
 	'swaps.create',
 	'swaps.delete',
-	'swaps.history',
+	'swaps.listHistory',
 	'vectors.create',
 	'vectors.delete',
 	'vectors.search',
@@ -157,8 +157,8 @@ export type PinataOperationInputs = {
 		/** UnixFS import profile used to hash the upload. `v1` (default) produces a CIDv1 (`bafy…`) with raw leaves, 256 KiB chunks and up to 174 links per node, matching `ipfs add --cid-version=1`. `v0` produces a legacy CIDv0 (`Qm…`) with dag-pb leaves, matching `ipfs add --cid-version=0`.… */
 		cid_version?: 'v0' | 'v1' | 'unixfs-v1-2025';
 	};
-	'files.uploadLimits': Record<string, never>;
-	'gatewayAnalytics.timeSeries': {
+	'files.getUploadLimits': Record<string, never>;
+	'gatewayAnalytics.getTimeSeries': {
 		/** Gateway domain to filter by */
 		gateway_domain: string;
 		/** Start date of aggregation in the format `YYYY-MM-DD` */
@@ -197,7 +197,7 @@ export type PinataOperationInputs = {
 		/** Sort results by either `asc` or `desc` */
 		sort_order?: string;
 	};
-	'gatewayAnalytics.top': {
+	'gatewayAnalytics.listTop': {
 		/** Gateway domain to filter by */
 		gateway_domain: string;
 		/** Start date of aggregation in the format `YYYY-MM-DD` */
@@ -496,7 +496,7 @@ export type PinataOperationInputs = {
 		/** Target CID to remove swap */
 		cid: string;
 	};
-	'swaps.history': {
+	'swaps.listHistory': {
 		/** Target either the public or private IPFS network */
 		network: 'public' | 'private';
 		/** The domain of the gateway that has the Hot Swaps plugin installed */
@@ -586,14 +586,14 @@ export type PinataOperationOutputs = {
 			is_duplicate?: boolean | null;
 		} | null;
 	};
-	'files.uploadLimits': {
+	'files.getUploadLimits': {
 		data?: {
 			/** The most files one folder can hold */
 			folder_max_files?: number | null;
 		} | null;
 	};
-	'gatewayAnalytics.timeSeries': Record<string, PinataJsonValue>;
-	'gatewayAnalytics.top': Record<string, PinataJsonValue>;
+	'gatewayAnalytics.getTimeSeries': Record<string, PinataJsonValue>;
+	'gatewayAnalytics.listTop': Record<string, PinataJsonValue>;
 	'gatewayDomains.checkAvailability': Record<string, PinataJsonValue>;
 	'gatewayDomains.create': Record<string, PinataJsonValue>;
 	'gatewayDomains.delete': Record<string, PinataJsonValue>;
@@ -744,7 +744,7 @@ export type PinataOperationOutputs = {
 		} | null;
 	};
 	'swaps.delete': Record<string, PinataJsonValue>;
-	'swaps.history': {
+	'swaps.listHistory': {
 		data?: Array<{
 			/** The current CID that is being pointed to from the original */
 			mapped_cid?: string | null;

@@ -6,7 +6,7 @@ domain: pinata.cloud
 description: "Manage public and private IPFS files, groups, pins, gateways, and API keys."
 recommendedAuth: api_key
 overviewNote: |
-  Use a Pinata JWT with permissions for the operations you need. File and group calls select the public or private IPFS network. Upload and file-vector requests use the Pinata uploads host. In the Pinata webhook dashboard, create an endpoint and copy its Svix signing secret. Store it with `corsair.withTenant(tenantId).pinata.keys.set_webhook_signature(secret)`, or configure `pinata({ webhookSecret: secret })` for a single workspace. Store that workspace ID with `corsair.withTenant(tenantId).pinata.keys.set_workspace_id(workspaceId)` for automatic tenant routing and pass the raw body to `processWebhook`.
+  Use a Pinata JWT with permissions for the operations you need. File and group calls select the public or private IPFS network. Upload and file-vector requests use the Pinata uploads host. In the Pinata webhook dashboard, create an endpoint and copy its Svix signing secret. Store it with `corsair.withTenant(tenantId).pinata.keys.set_webhook_signature(secret)`, For the default tenant, you can also pass `pinata({ webhookSecret: secret })`. Store that workspace ID with `corsair.withTenant(tenantId).pinata.keys.set_workspace_id(workspaceId)` for automatic tenant routing and pass the raw body to `processWebhook`.
 examples:
   read:
     path: files.list
@@ -19,8 +19,8 @@ examples:
 apiExamples:
   files.createDownloadUrl:
     call: >-
-       {"url": "https://content.example.com/files/bafybeigdyrzt", "date": Math.floor(Date.now() / 1000), "expires": 60, "method": "GET"}
-    args: {"url": "https://content.example.com/files/bafybeigdyrzt", "date": 1, "expires": 60, "method": "GET"}
+       {"url": "https://dweb.mypinata.cloud/files/bafybeigdyrzt", "date": Math.floor(Date.now() / 1000), "expires": 60, "method": "GET"}
+    args: {"url": "https://dweb.mypinata.cloud/files/bafybeigdyrzt", "date": 1, "expires": 60, "method": "GET"}
   files.createUploadUrl:
     call: >-
        {"date": Math.floor(Date.now() / 1000), "expires": 60, "filename": "hello.txt"}
@@ -35,16 +35,16 @@ apiExamples:
     args: {"name": "inventory.json", "network": "public", "id": "01919457-c2c6-770e-9391-8c72c4f41f64"}
   files.upload:
     args: {"network": "private", "file": {"base64": "aGVsbG8=", "filename": "hello.txt", "contentType": "text/plain"}}
-  files.uploadLimits:
+  files.getUploadLimits:
     args: {}
-  gatewayAnalytics.timeSeries:
+  gatewayAnalytics.getTimeSeries:
     args: {"gateway_domain": "dweb.mypinata.cloud", "start_date": "2024-08-01", "end_date": "2024-08-15", "date_interval": "day"}
-  gatewayAnalytics.top:
+  gatewayAnalytics.listTop:
     args: {"gateway_domain": "dweb.mypinata.cloud", "start_date": "2024-07-01", "end_date": "2024-08-15", "by": "cid", "sort_by": "requests"}
   gatewayDomains.checkAvailability:
     args: {"domain": "dweb"}
   gatewayDomains.create:
-    args: {"domain": "content.example.com", "id": "5eb8b151-77b3-4e46-8243-5b6282131a9e"}
+    args: {"domain": "dweb.mypinata.cloud", "id": "5eb8b151-77b3-4e46-8243-5b6282131a9e"}
   gatewayDomains.delete:
     args: {"id": "5eb8b151-77b3-4e46-8243-5b6282131a9e", "custom_domain_id": "81bc0135-346d-4d81-ad81-1e313297702f"}
   gatewayDomains.get:
@@ -66,7 +66,7 @@ apiExamples:
   gatewayPlugins.uninstall:
     args: {"gateway_id": "3ced949f-2013-47a0-8f4a-f8d8e8ee14ac", "plugin_id": 1}
   gatewayRestrictions.addHost:
-    args: {"host": "https://app.example.com", "id": "5eb8b151-77b3-4e46-8243-5b6282131a9e"}
+    args: {"host": "https://pinata.cloud", "id": "5eb8b151-77b3-4e46-8243-5b6282131a9e"}
   gatewayRestrictions.addIp:
     args: {"ip": "192.0.2.22", "id": "5eb8b151-77b3-4e46-8243-5b6282131a9e"}
   gatewayRestrictions.removeHost:
@@ -117,7 +117,7 @@ apiExamples:
     args: {"swapCid": "QmXGeVy9dVwfuFJmvbzz8y4dYK1TdxXbDGzwbNuyZ5xXSU", "network": "public", "cid": "bafkreiccqfcxwp52uqwd7r5g7kdukgz7jvs6jcusetfnznj5jfch3r6wlm"}
   swaps.delete:
     args: {"network": "public", "cid": "bafkreiccqfcxwp52uqwd7r5g7kdukgz7jvs6jcusetfnznj5jfch3r6wlm"}
-  swaps.history:
+  swaps.listHistory:
     args: {"network": "public", "domain": "discordpinnie.mypinata.cloud", "cid": "bafkreiccqfcxwp52uqwd7r5g7kdukgz7jvs6jcusetfnznj5jfch3r6wlm"}
   vectors.create:
     args: {"file_id": "01919461-6d4c-7456-870d-0d1faeb90f46"}

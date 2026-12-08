@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'node:http';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -52,6 +53,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type PinataCallContext = {
 	key: string;
+	tenantId?: string;
 	options: { baseUrl?: string };
 };
 
@@ -105,9 +107,15 @@ export type PinataRequest = {
 };
 
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Pinata's own. */
-export function baseUrlOf(ctx: PinataCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
-	if (!configured) return PINATA_API_BASE;
+export function baseUrlOf(
+	ctx: PinataCallContext,
+	fallback = PINATA_API_BASE,
+): string {
+	const configured =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined;
+	if (!configured) return fallback;
 	const url = new URL(configured);
 	if (
 		url.username ||
@@ -151,8 +159,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, honoring `Retry-After` in seconds, with a backoff of 1, 2 and 4 seconds when the header is missing.
  */
 export const PINATA_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -189,10 +196,10 @@ export async function makePinataRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('pinata', 'api_key');
 	}
-	const base =
-		ctx.options.baseUrl?.trim() || !UPLOAD_PATHS.has(options.path)
-			? baseUrlOf(ctx)
-			: PINATA_UPLOADS_API_BASE;
+	const base = baseUrlOf(
+		ctx,
+		UPLOAD_PATHS.has(options.path) ? PINATA_UPLOADS_API_BASE : PINATA_API_BASE,
+	);
 	const config = configFor(
 		base,
 		ctx.key,
@@ -217,7 +224,7 @@ export async function makePinataRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, base);
+			throw withoutRequestData(error, base, ctx.key, options.sensitive);
 		}
 		throw error;
 	}
@@ -233,41 +240,113 @@ const documentedReasons: Readonly<Record<string, string>> = {
 	'Internal Server Error': 'Internal Server Error',
 };
 
-/** Only documented, fixed error reasons may leave an enrichment response. */
-export function withoutRequestData(error: ApiError, base: string): ApiError {
-	const body: unknown = error.body;
-	const fields = body && typeof body === 'object' ? body : {};
-	const values = [
-		body,
-		...[
-			'message',
-			'Message',
-			'detail',
-			'error',
-			'code',
-			'Code',
-			'error_code',
-			'status',
-		].map((field) => Reflect.get(fields, field)),
-	];
-	const reason = values
-		.filter((value): value is string => typeof value === 'string')
-		.map((value) =>
-			Object.hasOwn(documentedReasons, value)
-				? documentedReasons[value]
-				: undefined,
+const MAX_ERROR_DEPTH = 6;
+
+function errorFields(value: unknown): Record<string, unknown> {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+		? (value as Record<string, unknown>)
+		: {};
+}
+
+function errorText(...values: unknown[]): string | undefined {
+	return values
+		.find(
+			(value): value is string =>
+				typeof value === 'string' &&
+				value.trim() !== '' &&
+				!value.trimStart().startsWith('<'),
 		)
-		.find(Boolean);
+		?.trim();
+}
+
+/** Retain the provider's message and code without returning the raw request or error body. */
+export function withoutRequestData(
+	error: ApiError,
+	base: string,
+	key?: string,
+	sensitive: readonly string[] = [],
+): ApiError {
+	const credentials: string[] = [...sensitive];
+	if (key) {
+		credentials.push(key);
+		// Some key builders pack a related set of credentials into ctx.key.
+		if (key.startsWith('{')) {
+			try {
+				for (const value of Object.values(errorFields(JSON.parse(key)))) {
+					if (typeof value === 'string') credentials.push(value);
+				}
+			} catch {
+				// The key itself is already covered.
+			}
+		}
+	}
+	const sent = [
+		...credentials
+			.filter(Boolean)
+			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		...sentStrings(error.request),
+	].sort((a, b) => b.text.length - a.text.length);
+	const fields = errorFields(error.body);
+	const detail = errorFields(fields.error);
+	const providerStatus = errorFields(fields.status);
+	const rawCode =
+		detail.code ??
+		detail.error_code ??
+		fields.code ??
+		fields.Code ??
+		fields.error_code ??
+		providerStatus.code ??
+		(typeof fields.type === 'string' &&
+		Object.hasOwn(documentedReasons, fields.type)
+			? fields.type
+			: undefined) ??
+		(typeof fields.error === 'string' &&
+		Object.hasOwn(documentedReasons, fields.error)
+			? fields.error
+			: undefined);
+	const code =
+		typeof rawCode === 'number' ||
+		(typeof rawCode === 'string' && /^[A-Za-z0-9_-]+$/.test(rawCode))
+			? rawCode
+			: undefined;
+	const status = error.status;
+	const candidate = errorText(
+		fields.message,
+		fields.Message,
+		fields.error_message,
+		detail.message,
+		detail.error_message,
+		detail.info,
+		detail.detail,
+		providerStatus.message,
+		fields.detail,
+		fields.error,
+		error.body,
+	);
+	const mapped =
+		code !== undefined && Object.hasOwn(documentedReasons, String(code))
+			? documentedReasons[String(code)]
+			: undefined;
+	const safeMessage =
+		typeof candidate === 'string' ? scrubSent(candidate, sent) : undefined;
+	const fallback =
+		mapped ?? (error.statusText || STATUS_CODES[status] || `HTTP ${status}`);
+	const reason =
+		safeMessage && safeMessage !== REDACTED
+			? safeMessage
+			: scrubSent(fallback, sent);
+	const safeCode =
+		typeof code === 'string' ? String(scrubSent(code, sent)) : code;
 	return new ApiError(
 		{ method: error.request.method, url: error.request.url },
 		{
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
-			status: error.status,
+			status,
 			statusText: '',
-			body: undefined,
+			body: safeCode === undefined ? undefined : { code: safeCode },
 		},
-		`Pinata HTTP ${error.status}: ${reason ?? 'request failed'}`,
+		`Pinata HTTP ${status}: ${reason}`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -275,6 +354,111 @@ export function withoutRequestData(error: ApiError, base: string): ApiError {
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+const WHOLE_WORD_BELOW = 6;
+/**
+ * ...and one-character strings are left alone, unless they sit under a key
+ * like these (a password, a token, a code, a phone number), where every
+ * length counts.
+ */
+const SECRET_KEY =
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+
+type SentString = { text: string; wholeWord: boolean };
+
+/**
+ * Every string this call sent (JSON body, query values, path values), longest
+ * first, so a message that quotes one back loses it while keeping its reason.
+ * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * one; short ones are matched as whole words, so they can't take out letters
+ * or digits inside other words.
+ */
+function sentStrings(request: ApiError['request']): SentString[] {
+	const found = new Map<string, boolean>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, secret: boolean) => {
+		// Deep enough for any request body a route takes; still bounded.
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
+				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			return;
+		}
+		if (typeof value === 'number' && secret) {
+			const text = String(value);
+			if (!found.has(text)) found.set(text, true);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, secret);
+			return;
+		}
+		if (typeof FormData !== 'undefined' && value instanceof FormData) {
+			// Text fields and file names; file contents are never read.
+			value.forEach((entry) => {
+				if (typeof entry === 'string') visit(entry, depth + 1, secret);
+				else if (typeof File !== 'undefined' && entry instanceof File) {
+					visit(entry.name, depth + 1, secret);
+				}
+			});
+			return;
+		}
+		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+			}
+		}
+	};
+	visit(request.body, 0, false);
+	visit(request.query, 0, false);
+	visit(request.path, 0, true);
+	return [...found]
+		.map(([text, wholeWord]) => ({ text, wholeWord }))
+		.sort((a, b) => b.text.length - a.text.length);
+}
+
+function escapeRegExp(text: string): string {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Replaces every sent string inside an error body with [REDACTED]. */
+// `unknown` because the error body is untrusted provider JSON.
+function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
+	if (sent.length === 0) return value;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		let text = value;
+		for (const item of sent) {
+			text = item.wholeWord
+				? text.replace(
+						new RegExp(
+							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+							'g',
+						),
+						REDACTED,
+					)
+				: text.split(item.text).join(REDACTED);
+		}
+		return text;
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubSent(item, sent, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			// A key can be caller data too (a field error keyed by an email).
+			const name = scrubSent(key, sent, depth + 1) as string;
+			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
+				scrubSent(inner, sent, depth + 1);
+		}
+		return result;
+	}
+	return value;
 }
 
 /**
@@ -432,6 +616,8 @@ export async function makePinataHeaderPagedRequest(
 					retryAfter === undefined ? undefined : { retryAfter },
 				),
 				base,
+				ctx.key,
+				options.sensitive,
 			);
 		}
 		// `unknown` because the page body is validated by the operation's output schema.

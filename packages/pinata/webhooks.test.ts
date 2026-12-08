@@ -91,3 +91,25 @@ it('requires a workspace link and a known event type', () => {
 		}),
 	).toBeNull();
 });
+
+it.each(events)(
+	'accepts a Hub-verified %s without a signing secret',
+	async (name, event) => {
+		const payload = {
+			[name.includes('car_import') ? 'event' : 'event_type']: name,
+			workspace_id: 'c7cb0028-f390-4bf1-8d9c-935c2f470d19',
+			timestamp: '2024-08-28T14:49:31.246596Z',
+			data: {},
+		};
+		const request = {
+			rawBody: JSON.stringify(payload),
+			payload,
+			headers: {},
+			hubVerified: true,
+		} as Parameters<typeof event.handler>[1];
+		await expect(event.handler({} as PinataContext, request)).resolves.toEqual({
+			success: true,
+			data: payload,
+		});
+	},
+);
