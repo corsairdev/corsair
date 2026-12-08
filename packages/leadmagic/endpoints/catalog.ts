@@ -345,11 +345,12 @@ export const leadmagicEndpointMeta = {
 	'bulkJobs.get': {
 		riskLevel: 'read',
 		description:
-			'Use the workspace API key to read a bulk job by ID. For a signed progress token, use bulkJobs.getProgress.',
+			'Use the workspace API key to read a bulk job by ID. For a signed progress token, use bulkJobs.getProgress with your configured workspace API key.',
 	},
 	'bulkJobs.getProgress': {
 		riskLevel: 'read',
-		description: 'Get Lightweight Bulk Job Progress.',
+		description:
+			'Read lightweight bulk job progress using a signed progress token and the configured workspace API key.',
 	},
 	'bulkJobs.list': {
 		riskLevel: 'read',

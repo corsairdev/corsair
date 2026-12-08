@@ -34,8 +34,8 @@ pnpm add @corsair-dev/leadmagic
 | `budgets.list` | `leadmagic.api.budgets.list` | `read` | List all credit budgets for the authenticated account. |
 | `budgets.update` | `leadmagic.api.budgets.update` | `write` | Update Credit Budget. |
 | `bulkJobs.download` | `leadmagic.api.bulkJobs.download` | `read` | Download Bulk Job Results as CSV. |
-| `bulkJobs.get` | `leadmagic.api.bulkJobs.get` | `read` | Use the workspace API key to read a bulk job by ID. For a signed progress token, use bulkJobs.getProgress. |
-| `bulkJobs.getProgress` | `leadmagic.api.bulkJobs.getProgress` | `read` | Get Lightweight Bulk Job Progress. |
+| `bulkJobs.get` | `leadmagic.api.bulkJobs.get` | `read` | Use the workspace API key to read a bulk job by ID. For a signed progress token, use bulkJobs.getProgress with your configured workspace API key. |
+| `bulkJobs.getProgress` | `leadmagic.api.bulkJobs.getProgress` | `read` | Read lightweight bulk job progress using a signed progress token and the configured workspace API key. |
 | `bulkJobs.list` | `leadmagic.api.bulkJobs.list` | `read` | Retrieve a paginated list of bulk jobs owned by the authenticated account, newest first. |
 | `bulkJobs.listCapabilities` | `leadmagic.api.bulkJobs.listCapabilities` | `read` | Get Bulk API Capabilities. |
 | `bulkJobs.listErrors` | `leadmagic.api.bulkJobs.listErrors` | `read` | Get Failed Bulk Job Rows. |
