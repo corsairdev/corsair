@@ -77,14 +77,12 @@ it('expands repeated path parameters while preserving literal and unknown segmen
 });
 
 it('keeps Retry-After on a 503 without replaying the failed request', async () => {
-	const fetchMock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			new Response('{}', {
-				status: 503,
-				headers: { 'content-type': 'application/json', 'retry-after': '45' },
-			}),
-		);
+	const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('{}', {
+			status: 503,
+			headers: { 'content-type': 'application/json', 'retry-after': '45' },
+		}),
+	);
 	try {
 		await expect(
 			request(config, { method: 'POST', url: '/example' }),
