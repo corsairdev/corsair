@@ -12,7 +12,6 @@ import {
 	customerMapKeys,
 	getAffinityInputSchema,
 	getAffinityOutputSchema,
-	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
 import type {
@@ -55,11 +54,7 @@ export function describeIssues(
 			const unknown = issue.keys?.length ?? 0;
 			const message =
 				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'} (${Array(
-							unknown,
-						)
-							.fill(MASKED_KEY)
-							.join(', ')})${
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
 							issue.path.length === 0 && mode === 'input'
 								? `; this operation takes ${
 										affinityInputFields(id)
@@ -106,9 +101,9 @@ export function fileFields(
 }
 
 // `unknown` because the value is a validated file input of any accepted form.
-async function bytesOf(value: unknown, maxBytes = AFFINITY_UPLOAD_MAX_BYTES) {
+async function bytesOf(value: unknown) {
 	return resolveFileInput(value as FileInput, {
-		maxBytes,
+		maxBytes: AFFINITY_UPLOAD_MAX_BYTES,
 		fallbackName: 'file',
 	});
 }
@@ -134,7 +129,7 @@ async function buildForm(
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
 				if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item, operation.maxUploadBytes);
+					const resolved = await bytesOf(item);
 					form.append(key, resolved.file, resolved.filename);
 				}
 			}
@@ -287,10 +282,18 @@ export function createAffinityOperation<Id extends AffinityOperationId>(
 		let response: unknown;
 		if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: JSON is fine, but bytes that aren't JSON point at
-			// something other than Affinity (a proxy page) and throw instead of
-			// counting as a success.
-			decodeMaybeEmpty(id, await makeAffinityRequest(ctx, request));
+			// is still read: any body there (JSON or not) means the route did
+			// something other than documented, so it throws instead of counting
+			// as a success.
+			const answer = decodeMaybeEmpty(
+				id,
+				await makeAffinityRequest(ctx, request),
+			);
+			if (answer !== EMPTY) {
+				throw new Error(
+					`Affinity ${id} answered with a body; the route is documented without one`,
+				);
+			}
 			response = { success: true };
 		} else {
 			const result = await makeAffinityRequest(ctx, request);

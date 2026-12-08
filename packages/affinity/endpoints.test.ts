@@ -316,9 +316,14 @@ describe('errors', () => {
 			new File([new Uint8Array([1])], 'alice@northwindlabs.co.pdf'),
 		);
 		const error = new ApiError(
-			{ method: 'POST', url: '/upload', formData: undefined, body: form },
 			{
-				url: `${AFFINITY_API_BASE}/upload`,
+				method: 'POST',
+				url: '/v2/files',
+				formData: undefined,
+				body: form,
+			},
+			{
+				url: `${AFFINITY_API_BASE}/v2/files`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad',

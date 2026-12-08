@@ -882,12 +882,12 @@ export const affinityEndpointMeta = {
 	'opportunities.get': {
 		riskLevel: 'read',
 		description:
-			'Returns basic information but **not** field data on the requested Opportunity. To access field data on Opportunities, use the `/lists/{list_id}/list-entries` or the `/v2/lists/{list_id}/saved-views/{view_id}/list-entries` GET endpoint.',
+			'Returns basic information but **not** field data on the requested Opportunity. To access field data on Opportunities, use the `/v2/lists/{list_id}/list-entries` or the `/v2/lists/{list_id}/saved-views/{view_id}/list-entries` GET endpoint.',
 	},
 	'opportunities.list': {
 		riskLevel: 'read',
 		description:
-			'Paginate through Opportunities in Affinity. Returns basic information but **not** field data on each Opportunity. To access field data on Opportunities, use the `/lists/{list_id}/list-entries` or the `/v2/lists/{list_id}/saved-views/{view_id}/list-entries` GET endpoint. Requires the "Export data from Lists" permission.',
+			'Paginate through Opportunities in Affinity. Returns basic information but **not** field data on each Opportunity. To access field data on Opportunities, use the `/v2/lists/{list_id}/list-entries` or the `/v2/lists/{list_id}/saved-views/{view_id}/list-entries` GET endpoint. Requires the "Export data from Lists" permission.',
 	},
 	'opportunities.listNotes': {
 		riskLevel: 'read',

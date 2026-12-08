@@ -77,7 +77,6 @@ export type AffinityRequest = {
 	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
-	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
 	 * (metadata keys) and file names. Scrubbed from error bodies like the
@@ -86,14 +85,14 @@ export type AffinityRequest = {
 	sensitive?: string[];
 };
 
-function configFor(base: string, key: string, timeoutMs?: number) {
+function configFor(base: string, key: string) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		ENCODE_PATH: encodeAffinityPathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? AFFINITY_DEFAULT_TIMEOUT_MS),
+		TIMEOUT: AFFINITY_DEFAULT_TIMEOUT_MS,
 		HEADERS: {
 			Accept: 'application/json',
 			'X-Affinity-Api-Version': AFFINITY_API_VERSION,
@@ -155,7 +154,7 @@ export async function makeAffinityRequest(
 		throw new AuthMissingError('affinity', 'api_key');
 	}
 	const base = AFFINITY_API_BASE;
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const config = configFor(base, ctx.key);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -221,12 +220,16 @@ export function withoutRequestData(
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
-			.filter((text) => text.length >= 2)
+			.filter((text) => text.length >= 1)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = affinityErrorMessage(error.status, error.statusText, body);
+	const message = affinityErrorMessage(
+		error.status,
+		statusDescription(error.status),
+		body,
+	);
 	return new ApiError(
 		{
 			...error.request,
@@ -240,7 +243,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: statusDescription(error.status),
 			body,
 		},
 		message,
@@ -250,6 +253,34 @@ export function withoutRequestData(
 			rateLimitRemaining: error.rateLimitRemaining,
 			rateLimitLimit: error.rateLimitLimit,
 		},
+	);
+}
+
+const STATUS_TEXT: Record<number, string> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	402: 'Payment Required',
+	403: 'Forbidden',
+	404: 'Not Found',
+	405: 'Method Not Allowed',
+	408: 'Request Timeout',
+	409: 'Conflict',
+	410: 'Gone',
+	412: 'Precondition Failed',
+	413: 'Payload Too Large',
+	415: 'Unsupported Media Type',
+	422: 'Unprocessable Entity',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+	504: 'Gateway Timeout',
+};
+
+/** A fixed description of the status: the provider's status line can carry request data. */
+export function statusDescription(status: number): string {
+	return (
+		STATUS_TEXT[status] ?? (status >= 500 ? 'Server Error' : 'Request Failed')
 	);
 }
 
@@ -315,13 +346,13 @@ export function affinityErrorMessage(
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
-/** Strings shorter than this are matched as whole words only... */
-const WHOLE_WORD_BELOW = 6;
 /**
- * ...and one-character strings are left alone, unless they sit under a key
- * like these (a password, a token, a code, a phone number), where every
- * length counts.
+ * Strings shorter than this are matched as whole words only, down to one
+ * character (a last name `Q`), so they can't take out letters or digits
+ * inside other words.
  */
+const WHOLE_WORD_BELOW = 6;
+/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
@@ -330,7 +361,7 @@ type SentString = { text: string; wholeWord: boolean };
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * Any of them can be user data (a note, a name), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
@@ -341,12 +372,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
+			if (value.length >= 1 && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
 		}
-		if (typeof value === 'number' && secret) {
+		// Five digits or more (a phone number, an account id) is customer data under any key.
+		if (typeof value === 'number' && (secret || Math.abs(value) >= 10_000)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -417,6 +449,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				scrubSent(inner, sent, depth + 1);
 		}
 		return result;
+	}
+	// A number the call sent (a phone number, an account id) can come back as a number.
+	if (typeof value === 'number') {
+		return sent.some((item) => item.text === String(value)) ? REDACTED : value;
 	}
 	return value;
 }

@@ -221,8 +221,25 @@ describe('Affinity API v2, literal docs examples', () => {
 	});
 
 	it('uploads a file with company[id] as its own form field', async () => {
-		respond([201, { success: true }]);
-		await createAffinityOperation('files.upload')(context(), {
+		// The `file` example of the files.File response (201).
+		respond([
+			201,
+			{
+				id: 1,
+				name: 'pitch-deck.pdf',
+				size: 245760,
+				type: 'application/pdf',
+				creator: { id: 1 },
+				person: null,
+				company: { id: 1 },
+				opportunity: null,
+				downloadUrl:
+					'https://user-files.affinity.co/deal-files/abc123?signature=xyz',
+				createdAt: '2026-01-01T00:00:00Z',
+				updatedAt: null,
+			},
+		]);
+		const uploaded = await createAffinityOperation('files.upload')(context(), {
 			fileBinary: {
 				base64: Buffer.from('Intro call notes').toString('base64'),
 				filename: 'intro-call-notes.txt',
@@ -237,6 +254,74 @@ describe('Affinity API v2, literal docs examples', () => {
 		const file = form.get('fileBinary') as File;
 		expect(file.name).toBe('intro-call-notes.txt');
 		expect(await file.text()).toBe('Intro call notes');
+		expect(uploaded).toMatchObject({
+			id: 1,
+			downloadUrl:
+				'https://user-files.affinity.co/deal-files/abc123?signature=xyz',
+		});
+	});
+
+	it('checks a field value against the variant its type names', async () => {
+		// The FloatValue example ({ type: 'number', data: 100 }) inside a Field.
+		const field = (value: unknown) => ({
+			id: 'field-14',
+			name: 'Deal size',
+			type: 'global',
+			enrichmentSource: null,
+			value,
+		});
+		const read = () =>
+			createAffinityOperation('persons.fieldValues.get')(context(), {
+				personId: 1,
+				fieldId: 'field-14',
+			});
+		respond([200, field({ type: 'number', data: 100 })]);
+		await expect(read()).resolves.toMatchObject({
+			value: { type: 'number', data: 100 },
+		});
+		// A number tag with text data matches no variant, though DateValue takes a string.
+		respond([200, field({ type: 'number', data: 'not a number' })]);
+		await expect(read()).rejects.toThrow('did not match its documented schema');
+		// A tag this API version doesn't list still parses (lenient outputs).
+		respond([200, field({ type: 'rating', data: 'not a number' })]);
+		await expect(read()).resolves.toMatchObject({ value: { type: 'rating' } });
+	});
+
+	it('drops a one-letter value the call sent when Affinity quotes it', async () => {
+		respond([
+			400,
+			{
+				errors: [
+					{ code: 'validation', message: 'Q is too short', param: 'lastName' },
+				],
+			},
+		]);
+		const error = await createAffinityOperation('persons.create')(context(), {
+			firstName: 'Alex',
+			lastName: 'Q',
+			primaryEmailAddress: null,
+		}).catch((caught: unknown) => caught);
+		expect((error as ApiError).status).toBe(400);
+		expect((error as ApiError).message).toContain('[REDACTED] is too short');
+		expect(JSON.stringify((error as ApiError).body)).not.toContain('"Q ');
+	});
+
+	it("names the status itself, never the provider's status line", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(null, {
+				status: 404,
+				statusText: 'No person alex.rivera@horizontech.com',
+			}),
+		);
+		const error = await createAffinityOperation('persons.get')(context(), {
+			personId: 1,
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).statusText).toBe('Not Found');
+		expect(JSON.stringify(error)).not.toContain('alex.rivera@horizontech.com');
+		expect((error as ApiError).message).not.toContain(
+			'alex.rivera@horizontech.com',
+		);
 	});
 	// developer.affinity.co, Rate Limits: the six documented headers, the reset
 	// counted in seconds left; error body per the RateLimitError schema and the

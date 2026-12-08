@@ -1,4 +1,4 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	AffinityOpenApiSchema,
@@ -178,6 +178,65 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	return { type: 'object', properties, required };
 }
 
+// `unknown` because a property schema is raw provider JSON Schema.
+function constantsOf(value: unknown): unknown[] | undefined {
+	if (!isRecord(value)) return undefined;
+	if ('const' in value) return [value.const];
+	const members = Array.isArray(value.enum)
+		? value.enum.filter((member) => member !== null)
+		: [];
+	return members.length > 0 ? members : undefined;
+}
+
+/**
+ * The property every member fixes to its own constants (a tag such as a field
+ * value's `type`; a member may take a few), with each member's values;
+ * undefined when there is none or two members share a value.
+ */
+// `unknown` because union members are raw provider JSON Schema documents.
+function unionTag(
+	members: unknown[],
+): { property: string; values: unknown[][] } | undefined {
+	const objects = members.map(resolve);
+	const first = objects[0];
+	if (!isRecord(first) || !isRecord(first.properties)) return undefined;
+	for (const property of Object.keys(first.properties)) {
+		const values = objects.map((member) =>
+			isRecord(member) && isRecord(member.properties)
+				? constantsOf(member.properties[property])
+				: undefined,
+		);
+		if (values.some((tags) => tags === undefined)) continue;
+		const all = (values as unknown[][]).flat();
+		if (new Set(all).size === all.length) {
+			return { property, values: values as unknown[][] };
+		}
+	}
+	return undefined;
+}
+
+/**
+ * A response union. Response schemas leave constants open (a newer API may
+ * add a value), so when every member fixes a tag property, a value with a
+ * known tag must also parse as the member that tag names; an unknown tag
+ * only has to match the union. The union itself is unchanged, so the docs
+ * list each member once.
+ */
+// `unknown` because union members are raw provider JSON Schema documents.
+function taggedUnion(members: unknown[], built: z.ZodType[]): z.ZodType {
+	const tag = members.length > 1 ? unionTag(members) : undefined;
+	if (!tag) return unionOf(built);
+	const { property, values } = tag;
+	return unionOf(built).refine(
+		(value) => {
+			const named = isRecord(value) ? value[property] : undefined;
+			const index = values.findIndex((tags) => tags.includes(named));
+			return index === -1 || built[index]?.safeParse(value).success === true;
+		},
+		{ message: `does not match the member its ${property} names` },
+	);
+}
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -244,9 +303,10 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+		const built = members.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
 		);
+		const schema = strict ? unionOf(built) : taggedUnion(members, built);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}
@@ -425,17 +485,6 @@ function schemaFromOpenApi(
 	return withDescription(nullable ? schema.nullable() : schema, value);
 }
 
-/** What a route that answers with text (Markdown, plain text) returns. */
-export const AffinityTextResponseSchema = z
-	.object({
-		text: z.string().describe('The response body as text.'),
-		contentType: z
-			.string()
-			.nullable()
-			.describe('The content type Affinity answered with.'),
-	})
-	.strict();
-
 /** What a call that answers 2xx with no body returns. */
 export const AffinityEmptyResponseSchema = z
 	.object({
@@ -487,10 +536,8 @@ export function getAffinityInputSchema(
 
 function buildOutputSchema(operation: AffinityOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return AffinityEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	if (operation.response === 'text') return AffinityTextResponseSchema;
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',
@@ -639,14 +686,20 @@ export function customerMapKeys(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			for (const found of customerMapKeys(
+				declared.properties[key],
+				inner,
+				depth + 1,
+			))
+				keys.push(found);
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		for (const found of customerMapKeys(map, inner, depth + 1))
+			keys.push(found);
 	}
 	return keys;
 }
