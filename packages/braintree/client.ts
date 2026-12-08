@@ -7,13 +7,8 @@ import type {
 import { ApiError, request } from 'corsair/http';
 
 /**
- * Braintree's public GraphQL API: one endpoint,
- * `POST https://backboard.braintree.com/graphql/v2`, with `{ query, variables }`.
- *
- * Tokens (braintree.com/account/tokens, or a project's settings):
- * - account and workspace tokens go in `Authorization: Bearer <token>`;
- * - a project token goes in `Project-Access-Token: <token>` and reaches only
- *   that project's environment.
+ * Braintree's public GraphQL API takes `{ query, variables }` over POST and
+ * uses Basic authentication with the account's public and private keys.
  */
 export const BRAINTREE_GRAPHQL_PATH = '/graphql';
 export const BRAINTREE_DEFAULT_TIMEOUT_MS = 30_000;
@@ -49,12 +44,18 @@ export type BraintreeCallContext = {
 	keys?: { get_environment?: () => Promise<string | null | undefined> };
 };
 
-async function baseFor(ctx: BraintreeCallContext) {
+async function environmentFor(ctx: BraintreeCallContext) {
 	const isDefault = (ctx.tenantId ?? 'default') === 'default';
-	const environment =
+	return (
 		(isDefault ? ctx.options.environment : undefined) ??
-		(await ctx.keys?.get_environment?.()) ??
-		'sandbox';
+		(await tryGetStoredKey(
+			() => ctx.keys?.get_environment?.() ?? Promise.resolve(undefined),
+		)) ??
+		'sandbox'
+	);
+}
+
+function baseFor(environment: string) {
 	if (environment === 'sandbox')
 		return 'https://payments.sandbox.braintree-api.com';
 	if (environment === 'production') return 'https://payments.braintree-api.com';
@@ -116,9 +117,14 @@ export class BraintreeGraphQLError extends Error {
 	/** The response path of each error (`["project"]`). */
 	readonly paths: string[];
 
-	constructor(messages: string[], codes: string[], paths: string[]) {
+	constructor(
+		messages: string[],
+		codes: string[],
+		paths: string[],
+		classes: unknown[] = [],
+	) {
 		const text = messages.join('; ') || 'request failed';
-		const status = graphqlStatus(messages);
+		const status = graphqlStatus(messages, classes);
 		super(
 			`Braintree ${status}: ${text.length > 480 ? `${text.slice(0, 477)}...` : text}`,
 		);
@@ -130,7 +136,25 @@ export class BraintreeGraphQLError extends Error {
 	}
 }
 
-export function graphqlStatus(messages: readonly string[]): number {
+const errorStatuses: ReadonlyMap<string, number> = new Map([
+	['AUTHENTICATION', 401],
+	['AUTHORIZATION', 403],
+	['NOT_FOUND', 404],
+	['VALIDATION', 400],
+	['USER', 400],
+	['INTERNAL', 500],
+	['SERVICE_UNAVAILABLE', 503],
+]);
+
+export function graphqlStatus(
+	messages: readonly string[],
+	classes: readonly unknown[] = [],
+): number {
+	for (const errorClass of classes) {
+		if (typeof errorClass !== 'string') continue;
+		const status = errorStatuses.get(errorClass);
+		if (status !== undefined) return status;
+	}
 	const text = messages.join(' ').toLowerCase();
 	if (
 		/not authori[sz]ed|unauthori[sz]ed|forbidden|permission|access denied/.test(
@@ -160,18 +184,20 @@ export async function makeBraintreeRequest(
 	call: BraintreeGraphQLRequest,
 	// `unknown` because `data` is parsed by the operation's output schema.
 ): Promise<Record<string, unknown>> {
-	if (!/^[^:\s]+:[^:\s]+$/.test(ctx.key)) {
+	const stored = /^(sandbox|production):([^:\s]+:[^:\s]+)$/.exec(ctx.key);
+	const key = stored?.[2] ?? ctx.key;
+	if (!/^[^:\s]+:[^:\s]+$/.test(key)) {
 		throw new AuthMissingError('braintree', 'api_key');
 	}
 	const config = {
-		BASE: await baseFor(ctx),
+		BASE: baseFor(stored?.[1] ?? (await environmentFor(ctx))),
 		VERSION: '2019-01-01',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		TIMEOUT: Math.ceil(call.timeoutMs ?? BRAINTREE_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
-			Authorization: 'Basic ' + Buffer.from(ctx.key).toString('base64'),
+			Authorization: 'Basic ' + Buffer.from(key).toString('base64'),
 			'Braintree-Version': '2019-01-01',
 		},
 	} satisfies OpenAPIConfig;
@@ -189,7 +215,7 @@ export async function makeBraintreeRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			const scrubbed = withoutRequestData(error, ctx.key);
+			const scrubbed = withoutRequestData(error, key);
 			if (call.query.startsWith('query ')) READ_ERRORS.add(scrubbed);
 			throw scrubbed;
 		}
@@ -218,7 +244,7 @@ export async function makeBraintreeRequest(
 		);
 	if (errorList.length > 0 && fieldFailed) {
 		const sent = [
-			...[ctx.key, ...ctx.key.split(':')].map((text) => ({
+			...[key, ...key.split(':')].map((text) => ({
 				text,
 				wholeWord: text.length < 6,
 			})),
@@ -243,7 +269,12 @@ export async function makeBraintreeRequest(
 		const paths = entries.map((entry) =>
 			Array.isArray(entry?.path) ? entry.path.join('.') : '',
 		);
-		throw new BraintreeGraphQLError(messages, codes, paths);
+		throw new BraintreeGraphQLError(
+			messages,
+			codes,
+			paths,
+			entries.map((entry) => entry?.extensions?.errorClass),
+		);
 	}
 	if (!data) {
 		throw new Error('Braintree answered without data');

@@ -110,7 +110,7 @@ pnpm add @corsair-dev/braintree
 | `refunds.list` | `braintree.api.refunds.list` | `read` | A paginated list of refunds that match the RefundSearchInput. |
 | `refunds.refundInStoreCreditCard` | `braintree.api.refunds.refundInStoreCreditCard` | `destructive` | Create a detached refund (unassociated with any previous Braintree payment) to an in-store credit card and return a payload that includes details of the refund. |
 | `refunds.reverse` | `braintree.api.refunds.reverse` | `destructive` | Reverse a refund and return a payload that includes voided refund. |
-| `reports.get` | `braintree.api.reports.get` | `read` | A collection of the available reports. Each field on the `Report` type is a different report that can be queried with its own input parameters. |
+| `reports.getPaymentLevelFees` | `braintree.api.reports.getPaymentLevelFees` | `read` | Retrieve the payment-level fee report. |
 | `roles.list` | `braintree.api.roles.list` | `read` | A paginated list of roles that match the RoleSearchInput. |
 | `sandbox.settleTransaction` | `braintree.api.sandbox.settleTransaction` | `destructive` | Force a transaction to settle in the sandbox environment. Generates an error elsewhere. |
 | `subscriptionAddOnTemplates.create` | `braintree.api.subscriptionAddOnTemplates.create` | `destructive` | Creates a new recurring billing subscription plan add-on template. |

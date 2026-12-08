@@ -138,18 +138,31 @@ export function braintree<const T extends BraintreePluginOptions>(
 		keyBuilder: async (ctx: BraintreeKeyBuilderContext, source) => {
 			const isDefault = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
-				const signingKey = isDefault ? options.webhookSecret : undefined;
+				const signingKey = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_signature(),
+				);
 				const key =
-					signingKey ??
-					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature()));
+					signingKey ?? (isDefault ? options.webhookSecret : undefined);
 				if (!key) throw new AuthMissingError('braintree', 'webhook_signature');
 				return key;
 			}
-			if (isDefault && options.key) return options.key;
-			const key = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			const [storedKey, storedEnvironment] = await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key()),
+				tryGetStoredKey(() => ctx.keys?.get_environment()),
+			]);
+			const key = storedKey ?? (isDefault ? options.key : undefined);
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			if (!key) throw new AuthMissingError('braintree', 'api_key');
-			return key;
+			const environment =
+				(storedKey ? storedEnvironment : options.environment) ?? 'sandbox';
+			if (environment !== 'sandbox' && environment !== 'production') {
+				throw new AuthMissingError(
+					'braintree',
+					'api_key',
+					'Choose the Braintree Sandbox or Production environment.',
+				);
+			}
+			return `${environment}:${key}`;
 		},
 	} satisfies InternalBraintreePlugin;
 }

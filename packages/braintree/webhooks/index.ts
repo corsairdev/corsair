@@ -10,7 +10,10 @@ const posted = z.object({
 		.regex(/^[A-Za-z0-9+/=\r\n]+$/)
 		.max(3_000_000),
 });
-const notification = z.object({ kind: z.string(), xml: z.string() });
+const notification = z.object({
+	kind: z.string(),
+	timestamp: z.string().optional(),
+});
 
 function form(input: unknown): unknown {
 	if (typeof input !== 'string') return input;
@@ -55,6 +58,8 @@ function credential(value?: string | null) {
 }
 
 function digest(privateKey: string, content: string) {
+	// Braintree's legacy verifier requires HMAC-SHA1 with the SHA-1 key digest.
+	// https://github.com/braintree/braintree_node/blob/master/lib/braintree/digest.js
 	return createHmac('sha1', createHash('sha1').update(privateKey).digest())
 		.update(content)
 		.digest();
@@ -101,8 +106,16 @@ const delivery: CorsairWebhook<
 		}
 		const xml = Buffer.from(encoded, 'base64').toString('utf8');
 		const kind = /<kind>([a-z_0-9]+)<\/kind>/.exec(xml)?.[1];
+		const timestamp =
+			/<timestamp(?:\s+type="datetime")?>(\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:\d{2}))<\/timestamp>/.exec(
+				xml,
+			)?.[1];
 		return kind && /<notification(?:\s|>)/.test(xml)
-			? { success: true, statusCode: 200, data: { kind, xml } }
+			? {
+					success: true,
+					statusCode: 200,
+					data: { kind, ...(timestamp ? { timestamp } : {}) },
+				}
 			: {
 					success: false,
 					statusCode: 400,
@@ -144,8 +157,7 @@ const challenge: CorsairWebhook<BraintreeContext, unknown, undefined> = {
 export const braintreeWebhooks = { notifications: { delivery, challenge } };
 export const braintreeWebhookSchemas = {
 	'notifications.delivery': {
-		description:
-			'Verified Braintree notification and its complete XML payload.',
+		description: 'Verified Braintree notification kind and timestamp.',
 		payload: notification,
 	},
 	'notifications.challenge': {

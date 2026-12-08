@@ -1,7 +1,8 @@
 import { createHash, createHmac } from 'node:crypto';
 import { BraintreeGraphQLError } from './client';
 import { createBraintreeOperation } from './endpoints';
-import type { BraintreeContext } from './index';
+import type { BraintreeContext, BraintreePluginOptions } from './index';
+import { braintree } from './index';
 import { braintreeWebhooks, matchBraintreeTenant } from './webhooks';
 
 const ctx = {
@@ -35,9 +36,80 @@ it('uses the documented Braintree-Version and Basic headers for a ping', async (
 	).toBe('2019-01-01');
 });
 
+it('keeps the stored credential and environment together, with a Sandbox fallback', async () => {
+	const plugin = braintree<BraintreePluginOptions>({
+		key: 'fallback-public:fallback-private',
+		webhookSecret: 'fallback-webhook:fixture',
+	});
+	const builder = plugin.keyBuilder;
+	if (!builder) throw new Error('Braintree key builder is missing');
+	const selected = {
+		tenantId: 'default',
+		keys: {
+			get_api_key: async () => 'selected-public:selected-private',
+			get_environment: async () => 'production',
+			get_webhook_signature: async () => 'selected-webhook:fixture',
+		},
+	};
+	const missing = async () => {
+		throw new Error('No DEK found');
+	};
+	const noDek = {
+		...selected,
+		keys: {
+			get_api_key: missing,
+			get_environment: missing,
+			get_webhook_signature: missing,
+		},
+	};
+	await expect(
+		builder(selected as unknown as Parameters<typeof builder>[0], 'webhook'),
+	).resolves.toBe('selected-webhook:fixture');
+	await expect(
+		builder(noDek as unknown as Parameters<typeof builder>[0], 'webhook'),
+	).resolves.toBe('fallback-webhook:fixture');
+	mockFetch
+		.mockResolvedValueOnce(json({ data: { ping: 'pong' } }))
+		.mockResolvedValueOnce(json({ data: { ping: 'pong' } }));
+	const ping = createBraintreeOperation('gateway.ping');
+	await ping(
+		{
+			...ctx,
+			key: await builder(
+				selected as unknown as Parameters<typeof builder>[0],
+				'endpoint',
+			),
+		},
+		{},
+	);
+	await ping(
+		{
+			...ctx,
+			key: await builder(
+				noDek as unknown as Parameters<typeof builder>[0],
+				'endpoint',
+			),
+		},
+		{},
+	);
+	expect(mockFetch.mock.calls.map(([resource]) => resource)).toEqual([
+		'https://payments.braintree-api.com/graphql',
+		url,
+	]);
+	expect(
+		new Headers(mockFetch.mock.calls[0]?.[1]?.headers).get('authorization'),
+	).toBe(
+		`Basic ${Buffer.from('selected-public:selected-private').toString('base64')}`,
+	);
+});
+
 it('continues a Relay customer search using the documented after cursor', async () => {
 	const page = {
-		edges: [{ node: { id: 'Y3VzdG9tZXJfMTIzNDU2', firstName: 'Ada' } }],
+		edges: [
+			null,
+			{ node: null },
+			{ node: { id: 'Y3VzdG9tZXJfMTIzNDU2', firstName: 'Ada' } },
+		],
 		pageInfo: { hasNextPage: true, endCursor: 'Y3Vyc29yOjE=' },
 	};
 	const end = { edges: [], pageInfo: { hasNextPage: false } };
@@ -117,7 +189,7 @@ it('retains Braintree GraphQL error messages and legacy codes', async () => {
 		json({
 			errors: [
 				{
-					message: 'Customer not found.',
+					message: 'Unknown customer.',
 					path: ['deleteCustomer'],
 					extensions: { errorClass: 'NOT_FOUND', legacyCode: '91565' },
 				},
@@ -131,13 +203,13 @@ it('retains Braintree GraphQL error messages and legacy codes', async () => {
 	expect(result).toMatchObject({
 		status: 404,
 		codes: ['91565'],
-		message: expect.stringContaining('Customer not found.'),
+		message: expect.stringContaining('Unknown customer.'),
 	});
 });
 
 it('verifies the Braintree signed form and trusts a Hub delivery without a key', async () => {
 	const xml =
-		'<?xml version="1.0"?><notification><kind>check</kind><timestamp>2012-01-01T00:00:00Z</timestamp><subject></subject></notification>';
+		'<?xml version="1.0"?><notification><kind>transaction_settled</kind><timestamp type="datetime">2012-01-01T00:00:00Z</timestamp><subject><account-holder-name>Ada Lovelace</account-holder-name></subject></notification>';
 	const encoded = Buffer.from(xml).toString('base64');
 	const signature = createHmac(
 		'sha1',
@@ -161,12 +233,10 @@ it('verifies the Braintree signed form and trusts a Hub delivery without a key',
 		externalId: route,
 	});
 	const handler = braintreeWebhooks.notifications.delivery.handler;
-	await expect(
-		handler(ctx, { headers: {}, payload: form }),
-	).resolves.toMatchObject({
+	await expect(handler(ctx, { headers: {}, payload: form })).resolves.toEqual({
 		success: true,
 		statusCode: 200,
-		data: { kind: 'check', xml },
+		data: { kind: 'transaction_settled', timestamp: '2012-01-01T00:00:00Z' },
 	});
 	await expect(
 		handler(ctx, {

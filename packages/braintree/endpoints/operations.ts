@@ -87,10 +87,16 @@ export function flattenConnection(value: unknown): unknown {
 		// Not a connection at all: refused, never passed on as an empty page.
 		throw new Error('Braintree answered a list without its edges');
 	}
-	return {
-		items: connection.edges.map((edge) => asRecord(edge)?.node),
-		pageInfo: connection.pageInfo,
-	};
+	const items = [];
+	for (const edge of connection.edges) {
+		if (edge === null) continue;
+		const record = asRecord(edge);
+		if (!record || !Object.hasOwn(record, 'node')) {
+			throw new Error('Braintree answered a list with an invalid edge');
+		}
+		if (record.node !== null) items.push(record.node);
+	}
+	return { items, pageInfo: connection.pageInfo };
 }
 
 /**
