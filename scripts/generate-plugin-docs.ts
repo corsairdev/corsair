@@ -30,6 +30,8 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import type { ApiOperationMdx } from './api-page-budget.ts';
+import { API_PAGE_BUDGET, fitApiOperations } from './api-page-budget.ts';
 import {
 	fieldSchemaCheck,
 	topLevelUnionMembers,
@@ -1605,12 +1607,10 @@ function buildApiMdx(
 	}
 	const groupNames = [...byGroup.keys()].sort((a, b) => a.localeCompare(b));
 
-	const sections: string[] = [];
+	const ordered: { group: string; mdx: ApiOperationMdx }[] = [];
 	for (const g of groupNames) {
 		const endpoints = byGroup.get(g)!;
 		endpoints.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
-		sections.push(`## ${resourceTitle(g)}`);
-		sections.push('');
 		for (const ep of endpoints) {
 			const method = methodKey(ep.shortPath);
 			const risk =
@@ -1618,25 +1618,48 @@ function buildApiMdx(
 					? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}`
 					: '';
 			const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
-			sections.push(`### ${method}`);
-			sections.push('');
-			sections.push(`\`${ep.shortPath}\`${desc}${risk}`);
-			sections.push('');
+			const head = [
+				`### ${method}`,
+				'',
+				`\`${ep.shortPath}\`${desc}${risk}`,
+				'',
+			];
 			const [, ...pathParts] = ep.path.split('.');
 			const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
 			const callArgs = formatApiEndpointCallArgs(apiExamples?.[ep.shortPath]);
-			sections.push('```ts');
-			sections.push(`await ${callExpr}(${callArgs});`);
-			sections.push('```');
-			sections.push('');
-			sections.push(
+			const full = [
+				...head,
+				'```ts',
+				`await ${callExpr}(${callArgs});`,
+				'```',
+				'',
 				formatSchemaShape(ep.input, 'Input', apiNotes?.[ep.shortPath]),
-			);
-			sections.push(formatSchemaShape(ep.output, 'Output'));
-			sections.push('---');
-			sections.push('');
+				formatSchemaShape(ep.output, 'Output'),
+				'---',
+				'',
+			];
+			ordered.push({
+				group: g,
+				mdx: { full: full.join('\n'), brief: [...head, '---', ''].join('\n') },
+			});
 		}
 	}
+
+	const fitted = fitApiOperations(
+		ordered.map((o) => o.mdx),
+		API_PAGE_BUDGET,
+	);
+	const sections: string[] = [];
+	ordered.forEach(({ group }, i) => {
+		if (group !== ordered[i - 1]?.group) {
+			sections.push(`## ${resourceTitle(group)}`, '');
+		}
+		sections.push(fitted.mdx[i]);
+	});
+	const briefNote =
+		fitted.fullCount < ordered.length
+			? `\n<Note>\nThis page shows input and output types for the first ${fitted.fullCount} of ${title}'s ${ordered.length} operations. The rest list their call, description and risk; their types come with the plugin's package, in your editor.\n</Note>\n`
+			: '';
 
 	const apiDescriptionShort = `API reference for ${title}: every \`${pluginId}.api.*\` operation with input and output types.`;
 	const apiDescription = fitDescription(
@@ -1651,7 +1674,7 @@ description: ${yamlDoubleQuotedScalar(apiDescription)}
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
+${briefNote}
 ${sections.join('\n')}
 `;
 }
